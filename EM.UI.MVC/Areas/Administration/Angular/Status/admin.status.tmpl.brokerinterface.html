@@ -1,0 +1,69 @@
+﻿<div ng-form="brokerInterfaceForm">
+    <div ng-switch on="ctrl.connectorInterfaceType">
+        <div ng-switch-when="UDBI">
+            <div class="row title-bar">
+                <div class="col-sm-10 pull-left">
+                    <h3>{{ctrl.connectorCompanyName}} Interface</h3>
+                    <h2>
+                        Approve or deny the data extracts for today by checking the 'Approved' checkbox then selecting 'Update Approval'.  Approval cannot be removed once data
+                        has been extracted.
+                    </h2>
+                </div>
+                <div class="col-sm-2 pull-right text-right">
+                    <actions-dropdown action-list="ctrl.udbiActionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+            <div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Releases Start Date</th>
+                            <th>Releases End Date</th>
+                            <th>File Destination</th>
+                            <th>Approval Date/Time</th>
+                            <th>Approved By</th>
+                            <th><center>Approved</center></th>
+                            <th>Last Extracted></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>{{ctrl.udbiDescription}}</td>
+                            <td>{{ctrl.releaseStartDate}}</td>
+                            <td>{{ctrl.releaseEndDate}}</td>
+                            <td>
+                                <div class="form form-group no-padding-right">
+                                    <select ng-model="ctrl.fileDestination">
+                                        <option value="K">Broker Only</option>
+                                        <option value="F">Secure FTP Site</option>
+                                        <option value="B">Both</option>
+                                    </select>
+                                </div>
+                            </td>
+                            <td>{{ctrl.approvalDateTime}}</td>
+                            <td>{{ctrl.approvedBy}}</td>
+                            <td>
+                                <div class="form-group">
+                                    <center>
+                                        <input type="checkbox" id="approved-{{ctrl.brokerCompanyName}}" ng-checked="{{ctrl.approvedFlag}}" ng-model="ctrl.approvedFlag" />
+                                    </center>
+                                </div>
+                             </td>
+                            <td>{{ctrl.lastRunDate}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div ng-switch-default>
+            <list-page name="{{ctrl.pageName}}" class="tabbedList"
+                       columndefs="ctrl.columnDefs"
+                       onclickfunc="ctrl.onclickfunc"
+                       actionlist="ctrl.actionList"
+                       datapager="ctrl.dataPager"
+                       spinnerstatus="ctrl.spinner">
+            </list-page>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+﻿<div ng-form="hrpcIntegrationsForm">
+    <div class="row">
+        <div class="col-sm-12">
+
+            <list-page name="{{ctrl.pageName}}" class="tabbedList"
+                       columndefs="ctrl.columnDefs"
+                       onclickfunc="ctrl.onclickfunc"
+                       actionlist="ctrl.actionList"
+                       datapager="ctrl.dataPager"
+                       spinnerstatus="ctrl.spinner"
+                       enableserverfiltering="'true'"
+                       serverfilterpromise="ctrl.serverFilters">
+            </list-page>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,320 @@
+﻿using EM.Tests.UI.Flows;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.NewParticipant;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
+using EM.Tests.UI.TestBase;
+using NUnit.Framework;
+using System;
+using System.Linq;
+
+namespace EM.Tests.UI.Admin.Participants
+{
+    /// <summary>
+    /// Participant is created inside the test.
+    /// Dispose deletes the created participant.
+    /// </summary>
+    public class ParticipantCreate : BaseDiabloTest
+    {
+        ParticipantManager participantManager;
+
+        [SetUp]
+        public void SetUp()
+        {
+            participantManager = new ParticipantManager(Driver, SecuredPage);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (participantManager != null && !string.IsNullOrEmpty(participantManager.EquityHolderCode))
+            {
+                var equityHolder = ApiClient.GetEquityHolders().FirstOrDefault(x => x.EquityHolderCode == participantManager.EquityHolderCode);
+                if (equityHolder != null)
+                {
+                    ApiClient.DeleteEquityHolder(equityHolder.Id);
+                }
+            }
+        }
+
+        // Bug 32670:UX - Saving a new participant doesn't redirect to participant details page -- fixed
+
+        [Test]
+        [Priority(2)]
+        [Category(TestCategory.Bvt)]
+        public void CreateParticipants_TC15758_TC24532_TC25363()
+        {
+            participantManager.Create();
+            var page = participantManager.Open();
+
+            Assert.AreEqual(participantManager.FirstName, page.FirstName);
+            Assert.AreEqual(participantManager.LastName, page.LastName);
+            Assert.AreEqual(participantManager.EquityHolderCode, page.ParticipantId);
+            Assert.AreEqual(participantManager.HireDate, page.StatusAsOf);
+        }
+
+        /// <summary>
+        /// Required Fields Test
+        /// 
+        /// Enter only required fields	
+        /// Save 
+        /// 
+        /// Saved
+        /// </summary>
+        [Test]
+        [Priority(2)]
+        public void RequiredFieldsTest_TC15765()
+        {
+            var page = NewParticipantProfile.Load();
+            var alert = NewParticipantActions.SaveExpectingError();
+
+            Assert.True(alert.IsError, "alert.IsError");
+            Assert.True(page.FirstNameFlagged, "FirstNameFlagged");
+            Assert.True(page.LastNameFlagged, "LastNameFlagged");
+            Assert.True(page.OwnerNameFlagged, "OwnerNameFlagged");
+            Assume.That(page.ParticipantIdFlagged, "Bug 35237:UX - Empty Participant Id field not highlighted upon saving");
+            Assert.True(page.HireDateFlagged, "HireDateFlagged");
+            alert.Close();
+
+            page.EnterFirstName(participantManager.FirstName);
+            alert = NewParticipantActions.SaveExpectingError();
+            Assert.True(alert.IsError, "alert.IsError");
+            Assert.False(page.FirstNameFlagged, "FirstNameFlagged");
+            Assert.True(page.LastNameFlagged, "LastNameFlagged");
+            Assert.True(page.OwnerNameFlagged, "OwnerNameFlagged");
+            Assert.True(page.ParticipantIdFlagged, "ParticipantIdFlagged");
+            Assert.True(page.HireDateFlagged, "HireDateFlagged");
+            alert.Close();
+
+            page.EnterLastName(participantManager.LastName);
+            alert = NewParticipantActions.SaveExpectingError();
+            Assert.True(alert.IsError, "alert.IsError");
+            Assert.False(page.FirstNameFlagged, "FirstNameFlagged");
+            Assert.False(page.LastNameFlagged, "LastNameFlagged");
+            Assert.False(page.OwnerNameFlagged, "OwnerNameFlagged");
+            Assert.True(page.ParticipantIdFlagged, "ParticipantIdFlagged");
+            Assert.True(page.HireDateFlagged, "HireDateFlagged");
+            alert.Close();
+
+            page.EnterFirstName("");
+            page.EnterLastName("");
+            page.EnterOwnerName(StaticRandom.GetString());
+            alert = NewParticipantActions.SaveExpectingError();
+            Assert.True(alert.IsError, "alert.IsError");
+            Assert.False(page.FirstNameFlagged, "FirstNameFlagged");
+            Assert.False(page.LastNameFlagged, "LastNameFlagged");
+            Assert.False(page.OwnerNameFlagged, "OwnerNameFlagged");
+            Assert.True(page.ParticipantIdFlagged, "ParticipantIdFlagged");
+            Assert.True(page.HireDateFlagged, "HireDateFlagged");
+            alert.Close();
+
+            page.EnterParticipantId(participantManager.EquityHolderCode);
+            alert = NewParticipantActions.SaveExpectingError();
+            Assert.True(alert.IsError, "alert.IsError");
+            Assert.False(page.FirstNameFlagged, "FirstNameFlagged");
+            Assert.False(page.LastNameFlagged, "LastNameFlagged");
+            Assert.False(page.OwnerNameFlagged, "OwnerNameFlagged");
+            Assert.False(page.ParticipantIdFlagged, "ParticipantIdFlagged");
+            Assert.True(page.HireDateFlagged, "HireDateFlagged");
+            alert.Close();
+
+            page.EnterHiredOn(participantManager.HireDate);
+            NewParticipantActions.Save();
+            Assert.False(page.FirstNameFlagged, "FirstNameFlagged");
+            Assert.False(page.LastNameFlagged, "LastNameFlagged");
+            Assert.False(page.OwnerNameFlagged, "OwnerNameFlagged");
+            Assert.False(page.ParticipantIdFlagged, "ParticipantIdFlagged");
+            Assert.False(page.HireDateFlagged, "HireDateFlagged");
+
+            var list = ParticipantsList.Load().FilterById(participantManager.EquityHolderCode);
+            Assert.AreEqual(1, list.Count);
+        }
+
+        /// <summary>
+        /// 1. Create new participant
+        /// 2. Add information to the Contact page
+        /// 3. Click "Save"
+        /// 4. Add more information to the Contact page
+        /// 5. Reopen the Contact page
+        /// 6. Check if the information has been saved
+        /// </summary>        
+        [Test] // Bug 30253:UX - IS4327 Unable to save participant address information
+        [Priority(1)]
+        public void ParticipantContactSavingAddressInformation_TC30886()
+        {
+            NewParticipantProfile newParticipantPage = NewParticipantProfile.Load();
+            newParticipantPage.EnterFirstName(participantManager.FirstName);
+            newParticipantPage.EnterLastName(participantManager.LastName);
+            newParticipantPage.EnterParticipantId(participantManager.EquityHolderCode);
+            newParticipantPage.EnterHiredOn(participantManager.HireDate);
+
+            String newParticipantHomeAddress = StaticRandom.GetString();
+            NewParticipantContact newParticipantContactPage = NewParticipantTabBar.OpenContact();
+            newParticipantContactPage.EnterHomeAddress1(newParticipantHomeAddress);
+            NewParticipantActions.Save();
+
+            ParticipantDetailsContact participantContactPage = ParticipantDetailsTabBar.OpenContact();
+            string email = StaticRandom.GetString() + "@example.com";
+            string homePhone = StaticRandom.GetInt(111111, 1000000).ToString();
+            string workPhone = StaticRandom.GetInt(111111, 1000000).ToString();
+            string homeAddress1 = StaticRandom.GetString();
+            string workAddress1 = StaticRandom.GetString();
+            participantContactPage.EnterEmail(email).EnterHomePhone(homePhone).EnterWorkPhone(workPhone);
+            participantContactPage.EnterHomeAddress1(homeAddress1).EnterResidentialAddressAsOf("1/1/2001");
+            participantContactPage.EnterWorkAddress1(workAddress1).EnterWorkAddressAsOf("1/1/2001");
+            ParticipantDetailsActions.Save();
+
+            participantManager.Open();
+            var reopenendParticipantContactPage = ParticipantDetailsTabBar.OpenContact();
+            Assert.AreEqual(email, reopenendParticipantContactPage.Email);
+            Assume.That(reopenendParticipantContactPage.HomePhone, Is.EqualTo(homePhone), "Bug 31016:UX - Unable to save participant home phone number");
+            Assert.AreEqual(workPhone, reopenendParticipantContactPage.WorkPhone);
+            Assert.AreEqual(homeAddress1, reopenendParticipantContactPage.HomeAddress1);
+            Assert.AreEqual(workAddress1, reopenendParticipantContactPage.WorkAddress1);
+        }
+
+        /// <summary>
+        /// 1. Create a new participant
+        /// 2. Add home address and home phone number to the Contact page
+        /// 3. Click "Save"
+        /// 4. Open the participant's Contact page
+        /// 5. Change the home phone number
+        /// 6. Click "Save"
+        /// 7. Reopen the participant's Contact page
+        /// 8. Check if the home phone number has been saved
+        /// </summary>        
+        [Test]
+        public void ParticipantContactSavingHomePhone()
+        {
+            NewParticipantProfile newParticipantPage = NewParticipantProfile.Load();
+            newParticipantPage.EnterFirstName(participantManager.FirstName);
+            newParticipantPage.EnterLastName(participantManager.LastName);
+            newParticipantPage.EnterParticipantId(participantManager.EquityHolderCode);
+            newParticipantPage.EnterHiredOn(participantManager.HireDate);
+
+            string newParticipantHomeAddress = StaticRandom.GetString();
+            string newParticipantHomePhone = StaticRandom.GetInt(11111111, 100000000).ToString();
+            NewParticipantContact newParticipantContactPage = NewParticipantTabBar.OpenContact();
+            newParticipantContactPage.EnterHomeAddress1(newParticipantHomeAddress);
+            newParticipantContactPage.EnterHomePhone(newParticipantHomePhone);
+            NewParticipantActions.Save();
+
+            ParticipantDetailsContact participantContactPage = ParticipantDetailsTabBar.OpenContact();
+            Assert.AreEqual(newParticipantHomePhone, participantContactPage.HomePhone);
+            string homePhone = StaticRandom.GetInt(11111111, 100000000).ToString();
+            participantContactPage.EnterHomePhone(homePhone);
+            participantContactPage.EnterResidentialAddressAsOf("1/1/2001");
+            ParticipantDetailsActions.Save();
+
+            participantManager.Open();
+            var reopenendParticipantContactPage = ParticipantDetailsTabBar.OpenContact();
+
+            Assume.That(reopenendParticipantContactPage.HomePhone, Is.EqualTo(homePhone),
+                "Bug 31016:UX - Unable to save participant home phone number");
+        }
+
+        [Test]
+        [Priority(2)]
+        public void SavingParticipantAddressWithBlankAsOfDate_TC22237()
+        {
+            NewParticipantProfile.Load();
+            NewParticipantProfile.EnterFirstName(participantManager.FirstName);
+            NewParticipantProfile.EnterLastName(participantManager.LastName);
+            NewParticipantProfile.EnterParticipantId(participantManager.EquityHolderCode);
+            NewParticipantProfile.EnterHiredOn(participantManager.HireDate);
+
+            string address = StaticRandom.GetString();
+            ParticipantDetailsContact participantContactPage = ParticipantDetailsTabBar.OpenContact();
+            participantContactPage.EnterHomeAddress1(address);
+            NewParticipantActions.Save();
+
+            participantManager.Open();
+            ParticipantDetailsContact reopenendParticipantContactPage = ParticipantDetailsTabBar.OpenContact();
+            var historyModal = reopenendParticipantContactPage.OpenResidenceAddressHistory();
+            Assert.That(historyModal.Addresses, Has.Count.EqualTo(1));
+
+            Assume.That(historyModal.Addresses.First().AsOfAsDateTime, Is.EqualTo(DateTime.Today),
+                "Bug 31395:UX - Wrong \"As Of\" date in Residence Address History");
+        }
+
+        [Test]
+        public void SaveAndExitMustOpenListPage()
+        {
+            NewParticipantProfile.Load();
+            NewParticipantProfile.EnterFirstName(participantManager.FirstName);
+            NewParticipantProfile.EnterLastName(participantManager.LastName);
+            NewParticipantProfile.EnterParticipantId(participantManager.EquityHolderCode);
+            NewParticipantProfile.EnterHiredOn(participantManager.HireDate);
+
+            Assume.That(NewParticipantActions.SaveAndExit, Throws.Nothing,
+                "Bug 31210:UX - When creating a participant, \"Save & Exit\" doesn't return to the participant list");
+        }
+
+        [Test]
+        [Priority(1)]
+        // Bug 35463:UX - Tax ID field on Participant Profile Details page should be enabled by default when creating a new participant
+        public void TaxIdMustBeHidden_TC31915()
+        {
+            participantManager.TaxId = GetNextName();
+            participantManager.Create();
+
+            var profile = participantManager.Open();
+            Assert.False(profile.TaxIdVisible);
+
+            profile.ViewTaxId();
+            Assert.True(profile.TaxIdVisible);
+
+            profile.HideTaxId();
+            Assert.False(profile.TaxIdVisible);
+        }
+
+        [Test]
+        [Priority(2)]
+        public void ParticipantCreateNewContactAddressLine4_TC33644()
+        {
+            var addressLine1 = GetNextName();
+            var addressLine2 = GetNextName();
+            var addressLine3 = GetNextName();
+            var addressLine4 = GetNextName();
+
+            participantManager = new ParticipantManager(Driver, SecuredPage)
+            {
+                HomeAddress1 = addressLine1,
+                HomeAddress2 = addressLine2,
+                HomeAddress3 = addressLine3,
+                HomeAddress4 = addressLine4,
+            };
+
+            participantManager.Create();
+            var participantDetailsContact = ParticipantDetailsTabBar.OpenContact();
+            Assert.Multiple(() =>
+            {
+                Assert.That(participantDetailsContact.HomeAddress1, Is.EqualTo(addressLine1));
+                Assert.That(participantDetailsContact.HomeAddress2, Is.EqualTo(addressLine2));
+                Assert.That(participantDetailsContact.HomeAddress3, Is.EqualTo(addressLine3));
+                Assert.That(participantDetailsContact.HomeAddress4, Is.EqualTo(addressLine4));
+            });
+        }
+
+        [Test]
+        [Priority(1)]
+        public void NoPasswordFieldsInNewParticipantProfile_TC32443()
+        {
+            NewParticipantProfile.Load();
+            Assert.That(NewParticipantProfile.ParticipantId, Is.Empty);
+            Assert.That(NewParticipantProfile.TaxId, Is.Empty);
+            Assert.That(NewParticipantProfile.PasswordElements, Is.Empty);
+            Assert.That(NewParticipantProfile.InputElements, Is.Not.Empty);
+            Assert.That(NewParticipantProfile.ParticipantIdIsPasswordField, Is.False);
+            Assert.That(NewParticipantProfile.TaxIdIsPasswordField, Is.False);
+        }
+
+
+        [Test]
+        [Priority(1)]
+        public void NoPasswordFieldsInParticipantProfile_TC32443()
+        {
+            var page = FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
+            Assert.That(page.PasswordElements, Is.Empty);
+            Assert.That(page.InputElements, Is.Not.Empty);
+        }
+    }
+}

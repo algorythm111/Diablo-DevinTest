@@ -1,0 +1,19 @@
+﻿<!-- modal header -->
+<div class="modal-header">
+    <h3 class="modal-title">Confirmation</h3>
+</div>
+
+<!-- modal body -->
+<div class="modal-body">
+
+    <p ng-if="ctrl.showingExtraInfo">Event Processing Completed: {{::ctrl.eventsProcessed}} {{::ctrl.processedType}} Event(s), {{::ctrl.rsuDeferralsProcessed}} {{::ctrl.eventType}} Deferral(s), {{::ctrl.securityIssuesProcessed}} Security Issue(s) Created.</p>
+    <p ng-if="!ctrl.showingExtraInfo">Event Processing Completed: {{::ctrl.eventsProcessed}} {{::ctrl.processedType}} Event(s).</p>
+
+</div>
+
+<!-- modal footer -->
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.okAndRedirect()">
+        OK
+    </button>
+</div>

@@ -1,0 +1,36 @@
+﻿.login-form {
+  margin-top: 12rem;
+}
+
+.login-form-logo {
+  display: block;
+  margin: 0 auto 2rem auto;
+}
+
+.login-btn {
+  background-color: #e97132;
+  color: white;
+}
+
+.login-panel {
+  border-color: #748786;
+  border-width: 4px;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.login-link a {
+  color: #e97132;
+}
+
+.login-body {
+  background-color: white;
+}
+
+.login-error {
+  color: red;
+  font-weight: bold;
+  text-align: center;
+}
+
+/*# sourceMappingURL=login-legacy.css.map */

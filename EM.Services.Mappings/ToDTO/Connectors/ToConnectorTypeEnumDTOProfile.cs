@@ -1,0 +1,20 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Connectors.Enums;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.ToDTO.Connectors.Enums
+{
+    /// <summary>
+    /// ConnectorType to string
+    /// </summary>
+    public class ToConnectorTypeEnumDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<ConnectorType, string>().ConvertUsing(src => src.GetDescription());
+        }
+    }
+}

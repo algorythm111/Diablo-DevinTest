@@ -1,0 +1,30 @@
+﻿@using System.Configuration
+@using System.Web.Optimization
+@{
+    Layout = null;
+    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    @if (companyName.ToLower() == "baml")
+    {
+        <meta http-equiv="X-UA-Compatible" content="IE=9; IE=10; IE=11; IE=edge">
+    }
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title</title>
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+    @Styles.Render("~/Content/primaryCss")
+    @RenderSection("AddStyles", required: false)
+
+    @RenderSection("AddHeadScripts", required: false)
+</head>
+<body class="@(companyName.ToLower())">
+    @RenderBody()
+    @RenderSection("AddScripts", required: false)
+</body>
+</html>

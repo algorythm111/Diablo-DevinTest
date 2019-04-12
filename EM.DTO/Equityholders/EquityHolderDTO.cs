@@ -1,0 +1,49 @@
+﻿using System;
+using System.Collections.Generic;
+using EM.DTO.Common;
+using EM.DTO.Taxes;
+
+namespace EM.DTO.Equityholders
+{
+    public class EquityHolderDTO
+    {
+        public int Id { get; set; }
+        public string FirstName { get; set; }
+        public string MiddleName { get; set; }
+        public string LastName { get; set; }
+        public string DisplayName { get; set; }
+        public string EquityHolderCode { get; set; }
+        public string OwnerName { get; set; }
+        public string NickName { get; set; }
+        public string TaxID { get; set; }
+        public string EmailAddress { get; set; }
+        public string ReferenceField { get; set; }
+        public DateTime? DateOfBirth { get; set; }
+        public DateTime? RetirementEligibilityDate { get; set; }
+        public string TransferAgentAccountNumber { get; set; }
+        public string Comments { get; set; }
+        public int UserId { get; set; }
+        public int CompanyId { get; set; }
+
+        public AddressDTO ResidentialAddress { get; set; }
+        public AddressDTO BusinessAddress { get; set; }
+        public EquityHolderInfoDTO EquityHolderInfo { get; set; }
+        public EquityHolderCompanyInfoDTO EquityHolderCompanyInfo { get; set; }
+        public List<TaxWithholdingDTO> TaxWithholdings { get; set; }
+        public List<CompensationEntryDTO> CompensationHistory { get; set; }
+
+        public DateTime AsOfDate { get; set; }
+
+        public EquityHolderBrokerDataDTO EquityHolderBrokerData { get; set; }
+
+        public EquityHolderDTO()
+        {
+            ResidentialAddress = new AddressDTO { AddressType = "Residential"};
+            BusinessAddress = new AddressDTO { AddressType = "Work" };
+            EquityHolderInfo = new EquityHolderInfoDTO();
+            EquityHolderCompanyInfo = new EquityHolderCompanyInfoDTO();
+            TaxWithholdings = new List<TaxWithholdingDTO>();
+            CompensationHistory = new List<CompensationEntryDTO>();
+        }
+    }
+}

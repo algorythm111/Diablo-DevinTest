@@ -1,0 +1,791 @@
+﻿<div ng-form="transactionsForm">
+    <div class="row">
+        <div class="bottom-buffer col-sm-1 pull-right">
+            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+
+            <uib-accordion close-others="false">
+
+                <!-- Exercise Settings -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.exerciseSettings.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border">Exercise Settings</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.exerciseSettings.open, 'glyphicon-chevron-right': !ctrl.exerciseSettings.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="form form-group">
+                                    <label class="control-label" for="securityList">EXERCISE PACKAGE</label>
+                                    <select name="name" ng-model="ctrl.planService.planDetail.exercisePackage" class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-options="item for item in ctrl.planService.planExercisePackageList" id="securityList"></select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-1">
+                                <label class="row_leader">ISO</label>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="isoAllowEarlyExercise" ng-model="(ctrl.planService.planProvisions | filter:{awardType:'ISO'})[0].allowEarlyExercise">
+                                    <label class="control-label" for="isoAllowEarlyExercise">Allow early exercise</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="isoRequireExerciseApproval" ng-model="(ctrl.planService.planProvisions | filter:{awardType:'ISO'})[0].requireExerciseApproval">
+                                    <label class="control-label" for="isoRequireExerciseApproval">Require exercise approval</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1">
+                                <label class="row_leader">NQSO</label>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="nqsoAllowEarlyExercise" ng-model="(ctrl.planService.planProvisions | filter:{awardType:'NQSO'})[0].allowEarlyExercise">
+                                    <label class="control-label" for="nqsoAllowEarlyExercise">Allow early exercise</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="nqsoRequireExerciseApproval" ng-model="(ctrl.planService.planProvisions | filter:{awardType:'NQSO'})[0].requireExerciseApproval">
+                                    <label class="control-label" for="nqsoRequireExerciseApproval">Require exercise approval</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1">
+                                <label class="row_leader">CSAR</label>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="csarAllowEarlyExercise" ng-model="(ctrl.planService.planProvisions | filter:{awardType:'CSAR'})[0].allowEarlyExercise">
+                                    <label class="control-label" for="csarAllowEarlyExercise">Allow early exercise</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="csarRequireExerciseApproval" ng-model="(ctrl.planService.planProvisions | filter:{awardType:'CSAR'})[0].requireExerciseApproval">
+                                    <label class="control-label" for="csarRequireExerciseApproval">Require exercise approval</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1">
+                                <label class="row_leader">SSAR</label>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="ssarAllowEarlyExercise" ng-model="(ctrl.planService.planProvisions | filter:{awardType:'SSAR'})[0].allowEarlyExercise">
+                                    <label class="control-label" for="ssarAllowEarlyExercise">Allow early exercise</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="ssarRequireExerciseApproval" ng-model="(ctrl.planService.planProvisions | filter:{awardType:'SSAR'})[0].requireExerciseApproval">
+                                    <label class="control-label" for="ssarRequireExerciseApproval">Require exercise approval</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1">
+                                <label class="row_leader">PNQ</label>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="pnqAllowEarlyExercise" ng-model="(ctrl.planService.planProvisions | filter:{awardType:'PNQ'})[0].allowEarlyExercise">
+                                    <label class="control-label" for="pnqAllowEarlyExercise">Allow early exercise</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="pnqRequireExerciseApproval" ng-model="(ctrl.planService.planProvisions | filter:{awardType:'PNQ'})[0].requireExerciseApproval">
+                                    <label class="control-label" for="pnqRequireExerciseApproval">Require exercise approval</label>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+                <!-- Tax Payment -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.taxPayment.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border">Tax Payment</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.taxPayment.open, 'glyphicon-chevron-right': !ctrl.taxPayment.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <div class="col-sm-4"></div>
+                            <div class="col-sm-2">
+                                <label>Default</label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label>Default During Blackout</label>
+                            </div>
+                        </div>
+                        <div ng-repeat="taxConfig in ctrl.planService.planTaxPaymentConfigs | orderBy:['awardType','taxEvent'] track by taxConfig.awardType+taxConfig.taxEvent">
+                            <div class="row bottom-buffer-lg">
+                                <div class="col-sm-1 top-buffer10">
+                                    <label>{{taxConfig.awardType}}</label>
+                                </div>
+
+                                <div class="col-sm-3 top-buffer10">
+                                    {{taxConfig.taxEvent}}
+                                </div>
+
+                                <div class="col-sm-2">
+                                    <select class="form-control input-sm" id="{{taxConfig.awardType}}{{taxConfig.taxEvent}}TaxEvent" ng-model="taxConfig.defaultTaxPaymentMethod">
+                                        <option value="" ng-show="ctrl.showTaxOption(taxConfig.taxEvent, '', true, taxConfig.defaultTaxPaymentMethod)"></option>
+                                        <option value="Cash/Check" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,'Cash/Check')">Cash/Check</option>
+                                        <option value="From Account" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,'From Account')">From Account</option>
+                                        <option value="Payroll Withholding" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,'Payroll Withholding')">Payroll Withholding</option>
+                                        <option value="Loan" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,'Loan')">Loan</option>
+                                        <option value="Sell to Cover" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,'Sell to Cover')">Sell to Cover</option>
+                                        <option value="Withhold to Cover" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,'Withhold to Cover')">Withhold to Cover</option>
+                                    </select>
+                                </div>
+
+
+                                <div class="col-sm-2">
+                                    <select class="form-control input-sm" id="{{taxConfig.awardType}}{{taxConfig.taxEvent}}DuringBlackout" ng-model="taxConfig.defaultTaxPaymentMethodDuringBlackout">
+                                        <option value="" ng-show="ctrl.showTaxOption(taxConfig.taxEvent, '', true, taxConfig.defaultTaxPaymentMethod)"></option>
+                                        <option value="Cash/Check" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,'Cash/Check')">Cash/Check</option>
+                                        <option value="From Account" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,'From Account')">From Account</option>
+                                        <option value="Payroll Withholding" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,'Payroll Withholding')">Payroll Withholding</option>
+                                        <option value="Loan" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,'Loan')">Loan</option>
+                                        <option value="Sell to Cover" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,'Sell to Cover')">Sell to Cover</option>
+                                        <option value="Withhold to Cover" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,'Withhold to Cover')">Withhold to Cover</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-sm-3">
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="{{taxConfig.taxEvent}}{{taxConfig.awardType}}ParticipantCanChooseTaxPayment"
+                                               ng-model="taxConfig.participantTaxPaymentElectionPermitted">
+                                        <label class="control-label" for="{{taxConfig.taxEvent}}{{taxConfig.awardType}}ParticipantCanChooseTaxPayment">
+                                            Participant Can Choose Tax Payment
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row" ng-show="taxConfig.participantTaxPaymentElectionPermitted">
+                                <div class="well">
+                                    <div class="row">
+                                        <label>TAX PAYMENT METHODS</label>
+                                    </div>
+
+                                    <div class="row">
+                                        <div ng-repeat="paymentitem in ctrl.rowOnePaymentItems">
+                                            <div class="col-sm-2" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,paymentitem)">
+                                                <div class="checkbox checkbox-primary">
+                                                    <input type="checkbox" id="taxPaymentElectionChoices1-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}"
+                                                           checklist-model="taxConfig.taxPaymentElectionChoices" checklist-value="paymentitem" />
+                                                    <label class="control-label"
+                                                           for="taxPaymentElectionChoices1-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}">{{paymentitem}}</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div ng-repeat="paymentitem in ctrl.rowTwoPaymentItems">
+                                            <div class="col-sm-2" ng-show="ctrl.showTaxOption(taxConfig.taxEvent,paymentitem)">
+                                                <div class="checkbox checkbox-primary">
+                                                    <input type="checkbox" id="taxPaymentElectionChoices2-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}"
+                                                           checklist-model="taxConfig.taxPaymentElectionChoices" checklist-value="paymentitem" />
+                                                    <label class="control-label"
+                                                           for="taxPaymentElectionChoices2-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}">{{paymentitem}}</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-sm-2">
+                                            <label>Election period opens</label>
+                                        </div>
+                                        <div class="col-sm-1">
+                                            <div class="form form-group">
+                                                <input type="number" id="electionperiodOpensDays" class="form-control input-sm" element-modifier="inputValModifier"
+                                                       ng-model="taxConfig.openElectionDaysBeforeTaxEvent" min="0" ng-required="taxConfig.participantTaxPaymentElectionPermitted"
+                                                       name="electionperiodOpensDays-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}"/>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-2">
+                                            <label>days and closes</label>
+                                        </div>
+                                        <div class="col-sm-1">
+                                            <div class="form form-group">
+                                                <input type="number" id="electionperiodClosesDays" class="form-control input-sm" element-modifier="inputValModifier"
+                                                       ng-model="taxConfig.closeElectionDaysBeforeTaxEvent" min="0"  ng-required="taxConfig.participantTaxPaymentElectionPermitted"
+                                                       name="electionperiodClosesDays-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}"/>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-2">
+                                            <label>days before the tax event</label>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+                <!-- Exercise Payment + Share Elections -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.shareElections.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border">Exercise Payment + Share Elections</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.shareElections.open, 'glyphicon-chevron-right': !ctrl.shareElections.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <div class="col-sm-3 col-sm-offset-1">
+                                <label>GRANT PAYMENT METHOD</label>
+                            </div>
+                            <div class="col-sm-3">
+                                <label>TAX PAYMENT METHOD</label>
+                            </div>
+                            <div class="col-sm-3">
+                                <label>SHARE ELECTION</label>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- NQSO -->
+                        <div>
+                            <div ng-repeat="nqso in ctrl.planService.planExercisePaymentShareElections | filter: {awardType: 'NQSO'}">
+                                <div class="row">
+                                    <div class="col-sm-1">
+                                        <label>NQSO</label>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoGrantPaymentCashCheck" checklist-model="nqso.allowedGrantPaymentMethods" value="Cash/Check">
+                                            <label class="control-label" for="nqsoGrantPaymentCashCheck">Cash/Check</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoTaxPaymentCashCheck" checklist-model="nqso.allowedTaxPaymentMethods" value="Cash/Check">
+                                            <label class="control-label" for="nqsoTaxPaymentCashCheck">Cash/Check</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoShareELectionSellAll" checklist-model="nqso.allowedShareElectionMethods" value="Sell All">
+                                            <label class="control-label" for="nqsoShareELectionSellAll">Sell All</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoGrantPaymentFromAccount" checklist-model="nqso.allowedGrantPaymentMethods" value="From Account">
+                                            <label class="control-label" for="nqsoGrantPaymentFromAccount">From Account</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoTaxPaymentFromAccount" checklist-model="nqso.allowedTaxPaymentMethods" value="From Account">
+                                            <label class="control-label" for="nqsoTaxPaymentFromAccount">From Account</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoShareELectionSellRemaining" checklist-model="nqso.allowedShareElectionMethods" value="Sell Remaining">
+                                            <label class="control-label" for="nqsoShareELectionSellRemaining">Sell Remaining</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoGrantPaymentPayrollWithholding" checklist-model="nqso.allowedGrantPaymentMethods" value="Payroll Withholding">
+                                            <label class="control-label" for="nqsoGrantPaymentPayrollWithholding">Payroll Withholding</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoTaxPaymentPayrollWithholding" checklist-model="nqso.allowedTaxPaymentMethods" value="Payroll Withholding">
+                                            <label class="control-label" for="nqsoTaxPaymentPayrollWithholding">Payroll Withholding</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoGrantPaymentLoan" checklist-model="nqso.allowedGrantPaymentMethods" value="Loan">
+                                            <label class="control-label" for="nqsoGrantPaymentLoan">Loan</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoTaxPaymentLoan" checklist-model="nqso.allowedTaxPaymentMethods" value="Loan">
+                                            <label class="control-label" for="nqsoTaxPaymentLoan">Loan</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoGrantPaymentSellToCover" checklist-model="nqso.allowedGrantPaymentMethods" value="Sell to Cover">
+                                            <label class="control-label" for="nqsoGrantPaymentSellToCover">Sell to Cover</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoTaxPaymentSellToCover" checklist-model="nqso.allowedTaxPaymentMethods" value="Sell to Cover">
+                                            <label class="control-label" for="nqsoTaxPaymentSellToCover">Sell to Cover</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoGrantPaymentWithholdToCover" checklist-model="nqso.allowedGrantPaymentMethods" value="Withhold to Cover">
+                                            <label class="control-label" for="nqsoGrantPaymentWithholdToCover">Withhold to Cover</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoTaxPaymentWithholdToCover" checklist-model="nqso.allowedTaxPaymentMethods" value="Withhold to Cover">
+                                            <label class="control-label" for="nqsoTaxPaymentWithholdToCover">Withhold to Cover</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoGrantPaymentStockSwap" checklist-model="nqso.allowedGrantPaymentMethods" value="Stock Swap">
+                                            <label class="control-label" for="nqsoGrantPaymentStockSwap">Stock Swap</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="nqsoTaxPaymentStockSwap" checklist-model="nqso.allowedTaxPaymentMethods" value="Stock Swap">
+                                            <label class="control-label" for="nqsoTaxPaymentStockSwap">Stock Swap</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <hr />
+                            </div>
+                        </div>
+
+
+                        <!-- ISO -->
+                        <div>
+                            <div ng-repeat="iso in ctrl.planService.planExercisePaymentShareElections | filter: {awardType: 'ISO'}">
+                                <div class="row">
+                                    <div class="col-sm-1">
+                                        <label>ISO</label>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoGrantPaymentCashCheck" checklist-model="iso.allowedGrantPaymentMethods" value="Cash/Check">
+                                            <label class="control-label" for="isoGrantPaymentCashCheck">Cash/Check</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoTaxPaymentCashCheck" checklist-model="iso.allowedTaxPaymentMethods" value="Cash/Check">
+                                            <label class="control-label" for="isoTaxPaymentCashCheck">Cash/Check</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoFromSaleProceeds" checklist-model="iso.allowedShareElectionMethods" value='Sell All'>
+                                            <label class="control-label" for="isoFromSaleProceeds">Sell All</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoGrantPaymentFromAccount" checklist-model="iso.allowedGrantPaymentMethods" value="From Account">
+                                            <label class="control-label" for="isoGrantPaymentFromAccount">From Account</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoTaxPaymentFromAccount" checklist-model="iso.allowedTaxPaymentMethods" value="From Account">
+                                            <label class="control-label" for="isoTaxPaymentFromAccount">From Account</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoShareElectionSellRemaining" checklist-model="iso.allowedShareElectionMethods" value="Sell Remaining">
+                                            <label class="control-label" for="isoShareElectionSellRemaining">Sell Remaining</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoGrantPaymentPayrollWithholding" checklist-model="iso.allowedGrantPaymentMethods" value="Payroll Withholding">
+                                            <label class="control-label" for="isoGrantPaymentPayrollWithholding">Payroll Withholding</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoTaxPaymentPayrollWithholding" checklist-model="iso.allowedTaxPaymentMethods" value="Payroll Withholding">
+                                            <label class="control-label" for="isoTaxPaymentPayrollWithholding">Payroll Withholding</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoGrantPaymentLoan" checklist-model="iso.allowedGrantPaymentMethods" value="Loan">
+                                            <label class="control-label" for="isoGrantPaymentLoan">Loan</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoTaxPaymentLoan" checklist-model="iso.allowedTaxPaymentMethods" value="Loan">
+                                            <label class="control-label" for="isoTaxPaymentLoan">Loan</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoGrantPaymentSellToCover" checklist-model="iso.allowedGrantPaymentMethods" value="Sell to Cover">
+                                            <label class="control-label" for="isoGrantPaymentSellToCover">Sell to Cover</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoTaxPaymentSellToCover" checklist-model="iso.allowedTaxPaymentMethods" value="Sell to Cover">
+                                            <label class="control-label" for="isoTaxPaymentSellToCover">Sell to Cover</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoGrantPaymentWithholdToCover" checklist-model="iso.allowedGrantPaymentMethods" value="Withhold to Cover">
+                                            <label class="control-label" for="isoGrantPaymentWithholdToCover">Withhold to Cover</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoTaxPaymentWithholdToCover" checklist-model="iso.allowedTaxPaymentMethods" value="Withhold to Cover">
+                                            <label class="control-label" for="isoTaxPaymentWithholdToCover">Withhold to Cover</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoGrantPaymentStockSwap" checklist-model="iso.allowedGrantPaymentMethods" value="Stock Swap">
+                                            <label class="control-label" for="isoGrantPaymentStockSwap">Stock Swap</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="isoTaxPaymentStockSwap" checklist-model="iso.allowedTaxPaymentMethods" value="Stock Swap">
+                                            <label class="control-label" for="isoTaxPaymentStockSwap">Stock Swap</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <hr />
+                            </div>
+                        </div>
+
+                        <!-- SSAR -->
+                        <div>
+                            <div ng-repeat="ssar in ctrl.planService.planExercisePaymentShareElections | filter: {awardType: 'SSAR'}">
+
+
+                                <div class="row">
+                                    <div class="col-sm-1">
+                                        <label>SSAR</label>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="ssarTaxPaymentCashCheck" checklist-model="ssar.allowedTaxPaymentMethods" value="Cash/Check">
+                                            <label class="control-label" for="ssarTaxPaymentCashCheck">Cash/Check</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <!--<div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="ssarShareElectionRemaining" checklist-model="ssar.allowedShareElectionMethods" value="Sell Remaining">
+                                            <label class="control-label" for="ssarShareElectionRemaining">Sell Remaining</label>
+                                        </div>-->
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="ssarShareElectionSellAll" checklist-model="ssar.allowedShareElectionMethods" value="Sell All">
+                                            <label class="control-label" for="ssarShareElectionSellAll">Sell All</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="ssarTaxPaymentFromAccount" checklist-model="ssar.allowedTaxPaymentMethods" value="From Account">
+                                            <label class="control-label" for="ssarTaxPaymentFromAccount">From Account</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="ssarShareElectionRemaining" checklist-model="ssar.allowedShareElectionMethods" value="Sell Remaining">
+                                            <label class="control-label" for="ssarShareElectionRemaining">Sell Remaining</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="ssarTaxPaymentPayrollWithholding" checklist-model="ssar.allowedTaxPaymentMethods" value="Payroll Withholding">
+                                            <label class="control-label" for="ssarTaxPaymentPayrollWithholding">Payroll Withholding</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="ssarTaxPaymentLoan" checklist-model="ssar.allowedTaxPaymentMethods" value="Loan">
+                                            <label class="control-label" for="ssarTaxPaymentLoan">Loan</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="ssarTaxPaymentSellToCover" checklist-model="ssar.allowedTaxPaymentMethods" value="Sell to Cover">
+                                            <label class="control-label" for="ssarTaxPaymentSellToCover">Sell to Cover</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="ssarTaxPaymentWHTC" checklist-model="ssar.allowedTaxPaymentMethods" value="Withhold to Cover">
+                                            <label class="control-label" for="ssarTaxPaymentWHTC">Withhold to Cover</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <hr />
+
+                            </div>
+                        </div>
+
+                        <!-- CSAR -->
+                        <div>
+                            <div ng-repeat="csar in ctrl.planService.planExercisePaymentShareElections | filter: {awardType: 'CSAR'}">
+
+
+                                <div class="row">
+                                    <div class="col-sm-1">
+                                        <label>CSAR</label>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="csarTaxPaymentCashCheck" checklist-model="csar.allowedTaxPaymentMethods" value="Cash/Check">
+                                            <label class="control-label" for="csarTaxPaymentCashCheck">Cash/Check</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="csarTaxPaymentFromAccount" checklist-model="csar.allowedTaxPaymentMethods" value="From Account">
+                                            <label class="control-label" for="csarTaxPaymentFromAccount">From Account</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="csarTaxPaymentPayrollWithholding" checklist-model="csar.allowedTaxPaymentMethods" value="Payroll Withholding">
+                                            <label class="control-label" for="csarTaxPaymentPayrollWithholding">Payroll Withholding</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-1"></div>
+                                    <div class="col-sm-3"></div>
+                                    <div class="col-sm-3">
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="csarTaxPaymentLoan" checklist-model="csar.allowedTaxPaymentMethods" value="Loan">
+                                            <label class="control-label" for="csarTaxPaymentLoan">Loan</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3"></div>
+                                </div>
+
+
+                            </div>
+                        </div>
+
+
+
+
+
+                    </div>
+
+                </uib-accordion-group>
+
+                <!-- RS Tax Election Text -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.rsPortalSettings.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border">RS Portal Configuration</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.rsPortalSettings.open, 'glyphicon-chevron-right': !ctrl.rsPortalSettings.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-12">
+                                <p>Initial Tax Election confirmation text. Text to present to employee when the initial RS Tax Election is required:</p>
+                                <textarea rows="6" class="form-control" ng-model="ctrl.planService.planDetail.taxElectionText.initialTaxElectionText" ng-maxlength="1000"></textarea>
+                            </div>
+                        </div>
+                        <hr/>
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-12">
+                                <p>Change Tax Election confirmation text. Text to present to employee when there is an opportunity to change the current RS Tax Election:</p>
+                                <textarea rows="6" class="form-control" ng-model="ctrl.planService.planDetail.taxElectionText.changeTaxElectionText" ng-maxlength="1000"></textarea>
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-12">
+                                <p>Submit Tax Election confirmation text. Text to present to employee when a RS Tax Election is about to be submitted:</p>
+                                <textarea rows="6" class="form-control" ng-model="ctrl.planService.planDetail.taxElectionText.submitTaxElectionText" ng-maxlength="1000"></textarea>
+                            </div>
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+
+            <!-- Restricted Stock Deferrals -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.rsDeferral.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border">Restricted Stock Deferrals</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.rsDeferral.open, 'glyphicon-chevron-right': !ctrl.rsDeferral.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <div>
+                                <label>RELEASE TERM SELECTION</label>
+                            </div>
+                            <div class="radio radio-primary input-group">
+                                <input type="radio" name="optionReleaseTermSelection" ng-model="ctrl.planService.planDetail.releaseTerm.releaseTermType" id="terminationOnTerm" value="On Termination">
+                                <label class="control-label" for="terminationOnTerm">On termination</label>
+                            </div>
+                            <div class="radio radio-primary input-group transactions-date-picker-group">
+                                <input type="radio" name="optionReleaseTermSelection" ng-model="ctrl.planService.planDetail.releaseTerm.releaseTermType" id="terminationOnDate" value="Date">
+                                <label class="control-label">
+                                    On date:
+                                </label>
+                                <date-picker-input input-id="restrictedStockDeferralOnDate" input-name="restrictedStockDeferralOnDate" is-required="false"
+                                                   date-model="ctrl.planService.planDetail.releaseTerm.releaseDate"></date-picker-input>
+                            </div>
+                            <div class="radio radio-primary form-inline form-group">
+                                <input type="radio" name="optionReleaseTermSelection" ng-model="ctrl.planService.planDetail.releaseTerm.releaseTermType" id="terminationInYears" value="Years">
+                                <label>
+                                        In <input type="number" id="releaseTermYears" ng-model="ctrl.planService.planDetail.releaseTerm.releaseYears" element-modifier="inputValModifier"
+                                                  name="releaseTermYears" 
+                                              class="form-control input-sm"/> years
+                                </label>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+
+            </uib-accordion>
+        </div>
+    </div>
+</div>

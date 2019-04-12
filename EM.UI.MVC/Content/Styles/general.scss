@@ -1,0 +1,496 @@
+﻿@import "sass_vars.scss";
+
+::-ms-clear {
+    display: none;
+}
+
+.no-padding {
+    padding: 0 !important;
+}
+
+.no-padding-right{
+    padding-right: 0 !important;
+}
+
+.no-padding-left {
+    padding-left: 0 !important;
+}
+.no-padding-bottom {
+    padding-bottom: 0 !important;
+}
+
+.no-padding-top {
+    padding-top: 0 !important;
+}
+
+.borderless td, .borderless th {
+    border: none !important;
+}
+
+.top-buffer {
+    margin-top: 10px;
+}
+
+.bottom-buffer {
+    margin-bottom: 10px !important;
+}
+
+.bottom-buffer-lg {
+    margin-bottom: 15px !important;
+}
+
+.left-buffer {
+    margin-left: 10px !important;
+}
+
+.left-buffer-sm {
+    margin-left: 5px;
+}
+
+.left-buffer-lg {
+    margin-left: 15px !important;
+}
+
+.right-buffer {
+    margin-right: 10px !important;
+}
+
+.right-buffer-lg {
+    margin-right: 15px !important;
+}
+
+.right-buffer-sm {
+    margin-right: 5px !important;
+}
+
+.certent-color {
+    color: $certent-primary;
+}
+
+.highlight {
+    color: $certent-primary;
+}
+
+.align-center {
+    text-align:center;
+}
+
+.align-right {
+    text-align: right;
+}
+
+.align-left{
+    text-align: left;
+}
+
+.no-border{
+    border: none;
+}
+
+.no-margin-top{
+    margin-top: 0 !important;
+}
+
+.no-margin-bottom{
+    margin-bottom: 0 !important;
+}
+
+.no-margin {
+    margin : 0;
+}
+
+.label-text {    
+    font-family: "Open Sans";
+    font-size: .82em;
+    color: $certent-text-light;
+    font-weight: 600;
+}
+
+// 
+.row-bottom-padding {
+    padding-bottom: 15px;
+}
+
+td.input-cell {
+    padding:0;
+}
+
+input.no-border-input {
+    height:100%;
+    width:100%;
+    border:none;
+}
+
+.quarter-length {
+    height: 25vh;
+}
+
+.half-length {
+    height: 50vh;
+}
+
+.three-fourth-length {
+    height: 75vh;
+}
+
+.full-length {
+    height: 100vh;
+}
+
+.master-detail {
+    width: 100%;
+    & .master {
+        width: 35%;
+        border-left: none;
+        padding: 15px 0 15px 15px;
+        & .master-header{
+            padding: 15px;
+            border: solid 1px $certent-card;
+            font-weight: 600;
+        }
+        & .master-body {
+            border-bottom: solid 1px $certent-card;
+            border-left: solid 1px $certent-card;
+            border-right: solid 1px $certent-card;
+            max-height: 500px;
+            min-height: 500px;
+            overflow: hidden;
+            &:hover {
+                overflow: scroll;
+            }
+            & .master-item {
+                padding: 15px;
+                cursor: pointer;
+                border-bottom: solid 1px $certent-card;
+                &:hover {
+                    background-color: $certent-card;
+                }
+                &.selected-item{
+                    background-color: $certent-primary;
+                    color: white
+                }
+            }
+        }
+    }
+    & .detail {
+        width: 65%;
+        border-right: none;
+        padding: 15px 15px 15px 0;
+        & .detail-header{
+            padding: 15px;
+            border-right: solid 1px $certent-card;
+            border-top: solid 1px $certent-card;
+            border-bottom: solid 1px $certent-card;
+            font-weight: 600;
+        }
+        & .detail-body {
+            max-height: 500px;
+            overflow: auto;
+            max-height: 500px;
+            min-height: 500px;
+            border-right: solid 1px $certent-card;
+            border-bottom: solid 1px $certent-card;
+            & .detail-item {
+                padding: 0 0 5px 15px;
+            }
+        }
+    }
+}
+
+.master-detail.master-20-80 {
+    width: 100%;
+    & .master {
+        width: 20%;
+        border-left: none;
+        padding: 15px 0 15px 15px;
+        & .master-header{
+            padding: 15px;
+            border: solid 1px $certent-card;
+            font-weight: 600;
+        }
+        & .master-body {
+            border-bottom: solid 1px $certent-card;
+            border-left: solid 1px $certent-card;
+            border-right: solid 1px $certent-card;
+            max-height: 500px;
+            min-height: 500px;
+            overflow: hidden;
+            &:hover {
+                overflow: scroll;
+            }
+            & .master-item {
+                padding: 15px;
+                cursor: pointer;
+                border-bottom: solid 1px $certent-card;
+                &:hover {
+                    background-color: $certent-card;
+                }
+                &.selected-item{
+                    background-color: $certent-primary;
+                    color: white
+                }
+            }
+        }
+    }
+    & .detail {
+        width: 80%;
+        border-right: none;
+        padding: 15px 15px 15px 0;
+        & .detail-header {
+            padding: 15px;
+            border-right: solid 1px $certent-card;
+            border-top: solid 1px $certent-card;
+            border-bottom: solid 1px $certent-card;
+            font-weight: 600;
+            & button {
+                margin-left: 4px;
+            }
+        }
+        & .detail-body {
+            max-height: 500px;
+            overflow: scroll;
+            max-height: 500px;
+            min-height: 500px;
+            border-right: solid 1px $certent-card;
+            border-bottom: solid 1px $certent-card;
+            & .detail-item {
+                padding: 0 0 5px 15px;
+            }
+        }
+    }
+}
+
+
+div.blocks p.block.bg-primary {
+    height: 20px;
+    line-height: 12px;
+    padding: 4px;
+    text-transform: uppercase;
+    margin: 1px;
+    font-size: 11px;
+}
+
+div.blocks .link-block {
+    border: 1px solid #bbb;
+    min-height: 150px;
+    max-height: 150px;
+    overflow-y: scroll;
+}
+
+div.form.vertical-align-checkbox{
+    margin-top:25px;
+}
+
+.top-buffer5 {
+    margin-top:5px !important;
+}
+.top-buffer10 {
+    margin-top:10px;
+}
+.top-buffer15 {
+    margin-top:15px;
+}
+.top-buffer20 {
+    margin-top:20px;
+}
+.top-buffer25 {
+    margin-top:25px;
+}
+.top-buffer30{
+    margin-top:30px;
+}
+
+.padding-left10{
+    padding-left: 10px;
+}
+
+.padding-right10{
+    padding-right: 10px;
+}
+
+.padding-left5{
+    padding-left: 5px;
+}
+
+.font-size16{
+    font-size: 16px; // for modal section title
+}
+
+.padding-right20 {
+    text-align: right;
+    padding-right:20px;
+    display: block;    
+}
+
+.text-centerblock{
+    text-align: center;
+    display: block;  
+}
+
+.vertical-align-middle {
+    vertical-align: middle !important;
+}
+
+.buffer15{
+    margin: 15px;
+}
+
+.disabled-btn {
+    background-color: #B0BEC5 !important;
+    border-color: #cccccc !important;
+    cursor: not-allowed !important;
+}
+
+.hyperlink-text {
+    color: #FF7934;
+    &:hover {
+      text-decoration: underline;
+      color: #F37130;
+    }
+}
+
+.d-inline{
+    display: inline;
+}
+
+.d-block {
+    display: block;
+}
+
+.z-index-default {
+    z-index: inherit !important;
+}
+
+.position-relative {
+    position: relative;
+}
+
+.float-left {
+    float:left;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.color-eeeeee {
+    background-color: #eeeeee !important;
+}
+
+.background-color-white {
+    background-color: white !important;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.color-red {
+    color: red;
+}
+
+@-webkit-keyframes flash {
+    from {
+        background-color: red;
+    }
+
+    to {
+        background-color: inherit;
+    }
+}
+
+@-moz-keyframes flash {
+    from {
+        background-color: red;
+    }
+
+    to {
+        background-color: inherit;
+    }
+}
+
+@-o-keyframes flash {
+    from {
+        background-color: red;
+    }
+
+    to {
+        background-color: inherit;
+    }
+}
+
+@keyframes flash {
+    from {
+        background-color: red;
+    }
+
+    to {
+        background-color: inherit;
+    }
+}
+
+.flash {
+    -webkit-animation: flash 1s; /* Safari 4+ */
+    -moz-animation: flash 1s; /* Fx 5+ */
+    -o-animation: flash 1s; /* Opera 12+ */
+    animation: flash 1s; /* IE 10+ */
+}
+
+
+.ericOverlay {
+    position: fixed;
+    width: 100%;
+    height: inherit;
+    background: transparent url("/EM/Content/assets/certent/eric-spinner.png") no-repeat;
+    background-size: 50px 50px;
+    animation-name: ericOverlay;
+    animation-duration: 2s;
+    animation-fill-mode: backwards;
+    opacity: 1;
+    animation-iteration-count: infinite;
+    animation-delay: 1s;
+}
+
+@keyframes ericOverlay{
+    0% {
+        right: 0;
+    }
+    50% {
+        right: 100px;
+    }
+    100% {
+        right: 0px;
+    }
+}
+
+#dashboardAnnouncementsImg {
+    display: block;
+    width: 115px;
+    height: 115px;
+    margin: 50px 0 0 10px;
+    border: 0;
+}
+
+#dashboardAnnouncementsImg-baml {
+    display: none;
+}
+
+// Change for library awesome-bootstrap-checkbox.scss
+.checkbox {
+    label {     
+        &::after {          
+            padding-top: 3px;
+        }
+    }
+}
+
+// Changes for library bootstrap-sass/_grid.scss
+.form.form-group .row {
+    margin-left: 0px;
+}
+
+body {
+    -ms-overflow-style: scrollbar;
+}

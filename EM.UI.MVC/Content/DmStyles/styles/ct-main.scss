@@ -1,0 +1,186 @@
+﻿/****************** JL 2016-02-01 Commented out- imports handled by EM File ******************************
+
+@import "../node_modules/bootstrap-sass/assets/stylesheets/bootstrap/mixins/buttons";
+
+@import "ct-colors";
+@import "ct-buttons";
+@import "ct-popovers";
+@import "ct-breadcrumbs";
+@import "ct-login";
+@import "ct-main-nav";
+@import "ct-projects";
+@import "ct-reports";
+@import "ct-debug";
+@import "ct-validation";
+@import "ct-file-upload";
+@import "ct-radiobuttons";
+@import "ct-checkboxes";
+***********************************************************************************************************/
+
+/* DEFER: these features on hold until full stories beyond MVP release */
+/*@import "ct-progress";*/
+/*@import "ct-timeline";*/
+/*@import "ct-modal";*/
+/*@import "ct-badge-icon";*/
+
+// *** START: direct from style guide
+$fontRegular: normal;   // our WAG (wild ass guess) for what is meant by "Regular"
+$fontSemibold: 600;     // our WAG for what is meant by "Semibold"
+$fontbold: bold;     // our WAG for what is meant by "Semibold"
+
+body {
+    background-color: $pageBackground;
+    color: $bodyDark;
+    font-size: 14px;
+    font-weight: $fontRegular;
+}
+h1 {
+    color: #37474F;
+    font-size: 18px;
+    font-weight: $fontRegular;
+}
+h2 {
+    color: #455A64;
+    font-size: 14px;
+    font-weight: $fontbold;
+}
+.ct-label {
+    font-size: 11px;
+    font-weight: $fontSemibold;
+}
+// *** END: direct from style guide
+
+.ct-tight {
+    margin: 0px;
+    padding: 0px;
+}
+
+a {
+    outline: 0 !important; // Remove the dotted line around <a> tags in Internet Explorer...seriously!
+}
+
+// DEFER: from https://angular-ui.github.io/bootstrap/, recommendation to handle empty hrefs (have not proven this is necessary - russg)
+/*.nav, .pagination, .carousel, .panel-title a { cursor: pointer; }*/
+
+.row-no-padding {
+  [class*="col-"] {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+
+// DEFER: more psuedo class support needed for the color here; and check style guide when turning these back on
+/*.ct-users-link {
+    color: $navUsers;
+    &:hover {
+        color: lighten( $navUsers, 10% );
+    }
+}*/
+
+// the panel right below the main nav, the breadcrumb-like names and maybe buttons on the RHS
+.ct-panel-top {
+    background-color: #FFFFFF;
+    margin: 0px;
+    padding: 15px 15px;
+    border-bottom: 1px solid darken($panelContentBackground, 10%);  // i.e. darker than the panel below it
+    line-height: 2em;   // this keeps the bigger RHS buttons more centered
+}
+
+// the panel with <select> drop downs for filtering, only one page so far, maybe many eventually
+.ct-panel-filters {
+    padding: 20px 15px;
+}
+
+.ct-header-logo-img {
+    background-image: url("../../img/certent/logo/colorlogo_notagline.png");
+    background-repeat: no-repeat;
+    background-size: contain;
+    height: 6rem;
+    width: 200px;
+    color: $certent-orange;
+}
+
+// one way
+.fa-file-excel-o {
+    color: $msExcelColor;
+}
+.fa-file-word-o {
+    color: $msWordColor;
+}
+.fa-file-powerpoint-o {
+    color: $msPowerPointColor;
+}
+// another way (worse? nice? necessary anyway?)
+.ct-pdf-file, .ct-powerpoint-file {
+    color: lighten( red, 20% );
+    font-size: 1.5em;
+}
+.ct-image-file {
+    color: lighten( orange, 20% );
+    font-size: 1.5em;
+}
+
+.ct-profile-container {
+    height: 140px;
+}
+
+// DEFER: check and/or redo these from the style guide when put to use
+/*.ct-avatar {
+    width: 50px;
+    height: 50px;
+
+    &-sm {
+        width: 40px;
+        height: 40px;
+    }
+    
+    position: relative;
+    display: block;
+    margin: 0 auto;
+
+    -webkit-border-radius: 50%;
+    -moz-border-radius: 50%;
+    border-radius: 50%;
+
+    -webkit-box-shadow: 0 0 0 3px #fff, 0 0 0 4px #999, 0 2px 5px 4px rgba(0,0,0,.2);
+    -moz-box-shadow: 0 0 0 3px #fff, 0 0 0 4px #999, 0 2px 5px 4px rgba(0,0,0,.2);
+    box-shadow: 0 0 0 3px #fff, 0 0 0 4px #999, 0 2px 5px 4px rgba(0,0,0,.2);
+}
+
+.ct-profile-name {
+    text-align: center;
+    padding-top: 8px;
+    font-weight: bold;
+}
+
+.ct-profile-subtext {
+    color: $secondaryTextColor;
+    font-size: 0.8em;
+    text-align: center;
+}
+
+.ct-profile-icon-row {
+    padding-right: 5px;
+    font-size: 1.3em;
+    color: $disabledIcon;
+}*/
+
+.ct-select {
+    // nothing yet
+}
+
+// some report style needed on > 1 page
+.ct-report-title, .ct-report-title-link {
+    color: $reportTitle;
+    font-size: 1em;
+}
+.ct-report-launch-link, .ct-report-title-link {
+    cursor: pointer;
+    &:link,
+    &:visited,
+    &:hover,
+    &:active {
+        color: $reportTitle;
+        text-decoration: none;
+    }
+}

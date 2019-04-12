@@ -1,0 +1,133 @@
+﻿(function () {
+    angular.module("reports.batch").controller("batchQueueCtrl", ctrlFn);
+
+    ctrlFn.$inject = ["batchReportSvc", "batchReportGatewaySvc", "$scope", "$state", "deleteService", "uiAlertsService", "downloadFileSvc"];
+
+    function ctrlFn(batchReportSvc, batchReportGatewaySvc, $scope, $state, deleteService, uiAlertsService, downloadFileSvc) {
+        var me = this;
+        uiAlertsService.clearAlerts();
+        me.downloadFileSvc = downloadFileSvc;
+        me.batchReportSvc = batchReportSvc;
+        me.batchReportSvc.isInitialized.initialized = false;
+
+        me.gateway = batchReportGatewaySvc;
+        me.pageName = "Batch  Queue";
+        $scope.selectedRows = { rows: [] };
+       
+        me.columnDefs = [
+            { field: "jobBRSID", displayName: "JOB NUMBER", visible: true, enableColumnMenu: false },
+            { field: "requestor", displayName: "REQUESTOR", visible: true, enableColumnMenu: false },
+            { field: "reportName", displayName: "REPORT NAME", visible: true, enableColumnMenu: false },
+            { field: "reportDateRange", displayName: "REPORT DATE RANGE", visible: true, enableColumnMenu: false },
+            { field: "dateTimeReportSubmitted", displayName: "DATE TIME REPORT SUBMITTED", visible: true, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: "dateTimeReportStarted", displayName: "DATE TIME REPORT STARTED", visible: true, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: "jobStatus", displayName: "STATUS", visible: true, enableColumnMenu: false },
+            { field: "totalRunTime", displayName: "TOTAL RUN TIME (min)", visible: true, enableColumnMenu: false },
+            {
+                field: "downloadFile", displayName: "DOWNLOAD FILE", visible: true, enableColumnMenu: false, cellTemplate:
+                    "<div>" +
+                        "<i class=\"glyphicon glyphicon-picture\" ng-if=\"row.entity.pdfExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 1); $event.stopPropagation();\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 2); $event.stopPropagation();\">&nbsp;</i>" +
+                    "</div>"
+            },
+            {
+                field: "deleteFile", displayName: "DELETE FILE", visible: true, enableColumnMenu: false, cellTemplate:
+                    "<div>" +
+                        "<i class=\"glyphicon glyphicon-picture\" ng-if=\"row.entity.pdfExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 1)\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 2)\">&nbsp;</i>" +
+                    "</div>"
+            }
+        ];
+
+        me.gridScopeObjects = {
+            downloadFile: function (jobId, type) {
+                me.batchReportSvc.isInitialized.initialized = false;
+                var promise = me.batchReportSvc.downloadFile(jobId, type);
+                promise.then(function(data) {
+                    var headers = data.headers;
+                    var fileName = headers["content-disposition"].split("=").splice(-1)[0];
+                    var contentType = headers["content-type"];
+
+                    me.downloadFileSvc.downloadFile(data.data, fileName, contentType);
+                    me.batchReportSvc.isInitialized.initialized = true;
+                });
+            },
+            deleteFile: function (entity, type) {
+                me.batchReportSvc.isInitialized.initialized = false;
+                var jobId = entity.jobId;
+                var promise = me.batchReportSvc.deleteFile(jobId, type);
+                promise.then(function (response) {
+
+                    me.batchReportSvc.isInitialized.initialized = true;
+                    if (type === 1)
+                        entity.pdfExists = false;
+                    else if (type === 2)
+                        entity.csvExists = false;
+                    if (!entity.pdfExists && !entity.csvExists) {
+                        entity.jobStatus = "D";
+                    }
+
+                });
+            }
+        };
+
+        var dataPromise = me.batchReportSvc.getBatchQueue();
+        me.datasourcePromise = dataPromise;
+        me.datasourcePromise.then(function () {
+            me.batchReportSvc.isInitialized.initialized = true;
+        });
+        
+        me.reloadData = function () {
+            me.batchReportSvc.isInitialized.initialized = false;
+            var dataPromise = me.batchReportSvc.getBatchQueue();
+            me.datasourcePromise = dataPromise;
+        }
+
+        me.refreshList = function () { };
+
+        me.deleteSelected = function () {
+            deleteService.confirmAndDelete(
+                "Deleting a report job is permanent and cannot be undone.  Continue?",
+                "sm",
+                $scope.selectedRows.rows,
+                "batch jobs",
+                me,
+                me.batchReportSvc.isInitialized.initialized,
+                uiAlertsService,
+                me.batchReportSvc.deleteBatchReportJob,
+                ["jobId"]);
+        };
+
+        me.actionList = [
+           {
+               displayName: "REFRESH",
+               action: me.reloadData
+           },
+           {
+               displayName: "DELETE SELECTED",
+               action: me.deleteSelected,
+               safeForReadOnly: false
+           }
+        ];
+
+        $scope.$watch('selectedRows.rows',
+            function() {
+                var action;
+                if ($scope.selectedRows.rows.length === 0) {
+                    action = _.where(me.actionList,
+                    {
+                        displayName: 'DELETE SELECTED'
+                    });
+                    if (action && action.length === 1) action[0].disabled = true;
+                } else {
+                    action = _.where(me.actionList,
+                    {
+                        displayName: 'DELETE SELECTED'
+                    });
+                    if (action && action.length === 1) action[0].disabled = false;
+                }
+            });
+
+    }
+
+})();

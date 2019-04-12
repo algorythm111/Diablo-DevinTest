@@ -1,0 +1,102 @@
+﻿<div ng-form="deleteEventFilterForm">
+
+    <!-- modal header -->
+    <div class="modal-header">
+        <h3 class="modal-title">Delete Taxable Events</h3>
+
+        <div ng-repeat="alert in ctrl.results.alerts" role="alert" class="ng-cloak">
+            <div class="col-sm-10 col-sm-offset-1 alert alert-{{alert.type}}">
+                <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
+                <i class="fa fa-{{ctrl.getIconClass(alert.type)}}" aria-hidden="true"></i> {{alert.message}}
+            </div>
+        </div>
+    </div>
+
+    <!-- modal body -->
+    <div class="modal-body">
+
+        <treasure-overlay-spinner active="ctrl.participantService.isInitialized.initialized">
+
+            <p>Filter</p>
+
+            <div class="row">
+
+                <!-- From Date -->
+                <div class="col-sm-6">
+                    <div class="form form-group">
+                        <label class="control-label" for="fromDate">FROM DATE</label>
+                        <date-picker-input input-name="fromDate" input-id="fromDate" date-model="ctrl.filterItems.fromDate" is-required="true"></date-picker-input>
+                    </div>
+                </div>
+
+                <!-- To Date -->
+                <div class="col-sm-6">
+                    <div class="form form-group">
+                        <label class="control-label" for="toDate">TO DATE</label>
+                        <date-picker-input input-name="toDate" input-id="toDate" date-model="ctrl.filterItems.toDate" is-required="true"></date-picker-input>
+                    </div>
+                </div>
+
+                <!-- Grant Package Code -->
+                <div class="col-sm-6">
+                    <div class="form form-group">
+                        <label class="control-label" for="grantPackageCode">GRANT PACKAGE CODE</label>
+                        <select name="grantPackageCode" id="grantPackageCode" class="form-control input-sm"
+                                ng-options="option.id as option.value for option in ctrl.grantPackageCodeListOptions" ng-model="ctrl.filterItems.grantPackageCodeId"></select>
+                    </div>
+                </div>
+
+                <!-- Non-performance RS only -->
+                <div class="col-sm-12">
+                    <div class="form form-group">
+                        <label></label>
+                        <div class="radio radio-primary">
+                            <input type="radio" id="nonPerformanceRSOnly" name="nonPerformanceRSOnly" ng-model="ctrl.filterItems.awardTypeCode" value="NonPerformanceRS" />
+                            <label class="control-label" for="nonPerformanceRSOnly">Non-Performance RS Only</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance RS only -->
+                <div class="col-sm-12">
+                    <div class="form form-group">
+                        <label></label>
+                        <div class="radio radio-primary">
+                            <input type="radio" id="performanceRSOnly" name="performanceRSOnly" ng-model="ctrl.filterItems.awardTypeCode" value="PerformanceRS" />
+                            <label class="control-label" for="performanceRSOnly">Performance RS Only</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- All RS -->
+                <div class="col-sm-12">
+                    <div class="form form-group">
+                        <label></label>
+                        <div class="radio radio-primary">
+                            <input type="radio" id="allRS" name="allRS" ng-model="ctrl.filterItems.awardTypeCode" value="AllRS" />
+                            <label class="control-label" for="allRS">All RS</label>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+
+
+
+
+
+
+        </treasure-overlay-spinner>
+    </div>
+
+    <!-- modal footer -->
+    <div class="modal-footer">
+        <button class="btn btn-primary" type="button" ng-click="ctrl.executeDelete()">
+            EXECUTE
+        </button>
+        <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">
+            CANCEL
+        </button>
+    </div>
+</div>

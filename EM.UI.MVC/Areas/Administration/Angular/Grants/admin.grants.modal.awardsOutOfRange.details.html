@@ -1,0 +1,33 @@
+﻿<!-- header -->
+<div class="modal-header">
+    <h3 class="modal-title">Awards Outside Minimum And Maxmimum Performance Factor Range</h3>
+</div>
+
+<div class="modal-body">
+    <div class="card card-default">
+        <div class="card-header grant-header-market-price-zero-message">
+            <div class="row">
+                <div class="col-sm-12">
+                    <span>Actual performance factor entered - {{ctrl.performanceFactorInput}}%</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-12">
+                    <list-page name="Records"
+                               staticdata="ctrl.awardsOutsideRangeOptions.data"
+                               actionlist="ctrl.actionList"
+                               totalavailablerows="ctrl.awardsOutsideRangeOptions.data.length"
+                               columndefs="ctrl.awardsOutsideRangeOptions.columnDefs"
+                               selectedrows="selectedRecords"
+                               preventrowclick="true">
+                    </list-page>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-default" type="button" ng-click="ctrl.exit()">Exit</button>
+</div>

@@ -1,0 +1,23 @@
+﻿
+@{
+    ViewBag.Title = "Salaries";
+    Layout = "~/Areas/Settings/Views/Shared/_EsppSettingsLayout.cshtml";
+}
+<div id="settings.esppSalaries">
+    <div ng-controller="settingsEsppSalariesController as ctrl">
+        @*Directive controls list page*@
+        <list-page
+            name="{{ctrl.pageName}}"
+            datapager="ctrl.dataPager"
+            actionlist="ctrl.actionList"
+            columndefs="ctrl.columnDefs"
+            detailrelativeurl="ctrl.detailRelativeUrl"
+            selectedrows="ctrl.selectedSalaries"
+            spinnerstatus="ctrl.spinnerStatus"
+            enableserverfiltering="'true'"
+            usegridalert="'true'"
+            serverfilterpromise="ctrl.serverFilters"  
+            refreshafterdelfn="ctrl.setRefreshAfterDelFn(theDirFn)">
+        </list-page>
+    </div>
+</div>

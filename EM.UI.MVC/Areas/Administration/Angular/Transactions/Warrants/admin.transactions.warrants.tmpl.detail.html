@@ -1,0 +1,233 @@
+﻿<div class="container-fluid title-bar-container">
+    <div class="row title-bar static-first-row">
+        <div class="col-sm-4">
+            <h1>
+                <a ui-sref="Transactions.Warrants.List" ui-sref-opts="{ reload: true }" class="disabled-gray">Warrants</a>
+                <i class="fa fa-angle-right disabled-gray"></i> Warrant Detail
+            </h1>
+        </div>
+
+        <div class="col-sm-8">
+            <actions-dropdown action-list="ctrl.actionsList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+
+    <div class="row static-second-row-tall">
+        <!-- alerts -->
+        <div class="col-sm-6 col-sm-offset-3">
+            <form-alert class="borderless"></form-alert>
+        </div>
+    </div>
+</div><!-- End title bar -->
+<div ng-form="warrantDetailForm">
+<treasure-overlay-spinner active="!ctrl.transactionSvc.isInitialized.initialized">
+<div class="container static-tabless-header-view-container">
+<div class="row">
+
+<uib-accordion close-others="false">
+    <uib-accordion-group class="card card-default" is-open="ctrl.warrantDetail.open">
+        <uib-accordion-heading>
+            <span class="card-heading  no-border no-border">Warrant Detail</span>
+            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.warrantDetail.open, 'glyphicon-chevron-right': !ctrl.warrantDetail.open}"></i>
+        </uib-accordion-heading>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">WARRANT NUMBER</label>
+                        <input type="text" class="form-control input-sm" id="warrantNumber" name="warrantNumber" ng-model="ctrl.warrant.warrantNumber"
+                               ng-disabled="ctrl.warrant.warrantStatus === 'Exercised'" required="required" element-modifier="inputValModifier"/>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">UNDERLYING SECURITY</label>
+                        <select class="form-control input-sm" name="security" id="security"
+                                ng-model="ctrl.warrant.underlyingSecurityId"
+                                ng-options="security.id as security.securityName for security in ctrl.securities" required="required"
+                                element-modifier="inputValModifier" ng-disabled="ctrl.warrant.warrantStatus === 'Exercised'"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="form-label">STATUS</label>
+                        <select class="form-control input-sm" name="warrantStatus" id="warrantStatus"
+                                ng-model="ctrl.warrant.warrantStatus"
+                                ng-options="status.id as status.label disable when status.disabled for status in ctrl.statuses" required="required"
+                                element-modifier="inputValModifier"
+                                ng-if="ctrl.warrant.warrantStatus != 'Exercised'">
+                        </select>
+                        <input type="text" class="form-control input-sm" id="warrantStatus" name="warrantStatus"
+                               ng-model="ctrl.warrant.warrantStatus" ng-if="ctrl.warrant.warrantStatus === 'Exercised'" disabled="disabled"/>
+
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="form-label">NUMBER OF SHARES</label>
+                        <input type="number" class="form-control input-sm" id="numberOfShares" name="numberOfShares" ng-model="ctrl.warrant.numberOfShares"
+                               ng-disabled="ctrl.warrant.warrantStatus === 'Exercised'" 
+                               required="required" element-modifier="inputValModifier" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="form-label">SHARE PRICE</label>
+                        <input type="text" class="form-control input-sm" id="sharePrice" name="sharePrice" ng-model="ctrl.warrant.sharePrice"
+                               ng-disabled="ctrl.warrant.warrantStatus === 'Exercised'" format-numbers
+                               required="required" element-modifier="inputValModifier" valuetype="price"/>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="form-label">CERTIFICATE NUMBER</label>
+                        <input type="text" class="form-control input-sm" id="certificateNumber" name="certificateNumber"
+                               ng-value="ctrl.warrant.certificateNumber"
+                               disabled="disabled"/>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="form-label">ISSUE DATE</label>
+                        <date-picker-input input-id="issueDate" input-name="issueDate"
+                                           date-model="ctrl.warrant.issueDate" is-readonly="ctrl.warrant.warrantStatus === 'Exercised'"
+                                           is-required="true"></date-picker-input>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="form-label">EXPIRATION DATE</label>
+                        <date-picker-input input-id="expirationDate" input-name="expirationDate"
+                                           date-model="ctrl.warrant.expirationDate" is-readonly="ctrl.warrant.warrantStatus === 'Exercised'"
+                                           is-required="true"></date-picker-input>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="form-label">CANCELLATION DATE</label>
+                        <date-picker-input input-id="cancellationDate" input-name="cancellationDate"
+                                           date-model="ctrl.warrant.cancellationDate" 
+                                           is-readonly="ctrl.warrant.warrantStatus !== 'Cancelled'"
+                                           is-required="ctrl.warrant.warrantStatus == 'Cancelled'"></date-picker-input>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="form-label">EXERCISE DATE</label>
+                        <date-picker-input input-id="exerciseDate" input-name="exerciseDate"
+                                           date-model="ctrl.warrant.exerciseDate" is-readonly="true"></date-picker-input>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-8">
+                    <div class="form-group">
+                        <label class="form-label">COMMENT</label>
+                        <input type="text" class="form-control input-sm" id="comment" name="comment" ng-model="ctrl.warrant.comment"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </uib-accordion-group>
+    <uib-accordion-group class="card card-default" is-open="ctrl.equityHolderDetail.open">
+        <uib-accordion-heading>
+            <span class="card-heading no-border">Warrant Owner</span>
+            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.equityHolderDetail.open, 'glyphicon-chevron-right': !ctrl.equityHolderDetail.open}"></i>
+        </uib-accordion-heading>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">REGISTERED OWNER</label>
+                        <input type="text" class="form-control input-sm" id="registeredOwner" ng-value="ctrl.warrant.ownerName" disabled="disabled"/>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">TAX ID OR SSN</label>
+                        <input type="text" class="form-control input-sm" id="taxIdOrSsn" ng-value="ctrl.warrant.equityHolder.taxId" disabled="disabled"/>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">ADDRESS</label>
+                        <input type="text" class="form-control input-sm" id="address1" ng-value="ctrl.warrant.equityHolder.BusinessAddress.addressLine1" disabled="disabled"/>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <input type="text" class="form-control input-sm" id="address2" ng-value="ctrl.warrant.equityHolder.BusinessAddress.addressLine2" disabled="disabled"/>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <input type="text" class="form-control input-sm" id="address3" ng-value="ctrl.warrant.equityHolder.BusinessAddress.addressLine3" disabled="disabled"/>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="form-label">CITY</label>
+                        <input type="text" class="form-control input-sm" id="city" ng-value="ctrl.warrant.equityHolder.BusinessAddress.city" disabled="disabled"/>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="form-label">STATE</label>
+                        <input type="text" class="form-control input-sm" id="state" ng-value="ctrl.warrant.equityHolder.BusinessAddress.state" disabled="disabled"/>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="form-label">ZIP CODE / POSTAL CODE</label>
+                        <input type="text" class="form-control input-sm" id="zipCode" ng-value="ctrl.warrant.equityHolder.postalCode" disabled="disabled"/>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="form-label">COUNTRY</label>
+                        <input type="text" class="form-control input-sm" id="country" ng-value="ctrl.warrant.equityHolder.country" disabled="disabled"/>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">PHONE</label>
+                        <input type="text" class="form-control input-sm" id="phoneNumber" ng-value="ctrl.warrant.equityHolder.BusinessAddress.Phone" disabled="disabled"/>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">SECURITY OWNER CATEGORY</label>
+                        <input type="text" class="form-control input-sm" id="securityOwnerCategory"
+                               ng-value="ctrl.warrant.equityHolder.equityHolderInfo.SecurityHolderCategory" disabled="disabled"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </uib-accordion-group>
+</uib-accordion>
+
+
+</div>
+
+</div>
+</treasure-overlay-spinner>
+</div>
+

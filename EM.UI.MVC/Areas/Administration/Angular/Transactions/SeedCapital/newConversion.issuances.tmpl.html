@@ -1,0 +1,16 @@
+﻿<div id="convert.issuance">
+  <div class="tabbedList" ng-if="issuances.isDataLoaded">
+    <list-page columndefs="issuances.columnDefinitions"
+               datapager="issuances.dataPager"
+               datatransformer="issuances.dataTransformer"
+               enableserverfiltering="'true'"
+               hideactionbuttons="true"
+               name="{{issuances.viewName}}"
+               preventrowclick="true"
+               selectedrows="issuances.service.model.selectedIssuances"
+               spinnerstatus="issuances.service.isGridLoading"
+               staticdata="issuances.service.displayedIssuances"
+               totalavailablerows="issuances.service.totalAvailableIssuances">
+    </list-page>
+  </div>
+</div>

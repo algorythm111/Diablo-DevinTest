@@ -1,0 +1,58 @@
+﻿<treasure-overlay-spinner active="ctrl.notificationService.isLoadingPreferences">
+
+    <div class="row">
+
+        <div class="col-sm-6">
+
+            <p>Notification Master On/Off (An item MUST be selected below AND have this checked on for notifications to be sent)</p>
+            <!-- Master check -->
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="masterCheck" name="masterCheck" ng-model="ctrl.notificationService.preferenceObj.masterCheck.value" />
+                        <label for="masterCheck"><strong>{{::ctrl.notificationService.preferenceObj.masterCheck.label}}</strong></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-2">
+            <!-- actions -->
+            <button class="btn btn-primary comms-notification-save-btn" ng-click="ctrl.saveDashboardSetting()" ng-if="ctrl.safeForReadOnly">SAVE</button>
+
+        </div>
+
+        <div class="col-sm-12">
+            <hr />
+        </div>
+
+        <div class="col-sm-12">
+
+            <p>Specific Notification and acknowledgement preferences:</p>
+
+            <!-- Preferences -->
+            <div class="row">
+                <div class="col-sm-6" ng-repeat="option in ctrl.notificationService.preferenceObj.preferences track by $index">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="preference-{{::$index}}" name="preference-{{::$index}}" ng-model="option.value" />
+                        <label for="preference-{{::$index}}"><strong>{{::option.label}}</strong></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <p class="input-sm">*Recipients can be overridden using custom notifications.</p>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</treasure-overlay-spinner>
+
+
+
+
+
+

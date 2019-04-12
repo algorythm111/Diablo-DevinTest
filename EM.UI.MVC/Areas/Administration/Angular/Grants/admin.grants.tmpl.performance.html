@@ -1,0 +1,163 @@
+﻿<div ng-form="detailForm.performanceForm" class="container-fluid" ng-class="headerCtrl.useExpandedSize ? 'full-width' : ''">
+    <div class="row">
+        <div class="bottom-buffer col-sm-2 pull-right">
+            <i ng-if="!$parent.headerCtrl.useExpandedSize" class="fa fa-expand pull-right grant-expand-icon" aria-hidden="true" ng-click="ctrl.expandBody()"></i>
+            <i ng-if="$parent.headerCtrl.useExpandedSize" class="fa fa-compress pull-right grant-expand-icon" aria-hidden="true" ng-click="ctrl.expandBody()"></i>
+            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-sm-12">
+
+            <uib-accordion close-others="false">
+
+                <!-- Performance Earning Detail -->
+                <uib-accordion-group ng-if="ctrl.grantService.grant.awardType === 'PSSM' || ctrl.grantService.grant.awardType === 'PSSB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'PNQ' ||
+                                 ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'CPSUB'"
+                                     class="card card-default" is-open="ctrl.performanceSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Performance Earning Details</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.performanceSection.open, 'glyphicon-chevron-right': !ctrl.performanceSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row">
+
+                            <!-- Performance Schedule Name -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="performanceScheduleName">PERFORMANCE SCHEDULE NAME</label>
+                                    <input type="text" class="form-control input-sm" id="performanceScheduleName" name="performanceScheduleName" ng-model="ctrl.grantService.grant.performanceSchedule" readonly/>
+                                </div>
+                            </div>
+
+                            <!-- Minimum Performance Factor:(%) -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="minPerfFactor">MINIMUM PERFORMANCE FACTOR</label>
+                                    <input type="number" class="form-control input-sm" id="minPerfFactor" name="minPerfFactor"
+                                           element-modifier="inputValModifier" ng-required="ctrl.grantService.grant.awardType !== 'PNQ' && ctrl.grantService.grant.maximumPerformanceFactor > 0" ng-model="ctrl.grantService.grant.minimumPerformanceFactor" ng-readonly="ctrl.grantService.grant.awardType === 'PNQ'"/>
+                                </div>
+                            </div>
+
+                            <!-- Maximum Performance Factor:(%) -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="maxPerfFactor">MAXIMUM PERFORMANCE FACTOR</label>
+                                    <input type="number" class="form-control input-sm" id="maxPerfFactor" name="maxPerfFactor"
+                                           element-modifier="inputValModifier" ng-required="ctrl.grantService.grant.awardType !== 'PNQ' && ctrl.grantService.grant.minimumPerformanceFactor > 0" ng-model="ctrl.grantService.grant.maximumPerformanceFactor" ng-readonly="ctrl.grantService.grant.awardType === 'PNQ'"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <!-- Target Shares Granted -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="targetSharesGranted">TARGET SHARES GRANTED</label>
+                                    <input type="text" class="form-control input-sm text-right" id="targetSharesGranted" name="targetSharesGranted" ng-model="ctrl.grantService.grant.targetSharesGranted" readonly format-numbers/>
+                                </div>
+                            </div>
+
+                            <!-- Cancelled Shares-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="cancelledPerfSharesEarningless">CANCELLED SHARES</label>
+                                    <input type="text" class="form-control input-sm text-right" id="cancelledPerfSharesEarningless" name="cancelledPerfSharesEarningless" ng-model="ctrl.grantService.grant.sharesCancelledDueToPerformance" format-numbers readonly/>
+                                </div>
+                            </div>
+
+                            <!-- Incremental Shares Banked for Grant / Incremental Shares -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="incrementalSharesBanked">INCREMENTAL SHARES</label>
+                                    <input type="text" class="form-control input-sm text-right" id="incrementalSharesBanked" name="incrementalSharesBanked" ng-model="ctrl.grantService.grant.incrementalShares" readonly format-numbers/>
+                                </div>
+                            </div>
+
+                            <!-- Actual Shares Earned for Grant -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="actualSharesEarned">ACTUAL SHARES EARNED</label>
+                                    <input type="text" class="form-control input-sm text-right" id="actualSharesEarned" name="actualSharesEarned" ng-model="ctrl.grantService.grant.actualSharesEarned" readonly format-numbers/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" ng-if="ctrl.grantService.grant.awardType !== 'PNQ'">
+
+                            <!-- DEU included section-->
+                            <!-- TARGET SHARES / DEUSs GRANTED -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="targetSharesDEU">DEUS GRANTED</label>
+                                    <input type="text" class="form-control input-sm text-right" id="targetSharesDEU" name="targetSharesDEU"
+                                           valuetype="deus" format-numbers ng-model="ctrl.grantService.grant.targetDEUSharesGranted" readonly/>
+                                </div>
+                            </div>
+
+                            <!-- Cancelled Shares / DEUs - Earning Less than 100% -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="cancelledSharesDEU">CANCELLED DEUS</label>
+                                    <input type="text" class="form-control input-sm text-right" id="cancelledSharesDEU" name="cancelledSharesDEU"
+                                           valuetype="deus" format-numbers ng-model="ctrl.grantService.grant.deuSharesCancelledDueToPerformance" readonly/>
+                                </div>
+                            </div>
+
+                            <!-- Incremental Shares / DEUs Banked for Grant: -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="incrementalSharesDEU">INCREMENTAL DEUS</label>
+                                    <input type="text" class="form-control input-sm text-right" id="incrementalSharesDEU" name="incrementalSharesDEU"
+                                           valuetype="deus" format-numbers ng-model="ctrl.grantService.grant.deuIncrementalShares" readonly/>
+                                </div>
+                            </div>
+
+                            <!-- Actual Shares /DEUs Earned for Grant -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="actualSharesDEU">ACTUAL DEUS EARNED</label>
+                                    <input type="text" class="form-control input-sm text-right" id="actualSharesDEU" name="actualSharesDEU"
+                                           valuetype="deus" format-numbers ng-model="ctrl.grantService.grant.actualDEUSharesEarned" readonly/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr/>
+
+                    <div class="row">
+                        <p class="left-buffer">Performance Cycle Segments</p>
+                        <div ng-if="ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB'">
+                            <grant-list options="ctrl.cycleGridOptionsWithDEU" customclass="grant-detail-column-wrap"></grant-list>
+                        </div>
+                        <div ng-if="ctrl.grantService.grant.awardType !== 'PSUM' && ctrl.grantService.grant.awardType !== 'PSUB' && ctrl.grantService.grant.awardType !== 'CPSUM' && ctrl.grantService.grant.awardType !== 'CPSUB'">
+                            <grant-list options="ctrl.cycleGridOptionsWithoutDEU" customclass="grant-detail-column-wrap"></grant-list>
+                        </div>
+                    </div>
+
+                    <hr/>
+
+                    <div class="row">
+                        <p class="left-buffer">Performance Metric Segments</p>
+                        <div ng-if="ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB'">
+
+                            <grant-list options="ctrl.metricGridOptionsWithDEU" customclass="grant-detail-column-wrap"></grant-list>
+                        </div>
+                        <div ng-if="ctrl.grantService.grant.awardType !== 'PSUM' && ctrl.grantService.grant.awardType !== 'PSUB' && ctrl.grantService.grant.awardType !== 'CPSUM' && ctrl.grantService.grant.awardType !== 'CPSUB'">
+
+                            <grant-list options="ctrl.metricGridOptionsWithoutDEU" customclass="grant-detail-column-wrap"></grant-list>
+                        </div>
+
+                    </div>
+
+                </uib-accordion-group>
+
+
+            </uib-accordion>
+        </div>
+    </div>
+</div> 

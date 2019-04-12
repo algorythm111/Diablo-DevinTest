@@ -1,0 +1,302 @@
+﻿/*
+    EASi Legacy CSS
+    Temporary styling rules to make new Certent UI look more like legacy application.
+    8/13/2015 - CCroley
+*/
+
+/**
+ *  Login Screen
+ */
+
+.login-page { background: #FFF; /* Remove background image */ }
+
+.login-page-wrapper { background: none; }
+
+/* Hide white Certent logo*/
+.login-form-logo { display: none; }
+
+/* Show full color Certent logo*/
+.easi-login-form-logo {
+    display: block;
+    margin: 0 auto 20px auto;
+}
+
+.easi-login-wrapper {
+    padding: 40px 80px;
+    border: solid 3px #748786;
+}
+
+.login-page-wrapper .btn-default {
+    display: block;
+    width: 100%;
+    text-transform: uppercase;
+    padding: 7px 25px;
+    background-color: #E97132;
+    color: #FFF;
+    border-radius: 0;
+    border: none;
+}
+
+.login-page-wrapper .form-control {
+    border-color: #748786;
+    border-radius: 0;
+}
+
+/* END - Login Screen */
+
+
+
+/**
+ *  Page Header (e.g. Logo, company name, links)
+ */
+.easi-page-header {
+    padding-top:1rem;
+    width:100%;
+    display: block;
+    height: 81px;
+    background: #F5F5F5;
+    z-index:1000;
+}
+
+.easi-ph-company-logo {
+    display: block;
+    margin-top: -10px;
+    float: left;
+    width: 223px;
+    height: 74px;
+    background: url(/images/logo-certent-pg-header-bgF5F5F5.jpg) no-repeat center;
+}
+
+/*ul*/.easi-ph-secondary-nav {
+          margin: 0 0 0 30px;
+          padding: 0;
+          list-style: none;
+          float: right;
+      }
+
+/*ul*/.easi-ph-secondary-nav /*li*/.easi-nav-item {
+          float: left;
+          border-left: solid 1px #884012;
+          padding: 0 10px;
+      }
+
+/*ul*/.easi-ph-secondary-nav /*li*/.easi-nav-item:first-child { border-left: none; }
+
+
+.easi-ph-secondary-nav .easi-nav-link {
+    color:#884012;
+    font-size:14px;
+    text-decoration: underline;
+}
+
+.easi-nav-link-nounderline {
+    color:#884012;
+    font-size:14px;
+}
+
+.easi-ph-company-name {
+    margin: 10px 0 0 0;
+    text-align: right;
+    color: #884012;
+    font-weight: bold;
+}
+/* END - Page Header */
+
+
+/**
+ *  Primary Navigation Bar
+ */
+
+/* Hide logo displayed inline with primary nav bar links */
+.easi-navbar-brand { display: none !important; }
+
+.easi-navbar-right { display: none; }
+
+
+#navigation-bar  {
+}
+
+.navbar-nav > li > .dropdown-menu {
+    border: solid 1px silver;
+    border-radius: 0 !important;
+    margin-top: 0 !important;
+}
+
+.navbar-nav > li > .dropdown-menu a:hover {
+    background-color: #8B9A92;
+    color: #FFF;
+}
+
+
+.easi-navbar-left .navbar-item, .navbar-item {
+    color: #FFF !important;
+    border-right: 1px solid #E97132;
+    display: block;
+    padding: 12px 10px !important;
+    text-transform: uppercase;
+    border-radius: 0;
+    margin: 0;
+    font-size: 12px;
+    font-family: Verdana, Arial, Helvetica, sans-serif;
+}
+
+.easi-navbar-left .navbar-item:hover { background-color: #8B9A92 !important; }
+
+.easi-navbar-left .ng-scope.dropdown:first-child {
+    border-left: 1px solid #E97132;
+}
+
+.easi-navbar-collapse { border-radius: 0; }
+
+.easi-navbar-collapse.navbar-collapse.collapse {
+    height: auto !important;
+    padding: 0;
+}
+
+.easi-navbar {
+    border: none !important;
+    background-color:#5A5A5A;
+    border-color:#5A5A5A;
+}
+
+.easi-navbar .container {
+    padding: 0;
+    width: 100% !important;
+}
+
+.easi-navbar.navbar {
+    border-radius: 0;
+    min-height: 0;
+}
+
+
+
+/**
+ *  Telerik Grid Styling
+ */
+
+.k-header { background-color: red; }
+
+.k-filter-row { display: none; }
+
+.k-grid-content .ng-scope td a { color: #0000FF; }
+
+.k-grid-header .k-header {
+    padding: 7px !important;
+    background-color: #D9D9D9;
+    border-right: solid 1px #FFF;
+    border-bottom: solid 1px #FFF;
+    color: #262626;
+    font-weight: bold !important;
+    white-space: normal;
+}
+
+.k-grid-header .k-header .k-link { color: #0000FF; }
+
+.k-grid-header .k-header .k-link:hover { text-decoration: underline; }
+
+tr.ng-scope:hover td { background-color: #E2E2E2; }
+
+
+
+/**
+ *  Forms / Detail Pages
+ */
+
+.form-group label {
+    color: #000;
+    font-size: 14px;
+    font-weight: normal;
+}
+
+.form-control {
+    font-size: 14px;
+    color: #4D4D4D;
+    border: solid 1px #CCC;
+    border-radius: 0;
+}
+
+form.ng-pristine .row {
+    margin: 0;
+    padding: 7px 0;
+}
+
+input[type="checkbox"] {
+    width: auto;
+    height: auto;
+}
+
+
+form.ng-pristine.ng-valid .row {
+    border-bottom: solid 1px #C0C0C0;
+}
+
+
+
+/**
+ *  Misc
+ */
+
+/* Page Title */
+.txt-page-title.breadcrumb {
+    color: #5A5A5A;
+    border-bottom: 1px solid #C0C0C0;
+    padding: 5px 0 10px 0;
+    font-weight: normal !important;
+}
+
+
+.title-bar {
+    border-bottom: 1px solid #C0C0C0;
+    padding: 5px 0 10px 0;
+    margin: 150px auto 10px auto;
+    background-color: none;
+}
+
+@media (min-width: 768px) {
+    .title-bar { width: 750px; }
+}
+
+@media (min-width: 992px) {
+    .title-bar { width: 970px; }
+}
+
+@media (min-width: 1200px) {
+    .title-bar { width: 1170px; }
+}
+
+
+
+
+
+
+.card { border: none; }
+
+.card-header {
+    color: #FFF;
+    background-color: #A3B0BE;
+    border-bottom: solid 1px #F5F5F5;
+}
+
+.card-body { padding: 20px 0; }
+
+
+.btn.btn-primary,
+.btn.btn-primary:focus {
+    background: none;
+    color: blue;
+    border: none;
+}
+
+.btn.btn-primary:hover { text-decoration: underline; }
+
+
+/* Tabs */
+.nav.nav-tabs { border: none; }
+
+.nav.nav-tabs /*a*/ .ng-binding {
+    color: blue !important;
+    border: none !important;
+}
+
+.nav.nav-tabs /*a*/.ng-binding:hover { text-decoration: underline; }

@@ -1,0 +1,38 @@
+﻿<div ng-form="detailForm.vestingscheduleform">
+    <div class="row title-bar no-margin">
+        <div class="col-sm-4 pull-left">
+            <h1>Vesting Schedule Maintenance</h1>
+        </div>
+        <div class="col-sm-2 pull-right text-right">
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+    <div class="row-spacer"></div>
+
+    <div class="card card-default">
+        <div class="card-body">
+            <div class="row">
+                <div class="master-detail">
+                    <div class="col-sm-2 master">
+                        <div class="master-header">VESTING SCHEDULE AS OF DATE</div>
+                        <div class="master-body">
+                            <div ng-repeat="schedule in ctrl.grantService.schedule.vestingSchedules">
+                                <div class="master-item" ng-class="{'selected-item': ctrl.selectedScheduleIndex == $index}" ng-click="ctrl.loadVestingScheduleDetail($index)">
+                                    {{schedule.vestingStart | date:'MM/dd/yyyy'}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-10 detail">
+                        <div class="detail-header">VESTING SCHEDULE SEGMENTS</div>
+                        <div class="detail-body">
+                            <div class="detail-item">
+                                <div ui-grid="ctrl.gridOptions" class="accounting-grid"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

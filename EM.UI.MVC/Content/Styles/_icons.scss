@@ -1,0 +1,165 @@
+
+
+/*	#ICONS
+	========================================================================== */
+
+/* TODO: Refactor image references for clients spriting tool of choice (TBD). */
+
+$certent-secondary: #B0BEC5 ;
+$icon-sm-height:24px;
+$certent-primary: #FF7130 ;
+/**
+ * Icons: Defaults
+ */
+.icon {
+  display: inline-block;
+  overflow: hidden;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+
+.icon-xs {
+    width: 17px;
+    height: 17px;
+}
+
+.icon-sm {
+  width: 24px;
+  height: 24px;
+}
+
+.icon-med {
+  width: 32px;
+  height: 32px;
+}
+
+.icon-lg {
+  width: 64px;
+  height: 64px;
+}
+
+.icon-dashboard {
+  width: 28px;
+  height: 28px;
+}
+
+
+/* END - Icons: Defaults */
+
+
+/**
+ * Icons: Extra Small
+  */
+
+.icon-xs.icon-date-stamped-field { background-image: url(assets/certent/icon-date-stamped-field.png); }
+
+/* END - Icons: Extra Small */
+
+
+/**
+ * Icons: Small
+  */
+.icon-sm.icon-notification-alert { background-image: url(assets/certent/icon-notication-alert.png); }
+.icon-sm.icon-close { background-image: url(assets/certent/icon-close.png); }
+.icon-sm.icon-title-separator { background-image: url(assets/certent/icon-page-title-separator.png); }
+
+
+
+/**
+ * Icons: Small - Global Header Secondary Nav and Sub-Menu Icons
+ */
+
+/* Alert Icons */
+.icon-sm.icon-alert-error { background-image: url(assets/certent/icon-error.png); }
+
+/* Parent Level Icons */
+.icon-sm.icon-search { background-image: url(assets/certent/search.png); }
+.icon-sm.icon-help { background-image: url(assets/certent/help.png); }
+.icon-sm.icon-user { background-image: url(assets/certent/user.png); }
+
+
+/* User Sub-Menu Icons */
+.icon-sm.icon-user-notifications { background-image: url(assets/certent/user-notification.png); }
+.icon-sm.icon-user-switch-user { background-image: url(assets/certent/user-switch-user.png); }
+.icon-sm.icon-user-switch-company { background-image: url(assets/certent/user-switch-company.png); }
+.icon-sm.icon-user-change-password { background-image: url(assets/certent/user-change-password.png); }
+.icon-sm.icon-user-log-out { background-image: url(assets/certent/user-log-out.png); }
+
+
+/* Help Sub-Menu Icons */
+.icon-sm.icon-help-help { background-image: url(assets/certent/help-icon-help.png); }
+.icon-sm.icon-help-support { background-image: url(assets/certent/help-icon-support.png); }
+.icon-sm.icon-help-training { background-image: url(assets/certent/help-icon-training.png); }
+.icon-sm.icon-help-community { background-image: url(assets/certent/help-icon-community.png); }
+.icon-sm.icon-help-tour { background-image: url(assets/certent/help-icon-tour.png); }
+.icon-sm.icon-help-contact-us { background-image: url(assets/certent/help-icon-contact.png); }
+
+/* END - Icons: Small - Global Header Secondary Nav and Sub-Menu Icons */
+
+.icon-sm.icon-custom-cols {background-image: url(assets/certent/icon-customize-columns.png); }
+.icon-sm.icon-calendar{ background-image: url(assets/certent/icon-calendar.png); }
+.icon-sm.icon-bar-chart { background-image: url(assets/certent/icon-bar-chart.png); }
+.icon-sm.icon-stacked-chart { background-image: url(assets/certent/icon-stacked-chart.png); }
+.icon-sm.icon-company { background-image: url(assets/certent/icon-company.png); }
+
+/* END - Icons: Small */
+
+
+/**
+ * Icons: Medium
+ */
+.icon-med.icon-participant { background-image: url(assets/certent/participant.png); }
+.icon-med.icon-exercise { background-image: url(assets/certent/exercise.png); }
+.icon-med.icon-grant { background-image: url(assets/certent/grant.png); }
+.icon-med.icon-report { background-image: url(assets/certent/report.png); }
+
+.icon-med.icon-custom-cols{ background-image: url(assets/certent/icon-customize-columns.png); }
+.icon-med.icon-calendar{ background-image: url(assets/certent/icon-calendar.png); }
+.icon-med.icon-bar-chart { background-image: url(assets/certent/icon-bar-chart.png); }
+.icon-med.icon-stacked-chart { background-image: url(assets/certent/icon-stacked-chart.png); }
+.icon-med.icon-company { background-image: url(assets/certent/icon-company.png); }
+
+/* END - Icons: Medium */
+
+
+/**
+ * Icons: Large
+ */
+
+.icon-lg.icon-announcement { background-image: url(assets/certent/announcement.png); }
+
+/* END - Icons: Large */
+
+/**
+ * Icons: Dashboard
+ */
+
+.icon-dashboard.icon-calendar{ background-image: url(assets/certent/icon-calendar.png); }
+
+/* END - Icons: Dashboard */
+
+/*	==========================================================================
+	END - ICONS */
+
+
+@mixin icon-border {
+    border-style: solid;
+    border-width: 1px;
+    border-color: $certent-secondary;
+    border-radius: 2px;
+}
+
+.icon-custom-cols-background{
+    height: 32px;
+    width: 32px;
+    position:absolute;
+    display: inline;
+    padding-left: 7px;
+    background-color: white;
+    @include icon-border;
+}
+
+.fa-icon-orange {
+    color:$certent-primary;
+
+}

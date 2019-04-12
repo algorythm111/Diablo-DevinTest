@@ -1,0 +1,45 @@
+﻿<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-sm-4">
+                    <a ui-sref="TaxItems" ui-sref-opts="{ reload: true }" class="disabled-gray">TAX ITEMS</a> <i class="fa fa-angle-right disabled-gray"></i> TAX ITEM TRANSACTIONS
+                </div>
+                <div class="col-sm-8">
+                    <button class="btn btn-primary pull-right" ng-if="ctrl.safeForReadOnly" ng-click="ctrl.saveTransactions()" ng-disabled="ctrl.transactions.length === 0">Save Transactions</button>
+                </div>
+            </div>
+
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="master-detail">
+                    <div class="col-sm-4 master">
+                        <div class="master-header">TRANSACTION TYPES</div>
+                        <div class="master-body">
+                            <div ng-repeat="transactionType in ctrl.transactions">
+                                <div class="master-item" ng-class="{'selected-item': ctrl.currentMasterSelectedItemIndex == $index}" 
+                                     ng-click="ctrl.loadTransactionItemsForCurrentTransaction($index);ctrl.updateSelectAll()">{{transactionType.description}}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-8 detail">
+                         <div class="detail-header">
+                             <span class="checkbox checkbox-primary">
+                                <input type="checkbox" id="selectAll" ng-model="ctrl.isSelectAll" ng-change="ctrl.selectAll()"/><label for="selectAll"><strong>TAX ITEMS</strong></label>
+                             </span>
+                        </div>
+                        <div class="detail-body">
+                            <div class="detail-item" ng-repeat="taxItem in ctrl.allTaxItems">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="{{taxItem.nameForTransactionTypes}}" checklist-model="ctrl.transactionItemsForCurrentTransaction" checklist-value="taxItem.id"  ng-click="ctrl.updateSelectAll()" />
+                                    <label for="{{taxItem.nameForTransactionTypes}}">{{taxItem.nameForTransactionTypes}}</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,68 @@
+﻿
+
+<div ng-controller="adminTransactionsEquityTransactionsHeaderCtrl as headerCtrl">
+
+    <div class="container-fluid title-bar-container">
+        <div class="row title-bar static-first-row">
+            <div class="col-sm-3">
+                <h1>
+                    <a class="disabled-gray" ui-sref="Transactions.EquityTransactions">Transactions</a>
+                    <i class="fa fa-angle-right disabled-gray"></i>
+                    <span>{{headerCtrl.transactionSvc.transactionType}} Details</span>
+                </h1>
+            </div>
+
+            <!-- actions -->
+            <div class="col-sm-2 pull-right">
+                <actions-dropdown action-list="headerCtrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+            </div>
+        </div>
+
+        <div class="row"
+             ng-class=
+             "{'static-third-row-tall': headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' 
+             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent',
+             'static-second-row-tall': headerCtrl.currentState === 'Transactions.EquityTransactions.Details.RSEvent' 
+             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent'}">
+            <!-- alerts -->
+            <div class="col-sm-6 col-sm-offset-3 transactions-detail-alert">
+                <form-alert class="borderless"></form-alert>
+            </div>
+        </div>
+        <div class="row static-second-row-tall" ng-if="headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent'">
+            <div class="col-sm-12">
+                <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                    <li role="presentation" ng-class="headerCtrl.transactionSvc.validationContext.detailsForm || !headerCtrl.transactionSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                        <a role="tab" ui-sref="Transactions.EquityTransactions.Details.DetailsTab" ui-sref-active="tab-title-active" data-target="#/Details">Exercise Details</a>
+                    </li>
+                    <li role="presentation" ng-class="headerCtrl.transactionSvc.validationContext.ordersForm|| !headerCtrl.transactionSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                        <a role="tab" ui-sref="Transactions.EquityTransactions.Details.OrdersTab" ui-sref-active="tab-title-active" data-target="#/Order">Order Details</a>
+                    </li>
+                </ul>
+
+            </div>
+        </div>
+
+        <div class="row" ng-if="headerCtrl.currentState === 'Transactions.EquityTransactions.Details.RSEvent'">
+            
+        </div>
+
+    </div><!-- End title bar -->
+
+    <div class="container"
+         ng-class="{'static-header-view-container': headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.RSEvent'
+             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent',
+             'static-tabless-header-view-container': headerCtrl.currentState === 'Transactions.EquityTransactions.Details.RSEvent'
+             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent'}">
+        <treasure-overlay-spinner active="!headerCtrl.transactionSvc.isInitialized.initialized">
+            <div class="row">
+                <div class="col-sm-12">
+
+                    <div ui-view="main"></div>
+
+                </div>
+            </div>
+        </treasure-overlay-spinner>
+    </div>
+
+</div>

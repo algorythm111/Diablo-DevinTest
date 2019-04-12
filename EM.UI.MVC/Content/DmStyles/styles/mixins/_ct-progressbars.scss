@@ -1,0 +1,30 @@
+﻿// Generate a progress bar of a given height
+@mixin ct-progressbar-variant($height) {
+    // Calculate the bar's height;
+    $barHeight: $height - 6;
+
+    // The outline will be the total height
+    .ct-progress-outline {
+        height: $height;
+        border-radius: $height / 2;
+        border: 1px solid lightgray;
+        padding: 2px;
+    }
+
+    .progress {
+        margin-bottom: 0;
+        height: $barHeight;
+        border-radius: $barHeight / 2;
+    }
+
+    .progress-bar {
+        line-height: $barHeight;
+    }
+}
+
+// Generate a progress bar color (use inline, not nested!)
+@mixin ct-progressbar-color($className, $color) {
+    ct-progressbar.#{$className} .progress-bar {
+        background-color: $color;
+    }
+}

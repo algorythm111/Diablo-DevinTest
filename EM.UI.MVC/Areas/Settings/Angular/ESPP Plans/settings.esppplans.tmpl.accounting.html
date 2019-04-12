@@ -1,0 +1,55 @@
+﻿<div ng-form="accountingForm">
+   <div class="row">
+        <div class="col-sm-12">
+            <div class="card card-default">
+                <div class="card-heading">Accounting</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form form-group">
+                                <label class="control-label" for="bsCalculationtype">BLACK SCHOLES CALCULATION TYPE</label>
+                                <select class="form-control input-sm" id="bsCalculationtype" ng-model="ctrl.esppPlanService.esppPlanDetail.blackScholesCalcType">
+                                    <option value="Type A">Type A</option>
+                                    <option value="Type B">Type B</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form form-group">
+                                <label class="control-label" for="accountingModel">ACCOUNTING</label>
+                                <select class="form-control input-sm" id="accountingModel" ng-model="ctrl.esppPlanService.esppPlanDetail.accountingChoice">
+                                    <option value="Graded Amortization">Graded Amortization</option>
+                                    <option value="Straight-Line Amortization">Straight-Line Amortization</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label></label>
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="hyperbolicForfCalc" ng-model="ctrl.esppPlanService.esppPlanDetail.hyperbolicForfeitureRate">
+                                    <label class="control-label" for="hyperbolicForfCalc">Use Hyperbolic Forf. Calculation</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label></label>
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="interestInExpense" ng-model="ctrl.esppPlanService.esppPlanDetail.includeIntExpense">
+                                    <label class="control-label" for="interestInExpense">Use Interest in Expense Calculation</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

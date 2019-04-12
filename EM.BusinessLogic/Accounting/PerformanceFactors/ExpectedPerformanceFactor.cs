@@ -1,0 +1,51 @@
+﻿using System;
+using EM.BusinessLogic.Accounting.Validations;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using FluentValidation.Results;
+
+namespace EM.BusinessLogic.Accounting.PerformanceFactors
+{
+    public class ExpectedPerformanceFactor : BaseEntity
+    {
+        public int CompanyId { get; set; }
+        public AwardType AwardType { get; set; }
+        public DateTime GrantDate { get; set; }
+        public DateTime AsOfDate { get; set; }
+        public string AwardNumber { get; set; }
+        public decimal PerformanceFactor { get; set; }
+        public int Plan { get; set; }
+        public string PlanName { get; set; }
+        public int GrantPackageCodeId { get; set; }
+        public string GrantPackageCode { get; set; }
+
+
+        private ValidationResult Validate()
+        {
+            var validator = new ExpectedPerformanceFactorValidator();
+            var result = validator.Validate(this);
+            IsValid = result.IsValid;
+            return result;
+        }
+
+        public ISaveResult Save(IAccountingRepository accountingRepository)
+        {
+            if (IsValid)
+            {
+                return accountingRepository.SaveExpectedPerformanceFactor(this);
+            }
+
+            var result = Validate();
+            if (result.IsValid)
+            {
+                return Save(accountingRepository);
+            }
+
+            var errFac = new ResultErrorFactory();
+            return errFac.GetErrorResult(result);
+        }
+    }
+}

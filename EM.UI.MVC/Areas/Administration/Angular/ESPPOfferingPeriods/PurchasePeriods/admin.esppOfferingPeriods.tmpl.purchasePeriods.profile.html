@@ -1,0 +1,144 @@
+﻿<div ng-form="purchasePeriodProfileForm">
+    <div class="row">
+        <div class="bottom-buffer col-sm-1 pull-right">
+            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+
+            <uib-accordion close-others="false">
+
+                <!-- Profile -->
+                <uib-accordion-group class="card card-default" is-open="true">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Purchase Period Profile</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.profileSection.open, 'glyphicon-chevron-right': !ctrl.profileSection.open}"></i>
+                    </uib-accordion-heading>
+
+                    <div class="card-body">
+
+                        <div class="row">
+                            <!-- Plan Name -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="planName">PLAN NAME</label>
+                                    <input type="text" class="form-control input-sm" name="planName" id="planName" readonly element-modifier="inputValModifier"
+                                           ng-model="ctrl.offeringPeriodsSvc.purchasePeriod.planName" />
+                                </div>
+                            </div>
+
+                            <!-- Offering Period -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="offeringPeriod">OFFERING PERIOD</label>
+                                    <input type="text" class="form-control input-sm" name="offeringPeriod" id="offeringPeriod" readonly element-modifier="inputValModifier"
+                                           ng-model="ctrl.offeringPeriodsSvc.purchasePeriod.offeringPeriodRange" />
+                                </div>
+                            </div>
+                            <!-- Purchase Period Number -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="purchasePeriodNumber">PURCHASE PERIOD NUMBER</label>
+                                    <input type="text" class="form-control input-sm" name="purchasePeriodNumber" id="purchasePeriodNumber" readonly element-modifier="inputValModifier"
+                                           ng-model="ctrl.offeringPeriodsSvc.purchasePeriod.purchasePeriodNum" />
+                                </div>
+                            </div>
+                            <div class="col-sm-offset-2 col-sm-1">
+                                <button class="btn btn-primary btn-block" ng-if="!ctrl.readOnlyUser" ng-click="ctrl.save()">SAVE</button>
+                            </div>
+                        </div>
+
+                        <div class="row">
+
+                            <!-- Begin Date -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="beginDate">BEGIN DATE</label>
+                                    <date-picker-input input-id="beginDate" input-name="beginDate" date-model="ctrl.purchasePeriod.beginDate" is-required="true" element-modifier="inputValModifier" is-readonly="ctrl.purchasePeriod.sharesPurchased>0"> ></date-picker-input>
+                                </div>
+                            </div>
+
+                            <!-- End Date -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="endDate">END DATE</label>
+                                    <date-picker-input input-id="endDate" input-name="endDate" date-model="ctrl.purchasePeriod.endDate" is-required="true" element-modifier="inputValModifier" is-readonly="ctrl.purchasePeriod.sharesPurchased>0"></date-picker-input>
+                                </div>
+                            </div>
+
+                            <!-- Purchase Date -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="purchaseDate">PURCHASE DATE</label>
+                                    <date-picker-input input-id="purchaseDate" input-name="purchaseDate" date-model="ctrl.purchasePeriod.purchaseDate" is-required="true" element-modifier="inputValModifier" is-readonly="ctrl.purchasePeriod.sharesPurchased>0"></date-picker-input>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+
+                            <!-- FMV On Begin Date -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="fairMarketValueAtGrant">FMV ON BEGIN DATE</label>
+                                    <div class="input-group grants-input">
+                                        <input type="text" class="form-control input-sm" name="fairMarketValueAtGrant" id="fairMarketValueAtGrant" readonly element-modifier="inputValModifier"
+                                               ng-model="ctrl.purchasePeriod.fairMarketValueAtGrant | customCurrency" />
+                                        <span ng-if="!ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn" ng-click="ctrl.loadedFMVatGrant()">
+                                            <span class="glyphicon glyphicon-import" title="Get FMV on Purchase Period Begin Date"></span>
+                                        </span>
+                                        <span ng-if="ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn">
+                                            <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
+                                        </span>
+                                        </div>
+                                    </div>
+                            </div>
+
+                            <!-- FMV On Purchase Date -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="purchaseDateFMV">FMV ON PURCHASE DATE</label>
+                                    <div class="input-group grants-input">
+                                        <input type="text" class="form-control input-sm" name="purchaseDateFMV" id="purchaseDateFMV" readonly element-modifier="inputValModifier"
+                                               ng-model="ctrl.purchasePeriod.purchaseDateFMV | customCurrency" />
+                                        <span ng-if="!ctrl.isloadingPurchaseDateFMV" class="input-group-addon grants-input-btn" ng-click="ctrl.loadingPurchaseDateFMV()">
+                                            <span class="glyphicon glyphicon-import" title="Get FMV on Purchase Date"></span>
+                                        </span>
+                                        <span ng-if="ctrl.isloadingPurchaseDateFMV" class="input-group-addon grants-input-btn">
+                                            <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
+                                        </span>
+                                        </div>
+
+                                    </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+
+                            <!-- Agg Purchase Date Share Limit -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="aggPurchaseDateShareLimit">AGG. PURCHASE DATE SHARE LIMIT</label>
+                                    <input type="text" class="form-control input-sm" name="aggPurchaseDateShareLimit" id="aggPurchaseDateShareLimit" readonly element-modifier="inputValModifier"
+                                           ng-model="ctrl.offeringPeriodsSvc.purchasePeriod.companyShareLimit" />
+                                </div>
+                            </div>
+
+                            <!-- Purchase Date Share Limit -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="purchaseDateShareLimit">PURCHASE DATE SHARE LIMIT</label>
+                                    <input type="text" class="form-control input-sm" name="purchaseDateShareLimit" id="purchaseDateShareLimit" readonly element-modifier="inputValModifier"
+                                           ng-model="ctrl.offeringPeriodsSvc.purchasePeriod.purchaseShareLimit" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </uib-accordion-group>
+            </uib-accordion>
+
+        </div>
+    </div>
+</div> 

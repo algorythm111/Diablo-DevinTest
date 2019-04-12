@@ -1,0 +1,24 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Connectors;
+using EM.DTO.Connectors;
+using EM.Services.Mappings.FromDTO.Taxes;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.FromDTO.Connectors
+{
+    /// <summary>
+    /// ConnectorCompanyIssuerProfileDTO to ConnectorCompanyProfile
+    /// </summary>
+    public class FromConnectorCompanyIssuerProfileDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<ConnectorCompanyIssuerProfileDTO, ConnectorCompanyProfile>()
+                .ForMember(dest => dest.TaxLookupLocation, src => src.ResolveUsing(x => ReverseTaxEnumMapping.MapTaxAddressApplication(x.TaxLookupLocation)))
+                .IgnoreAllNonExisting();
+        }
+    }
+}

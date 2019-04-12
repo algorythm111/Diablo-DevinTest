@@ -1,0 +1,385 @@
+﻿using EM.BusinessLogic.Home;
+using EM.BusinessLogic.Home.Enums;
+using EM.BusinessLogic.Users;
+using EM.BusinessLogic.Users.Enums;
+using EM.BusinessLogic.Workflow;
+using EM.Entities.Helpers;
+using EM.Entities.SchemaProperties;
+using EM.Entities.Users;
+using EM.Entities.Workflow;
+using EM.Utilities.Extensions;
+using log4net;
+using OpenQA.Selenium.Support.UI;
+using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+
+namespace EM.Tests.UI.TestBase
+{
+    public static class DbHelper
+    {
+        private static readonly ILog log = LogManager.GetLogger(typeof(DbHelper));
+
+        public static void EnsureActiveSmtpServer(this DbSetup db)
+        {
+            using (var trans = db.Database.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                if (!db.Database.EMS_WORKFLOW_CONFIGURATIONS.Any(e => e.STATUSCODE == "A"))
+                {
+                    var configurationId = db.Database.EMS_WORKFLOW_CONFIGURATIONS.Any() ?
+                        db.Database.EMS_WORKFLOW_CONFIGURATIONS.Max(e => e.CONFIGURATIONID) + 1 : 1;
+
+                    var config = new EMS_WORKFLOW_CONFIGURATION
+                    {
+                        CONFIGURATIONID = configurationId,
+                        SMTP_SERVER = "smtp@example.com",
+                        //SMTP_SERVER = "smtp.easiadmin.com",
+                        STATUSCODE = "A",
+                        //LASTMODDATETIME = db.GetSysdate(),
+                        //PASSWORD = EnvironmentManager.Instance.MultipleRolesRW.Password,
+                    };
+                    log.Debug("Adding EMS_WORKFLOW_CONFIGURATION");
+                    db.Database.EMS_WORKFLOW_CONFIGURATIONS.Add(config);
+                    db.Database.SaveChanges();
+                }
+                trans.Commit();
+            }
+        }
+
+        public static void UpdateWorkflowQueue(this DbSetup db)
+        {
+            db.Database.Database.ExecuteSqlCommand("BEGIN PKG_EMS_WORKFLOW.SP_PROCESS_WORKFLOW_DAILY; END;");
+            db.Database.Database.ExecuteSqlCommand("BEGIN PKG_EMS_WORKFLOW.SP_PROCESS_WORKFLOW_INTRADAY; END;");
+        }
+
+        public static IList<WorkflowEmail> GetWorkflowEmails(this DbSetup db, int companyId, string emailTo, string emailSubject)
+        {
+            var filters = new Dictionary<string, List<string>>
+            {
+                { "emailTo", new List<string>{ emailTo } },
+                { "emailSubject", new List<string>{ emailSubject } }
+            };
+
+            var emails = db.WorkflowRepository.GetWorkflowEmailHistory(companyId, 1000, 1, filters);
+            return emails.Item2.Where(e => e.EmailTo == emailTo && e.EmailSubject == emailSubject).ToList();
+        }
+
+        public static void WaitForWorkflowEmail(this DbSetup db, int companyId, string emailTo, string emailSubject, TimeSpan timeSpan)
+        {
+            var wait = new DefaultWait<DbSetup>(db);
+            wait.Timeout = timeSpan;
+            wait.Until(d =>
+            {
+                var emails = GetWorkflowEmails(db, companyId, emailTo, emailSubject);
+                return emails.Any();
+            });
+        }
+
+        public static void SetWebSiteTimeout(this DbSetup db, int companyId, decimal timeoutInMinutes)
+        {
+            var sql = @"merge into EMS_WEB_SITE_TIMEOUT
+                using DUAL on (COMPANYID = :CompanyId)
+                when matched then update set TIMEOUTMINUTES = :timeoutInMinutes, LASTMODUSERID = 0, LASTMODDATETIME = SYSDATE
+                when not matched then insert (COMPANYID, TIMEOUTMINUTES, LASTMODUSERID, LASTMODDATETIME) 
+                values (:CompanyId, :timeoutInMinutes, 0, SYSDATE)";
+
+            log.Debug($"Setting WebSiteTimeout to {timeoutInMinutes} minutes");
+            db.Database.Database.ExecuteSqlCommand(sql, companyId, timeoutInMinutes);
+            db.Database.SaveChanges();
+        }
+
+        public static void DeleteCustomInteractiveReport(this DbSetup db, string reportCode)
+        {
+            const decimal categoryId = 13; // 13 - user defined report
+            var items = db.Database.EMS_REPORTS.Where(x => x.REPORTCODE == reportCode && x.CATEGORYID == categoryId);
+            log.Debug($"Deleting {items.Count()} items from EMS_REPORTS table where REPORTCODE = {reportCode} and CATEGORYID = {categoryId}");
+            db.Database.EMS_REPORTS.RemoveRange(items);
+            db.Database.SaveChanges();
+        }
+
+        public static void DeleteReportCriteria(this DbSetup Db, int companyId, string criteriaName, string reportCode)
+        {
+            var items = Db.Database.EMS_REPORT_SELECTION_SETTINGS
+                .Where(x => x.COMPANYID == companyId && x.SELECTIONSETTINGSNAME == criteriaName && x.REPORTCODE == reportCode);
+            log.Debug($"Deleting {items.Count()} items from EMS_REPORT_SELECTION_SETTINGS table where SELECTIONSETTINGSNAME = {criteriaName} and REPORTCODE = {reportCode} and COMPANYID = {companyId}");
+            Db.Database.EMS_REPORT_SELECTION_SETTINGS.RemoveRange(items);
+            Db.Database.SaveChanges();
+        }
+
+        public static List<EMS_DOTNET_LOG> GetDotNetLogs(this DbSetup db, TimeSpan interval)
+        {
+            var p1 = new OracleParameter("INT", interval.TotalSeconds);
+
+            var sql = @"select * from EMS_DOTNET_LOG 
+                where LOGLEVEL <> 'INFO' and LOGENTRY > SYSDATE - numtodsinterval(:INT, 'second')
+                order by LOGENTRY desc";
+
+            return db.Database.Database.SqlQuery<EMS_DOTNET_LOG>(sql, p1).ToList();
+        }
+
+        public static decimal GetUserId(this DbSetup Db, string Username)
+        {
+            return Db.Database.BS__EMS_USERS.Single(x => x.LOGINID == Username.ToUpper()).USERID;
+        }
+
+        public static string GetPassword(this DbSetup Db, string loginId)
+        {
+            return Db.UserRepository.GetPassword(loginId.ToUpper());
+        }
+
+        public static BS__EMS_USER ActivateUser(this DbSetup Db, string loginId)
+        {
+            var user = Db.Database.BS__EMS_USERS.Single(x => string.Equals(x.LOGINID.ToUpper(), loginId.ToUpper()));
+
+            user.PASSWORDMUSTCHANGE = "N";
+            user.PASSWORDMODIFIEDDATE = DateTime.Now;
+            user.UNSUCCESSFULLOGINATTEMPTS = 0;
+            user.ACCOUNTDISABLED = "N";
+            user.PASSWORDNEVEREXPIRES = "Y";
+            user.PASSWORDVALIDFORDAYS = 3650;
+            Db.Database.SaveChanges();
+            return user;
+        }
+
+        public static void AddCompanyRoleUser(this DbSetup Db, int CompanyId, int role, decimal userId, LegacySecurityLevel securityLevel = LegacySecurityLevel.ReadWrite, bool useNewUx = true)
+        {
+            log.Debug($"Adding {role} role for user {userId} for company {CompanyId}");
+
+            if (!Db.Database.BS__EMS_USER_ROLES.Any(x => x.USERID == userId && x.ROLEID == role))
+            {
+                Db.Database.BS__EMS_USER_ROLES.Add(new Entities.Users.BS__EMS_USER_ROLE()
+                {
+                    USERID = userId,
+                    ROLEID = role,
+                    LASTMODDATETIME = DateTime.Now,
+                });
+            }
+            Db.Database.SaveChanges();
+
+            if (!Db.Database.BS__EMS_COMPANY_ROLES.Any(cr => cr.COMPANYID == CompanyId && cr.ROLEID == role))
+            {
+                Db.Database.BS__EMS_COMPANY_ROLES.Add(new Entities.Companies.BS__EMS_COMPANY_ROLE
+                {
+                    COMPANYID = CompanyId,
+                    ROLEID = role,
+                    USENEWUX = useNewUx ? "Y" : "N",
+                });
+            }
+
+            if (!Db.Database.BS__EMS_COMPANY_ROLE_USERS.Any(cru => cru.COMPANYID == CompanyId && cru.ROLEID == role && cru.USERID == userId))
+            {
+                Db.Database.BS__EMS_COMPANY_ROLE_USERS.Add(new Entities.Companies.BS__EMS_COMPANY_ROLE_USER
+                {
+                    USERID = userId,
+                    ROLEID = role,
+                    COMPANYID = CompanyId,
+                    SECURITYLEVEL = (int)securityLevel,
+                });
+            }
+            Db.Database.SaveChanges();
+        }
+
+        public static int CreateUser(this DbSetup db, string loginId, string password)
+        {
+            int userId = db.UserManagementRepository.CreateUser(new User
+            {
+                FirstName = loginId[0] + StaticRandom.GetString(),
+                LastName = loginId.Substring(1),
+            }, 0).CheckSuccess().CreatedIds.Single();
+
+            var userEntity = db.Database.BS__EMS_USERS.Single(x => x.USERID == userId);
+            var parameters = new object[] {
+                new OracleParameter("password", password),
+                new OracleParameter("userid", userId)
+            };
+            db.Database.Database.ExecuteSqlCommand("UPDATE BS__EMS_USER SET PASSWORD = CRYPT(:password) WHERE UPPER(USERID) = :userid", parameters);
+            userEntity.LOGINID = loginId;
+            userEntity.PASSWORDMUSTCHANGE = "N";
+            userEntity.PASSWORDMODIFIEDDATE = DateTime.Now;
+            userEntity.UNSUCCESSFULLOGINATTEMPTS = 0;
+            userEntity.SSOENABLED = "N";
+            userEntity.ACCOUNTDISABLED = "N";
+            db.Database.SaveChanges();
+
+            return userId;
+        }
+
+        public static void AddUserFederationMap(this DbSetup Db, int providerId, string federationId, string loginId)
+        {
+            var entity = new EMS_SSO_FEDERATIONID_MAP();
+            entity.SSOMAPID = Db.Database.Database.SqlQuery<long>("select SEQ_EMS_SSO_FEDID_MAP.NEXTVAL from dual").First().ToInt();
+            entity.FEDERATIONID = federationId;
+            entity.PROVIDERID = providerId;
+            entity.IDTYPE = new Entities.Helpers.UserManagementTranslator().TranslateSsoFederationMapFieldType(SSOFederationMapFieldType.LoginID);
+            entity.TABLENAME = "BS__EMS_USER";
+            entity.FIELDNAME = "LOGINID";
+            entity.FIELDVALUE = loginId;
+            entity.LASTMODDATETIME = DateTime.Now;
+            Db.Database.EMS_SSO_FEDERATIONID_MAP.Add(entity);
+            Db.Database.SaveChanges();
+        }
+
+        public static void AddSsoCompanyRelation(this DbSetup Db, int providerId, int companyId)
+        {
+            var sql = @"merge into EMS_SSO_COMPANY_RELATION
+                using DUAL on (providercompanyid = :providercompanyid and companyid = :companyid)
+                when not matched then insert (providercompanyid, companyid) 
+                values (:providercompanyid, :companyid)";
+
+            Db.Database.Database.ExecuteSqlCommand(sql, providerId, companyId);
+            Db.Database.SaveChanges();
+        }
+
+        public static void AddBrokerConnector(this DbSetup Db, decimal companyId, decimal brokerCompanyId, string connectorInterfaceCode)
+        {
+            var connector = Db.Database.EMS_CONNECTORS.Single(x =>
+                x.COMPANYID == brokerCompanyId &&
+                x.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE == connectorInterfaceCode &&
+                x.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE == "Broker");
+
+            if (!Db.Database.EMS_CONNECTOR_COMPANY.Any(x => x.CONNECTORID == connector.CONNECTORID && x.COMPANYID == companyId))
+            {
+                using (var dbContextTransaction = Db.Database.Database.BeginTransaction(IsolationLevel.ReadCommitted))
+                {
+                    var id = Db.Database.EMS_CONNECTOR_COMPANY.Max(x => x.CONNECTORCOMPANYID) + 1;
+
+                    Db.Database.EMS_CONNECTOR_COMPANY.Add(new Entities.Connectors.EMS_CONNECTOR_COMPANY()
+                    {
+                        CONNECTORCOMPANYID = id,
+                        CONNECTORID = connector.CONNECTORID,
+                        COMPANYID = companyId,
+                        ENABLED = "Y",
+                        IMPORTSCHEDULEID = null,
+                        EXPORTSCHEDULEID = null,
+                        RELEASELOOKBACKDAYS = 0,
+                        LASTMODUSERID = 0,
+                        AUTOAPPROVEFLAG = "N",
+                        ONETIMEAPPROVEFLAG = "N",
+                        INIMPLEMENTATION = "N",
+                    });
+                    Db.Database.SaveChanges();
+
+                    var parameters = new object[] {
+                        new OracleParameter("in_connectorid", connector.CONNECTORID),
+                        new OracleParameter("in_companyid", companyId)
+                    };
+                    Db.Database.Database.ExecuteSqlCommand("BEGIN pkg_ems_connector_interface.configure_connector_company(in_connectorid => :in_connectorid, in_companyid => :in_companyid); END;", parameters);
+
+                    dbContextTransaction.Commit();
+                }
+            }
+        }
+
+        public static void AddBrokerConnector(this DbSetup Db, decimal companyId, string brokerCompanyName, string connectorInterfaceCode)
+        {
+            var brokerCompanyId = Db.Database.BS__EMS_COMPANIES.Single(x => x.COMPANYNAME == brokerCompanyName).COMPANYID;
+            AddBrokerConnector(Db, companyId, brokerCompanyId, connectorInterfaceCode);
+        }
+
+        public static int CreateDashboardMessage(this DbSetup Db, DashboardMessage dashboardMessage)
+        {
+            int homePageMessageId = 0;
+            using (var t = Db.Database.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                homePageMessageId = Db.Database.Database.SqlQuery<int>("select SEQ_EMS_homepagemsg.nextval from dual").Single();
+                Db.Database.EMS_HOMEPAGE_MESSAGES.Add(new Entities.Home.EMS_HOMEPAGE_MESSAGE
+                {
+                    FIRSTDISPLAYDATE = dashboardMessage.FirstDisplayDate,
+                    LASTDISPLAYDATE = dashboardMessage.LastDisplayDate,
+                    WIDGET = WidgetEnumTranslator.Translate(dashboardMessage.Widget),
+                    MESSAGETITLE = dashboardMessage.MessageTitle,
+                    MESSAGE = dashboardMessage.Message,
+                    ROLEID = dashboardMessage.RoleId,
+                    HOMEPAGEMSGID = homePageMessageId
+                });
+                Db.Database.SaveChanges();
+                t.Commit();
+            }
+            return homePageMessageId;
+        }
+
+        public static void DeleteDashboardMessage(this DbSetup Db, int homePageMessageId)
+        {
+            Db.Database.EMS_HOMEPAGE_MESSAGES.Remove(Db.Database.EMS_HOMEPAGE_MESSAGES.Single(e => e.HOMEPAGEMSGID == homePageMessageId));
+            Db.Database.SaveChanges();
+        }
+
+        public static IList<string> GetActiveServices(this DbSetup Db, string machineName)
+        {
+            return Db.Database.EMS_APP_SERVICE_REGISTRY
+                .Where(s => s.MACHINENAME.ToUpper() == machineName.ToUpper())
+                .Select(s => s.SERVICENAME).ToList();
+        }
+
+        public static string GetSchemaProperty(this DbSetup Db, string schemaName, string name)
+        {
+            var nameEntity = Db.Database.EMS_SCHEMA_PROPERTY_MAST_NAME.Single(x => x.NAME == name);
+            var valueEntity = Db.Database.EMS_SCHEMA_PROPERTY_MAST_VALUE.SingleOrDefault(x => x.SCHEMAPROPERTYNAMEID == nameEntity.SCHEMAPROPERTYNAMEID && x.SCHEMANAME.ToUpper() == schemaName.ToUpper());
+            if (valueEntity == null)
+            {
+                return nameEntity.DEFAULTVALUE;
+            }
+            else
+            {
+                return valueEntity.VALUE;
+            }
+        }
+
+        public static void SetSchemaProperty(this DbSetup Db, string schemaName, string name, string value)
+        {
+            var sysdate = new Lazy<DateTime>(() => Db.SysDate());
+
+            var nameEntity = Db.Database.EMS_SCHEMA_PROPERTY_MAST_NAME.SingleOrDefault(x => x.NAME == name);
+            if (nameEntity == null)
+            {
+                Db.Database.EMS_SCHEMA_PROPERTY_MAST_NAME.Add(new EMS_SCHEMA_PROPERTY_MAST_NAME
+                {
+                    SCHEMAPROPERTYNAMEID = Db.Database.Database.SqlQuery<decimal>("select SEQ_EMS_SCHEMA_PROP_MAST_NAME.NEXTVAL from dual").Single(),
+                    NAME = name,
+                    LASTMODIFIEDDATETIME = sysdate.Value
+                });
+                Db.Database.SaveChanges();
+                nameEntity = Db.Database.EMS_SCHEMA_PROPERTY_MAST_NAME.Single(x => x.NAME == name);
+            }
+
+            var valueEntity = Db.Database.EMS_SCHEMA_PROPERTY_MAST_VALUE.SingleOrDefault(x => x.SCHEMAPROPERTYNAMEID == nameEntity.SCHEMAPROPERTYNAMEID && x.SCHEMANAME.ToUpper() == schemaName.ToUpper());
+            if (valueEntity == null)
+            {
+                Db.Database.EMS_SCHEMA_PROPERTY_MAST_VALUE.Add(new EMS_SCHEMA_PROPERTY_MAST_VALUE
+                {
+                    SCHEMAPROPERTYVALUEID = Db.Database.Database.SqlQuery<decimal>("select SEQ_EMS_SCHEMA_PROP_MAST_VALUE.NEXTVAL from dual").Single(),
+                    SCHEMAPROPERTYNAMEID = nameEntity.SCHEMAPROPERTYNAMEID,
+                    SCHEMANAME = schemaName.ToUpper(),
+                    VALUE = value,
+                    LASTMODIFIEDDATETIME = sysdate.Value
+                });
+                Db.Database.SaveChanges();
+            }
+            else if (valueEntity.VALUE != value)
+            {
+                valueEntity.VALUE = value;
+                valueEntity.LASTMODIFIEDDATETIME = sysdate.Value;
+                Db.Database.SaveChanges();
+            }
+        }
+
+        public static DateTime SysDate(this DbSetup Db)
+        {
+            return Db.Database.Database.SqlQuery<DateTime>("select sysdate from dual").Single();
+        }
+
+        public static void DeleteSeedCapitalIssuance(this DbSetup Db, int id)
+        {
+            Db.Database.EMS_SEEDCAPITAL_SEC_ISSUE.Remove(Db.Database.EMS_SEEDCAPITAL_SEC_ISSUE.Single(x => x.ID == id));
+            Db.Database.SaveChanges();
+        }
+
+        public static void DeleteSeedCapitalSecurity(this DbSetup Db, int id)
+        {
+            Db.Database.SeedCapital.Remove(Db.Database.SeedCapital.Single(x => x.Id == id));
+            Db.Database.SaveChanges();
+        }
+    }
+}

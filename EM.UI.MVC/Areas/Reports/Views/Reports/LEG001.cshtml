@@ -1,0 +1,267 @@
+@using System.Data
+@using EM.Utilities.Helpers
+@model EM.DTO.Reports.ReportResultDTO
+
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+    <style type="text/css">
+        .report-table {
+            font-size: 10px;
+        }
+
+        .printable {
+            display: none;
+        }
+
+        @@media print {
+            .printable {
+                display: block;
+            }
+
+            .non-printable {
+                display: none;
+            }
+
+            .page-break-after {
+                page-break-after: always;
+            }
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td,
+        body .report-table table.table-condensed > tbody > tr > th,
+        body .report-table table.table-condensed > thead > tr > td,
+        body .report-table table.table-condensed > thead > tr > th {
+            padding: 3px;
+        }
+
+        .table-striped > tbody > tr:nth-of-type(odd) {
+            background-color: #eee;
+        }
+
+        body .report-table table tbody tr.is-summary {
+            background-color: white;
+            font-weight: bold;
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td {
+            border-top: none;
+            font-size: 11px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td.top-border {
+            border-top: 1px solid black;
+        }
+
+        body .report-table table.table-condensed > thead > tr > th {
+            background-color: #ccc;
+            color: black;
+            border-top: 1px solid black !important;
+            border-bottom: 1px solid black;
+            vertical-align: middle;
+            font-size: 11px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td {
+            border-top: 1px solid black;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
+            border: none;
+        }
+    </style>
+</head>
+<body>
+<div class="modal-header">
+    <div class="container-fluid">
+        @{
+            var reportHeader = "<div class='row'><div class='col-sm-2'><h6 class='modal-title text-left'>Report Run: ";
+            reportHeader += DateTime.Now.ToString("MM/dd/yyyy") + "</h6></div><div class='col-sm-8'><h3 class='modal-title text-center'>";
+            reportHeader += Model.Report.CompanyName + "</h3><h4 class='modal-title text-center'>Rule 701 - Summary Report</h4> <h5 class='modal-title text-center'> As-Of-Date = " + Model.Report.ReportToDate + "</h5>";
+            reportHeader += "</div><div class='col-sm-2'><h6 class='modal-title text-right'>Report Nbr: " + Model.Report.ReportCode + "</h6></div></div>";
+            <div class="non-printable">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <a href="#" onclick="window.close()">
+                            <span class="glyphicon glyphicon-remove">Close</span>
+                        </a>&nbsp; - &nbsp;
+                        <a href="#" onclick="window.print()">
+                            <span class="glyphicon glyphicon-print">Print</span>
+                        </a>
+                    </div>
+                </div>
+                @Html.Raw(reportHeader)
+            </div>
+        }
+    </div>
+</div>
+<div class="modal-body">
+    <div class="container-fluid report-table">
+        @if (Model.Messages.Count > 1)
+        {
+            <div class="printable">
+                @Html.Raw(reportHeader)
+            </div>
+            <div class="row">
+                <h4 class="text-center">This report has not been migrated to Diablo. </h4>
+            </div>
+        }
+        else if (Model.DataSetFromJSON.Tables.Count < 1)
+        {
+            <div class="printable">
+                @Html.Raw(reportHeader)
+            </div>
+            <div class="row">
+                <h4 class="text-center">This report has no data.</h4>
+            </div>
+        }
+        else
+        {
+            const string textStyle = "";
+            const string lineStyle = "text-align:right";
+            const string singleUnderline = "border-bottom-style:solid;border-bottom-color:black;border-bottom-width:thin;text-align:right";
+            const string singleAboveline = "border-top-style:solid;border-top-color:black;border-top-width:thin;text-align:right";
+
+            var currencySymbol = Model.Report.CurrencySymbol;
+
+            foreach (DataTable dt in Model.DataSetFromJSON.Tables)
+            {
+                <div class="printable">
+                    @Html.Raw(reportHeader)
+                </div>
+
+                var totalCommon = 0.0;
+                var totalAssets = Model.ReportParameters.FirstOrDefault(item => item.ParamCode == "t");
+                var totalAssetsDollar = totalAssets == null ? 0.0 : double.Parse(totalAssets.ParamValue);
+                <table class="table table-condensed table-striped">
+                    @foreach (DataRow dr in dt.Rows)
+                    {
+                        var secGroup = (int) dr.Field<double>("secgroup");
+                        var sharesGranted = dr.Field<double>("sharesGranted");
+                        var sharesGrantedString = sharesGranted.ToString("N0");
+                        if (secGroup == 0)
+                        {
+                            // Options granted
+                            <thead>
+                            <tr>
+                                <th width="40%">Options Granted in Report Period</th>
+                                <th width="30%"/>
+                                <th width="30%"/>
+                            </tr>
+                            </thead>
+                            <tr>
+                                <td style="@textStyle">Shares Granted</td>
+                                <td style="@lineStyle">@sharesGrantedString</td>
+                                <td/>
+                            </tr>
+                            <tr>
+                                <td style="@textStyle">Test Sales Value</td>
+                                <td/>
+                                <td style="@lineStyle">@(ReportHelper.GetDisplay(dr, "limitTestValue", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                            </tr>
+                            <tr>
+                                <td style="@textStyle">Split-adjusted Shares</td>
+                                <td/>
+                                <td style="@lineStyle">@(ReportHelper.GetDisplay(dr, "splitAdjShares", ReportHelper.DisplayType.Integer))</td>
+                            </tr>
+                            <tr><td/><td/><td><br/></td></tr>
+
+                            // Assets
+                            <thead>
+                            <tr>
+                                <th>Total Assets At End of Period</th>
+                                <th/>
+                                <th/>
+                            </tr>
+                            </thead>
+                            <tr>
+                                <td style="@textStyle">Total Assets</td>
+                                <td style="@lineStyle">@(totalAssetsDollar.ToString("C0"))</td>
+                                <td/>
+                            </tr>
+                            <tr>
+                                <td style="@textStyle">15%</td>
+                                <td/>
+                                <td style="@lineStyle">@((totalAssetsDollar*.15).ToString("C0"))</td>
+                            </tr>
+                            <tr><td/><td/><td><br/></td></tr>
+                        }
+                        else
+                        {
+                            // Common Equivalents
+                            string secGroupName;
+                            switch (secGroup)
+                            {
+                                case 1:
+                                    secGroupName = "Common";
+                                    break;
+                                case 2:
+                                    secGroupName = "Preferred";
+                                    break;
+                                case 3:
+                                    secGroupName = "Warrants convertible to common";
+                                    break;
+                                case 4:
+                                    secGroupName = "Warrants convertible to preferred";
+                                    break;
+                                case 5:
+                                    secGroupName = "Convertible debt to common";
+                                    break;
+                                case 6:
+                                    secGroupName = "Convertible debt to preferred";
+                                    break;
+                                default:
+                                    secGroupName = "Preexisting options outstanding";
+                                    break;
+                            }
+
+                            if (secGroup == 1)
+                            {
+                                <thead>
+                                    <tr>
+                                        <th>Common Equivalent Outstanding At Fiscal Year End (split adjusted)</th>
+                                        <th/>
+                                        <th/>
+                                    </tr>
+                                </thead>
+                            }
+
+                            var grantedStringStyle = lineStyle;
+                            if (secGroup == 7)
+                            {
+                                grantedStringStyle = singleUnderline;
+                                <tr>
+                                    <td/>
+                                    <td style="@singleAboveline">@(totalCommon.ToString("N0"))</td>
+                                    <td/>
+                                </tr>
+                            }
+
+                            <tr>
+                                <td style="@textStyle">@secGroupName</td>
+                                <td style="@grantedStringStyle">@sharesGrantedString</td>
+                                <td/>
+                            </tr>
+
+                            totalCommon += sharesGranted;
+                        }
+                    }
+
+                    <tr>
+                        <td style="@textStyle">Total</td>
+                        <td style="@lineStyle">@(totalCommon.ToString("N0"))</td>
+                        <td/>
+                    </tr>
+                    <tr>
+                        <td style="@textStyle">15%</td>
+                        <td/>
+                        <td style="@lineStyle">@((totalCommon*.15).ToString("N0"))</td>
+                    </tr>
+                </table>
+            }
+        }
+    </div>
+</div>
+</body>
+</html>

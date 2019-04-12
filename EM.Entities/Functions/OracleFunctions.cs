@@ -1,0 +1,738 @@
+﻿using System;
+using System.Data.Entity;
+
+namespace EM.Entities.Functions
+{
+    public static class OracleFunctions
+    {
+        /// <summary>
+        /// Share balance for options
+        /// </summary>
+        [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_GRANT_SHARE_BALANCE")]
+        public static decimal F_BS__EMS_GRANT_SHARE_BALANCE(decimal InGrantID, DateTime InAsofDate)
+        {
+            // must be called from EF and not here
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Wrapper for PKG_EMS_OPTION_CANCELLATION.f_shares_cancelled
+        /// </summary>
+        /// <param name="p_grantid"></param>
+        /// <param name="p_asofdate"></param>
+        /// <param name="p_transactioncode">CANP, CANT, or ALL</param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_SHARES_CANCELLED")]
+        public static decimal F_WRAP_OPTION_SHARES_CANCELLED(decimal p_grantid, DateTime p_asofdate, string p_transactioncode)
+        {
+            // must be called from EF and not here
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Wrapper for PKG_EMS_RS_CANCELLATION.f_shares_cancelled
+        /// </summary>
+        /// <param name="p_rsawardid"></param>
+        /// <param name="p_asofdate"></param>
+        /// <param name="p_cancellationreason">CANP, CANT, or ALL</param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_RS_SHARES_CANCELLED")]
+        public static decimal F_WRAP_RS_SHARES_CANCELLED(decimal p_rsawardid, DateTime p_asofdate, string p_cancellationreason)
+        {
+            // must be called from EF and not here
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Get share balance for RS. 
+        /// </summary>
+        /// <param name="in_rsawardid"></param>
+        /// <param name="in_asofdate"></param>
+        /// <param name="in_calledfromWtAvgShrs"></param>
+        /// <param name="in_includeDivEquiv"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_RS_SHARE_BALANCE")]
+        public static decimal F_EMS_RS_SHARE_BALANCE(decimal in_rsawardid, DateTime in_asofdate, string in_calledfromWtAvgShrs, string in_includeDivEquiv)
+        {
+            // must be called from EF and not here
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Get outsanding shares for RS. 
+        /// </summary>
+        /// <param name="in_rsawardid"></param>
+        /// <param name="in_asofdate"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_RS_SHARE_OUTSTANDING")]
+        public static decimal F_EMS_RS_SHARE_OUTSTANDING(decimal in_rsawardid, DateTime in_asofdate)
+        {
+            // must be called from EF and not here
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Get vested shares RS. 
+        /// </summary>
+        /// <param name="in_rsawardid"></param>
+        /// <param name="in_asofdate"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_RS_SHARES_VESTED")]
+        public static decimal F_EMS_RS_SHARES_VESTED(decimal in_rsawardid, DateTime in_asofdate)
+        {
+            // must be called from EF and not here
+            throw new NotSupportedException();
+        }
+
+
+        /// <summary>
+        /// Get shares cancelled for RS
+        /// </summary>
+        /// <param name="in_rsawardid"></param>
+        /// <param name="in_fromdate"></param>
+        /// <param name="in_todate"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_RS_GET_SHARES_FORF")]
+        public static decimal F_EMS_RS_GET_SHARES_FORF(decimal in_rsawardid, DateTime in_fromdate, DateTime in_todate)
+        {
+            // must be called from EF and not here
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the expiration status for FTP password
+        /// </summary>
+        /// <param name="loginId"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_EMS_SERV_U")]
+        public static DateTime? F_WRAP_PKG_EMS_SERV_U(string loginId)
+        {
+            // must be called from EF and not here
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Get DEU's cancelled from pkg_ems_deu.f_ems_deu_cancelled
+        /// </summary>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_DEU_CANCELLED")]
+        public static decimal F_WRAP_DEU_CANCELLED(decimal p_indeuid, DateTime p_inasofdate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Get the tax amount from a tax event
+        /// </summary>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_TRANSACTION_TAX_AMOUNT")]
+        public static decimal F_EMS_TRANSACTION_TAX_AMOUNT(decimal InTransactionID, string InTransactionTypeCode)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Get the taxable gain from a tax event
+        /// </summary>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_TRANSACTION_TAXABLE_GAIN")]
+        public static decimal F_EMS_TRANSACTION_TAXABLE_GAIN(decimal? InRSAwardID, string InTransactionTypeCode, decimal? InSharesExercised, decimal? InSameDaySaleShares, string InStatus, DateTime? InExerciseDate, decimal? InExercisePrice, decimal? InMarketPrice, decimal? InGrantID, string InTaxPriceCode, decimal? InTradePrice, decimal? InForceRecalc, decimal InExerciseID)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_TRX_TYPE_RS")]
+        public static string F_EMS_GET_TRX_TYPE_RS(decimal InTransactionID)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets incremental shares for a performance option/award
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_PERF_INCREMENTAL_SHARES")]
+        public static decimal F_EMS_PERF_INCREMENTAL_SHARES(decimal InCompanyid, decimal InAwardID, string in_awardTable, DateTime InAsofDate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets shares vested for a performance award
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_SHARES_VESTED")]
+        public static decimal F_EMS_SHARES_VESTED(decimal InVestingScheduleID, DateTime InVestingStartDate, DateTime InAsofDate, decimal InSharesGranted, string InRoundingType, decimal InSecurityID, int InSplitAdjust)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets shares vested for a grant/award
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_SHARES_VESTED")]
+        public static decimal? F_EMS_GET_SHARES_VESTED(decimal in_awardid, string in_awardtype, DateTime in_asofdate, string in_deduct_shrscancelled, string in_expense_purpose, string inCanc4MktBased)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets equity holder name
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_EQUITYHOLDER_NAME")]
+        public static string F_EMS_EQUITYHOLDER_NAME(decimal InEquityHolderID, string InNameFormat, decimal? InCompanyID, decimal? InRoleId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets shares vested for a grant/award
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_EMS_RPT_SAVE_PARMS")]
+        public static decimal F_WRAP_PKG_EMS_RPT_SAVE_PARMS(string InParamCode, string InParamValue, string InParamId, DateTime? InParamFromDate, DateTime? InParamToDate)
+        {
+            throw new NotSupportedException();
+        }
+
+
+        /// <summary>
+        /// Gets award name for grant id
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_FMT_GRANT_NUMBER")]
+        public static string F_BS__EMS_FMT_GRANT_NUMBER(decimal InGrantId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets award prefix for grant id
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_FMT_GRANT_PREFIX")]
+        public static string F_BS__EMS_FMT_GRANT_PREFIX(decimal InGrantId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets award suffix for grant id
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_FMT_GRANT_SUFFIX")]
+        public static string F_BS__EMS_FMT_GRANT_SUFFIX(decimal InGrantId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the most recent termination date for an equityholder
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_EQH_TERM_DATE")]
+        public static DateTime? F_WRAP_PKG_EQH_TERM_DATE(decimal InEquityholderID, DateTime InAsOfDate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the most recent termination type for an equityholder
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_EQH_TERM_TYPE")]
+        public static decimal? F_WRAP_PKG_EQH_TERM_TYPE(decimal InEquityholderID, DateTime InAsOfDate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the most recent hire date for an equityholder
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_EQH_HIRE_DATE")]
+        public static DateTime? F_WRAP_PKG_EQH_HIRE_DATE(decimal InEquityholderID, DateTime InAsOfDate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the vested balance for options (not RS)
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_GRANT_VESTED_BALANCE")]
+        public static decimal? F_BS__EMS_GRANT_VESTED_BALANCE(decimal InGrantId, DateTime InAsOfDate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the exercisable shares for an option
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_EXERCISABLE_SHARES")]
+        public static decimal? F_EMS_GET_EXERCISABLE_SHARES(decimal InGrantId, DateTime InAsOfDate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the total vested shares from the RS tax event table, meaning they were released
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_RS_DIV_EQ_TOTAL_VESTED")]
+        public static decimal? F_EMS_RS_DIV_EQ_TOTAL_VESTED(decimal in_rsawardid, DateTime in_asofdate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets awarded DEU count. Wrapper for PKG_EMS_DEU.F_EMS_DEU_TOTAL_SHARES_AWARDED
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_DEU_TOTAL_AWARDED")]
+        public static decimal? F_WRAP_PKG_DEU_TOTAL_AWARDED(decimal InRSAwardID, DateTime InAsOfDate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets DEU incremental shares. Wrapper for PKG_EMS_DEU.F_WRAP_PKG_DEU_INC_BANKED
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_DEU_INC_BANKED")]
+        public static decimal? F_WRAP_PKG_DEU_INC_BANKED(decimal InRSAwardID, DateTime InAsOfDate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets DEUs scheduled to vest. Wrapper for PKG_EMS_DEU.f_ems_get_deusscheduledtovest
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_DEU_SCHED_VEST")]
+        public static decimal? F_WRAP_PKG_DEU_SCHED_VEST(decimal InRSAwardID)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the total grant price associated with an exercise
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_EXER_EXERCISE_COST")]
+        public static decimal? F_WRAP_PKG_EXER_EXERCISE_COST(decimal inexerciseid)
+        {
+            throw new NotSupportedException();
+        }
+
+
+        /// <summary>
+        /// Gets the cash distribution associated with an exercise
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_EXER_CASH_ISSUED")]
+        public static decimal? F_WRAP_PKG_EXER_CASH_ISSUED(decimal inexerciseid)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the shares distribution associated with an exercise
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_EXER_SHARES_ISSUED")]
+        public static decimal? F_WRAP_PKG_EXER_SHARES_ISSUED(decimal inexerciseid)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the total fees and commissions for an exercise
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_EXER_FEE_AMOUNT")]
+        public static decimal? F_WRAP_PKG_EXER_FEE_AMOUNT(decimal inexerciseid)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets max shares that can be exercised. Wrapper for PKG_EMS_OPTION_EXERCISE.F_WRAP_MAX_SHARES_AVAIL_TO_EXERCISE
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_MAX_SHARES_FOR_EXERCISE")]
+        public static decimal? F_WRAP_MAX_SHARES_FOR_EXERCISE(decimal INGRANTID, DateTime InAsOfDate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the status as of a given date. Wrapper function for PKG_EMS_EQUITYHOLDER.STATUS_AS_OF_DATE
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_EQH_STATUS")]
+        public static string F_WRAP_EQH_STATUS(decimal InEquityholderID, DateTime InAsOfDate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the a specific cost component of an exercise
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PPT_EXER_COST")]
+        public static decimal? F_WRAP_PPT_EXER_COST(decimal p_exerciseid, string p_exercisecostcode)
+        {
+            // possible string codes
+            // COMMISSIONFEE
+            // SECFEE
+            // SHIPPINGFEE
+            // BROKERFEE
+            // TRANSACTIONFEE
+            // null for 'other fees'
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the status as of a given date. Wrapper function for pkg_ems_option_exercise.TAX_TRANSACTION_TYPE_CODE
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_TAX_TRANS_TYPE_CODE")]
+        public static string F_WRAP_TAX_TRANS_TYPE_CODE(decimal ingrantid, DateTime inexercisedate, decimal insamedaysaleshares, string inshareelection)
+        {
+            throw new NotSupportedException();
+        }
+
+
+        /// <summary>
+        /// Gets the option type if the person has term'd
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_TERM_OPTION_TYPE")]
+        public static string F_EMS_TERM_OPTION_TYPE(decimal InGrantID, DateTime InExerciseDate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the dividend rates for the securities list
+        /// </summary>
+        /// <param name="InSecurityId"></param>
+        /// <param name="InAsOfDate"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_DIVIDEND_RATE")]
+        public static decimal F_EMS_DIVIDEND_RATE(decimal InSecurityId, DateTime InAsOfDate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the dividend per share for the securities list
+        /// </summary>
+        /// <param name="InSecurityId"></param>
+        /// <param name="InAsOfDate"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_DIVIDEND_PER_SHARE")]
+        public static decimal F_EMS_DIVIDEND_PER_SHARE(decimal InSecurityId, DateTime InAsOfDate)
+        {
+            throw new NotSupportedException();
+        }
+        
+        /// <summary>
+        /// Gets the outstanding shares for the securities list
+        /// </summary>
+        /// <param name="InSecurityId"></param>
+        /// <param name="InAsOfDate"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_GET_OUTSTND_SHARES")]
+        public static decimal F_BS__EMS_GET_OUTSTND_SHARES(decimal InSecurityId, DateTime InAsOfDate)
+        {
+            throw new NotSupportedException();
+        }
+        
+        /// <summary>
+        /// Gets the authorized shares for the securities list
+        /// </summary>
+        /// <param name="InSecurityId"></param>
+        /// <param name="InAsOfDate"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_BS__EMS_GET_AUTHSHRS")]
+        public static decimal F_BS__EMS_GET_AUTHSHRS(decimal InSecurityId, DateTime InAsOfDate)
+        {
+            throw new NotSupportedException();
+        }
+        
+        /// <summary>
+        /// Gets the total tax due for an exercise
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_EXER_TAX_AMOUNT")]
+        public static decimal? F_WRAP_EXER_TAX_AMOUNT(decimal INEXERCISEID)
+        {
+            throw new NotSupportedException();
+        }
+        
+        /// <summary>
+        /// Gets the total tax due for an exercise
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_EXER_RESIDUAL_AMOUNT")]
+        public static decimal? F_WRAP_EXER_RESIDUAL_AMOUNT(decimal INEXERCISEID)
+        {
+            throw new NotSupportedException();
+        }
+        
+        /// <summary>
+        /// Gets the total tax due for an exercise
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_EXER_NET_PROCEEDS")]
+        public static decimal? F_WRAP_PKG_EXER_NET_PROCEEDS(decimal INEXERCISEID)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the total tax cost for an exercise
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_TRANSACTION_TAXITEM_COST")]
+        public static decimal? F_EMS_TRANSACTION_TAXITEM_COST(decimal InTransactionID, string InTransactionTypeCode, decimal InSequenceNum, decimal InTaxableGain)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the rounded value depending on rouding scope
+        /// valid InRoundingPurposeCode for the the process
+        ///   1 - Grant Price Payment Withheld
+        ///   2 - Grant Price Payment Swapped
+        ///   3 - RES Tax Payment Withheld
+        ///   4 - Tax Payment Swapped
+        ///   5 - Performance - Cancelled Shares
+        ///   6 - Performance - Incremental Shares
+        ///   7 - Dividend Equivalence
+        ///   8 - Vesting
+        ///  15 - Performance Banking Shares
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_ROUND_VALUE")]
+        public static decimal? F_EMS_ROUND_VALUE(decimal InPlanID, decimal InRoundingPurposeCode, decimal? InNumber, decimal InUseDeuPrecision, decimal InUsePlanSharePrecision)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// gets the conversion factor for securities split
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_SPLIT_FACTOR")]
+        public static decimal? F_EMS_GET_SPLIT_FACTOR(decimal? InSecurityID, DateTime? InBeginDate, DateTime InAsofDate)
+        {
+            throw new NotSupportedException();
+        }
+        /// <summary>
+        /// Gets the total tax cost for an exercise
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_EQH_LOOKUP_ID")]
+        public static decimal? F_EMS_EQH_LOOKUP_ID(decimal InEquityholderId, DateTime InAsOfDate, int InLookupCategoryId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets the equitity holder status change date based on equity holder id and equity holder asof date
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_EQH_DATE_STATUS_CHANGE")]
+        public static DateTime? F_EMS_EQH_DATE_STATUS_CHANGE(decimal InEquityHolderID, DateTime InAsofDate)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// get the last time a column has a non-null value before a given as of date. For non lookup table stuff
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_EQH_LAST_VAL")]
+        public static string F_EMS_EQH_LAST_VAL(decimal InEquityHolderID, DateTime InAsofDate, string InColName)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// get the last time a column has a non-null value before a given as of date. It does the lookup for you. UseValue means value or desc in the lookup table
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_EQH_LAST_VAL_LOOKUP")]
+        public static string F_EMS_EQH_LAST_VAL_LOOKUP(decimal InEquityHolderID, DateTime InAsofDate, string InColName, string InUseValue)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// get the last time a column has a value before a given as of date. It does the lookup for you. UseValue means value or desc in the lookup table
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_EQH_LAST_VAL_LOOKUP_NULL")]
+        public static string F_EMS_EQH_LAST_VAL_LOOKUP_NULL(decimal InEquityHolderID, DateTime InAsofDate, string InColName, string InUseValue)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// gets the time difference between start and end of a batch report.
+        /// </summary>
+        /// <param name="InJobId"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_BAT_LOG_DIFF")]
+        public static decimal F_EMS_BAT_LOG_DIFF(decimal InJobId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="InReportBatchId"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_SCHEDULE_STATUS")]
+        public static string F_EMS_GET_SCHEDULE_STATUS(decimal InReportBatchId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="InReportBatchId"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_SCHEDULE_FREQ")]
+        public static string F_EMS_GET_SCHEDULE_FREQ(decimal InReportBatchId)
+        {
+            throw new NotSupportedException();
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="InReportBatchId"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_SCHEDULE_NEXTRUNTIME")]
+        public static string F_EMS_GET_SCHEDULE_NEXTRUNTIME(decimal InReportBatchId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="InReportBatchId"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_DAYSOFWEEK")]
+        public static string F_EMS_DAYSOFWEEK(decimal InReportBatchId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Get the next as of date to use for broker exports
+        /// </summary>
+        /// <param name="TimeNow"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_NEXT_AS_OF_DATE")]
+        public static DateTime? F_EMS_GET_NEXT_AS_OF_DATE(DateTime TimeNow)
+        {
+            throw new NotSupportedException();
+        }
+        
+        /// <summary>
+        /// Get the market price for use with exercises
+        /// </summary>
+        /// <param name="TimeNow"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_MARKET_PRICE2")]
+        public static decimal? F_EMS_GET_MARKET_PRICE2(decimal in_grantid, DateTime in_asofdate)
+        {
+            throw new NotSupportedException();
+        }
+
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_EQH_MOST_RECENT_STAT_CHG")]
+        public static DateTime? F_EMS_EQH_MOST_RECENT_STAT_CHG(decimal in_equityholderid, string in_statuscode,
+            DateTime in_asofdate)
+        {
+            throw new NotSupportedException();
+        }
+
+        [DbFunction("CodeFirstDatabaseSchema", "F_GET_EMS_ORDER_BY_FIXID")]
+        public static int F_GET_EMS_ORDER_BY_FIXID(int InFixOrderID)
+        {
+            throw new NotSupportedException();
+        }
+
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_SHRS_AVAIL_FOR_SALE")]
+        public static decimal? F_WRAP_SHRS_AVAIL_FOR_SALE(decimal p_ineqhId, decimal? purchaseId)
+        {
+            throw new NotSupportedException();
+        }
+
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_EQH_QUALIFIEDSTATUS")]
+        public static string F_WRAP_EQH_QUALIFIEDSTATUS(decimal peqhId, decimal ppId, decimal? opId, decimal? planId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets shares vested for a grant/award
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_VESTED_LESS_CANCELLED")]
+        public static decimal? F_WRAP_VESTED_LESS_CANCELLED(decimal in_awardid, DateTime in_asofdate)
+        {
+            throw new NotSupportedException();
+        }
+        /// <summary>
+        /// Gets Election Date
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_ESPP_ELECTIONDATE")]
+        public static DateTime? F_WRAP_PKG_ESPP_ELECTIONDATE(decimal InEnrollmentId, string InType)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets Election amount
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_ESPP_ELECTIONAMT")]
+        public static decimal? F_WRAP_PKG_ESPP_ELECTIONAMT(decimal InEnrollmentId, string InType)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets Election amount
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_CERT_PREFIX_AND_NUM")]
+        public static string F_EMS_GET_CERT_PREFIX_AND_NUM(decimal InCompanyId, decimal InSecurityIssueId)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Gets shares vested for a grant/award
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_EMS_GET_SHARES_VESTED")]
+        public static decimal? F_WRAP_EMS_GET_SHARES_VESTED(decimal in_awardid, string in_awardtype, DateTime in_asofdate, string in_deduct_shrscancelled, string in_expense_purpose)
+        {
+            throw new NotSupportedException();
+        }
+    }
+}

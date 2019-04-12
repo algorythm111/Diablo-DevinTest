@@ -1,0 +1,1004 @@
+﻿(function () {
+    angular.module('admin.grants').controller('adminGrantsHeaderController', ctrlFn);
+
+    ctrlFn.$inject = [
+        "grantValidationService", "grantService", "uiAlertsService", "$confirm", "$scope", "$state", "$q",
+        "validationService", "$uibModal", "$rootScope", "grantGateway", "$sessionStorage", "$localStorage", "$timeout"
+    ];
+    function ctrlFn(grantValidationService, grantService, uiAlertsService, $confirm, $scope, $state, $q,
+        validationService, $uibModal, $rootScope, grantGateway, $sessionStorage, $localStorage, $timeout) {
+        uiAlertsService.clearAlerts();
+
+        var me = this;
+        if ($localStorage["userProfileLocal"] == null) {
+            $localStorage["userProfileLocal"] = {};
+        }
+        me.localStorage = $localStorage["userProfileLocal"];
+        me.accessibleMenus = me.localStorage["accessibleMenus"];
+        $rootScope.$state = $state;
+        me.isNotIso = true;
+        me.valService = grantValidationService;
+        me.grantService = grantService;
+        me.grantGateway = grantGateway;
+        me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        var readonlyMenus = me.localStorage["readOnlyMenusPerRole"];
+        me.readonlyMenu = false;
+        if (angular.isDefined(readonlyMenus) &&
+            readonlyMenus.length > 0 &&
+            readonlyMenus.indexOf("ADMINISTRATION.TRANSACTIONS.TRANSACTIONLIST") > -1 ||
+            readonlyMenus.indexOf("ADMINISTRATION.TRANSACTIONS.RSEVENTDETAILS") > -1 ||
+            readonlyMenus.indexOf("ADMINISTRATION.TRANSACTIONS.TRANSACTIONDETAILS.EXERCISEDETAILS") > -1) {
+            me.readonlyMenu = true;
+        }
+
+        me.grantHeading = '';
+        me.actionList = [];
+        me.isPerformanceType = false;
+        me.storage = $sessionStorage;
+        me.currentState = $state;
+        me.isGrantActionDisabled = false;
+        me.disabledBtnClass = '';
+        me.useExpandedSize = true;
+
+        var pathArray = window.location.pathname.split('/');
+        me.grantId = pathArray.pop();
+        me.grantType = pathArray.pop();
+        $scope.detailForm = {};
+        $scope.newGrantDetailsForm = {};
+
+        // same variable used for process RS event and performance event
+        $scope.selectedRecords = { rows: [] };
+
+        me.nextStep = function () {
+            if (me.currentState.includes("Grantees")) {
+                $state.go("Details");
+            } else if (me.currentState.includes("Details")) {
+                me.persistAward(false);
+            }
+        }
+
+        me.previousStep = function () {
+            if (me.currentState.includes("Confirm")) {
+                $state.go("Details");
+            } else if (me.currentState.includes("Details")) {
+                $state.go("Grantees");
+            }
+        }
+
+        me.iso422Adjust = function () {
+
+            // confirmation pop up
+            var modalInstance = $uibModal.open({
+                templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.ISOProcessAdjustment.html',
+                controller: 'adminISOProcessAdjustmentController',
+                controllerAs: 'ctrl',
+                size: 'medium'
+
+            });
+
+            modalInstance.result.then(function (adjustConfirmed) {
+
+                uiAlertsService.clearAlerts();
+
+                if (adjustConfirmed) {
+                    var alert = {};
+                    alert.type = "info";
+                    alert.message = "Adjusting...";
+                    uiAlertsService.addNewAlert(alert);
+
+                    var adjustPromise = me.grantGateway.iso422Adjust(me.grantService.grant.id);
+                    adjustPromise.then(function (result) {
+                        uiAlertsService.clearAlerts();
+                        alert.type = "success";
+                        alert.message = result.value;
+                        uiAlertsService.addNewAlert(alert);
+                    }).catch(function () {
+                        uiAlertsService.clearAlerts();
+                        alert.type = "danger";
+                        alert.message = 'Error splitting ISO';
+                        uiAlertsService.addNewAlert(alert);
+                    }).finally(function () {
+                        me.grantService.isInitialized.initialized = false;
+                        $scope.$broadcast("finishUpdatingInGrantsIndependentTab", true);
+                    });
+
+                }
+            });
+
+        };
+
+        me.saveAwardAndExit = function () {
+            me.persistAward(true);
+        }
+
+        me.saveAwardWithoutExit = function () {
+            me.persistAward(false);
+        }
+
+        me.exit = function () {
+            window.location.href = '/em/Administration/Grants/Index';
+        }
+
+        me.newOptionExercise = function () {
+
+            // check if grant is expired to exercise
+            if (angular.isDefined(me.grantService.grant.exerciseExpirationDate)) {
+                var today = new Date();
+                today.setHours(0, 0, 0, 0);
+                me.grantService.grant.exerciseExpirationDate.setHours(0, 0, 0, 0);
+                if (today.getTime() > me.grantService.grant.exerciseExpirationDate.getTime()) {
+
+                    var hireDateFormatted = (me.grantService.grant.exerciseExpirationDate.getMonth() + 1) + '/' + me.grantService.grant.exerciseExpirationDate.getDate() + '/' + me.grantService.grant.exerciseExpirationDate.getFullYear();
+
+                    var alert = {};
+                    alert.type = "danger";
+                    alert.message = "Cannot create a new option exercise later than the exercise expiration date " + hireDateFormatted + ".";
+                    uiAlertsService.addNewAlert(alert);
+                    return;
+                }
+            }
+
+            me.storage["participant_id"] = Number(me.grantService.grant.equityHolder.id);
+            me.storage["grant_id"] = Number(me.grantService.grant.id);
+            me.storage["award_type"] = me.grantService.grant.awardType;
+            window.location.href = "/em/Administration/Transactions/Index#/Transactions/NewTransaction";
+        }
+
+        me.newRSEvent = function () {
+            window.location.href = "/em/Administration/Grants/ViewProcessEvents#/RS";
+        }
+
+        me.newPerformanceEvent = function () {
+            window.location.href = "/em/Administration/Grants/ViewProcessEvents#/Performance";
+        }
+        me.viewRelatedParticipant = function () {
+            window.location.href = '/em/Administration/Participants/Detail/' + me.grantService.grant.equityHolder.id;
+        }
+        // init from mvc controller
+        $scope.getAwardType = function (awardType) {
+
+            var pathArray = window.location.pathname.split('/');
+            var grantId = pathArray.pop();
+            // the second pop() will be PSSM, PSUB, PNQ..., so checking the first char to determine if awardType is performance
+            var grantType = pathArray.pop();
+            me.isPerformanceType = grantType[0] === 'P' || grantType.substring(0, 2) === 'CP';
+
+            me.grantService.assignAwardType(awardType.AwardType);
+            me.grantService.grantId = grantId;
+            me.isNotIso = awardType.AwardType !== 'ISO';
+
+            var initPromises = me.grantService.initialize();
+            if (initPromises) {
+                $q.all(initPromises)
+                    .then(function () {
+                        me.grantHeading = me.grantService.grant.grantNumberWithPrefixAndSuffix;
+
+                        if (angular.isUndefined(me.grantService.grant.marketPriceAtAward)) {
+
+                            var getMarketPricePromise = me.grantService
+                                .getMarketPrice(me.grantService.grant.grantDate, me.grantService.grant.planId);
+                            getMarketPricePromise.then(function (result) {
+                                me.grantService.grant.marketPriceAtAward = result.value;
+                                $scope.$broadcast('grantDataReady', true);
+
+                            });
+                            getMarketPricePromise.catch(function (err) {
+                                uiAlertsService.clearAlerts();
+                                uiAlertsService.createErrorAlert(err);
+                            });
+                            getMarketPricePromise.finally(function () {
+                                me.grantService.isInitialized.initialized = true;
+                            });
+                        } else {
+                            $scope.$broadcast('grantDataReady', true);
+                        }
+
+                        // store the latest saved data for view grant package
+                        me.grantService.grantPackageModels = me.grantService.buildModelsForViewPackageModal();
+                        var actionStatus = me.grantService.grant.grantActionStatus;
+                        if (actionStatus === "Acknowledged" || actionStatus === "Accepted" || actionStatus === "Declined") {
+                            me.grantService.isGrantActionDisabled = true;
+                        }
+
+                        // check if there is a grant package code and make 'view grant package' enabled or disabled
+                        for (var i = 0, j = me.actionList.length; i < j; i++) {
+                            if (me.actionList[i].displayName === "VIEW GRANT PACKAGE" && me.grantService.grant.grantPackageCode) {
+                                me.actionList[i].disabled = false;
+                            }
+                        }
+
+                        // set up shares granted / original shares granted string
+                        me.grantService.grant.sharesOriginalGrantedLabel = "";
+                        if (me.grantService.isOptionGrant(awardType.AwardType)) {
+                            if (me.grantService.grant.sharesGranted !== me.grantService.grant.originalSharesGranted) {
+                                me.grantService.grant.sharesOriginalGrantedLabel = me.grantService.grant.sharesGranted.toLocaleString() +
+                                " / " +
+                                me.grantService.grant.originalSharesGranted.toLocaleString();
+                            }
+                        } else {
+                            if (me.grantService.grant.sharesGranted !== me.grantService.grant.originalSharesAwarded) {
+                                me.grantService.grant.sharesOriginalGrantedLabel = me.grantService.grant.sharesGranted.toLocaleString() +
+                                " / " +
+                                me.grantService.grant.originalSharesAwarded.toLocaleString();
+                            }
+                        }
+
+                    });
+            }
+        }
+
+        me.cancelReplaceGrant = function () {
+            var uibModalInsance = $uibModal.open({
+                templateUrl: "/em/Areas/Administration/Angular/Grants/admin.grants.modal.cancelReplaceGrantModification.html",
+                controller: "adminGrantsCancelReplaceModificationController",
+                controllerAs: "ctrl",
+                size: "xl",
+                backdrop: 'static',
+                keyboard: false
+            });
+
+            uibModalInsance.result.then(function (replacedSuccessful) {
+                if (replacedSuccessful) {
+                    grantService.isInitialized.initialized = false;
+                    $scope.getAwardType({ AwardType: me.grantService.grant.awardType });
+                }
+            });
+        };
+
+
+
+        me.actionList = [
+            {
+                displayName: "Save",
+                action: me.saveAwardWithoutExit,
+                disabled: false,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Save & Exit",
+                action: me.saveAwardAndExit,
+                disabled: false,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Exit without Saving",
+                action: me.exit,
+                disabled: false
+            },
+            {
+                displayName: "New Option Exercise",
+                action: me.newOptionExercise,
+                disabled: me.grantService.grant.exercisableShares === 0,
+                safeForReadOnly: false,
+                hide: me.readonlyMenu
+            },
+            {
+                displayName: "New RS Event",
+                action: me.newRSEvent,
+                disabled: true,
+                safeForReadOnly: false,
+                hide: me.readonlyMenu
+            },
+            {
+                displayName: "New Performance Event",
+                action: me.newPerformanceEvent,
+                disabled: ["PSS", "PSSM", "PSSB", "PSU", "PSUM", "PSUB", "CPSU", "CPSUM", "CPSUB"]
+                    .indexOf(me.grantType) ===
+                    -1,
+                safeForReadOnly: false,
+                hide: me.readonlyMenu
+            },
+            {
+                displayName: "View Participant Record",
+                action: me.viewRelatedParticipant
+            },
+            {
+                displayName: "ISO 422 Adjustment",
+                action: me.iso422Adjust,
+                disabled: false,
+                hide: me.isNotIso,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "View Grant Package",
+                action: viewGrantPackage,
+                disabled: true
+            },
+            {
+                displayName: "Cancel/Replace Grant",
+                action: me.cancelReplaceGrant,
+                disabled: true,
+                safeForReadOnly: false
+            }
+        ];
+
+
+        function viewGrantPackage() {
+
+            var packageCodeId = 0;
+
+            // find the pacakge code id
+            for (var i = 0, j = grantService.awardOptions.grantPackageCodes.length; i < j; i++) {
+                if (grantService.awardOptions.grantPackageCodes[i].value === grantService.grant.grantPackageCode) {
+                    packageCodeId = grantService.awardOptions.grantPackageCodes[i].id;
+                    break;
+                }
+            }
+            // confirmation pop up
+            var modalInstance = $uibModal.open({
+                templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.viewGrantPackage.html',
+                controller: 'adminGrantsViewGrantPackageController',
+                controllerAs: 'ctrl',
+                //backdrop: 'static',
+                //keyboard: false,
+                size: 'medium',
+                resolve: {
+                    packageCodeId: function () {
+                        return packageCodeId;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function () {
+                // close callback
+            }, function () {
+                // dismiss callback
+    
+                if (me.grantService.grantPackageModels.shouldUpdatePackageData) {
+                    me.grantService.grant.grantActionStatus = me.grantService.grantPackageModels.grantActionStatus;
+                    me.grantService.grant.grantActionStatusChangedBy = me.grantService.grantPackageModels.grantActionStatusChangedBy;
+                    me.grantService.grant
+                        .grantActionStatusChangedByName = me.grantService.grantPackageModels
+                        .grantActionStatusChangedByName;
+                    me.grantService.grant.grantActionStatusChangedByDate = me.grantService.grantPackageModels.grantActionStatusChangedByDate;
+                    me.grantService.grant.specialInstructions = me.grantService.grantPackageModels.specialInstructions;
+                    me.grantService.isGrantActionDisabled = true;
+                }
+            });
+        }
+
+        $scope.$watch(function () {
+            return me.grantService.grant;
+        },
+            function () {
+                me.actionList.forEach(function (action) {
+                    if (me.localStorage.roleId === 32) {
+                        if (action.displayName === "CANCEL/REPLACE GRANT") {
+                            action.hide = true;
+                        }
+                    }
+                    if (me.safeForReadOnly) {
+                        if (action.displayName === "NEW OPTION EXERCISE") {
+                            me.disabled = me.grantService.grant.exercisableShares === 0;
+                        }
+                        if (action.displayName === "NEW RS EVENT") {
+                            action.disabled = ["RSA", "RSU", "CRSU", "RSP"].indexOf(me.grantType) === -1;
+                        }
+                        if (action.displayName === "NEW PERFORMANCE EVENT") {
+                            action.disabled = [
+                                    "PNQ", "PSS", "PSSM", "PSSB", "PSU", "PSUM", "PSUB", "CPSU", "CPSUM", "CPSUB"
+                                ]
+                                .indexOf(me.grantType) ===
+                                -1;
+                        }
+                        if (action.displayName === "CANCEL/REPLACE GRANT") {
+                            action.disabled = (me.grantService.grant.grantStatus !== "Active" && me.grantService.grant.grantStatus !== "Inactive") ||
+                                (me.grantService.grant.linkedRegrant && me.grantService.grant.linkedRegrant !== "null");
+                        }
+                    }
+                    
+                    if (action.displayName === "VIEW GRANT PACKAGE") {
+                        action.disabled = me.grantService.grant.grantPackageCode ? false : true;
+                    }
+
+                });
+            });
+
+        $scope.$watch(function () {
+            return me.isNotIso;
+        },
+            function () {
+                me.actionList.forEach(function (action) {
+                    if (action.displayName === "ISO 422 ADJUSTMENT") {
+                        action.hide = me.isNotIso;
+                        action.disabled = $localStorage.userProfileLocal.securityLevel < 2;
+                    }
+                });
+            });
+
+        $scope.initForNewGrant = function () {
+            me.grantService.initializeForNewGrant();
+            me.grantHeading = 'New Grant';
+            me.actionList = [
+                {
+                    displayName: "Confirm & Save",
+                    action: me.saveAwardAndExit
+                },
+                {
+                    displayName: "Exit without Saving",
+                    action: me.exit
+                }
+            ];
+        }
+
+        me.processSelectedEventsForRS = function () {
+
+            uiAlertsService.clearAlerts();
+
+            me.grantService.isInitialized.intialized = false; //TODO: fix misspelling
+
+            var alert = {
+                type: 'info',
+                message: 'Processing selected records....'
+            }
+            uiAlertsService.addNewAlert(alert);
+
+            var awards = [];
+            
+            $scope.selectedRecords.rows.forEach(function (row) {
+                // Doesn't add duplicate id's because it will cause issues with save process
+                var idFound = false;
+                for (var i = 0; i < awards.length; i++) {
+                    if (awards[i].id === row.id && awards[i].eventDate === row.vestDate) {
+                        idFound = true;
+                        break;
+                    }
+                }
+                if (!idFound) {
+                    var award = { id: row.id, eventDate: row.vestDate };
+                    awards.push(award);
+                }
+            });
+            me.grantService.processInterimSelectedAward.awards = awards;
+
+            var savePromise = me.grantService.processAwardsForRS(me.grantService.processInterimSelectedAward);
+            savePromise.then(function (result) {
+                if (result.successful) {
+                    alert.type = 'success';
+                    alert.message = 'Processed records sucessfully.';
+                    // totango tracking
+                    if (useTotango) {
+                        totango.track("Processing Tax Events - Restricted Stock", totangoModules.grant);
+                    }
+                } else {
+                    alert.type = 'warning';
+                    alert.message = 'Unable to process the selected records.';
+                }
+
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert(alert);
+                $scope.selectedRecords.rows = [];
+
+                // confirmation pop up
+                $uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.rsEventConfirm.html',
+                    controller: 'adminGrantsRSEventConfirmController',
+                    controllerAs: 'ctrl',
+                    backdrop: 'static',
+                    keyboard: false,
+                    size: 'sm',
+                    resolve: {
+                        eventType: function () {
+                            return 'RSU';
+                        },
+                        processedType: function () {
+                            return 'Tax';
+                        },
+                        eventsProcessed: function () {
+                            return result.taxEventsProcessed;
+                        },
+                        rsuDeferralsProcessed: function () {
+                            return result.rsuDeferralsProcessed;
+                        },
+                        securityIssuesProcessed: function () {
+                            return result.securityIssuesProcessed;
+                        },
+                        showingExtraInfo: function () {
+                            return true;
+                        }
+                    }
+                });
+            });
+            savePromise.catch(function (err) {
+                uiAlertsService.clearAlerts(alert);
+                uiAlertsService.createErrorAlert(err);
+                me.grantService.isInitialized.intialized = true;
+            });
+
+            savePromise.finally(function () {
+                me.grantService.isInitialized.intialized = true;
+            });
+        }
+
+        me.processSelectedEventsForPerformance = function () {
+
+            uiAlertsService.clearAlerts();
+
+            me.grantService.isInitialized.intialized = false;
+
+            var alert = {
+                type: 'info',
+                message: 'Processing selected records....'
+            }
+            uiAlertsService.addNewAlert(alert);
+
+            me.grantService.processPerformanceAward.awards = $scope.selectedRecords.rows;
+            var savePromise = me.grantService.processPerfEvents(me.grantService.processPerformanceAward, me.grantService.selectedEventType, me.grantService.selectedModel, me.grantService.performanceFactor);
+            savePromise.then(function (result) {
+                if (result.successful) {
+                    alert.type = 'success';
+                    alert.message = 'Processed records sucessfully.';
+                    // totango tracking
+                    if (useTotango) {
+                        totango.track("Processing Tax Events - Performance Awards", totangoModules.grant);
+                    }
+                } else {
+                    alert.type = 'warning';
+                    alert.message = 'Unable to process the selected records.';
+                }
+
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert(alert);
+                $scope.selectedRecords.rows = [];
+
+                // set up variables for modal
+                // since the promise result is successful, one of them must be great than 0 and the other two are 0.
+                var eventsProcessedNum;
+                var processedType;
+                var showingExtraInfo = true;
+
+                if (result.taxEventsProcessed) {
+                    eventsProcessedNum = result.taxEventsProcessed;
+                    processedType = 'Tax';
+                } else if (result.bankingEventsProcessed) {
+                    eventsProcessedNum = result.bankingEventsProcessed;
+                    processedType = 'Banking';
+                    showingExtraInfo = false;
+                } else {
+                    eventsProcessedNum = result.performanceNqVestingEventProcessed;
+                    processedType = 'Performance NQ Vesting';
+                    showingExtraInfo = false;
+                }
+
+                // confirmation pop up
+                $uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.rsEventConfirm.html',
+                    controller: 'adminGrantsRSEventConfirmController',
+                    controllerAs: 'ctrl',
+                    backdrop: 'static',
+                    keyboard: false,
+                    size: 'sm',
+                    resolve: {
+                        eventType: function () {
+                            return 'PSU';
+                        },
+                        processedType: function () {
+                            return processedType;
+                        },
+                        eventsProcessed: function () {
+                            return eventsProcessedNum;
+                        },
+                        rsuDeferralsProcessed: function () {
+                            return result.rsuDeferralsProcessed;
+                        },
+                        securityIssuesProcessed: function () {
+                            return result.securityIssuesProcessed;
+                        },
+                        showingExtraInfo: function () {
+                            return showingExtraInfo;
+                        }
+                    }
+                });
+            });
+            savePromise.catch(function (err) {
+                uiAlertsService.clearAlerts(alert);
+                uiAlertsService.createErrorAlert(err);
+                me.grantService.isInitialized.intialized = true;
+            });
+
+            savePromise.finally(function () {
+                me.grantService.isInitialized.intialized = true;
+            });
+        }
+
+        $scope.initForViewProcessEvents = function () {
+            $rootScope.$on('$stateChangeStart', function (event, toState, fromState) {
+                var stateName = toState.name;
+
+                if (stateName === 'RS') {
+                    me.title = "Process Vesting, Deferral, and Tax Events for RS";
+                    me.grantService.initForRSViewProcessEvents();
+
+                    // temp fix to trigger angular model update
+                    for (var i = me.actionList.length - 1; i >= 0; i--) {
+                        me.actionList.splice(i, 1);
+                    }
+
+                    me.actionList.push(
+                        {
+                            displayName: "PROCESS SELECTED",
+                            action: me.processSelectedEventsForRS,
+                            disabled: true
+                        }
+                    );
+                    me.actionList.push(
+                        {
+                            displayName: "EXIT WITHOUT SAVING",
+                            action: me.exit
+                        }
+                    );
+
+
+                } else if (stateName === 'Performance') {
+                    me.title = "Process Performance Events";
+                    me.grantService.initForPerformanceEvents();
+
+                    for (var j = me.actionList.length - 1; j >= 0; j--) {
+                        me.actionList.splice(j, 1);
+                    }
+
+                    me.actionList.push({
+                        displayName: "PROCESS SELECTED",
+                        action: me.processSelectedEventsForPerformance,
+                        disabled: true
+                    });
+
+                    me.actionList.push({
+                        displayName: "EXIT WITHOUT SAVING",
+                        action: me.exit
+                    });
+
+                }
+            });
+        }
+
+
+        function openGrantConfirmModal(newGrantDTO, newGrants, selectedPlan, selectedTemplate) {
+
+            // new grant confirmation pop up
+            var params = {
+                newGrants: newGrants,
+                selectedPlan: selectedPlan,
+                selectedTemplate: selectedTemplate,
+                awardLabels: newGrantDTO.awardLabels,
+                grantType: newGrantDTO.awardType,
+                planId: newGrantDTO.planId
+            };
+            $state.go("Confirm", params);
+            //$uibModal.open({
+            //    templateUrl:
+            //        '/em/Areas/Administration/Angular/Grants/admin.grants.modal.newGrantConfirm.html',
+            //    controller: 'adminGrantsNewGrantConfirmController',
+            //    controllerAs: 'ctrl',
+            //    backdrop: 'static',
+            //    keyboard: false,
+            //    size: 'new-grant-confirm',
+            //    resolve: {
+            //        newGrants: function () {
+            //            return newGrants;
+            //        },
+            //        selectedPlan: function () {
+            //            return selectedPlan;
+            //        },
+            //        selectedTemplate: function () {
+            //            return selectedTemplate;
+            //        },
+            //        awardLabels: function () {
+            //            return newGrantDTO.awardLabels;
+            //        },
+            //        grantType: function () {
+            //            return newGrantDTO.awardType;
+            //        },
+            //        planId: function () {
+            //            return newGrantDTO.planId;
+            //        }
+
+            //    }
+            //});
+        };
+
+        me.persistAward = function (shouldExitAfterwards) {
+
+            var alert = { type: "", message: "" };
+            var isValid = null;
+            var grant = me.grantService.grant;
+            var grantType = grant.awardType;
+
+            // save new grant details and check isValid
+            if (me.grantHeading === 'New Grant') {
+
+                uiAlertsService.clearAlerts();
+
+                //validations
+                isValid = me.valService.validationContext.isValidGranteesTab &&
+                    me.valService.validationContext.newGrantDetailsForm;
+
+                //by using setHours(0,0,0,0), we will only compare date month and year, not seconds.
+                if (grant.grantDate) {
+                    grant.grantDate.setHours(0, 0, 0, 0);
+                } else {
+                    isValid = false;
+                }
+
+                var isValidAccountingCreateDate = false;
+                if (grant.accountingCreateDate) {
+                    grant.accountingCreateDate.setHours(0, 0, 0, 0);
+                    isValidAccountingCreateDate = grant.accountingCreateDate.getTime() >= grant.grantDate.getTime();
+                } else {
+                    isValid = false;
+                }
+
+                //var isValidVestStartDate = false;
+                //if (grant.vestingStartDate) {
+                //    grant.vestingStartDate.setHours(0, 0, 0, 0);
+                //    isValidVestStartDate = grant.vestingStartDate.getTime() >= grant.grantDate.getTime();
+                //} else {
+                //    isValid = false;
+                //}
+
+                if (!isValid) {
+                    alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
+                } else if (!isValidAccountingCreateDate) {
+                    alert.message = "Accounting create date cannot be prior to Grant Date.";
+                //} else if (!isValidVestStartDate) {
+                //    alert.message = "Vesting start date cannot be prior to Grant Date.";
+                } else if (grant.sharesGranted <= 0) {
+                    alert.message = "Shares Granted must be greater than 0.";
+                } else if ((grantType === 'ISO' || grantType === 'NQSO' || grantType === 'SSAR' || grantType === 'CSAR' || grantType === 'PNQ') && grant.grantPrice <= 0) {
+                    alert.message = "Grant Price must be greater than 0.";
+                } else if ((grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ') && grant.marketPriceAtAward <= 0) {
+                    alert.message = "Market Price at Grant must be greater than 0.";
+                } else if ((grantType === 'PSS' || grantType === 'PSU' || grantType === 'CPSU') && grant.performanceAwardType === 'Multiplier') {
+
+                    if (grant.minimumPerformanceFactor < 0 || grant.minimumPerformanceFactor > 9999) {
+                        alert.message = "Minimum Performance Factor must be greater than or equal to 0, and less than or equal to 9999.";
+                    }
+                    else if (grant.maximumPerformanceFactor <= 0 || grant.maximumPerformanceFactor > 9999) {
+                        alert.message = "Maximum Performance Factor must be greater than 0, and less than or equal to 9999.";
+                    }
+                    else if (grant.minimumPerformanceFactor >= grant.maximumPerformanceFactor) {
+                        alert.message = "Minimum Performance Factor must be less than Maximum Performance Factor.";
+                    }
+                }
+                else if (grantType === 'ISO' && isAnyNonemployee()) {
+                    alert.message = "ISO cannot be granted to a non-employee. Please re-select participant(s).";
+                }
+                //else if (isGrantDateAfterAnyTerminationDate()) {//TODO: need more clarification on this
+                //    alert.message = "Grant date cannot be after termination date.";
+                //}
+
+
+                if (isValid && isValidAccountingCreateDate && alert.message.length === 0) {
+
+                    var newGrantDTO = angular.copy(grant);
+                    newGrantDTO.isSelectedToCreate = true;
+                    var newGrants = [];
+                    me.grantService.preselectedGrantees.rows.forEach(function (equityHolder) {
+                        newGrantDTO.equityHolder = angular.copy(equityHolder);
+                        newGrants.push(angular.copy(newGrantDTO));
+                    });
+
+                    var selectedPlan = _.findWhere(me.grantService.awardOptions.plans, { 'id': newGrantDTO.planId }).value;
+                    var selectedTemplate = _.findWhere(me.grantService.awardOptions.vestingTemplates, { 'id': newGrantDTO.vestingTemplateId }).scheduleName;
+
+                    if (grantType === 'ISO') {
+                        var promise = me.grantService.getGrantPriceForISO(newGrants);
+                        promise.then(function (result) {
+
+                            if (!result.successful) {
+                                alert.type = 'warning';
+                                alert.message = 'Unable to process the selected records.';
+                            }
+
+                            var grantprices = me.grantService.propToArray(result.grantPrices);
+
+                            grantprices.forEach(function (grantPrice) {
+                                var g = _.findWhere(newGrants, function (item) {
+                                    return item.equityHolder.id === Number(grantPrice.id);
+                                });
+                                if (g) {
+                                    g.grantPrice = grantPrice.value;
+                                }
+                            });
+
+                            openGrantConfirmModal(newGrantDTO, newGrants, selectedPlan, selectedTemplate);
+                        });
+                    } else {
+                        openGrantConfirmModal(newGrantDTO, newGrants, selectedPlan, selectedTemplate);
+                    }
+
+                } else {
+                    me.valService.validationContext.persistTabErrors = true;
+                    alert.type = "danger";
+                    uiAlertsService.addNewAlert(alert);
+                    me.valService.validationContext
+                        .isValidGranteesTab = me.grantService.preselectedGrantees.rows.length > 0;
+                    $scope.$broadcast("manualValidation", true);
+                }
+            } else {
+
+                // validation before update
+                isValid = me.valService.validationContext.isValid();
+                me.grantService.isInitialized.initialized = false;
+                if (!isValid) {
+                    uiAlertsService.clearAlerts();
+                    me.valService.validationContext.persistTabErrors = true;
+                    alert.type = "danger";
+                    alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
+                    uiAlertsService.addNewAlert(alert);
+                    $scope.$broadcast("manualValidation", true);
+
+                    me.grantService.isInitialized.initialized = true;
+                    return;
+                }
+
+                alert.message = "";
+                if (grantType === 'ISO' || grantType === 'NQSO' || grantType === 'SSAR' || grantType === 'CSAR' || grantType === 'PNQ') {
+
+                    if (grant.sharesGranted < 0 || grant.sharesGranted >= 999999999999) {
+                        alert.message = "Share Granted must be greater than or equal to 0 and less than or equal to 999999999999.";
+                    }else if (grant.grantPrice <= 0 || grant.grantPrice >= 999999) {
+
+                        alert.message = "Grant Price must be greater than 0 and less than or equal to 999999.";
+                    }
+                }
+                else if (grantType === 'PSUM' || grantType === 'PSUB' || grantType === 'PSSM' || grantType === 'PSSB' || grantType === 'CPSUM' || grantType === 'CPSUB') {
+
+                    //if (grant.performanceCycleSegments) { TODO: confirm whether remove this checking
+                    //    alert.message = "Performance Cycle Segments must not be empty.";
+                    //}
+                    if (grant.minimumPerformanceFactor < 0 || grant.minimumPerformanceFactor > 9999) {
+                        alert.message = "Minimum Performance Factor must be greater than or equal to 0, and less than or equal to 9999.";
+
+                    }
+                    else if (grant.maximumPerformanceFactor <= 0 || grant.maximumPerformanceFactor > 9999) {
+                        alert.message = "Maximum Performance Factor must be greater than 0, and less than or equal to 9999.";
+                    }
+                    else if (grant.minimumPerformanceFactor >= grant.maximumPerformanceFactor) {
+                        alert.message = "Minimum Performance Factor must be less than Maximum Performance Factor.";
+                    }
+                }
+                else if (grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ') {
+
+                    if (grant.marketPriceAtAward <= 0 || grant.marketPriceAtAward >= 999999) {
+                        alert.message = "Market Price must be greater than 0 and less than 999999.";
+                    }
+                }
+
+                if (alert.message.length === 0 && grant.awardComment.length > 250) {
+
+                    alert.message = "Grant Comment is limited to 250 characters.";
+                }
+
+                if (alert.message.length > 0) {
+                    uiAlertsService.clearAlerts();
+                    me.valService.validationContext.persistTabErrors = true;
+                    alert.type = "danger";
+                    uiAlertsService.addNewAlert(alert);
+                    me.grantService.isInitialized.initialized = true;
+                    return;
+
+                } else {
+                    // updating 
+                    me.grantService.isInitialized.initialized = true;
+
+                    //if (me.grantService.grant.retirementEligibilityDate) {
+                    //    me.grantService.grant
+                    //        .retirementEligibilityDate = me.grantService.retirementEligibilityDateHolder;
+                    //} else if (me.grantService.grant.equityHolder.retirementEligibilityDate && me.grantService.retirementEligibilityDateHolder) {
+                    //    me.grantService.grant.equityHolder.retirementEligibilityDate.setHours(0, 0, 0, 0);
+                    //    me.grantService.retirementEligibilityDateHolder.setHours(0, 0, 0, 0);
+                    //    if (me.grantService.grant.equityHolder.retirementEligibilityDate.getTime() !==
+                    //        me.grantService.retirementEligibilityDateHolder.getTime()) {
+                    //        me.grantService.grant.retirementEligibilityDate = me.grantService.retirementEligibilityDateHolder;
+                    //    }
+                    //} else if (me.grantService.retirementEligibilityDateHolder) {
+                    //    me.grantService.grant
+                    //        .retirementEligibilityDate = me.grantService.retirementEligibilityDateHolder;
+                    //}
+
+                    if (grant.performanceAwardType && grant.performanceAwardType === 'Multiplier') {
+                        grant.performanceScheduleId = grant.originialPerformanceScheduleId;
+                    }
+
+
+                    if (grant.originaVestingTemplateId > 0 && grant.vestingTemplateId !== grant.originaVestingTemplateId) {
+                        var confirm = $confirm({
+                                text:
+                                    'All the changes done on vesting schedule if any will be wiped off and default data from the vesting template will be copied over. Are you sure you want to change the vesting schedule?'
+                            },
+                            { size: 'sm' });
+
+                        confirm.then(function () {
+                            
+                            updateAwards(shouldExitAfterwards, grant, grantType);
+                        });
+
+                    } else {
+                        updateAwards(shouldExitAfterwards, grant, grantType);
+                    }
+                }
+
+            }
+
+
+        }
+
+        function updateAwards(shouldExitAfterwards, grant, grantType) {
+            // updating 
+            uiAlertsService.clearAndSaving();
+            me.grantService.isInitialized.initialized = false;
+            var updatePromise = me.grantService.updateMethodCaller(grant.id, grant);
+            updatePromise.then(function (result) {
+                uiAlertsService.clearAlerts();
+                if (result.successful) { $scope.getAwardType({ AwardType: grantType }); }
+
+                //uiAlertsService.alerts.push({
+                //    type: result.successful ? "success" : "warning",
+                //    message: result.successful ? 'Grant updated successfully.' : 'Unable to update grant'
+                //});
+                uiAlertsService.alerts.push({
+                    type: result.successful ? (!result.successfulWithWarnings ? "success" : "warning") : "warning",
+                    message: result.successful ? (!result.successfulWithWarnings ? 'Grant updated successfully.' : result.warnings[0]) : 'Unable to update grant'
+                });
+                // check if ISO is compliance
+                if (me.grantType === "ISO" && result.warnings.length > 0) {
+
+                    uiAlertsService.createWarningAlerts(result.warnings);
+                }
+
+            });
+            updatePromise.catch(function (err) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
+                me.grantService.isInitialized.initialized = true;
+            });
+            updatePromise.finally(function () {
+                if (shouldExitAfterwards)
+                    window.location.href = '/em/Administration/Grants/Index';
+            });
+        };
+
+        function isAnyNonemployee() {
+            return me.grantService.preselectedGrantees.rows.some(function (grantee) {
+                return grantee.equityHolderCompanyInfo.relationship === 'Non-Employee';
+            });
+        }
+
+        function isGrantDateAfterAnyTerminationDate() { //TODO: need more clarification on this 
+            var grantDateTime = me.grantService.grant.grantDate.getTime();
+            return me.grantService.preselectedGrantees.rows.some(function (grantee) {
+                return grantee.equityHolderCompanyInfo.terminationDate &&
+                (grantee.equityHolderCompanyInfo.terminationDate.getTime() < grantDateTime);
+            });
+        }
+
+        function isNumeric(n) {
+            return !isNaN(parseFloat(n)) && isFinite(n);
+        }
+
+        $scope.$on('finishUpdatingInGrantsIndependentTab', function () {
+            $scope.getAwardType({ AwardType: me.grantService.grant.awardType });
+        });
+
+        $scope.$on("expandPerformanceBody",
+            function() {
+                me.useExpandedSize = !me.useExpandedSize;
+
+                $timeout(function () {
+                    window.dispatchEvent(new Event('resize'));
+                }, 100);
+            });
+
+        $scope.$watch(function () {
+            return me.currentState.current.name;
+        },
+            function () {
+                if (me.currentState.current.name) {
+                    me.disabledBtnClass = me.currentState.current.name === 'VestingSchedules' || me.currentState.current.name === 'Cancellations.NewCancellation' ? 'disabled-btn' : '';
+                }
+            });
+
+    }
+
+})();

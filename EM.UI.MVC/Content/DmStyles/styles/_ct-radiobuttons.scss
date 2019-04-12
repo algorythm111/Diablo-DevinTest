@@ -1,0 +1,52 @@
+﻿@import "ct-colors";
+@import "mixins/ct-radioscheckboxes";
+
+.ct-radio {
+    &.disabled > input[type=radio]  + label > span {
+        @include ct-radioscheckboxes-variant(white,#B0BEC5);
+    }
+    &:not(.disabled) > input[type=radio]:hover  + label > span {
+        @include ct-radioscheckboxes-variant(white, darken(#B0BEC5, 20%));
+    }
+    &.ct-error > input[type=radio] + label {
+        color: #FF6E71;
+        & > span {
+            @include ct-radioscheckboxes-variant(#FFD8D7, #FFAFAD);
+        }
+    }
+    input[type=radio] {
+        width: 2em;
+        margin: 0;
+        padding: 0;
+        font-size: 1em;
+        opacity: 0;
+
+        & + label {
+            padding-left: 0;
+
+            & > span {
+               @include ct-radioscheckboxes-variant(white,#B0BEC5);
+               display: inline-block;
+               width : 0.875em;
+               height: 0.875em;
+               margin: 0.25em 0.5em 0.25em 0.25em;
+               border-radius: 0.5em;
+               vertical-align: bottom; 
+            }
+        }
+        &:checked + label > span {
+            @include ct-radioscheckboxes-variant($certent-orange, $certent-orange);
+            & > span {
+                display: block;
+                width: 0.35em;
+                height: 0.35em;
+                margin: 0.21em;
+                border-radius: 0.5em;
+                background: white;
+            }
+        }
+        &:hover:checked + label > span {
+            @include ct-radioscheckboxes-variant($certent-orange, $certent-orange);
+        }
+    }
+}

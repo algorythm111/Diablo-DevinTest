@@ -1,0 +1,185 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Jasmine Spec Runner v2.4.1</title>
+
+  <link rel="shortcut icon" type="image/png" href="../Content/node_modules/jasmine-core/images/jasmine_favicon.png">
+  <link rel="stylesheet" href="../Content/node_modules/jasmine-core/lib/jasmine-core/jasmine.css" >
+
+  <script src="../Content/node_modules/jasmine-core/lib/jasmine-core/jasmine.js"></script>
+  <script src="../Content/node_modules/jasmine-core/lib/jasmine-core/jasmine-html.js"></script>
+    <script src="../Content/node_modules/jasmine-core/lib/jasmine-core/boot.js"></script>
+    <script src="../Content/node_modules/angular/angular.js"></script>
+    <script src="../Content/node_modules/angular-touch/angular-touch.js"></script>
+    <script src="../Content/node_modules/angular-animate/angular-animate.js"></script>
+    <script src="../Content/node_modules/angular-aria/angular-aria.js"></script>
+    <script src="../Content/bower_components/angular-auto-validate/dist/jcs-auto-validate.js"></script>
+    <script src="../Content/bower_components/angular-bootstrap/ui-bootstrap.js"></script>
+    <script src="../Content/node_modules/angular-cookies/angular-cookies.js"></script>
+    <script src="../Content/node_modules/angular-local-storage/dist/angular-local-storage.js"></script>
+    <script src="../Content/node_modules/angular-mocks/angular-mocks.js"></script>
+    <script src="../Content/node_modules/angular-resource/angular-resource.js"></script>
+    <script src="../Content/bower_components/angular-ui-grid/ui-grid.js"></script>
+    <script src="../Content/node_modules/@uirouter/angularjs/release/angular-ui-router.js"></script>
+    <script src="../Content/node_modules/angular-ui-sortable/sortable.js"></script>
+    <script src="../Content/node_modules/jquery/dist/jquery.js"></script>
+    <script src="../Content/bower_components/jquery-ui/jquery-ui.js"></script>
+    <script src="../Content/node_modules/moment/moment.js"></script>
+    <script src="../Content/node_modules/ngstorage/ngStorage.js"></script>
+    <script src="../Content/bower_components/pdfmake/build/pdfmake.js"></script>
+    <script src="../Content/node_modules/angular-nvd3/dist/angular-nvd3.js"></script>
+    <script src="../Content/node_modules/d3/d3.js"></script>
+    <script src="../Content/node_modules/nvd3/build/nv.d3.js"></script>
+
+
+    <!-- include source files here... -->
+    <script src="Util/dummy.js"></script>
+    <script src="../Scripts/Angular/modules/account/account.module.js"></script>
+    <script src="../Scripts/Angular/modules/account/account.ctrl.profileCtrl.js"></script>
+    <script src="../Scripts/Angular/modules/account/account.svc.accountSvc.js"></script>
+    <script src="../Scripts/Angular/modules/account/account.svc.profileGateway.js"></script>
+    <script src="../Scripts/Angular/modules/account/account.svc.profileService.js"></script>
+    <script src="../Content/node_modules/checklist-model/checklist-model.js"></script>
+    <script src="../Scripts/Angular/modules/gateway/gateway.module.js"></script>
+    <script src="../Scripts/Angular/modules/gateway/gateway.config.httpinterceptor.js"></script>
+    <script src="../Scripts/Angular/modules/gateway/gateway.constants.js"></script>
+    <script src="../Scripts/Angular/modules/gateway/gateway.svc.gatewaySvc.js"></script>
+    <script src="../Scripts/Angular/modules/uicomponents/uic.module.js"></script>
+    <script src="../Scripts/Angular/modules/uicomponents/customcolumns.controller.js"></script>
+    <script src="../Scripts/Angular/modules/uicomponents/forminput.js"></script>
+    <script src="../Scripts/Angular/modules/uicomponents/formselect.js"></script>
+    <script src="../Scripts/Angular/modules/uicomponents/listpage.js"></script>
+    <script src="../Scripts/Angular/modules/uicomponents/actionsdropdown.js"></script>
+    <script src="../Scripts/Angular/modules/uicomponents/validation.js"></script>
+    <script src="../Scripts/Angular/modules/uicomponents/validation.svc.js"></script>
+    <script src="../Scripts/Angular/modules/tokenmgmt/tokenmgmt.module.js"></script>
+    <script src="../Scripts/Angular/modules/tokenmgmt/tokenmgmt.svc.tokenSvc.js"></script>
+    <script src="../Scripts/Angular/modules/util/util.module.js"></script>
+    <script src="../Scripts/Angular/modules/util/util.drtv.autofocus.js"></script>
+    <script src="../Scripts/Angular/modules/util/util.drtv.simplefastoptionloader.js"></script>
+    <script src="../Content/node_modules/angular-treasure-overlay-spinner/src/treasure-overlay-spinner.js"></script>
+
+    <script src="../Areas/Administration/Angular/Participants/admin.part.module.js"></script>
+    <script src="../Areas/Administration/Angular/Participants/admin.part.route.js"></script>
+    <script src="../Areas/Administration/Angular/Participants/admin.part.svc.participantGateway.js"></script>
+    <script src="../Areas/Administration/Angular/Participants/admin.part.svc.participantService.js"></script>
+    <script src="../Areas/Administration/Angular/Participants/admin.part.ctrl.contact.js"></script>
+    <script src="../Areas/Administration/Angular/Participants/admin.part.ctrl.employment.js"></script>
+    <script src="../Areas/Administration/Angular/Participants/admin.part.ctrl.header.js"></script>
+    <script src="../Areas/Administration/Angular/Participants/admin.part.ctrl.history.js"></script>
+    <script src="../Areas/Administration/Angular/Participants/admin.part.ctrl.list.js"></script>
+    <script src="../Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js"></script>
+    
+
+    <script src="../Areas/Dashboard/Angular/dashboard.module.js"></script>
+    <script src="../Areas/Dashboard/Angular/dashboard.ctrl.header.js"></script>
+    <script src="../Areas/Dashboard/Angular/dashboard.dir.widget.batchReports.js"></script>
+    <script src="../Areas/Dashboard/Angular/dashboard.dir.widget.pricechart.js"></script>
+    <script src="../Areas/Dashboard/Angular/dashboard.dir.widget.shareBalance.js"></script>
+    <script src="../Areas/Dashboard/Angular/dashboard.dir.widget.text.js"></script>
+    <script src="../Areas/Dashboard/Angular/dashboard.dir.widget.upcoming.js"></script>
+    <script src="../Areas/Dashboard/Angular/dashboard.svc.dashboardGateway.js"></script>
+    <script src="../Areas/Dashboard/Angular/dashboard.svc.dashboardService.js"></script>
+
+    <script src="../Areas/Reports/Angular/reports.module.js"></script>
+    <script src="../Areas/Reports/Angular/reports.ctrl.all.js"></script>
+    <script src="../Areas/Reports/Angular/reports.ctrl.favorite.js"></script>
+    <script src="../Areas/Reports/Angular/reports.ctrl.recent.js"></script>
+    <script src="../Areas/Reports/Angular/reports.svc.reportGateway.js"></script>
+    <script src="../Areas/Reports/Angular/reports.svc.reportService.js"></script>
+
+    <script src="../areas/settings/angular/accounting/settings.accounting.module.js"></script>
+    <script src="../areas/settings/angular/accounting/settings.accounting.ctrl.dividendrates.js"></script>
+    <script src="../areas/settings/angular/accounting/settings.accounting.ctrl.epf.js"></script>
+    <script src="../areas/settings/angular/accounting/settings.accounting.ctrl.evf.js"></script>
+    <script src="../areas/settings/angular/accounting/settings.accounting.ctrl.expectedlife.js"></script>
+    <script src="../areas/settings/angular/accounting/settings.accounting.ctrl.forfeitrates.js"></script>
+    <script src="../areas/settings/angular/accounting/settings.accounting.ctrl.header.js"></script>
+    <script src="../areas/settings/angular/accounting/settings.accounting.ctrl.peergroupvolatility.js"></script>
+    <script src="../areas/settings/angular/accounting/settings.accounting.ctrl.performanceflags.js"></script>
+    <script src="../areas/settings/angular/accounting/settings.accounting.ctrl.volatilityrates.js"></script>
+    <script src="../areas/settings/angular/accounting/settings.accounting.route.js"></script>
+    <script src="../areas/settings/angular/accounting/settings.accounting.svc.accountinggateway.js"></script>
+    <script src="../areas/settings/angular/accounting/settings.accounting.svc.accountingservice.js"></script>
+
+    <script src="../Areas/Settings/Angular/Company/settings.company.module.js"></script>
+    <script src="../Areas/Settings/Angular/Company/settings.company.ctrl.brokerlist.js"></script>
+    <script src="../Areas/Settings/Angular/Company/settings.company.ctrl.configpptportal.js"></script>
+    <script src="../Areas/Settings/Angular/Company/settings.company.ctrl.fiscalperiods.js"></script>
+    <script src="../Areas/Settings/Angular/Company/settings.company.ctrl.header.js"></script>
+    <script src="../Areas/Settings/Angular/Company/settings.company.ctrl.lookuptables.js"></script>
+    <script src="../Areas/Settings/Angular/Company/settings.company.ctrl.perfcycleparams.js"></script>
+    <script src="../Areas/Settings/Angular/Company/settings.company.ctrl.taxentity.js"></script>
+    <script src="../Areas/Settings/Angular/Company/settings.company.ctrl.taxitemlist.js"></script>
+    <script src="../Areas/Settings/Angular/Company/settings.company.ctrl.vestingschedules.js"></script>
+    <script src="../Areas/Settings/Angular/Company/settings.company.route.js"></script>
+    <script src="../Areas/Settings/Angular/Company/settings.company.svc.companyGateway.js"></script>
+    <script src="../Areas/Settings/Angular/Company/settings.company.svc.companyService.js"></script>
+
+    <script src="../Areas/Settings/Angular/Dashboards/settings.dashboards.module.js"></script>
+    <script src="../Areas/Settings/Angular/Dashboards/settings.dashboards.ctrl.dex.js"></script>
+    <script src="../Areas/Settings/Angular/Dashboards/settings.dashboards.ctrl.header.js"></script>
+    <script src="../Areas/Settings/Angular/Dashboards/settings.dashboards.ctrl.hrpc.js"></script>
+    <script src="../Areas/Settings/Angular/Dashboards/settings.dashboards.ctrl.orders.js"></script>
+    <script src="../Areas/Settings/Angular/Dashboards/settings.dashboards.ctrl.section16events.js"></script>
+    <script src="../Areas/Settings/Angular/Dashboards/settings.dashboards.ctrl.uploadstatus.js"></script>
+    <script src="../Areas/Settings/Angular/Dashboards/settings.dashboards.route.js"></script>
+    <script src="../Areas/Settings/Angular/Dashboards/settings.dashboards.svc.dashboardsGateway.js"></script>
+    <script src="../Areas/Settings/Angular/Dashboards/settings.dashboards.svc.dashboardsService.js"></script>
+
+    <script src="../Areas/Settings/Angular/ParticipantCommunications/settings.partcom.module.js"></script>
+    <script src="../Areas/Settings/Angular/ParticipantCommunications/settings.partcom.ctrl.doclibrary.js"></script>
+    <script src="../Areas/Settings/Angular/ParticipantCommunications/settings.partcom.ctrl.header.js"></script>
+    <script src="../Areas/Settings/Angular/ParticipantCommunications/settings.partcom.ctrl.notificationcenter.js"></script>
+    <script src="../Areas/Settings/Angular/ParticipantCommunications/settings.partcom.ctrl.ogc.js"></script>
+    <script src="../Areas/Settings/Angular/ParticipantCommunications/settings.partcom.route.js"></script>
+    <script src="../Areas/Settings/Angular/ParticipantCommunications/settings.partcom.svc.partcomGateway.js"></script>
+    <script src="../Areas/Settings/Angular/ParticipantCommunications/settings.partcom.svc.partcomService.js"></script>
+
+    <script src="../Areas/Settings/Angular/Plans/settings.plans.module.js"></script>
+    <script src="../Areas/Settings/Angular/Plans/settings.plans.svc.planGateway.js"></script>
+    <script src="../Areas/Settings/Angular/Plans/settings.plans.svc.planService.js"></script>
+    <script src="../Areas/Settings/Angular/Plans/settings.plans.ctrl.acct.js"></script>
+    <script src="../Areas/Settings/Angular/Plans/settings.plans.ctrl.deu.js"></script>
+    <script src="../Areas/Settings/Angular/Plans/settings.plans.ctrl.fmv.js"></script>
+    <script src="../Areas/Settings/Angular/Plans/settings.plans.ctrl.header.js"></script>
+    <script src="../Areas/Settings/Angular/Plans/settings.plans.ctrl.planListController.js"></script>
+    <script src="../Areas/Settings/Angular/Plans/settings.plans.ctrl.profile.js"></script>
+    <script src="../Areas/Settings/Angular/Plans/settings.plans.ctrl.rounding.js"></script>
+    <script src="../Areas/Settings/Angular/Plans/settings.plans.ctrl.term.js"></script>
+    <script src="../Areas/Settings/Angular/Plans/settings.plans.ctrl.transactions.js"></script>
+    <script src="../Areas/Settings/Angular/Plans/settings.plans.route.js"></script>
+
+
+    <script src="../Areas/Settings/Angular/Securities/settings.securities.module.js"></script>
+    <script src="../Areas/Settings/Angular/Securities/settings.securities.ctrl.authshares.js"></script>
+    <script src="../Areas/Settings/Angular/Securities/settings.securities.ctrl.blackoutperiods.js"></script>
+    <script src="../Areas/Settings/Angular/Securities/settings.securities.ctrl.deu.js"></script>
+    <script src="../Areas/Settings/Angular/Securities/settings.securities.ctrl.general.js"></script>
+    <script src="../Areas/Settings/Angular/Securities/settings.securities.ctrl.header.js"></script>
+    <script src="../Areas/Settings/Angular/Securities/settings.securities.ctrl.prices.js"></script>
+    <script src="../Areas/Settings/Angular/Securities/settings.securities.ctrl.securityList.js"></script>
+    <script src="../Areas/Settings/Angular/Securities/settings.securities.ctrl.splits.js"></script>
+    <script src="../Areas/Settings/Angular/Securities/settings.securities.route.js"></script>
+    <script src="../Areas/Settings/Angular/Securities/settings.securities.svc.securityGateway.js"></script>
+    <script src="../Areas/Settings/Angular/Securities/settings.securities.svc.securityService.js"></script>
+
+    <!-- include spec files here... -->
+    <script src="Areas/Administration/participants.service.spec.js"></script>
+
+    <script src="Areas/Settings/Plans/plans.service.spec.js"></script>
+
+    <script src="Areas/Dashboard/dashboard.service.spec.js"></script>
+    <script src="Areas/Dashboard/dashboard.dir.widget.batchReports.spec.js"></script>
+    <script src="Areas/Dashboard/dashboard.dir.widget.shareBalance.spec.js"></script>
+    <script src="Areas/Dashboard/dashboard.dir.widget.pricechart.spec.js"></script>
+
+    <script src="Modules/tokenmgmt.module.spec.js"></script>
+    <script src="Modules/listpage.spec.js"></script>
+    <script src="Modules/actionsdropdown.spec.js"></script>
+</head>
+
+<body>
+</body>
+</html>

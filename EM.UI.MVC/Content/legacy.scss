@@ -1,0 +1,13 @@
+
+$navbar-inverse-link-color: #5AADBB;
+
+@import "LegacyStyles/_bootstrapvariables-legacy.scss";
+@import "node_modules/bootstrap-sass/assets/stylesheets/_bootstrap.scss";
+
+@import "LegacyStyles/GlobalSCSS/_card.scss";
+@import "LegacyStyles/GlobalSCSS/_icons.scss";
+@import "LegacyStyles/GlobalSCSS/_pagemain.scss";
+@import "LegacyStyles/GlobalSCSS/_type.scss";
+@import "LegacyStyles/GlobalSCSS/Mixins/_radius.scss";
+@import "LegacyStyles/GlobalSCSS/_form-legacy.scss"; 
+

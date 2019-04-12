@@ -1,0 +1,37 @@
+﻿<!-- begin: Settings/Areas/Company/configpptportal.partials/settings.company.tmpl.dashboardPieChartSection.html -->
+<div class="card-body">
+    <div class="row form-form-group">
+        <table class="table table-condensed table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>Default Label</th>
+                    <th>Alternative Label</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="form form-group">
+                    <td>Stock Options</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.stock_option" /></td>
+                    <td>Applies to Grant Types: NQSO, ISO, SAR, or CSAR</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Restricted Awards</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.restricted_award" /></td>
+                    <td>Applies to Award Types: RSU, RSA, CRSU, DSU, RSP</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Performance Options</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.perf_option" /></td>
+                    <td>Applies to Grant Types: PNQ</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Performance Restricted Awards</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.perf_award" /></td>
+                    <td>Applies to Award Types: PSU, CPSU</td>
+                </tr>              
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- end: Settings/Areas/Company/configpptportal.partials/settings.company.tmpl.dashboardPieChartSection.html -->

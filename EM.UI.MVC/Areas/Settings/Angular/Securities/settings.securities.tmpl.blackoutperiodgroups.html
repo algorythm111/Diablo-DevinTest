@@ -1,0 +1,273 @@
+﻿<div class="modal-header">
+    <h1>{{ctrl.modalName}}</h1>
+    <div class="row">
+        <!-- alerts -->
+        <div class="col-sm-10 col-sm-offset-1 top-buffer">
+            <modal-alert class="borderless"></modal-alert>
+        </div>
+    </div>
+</div>
+<treasure-overlay-spinner active="!ctrl.initialized">
+    <div class="modal-body">
+        <div class="card-header" ng-form="updateBlackoutPeriodForm">
+            <div class="row">
+                <div class="form-group col-sm-4">
+                    <label class="form-label">
+                        BLACKOUT PERIOD NAME
+                    </label>
+                    <input type="text" class="form-control input-sm" ng-model="ctrl.period.name" required element-modifier="inputValModifier" />
+                </div>
+                <div class="form-group col-sm-3">
+                    <label class="form-label">
+                        BEGIN DATE
+                    </label>
+                    <date-picker-input input-name="startDate" is-required="true" date-model="ctrl.period.blackoutStart"></date-picker-input>
+                </div>
+                <div class="form-group col-sm-3">
+                    <label class="form-label">
+                        END DATE
+                    </label>
+                    <date-picker-input input-name="endDate" is-required="true" date-model="ctrl.period.blackoutEnd"></date-picker-input>
+                </div>
+            </div>
+        </div>
+        <div class="row left-buffer">
+            <div class="form-group col-sm-12 no-padding-left">
+                <div class="checkbox checkbox-primary">
+                    <input id="ctrl.period.ignoreTerminationNonSection16Insiders" type="checkbox" ng-model="ctrl.period.ignoreTerminationNonSection16Insiders" />
+                    <label for="ctrl.period.ignoreTerminationNonSection16Insiders" class="form-label">
+                        For this blackout, ignore terminated, non-section 16 insiders.
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="row left-buffer">
+            <div class="card col-sm-5 no-padding-left">
+
+                <div class="card-body selection-box">
+                    <div class="checkbox checkbox-primary bottom-buffer-lg">
+                        <input id="tranTypesAll" ng-model="ctrl.transactionTypesCheckbox" value="TRANSACTION TYPES" type="checkbox" ng-change="ctrl.checkAllBlackoutMethods()" />
+                        <label for="tranTypesAll" class="form-label">
+                            <strong>TRANSACTION TYPES</strong>
+                        </label>
+                    </div>
+                    <div class="checkbox checkbox-primary">
+                        <input id="ctrl.blackoutMethod.sellAll" checklist-model="ctrl.period.blackoutMethods" value="Sell All" type="checkbox" />
+                        <label for="ctrl.blackoutMethod.sellAll" class="form-label">
+                            Sell All
+                        </label>
+                    </div>
+                    <div class="checkbox checkbox-primary">
+                        <input id="ctrl.blackoutMethod.sellRemaining" checklist-model="ctrl.period.blackoutMethods" value="Sell Remaining" type="checkbox" />
+                        <label for="ctrl.blackoutMethod.sellRemaining" class="form-label">
+                            Sell Remaining
+                        </label>
+                    </div>
+                    <div class="checkbox checkbox-primary">
+                        <input id="ctrl.blackoutMethod.sellToCover" checklist-model="ctrl.period.blackoutMethods" value="Sell to Cover" type="checkbox" />
+                        <label for="ctrl.blackoutMethod.sellToCover" class="form-label">
+                            Sell To Cover
+                        </label>
+                    </div>
+                    <div class="checkbox checkbox-primary">
+                        <input id="ctrl.blackoutMethod.stockSwap" checklist-model="ctrl.period.blackoutMethods" value="Stock Swap" type="checkbox" />
+                        <label for="ctrl.blackoutMethod.stockSwap" class="form-label">
+                            Stock Swap
+                        </label>
+                    </div>
+                    <div class="checkbox checkbox-primary">
+                        <input id="ctrl.blackoutMethod.withholdToCover" checklist-model="ctrl.period.blackoutMethods" value="Withhold to Cover" type="checkbox" />
+                        <label for="ctrl.blackoutMethod.withholdToCover" class="form-label">
+                            Withhold To Cover
+                        </label>
+                    </div>
+                    <div class="checkbox checkbox-primary">
+                        <input id="ctrl.blackoutMethod.cash" checklist-model="ctrl.period.blackoutMethods" value="Cash/Check" type="checkbox" />
+                        <label for="ctrl.blackoutMethod.cash" class="form-label">
+                            Cash
+                        </label>
+                    </div>
+                    <div class="checkbox checkbox-primary">
+                        <input id="ctrl.blackoutMethod.account" checklist-model="ctrl.period.blackoutMethods" value="From Account"
+                               type="checkbox" ng-checked="ctrl.period.blackoutMethods.indexOf('From Account') >= 0" />
+                        <label for="ctrl.blackoutMethod.account" class="form-label">
+                            Account
+                        </label>
+                    </div>
+                    <div class="checkbox checkbox-primary">
+                        <input id="ctrl.blackoutMethod.payroll" checklist-model="ctrl.period.blackoutMethods" value="Payroll Withholding"
+                               type="checkbox" ng-checked="ctrl.period.blackoutMethods.indexOf('Payroll Withholding') >= 0" />
+                        <label for="ctrl.blackoutMethod.payroll" class="form-label">
+                            Payroll
+                        </label>
+                    </div>
+                    <div class="checkbox checkbox-primary">
+                        <input id="ctrl.blackoutMethod.loan" checklist-model="ctrl.period.blackoutMethods" value="Loan"
+                               type="checkbox" ng-checked="ctrl.period.blackoutMethods.indexOf('Loan') >= 0" />
+                        <label for="ctrl.blackoutMethod.loan" class="form-label">
+                            Loan
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row left-buffer">
+            <div class="checkbox checkbox-primary">
+                <input type="checkbox" id="allEquityHolders" ng-model="ctrl.period.blackoutAssignment.allEquityHolders"/>
+                <label class="form-label" for="allEquityHolders">
+                    ALL Equityholders
+                </label>
+            </div>
+        </div>
+        <div ng-hide="ctrl.period.blackoutAssignment.allEquityHolders">
+            <div class="row left-buffer">
+                <div class="card col-sm-5 no-padding-left">
+                    <div class="card-body selection-box">
+                        <div class="checkbox checkbox-primary bottom-buffer-lg">
+                            <input id="insiderGroups" ng-model="ctrl.insiderGroupsCheckbox" value="INSIDER GROUPS" type="checkbox" ng-change="ctrl.checkAllInsiderGroups()" />
+                            <label for="insiderGroups" class="form-label">
+                                <strong>INSIDER GROUPS</strong>
+                            </label>
+                        </div>
+
+                        <div class="checkbox checkbox-primary">
+                            <input id="ctrl.insiderGroup.blackoutInsider" type="checkbox" ng-model="ctrl.period.blackoutAssignment.insiders" />
+                            <label for="ctrl.insiderGroup.blackoutInsider" class="form-label">
+                                Blackout Insider
+                            </label>
+                        </div>
+                        <div class="checkbox checkbox-primary">
+                            <input id="ctrl.insiderGroup.section16Insider" type="checkbox" ng-model="ctrl.period.blackoutAssignment.section16Insiders" />
+                            <label for="ctrl.insiderGroup.section16Insider" class="form-label">
+                                Section 16 Insider
+                            </label>
+                        </div>
+                        <div class="checkbox checkbox-primary">
+                            <input id="ctrl.insiderGroup.director" type="checkbox" ng-model="ctrl.period.blackoutAssignment.directors" />
+                            <label for="ctrl.insiderGroup.director" class="form-label">
+                                Director
+                            </label>
+                        </div>
+                        <div class="checkbox checkbox-primary">
+                            <input id="ctrl.insiderGroup.namedExecutive" type="checkbox" ng-model="ctrl.period.blackoutAssignment.namedExecutives" />
+                            <label for="ctrl.insiderGroup.namedExecutive" class="form-label">
+                                Named Executive
+                            </label>
+                        </div>
+                        <div class="checkbox checkbox-primary">
+                            <input id="ctrl.insiderGroup.officers" type="checkbox" ng-model="ctrl.period.blackoutAssignment.officers" />
+                            <label for="ctrl.insiderGroup.officers" class="form-label">
+                                Officers
+                            </label>
+                        </div>
+                        <div class="checkbox checkbox-primary">
+                            <input id="ctrl.insiderGroup.tenPercentShareHolders" type="checkbox" ng-model="ctrl.period.blackoutAssignment.tenPercentShareholders" />
+                            <label for="ctrl.insiderGroup.tenPercentShareHolders" class="form-label">
+                                10+ % Owner
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="card col-sm-5 col-sm-offset-1 no-left-padding">
+
+                    <div class="card-body selection-box no-padding-left">
+                        <div class="checkbox checkbox-primary bottom-buffer-lg">
+                            <input id="departments" ng-model="ctrl.departmentsCheckbox" value="DEPARTMENTS" type="checkbox" ng-change="ctrl.checkAllDepartments()" />
+                            <label for="departments" class="form-label">
+                                <strong>DEPARTMENTS</strong>
+                            </label>
+                        </div>
+                        <div class="checkbox checkbox-primary" ng-repeat="department in ctrl.securitySvc.securityOptions.departments | orderBy: 'value'">
+                            <input id="department{{$index}}" type="checkbox" checklist-model="ctrl.departmentGroups" checklist-value="department.id" />
+                            <label for="department{{$index}}" class="form-label">
+                                {{department.value}}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row left-buffer">
+
+                <div class="card col-sm-5 no-padding-left">
+                    <div class="card-body selection-box bottom-buffer-lg">
+                        <div class="checkbox checkbox-primary bottom-buffer-lg">
+                            <input id="TITLE" ng-model="ctrl.titlesCheckbox" value="TITLE" type="checkbox" ng-change="ctrl.checkAllTitles()" />
+                            <label for="TITLE" class="form-label">
+                                <strong>TITLE</strong>
+                            </label>
+                        </div>
+                        <div class="checkbox checkbox-primary" ng-repeat="title in ctrl.securitySvc.securityOptions.titles | orderBy: 'value'">
+                            <input id="title{{$index}}" type="checkbox" checklist-model="ctrl.titleGroups" checklist-value="title.id" />
+                            <label for="title{{$index}}" class="form-label">
+                                {{title.value}}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card col-sm-5 col-sm-offset-1 no-left-padding">
+                    <div class="card-body selection-box bottom-buffer-lg">
+                        <div class="checkbox checkbox-primary bottom-buffer-lg">
+                            <input id="BRANCH" ng-model="ctrl.branchesCheckbox" value="BRANCH" type="checkbox" ng-change="ctrl.checkAllBranches()" />
+                            <label for="BRANCH" class="form-label">
+                                <strong>BRANCH</strong>
+                            </label>
+                        </div>
+                        <div class="checkbox checkbox-primary" ng-repeat="branch in ctrl.securitySvc.securityOptions.branches | orderBy: 'value'">
+                            <input id="branch{{$index}}" type="checkbox" checklist-model="ctrl.branchGroups" checklist-value="branch.id" />
+                            <label for="branch{{$index}}" class="form-label">
+                                {{branch.value}}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row left-buffer">
+                <div class="card col-sm-5 no-padding-left">
+
+                    <div class="card-body selection-box bottom-buffer-lg">
+                        <div class="checkbox checkbox-primary bottom-buffer-lg">
+                            <input id="SECTION" ng-model="ctrl.sectionsCheckbox" value="SECTION" type="checkbox" ng-change="ctrl.checkAllSections()" />
+                            <label for="SECTION" class="form-label">
+                                <strong>SECTION</strong>
+                            </label>
+                        </div>
+                        <div class="checkbox checkbox-primary" ng-repeat="section in ctrl.securitySvc.securityOptions.sections | orderBy: 'value'">
+                            <input id="section{{$index}}" type="checkbox" checklist-model="ctrl.sectionGroups" checklist-value="section.id" />
+                            <label for="section{{$index}}" class="form-label">
+                                {{section.value}}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="card col-sm-5 col-sm-offset-1 no-left-padding">
+                    <div class="card-body selection-box bottom-buffer-lg">
+                        <div class="checkbox checkbox-primary bottom-buffer-lg">
+                            <input id="experienceGroup" ng-model="ctrl.experienceGroupsCheckbox" value="EXPERIENCE GROUP" type="checkbox" ng-change="ctrl.checkAllExperienceGroups()" />
+                            <label for="experienceGroup" class="form-label">
+                                <strong>EXPERIENCE GROUP</strong>
+                            </label>
+                        </div>
+                        <div class="checkbox checkbox-primary" ng-repeat="group in ctrl.securitySvc.securityOptions.experienceGroups | orderBy: 'value'">
+                            <input id="group{{$index}}" type="checkbox" checklist-model="ctrl.experienceGroups" checklist-value="group.id" />
+                            <label for="group{{$index}}" class="form-label">
+                                {{group.value}}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</treasure-overlay-spinner>
+
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.saveAndClose()" ng-if="ctrl.safeForReadOnly">
+        Save and Close
+    </button>
+    <button class="btn" type="button" ng-click="ctrl.cancel()">
+        Cancel
+    </button>
+</div>

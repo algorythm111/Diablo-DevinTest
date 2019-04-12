@@ -1,0 +1,74 @@
+﻿<div class="row">
+    <div class="col-sm-6">
+        <div class="row">
+            <div class="col-sm-2 col-sm-offset-8">
+                <div class="form form-group">
+
+                    <label class="control-label" for="date1">DATE 1</label>
+                    <date-picker-input date-model="ctrl.date1" input-name="date1" input-id="date1"></date-picker-input>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form form-group">
+
+                    <label class="control-label" for="date2">DATE 2</label>
+                    <date-picker-input date-model="ctrl.date2" input-name="date2" input-id="date2"></date-picker-input>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6">
+        <div class="row">
+            <div class="col-sm-2">
+                <div class="form form-group">
+
+                    <label class="control-label" for="date3">DATE 3</label>
+                    <date-picker-input date-model="ctrl.date3" input-name="date3" input-id="date3"></date-picker-input>
+                </div>
+            </div>
+
+            <div class="col-sm-2">
+                <div class="form form-group">
+
+                    <label class="control-label" for="date4">DATE 4</label>
+                    <date-picker-input date-model="ctrl.date4" input-name="date4" input-id="date4"></date-picker-input>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form form-group">
+                    <label class="control-label" for="date5">DATE 5</label>
+                    <date-picker-input date-model="ctrl.date5" input-name="date5" input-id="date5"></date-picker-input>
+                </div>
+            </div>
+
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="control-label" for="eventType">Broker Name</label>
+                    <multiselect class="input-xlarge multiselect" ng-model="ctrl.selectedBrokerNames"
+                                 options="item for item in ctrl.brokerNames"
+                                 header="-- SELECT --" selected-header="options selected" multiple="true" complex-models="true" required
+                                 enable-filter="true" filter-placeholder="select..." show-all="true">
+                    </multiselect>
+                </div>
+            </div>
+
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <label class=""></label>
+                    <button class="btn btn-primary form-control" ng-click="ctrl.getData()" ng-disabled="ctrl.inProgress">SUBMIT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<treasure-overlay-spinner active="ctrl.inProgress">
+    <div class="row">
+        <div class="col-md-12">
+            <div id="chart">
+                <nvd3 data="ctrl.data" options="ctrl.options"></nvd3>
+            </div>
+        </div>
+    </div>
+</treasure-overlay-spinner>
+

@@ -1,0 +1,20 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Companies;
+using EM.DTO.Companies;
+
+namespace EM.Services.Mappings.ToDTO.Companies
+{
+    /// <summary>
+    /// Tabs Settings
+    /// </summary>
+    public class ToTabsSettingsDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<TabsSettings, TabsSettingsDTO>();
+        }
+    }
+}

@@ -1,0 +1,135 @@
+﻿
+@{
+    ViewBag.Title = "Offering Periods";
+    Layout = "~/Areas/Administration/Views/Shared/_EsppLayout.cshtml";
+}
+
+<div id="admin.esppOfferingPeriods">
+    <div ng-controller="adminEsppOfferingPeriodsController as headerCtrl">
+
+        <div class="container-fluid title-bar-container" ng-cloak>
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8">
+                    <h1>
+                        <a class="disabled-gray" href="@Url.Action("Index", "ESPPOfferingPeriods")">Offering Periods</a>
+                        <i class="fa fa-angle-right disabled-gray"></i>
+                        <span class="ng-cloak" ng-if="!headerCtrl.offeringPeriodsSvc.isCreatingNewOffering">
+                            {{headerCtrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodNumber}}
+                            <sup class="input-sm" ng-if="headerCtrl.offeringPeriodsSvc.offeringPeriod.beginDateStr">{{headerCtrl.offeringPeriodsSvc.offeringPeriod.beginDateStr | datetimeformat}} - {{headerCtrl.offeringPeriodsSvc.offeringPeriod.endDateStr | datetimeformat}}</sup>
+                        </span>
+                        <span class="ng-cloak" ng-if="headerCtrl.offeringPeriodsSvc.isCreatingNewOffering">
+                            New offering period
+                        </span>
+
+                        <span ng-if="['PurchasePeriodsProfile', 'PurchasePeriodsContributions', 'PurchasePeriodsPurchases'].indexOf(headerCtrl.currentState) > -1">
+                            <a class="disabled-gray" ui-sref="PurchasePeriods">Purchase Periods</a>
+                            <i class="fa fa-angle-right disabled-gray"></i>
+                            <span class="ng-cloak">
+                                {{headerCtrl.offeringPeriodsSvc.purchasePeriodNumber}}
+                                <sup class="input-sm" ng-if="headerCtrl.offeringPeriodsSvc.purchasePeriodBeginDateStr">{{headerCtrl.offeringPeriodsSvc.purchasePeriodBeginDateStr | datetimeformat}} - {{headerCtrl.offeringPeriodsSvc.purchasePeriodEndDateStr | datetimeformat}}</sup>
+                            </span>
+                        </span>
+
+                        <a ng-if="headerCtrl.currentState === 'EnrollmentDetails' || headerCtrl.currentState === 'EnrollmentHistory'" class="disabled-gray" ui-sref="Enrollment">Enrollment</a>
+
+                        <span class="ng-cloak" ng-if="headerCtrl.currentState === 'EnrollmentDetails' || headerCtrl.currentState === 'EnrollmentHistory'">
+                            : {{headerCtrl.offeringPeriodsSvc.selectedEnrollmentId}}
+                        </span>
+                    </h1>
+
+                </div>
+
+                <!-- actions -->
+                <div class="col-sm-2 pull-right text-right">
+                    <actions-dropdown action-list="headerCtrl.actionList" disabled-btn-class="headerCtrl.disabledBtnClass" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+            <div class="row" ng-class="'static-third-row-tall'">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3 ">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+            <div class="row static-second-row-tall" ng-if="headerCtrl.currentState !== 'EnrollmentDetails' && headerCtrl.currentState !== 'EnrollmentHistory'">
+                <div class="col-sm-12">
+
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist" ng-if="['PurchasePeriodsProfile', 'PurchasePeriodsContributions', 'PurchasePeriodsPurchases'].indexOf(headerCtrl.currentState) === -1">
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.PROFILE') > 0"
+                            ng-class="headerCtrl.offeringPeriodsSvc.validationContext.profileForm || !headerCtrl.offeringPeriodsSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" role="tab" ui-sref="Profile" ui-sref-active="tab-title-active">Profile</a>
+                        </li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ELECTIONSETTINGS') > 0"
+                            ng-class="headerCtrl.offeringPeriodsSvc.validationContext.electionSettingsForm || !headerCtrl.offeringPeriodsSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" role="tab" ui-sref="ElectionSettings" ui-sref-active="tab-title-active">Election Settings</a>
+                        </li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ENROLLMENTPERIODS') > 0
+                             && !headerCtrl.offeringPeriodsSvc.isCreatingNewOffering">
+                            <a href="#" role="tab" ui-sref="EnrollmentPeriods" ui-sref-active="tab-title-active">Enrollment Periods</a>
+                        </li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ELIGIBILITY') > 0
+                            && !headerCtrl.offeringPeriodsSvc.isCreatingNewOffering && headerCtrl.offeringPeriodsSvc.offeringPeriod.useCertentForEligibility ">
+                            <a href="#" role="tab" ui-sref="Eligibility" ui-sref-active="tab-title-active">Eligibility</a>
+                        </li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ENROLLMENT') > 0 &&
+                                                    !headerCtrl.offeringPeriodsSvc.isCreatingNewOffering">
+                            <a href="#" role="tab" ui-sref="Enrollment" ui-sref-active="tab-title-active">Enrollment</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.PURCHASEPERIODS') > 0 &&
+                                                    !headerCtrl.offeringPeriodsSvc.isCreatingNewOffering">
+                            <a href="#" role="tab" ui-sref="PurchasePeriods" ui-sref-active="tab-title-active">Purchase Periods</a>
+                        </li>
+                    </ul>
+
+
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist" ng-if="['PurchasePeriodsProfile', 'PurchasePeriodsContributions', 'PurchasePeriodsPurchases'].indexOf(headerCtrl.currentState) > -1">
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.PURCHASEPERIODS.PROFILE') > 0">
+                            <a href="#" role="tab" ui-sref="PurchasePeriodsProfile({'id': headerCtrl.offeringPeriodsSvc.selectedPurchasePeriodId})" ui-sref-active="tab-title-active">Profile</a>
+                        </li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.PURCHASEPERIODS.CONTRIBUTIONS') > 0">
+                            <a href="#" role="tab" ui-sref="PurchasePeriodsContributions({'id': headerCtrl.offeringPeriodsSvc.selectedPurchasePeriodId})" ui-sref-active="tab-title-active">Contributions</a>
+                        </li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.PURCHASEPERIODS.PURCHASES') > 0">
+                            <a href="#" role="tab" ui-sref="PurchasePeriodsPurchases({'id': headerCtrl.offeringPeriodsSvc.selectedPurchasePeriodId})" ui-sref-active="tab-title-active">Purchases</a>
+                        </li>
+                    </ul>
+
+                </div>
+            </div>
+
+            <div class="row static-second-row-tall" ng-if="headerCtrl.currentState === 'EnrollmentDetails' ||headerCtrl.currentState === 'EnrollmentHistory' ">
+                <div class="col-sm-12">
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist" ng-if="['EnrollmentDetails', 'EnrollmentHistory'].indexOf(headerCtrl.currentState) > -1">
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ENROLLMENT.ENROLLMENTDETAILS') > 0">
+                            <a href="#" role="tab" ui-sref="EnrollmentDetails({'id': headerCtrl.offeringPeriodsSvc.selectedEnrollmentId})" ui-sref-active="tab-title-active">Enrollment Profile</a>
+                        </li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ENROLLMENT.ENROLLMENTHISTORY') > 0">
+                            <a href="#" role="tab" ui-sref="EnrollmentHistory({'id': headerCtrl.offeringPeriodsSvc.selectedEnrollmentId})" ui-sref-active="tab-title-active">Elections History</a>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+
+        </div><!-- End title bar -->
+
+                <div class="container-fluid static-header-view-container">
+                    <treasure-overlay-spinner active="headerCtrl.offeringPeriodsSvc.isLoading">
+                        <div class="row">
+                            <div class="col-sm-12">
+
+                                <div ui-view></div>
+
+                            </div>
+                        </div>
+                    </treasure-overlay-spinner>
+                </div>
+
+    </div>
+</div>

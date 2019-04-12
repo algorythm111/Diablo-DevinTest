@@ -1,0 +1,58 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">{{ctrl.label}}</h3>
+</div>
+<div class="modal-body" ng-form="historyBodyForm">
+    <div class="row">
+        <!-- alerts -->
+        <div class="col-sm-10 col-sm-offset-1 top-buffer">
+            <modal-alert class="borderless"></modal-alert>
+        </div>
+    </div>
+    <treasure-overlay-spinner active="ctrl.spinner.active">
+        <div ng-repeat="item in ctrl.historicalItems track by $index">
+            <div class="row">
+                <div class="col-sm-1"><label> </label>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form form-group" ng-if="$parent.ctrl.isDropdown">
+                        <label class="control-label" for="{{::ctrl.label}}-{{::$index}}">{{::ctrl.label}}</label>
+                        <select name="{{::ctrl.label}}-{{::$index}}" id="{{::ctrl.label}}-{{::$index}}" ng-model="item.value" ng-change="ctrl.onChange(item)" class="form-control input-sm" ng-disabled="ctrl.shouldDisableSelect || (item.value === 'Terminated' && ctrl.label === 'STATUS')"
+                                element-modifier="inputValModifier" ng-options="opt.value as opt.value disable when (opt.value==='Terminated' && ctrl.label === 'STATUS') for opt in ctrl.availableOptions | orderBy: 'value'"></select>
+                    </div>
+                    <div class="form form-group" ng-if="$parent.ctrl.isDate">
+                        <label class="control-label" for="{{::ctrl.label}}-{{::$index}}">{{::ctrl.label}}</label>
+                        <date-picker-input input-id="{{::ctrl.label}}-{{::$index}}" input-name="{{::ctrl.label}}-{{::$index}}" is-required="false"
+                                           date-model="item.value" date-change="ctrl.onChange(item)"></date-picker-input>
+                    </div>
+                    <div class="form form-group" ng-if="$parent.ctrl.isNumberInput">
+                        <label class="control-label" for="{{::ctrl.label}}-{{::$index}}">{{::ctrl.label}}</label>
+                        <input id="{{::ctrl.label}}-{{::$index}}" name="{{::ctrl.label}}-{{::$index}}" type="number" class="form-control input-sm" element-modifier="inputValModifier" ng-model="item.value" ng-change="ctrl.onChange(item)"/>
+                    </div>
+                    <div class="checkbox checkbox-primary" ng-if="$parent.ctrl.isCheckbox">
+                        <input type="checkbox" id="{{::ctrl.label}}-{{::$index}}" name="{{::ctrl.label}}-{{::$index}}" ng-model="item.isChecked" ng-change="ctrl.onChange(item)">
+                        <label class="control-label" for="{{::ctrl.label}}-{{::$index}}">{{::ctrl.label}}</label>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="{{::ctrl.label}}-asof-{{::$index}}">AS OF</label>
+                        <date-picker-input date-model="item.asOfDate" input-id="{{::ctrl.label}}-asof-{{::$index}}" input-name="{{::ctrl.label}}-asof-{{::$index}}"
+                                           is-disabled="!ctrl.canModifyOriginal || (item.value === 'Terminated' && ctrl.label === 'STATUS')" no-button="!ctrl.canModifyOriginal" date-change="ctrl.onChange(item)"
+                                           custom-class="item.class"></date-picker-input>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-primary" ng-disabled="(ctrl.historicalItems.length === 1 || ctrl.historicalItems.indexOf(item) === 0) && !ctrl.allowOriginalDelete" ng-click="ctrl.delete(item)" ng-hide="ctrl.forceReadOnly">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-default" ng-show="ctrl.forceReadOnly" type="button" ng-click="ctrl.ok()">Close</button>
+    <button class="btn btn-default" ng-hide="ctrl.forceReadOnly" type="button" ng-if="ctrl.safeForReadOnly" ng-click="ctrl.save()">Save</button>
+    <button class="btn btn-primary" ng-hide="ctrl.forceReadOnly" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>

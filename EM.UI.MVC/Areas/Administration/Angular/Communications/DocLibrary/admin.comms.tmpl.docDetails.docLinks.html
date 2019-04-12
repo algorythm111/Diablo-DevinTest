@@ -1,0 +1,192 @@
+﻿<div class="card-body">
+    <div class="row">
+        <div class="col-sm-12">
+            <h5>Select participants who should be able to view the document in the Participant Portal Document Center.</h5>
+            <label>Note: No participants will be able to see the document in the Document Center unless selected the mapping criteria below.</label>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form form-group vertical-align-checkbox">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="publicFlag" ng-click="ctrl.makeGenerallyAvailable();"
+                           ng-model="ctrl.docLibSvc.document.publicFlag" />
+                    <label class="control-label" for="publicFlag"> Make this document generally available to all individuals who have access to the Participant Portal. </label>
+                </div>
+            </div>
+        </div>
+        <div ng-if="ctrl.restrictedDocAvailable" class="col-sm-12">
+            <div class="form form-group vertical-align-checkbox">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="restrictDoc" ng-model="ctrl.docLibSvc.document.restrictDocuments"/>
+                    <label class="control-label" for="restrictDoc">Restrict downloading of the document via the Participant Portal.</label>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="grantPkgCode">GRANT PACKAGE CODE LINKED</label>
+                <select ng-disabled="ctrl.docLibSvc.document.publicFlag" name="grantPkgCode" id="grantPkgCode" class="input-sm form-control"
+                        element-modifier="inputValModifier"
+                        ng-model="ctrl.docLibSvc.document.grantPackageCode"
+                        ng-options="key*1 as value for (key,value) in ctrl.docLibSvc.options.grantPkgCode"></select>
+
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="exercisePkgCode">EXERCISE PACKAGE CODE LINKED</label>
+                <select ng-disabled="ctrl.docLibSvc.document.publicFlag" name="exercisePkgCode" id="exercisePkgCode" class="input-sm form-control"
+                        element-modifier="inputValModifier"
+                        ng-model="ctrl.docLibSvc.document.exercisePackageCode"
+                        ng-options="key*1 as value for (key,value) in ctrl.docLibSvc.options.exercisePkgCode"></select>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form form-group report-multiselect-group">
+                <label class="control-label">PLAN(S) LINKED</label>
+                <multiselect ng-disabled="ctrl.docLibSvc.document.publicFlag" class="multiselect" 
+                             ng-model="ctrl.docLibSvc.document.plans.selectedFilterItems"
+                             options="p.id as p.value for p in ctrl.docLibSvc.options.plans" show-all="true"
+                             header="-- All --" selected-header="options selected" multiple="true" complex-models="true"
+                             enable-filter="true" filter-placeholder="Filter..">
+                </multiselect>
+            </div>
+        </div>
+    </div>
+    <div class="row blocks">
+        <div class="col-sm-4">
+            <label class="control-label">PARTICIPANTS LINKED</label><i ng-click="ctrl.clearLinks('equityholder')" class="pull-right glyphicon glyphicon-trash"></i>
+            <div class="link-block">
+                <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:'equityholder':true">
+                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)" >&nbsp;</i></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <label class="control-label">GRANTS LINKED</label><i ng-click="ctrl.clearLinks('grant')" class="pull-right glyphicon glyphicon-trash"></i>
+            <div class="link-block">
+                <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:'grant':true">
+                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)" >&nbsp;</i></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <label class="control-label">AWARDS LINKED</label><i ng-click="ctrl.clearLinks('rsaward')" class="pull-right glyphicon glyphicon-trash"></i>
+            <div class="link-block">
+                <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:'rsaward':true">
+                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)" >&nbsp;</i></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row row-spacer blocks">
+        <div class="col-sm-4">
+            <label class="control-label">EXERCISES LINKED</label><i ng-click="ctrl.clearLinks('exercise')" class="pull-right glyphicon glyphicon-trash"></i>
+            <div class="link-block">
+                <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:'exercise':true">
+                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)">&nbsp;</i></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <label class="control-label">SECURITIES LINKED</label><i ng-click="ctrl.clearLinks('securitytype')" class="pull-right glyphicon glyphicon-trash"></i>
+            <div class="link-block">
+                <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:'securitytype':true">
+                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)" >&nbsp;</i></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <label class="control-label">SECURITY ISSUES LINKED</label><i ng-click="ctrl.clearLinks('security')" class="pull-right glyphicon glyphicon-trash"></i>
+            <div class="link-block">
+                <!--<div ng-repeat="link in ctrl.docLibSvc.document.links | filter:filterSecurities:true">-->
+                <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:'security':true">
+                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)">&nbsp;</i>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-4 col-sm-offset-4">
+            <div class="form form-group vertical-align-checkbox">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="securityCertificate" ng-model="ctrl.docLibSvc.document.securityCertificate" />
+                    <label class="control-label" for="securityCertificate">This document is a representation of a stock certificate.</label>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form form-group vertical-align-checkbox">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="securityIssueCertificate" ng-model="ctrl.docLibSvc.document.securityIssueCertificate" />
+                    <label class="control-label" for="securityIssueCertificate">This document is a representation of a stock certificate.</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="searchBox" class="row row-spacer">
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="searchSelection">SEARCH FOR</label>
+                <select ng-disabled="ctrl.docLibSvc.document.publicFlag" name="grantPkgCode" id="grantPkgCode" class="input-sm form-control"
+                        element-modifier="inputValModifier"
+                        ng-model="ctrl.searchOptionSelection"
+                        ng-change="ctrl.updateSearchOptionSelectionText()"
+                        ng-options="key*1 as value for (key,value) in ctrl.searchOptions"></select>
+
+            </div>
+        </div>
+        <div class="col-sm-8"></div>
+        <div class="col-sm-12" ng-if="!ctrl.docLibSvc.document.publicFlag">
+            <div ng-if="ctrl.searchOptionSelection === 1" class="">
+                <ng-include src="'../../Areas/Administration/Angular/Communications/DocLibrary/admin.comms.tmpl.docDetails.docLinks.participantSearchOptions.html'"></ng-include>
+            </div>
+            <div ng-if="ctrl.searchOptionSelection !== 1 && ctrl.searchOptionSelection !== null" class="">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form form-group">
+                                <label class="control-label" for="searchText">ENTER {{ctrl.nps.searchOptionSelectionText | uppercase}} NUMBER(S) <span class="small">(separated by commas if multiple)</span></label>
+                                <input type="text" class="form-control input-sm" name="searchText" id="searchText" element-modifier="inputValModifier"
+                                       ng-model="ctrl.nps.searchText" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label>&nbsp;</label>
+                                <button class="btn btn-primary" ng-click="ctrl.search()">SEARCH</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div ng-if="ctrl.searchOptionSelection === 1" class="">
+                <list-page name=""
+                           datapager="ctrl.participantDataPager"
+                           actionlist="ctrl.participantActionList"
+                           columndefs="ctrl.participantColumnDefs"
+                           datatransformer="ctrl.dataTransformer"
+                           preventrowclick="true"
+                           selectedrows="ctrl.participantSelectedRows.rows"
+                           spinnerstatus="ctrl.isLoadingGrid"
+                           callingDataPager="ctrl.setCallingDataPagerFn(theDirFn)">
+                </list-page>
+            </div>
+            <div ng-if="ctrl.searchOptionSelection !== 1 && ctrl.searchOptionSelection !== null && ctrl.searchComplete === true" class="">
+                <list-page name=""
+                           datapager="ctrl.npDataPager"
+                           actionlist="ctrl.npActionList"
+                           columndefs="ctrl.npColumnDefs"
+                           datatransformer="ctrl.dataTransformer"
+                           preventrowclick="true"
+                           selectedrows="ctrl.npSelectedRows.rows"
+                           spinnerstatus="ctrl.isLoadingGrid">
+                </list-page>
+            </div>
+        </div>
+    </div>
+</div>

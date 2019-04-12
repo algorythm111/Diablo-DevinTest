@@ -1,0 +1,45 @@
+﻿@import "ct-bootstrap-variables";
+@import "ct-colors";
+@import "mixins/ct-progressbars";
+
+// General progress colors
+
+// Progress-related colors
+// DEFER: redo these from the style guide when put to use
+/*$progressGood: #21D393;                  // color-picked from mockup, puke green
+$progressFair: #FFA830;                  // color-picked from mockup, puke yellow
+$progressComplete: darken(#61C6FC, 20%); // #61C6FC is color-picked from mockup, but the mockup looks much darker, so darken
+$progressBad: red;                       */
+
+// DEFER: redo most-all of this from the style guide when put to use
+/*.ct-progress-good {
+    color: $progressGood;
+}
+.ct-progress-fair {
+    color: $progressFair;
+}
+.ct-progress-complete {
+    color: $progressComplete;
+}
+.ct-progress-bad{
+    color: $progressBad;
+}
+
+// Progress bar sizes
+ct-progressbar {
+    @include ct-progressbar-variant($line-height-computed);
+}
+
+ct-progressbar.ct-progressbar-large {
+    @include ct-progressbar-variant($line-height-computed * 1.2);
+}
+
+ct-progressbar.ct-progressbar-xlarge {
+    @include ct-progressbar-variant($line-height-computed * 1.8);
+}
+
+// Progress bar colors
+@include ct-progressbar-color("ct-progress-good", $progressGood);
+@include ct-progressbar-color("ct-progress-fair", $progressFair);
+@include ct-progressbar-color("ct-progress-complete", $progressComplete);
+@include ct-progressbar-color("ct-progress-bad", $progressBad);*/

@@ -1,0 +1,9 @@
+﻿@model EM.UI.MVC.Areas.Settings.Models.PlanTileViewModel
+
+<div class="panel panel-default">
+    <div class="panel-body">
+        <p>Image goes here</p>
+        @Html.HiddenFor(x=>x.Id)
+        @Html.ActionLink(Model.PlanName, "PlanDetail", "Plan", new { planId = Model.Id }, new { @class = "btn btn-primary" })
+    </div>
+</div>

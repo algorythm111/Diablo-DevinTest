@@ -1,0 +1,278 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Users;
+using EM.DTO;
+using EM.DTO.Common;
+using EM.DTO.Users;
+using EM.Entities.Results;
+using EM.Services.Helpers;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Web.Http;
+using System.Web.Http.Description;
+using EM.BusinessLogic.Users.Enums;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// Implementation for user management service layer
+    /// </summary>
+    [RoutePrefix("usermanagement")]
+    public class UserManagementController : BaseController
+    {
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly IUserManagementRepository _userManagementRepository;
+        private readonly IUserRepository _userRepository;
+        /// <summary>
+        /// Default ctor that requires dependencies
+        /// </summary>
+        public UserManagementController(IUserManagementRepository userManagementRepository, IUserRepository userRepository)
+        {
+            _userManagementRepository = userManagementRepository;
+            _userRepository = userRepository;
+        }
+
+        /// <summary>
+        /// Gets a user.
+        /// </summary>
+        [HttpGet]
+        [Route("user/{userId:int}")]
+        [ResponseType(typeof(UserDTO))]
+        public HttpResponseMessage GetUser(int userId)
+        {
+            var bo = _userManagementRepository.GetUser(userId);
+            var dto = Mapper.Map<UserDTO>(bo);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the roles associated with a user.
+        /// </summary>
+        [HttpGet]
+        [Route("user/{userId:int}/roles")]
+        [ResponseType(typeof(MetaData<List<RoleDTO>>))]
+        public HttpResponseMessage GetUserRoles(int userId)
+        {
+            var roles = _userRepository.GetAvailableRoles(userId);
+            var cleanRoles = roles.Where(role => role.Validate().IsValid).ToList();
+
+            var dtos = Mapper.Map<List<RoleDTO>>(cleanRoles);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// create a new user
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("user")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateUser(UserDTO dto)
+        {
+            Log.Debug("Creating equityholder " + dto);
+            var bo = Mapper.Map<User>(dto);
+            var result = bo.Save(_userManagementRepository, SessionVars.UserID);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// update a user
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("user/{userId:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateUser(UserDTO dto)
+        {
+            Log.Debug("Updating equityholder " + dto);
+            var bo = Mapper.Map<User>(dto);
+            var result = bo.Save(_userManagementRepository, SessionVars.UserID);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// update a user
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("user/{userId:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteUser(int userId)
+        {
+            Log.Debug($"Deleting the user with userId - {userId}");
+            var bo = _userManagementRepository.GetUser(userId);
+            var result = bo.Delete(_userManagementRepository, userId);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// assign role to a company
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="roleId"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("company/role/{roleId:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage AssignRoleToCompany(int companyId, int roleId)
+        {
+            Log.Debug($"Assigning a role with roleId - {roleId} to a company with companyId - {companyId}");
+            var result = _userManagementRepository.AssignRoleToCompany(roleId, companyId, SessionVars.UserID);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// remove role and company association
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="roleId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("company/role/{roleId:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage RemoveRoleAndCompanyAssociation(int companyId, int roleId)
+        {
+            Log.Debug($"Remove a role association with roleId - {roleId} and a company with companyId - {companyId}");
+            var result = _userManagementRepository.RemoveRoleAndCompanyAssociation(roleId, companyId);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// assign user to a role
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roleId"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("role/user/{userId:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage AssignUserToRole(int userId, int roleId)
+        {
+            Log.Debug($"Assigning a user with userId - {userId} to a role with roleId - {roleId}");
+            var result = _userManagementRepository.AssignUserToRole(userId, roleId, SessionVars.UserID);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// remove user association
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roleId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("role/user/{userId:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage RemoveUserAssociation(int userId, int? roleId = null)
+        {
+            Log.Debug($"Remove user association with userId - {userId} and role{(roleId.HasValue ? $" with roleId - {roleId}" : ".")}");
+            var result = _userManagementRepository.RemoveUserAssociation(userId, roleId);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// assign user and role to a company
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("company/role/user/{userId:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage AssignUserAndRoleToCompany(int userId, int roleId, int companyId)
+        {
+            Log.Debug($"Assigning a user with userId - {userId} and role with roleId - {roleId} to a company with companyId - {companyId}");
+            var result = _userManagementRepository.AssignUserAndRoleToCompany(userId, roleId, companyId, LegacySecurityLevel.Read, SessionVars.UserID);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// remove company association
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("company/role/user/{userId:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage RemoveCompanyAssociation(int userId, int? roleId, int? companyId)
+        {
+            Log.Debug($"Remove company association for a user with userId - {userId} and role{(roleId.HasValue ? $" with roleId - {roleId}" : ".")}");
+            var result = _userManagementRepository.RemoveCompanyAssociation(userId, roleId, companyId);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Get User from Federation Id
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("federateduser/{providerId:int}")]
+        [ResponseType(typeof(UserDTO))]
+        public HttpResponseMessage GetUserByFederationId(int providerId, [FromUri]string federationid)
+        {
+            var userId = _userManagementRepository.GetUserIdByFederationId(providerId, federationid);
+            if (!userId.HasValue)
+            {
+                return Request.CreateResponse(HttpStatusCode.NotFound);
+            }
+            var bo = _userManagementRepository.GetUser(userId.Value);
+            var dto = Mapper.Map<UserDTO>(bo);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Create federation map
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("federationmap")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateFederationMap(FederationMap dto)
+        {
+            Log.Debug($"Create federation Map - {dto}");
+            var bo = Mapper.Map<FederationMap>(dto);
+            var result = _userManagementRepository.CreateFederationMap(bo, SessionVars.UserID);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// update a federation map
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("federationmap")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateFederationMap(FederationMap dto)
+        {
+            Log.Debug($"Update federation Map - {dto}");
+            var bo = Mapper.Map<FederationMap>(dto);
+            var result = _userManagementRepository.UpdateFederationMap(bo, SessionVars.UserID);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+    }
+}

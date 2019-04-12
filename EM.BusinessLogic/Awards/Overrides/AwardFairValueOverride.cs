@@ -1,0 +1,13 @@
+﻿using System;
+
+namespace EM.BusinessLogic.Awards.Overrides
+{
+    public class AwardFairValueOverride : BaseOverride
+    {
+        public int Id { get; set; }
+        public decimal? FairMarketValue { get; set; }
+        public decimal? FairValue { get; set; }
+        public decimal? PurchasePrice { get; set; }
+        public DateTime? TrancheDate { get; set; }
+    }
+}

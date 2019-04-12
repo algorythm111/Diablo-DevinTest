@@ -1,0 +1,65 @@
+﻿<div class="card">
+        <div class="card-heading">
+            Warrant Detail
+        </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label class="form-label" for="security">UNDERLYING SECURITY</label>
+                    <select class="form-control input-sm" name="security" id="security"
+                            ng-model="ctrl.warrant.underlyingSecurityId"
+                            ng-options="security.id as security.displaySecurityName for security in ctrl.securities" required="required"
+                            element-modifier="inputValModifier"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label">WARRANT NUMBER</label>
+                    <input type="number" class="form-control input-sm" id="certificateNumber" name="certificateNumber" required="required" min="1"
+                           ng-model="ctrl.warrant.warrantNumber" element-modifier="inputValModifier"/>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label">SHARE PRICE</label>
+                    <input type="text" class="form-control input-sm" id="sharePrice" name="sharePrice" ng-model="ctrl.warrant.sharePrice" required="required" min="0"
+                           element-modifier="inputValModifier" format-numbers valuetype="price"/>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label">SHARES</label>
+                    <input type="text" class="form-control input-sm" id="numberOfShares" name="numberOfShares" ng-model="ctrl.warrant.numberOfShares" required="required" min="1"
+                           element-modifier="inputValModifier" format-numbers/>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label">ISSUE DATE</label>
+                    <date-picker-input input-id="issueDate" input-name="issueDate"
+                                       date-model="ctrl.warrant.issueDate" is-readonly="false" is-required="true"></date-picker-input>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label">EXPIRATION DATE</label>
+                    <date-picker-input input-id="expirationDate" input-name="expirationDate"
+                                       date-model="ctrl.warrant.expirationDate" is-readonly="false" is-required="true"></date-picker-input>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-8">
+                <div class="form-group">
+                    <label class="form-label">COMMENT</label>
+                    <input type="text" class="form-control input-sm" id="comment" name="comment" ng-model="ctrl.warrant.comment"/>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

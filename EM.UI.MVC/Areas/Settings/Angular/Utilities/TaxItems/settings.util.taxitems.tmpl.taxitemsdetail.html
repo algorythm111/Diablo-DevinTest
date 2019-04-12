@@ -1,0 +1,280 @@
+﻿<div class="card card-default">
+    <div class="card-section" ng-form="taxItemDetailForm">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-sm-4 top-buffer10">
+                    <a ui-sref="TaxItems" ui-sref-opts="{ reload: true }" class="disabled-gray">TAX ITEMS</a> <i class="fa fa-angle-right disabled-gray"></i>
+                    {{ctrl.isCreatingNew ? "CREATE TAX ITEMS" : ctrl.taxItem.name}}
+                </div>
+                <div class="col-sm-8 pull-right">
+                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">
+                            TAX ITEM NAME
+                        </label>
+                        <input type="text" id="taxitem.name" name="taxitem.name" class="input-sm form-control" ng-model="ctrl.taxItem.name" required="required" element-modifier="inputValModifier" />
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">
+                            TAX ITEM CODE
+                        </label>
+                        <input type="text" id="taxitem.code" name="taxitem.code" class="input-sm form-control" ng-model="ctrl.taxItem.code" required="required" element-modifier="inputValModifier" />
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="textitem.defaultTaxItem" ng-model="ctrl.taxItem.defaultTaxItem" />
+                            <label for="textitem.defaultTaxItem" class="form-label">Default Tax Item</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="textitem.isFICAMedicare" ng-model="ctrl.taxItem.isficaMedicare" />
+                            <label for="textitem.isFICAMedicare" class="form-label">FICA Medicare</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="form-label">
+                            COUNTRY
+                        </label>
+                        <select type="text" ng-model="ctrl.taxItem.country" ng-options="country.description as country.description for country in ctrl.countryOptions"
+                                ng-change="ctrl.updateDropdownsBasedOnSelection()" class="form-control input-sm" id="taxItem.country" required="required" element-modifier="inputValModifier"></select>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="form-label">
+                            STATE / PROVINCE
+                        </label>
+                        <select type="text" ng-model="ctrl.taxItem.stateOrProvince" ng-options="state.description as state.description for state in ctrl.stateOptions"
+                                class="form-control input-sm" id="taxItem.stateProvince"
+                                ng-change="ctrl.updateDropdownsBasedOnSelection()"
+                                ng-required="ctrl.taxItem.city"
+                                ng-disabled="ctrl.stateOptions.length === 0"
+                                element-modifier="inputValModifier"></select>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="form-label">
+                            DISTRICT / REGION
+                        </label>
+                        <select type="text" ng-model="ctrl.taxItem.district" ng-options="district.value as district.value for district in ctrl.districtOptions"
+                                ng-required="ctrl.taxItem.city" ng-disabled="ctrl.districtOptions.length === 0" class="form-control input-sm" id="taxItem.districtRegion" element-modifier="inputValModifier"></select>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="form-label">
+                            CITY
+                        </label>
+                        <input type="text" class="input-sm form-control" ng-model="ctrl.taxItem.city" id="taxItem.City" />
+                    </div>
+                </div>
+            </div>
+            <div class="row" id="BrokerJurisdictionRow" ng-if="ctrl.showBrokerJurisdiction">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="form-label">
+                            Broker Jurisdiction:
+                        </label>
+                        <select id="taxItem.BrokerJurisdictionDesc" class="input input-sm form-control"
+                                element-modifier="inputValModifier" required="required"
+                                ng-model="ctrl.taxItem.brokerJurisdictionDesc">
+                            <option value="None">None</option>
+                            <option value="Local 3">Local 3</option>
+                            <option value="Local 4">Local 4</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">
+                            APPLY TO
+                        </label>
+                        <div class="form-inline">
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.taxItem.applyTo" name="taxItem.applyTo" id="Residence" value="Residence" required="required" element-modifier="inputValModifier" />
+                                <label for="Residence">
+                                    Residence
+                                </label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.taxItem.applyTo" name="taxItem.applyTo" id="Work" value="Work" required="required" element-modifier="inputValModifier" />
+                                <label for="Work">
+                                    Work
+                                </label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.taxItem.applyTo" name="taxItem.applyTo" id="Home" value="Home" required="required" element-modifier="inputValModifier" />
+                                <label for="Home">
+                                    Home
+                                </label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.taxItem.applyTo" name="taxItem.applyTo" id="Host" value="Host" required="required" element-modifier="inputValModifier" />
+                                <label for="Host">
+                                    Host
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">
+                            ROUNDING
+                        </label>
+                        <div class="form-inline">
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.taxItem.roundingRule" name="taxItem.roundingRule" id="Down" value="Down" required="required" element-modifier="inputValModifier" />
+                                <label for="Down">
+                                    Down
+                                </label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.taxItem.roundingRule" name="taxItem.roundingRule" id="FIVE4" value="Standard 5/4" required="required" element-modifier="inputValModifier" />
+                                <label for="FIVE4">
+                                    Standard 5/4
+                                </label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.taxItem.roundingRule" name="taxItem.roundingRule" id="Up" value="Up" required="required" element-modifier="inputValModifier" />
+                                <label for="Up">
+                                    Up
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-1">
+                    <div class="form-group">
+                        <label class="form-label">
+                            PRECISION
+                        </label>
+                        <select ng-model="ctrl.taxItem.precision" class="input input-sm form-control" ng-options="value as value for value in [0, 1,2,3,4,5,6]" required="required"
+                                element-modifier="inputValModifier"
+                                id="taxItem.Precision"></select>
+                    </div>
+                </div>
+                <div class="col-sm-3 ">
+                    <div class="form-group">
+                        <label class="form-label" ng-if="ctrl.taxItem.isficaMedicare">
+                            MIN ANNUAL TOTAL COMPENSATION
+                        </label>
+                        <label class="form-label" ng-if="!ctrl.taxItem.isficaMedicare">
+                            MIN ANNUAL SUPPLEMENTAL COMPENSATION
+                        </label>
+                        <input type="number" ng-model="ctrl.taxItem.minAnnualSupplementalCompensation" class="input-sm form-control" min="0" id="taxItem.MinAnnualSupplementalCompensation"
+                               element-modifier="inputValModifier" />
+                    </div>
+                </div>
+                <div class="col-sm-3 ">
+                    <div class="form-group">
+                        <label class="form-label" ng-if="ctrl.taxItem.isficaMedicare">
+                            MAX ANNUAL TOTAL COMPENSATION
+                        </label>
+                        <label class="form-label" ng-if="!ctrl.taxItem.isficaMedicare">
+                            MAX ANNUAL SUPPLEMENTAL COMPENSATION
+                        </label>
+                        <input type="number" ng-model="ctrl.taxItem.maxAnnualSupplementalCompensation" min="{{ctrl.taxItem.minAnnualSupplementalCompensation || 0}}"
+                               class="input-sm form-control" id="taxItem.MaxAnnualSupplementalCompensation" element-modifier="inputValModifier" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-section" ng-form="newTaxRateForm">
+        <div class="card-header">
+            TAX ITEM RATES
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="form-label">
+                            EFFECTIVE DATE
+                        </label>
+                        <date-picker-input input-id="effectiveDate" input-name="effectiveDate" is-required="true" date-model="ctrl.newTaxItemRate.effectiveDate"></date-picker-input>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            TYPE
+                        </label>
+                        <div class="form-inline">
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.newTaxItemRate.rateOrAmountCode" name="taxItem.type" id="Rate" value="Rate" checked="checked" required="required" element-modifier="inputValModifier" />
+                                <label for="Rate">
+                                    Rate
+                                </label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.newTaxItemRate.rateOrAmountCode" name="taxItem.type" id="Amount" value="Amount" required="required" element-modifier="inputValModifier" />
+                                <label for="Amount">
+                                    Amount
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            RATE(%) / Amount
+                        </label>
+                        <input type="number" id="newTaxItemRate.rate" ng-model="ctrl.newTaxItemRate.rate" class="input-sm form-control" required="required" element-modifier="inputValModifier" />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            WITHHOLDING SALARY LIMIT
+                        </label>
+                        <input type="number" ng-model="ctrl.newTaxItemRate.annualSalaryLimit" class="input-sm form-control" min="0" id="newTaxItemRate.AnnualSalaryLimit" />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group no-margin-bottom">
+                        <label></label>
+                        <button type="button" class="btn btn-primary form-control" id="AddNew" ng-click="ctrl.addTaxItemRate()">Add New</button>
+                    </div>
+                </div>
+            </div>
+            <div class="row ">
+                <div class="col-sm-2 col-sm-offset-9">
+                    <div class="form-group no-margin-top">
+                        <label></label>
+                        <button type="button" class="btn btn-primary form-control" id="DeleteSelected" ng-click="ctrl.deleteSelected()">Delete Selected</button>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div ui-grid="ctrl.taxItemRateGridOptions" ui-grid-selection class="accounting-grid"></div>
+            </div>
+        </div>
+    </div>
+</div>

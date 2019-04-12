@@ -1,0 +1,98 @@
+﻿using System;
+using System.Collections.Generic;
+using EM.BusinessLogic.Accounting.ValuationAssumptions;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Securities.Enums;
+using EM.BusinessLogic.Securities.Validation;
+using FluentValidation.Results;
+
+namespace EM.BusinessLogic.Securities
+{
+    public class Security : BaseEntity
+    {
+        public string SecurityName { get; set; }
+        public int CompanyId { get; set; }
+        public SecurityType? SecurityType { get; set; }
+        public string Series { get; set; }
+        public string TickerSymbol { get; set; }
+        public string ISIN { get; set; }
+        public StockExchange StockExchange { get; set; }
+        public int? NextCertificateNumber { get; set; }
+        public DateTime? DateCreated { get; set; }
+        public decimal? OriginalPrice { get; set; }
+        public string CertificatePrefix { get; set; }
+        public decimal CurrentAuthorizedShares { get; set; }
+        public decimal TreasuryShares { get; set; }
+        public decimal TotalOutstandingShares { get; set; }
+        public bool VotingRights { get; set; }
+        public decimal CurrentDividendRate { get; set; }
+        public decimal CurrentDividendAmount { get; set; }
+        public string ClientSecurityId { get; set; }
+        public bool IncludeInBrokerInterface { get; set; }
+        public decimal? ConversionPrice { get; set; }
+        public int? ConversionSecurityId { get; set; }
+        public decimal? ConversionShares { get; set; }
+        public decimal? AdditionalConversionCostPerShare { get; set; }
+        public decimal? ParValue { get; set; }
+        public decimal? PrinicipalSum { get; set; }
+        public decimal? InterestRate { get; set; }
+        public int? TermMonths { get; set; }
+        public bool GeneratedStockCertLink { get; set; }
+        public GeneralBasis GeneralBasis { get; set; }
+        public int SequenceNumber { get; set; }
+        public List<MarketPrice> MarketPrices { get; set; }
+        public List<BlackoutPeriod> BlackoutPeriods { get; set; }
+        public List<VolatilityRate> VolatilityRates { get; set; }
+        public List<StockSplit> StockSplits { get; set; }
+        public List<AuthorizedShares> AuthorizedShares { get; set; }
+        public DateTime? ClosedDate { get; set; }
+        public DividendsPaidUponType DividendsPaidConvertible { get; set; }
+        public string DividendsPaidNonConvertible { get; set; } = "N";
+        public int Seniority { get; set; } = 1;
+        public string DividendCompounding { get; set; } = "N";
+        public string Participation { get; set; } = "N";
+        public DividendsAccrualFrequencyType DividendsAccrualFrequency { get; set; }
+        public int LiquidationPrefMultiple { get; set; } = 1;
+        public decimal DividendYield { get; set; } = 0;
+        public decimal ParticipationCapMultiple { get; set; } = 1;
+        public decimal? PostMoneyValuation { get; set; }
+        public decimal? PreMoneyValuation { get; set; }
+
+        public Security()
+        {
+            MarketPrices = new List<MarketPrice>();
+            BlackoutPeriods = new List<BlackoutPeriod>();
+            VolatilityRates = new List<VolatilityRate>();
+            StockSplits = new List<StockSplit>();
+            AuthorizedShares = new List<AuthorizedShares>();
+            StockExchange = new StockExchange();
+        }
+
+        public ISaveResult Save(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId)
+        {
+            if (IsValid)
+            {
+                return securityRepository.SaveSecurity(this, userId, roleId, equityHolderId);
+            }
+            var result = Validate();
+            if (IsValid)
+            {
+                return Save(securityRepository, userId, roleId, equityHolderId);
+            }
+
+            var errFac = new ResultErrorFactory();
+            return errFac.GetErrorResult(result);
+        }
+
+        public ValidationResult Validate()
+        {
+            var validator = new SecurityValidator();
+            var result = validator.Validate(this);
+            IsValid = result.IsValid;
+            return result;
+        }
+    }
+}

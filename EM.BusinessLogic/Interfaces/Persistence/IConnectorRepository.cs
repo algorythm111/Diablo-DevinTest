@@ -1,0 +1,41 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.Specialized;
+using EM.BusinessLogic.Connectors;
+using EM.BusinessLogic.Connectors.Enums;
+using EM.BusinessLogic.ESPPProvider;
+using EM.BusinessLogic.Interfaces.Results;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
+{
+    public interface IConnectorRepository
+    {
+        int GetConnectorId(int companyId);
+        List<Connector> GetConnectors();
+        Connector GetConnectorById(int connectorId);
+        List<ConnectorRelationship> GetConnectorRelationships();
+        List<TransferJob> GetTransferJobs(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page);
+        int GetTransferJobCount(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType);
+        ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null);
+        ISaveResult ExportDataByFileIds(List<int> fileIds, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null);
+        ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType);
+        ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType);
+        ISaveResult UpdateConnectorCompanyProfile(int companyId, int userId, ConnectorType connectorType, ConnectorCompanyProfile profile);
+        ISaveResult SetTransferApproval(int companyId, int userId, int connectorId, bool isApproved);
+        Dictionary<int,string> GetImportFileTypes(int companyId, int connectorId);
+        ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file);
+        List<TransferJobError> GetTransferErrors(int companyId, int transferId, int connectorFileId, ConnectorType connectorType);
+        List<ConnectorFile> GetConnectorFiles(int connectorId, int companyId, string transferTypeCode);
+        List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId);
+        ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, int userId, List<int> enabledFileIds);
+        int GetActiveExportFileCount(int companyId, int connectorId);
+        List<FilterConfigurationDefinition> GetCompanyFileFiltersForExport(int companyId, int connectorId);
+        ISaveResult CancelPendingTransfers(int companyId);
+        ISaveResult CreateUpdateFilterConfiguration(int companyId, int userId, ConnectorCompanyProfile connector, FilterConfigurationDefinition filterConfigurations);
+        ISaveResult DeleteFilterConfiguration(int companyId, int connectorId, NameValueCollection filterRemovalCollection);
+        List<FilterConfigurationDefinition> GetFilterConfigurations(int companyId, ConnectorCompanyProfile connector);
+        string GetConnectorCompanies(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType);
+        List<ESPPTransferFile> GetConnectorCompanyTransferFiles(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int? companyId, DateTime? fromDate, DateTime? toDate);
+        List<ESPPTransferStatusEvent> GetConnectorCompanyTransferStatus(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int? companyId, int? fileId, DateTime? fromDate, DateTime? toDate);
+    }
+}

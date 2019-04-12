@@ -1,0 +1,24 @@
+﻿using System.Collections.Generic;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Taxes.Enums;
+
+namespace EM.BusinessLogic.Taxes
+{
+    public class TaxPaymentConfiguration
+    {
+        public bool PlanSecurityHasBlackout { get; set; }
+        public AwardType AwardType { get; set; }
+        public string TaxEvent { get; set; }
+        public TaxPaymentMethod DefaultTaxPaymentMethod { get; set; }
+        public TaxPaymentMethod DefaultTaxPaymentMethodDuringBlackout { get; set; }
+        public List<TaxPaymentMethod> TaxPaymentElectionChoices { get; set; }
+        public bool ParticipantTaxPaymentElectionPermitted { get; set; }
+        public int OpenElectionDaysBeforeTaxEvent { get; set; }
+        public int CloseElectionDaysBeforeTaxEvent { get; set; }
+
+        public TaxPaymentConfiguration()
+        {
+            TaxPaymentElectionChoices = new List<TaxPaymentMethod>();
+        }
+    }
+}

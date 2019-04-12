@@ -1,0 +1,35 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Run Report Hands Free</h3>
+</div>
+<div class="modal-body">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="includeCSV" ng-model="ctrl.reportService.handsFree.includeCSV">
+                        <label class="control-label" for="includeCSV">INCLUDE CSV FILE</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="emailOnComplete" ng-model="ctrl.reportService.handsFree.emailOnComplete">
+                        <label class="control-label" for="emailOnComplete">EMAIL WHEN COMPLETE</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12">
+                <div class="form form-group">
+                    <label class="control-label" for="emailAddress">EMAIL ADDRESS</label>
+                    <input type="text" id="emailAddress" name="emailAddress" ng-model="ctrl.reportService.handsFree.emailAddress" class="form-control input-sm" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-default" type="button" ng-click="ctrl.close()">Cancel</button>
+    <button class="btn btn-primary" type="button" ng-click="ctrl.run()">Run</button>
+</div>

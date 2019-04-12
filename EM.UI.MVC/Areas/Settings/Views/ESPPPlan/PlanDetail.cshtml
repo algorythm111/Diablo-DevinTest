@@ -1,0 +1,73 @@
+﻿@{
+    ViewBag.Title = "Plan";
+    Layout = "~/Areas/Settings/Views/Shared/_EsppSettingsLayout.cshtml";
+}
+
+<div id="settings.esppplans">
+    <div ng-controller="settingsEsppPlansHeaderController as headerCtrl">
+
+        <div class="container-fluid title-bar-container" ng-cloak>
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8">
+                    <h1>
+                        <a class="disabled-gray" href="@Url.Action("Index", "EsppPlan")">ESPP Plans</a>
+                        <i class="fa fa-angle-right disabled-gray"></i>
+                        <span ng-if="headerCtrl.isNewPlan" class="ng-cloak">New ESPP Plan</span>
+                        <span ng-if="!headerCtrl.isNewPlan" class="ng-cloak">{{headerCtrl.esppPlansService.esppPlanDetail.planName}}</span>
+                    </h1>
+                </div>
+
+
+                <!-- actions -->
+                <div class="col-sm-2 pull-right text-right">
+                    <actions-dropdown action-list="headerCtrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+            <div class="row static-third-row-tall">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+            <div class="row static-second-row-tall">
+                <div class="col-sm-12">
+
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.ESPPPLANS.ESPPPLANDETAILS.PROFILE') > 0"
+                            ng-class="headerCtrl.esppPlansService.validationContext.profileForm || !headerCtrl.esppPlansService.validationContext.persistTabErrors ? '' : 'tab-title-error'"><a href="#" role="tab" ui-sref="Profile" ui-sref-active="tab-title-active">Profile</a></li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.ESPPPLANS.ESPPPLANDETAILS.ACCOUNTING') > 0">
+                            <a href="#" role="tab" ui-sref="Accounting" ui-sref-active="tab-title-active">Accounting</a>
+                        </li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.ESPPPLANS.ESPPPLANDETAILS.FMV') > 0"
+                            ng-class="headerCtrl.esppPlansService.validationContext.fmvForm || !headerCtrl.esppPlansService.validationContext.persistTabErrors ? '' : 'tab-title-error'"><a href="#" role="tab" ui-sref="FMV" ui-sref-active="tab-title-active">FMV</a></li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.ESPPPLANS.ESPPPLANDETAILS.ELECTIONSETTINGS') > 0"
+                            ng-class="headerCtrl.esppPlansService.validationContext.electionSettingsForm || !headerCtrl.esppPlansService.validationContext.persistTabErrors ? '' : 'tab-title-error'"><a href="#" role="tab" ui-sref="ElectionSettings" ui-sref-active="tab-title-active">Election Settings</a></li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.ESPPPLANS.ESPPPLANDETAILS.RESERVESHARES') > 0">
+                            <a href="#" role="tab" ui-sref="ReserveShares" ui-sref-active="tab-title-active">Reserve Shares</a>
+                        </li>
+
+                    </ul>
+
+                </div>
+            </div>
+        </div><!-- End title bar -->
+
+        <div class="row-spacer"></div>
+        <div class="container static-header-view-container">
+            <treasure-overlay-spinner active="!headerCtrl.esppPlansService.isInitialized.initialized">
+                <div class="row">
+                    <div class="col-sm-12">
+
+                        <div ui-view></div>
+
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,84 @@
+﻿
+<div class="modal-header">
+    <div class="row left-buffer top-buffer">
+        <h1>Tax Entity Rate Details</h1>
+    </div>
+</div>
+
+<div class="modal-body" ng-form="taxEntityRatesForm">
+    <treasure-overlay-spinner active="!ctrl.intialized">
+        <div class="row">
+            <!-- alerts -->
+            <div class="col-sm-8 col-sm-offset-2 top-buffer">
+                <div ng-repeat="alert in ctrl.alerts" role="alert" class="ng-cloak">
+                    <div class="alert alert-{{alert.type}}">
+                        <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
+                        <i class="fa fa-{{ctrl.getIconClass(alert.type)}}" aria-hidden="true"></i> {{alert.message}}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" ng-if="ctrl.safeForReadOnly">
+            <div class="col-sm-2">
+                <div class="form form-group no-padding-right no-padding-right">
+                    <label class="control-label" for="asOfDate">AS OF DATE</label>
+                    <date-picker-input input-id="asOfDate" input-name="asOfDate" is-required="true" date-model="ctrl.taxEntityRate.asOfDate"></date-picker-input>
+                </div>
+            </div>
+
+            <div class="col-sm-2 no-padding-right">
+                <div class="form form-group no-padding-right">
+                    <label for="statutoryTaxRate">STATUTORY TAX RATE</label>
+                    <input id="statutoryTaxRate" ng-model="ctrl.taxEntityRate.statutoryTaxRate" class="form-control input-sm" type="number" name="statutoryTaxRate" element-modifier="inputValModifier" required />
+                </div>
+            </div>
+
+
+            <div class="col-sm-3 no-padding-right">
+                <div class="form form-group no-padding-right">
+                    <label for="taxDeductionAllowed">TAX DEDUCTION ALLOWED</label>
+                    <select class="form-control input-sm" ng-model="ctrl.taxEntityRate.taxDeductionAllowed" id="taxDeductionAllowed" name="taxDeductionAllowed" element-modifier="inputValModifier" required>
+                        <option value="Y">Yes</option>
+                        <option value="N">No</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-sm-2 no-padding-right">
+                <div class="form form-group no-padding-right">
+                    <label for="NOLPosition">NOL POSITION</label>
+                    <select class="form-control input-sm" ng-model="ctrl.taxEntityRate.nolPosition" id="NOLPosition" name="NOLPosition" element-modifier="inputValModifier" required>
+                        <option value="Y">Yes</option>
+                        <option value="N">No</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-sm-1 no-padding-right">
+                <div class="form form-group">
+                    <label></label>
+                    <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createTaxEntityRate()">ADD NEW</button>
+                </div>
+            </div>
+
+            <div class="col-sm-2">
+                <div class="form form-group">
+                    <label></label>
+                    <button type="button" class="form-control input-sm btn btn-primary" ng-disabled="ctrl.selected.length==0" ng-click="ctrl.deleteSelected()">DELETE SELECTED</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12">
+                <accounting-list options="ctrl.gridOptions" selected="ctrl.selected" savechanges="ctrl.updateTaxEntityRate"></accounting-list>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+
+<div class="modal-footer">
+    <button ng-click="ctrl.close()" class="input-sm btn btn-default pull-right">CLOSE</button>
+</div>
+

@@ -1,0 +1,1075 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Web.Http;
+using System.Web.Http.Description;
+using AutoMapper;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Transactions;
+using EM.BusinessLogic.Transactions.Enums;
+using EM.BusinessLogic.Transactions.Validation;
+using EM.DTO;
+using EM.DTO.Common;
+using EM.DTO.Securities;
+using EM.DTO.Transactions;
+using EM.Entities.Results;
+using EM.Services.Attributes;
+using EM.Services.Helpers;
+using Newtonsoft.Json;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// 
+    /// </summary>
+    [RoutePrefix("transaction")]
+    public class TransactionController : BaseController
+    {
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly ITransactionRepository _transactionRepository;
+        private readonly ITransactionValidationRepository _transValRepository;
+        private readonly IEventRepository _eventRepository;
+
+        /// <summary>
+        /// Default ctor that requires dependencies
+        /// </summary>
+        public TransactionController(ITransactionRepository transactionRepository, ITransactionValidationRepository transValRepository, IEventRepository eventRepository)
+        {
+            _transactionRepository = transactionRepository;
+            _transValRepository = transValRepository;
+            _eventRepository = eventRepository;
+        }
+
+        #region Exercise
+        
+        /// <summary>
+        /// This api returns a combined list of exercises and events for the list page.
+        /// </summary>
+        /// <param name="pageSize">records to return each time</param>
+        /// <param name="page">page number</param>
+        /// <param name="filters">filters</param>
+        /// <param name="sort">sorting column</param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("exercisesAndEvents")]
+        [ResponseType(typeof(MetaData<List<ExerciseAndEventDTO>>))]
+        public HttpResponseMessage GetExercisesAndEvents(int pageSize, int page, [FromUri] string filters = "",
+            [FromUri] string sort = "{\"sortColumn\":\"eventDate\",\"sortDescending\":true}")
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+              new Dictionary<string, List<string>>();
+            var count = _transactionRepository.GetExerciseCount(SessionVars.CompanyID, deserializedFilters);
+            count += _transactionRepository.GetRestrictedStockEventCount(SessionVars.CompanyID, deserializedFilters);
+
+            var transactions = _transactionRepository.GetExerciseAndEvents(SessionVars.CompanyID, pageSize, page,
+                deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
+            var dtos = Mapper.Map<List<ExerciseAndEventDTO>>(transactions);
+            return Request.CreateResponseMessage(dtos, count);
+        }
+
+        /// <summary>
+        /// Gets all the exercises for the currently logged in company
+        /// </summary>
+        /// <param name="pageSize">records per page</param>
+        /// <param name="page">page number</param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("exercise")]
+        [ResponseType(typeof(MetaData<List<OptionExerciseDTO>>))]
+        public HttpResponseMessage GetExercises(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+              new Dictionary<string, List<string>>();
+            var exercises = _transactionRepository.GetExercises(SessionVars.CompanyID,pageSize, page,deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
+            var count = _transactionRepository.GetExerciseCount(SessionVars.CompanyID, deserializedFilters);
+            var dtos = Mapper.Map<List<OptionExerciseDTO>>(exercises);
+            return Request.CreateResponseMessage(dtos,count);
+        }
+
+        /// <summary>
+        /// Submits a new exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("exercise")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage SubmitNewExercise(ExerciseSubmissionDTO exerciseSubmission)
+        {
+            var bo = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
+            var result = bo.CreateExercise(_transactionRepository,_transValRepository, SessionVars.CompanyID, SessionVars.UserID,SessionVars.RoleID);
+
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Updates an existing exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("exercise/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage SubmitUpdatedExercise(int id, OptionExerciseDTO exerciseDto)
+        {
+            var bo = Mapper.Map<OptionExercise>(exerciseDto);
+            var result = bo.Update(_transactionRepository,_transValRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, false);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Recalculate and Save and exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("exercise/{id:int}/recalculateandsave")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage RecalculateAndSave(int id, OptionExerciseDTO exerciseDto)
+        {
+            var bo = Mapper.Map<OptionExercise>(exerciseDto);
+            var result = bo.Update(_transactionRepository, _transValRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, true);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Submits a new exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("exercise/approval")]
+        [ResponseType(typeof(MetaData<List<PendingExerciseApprovalDTO>>))]
+        public HttpResponseMessage GetPendingExerciseApprovals()
+        {
+            var exercises = _transactionRepository.GetPendingExerciseApprovals(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<PendingExerciseApprovalDTO>>(exercises);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Updates an existing exercise's approval status
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("exercise/{id:int}/approval")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateExerciseApproval(int id, [FromBody]bool isApproved)
+        {
+            var result = _transactionRepository.UpdateExerciseApproval(SessionVars.CompanyID, id, isApproved, SessionVars.UserID, SessionVars.RoleID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="statuses"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("exercise/{id:int}/status")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateExerciseStatus(int id, List<string> statuses)
+        {
+            if (!statuses.Any())
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Missing status");
+
+            var status = statuses.First();
+            var result = _transactionRepository.UpdateExerciseStatus(SessionVars.CompanyID, SessionVars.UserID, id, status);
+
+            return !result.Successful ? Request.CreateResponse(HttpStatusCode.BadRequest, result) : Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Gets the specified exercise
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("exercise/{id:int}")]
+        [ResponseType(typeof(OptionExerciseDTO))]
+        public HttpResponseMessage GetExercise(int id)
+        {
+            var exercises = _transactionRepository.GetExercise(SessionVars.CompanyID, id);
+            var dtos = Mapper.Map<OptionExerciseDTO>(exercises);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Deletes the specified exercise
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("exercise/{id:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteExercise(int id)
+        {
+            var result = _transactionRepository.DeleteExercise(SessionVars.CompanyID, id);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Creates a new tax item for an exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("exercise/{id:int}/tax")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage AddTaxItemToExercise(int id, SimpleNewTaxForEventDTO newTaxDto)
+        {
+            var result = _transactionRepository.AddTaxItemToExercise(SessionVars.CompanyID, id, SessionVars.UserID,
+                newTaxDto.IsRate, newTaxDto.RateOrAmount, newTaxDto.TaxItemName, newTaxDto.TaxItemCode);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            //get exercise
+            var dto = _transactionRepository.GetExercise(SessionVars.CompanyID, id);
+            var bo = Mapper.Map<OptionExercise>(dto);
+
+            //recalculate
+            result = bo.Update(_transactionRepository, _transValRepository, SessionVars.CompanyID, SessionVars.UserID,
+                SessionVars.RoleID, true);
+
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Reloads taxes for an exercise. Returns the refreshed exercise.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("exercise/{id:int}/tax")]
+        [ResponseType(typeof(OptionExerciseDTO))]
+        public HttpResponseMessage ReloadTaxesForExercise(int id)
+        {
+            var result = _transactionRepository.ReloadTaxesForExercise(SessionVars.CompanyID, id, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var bo = _transactionRepository.GetExercise(SessionVars.CompanyID, id);
+            var dto = Mapper.Map<OptionExerciseDTO>(bo);
+
+            //recalculate
+            result = bo.Update(_transactionRepository, _transValRepository, SessionVars.CompanyID, SessionVars.UserID,
+                SessionVars.RoleID, true);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(dto);
+        }
+
+        /// <summary>
+        /// Gets the list of security transactions for an exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("exercise/{id:int}/securitytransactions")]
+        [ResponseType(typeof(MetaData<List<SecurityTransactionDTO>>))]
+        public HttpResponseMessage GetSecurityTransactionsForExercise(int id)
+        {
+            var result = _transactionRepository.GetSecurityTransactionsByExercise(SessionVars.CompanyID, id);
+            var dtos = Mapper.Map<List<SecurityTransactionDTO>>(result);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Deletes an added tax item with an exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("exercise/{id:int}/tax/{seqno:int}")]
+        [ResponseType(typeof(OptionExerciseDTO))]
+        public HttpResponseMessage DeleteTaxesForExercise(int id, int seqno)
+        {
+            var result = _transactionRepository.DeleteTaxItemFromExercise(SessionVars.CompanyID, id, seqno, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            //get exercise
+            var dto = _transactionRepository.GetExercise(SessionVars.CompanyID, id);
+            var bo = Mapper.Map<OptionExercise>(dto);
+
+            //recalculate
+            result = bo.Update(_transactionRepository, _transValRepository, SessionVars.CompanyID, SessionVars.UserID,
+                SessionVars.RoleID, true);
+
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the count of excercises in a given status. Refer to Oracle for status codes.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("exercise/status/count/{status}")]
+        [ResponseType(typeof(MetaData<string>))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetPendingExcerciseCountByStatus(string status, DateTime? startDate = null, DateTime? endDate = null)
+        {
+            DateTime searchStart = startDate ?? DateTime.MinValue;
+            DateTime searchEnd = endDate ?? DateTime.Now;
+            var count = _transactionRepository.GetPendingExerciseByStatusCount(SessionVars.CompanyID, status, searchStart, searchEnd);
+            return Request.CreateResponseMessage(count.ToString());
+        }
+
+        #endregion Exercise
+
+        #region Orders
+
+        /// <summary>
+        /// Gets all the FIX orders for the currently logged in company
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("orders")]
+        [ResponseType(typeof(MetaData<List<OrderDTO>>))]
+        public HttpResponseMessage GetOrders()
+        {
+            var orders = _transactionRepository.GetOrders(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<OrderDTO>>(orders);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Gets the specified FIX order for the currently logged in company
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("orders/{orderId:int}")]
+        [ResponseType(typeof(OrderDTO))]
+        public HttpResponseMessage GetOrder(int orderId)
+        {
+            var order = _transactionRepository.GetOrder(SessionVars.CompanyID, orderId);
+            var dto = Mapper.Map<OrderDTO>(order);
+            return Request.CreateResponse(dto);
+        }
+
+        #endregion Orders
+
+        #region Security Transactions
+        
+        /// <summary>
+        /// Gets all the security transactions for the currently logged in company
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("securitytransactions")]
+        [ResponseType(typeof(MetaData<List<SecurityTransactionDTO>>))]
+        public HttpResponseMessage GetSecurityTransactions(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "{\"sortColumn\":\"issueDate\",\"sortDescending\":true}")
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                          new Dictionary<string, List<string>>();
+            var bos = _transactionRepository.GetSecurityTransactions(SessionVars.CompanyID,pageSize,page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? false);
+            var dtos = Mapper.Map<List<SecurityTransactionDTO>>(bos);
+            var count = _transactionRepository.GetSecurityTransactionsCount(SessionVars.CompanyID);
+            return Request.CreateResponseMessage(dtos, count);
+        }
+
+        /// <summary>
+        /// Gets the specified security transaction
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("securitytransactions/{id:int}")]
+        [ResponseType(typeof(SecurityTransactionDTO))]
+        public HttpResponseMessage GetSecurityTransaction(int id)
+        {
+            var bo = _transactionRepository.GetSecurityTransaction(SessionVars.CompanyID, id);
+            var dto = Mapper.Map<SecurityTransactionDTO>(bo);
+            return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// Creates a new security issue
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("securitytransactions")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateSecurityTransactions(SecurityTransactionDTO securityTransaction)
+        {
+            securityTransaction.Id = 0;
+            var bo = Mapper.Map<SecurityTransaction>(securityTransaction);
+            var result = bo.Save(_transactionRepository,SessionVars.CompanyID,_transValRepository);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates an existing security issue
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("securitytransactions/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateSecurityTransactions(int id, SecurityTransactionDTO securityTransaction)
+        {
+            securityTransaction.Id = id;
+            var bo = Mapper.Map<SecurityTransaction>(securityTransaction);
+            var result = bo.Save(_transactionRepository, SessionVars.CompanyID, _transValRepository);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Deletes the security transactions for the supplied IDs
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("securitytransactions")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteSecurityTransactions([FromUri] List<int> deletionIds)
+        {
+            var result = _transactionRepository.DeleteSecurityTransactions(SessionVars.CompanyID, deletionIds, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+        
+        /// <summary>
+        /// Cancels the security transactions for the supplied IDs
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("securitytransactions/cancel")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CancelSecurityTransactions([FromUri] List<int> cancelIds, DateTime? cancellationDate)
+        {
+            var cancelDate = cancellationDate ?? DateTime.Now;
+            var result = _transactionRepository.CancelSecurityTransactions(SessionVars.CompanyID, cancelIds, cancelDate);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Repurchases a security issuance
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("securitytransactions/{id}/repurchase")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage RepurchaseSecurityTransaction(int id, [FromBody]RepurchaseDTO repurchase)
+        {
+            var repurchaseDetails = Mapper.Map<Repurchase>(repurchase);
+            repurchaseDetails.OriginalSecurityTransactionId = id;
+            var result = repurchaseDetails.ProcessRepurchase(_transactionRepository, SessionVars.CompanyID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Transfers a security issuance
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("securitytransactions/{id}/transfer")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage TransferSecurityTransaction(int id, [FromBody]List<SecurityTransferDTO> securityTransfers)
+        {
+            var transferDetails = Mapper.Map<List<SecurityTransfer>>(securityTransfers);
+            var masterResult = new SaveResult();
+
+            // validation
+            // check if it is an award (disable for now as it was not clear what issue types are not transferrable)
+            //if (!_transactionRepository.IsNotAnAward(id))
+            //{
+            //    masterResult.Errors.Add("Cannot transfer shares for grants.");
+            //    return Request.CreateResponse(HttpStatusCode.BadRequest, masterResult);
+            //}
+    
+            // check if there are enough shares to transfer
+            decimal totalShares = 0;
+            foreach (var transferDetail in transferDetails)
+            {
+                var validator = new SecurityTransferValidator(_transactionRepository);
+                var validationResult = validator.Validate(transferDetail);
+                if (!validationResult.IsValid)
+                {
+                    var errFac = new ResultErrorFactory();
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, errFac.GetErrorResult(validationResult));
+                }
+                totalShares += transferDetail.SharesTransferred;
+            }
+            if (!_transactionRepository.HasEnoughSharesIssued(id, totalShares))
+            {
+                masterResult.Errors.Add("Shares to transfer cannot exceed shares issued.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, masterResult);
+            }
+
+            // now do the transfer
+            var result = _transactionRepository.TransferSecurityIssue(SessionVars.CompanyID, id, transferDetails, SessionVars.RoleID, SessionVars.UserID);
+
+            masterResult.RecordsChanged = result.RecordsChanged;
+            if (masterResult.Errors.Any())
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, masterResult);
+            }
+            return Request.CreateResponse(masterResult);
+
+        }
+
+        #endregion Security Transactions
+
+        #region RS Events
+        
+        /// <summary>
+        /// Gets RS events
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rsevents")]
+        [ResponseType(typeof(MetaData<List<RestrictedStockEventDTO>>))]
+        public HttpResponseMessage GetRestrictedAwardEvents(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+            var bos = _transactionRepository.GetRestrictedStockEvents(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
+            var count = _transactionRepository.GetRestrictedStockEventCount(SessionVars.CompanyID, deserializedFilters);
+            var dto = Mapper.Map<List<RestrictedStockEventDTO>>(bos);
+            return Request.CreateResponseMessage(dto, count);
+        }
+
+        /// <summary>
+        /// Gets the specified RS event
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rsevents/{id:int}")]
+        [ResponseType(typeof(RestrictedStockEventDTO))]
+        public HttpResponseMessage GetRestrictedAwardEvent(int id)
+        {
+            var bos = _transactionRepository.GetRestrictedStockEvent(SessionVars.CompanyID, id);
+            var dto = Mapper.Map<RestrictedStockEventDTO>(bos);
+            return Request.CreateResponse(dto);
+        }
+
+        /// <summary>
+        /// Deletes the specified RS event
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("rsevents/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteRestrictedAwardEvent(int id)
+        {
+            var result = _transactionRepository.DeleteRestrictedStockEvent(SessionVars.CompanyID, id, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the specified RS event
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("rsevents/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateRestrictedAwardEvent(int id, RestrictedStockEventDTO dto)
+        {
+            var bo = Mapper.Map<RestrictedStockEvent>(dto);
+            var result = bo.Update(_transactionRepository,_transValRepository,SessionVars.CompanyID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Creates a new tax item for an exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("rsevents/{id:int}/tax")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage AddTaxItemToRsEvent(int id, SimpleNewTaxForEventDTO newTaxDto)
+        {
+            var result = _transactionRepository.AddTaxItemToRSEvent(SessionVars.CompanyID, id, SessionVars.UserID,
+                newTaxDto.IsRate, newTaxDto.RateOrAmount, newTaxDto.TaxItemName, newTaxDto.AnnualSalaryLimit, newTaxDto.Id, newTaxDto.TaxItemCode);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Reloads taxes for an exercise. Returns the refreshed exercise.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rsevents/{id:int}/tax")]
+        [ResponseType(typeof(RestrictedStockEventDTO))]
+        public HttpResponseMessage ReloadTaxesForRsEvent(int id)
+        {
+            var result = _transactionRepository.ReloadTaxesForRSEvent(SessionVars.CompanyID, id, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var bo = _transactionRepository.GetRestrictedStockEvent(SessionVars.CompanyID, id);
+            var dto = Mapper.Map<RestrictedStockEventDTO>(bo);
+            return Request.CreateResponse(dto);
+        }
+
+        /// <summary>
+        /// Deletes an added tax item with an exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("rsevents/{id:int}/tax/{seqno:int}")]
+        [ResponseType(typeof(OptionExerciseDTO))]
+        public HttpResponseMessage DeleteTaxesForRsEvent(int id, int seqno)
+        {           
+            var result = _transactionRepository.DeleteTaxItemFromRSEvent(SessionVars.CompanyID, id, seqno, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Gets Rs Awards for Rs Events processing
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rsevents/awards")]
+        [ResponseType(typeof(ProcessInterimAwardDTO))]
+        public HttpResponseMessage GetRestrictedAwardEvents([FromUri]string eventFilters)
+        {
+
+            var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
+
+            //var processEventsFilters = new ProcessEventsFiltersDTO();
+
+            var bo = Mapper.Map<ProcessEventsFilters>(processEventsFilters);
+            var processAward = _eventRepository.GetRestrictedAwards(SessionVars.CompanyID, 1, 100, bo);
+            var dto = Mapper.Map<ProcessInterimAwardDTO>(processAward);
+            return Request.CreateResponse(dto);
+        }
+
+        ///// <summary>
+        ///// Gets Rs Awards for Rs Events processing
+        ///// </summary>
+        ///// <returns></returns>
+        ///// <response code="200">OK</response>
+        ///// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        //[HttpGet]
+        //[Route("rsevents/awards1")]
+        //[ResponseType(typeof(ProcessInterimAwardDTO))]
+        //public HttpResponseMessage GetRestrictedAwardEvents1(string taxEventTypeCode, string processingType)
+        //{
+        //    var processAward = _eventRepository.GetRestrictedAwards(SessionVars.CompanyID, taxEventTypeCode, processingType);
+        //    var dto = Mapper.Map<ProcessInterimAwardDTO>(processAward);
+        //    return Request.CreateResponse(dto);
+        //}
+
+        /// <summary>
+        /// Gets the options for rs events
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rsevents/options")]
+        [ResponseType(typeof(ProcessAwardOptionsDTO))]
+        public HttpResponseMessage GetRestrictedAwardOptions()
+        {
+            var options = _eventRepository.GetRestictedAwardOptions(SessionVars.CompanyID);
+            var dto = Mapper.Map<ProcessAwardOptionsDTO>(options);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Process RS Award
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("rsevents/awards/process")]
+        [ResponseType(typeof(SaveAwardsProcessingResult))]
+        public HttpResponseMessage ProcessRestrictedAwardEvents(ProcessInterimSelectedAwardDTO dto)
+        {
+            ProcessInterimSelectedAward processAward;
+            try
+            {
+                processAward = Mapper.Map<ProcessInterimSelectedAward>(dto);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while mapping DTO to RS Awards Domain", ex);
+                var errResult = new SaveAwardsProcessingResult();
+                errResult.Errors.Add("Error while mapping DTO to RS award Domain.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = processAward.ProcessRestrictedAwards(_eventRepository, SessionVars.CompanyID, SessionVars.UserID);
+
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Delete RS Events
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("rsevents/delete/{id:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteTaxableEvents(int id)
+        {
+            var result = _eventRepository.DeleteTaxableEvents(SessionVars.CompanyID, SessionVars.UserID, id);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        #endregion RS Events
+
+        #region Performance Events
+        
+        /// <summary>
+        /// Gets performance Awards and options for performance Events and banking processing
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("perfevents/awards")]
+        [ResponseType(typeof(ProcessInterimPerformanceAwardDTO))]
+        public HttpResponseMessage GetPerformanceAwardEvents([FromUri]string processPerfAwardFilters)
+        {
+            var perfAwardFilters = !string.IsNullOrWhiteSpace(processPerfAwardFilters) ? JsonConvert.DeserializeObject<ProcessPerfAwardFiltersDTO>(processPerfAwardFilters) : new ProcessPerfAwardFiltersDTO();
+            var bo = Mapper.Map<ProcessPerfAwardFilters>(perfAwardFilters);
+
+            var processPerformanceAward = _eventRepository.GetPerformanceAwards(SessionVars.CompanyID, SessionVars.UserID, bo);
+            var dto = Mapper.Map<ProcessInterimPerformanceAwardDTO>(processPerformanceAward);
+            return Request.CreateResponse(dto);
+        }
+
+
+        /// <summary>
+        /// Gets the options for performance events
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("perfevents/options")]
+        [ResponseType(typeof(ProcessPerformanceAwardOptionsDTO))]
+        public HttpResponseMessage GetPerformanceAwardOptions()
+        {
+            var options = _eventRepository.GetPerformanceAwardOptions(SessionVars.CompanyID);
+            var dto = Mapper.Map<ProcessPerformanceAwardOptionsDTO>(options);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Process Performance Event
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("perfevents/awards/process")]
+        [ResponseType(typeof(SavePerformanceEventsProcessingResult))]
+        public HttpResponseMessage ProcessPerformanceEvents(ProcessInterimPerformanceAwardDTO dto, int performanceEventType,
+            int? performanceAwardType = null, decimal? performanceFactor = null)
+        {
+            ProcessInterimPerformanceAward processAward;
+            try
+            {
+                processAward = Mapper.Map<ProcessInterimPerformanceAward>(dto);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while mapping DTO to Performance Awards Domain", ex);
+                var errResult = new SaveAwardsProcessingResult();
+                errResult.Errors.Add("Error while mapping DTO to Performance Awards Domain.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+
+            var result = processAward.ProcessPerformanceEvents(_eventRepository, SessionVars.CompanyID,
+                SessionVars.UserID, (PerformanceEventType)performanceEventType,
+                (PerformanceAwardType?)performanceAwardType, performanceFactor);
+
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        #endregion Performance Events
+
+        #region Warrants
+        /// <summary>
+        /// Get list of warrants
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("warrants")]
+        [ResponseType(typeof(MetaData<List<WarrantDTO>>))]
+        public HttpResponseMessage GetWarrants()
+        {
+            var warrants = _transactionRepository.GetWarrants(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<WarrantDTO>>(warrants);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Get Details of single warrant
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("warrants/{id}")]
+        [ResponseType(typeof(WarrantDTO))]
+        public HttpResponseMessage GetWarrant(int id)
+        {
+            var warrant = _transactionRepository.GetWarrant(SessionVars.CompanyID, id);
+            var dto = Mapper.Map<WarrantDTO>(warrant);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Create a new warrant
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("warrants")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateWarrant(WarrantDTO dto)
+        {
+            var warrant = Mapper.Map<Warrant>(dto);
+            var result = warrant.Save(_transactionRepository, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Save changes to a warrant
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("warrants/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage SaveWarrant(int id, WarrantDTO dto)
+        {
+            var warrant = Mapper.Map<Warrant>(dto);
+            var result = warrant.Save(_transactionRepository, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Delete a warrant
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("warrants/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteWarrant(int id)
+        {
+            var result = _transactionRepository.DeleteWarrant(SessionVars.CompanyID, id);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Exercise a warrant
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("warrants/{id}/exercise")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage ExerciseWarrant(int id, WarrantDTO dto)
+        {
+            var warrant = Mapper.Map<Warrant>(dto);
+            var result = warrant.Exercise(_transactionRepository, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+
+        }
+
+        #endregion Warrants
+    }
+}

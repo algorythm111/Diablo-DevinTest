@@ -1,0 +1,14 @@
+﻿<div ng-form="configureInterfaceForm">
+    <div class="row">
+        <div class="col-sm-12">
+            <list-page name="{{ctrl.pageName}}"
+                       class="tabbedList"
+                       columndefs="ctrl.columnDefs"
+                       datapager="ctrl.dataPager"
+                       spinnerstatus="ctrl.spinner"
+                       actionlist="ctrl.actionList"
+                       onclickfunc="ctrl.onFileConfigListClick"
+                       selectedrows="ctrl.selectedFileConfigs"></list-page>
+        </div>
+    </div>
+</div>

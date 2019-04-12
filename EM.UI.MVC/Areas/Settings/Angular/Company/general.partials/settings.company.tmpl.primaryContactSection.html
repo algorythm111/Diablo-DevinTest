@@ -1,0 +1,83 @@
+﻿<!-- begin: Settings/Company/general/settings.company.tmpl.primaryContactSection.html -->
+<div class="card-body">
+    <div class="row">
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="pc_firstName">FIRST NAME</label>
+                <input type="text" class="form-control input-sm" name="pc_firstName" id="pc_firstName"
+                       ng-model="ctrl.companySvc.company.primaryContactInfo.firstName"/>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="pc_middleinitial">MIDDLE INITIAL</label>
+                <input type="text" class="form-control input-sm" name="pc_middleinitial" id="pc_middleinitial"  maxlength="1"
+                       ng-model="ctrl.companySvc.company.primaryContactInfo.middleInitial"/>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="pc_lastName">LAST NAME</label>
+                <input type="text" class="form-control input-sm" name="pc_lastName" id="pc_lastName" 
+                       ng-model="ctrl.companySvc.company.primaryContactInfo.lastName" />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="pc_addressLine1">ADDRESS 1</label>
+                <input type="text" class="form-control input-sm" name="pc_addressLine1" id="pc_addressLine1" 
+                       ng-model="ctrl.companySvc.company.primaryContactInfo.address.addressLine1" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="pc_addressLine2">ADDRESS 2</label>
+                <input type="text" class="form-control input-sm" name="pc_addressLine2" id="pc_addressLine2" 
+                       ng-model="ctrl.companySvc.company.primaryContactInfo.address.addressLine2"/>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="pc_city">CITY</label>
+                <input type="text" class="form-control input-sm" name="pc_city" id="pc_city" 
+                       ng-model="ctrl.companySvc.company.primaryContactInfo.address.city"/>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="pc_state">STATE</label>
+                <select name="pc_state" id="pc_state" class="input-sm form-control" 
+                        ng-model="ctrl.companySvc.company.primaryContactInfo.address.state"
+                        ng-init="ctrl.companySvc.company.primaryContactInfo.address.state = ctrl.companySvc.company.primaryContactInfo.address.state || '' "
+                        ng-options="item.id.toUpperCase() as item.value for item in ctrl.companySvc.options.states | orderBy: 'value'"></select>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="pc_zip">ZIP</label>
+                <input type="text" class="form-control input-sm" name="pc_zip" id="pc_zip" 
+                       ng-model="ctrl.companySvc.company.primaryContactInfo.address.postalCode"/>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="pc_phone">OFFICE PHONE</label>
+                <input type="tel" class="form-control input-sm" name="pc_phone" id="pc_phone" 
+                       ng-model="ctrl.companySvc.company.primaryContactInfo.officePhone" />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="pc_email">EMAIL</label>
+                <input type="email" class="form-control input-sm" name="pc_email" id="pc_email" 
+                       ng-model="ctrl.companySvc.company.primaryContactInfo.email" />
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end: Settings/Company/general/settings.company.tmpl.primaryContactSection.html -->

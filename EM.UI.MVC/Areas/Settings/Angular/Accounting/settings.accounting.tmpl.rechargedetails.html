@@ -1,0 +1,104 @@
+﻿<treasure-overlay-spinner active="!ctrl.isInitialized">
+    <div class="row">
+        <div class="bottom-buffer col-sm-1 col-sm-offset-9">
+            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-8 col-sm-offset-2">
+
+            <uib-accordion close-others="false">
+                <!-- Exercise Market Values -->
+                <uib-accordion-group class="card" is-open="ctrl.emvSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Exercise Market Values</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.emvSection.open, 'glyphicon-chevron-right': !ctrl.emvSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row">
+                            <list-page datapager="ctrl.emvSection.dataPager"
+                                       columndefs="ctrl.emvSection.columnDefs"
+                                       datatransformer="ctrl.emvSection.dataTransformer"
+                                       enabledatepicker="false"
+                                       disableColumnChooser="true"
+                                       enableserverfiltering="'true'"
+                                       spinnerstatus="ctrl.spinner"
+                                       onclickfunc="ctrl.accountingSvc.editMktValAction"
+                                       selectedrows="ctrl.accountingSvc.selectedEMVRows">
+                            </list-page>
+                        </div>
+                    </div>
+                </uib-accordion-group>
+
+                <!-- Legal Entities -->
+                <uib-accordion-group class="card" is-open="ctrl.leSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Legal Entities</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.leSection.open, 'glyphicon-chevron-right': !ctrl.leSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div id="rechargeLegalEntities" class="card-body">
+                        <div class="row">
+                            <div class="col-sm-5">
+                                <h4>All Legal Entities</h4>
+                            </div>
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-5">
+                                <h4>Legal Entities Eligible For Recharge</h4>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-5">
+                                <ul class="list-group bounded-height">
+                                    <li ng-repeat="aCol in ctrl.availableColumns track by $index" class="list-group-item"
+                                        ng-click="ctrl.clickAvailableColumn(aCol, $event)" ng-class="{active:ctrl.currentAvailableColumns.indexOf(aCol) > -1}">{{aCol.description}}</li>
+                                </ul>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="row text-center">
+                                    <button class="btn btn-default" ng-disabled="ctrl.currentAvailableColumns.length === 0" ng-click="ctrl.selectAvailableColumn()">
+                                        <i class="fa fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                                <div class="row text-center">
+                                    <button class="btn btn-default" ng-disabled="ctrl.currentSelectedColumns.length === 0" ng-click="ctrl.unselectSelectedColumn()">
+                                        <i class="fa fa-arrow-left"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-sm-5">
+                                <ul class="list-group bounded-height" ui-sortable ng-model="ctrl.selectedColumns">
+                                    <li ng-repeat="sCol in ctrl.selectedColumns track by $index" class="list-group-item"
+                                        ng-click="ctrl.clickSelectedColumn(sCol, $event)" ng-class="{active: ctrl.currentSelectedColumns.indexOf(sCol) > -1}">{{sCol.description}}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </uib-accordion-group>
+
+                <!-- Country Rule List -->
+                <uib-accordion-group class="card" is-open="ctrl.crlSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Country Rule List</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.crlSection.open, 'glyphicon-chevron-right': !ctrl.crlSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <list-page datapager="ctrl.crlSection.dataPager"
+                                           columndefs="ctrl.crlSection.columnDefs"
+                                           enabledatepicker="false"
+                                           disableColumnChooser="true"
+                                           enableserverfiltering="'false'"
+                                           spinnerstatus="ctrl.spinner"
+                                           onclickfunc="ctrl.accountingSvc.editCountryRuleAction"
+                                           selectedrows="ctrl.accountingSvc.selectedCRLRows">
+                                </list-page>
+                            </div>
+                        </div>
+                    </div>
+                </uib-accordion-group>
+            </uib-accordion>
+
+        </div>
+    </div>
+</treasure-overlay-spinner>

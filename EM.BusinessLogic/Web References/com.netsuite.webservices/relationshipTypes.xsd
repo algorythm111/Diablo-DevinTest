@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xsd:schema xmlns:listRelTyp="urn:types.relationships_2_5.lists.webservices.netsuite.com" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="urn:types.relationships_2_5.lists.webservices.netsuite.com" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <xsd:simpleType name="CustomerStatusStage">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_customer" />
+      <xsd:enumeration value="_lead" />
+      <xsd:enumeration value="_prospect" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ContactType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_customer" />
+      <xsd:enumeration value="_employee" />
+      <xsd:enumeration value="_otherName" />
+      <xsd:enumeration value="_partner" />
+      <xsd:enumeration value="_vendor" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="CustomerStage">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_customer" />
+      <xsd:enumeration value="_lead" />
+      <xsd:enumeration value="_prospect" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="CustomerCreditHoldOverride">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_auto" />
+      <xsd:enumeration value="_on" />
+      <xsd:enumeration value="_off" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="EmailPreference">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_default" />
+      <xsd:enumeration value="_hTML" />
+      <xsd:enumeration value="_pDF" />
+    </xsd:restriction>
+  </xsd:simpleType>
+</xsd:schema>

@@ -1,0 +1,321 @@
+﻿using EM.BusinessLogic.Accounting.PerformanceFactors;
+using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Plans;
+using EM.BusinessLogic.Reports.Enums;
+using EM.Entities.Enums;
+using EM.Tests.UI.Factory;
+using EM.Tests.UI.Model.Components;
+using EM.Tests.UI.Model.Diablo;
+using EM.Tests.UI.Model.Diablo.Enums;
+using EM.Tests.UI.Model.Diablo.Reports.ReportLaunch;
+using EM.Tests.UI.Model.Diablo.SharedPages;
+using EM.Tests.UI.TestBase;
+using EM.Utilities.Extensions;
+using NUnit.Framework;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+
+namespace EM.Tests.UI.Settings.Accounting
+{
+    public class PerformanceSettingsTests : BaseDiabloTest
+    {
+        [Test]
+        [Priority(1)]
+        public void AwardTypesForExpensePerformanceFactor_TC31107()
+        {
+            PerformanceSettings.Load().ExpandAll();
+            List<string> evfAwardTypeOptions = PerformanceSettings.EvfAwardTypeOptions;
+            Assert.Contains("PNQ", evfAwardTypeOptions);
+            Assert.Contains("PSS", evfAwardTypeOptions);
+            Assert.Contains("PSU", evfAwardTypeOptions);
+            Assert.Contains("CPSU", evfAwardTypeOptions);
+            Assert.That(evfAwardTypeOptions, Does.Not.Contains("NQSO"));
+        }
+
+        [IncludeBrowser(Browser.Chrome)]
+        [Test]
+        [Priority(4)]
+        public void AddingAndChangingEPSPerformanceFactor_TC18121()
+        {
+            StockIncentivePlan plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            int planId = TestTemporaryEntities.CreatePlan(plan);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            PSUM award = AwardFactory.CreatePSUM(equityHolder.Id, planId);
+            award.AwardNumber = StaticRandom.GetString();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var grantDate = award.GrantDate;
+            var asOfDate = DateTime.Today;
+            string performanceFactor1 = "125";
+            string performanceFactor2 = "175";
+
+            PerformanceSettings.Reload().ExpandAll();
+            PerformanceSettings.EnterEpfAwardType(AwardType.PSU);
+            PerformanceSettings.EnterEpfGrantDate(grantDate);
+            PerformanceSettings.EnterEpfAsOfDate(asOfDate);
+            PerformanceSettings.EnterEpfAwardNumber("");
+            PerformanceSettings.EnterEpfPerformanceFactor(performanceFactor1);
+            PerformanceSettings.EnterEpfPlan(plan.PlanName);
+            PerformanceSettings.EnterEpfGrantPackageCode("");
+            PerformanceSettings.AddNewEpsPerformaceFactor();
+
+            TestTemporaryEntities.QueueDisposal(c => c.DeleteExpectedPerformanceFactor(AwardType.PSU, grantDate, asOfDate, null, null, planId));
+
+            var reportRow = LoadCommonEquivalentsDetailReportRowForAward(award.AwardNumber);
+            Assert.That(reportRow.StringField("EPF"), Is.EqualTo(performanceFactor1));
+
+            PerformanceSettings.Load().ExpandAll();
+            PerformanceSettings.EpfGrid.FilterReset();
+            PerformanceSettings.EpfGrid.FilterBy("Plan", plan.PlanName);
+            Assert.AreEqual(1, PerformanceSettings.EpfGrid.Count);
+            int columnIndex = PerformanceSettings.EpfGrid.ColumnIndex("EPS Performance Factor");
+            PerformanceSettings.EpfGrid.Set(columnIndex, 0, performanceFactor2);
+            new Alert(Driver).ExpectingSucccess().Load();
+
+            reportRow = LoadCommonEquivalentsDetailReportRowForAward(award.AwardNumber);
+            Assert.That(reportRow.StringField("EPF"), Is.EqualTo(performanceFactor2));
+        }
+
+        [IncludeBrowser(Browser.Chrome)]
+        [Test]
+        [Priority(1)]
+        public void AddEPSPerformanceFactorForSingleGrant_TC30843()
+        {
+            PSUM award = AwardFactory.CreatePSUM(TestData.EquityHolderId.Aveers, TestData.PlanId.OptionPlan);
+            award.AwardNumber = StaticRandom.GetString();
+            award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
+
+            string grantDate = DiabloHelper.Date(award.GrantDate);
+            string asOfDate = DiabloHelper.Today();
+            string performanceFactor = "150";
+
+            PerformanceSettings.Load().ExpandAll();
+            PerformanceSettings.EnterEpfAwardType("PSU");
+            PerformanceSettings.EnterEpfGrantDate(grantDate);
+            PerformanceSettings.EnterEpfAsOfDate(asOfDate);
+            PerformanceSettings.EnterEpfAwardNumber(award.AwardNumber);
+            PerformanceSettings.EnterEpfPerformanceFactor(performanceFactor);
+            PerformanceSettings.EnterEpfPlan(TestData.PlanName.OptionPlan);
+            PerformanceSettings.EnterEpfGrantPackageCode("");
+            PerformanceSettings.AddNewEpsPerformaceFactor();
+
+            PerformanceSettings.EpfGrid.FilterReset();
+            PerformanceSettings.EpfGrid.FilterBy("Award Number", award.AwardNumber);
+            var gridData = PerformanceSettings.EpfGrid.GetData();
+            Assert.AreEqual(1, gridData.Rows.Count);
+            DataRow row = gridData.Rows[0];
+            Assert.AreEqual("PSU", row.Field<string>("Award Type"));
+            Assert.AreEqual(grantDate, row.Field<string>("Grant Date"));
+            Assert.AreEqual(asOfDate, row.Field<string>("As Of Date"));
+            Assert.AreEqual(award.AwardNumber, row.Field<string>("Award Number"));
+            Assert.AreEqual(performanceFactor, row.Field<string>("EPS Performance Factor"));
+            Assert.AreEqual(TestData.PlanName.OptionPlan, row.Field<string>("Plan"));
+
+            var reportRow = LoadCommonEquivalentsDetailReportRowForAward(award.AwardNumber);
+            Assert.AreEqual(performanceFactor, reportRow.Field<string>("EPF"));
+
+            PerformanceSettings.Load().ExpandAll();
+            PerformanceSettings.EpfGrid.SelectAllWhere("Award Number", award.AwardNumber);
+            PerformanceSettings.DeleteSelectedPerformaceFactorAndConfirm();
+        }
+
+        [TestCase(18137, AwardType.PNQ)]
+        [TestCase(18138, AwardType.PSU)]
+        [TestCase(18139, AwardType.PSS)]
+        [TestCase(18140, AwardType.CPSU)]
+        [Priority(4)]
+        public void AddEPSPerformanceFactorForAwardType(int tc, AwardType awardType)
+        {
+            var grantDate = new DateTime(2016, 8, 1);
+            var asOfDate = new DateTime(2016, 8, 1);
+            decimal performanceFactor = 25;
+            string grantPackageCode = GetNextName();
+            const string planName = TestData.PlanName.OptionPlan;
+            const int planId = TestData.PlanId.OptionPlan;
+
+            TestTemporaryEntities.CreateLookup(LookupCategory.GrantPackageCode, grantPackageCode, "TC18137_TC18141");
+
+            PerformanceSettings.Reload().ExpandAll();
+            PerformanceSettings.EnterEpfAwardType(awardType);
+            PerformanceSettings.EnterEpfGrantDate(grantDate);
+            PerformanceSettings.EnterEpfAsOfDate(asOfDate);
+            PerformanceSettings.EnterEpfAwardNumber("");
+            PerformanceSettings.EnterEpfPerformanceFactor(performanceFactor);
+            PerformanceSettings.EnterEpfPlan(planName);
+            PerformanceSettings.EnterEpfGrantPackageCode(grantPackageCode);
+            PerformanceSettings.AddNewEpsPerformaceFactor();
+
+            TestTemporaryEntities.QueueDisposal(c => c.DeleteExpectedPerformanceFactor(awardType, grantDate, asOfDate, grantPackageCode, performanceFactor, planId));
+
+            PerformanceSettings.EpfGrid.FilterReset();
+            PerformanceSettings.EpfGrid.FilterBy("Grant Package Code", grantPackageCode);
+            var gridData = PerformanceSettings.EpfGrid.GetData();
+            Assert.That(gridData.Rows.Count, Is.EqualTo(1));
+            DataRow row = gridData.Rows[0];
+            Assert.That(row.StringField("Award Type").GetValueFromDescription<AwardType>(), Is.EqualTo(awardType));
+            Assert.That(row.DateField("Grant Date"), Is.EqualTo(grantDate));
+            Assert.That(row.DateField("As Of Date"), Is.EqualTo(asOfDate));
+            Assert.That(row.Field<string>("Award Number"), Is.EqualTo(""));
+            Assert.That(row.DecimalField("EPS Performance Factor"), Is.EqualTo(performanceFactor));
+            Assert.That(row.StringField("Plan"), Is.EqualTo(planName));
+        }
+
+        [TestCase(18141, AwardType.PNQ)]
+        [TestCase(18141, AwardType.PSU)]
+        [TestCase(18141, AwardType.PSS)]
+        [TestCase(18141, AwardType.CPSU)]
+        [Priority(4)]
+        public void DeleteEPSPerformanceFactorForAwardType(int TC, AwardType awardType)
+        {
+            var grantDate = new DateTime(2016, 8, 1); // "08/01/2016";
+            var asOfDate = new DateTime(2016, 8, 1); // "08/01/2016";
+            decimal performanceFactor = 25;
+            string grantPackageCode = GetNextName();
+            const int planId = TestData.PlanId.OptionPlan;
+
+            var grantPackageCodeId = TestTemporaryEntities.CreateLookup(LookupCategory.GrantPackageCode, grantPackageCode, GetNextName());
+
+            ApiClient.CreateExpectedPerformanceFactor(new ExpectedPerformanceFactor()
+            {
+                AsOfDate = asOfDate,
+                AwardType = awardType,
+                PerformanceFactor = performanceFactor,
+                CompanyId = CompanyId,
+                GrantDate = grantDate,
+                Plan = planId,
+                GrantPackageCodeId = grantPackageCodeId,
+            });
+
+            PerformanceSettings.Reload().ExpandAll();
+            PerformanceSettings.EpfGrid.FilterReset("Grant Package Code", new[] { grantPackageCode });
+            Assert.That(PerformanceSettings.EpfGrid.Count, Is.EqualTo(1));
+            PerformanceSettings.EpfGrid.SelectAll();
+            PerformanceSettings.DeleteSelectedPerformaceFactorAndConfirm();
+
+            PerformanceSettings.Reload().ExpandAll();
+            if (!PerformanceSettings.EpfGrid.IsFilterDisplayed("Grant Package Code"))
+            {
+                Assert.Pass();
+            }
+            PerformanceSettings.EpfGrid.FilterReset("Grant Package Code", new[] { grantPackageCode });
+            Assert.That(PerformanceSettings.EpfGrid.Count, Is.Zero);
+        }
+
+        [ExcludeBrowser(Browser.Firefox)]
+        [Test]
+        [Priority(1)]
+        public void ExportEVFToCSV_TC31842()
+        {
+            const string AwardTypeColumn = "Award Type";
+            const string GrantDateColumn = "Grant Date";
+            const string AsOfDateColumn = "As Of Date";
+            const string AwardNumberColumn = "Award Number";
+            const string ExpensePerformanceFactorColumn = "Expense Performance Factor";
+            const string PlanColumn = "Plan";
+
+            string planName = TestData.PlanName.OptionPlan;
+            int planId = TestData.PlanId.OptionPlan;
+            string awardNumberPrefix = StaticRandom.GetString();
+            string awardNumber1 = awardNumberPrefix + StaticRandom.GetString();
+            string awardNumber2 = awardNumberPrefix + StaticRandom.GetString();
+            string awardNumber3 = awardNumberPrefix + StaticRandom.GetString();
+            decimal performanceFactor1 = 125m;
+            decimal performanceFactor2 = 135m;
+            decimal performanceFactor3 = 130m;
+            DateTime date = DateTime.Today;
+
+            PNQ award1 = AwardFactory.CreatePNQ(TestData.EquityHolderId.Aveers, planId);
+            award1.AwardNumber = awardNumber1;
+            award1 = TestTemporaryEntities.CreateAndGetAward(award1);
+
+            PSSM award2 = AwardFactory.CreatePSSM(TestData.EquityHolderId.Aveers, planId);
+            award2.AwardNumber = awardNumber2;
+            award2 = TestTemporaryEntities.CreateAndGetAward(award2);
+
+            PSUM award3 = AwardFactory.CreatePSUM(TestData.EquityHolderId.Aveers, planId);
+            award3.AwardNumber = awardNumber3;
+            award3 = TestTemporaryEntities.CreateAndGetAward(award3);
+
+            PerformanceSettings.Reload().ExpandAll();
+            PerformanceSettings.AddNewExpectedVestFactor(award1.AwardType, date, date, performanceFactor1, award1.AwardNumber, planName);
+            PerformanceSettings.AddNewExpectedVestFactor(award2.AwardType, date, date, performanceFactor2, award2.AwardNumber, planName);
+            PerformanceSettings.AddNewExpectedVestFactor(award3.AwardType, date, date, performanceFactor3, award3.AwardNumber, planName);
+
+            PerformanceSettings.EvfGrid.FilterReset(AwardNumberColumn, new[] { awardNumberPrefix });
+            var selected = PerformanceSettings.EvfGrid.SelectAllWhere(AwardNumberColumn, awardNumberPrefix);
+            Assert.That(selected, Is.EqualTo(3));
+            var csv = PerformanceSettings.ExportSelectedExpectedVestFactors();
+            PerformanceSettings.DeleteSelectedExpectedVestFactor();
+            Assert.AreEqual(3, csv.Rows.Count);
+
+            var row = csv.Select($"[{AwardNumberColumn}] = '{awardNumber1}'").Single();
+            Assert.AreEqual("PNQ", row.Field<string>(AwardTypeColumn));
+            Assert.AreEqual(date, DiabloHelper.ParseDate(row.Field<string>(GrantDateColumn)));
+            Assert.AreEqual(date, DiabloHelper.ParseDate(row.Field<string>(AsOfDateColumn)));
+            Assert.AreEqual(performanceFactor1, row.DecimalField(ExpensePerformanceFactorColumn));
+            Assert.AreEqual(planName, row.Field<string>(PlanColumn));
+
+            row = csv.Select($"[{AwardNumberColumn}] = '{awardNumber2}'").Single();
+            Assert.AreEqual("PSS", row.Field<string>(AwardTypeColumn));
+            Assert.AreEqual(date, DiabloHelper.ParseDate(row.Field<string>(GrantDateColumn)));
+            Assert.AreEqual(date, DiabloHelper.ParseDate(row.Field<string>(AsOfDateColumn)));
+            Assert.AreEqual(performanceFactor2, row.DecimalField(ExpensePerformanceFactorColumn));
+            Assert.AreEqual(planName, row.Field<string>(PlanColumn));
+
+            row = csv.Select($"[{AwardNumberColumn}] = '{awardNumber3}'").Single();
+            Assert.AreEqual("PSU", row.Field<string>(AwardTypeColumn));
+            Assert.AreEqual(date, DiabloHelper.ParseDate(row.Field<string>(GrantDateColumn)));
+            Assert.AreEqual(date, DiabloHelper.ParseDate(row.Field<string>(AsOfDateColumn)));
+            Assert.AreEqual(performanceFactor3, row.DecimalField(ExpensePerformanceFactorColumn));
+            Assert.AreEqual(planName, row.Field<string>(PlanColumn));
+        }
+
+        private DataRow LoadCommonEquivalentsDetailReportRowForAward(string awardNumber)
+        {
+            var reportLaunchPage = ReportsManager.Load(ReportsEnum.CommonEquivalentsDetailRSandPerfRS);
+            reportLaunchPage.SelectPeriod("Exact Dates");
+            reportLaunchPage.AddGrantNumberToFilter(awardNumber);
+            reportLaunchPage.SelectReportType(ReportResponseFormat.Csv);
+            var reportFile = ReportLaunchActions.RunStandardExpectingDownload();
+            var reportData = DiabloHelper.CsvToDataTable(reportFile);
+            var reportRows = reportData.Select($"AWARDNUMBER = '{awardNumber}'");
+            return reportRows.Single();
+        }
+
+        [Test]
+        [Priority(2)]
+        public void ExpensePerformanceFactorUnableCreateDuplicate_TC33318()
+        {
+            var evfAwardType = AwardType.PNQ;
+            var evfGrantDate = DateTime.Today.AddDays(-StaticRandom.GetInt(0, 10000));
+            var evfAsOfDate = DateTime.Today.AddDays(-StaticRandom.GetInt(0, 10000));
+            var evfExpensePerformanceFactor = StaticRandom.GetInt(1, 99);
+
+            PerformanceSettings.Reload().ExpandAll();
+            PerformanceSettings.EnterEvfAwardType(evfAwardType);
+            PerformanceSettings.EnterEvfGrantDate(evfGrantDate);
+            PerformanceSettings.EnterEvfAsOfDate(evfAsOfDate);
+            PerformanceSettings.EnterEvfExpensePerformanceFactor(evfExpensePerformanceFactor);
+            PerformanceSettings.AddNewExpectedVestFactor();
+            TestTemporaryEntities.QueueDisposal(c =>
+            {
+                var evf = c.GetEvfPerformanceFactors().Single(x => x.ExpectedVestFactor == evfExpensePerformanceFactor && x.AwardType == evfAwardType);
+                c.DeleteEvfPerformanceFactor(evf.Id);
+            });
+
+            PerformanceSettings.Reload().ExpandAll();
+            PerformanceSettings.EnterEvfAwardType(evfAwardType);
+            PerformanceSettings.EnterEvfGrantDate(evfGrantDate);
+            PerformanceSettings.EnterEvfAsOfDate(evfAsOfDate);
+            PerformanceSettings.EnterEvfExpensePerformanceFactor(evfExpensePerformanceFactor);
+            var alert = PerformanceSettings.AddNewExpectedVestFactorExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo("Duplicate EVF found."));
+        }
+    }
+}

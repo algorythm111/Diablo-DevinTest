@@ -1,0 +1,374 @@
+﻿<div class="row">
+    <div class="bottom-buffer col-sm-1 pull-right">
+        <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-12">
+
+        <uib-accordion close-others="false">
+            <!-- Basic information -->
+            <!-- Expected Term --->
+            <uib-accordion-group class="card card-default" is-open="ctrl.expectedTermSection.open">
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Expected Term</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.expectedTermSection.open, 'glyphicon-chevron-right': !ctrl.expectedTermSection.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body" ng-controller="settingsAcctExpectedLifeController as ctrl">
+                    <treasure-overlay-spinner active="!ctrl.isInitialized">
+                        <div ng-form="forms.expectedTermForm">
+
+                            <div class="row" ng-if="ctrl.safeForReadOnly">
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="experienceGroup">EXPERIENCE GROUP</label>
+                                        <select id="experienceGroup" ng-model="ctrl.expectedTerm.experienceGroup" class="form-control input-sm" name="experienceGroup"
+                                                ng-options="group.value as group.value for group in ctrl.accountingOptions.experienceGroups">
+                                            <option value="">--ALL--</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="expectedTermAsOfDate">AS OF DATE</label>
+                                        <date-picker-input input-id="expectedTermAsOfDate" input-name="asOfDate" is-required="true" date-model="ctrl.expectedTerm.asOfDate"></date-picker-input>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="vestingPeriods">VESTING PERIODS</label>
+                                        <select id="vestingPeriods" class="form-control input-sm" name="vestingPeriods" ng-model="ctrl.expectedTerm.vestingYears"
+                                                ng-options="vestingPeriod.id as vestingPeriod.value for vestingPeriod in ctrl.accountingOptions.vestingPeriods track by vestingPeriod.id"
+                                                ng-change="ctrl.expectedTerm.vestingYears ? ctrl.expectedTerm.daysAfterVest = '' : null">
+                                            <option value="">--ALL--</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="expectedTerm">EXPECTED TERM(YEARS)</label>
+                                        <input ng-model="ctrl.expectedTerm.expectedLife" class="form-control input-sm" id="expectedTerm" name="expectedTerm" type="number" min="0"
+                                               ng-disabled="ctrl.expectedTerm.daysAfterVest"
+                                               ng-required="!ctrl.expectedTerm.daysAfterVest"
+                                               element-modifier="inputValModifier" />
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="daysAfterVest">DAYS AFTER VEST</label>
+                                        <input ng-model="ctrl.expectedTerm.daysAfterVest" class="form-control input-sm" id="daysAfterVest" name="daysAfterVest" type="number" min="0"
+                                               ng-disabled="ctrl.expectedTerm.expectedLife || ctrl.expectedTerm.vestingYears"
+                                               ng-required="!ctrl.expectedTerm.expectedLife"
+                                               element-modifier="inputValModifier" />
+                                    </div>
+                                </div>
+
+
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createExpectedTerm()">ADD NEW</button>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2 col-sm-offset-10">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button type="button" class="form-control input-sm btn btn-primary" ng-disabled="ctrl.selectedLives.length === 0" ng-click="ctrl.deleteSelected()">
+                                            DELETE SELECTED
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <accounting-list options="ctrl.gridOptions" selected="ctrl.selectedLives" savechanges="ctrl.saveChangesFn"></accounting-list>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </treasure-overlay-spinner>
+                </div>
+            </uib-accordion-group>
+
+            <!-- dividend Yield -->
+            <uib-accordion-group class="card card-default" is-open="ctrl.dividendSection.open">
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Dividend Yield</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.dividendSection.open, 'glyphicon-chevron-right': !ctrl.dividendSection.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body" ng-controller="settingsAcctDividendRatesController as ctrl">
+                    <treasure-overlay-spinner active="!ctrl.isInitialized">
+
+                        <div class="row">
+                            <div class="col-sm-12" ng-form="forms.dividendRatesForm">
+                                <div ng-if="ctrl.safeForReadOnly">
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="asOfDate">EFFECTIVE DATE</label>
+                                            <date-picker-input input-id="asOfDate" input-name="asOfDate" is-required="true" date-model="ctrl.dividendRate.asOfDate"></date-picker-input>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-3">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="security">SECURITY</label>
+                                            <select id="security" ng-model="ctrl.dividendRate.securityId" class="form-control input-sm" name="security"
+                                                    ng-options="security.id as security.value for security in ctrl.accountingOptions.securities track by security.id" element-modifier="inputValModifier" required>
+                                                <option></option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-sm-3">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="dividendRate">DIVIDEND RATE</label>
+                                            <input id="dividendRate" ng-model="ctrl.dividendRate.rate" class="form-control input-sm" name="dividendRate" type="number" min=".0001" element-modifier="inputValModifier" required />
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label></label>
+                                            <button type="button" class="form-control input-sm btn btn-primary" ng-disabled="forms.dividendRatesForm.dividendRate.$error.number"
+                                                    ng-click="ctrl.createDividendRate()">
+                                                ADD NEW
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label></label>
+                                            <button type="button" class="form-control input-sm btn btn-primary"
+                                                    ng-disabled="ctrl.selectedDividends.length === 0"
+                                                    ng-click="ctrl.deleteSelected()">
+                                                DELETE SELECTED
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="col-sm-12">
+                                    <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedDividends"></accounting-list>
+                                </div>
+                            </div>
+                        </div>
+
+                    </treasure-overlay-spinner>
+                </div>
+            </uib-accordion-group>
+
+            <!-- Volatility Rates -->
+            <uib-accordion-group class="card card-default" is-open="ctrl.volatilitiesSection.open">
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Volatility Percentage</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.volatilitiesSection.open, 'glyphicon-chevron-right': !ctrl.volatilitiesSection.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body" ng-controller="settingsAcctVolatilityRatesController as ctrl">
+                    <treasure-overlay-spinner active="!ctrl.isInitialized">
+
+                        <div ng-if="ctrl.safeForReadOnly">
+                            <div class="row" ng-form="forms.volatilityRateForm">
+
+                                <!-- Effective Date -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label">EFFECTIVE DATE</label>
+                                        <date-picker-input input-id="effectiveDate" input-name="effectiveDate" is-required="true" date-model="ctrl.volatilityRate.effectiveDate"></date-picker-input>
+                                    </div>
+                                </div>
+
+                                <!-- Expected Term (Year) -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="expectedTermYears">EXPECTED TERM (YEARS)</label>
+                                        <select id="expectedTermYears" class="form-control input-sm" ng-model="ctrl.volatilityRate.expectedTerm" name="expectedTerm"
+                                                ng-options="term.id as term.value for term in ctrl.accountingOptions.expectedTerms track by term.id"
+                                                element-modifier="inputValModifier">
+                                            <option value="">--ALL--</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Volatility Rate (%) -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="volatilityRates">VOLATILITY PERCENTAGE</label>
+                                        <input id="volatilityRates" ng-model="ctrl.volatilityRate.rate" class="form-control input-sm" name="volatilityRates" type="text" element-modifier="inputValModifier" required />
+                                    </div>
+                                </div>
+
+                                <!-- Security -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="securityId">SECURITY</label>
+                                        <select id="securityId" class="form-control input-sm" name="security" ng-model="ctrl.volatilityRate.securityId" required element-modifier="inputValModifier"
+                                                ng-options="security.id as security.value for security in ctrl.accountingOptions.securities"></select>
+                                    </div>
+                                </div>
+
+                                <span ng-if="ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn">
+                                    <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
+                                </span>
+
+                                <!-- Statiscial Volatility Rate -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label">STATISTICAL VOLATILITY PERCENTAGE</label>
+                                        <div class="input-group acct-input">
+                                            <input class="form-control input-sm" ng-model="ctrl.volatilityRate.statisticalVolatilityRate" type="text" readonly />
+                                            <span class="input-group-addon acct-input-btn">
+                                                <i class="fa fa-calculator" ng-click="ctrl.openCalculationModal()" aria-hidden="true"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button class="btn btn-primary form-control input-sm" type="button" ng-click="ctrl.createVolatilityRate()">ADD NEW</button>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2 col-sm-offset-10">
+                                    <div class="form form-group align-center">
+                                        <button type="button" class="form-control input-sm btn btn-primary"
+                                                ng-disabled="ctrl.selectedVolatilities == 0"
+                                                ng-click="ctrl.deleteSelected()">
+                                            DELETE SELECTED
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        <div class="row">
+                            <!-- grid section -->
+                            <div class="col-sm-12">
+                                <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedVolatilities" grid-scope="ctrl.gridScope"></accounting-list>
+                            </div>
+                        </div>
+            </treasure-overlay-spinner>
+                </div>
+            </uib-accordion-group>
+
+            <!-- Peer Group Volatility -->
+            <uib-accordion-group class="card card-default" is-open="ctrl.peerGroupProfile.open">
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Peer Group Profile</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.peerGroupProfile.open, 'glyphicon-chevron-right': !ctrl.peerGroupProfile.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body">
+                    <div class="row" ng-controller="settingsAcctPeerGroupVolatilityController as ctrl">
+                        <treasure-overlay-spinner active="!ctrl.isInitialized">
+
+                            <div ng-form="forms.peerGroupProfileForm">
+                                <div class="panel">
+
+                                    <div class="panel-body">
+                                        <div class="row well" ng-if="ctrl.safeForReadOnly">
+                                            <div class="form form-group col-sm-4">
+                                                <label class="control-label">TICKER</label>
+                                                <input type="text" class="input-sm form-control" ng-model="ctrl.peerGroupProfile.tickerSymbol" element-modifier="inputValModifier" required/>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form form-group">
+                                                    <label class="control-label ">
+                                                        STOCK EXCHANGE
+                                                    </label>
+                                                    <select class="input-sm form-control" ng-model="ctrl.peerGroupProfile.stockExchange" ng-options="exchange.id as exchange.value for exchange in ctrl.accountingOptions.tickerStockExchanges" element-modifier="inputValModifier" required></select>
+                                                </div>    
+                                            </div>
+                                            
+                                            <div class="form form-group col-sm-2">
+                                                <label>
+                                                </label>
+                                                <button type="button" class="btn btn-primary input-sm form-control" ng-click="ctrl.addPeerGroupProfileTicker()">ADD NEW</button>
+                                            </div>
+                                            <div class="form form-group col-sm-2">
+                                                <label>
+
+                                                </label>
+                                                <button type="button" class="btn btn-primary input-sm form-control" ng-click="ctrl.deleteSelectedTickers()" ng-disabled="ctrl.selectedTickers.length === 0">DELETE SELECTED</button>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <accounting-list options="ctrl.peerGroupProfileGridOptions" savechanges="ctrl.saveProfileChanges" onclickfunc="ctrl.onClick" selected="ctrl.selectedTickers"></accounting-list>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </treasure-overlay-spinner>
+                    </div>
+                </div>
+            </uib-accordion-group>
+            <uib-accordion-group class="card card-default" is-open="ctrl.pgvSection.open">
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Peer Group Volatility Rate</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.pgvSection.open, 'glyphicon-chevron-right': !ctrl.pgvSection.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body">
+                    <div class="row" ng-controller="settingsAcctPeerGroupVolatilityController as ctrl">
+                        <treasure-overlay-spinner active="!ctrl.isInitialized">
+                            <div ng-form="forms.peerGroupVolatilityForm">
+                                <div class="panel">
+
+                                    <div class="panel-body">
+                                        <div class="row" ng-if="ctrl.safeForReadOnly">
+                                            <div class="form form-group col-sm-3">
+                                                <label class="control-label">AS-OF DATE</label>
+                                                <date-picker-input input-id="peerGroupVolatility.asOfDate" input-name="peerGroupVolatility.asOfDate" is-required="true"
+                                                                   date-model="ctrl.peerGroupVolatility.asOfDate"></date-picker-input>
+                                            </div>
+                                            <div class="form form-group col-sm-3">
+                                                <label class="control-label">
+                                                    LOOKBACK PERIOD (YEARS)
+                                                </label>
+                                                <input type="number" class="input-sm form-control" ng-model="ctrl.peerGroupVolatility.lookbackYears" element-modifier="inputValModifier" min="0" required />
+                                            </div>
+                                            <div class="col-sm-2">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="frequency">
+                                                        FREQUENCY
+                                                    </label>
+                                                    <select class="form-control input-sm" name="frequency" id="frequency" ng-model="ctrl.peerGroupVolatility.frequency" ng-options="option.id as option.value for option in ctrl.frequencyOptions" element-modifier="inputValModifier" required>
+                                                        <option></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <div class="form form-group col-sm-2">
+                                                <label class="control-label">
+
+                                                </label>
+                                                <button type="button" class="btn btn-primary input-sm form-control" ng-click="ctrl.addPeerGroupVolatility()">CALCULATE AND ADD</button>
+                                            </div>
+                                            <div class="form form-group col-sm-2">
+                                                <label class="control-label">
+
+                                                </label>
+                                                <button type="button" class="btn btn-primary input-sm form-control" ng-click="ctrl.deleteSelectedVolCalculations()" ng-disabled="ctrl.selectedPeerGroupVolCalcs.length === 0">DELETE SELECTED</button>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <accounting-list options="ctrl.volatilityRateGridOptions" onclickfunc="ctrl.onClick" rowclick="enabled" savechanges="ctrl.updatePeerGroupVolCalculation" selected="ctrl.selectedPeerGroupVolCalcs"></accounting-list>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </treasure-overlay-spinner>
+                    </div>
+                </div>
+
+            </uib-accordion-group>
+        </uib-accordion>
+    </div>
+</div>
+

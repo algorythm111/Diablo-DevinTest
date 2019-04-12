@@ -1,0 +1,25 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.ESPP;
+using EM.DTO.ESPP;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.FromDTO.ESPP
+{
+    /// <summary>
+    /// ESPPOfferingPeriodElectionSettingsDTO to ESPPOfferingPeriodElectionSettings
+    /// </summary>
+    public class FromESPPOfferingPeriodElectionSettingsDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<ElectionSettingsDTO, ElectionSettings>()
+                .ForMember(dest => dest.MidcycleDecreases, src => src.ResolveUsing(x => ReverseESPPEnumMapping.MapEsppPlanMidCycleDecrease(x.MidcycleDecreases)))
+                .ForMember(dest => dest.MidcycleIncreases, src => src.ResolveUsing(x => ReverseESPPEnumMapping.MapEsppPlanMidCycleIncrease(x.MidcycleIncreases)))
+                .ForMember(dest => dest.MidcycleChanges, src => src.ResolveUsing(x => ReverseESPPEnumMapping.MapESPPMidCycleChange(x.MidcycleChanges)))
+                .IgnoreAllNonExisting();
+        }
+    }
+}

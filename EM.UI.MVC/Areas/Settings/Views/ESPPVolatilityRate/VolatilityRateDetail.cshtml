@@ -1,0 +1,128 @@
+﻿
+@{
+    ViewBag.Title = "Volatility Rate";
+    Layout = "~/Areas/Settings/Views/Shared/_EsppSettingsLayout.cshtml";
+}
+
+<div id="settings.esppvolatilityrate">
+    <div ng-controller="settingsEsppVolatilityRateDetailController as ctrl">
+        
+        <div class="container-fluid title-bar-container" ng-form="volatilityDetailForm">
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8">
+                    <h1>
+                        <a class="disabled-gray" href="@Url.Action("Index", "EsppVolatilityRate")">ESPP Volatility Rates</a>
+                        <i ng-if="ctrl.isNewVolatilityRate" class="fa fa-angle-right disabled-gray"></i>
+                        <span ng-if="ctrl.isNewVolatilityRate" class="ng-cloak">New ESPP Volatility Rate</span>
+                        
+                    </h1>
+                </div>
+
+                <!-- actions -->
+                <div class="col-sm-2 pull-right text-right">
+                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+            <div class="row static-third-row">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+            <div class="container static-header-view-container">
+                <treasure-overlay-spinner active="!ctrl.settingsEsppVolatilityRateService.isInitialized.initialized">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group" align="right">
+                                    <label for="securityId">Security:</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <select name="name" ng-model="ctrl.volatilityrate.securityId" class="form-control input-sm" element-modifier="inputValModifier" required="required" tabindex="1"
+                                            ng-options="item.id *1 as item.securityName for item in ctrl.esppSecurityList " id="esppSecurityList" ng-change="ctrl.loadPlanList(ctrl.volatilityrate.securityId,true)"></select>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group" align="right">
+                                    <label for="esppPlanName">Plan Choice:</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <select name="name" ng-model="ctrl.volatilityrate.esppPlanId" class="form-control input-sm" element-modifier="inputValModifier" tabindex="2"
+                                            ng-options="item.id*1 as item.planName for item in ctrl.esppPlanList" id="esppPlanList" ng-change="ctrl.loadOfferingPeriodList(ctrl.volatilityrate.esppPlanId,true)"></select>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group" align="right">
+                                    <label for="esppOfferingPeriodName">Offering Period:</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <select name="name" ng-model="ctrl.volatilityrate.offeringPeriodId" class="form-control input-sm" element-modifier="inputValModifier" tabindex="3"
+                                            ng-options="item.id*1 as item.offeringPeriodNumber for item in ctrl.esppOfferingPeriodList" id="esppOfferingPeriodList" ng-change="ctrl.loadPurchasePeriodList(ctrl.volatilityrate.offeringPeriodId,true)"></select>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group" align="right">
+                                    <label for="esppPurchasePeriodName">Purchase Period:</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <select name="name" ng-model="ctrl.volatilityrate.purchasePeriodId" class="form-control input-sm" element-modifier="inputValModifier" tabindex="4"
+                                            ng-options="item.id*1  as item.purchasePeriodNum for item in ctrl.esppPurchasePeriodList " id="esppPurchasePeriodList"></select>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group" align="right">
+                                    <label for="volatilityRate">Volatility Rate As Of Date:</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <date-picker-input input-id="volatilityDate" input-volatilityDate="asOfDate" is-required="true" date-model="ctrl.volatilityrate.volatilityDate" tabindex="5"></date-picker-input>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <div class="form form-group">
+                                <label align="right" class="col-sm-3" for="volatilityRate">Volatility Rate (%)<Br/>(Twenty-one percent should be entered as 21.0) :</label>
+                                <div class="col-sm-3">
+                                    <input  id="volatilityRate" name="volatilityRate" ng-model="ctrl.volatilityrate.volatilityRate" required="required"
+                                            element-modifier="inputValModifier" class="form-control input-sm" type="number"
+                                            tabindex="6" min="0" ng-max="100" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </treasure-overlay-spinner>
+            </div>
+        </div>
+    </div>
+
+</div>

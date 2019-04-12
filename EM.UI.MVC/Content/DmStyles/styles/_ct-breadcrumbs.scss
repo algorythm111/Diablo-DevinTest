@@ -1,0 +1,36 @@
+﻿@import "ct-bootstrap-variables";
+@import "ct-colors";
+
+.ct-panel-breadcrumb {
+    background-color: #FFFFFF;
+    margin: 0px;
+    padding: 20px;
+    border-bottom: 1px ridge darken($panelContentBackground, 10%);
+}
+// ct-breadcrumb is synonomous with what would be "ct-breadcrumb-previous", that is, 
+// the default style is the 'previous' style (may be many previous crumbs vs. one current crumb)
+.ct-breadcrumb, .ct-breadcrumb-current {
+    font-size: 1.5em;
+    &:hover {
+        text-decoration: none;
+    }
+}
+.ct-breadcrumb-separator {
+    font-size: 1em;
+}
+.ct-breadcrumb, .ct-breadcrumb-separator {
+     color: $breadcrumbPrevious;
+}
+.ct-breadcrumb-current {
+    color: $breadcrumbCurrent;
+    padding: 0px 5px;
+}
+
+div[ui-view=breadcrumbs] ct-loading {
+    font-size: 1.5em;
+}
+
+#divCompanyLoading {
+    padding-top: 3px;
+    padding-right: 4px;
+}

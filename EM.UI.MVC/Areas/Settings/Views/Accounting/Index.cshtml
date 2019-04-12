@@ -1,0 +1,79 @@
+﻿
+@{
+    ViewBag.Title = "Accounting";
+    Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
+}
+
+<div id="settings.accounting">
+    <div ng-controller="settingsAccountingHeaderController as headerCtrl">
+
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8 pull-left">
+                    <h1>
+                        <a class="disabled-gray">Accounting</a>
+                    </h1>
+                </div>
+
+                <!-- actions -->
+                <div class="col-sm-2 pull-right" ng-if="headerCtrl.currentContext.get() === 'SETTINGS.ACCOUNTING.RECHARGEDETAILS'">
+                    <actions-dropdown action-list="headerCtrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+
+            <div class="row static-third-row">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+        
+
+            <div class="row static-second-row">
+                <div class="col-sm-12">
+
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.ACCOUNTING.ACCOUNTINGSETUP') > -1">
+                            <a role="tab" ui-sref="AccountingSetup" ui-sref-active="tab-title-active">Accounting Setup</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.ACCOUNTING.FISCALPERIODSETUP') > -1">
+                            <a role="tab" ui-sref="FiscalPeriodSetup" ui-sref-active="tab-title-active">Fiscal Period Setup</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.ACCOUNTING.CORPORATETAXENTITIES') > -1">
+                            <a role="tab" ui-sref="CorporateTaxEntities" ui-sref-active="tab-title-active">Corporate Tax Entities</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.ACCOUNTING.ESTIMATEDFORFEITURES') > -1">
+                            <a role="tab" ui-sref="ExpectedForfeitures" ui-sref-active="tab-title-active">Estimated Forfeitures</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.ACCOUNTING.VALUATIONASSUMPTIONS') > -1">
+                            <a role="tab" ui-sref="ValuationAssumptions" ui-sref-active="tab-title-active">Valuation Assumptions</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.ACCOUNTING.PERFORMANCESETTINGS') > -1">
+                            <a role="tab" ui-sref="PerformanceSettings" ui-sref-active="tab-title-active">Performance Settings</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.ACCOUNTING.MODELING') > -1">
+                            <a role="tab" ui-sref="Modeling" ui-sref-active="tab-title-active">Modeling</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.ACCOUNTING.RECHARGEDETAILS') > -1">
+                            <a role="tab" ui-sref="RechargeDetails" ui-sref-active="tab-title-active">Recharge Details</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div><!-- End title bar -->
+
+        <div class="row-spacer"></div>
+        <div class="container-fluid static-header-view-container">
+            <treasure-overlay-spinner active="!headerCtrl.accountingService.isInitialized.initialized">
+                <div class="row">
+                    <div class="col-sm-12">
+
+                        <div ui-view></div>
+
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+
+    </div>
+</div>

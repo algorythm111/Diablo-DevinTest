@@ -1,0 +1,648 @@
+﻿<div class="container-fluid title-bar-container">
+    <div class="row title-bar static-first-row">
+        <div class="col-sm-3">
+            <h1>
+                <a href="" class="disabled-gray" ui-sref="Transactions.SeedCapital">Seed Capital Transactions</a>
+                <i class="fa fa-angle-right disabled-gray"></i>
+                <span>Details</span>
+            </h1>
+        </div>
+
+        <!-- actions -->
+        <div class="col-sm-2 pull-right">
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+
+    <div class="row static-second-row-tall">
+        <!-- alerts -->
+        <div class="col-sm-6 col-sm-offset-3">
+            <form-alert class="borderless"></form-alert>
+        </div>
+    </div>
+</div><!-- End title bar -->
+
+<div class="container static-tabless-header-view-container" ng-form="seedCapitalSecurityTransactionsDetailForm">
+    <treasure-overlay-spinner active="!ctrl.seedCapSvc.isInitialized.initialized">
+        <fieldset ng-disabled="ctrl.converted">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div ng-form="detailsForm">
+                        <div>
+                            <div class="bottom-buffer col-sm-1 pull-right">
+                                <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="col-sm-12">
+                                <uib-accordion close-others="false">
+
+                                    <uib-accordion-group class="card card-default" is-open="ctrl.seedCapParticipantDetail.open">
+                                        <uib-accordion-heading>
+                                            <span class="card-heading  no-border no-border">Participant Detail</span>
+                                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.seedCapParticipantDetail.open, 'glyphicon-chevron-right': !ctrl.seedCapParticipantDetail.open}"></i>
+                                        </uib-accordion-heading>
+                                        <div class="card-body">
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="control-label">PARTICIPANT ID</label>
+                                                    <input type="text" id="participantId" class="input-sm form-control" required element-modifier="inputValModifier"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.equityHolder.equityHolderCode" readonly />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="control-label" for="firstName">PARTICIPANT NAME</label>
+                                                    <input type="text" class="form-control input-sm" name="participantName" id="participantName" required element-modifier="inputValModifier"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.registeredName" readonly />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <!-- this is the participant status-->
+                                                    <label class="form-label">STATUS</label>
+                                                    <input type="text" class="form-control input-sm" id="participantStatus"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.equityHolder.equityHolderCompanyInfo.status" readonly />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="control-label" for="terminationDate">TERMINATION DATE</label>
+                                                    <input type="text" class="form-control input-sm" id="terminationDate" element-modifier="inputValModifier"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.equityHolder.equityHolderCompanyInfo.terminationDate" readonly />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">PARTICIPANT RELATIONSHIP</label>
+                                                    <input type="text" class="form-control input-sm" id="relationship" element-modifier="inputValModifier"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.equityHolder.equityHolderCompanyInfo.relationship" readonly />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form form-group">
+                                                    <label class="control-label">PARTICIPANT TAX ID</label>
+                                                    <div class="input-group">
+                                                        <input id="taxId" type="text" class="form-control input-sm z-index-default"
+                                                               ng-model="ctrl.latestTaxIdBuffer" ng-keyup="ctrl.concealPassword()" ng-disabled="ctrl.taxIdVisible" readonly />
+                                                        <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealOrConcealTaxId()">
+                                                            <span ng-class="{'glyphicon glyphicon-eye-open': !ctrl.taxIdVisible, 'glyphicon glyphicon-eye-close': ctrl.taxIdVisible}"
+                                                                  aria-hidden="true"></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </uib-accordion-group>
+                                    <uib-accordion-group class="card card-default" is-open="ctrl.seedCapDetail.open">
+                                        <uib-accordion-heading>
+                                            <span class="card-heading  no-border no-border">Seed Capital Detail</span>
+                                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.seedCapDetail.open, 'glyphicon-chevron-right': !ctrl.seedCapDetail.open}"></i>
+                                        </uib-accordion-heading>
+                                        <div class="card-body">
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">ISSUE DATE</label>
+                                                    <date-picker-input input-id="issueDate" input-name="issueDate"
+                                                                       date-model="ctrl.seedCapSecurityTransaction.issueDate"
+                                                                       is-required="true" element-modifier="inputValModifier">
+                                                    </date-picker-input>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">BOARD APPROVAL DATE</label>
+                                                    <date-picker-input input-id="boardApprovalDate" input-name="boardApprovalDate"
+                                                                       date-model="ctrl.seedCapSecurityTransaction.boardApprovalDate"
+                                                                       is-required="true" element-modifier="inputValModifier">
+                                                    </date-picker-input>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">SEED CAPITAL ID NUMBER</label>
+                                                    <input type="text" class="form-control input-sm" id="seedCapIdNumber" element-modifier="inputValModifier"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.debtIdNumber" required />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">SECURITY NAME</label>
+                                                    <input type="text" class="form-control input-sm" id="securityName" readonly
+                                                           ng-model="ctrl.options.seedCapitalSecurity.displaySecurityName" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">PRINCIPAL ISSUED</label>
+                                                    <input type="text" class="form-control input-sm" id="debtIssued" required element-modifier="inputValModifier"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.debtIssued" ng-max="ctrl.seedCapSecurityTransaction.maxAuthorizedPrincipal" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">CONVERSION PRICE PER SHARE</label>
+                                                    <input type="text" class="form-control input-sm" id="conversionPrice" required element-modifier="inputValModifier"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.conversionPrice" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">DISCOUNT %</label>
+                                                    <input type="text" class="form-control input-sm" id="discountPercentage" element-modifier="inputValModifier"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.discountPercentage" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">ADDITIONAL CONVERSION COST</label>
+                                                    <input type="text" class="form-control input-sm" id="additionalCost" element-modifier="inputValModifier"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.additionalConversionCost" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3"
+                                                 ng-if="ctrl.options.seedCapitalSecurity.securityType.toLowerCase().trim() === 'convertible debt'">
+                                                <div class="form-group">
+                                                    <label class="form-label">INTEREST START DATE</label>
+                                                    <date-picker-input input-id="interestStartDate" input-name="interestStartDate"
+                                                                       date-model="ctrl.seedCapSecurityTransaction.interestStartDate"
+                                                                       is-required="true" element-modifier="inputValModifier">
+                                                    </date-picker-input>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3"
+                                                 ng-if="ctrl.options.seedCapitalSecurity.securityType.toLowerCase().trim() === 'convertible debt'">
+                                                <div class="form-group">
+                                                    <label class="control-label" for="interestPmtMethod">INTEREST PAYMENT METHOD</label>
+                                                    <select type="text" class="form-control input-sm" id="interestPmtMethod"
+                                                            ng-model="ctrl.seedCapSecurityTransaction.interestPaymentMethod"
+                                                            ng-options="method.value as method.value for method in ctrl.interestPaymentMethods"
+                                                            is-required="true" element-modifier="inputValModifier" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3"
+                                                 ng-if="ctrl.options.seedCapitalSecurity.securityType.toLowerCase().trim() === 'convertible debt'">
+                                                <div class="form-group">
+                                                    <label class="form-label" title="Variable interest must be changed in settings">INTEREST RATE %</label>
+                                                    <input type="text" class="form-control input-sm" id="interestRate"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.interestRate"
+                                                           ng-disabled="ctrl.options.seedCapitalSecurity.interestRateVariesOverTime"
+                                                           ng-required="vm.options.seedCapitalSecurity.interestRateVariesOverTime === false" element-modifier="inputValModifier" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3"
+                                                 ng-if="ctrl.options.seedCapitalSecurity.securityType.toLowerCase().trim() === 'convertible debt'">
+                                                <div class="form-group">
+                                                    <label class="form-label">INTEREST ACCRUED TO DATE</label>
+                                                    <input type="text" class="form-control input-sm" id="interestAccruedToDate" readonly
+                                                           ng-model="ctrl.seedCapSecurityTransaction.interestAccruedToDate" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3"
+                                                 ng-if="ctrl.options.seedCapitalSecurity.securityType.toLowerCase().trim() === 'convertible debt'">
+                                                <div class="form-group">
+                                                    <label class="form-label">INTEREST PAID IN CASH</label>
+                                                    <input type="text" class="form-control input-sm" id="interestPmtAmount" readonly
+                                                           ng-model="ctrl.options.interestPmtAmount" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">ESTIMATED CONVERSION SHARES TO DATE</label>
+                                                    <input type="text" class="form-control input-sm" id="estimatedConversionShares" readonly
+                                                           ng-model="ctrl.seedCapSecurityTransaction.estimatedConversionSharesToDate"
+                                                           format-numbers>
+                                                    </input>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="control-label">CONVERSION SECURITY</label>
+                                                    <select type="text" class="form-control input-sm" id="conversionSecurity" name="conversionSecurity"
+                                                            ng-model="ctrl.seedCapSecurityTransaction.conversionSecurityId"
+                                                            ng-options="conversionSecurity.id as conversionSecurity.value for conversionSecurity in ctrl.options.conversionSecuritiesList"
+                                                            ng-change="ctrl.displayChoice()"
+                                                            is-required="true" element-modifier="inputValModifier"></select>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">CONVERSION AMOUNT TO DATE</label>
+                                                    <input type="text" class="form-control input-sm" id="conversionAmtToDate" readonly
+                                                           ng-model="ctrl.seedCapSecurityTransaction.conversionAmountToDate" format-numbers>
+                                                    </input>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3"
+                                                 ng-if="ctrl.options.seedCapitalSecurity.securityType.toLowerCase().trim() === 'convertible debt'">
+                                                <div class="form-group">
+                                                    <label class="form-label">DEBT MATURITY DATE</label>
+                                                    <date-picker-input input-id="debtMaturityDate" input-name="debtMaturityDate"
+                                                                       date-model="ctrl.seedCapSecurityTransaction.debtMaturityDate"
+                                                                       is-required="true" element-modifier="inputValModifier">
+                                                    </date-picker-input>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">VALUATION CAP AMOUNT</label>
+                                                    <input class="form-control input-sm" input-id="valuationCap" input-name="valuationCap" element-modifier="inputValModifier"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.valuationCap" format-numbers>
+                                                    </input>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form form-group">
+                                                    <label>&nbsp;</label>
+                                                    <div class="checkbox checkbox-primary">
+                                                        <input class="form-control input-sm" type="checkbox" id="warrantCoverage" element-modifier="inputValModifier"
+                                                               ng-model="ctrl.seedCapSecurityTransaction.warrantCoverage"
+                                                               ng-change="ctrl.setWarrantCoverageMin()">
+                                                        <label class="control-label" for="warrantCoverage">WARRANT COVERAGE</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3"
+                                                 ng-if="ctrl.seedCapSecurityTransaction.warrantCoverage">
+                                                <div class="form-group">
+                                                    <label class="form-label">WARRANT COVERAGE %</label>
+                                                    <input class="form-control input-sm" input-id="warrantCoveragePercentage" input-name="warrantCoveragePercentage" element-modifier="inputValModifier"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.warrantCoveragePercentage"
+                                                           ng-min="ctrl.warrantCoverageMin" ng-required="ctrl.seedCapSecurityTransaction.warrantCoverage === true" format-numbers>
+                                                    </input>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3"
+                                                 ng-if="ctrl.options.seedCapitalSecurity.securityType.toLowerCase().trim() === 'convertible debt'">
+                                                <div class="form-group">
+                                                    <label class="form-label">ESTIMATED TOTAL CONVERSION SHARES</label>
+                                                    <input type="text" class="form-control input-sm" id="estimatedTotalConversionShares" readonly
+                                                           ng-model="ctrl.seedCapSecurityTransaction.estimatedConversionSharesToMaturityDate" format-numbers>
+                                                    </input>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </uib-accordion-group>
+                                    <uib-accordion-group class="card card-default" is-open="ctrl.seedCapOnlineAcceptance.open">
+                                        <uib-accordion-heading>
+                                            <span class="card-heading  no-border no-border">Online Acceptance</span>
+                                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.seedCapOnlineAcceptance.open, 'glyphicon-chevron-right': !ctrl.seedCapOnlineAcceptance.open}"></i>
+                                        </uib-accordion-heading>
+                                        <div class="card-body">
+                                            <div class="col-sm-3">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="grantPackage">GRANT PACKAGE CODE</label>
+                                                    <select id="grantPackage" name="grantPackage"
+                                                            ng-model="ctrl.seedCapSecurityTransaction.grantPkgCode" class="form-control input-sm" element-modifier="inputValModifier"
+                                                            ng-options="item.id as item.value for item in ctrl.options.grantPkgCodesList | orderBy: 'value'">
+                                                        <option value="">None</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="grantActionSetup">GRANT ACTION SETUP</label>
+                                                    <select id="grantActionSetup" name="grantActionSetup"
+                                                            ng-model="ctrl.seedCapSecurityTransaction.grantActionSetupCode" class="form-control input-sm" required element-modifier="inputValModifier"
+                                                            ng-options="item.id as item.value for item in ctrl.options.grantActionSetupList | orderBy: 'id'">
+                                                        <option></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="grantActionStatus">GRANT ACTION STATUS</label>
+                                                    <select id="grantActionStatus" name="grantActionStatus"
+                                                            ng-model="ctrl.seedCapSecurityTransaction.grantActionStatusCode" class="form-control input-sm" required element-modifier="inputValModifier"
+                                                            id="grantActionStatus" ng-options="item.id as item.value for item in ctrl.options.grantActionStatusList | orderBy: 'id'">
+                                                        <option></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="specialInstructions">SPECIAL INSTRUCTIONS</label>
+                                                    <select name="specialInstructions" ng-model="ctrl.seedCapSecurityTransaction.specialInstructionsCode" class="form-control input-sm" required element-modifier="inputValModifier"
+                                                            id="specialInstructions" ng-options="item.id as item.value for item in ctrl.options.specialInstructionsList">
+                                                        <option></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="grantActionAcceptByDate">GRANT ACCEPT BY DATE</label>
+                                                    <date-picker-input input-name="grantActionAcceptByDate" input-id="grantActionAcceptByDate" is-required="false" element-modifier="inputValModifier"
+                                                                       date-model="ctrl.seedCapSecurityTransaction.grantActionAcceptByDate">
+                                                    </date-picker-input>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="grantActionStatusChangedByName">GRANT ACTION STATUS CHANGED BY NAME</label>
+                                                    <input type="text" class="form-control input-sm" name="grantActionStatusChangedByName" id="grantActionStatusChangedByName"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.grantStatusChangeName" readonly />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="grantActionChangedByLoginId">GRANT ACTION STATUS CHANGED BY ID</label>
+                                                    <input type="text" class="form-control input-sm" name="grantActionChangedByLoginId" id="grantActionChangedByLoginId"
+                                                           ng-model="ctrl.seedCapSecurityTransaction.grantActionChangedByLoginId" readonly />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="grantActionStatusChangeTimestmap">GRANT ACTION STATUS CHANGED DATE</label>
+                                                    <input type="text" class="form-control input-sm" name="grantActionStatusChangeTimestmap" id="grantActionStatusChangeTimestmap" readonly
+                                                           ng-model="ctrl.seedCapSecurityTransaction.grantActionChangeDateTime" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </uib-accordion-group>
+                                    <!-- TODO add ng-if to show Event Detail section only after debt is converted-->
+                                    <uib-accordion-group class="card card-default" is-open="ctrl.seedCapEventDetail.open">
+                                        <uib-accordion-heading>
+                                            <span class="card-heading  no-border no-border">Event Detail</span>
+                                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.seedCapEventDetail.open, 'glyphicon-chevron-right': !ctrl.seedCapEventDetail.open}"></i>
+                                        </uib-accordion-heading>
+                                        <div class="card-body">
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label for="eventDate" class="form-label">EVENT DATE</label>
+                                                    <input type="text" name="eventDate" id="eventDate" class="form-control input-sm" readonly
+                                                           ng-model="ctrl.eventDetails.eventDate" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label for="eventType" class="form-label">EVENT TYPE</label>
+                                                    <input type="text" name="eventType" id="eventType" class="form-control input-sm" readonly
+                                                           ng-model="ctrl.eventDetails.eventType" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group ">
+                                                    <label for="EventDiscount" class="form-label">EVENT DISCOUNT %</label>
+                                                    <input type="text" name="EventDiscount" id="EventDiscount" class="form-control input-sm" readonly
+                                                           ng-model="ctrl.eventDetails.eventDiscount" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label for="eventPricePerShare" class="form-label">EVENT PRICE PER SHARE</label>
+                                                    <input type="text" name="eventPricePerShare" id="eventPricePerShare" class="form-control input-sm" readonly
+                                                           ng-model="ctrl.eventDetails.eventPricePerShare" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label for="principalConverted" class="form-label">PRINCIPAL CONVERTED</label>
+                                                    <input type="text" name="principalConverted" id="principalConverted" class="form-control input-sm" readonly
+                                                           ng-model="ctrl.eventDetails.principalConverted" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3"
+                                                 ng-if="ctrl.options.seedCapitalSecurity.securityType.toLowerCase().trim() === 'convertible debt'">
+                                                <div class="form-group">
+                                                    <label for="interestConverted" class="form-label">INTEREST CONVERTED</label>
+                                                    <input type="text" name="interestConverted" id="interestConverted" class="form-control input-sm" readonly
+                                                           ng-model="ctrl.eventDetails.interestConverted" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label for="addlConversionCost" class="form-label">ADDITIONAL CONVERSION COST</label>
+                                                    <input type="text" name="addlConversionCost" id="addlConversionCost" class="form-control input-sm"
+                                                           ng-model="ctrl.eventDetails.addlConversionCost" format-numbers readonly />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label for="totalConversionAmt" class="form-label">TOTAL CONVERSION AMOUNT</label>
+                                                    <input type="text" name="totalConversionAmt" id="totalConversionAmt" class="form-control input-sm" readonly
+                                                           ng-model="ctrl.eventDetails.totalConversionAmt" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label for="eventConversionSecurity" class="form-label">CONVERSION SECURITY</label>
+                                                    <input type="text" name="eventConversionSecurity" id="eventConversionSecurity" class="form-control input-sm " readonly
+                                                           ng-model="ctrl.eventDetails.eventConversionSecurity" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label for="eventConversionResidual" class="form-label">CONVERSION RESIDUAL</label>
+                                                    <input type="text" name="eventConversionResidual" id="eventConversionResidual" class="form-control input-sm " readonly
+                                                           ng-model="ctrl.eventDetails.eventConversionResidual" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label for="totalSharesConverted" class="form-label">TOTAL SHARES CONVERTED</label>
+                                                    <input type="text" name="totalSharesConverted" id="totalSharesConverted" class="form-control input-sm " readonly
+                                                           ng-model="ctrl.eventDetails.totalSharesConverted" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label for="eventInterestOverridden" class="form-label">EVENT INTEREST OVERRIDE</label>
+                                                    <input type="text" name="eventInterestOverridden" id="eventInterestOverridden" class="form-control input-sm " readonly
+                                                           ng-value="ctrl.eventDetails.interestConvertedOverridden | yesNo" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </uib-accordion-group>
+                                    <uib-accordion-group class="card card-default" is-open="ctrl.seedCapSecurityOwner.open">
+                                        <uib-accordion-heading>
+                                            <span class="card-heading  no-border no-border">Security Owner</span>
+                                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.seedCapSecurityOwner.open, 'glyphicon-chevron-right': !ctrl.seedCapSecurityOwner.open}"></i>
+                                        </uib-accordion-heading>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label">REGISTERED OWNER</label>
+                                                        <input type="text" class="form-control input-sm" id="registeredOwner" disabled="disabled"
+                                                               ng-value="ctrl.equityHolder.displayName" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label">TAX ID OR SSN</label>
+                                                        <input type="text" class="form-control input-sm" id="taxIdOrSsn" disabled="disabled"
+                                                               ng-value="ctrl.equityHolder.taxID" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label">ADDRESS</label>
+                                                        <input type="text" class="form-control input-sm" id="address1" disabled="disabled"
+                                                               ng-value="ctrl.equityHolder.residentialAddress.addressLine1" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <input type="text" class="form-control input-sm" id="address2" disabled="disabled"
+                                                               ng-value="ctrl.equityHolder.residentialAddress.addressLine2" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <input type="text" class="form-control input-sm" id="address3" disabled="disabled"
+                                                               ng-value="ctrl.equityHolder.residentialAddress.addressLine3" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <input type="text" class="form-control input-sm" id="address4" disabled="disabled"
+                                                               ng-value="ctrl.equityHolder.residentialAddress.addressLine4" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label">CITY</label>
+                                                        <input type="text" class="form-control input-sm" id="city" disabled="disabled"
+                                                               ng-value="ctrl.equityHolder.residentialAddress.city" />
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label">STATE</label>
+                                                        <input type="text" class="form-control input-sm" id="state" disabled="disabled"
+                                                               ng-value="ctrl.equityHolder.residentialAddress.state" />
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label">ZIP CODE/POSTAL CODE</label>
+                                                        <input type="text" class="form-control input-sm" id="zipCode" disabled="disabled"
+                                                               ng-value="ctrl.equityHolder.residentialAddress.postalCode" />
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label">COUNTRY</label>
+                                                        <input type="text" class="form-control input-sm" id="country" disabled="disabled"
+                                                               ng-value="ctrl.equityHolder.residentialAddress.country" />
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-sm-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label">PHONE</label>
+                                                        <input type="text" class="form-control input-sm" id="phone" disabled="disabled"
+                                                               ng-value="ctrl.equityHolder.residentialAddress.phone" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label">SECURITY OWNER CATEGORY</label>
+                                                        <input type="text" class="form-control input-sm" id="ownerCategory" disabled="disabled"
+                                                               ng-value="ctrl.equityHolder.equityHolderInfo.securityHolderCategory" />
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label">SECURITY OWNER GROUP</label>
+                                                        <input type="text" class="form-control input-sm" id="ownerGroup" disabled="disabled"
+                                                               ng-value="ctrl.equityHolder.equityHolderInfo.securityHolderGroup" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </uib-accordion-group>
+                                    <uib-accordion-group class="card card-default" is-open="ctrl.seedCapSecurityIssuances.open">
+                                        <uib-accordion-heading>
+                                            <span class="card-heading  no-border no-border">Security Issuances</span>
+                                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.seedCapSecurityIssuances.open, 'glyphicon-chevron-right': !ctrl.seedCapSecurityIssuances.open}"></i>
+                                        </uib-accordion-heading>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-sm-2">
+                                                    <label class="form-label">Security</label>
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <label class="form-label">Certificate Number</label>
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <label class="form-label">Registered Name</label>
+                                                </div>
+                                                <div class="col-sm-1">
+                                                    <label class="form-label">Issue Type</label>
+                                                </div>
+                                                <div class="col-sm-1">
+                                                    <label class="form-label">Source</label>
+                                                </div>
+                                                <div class="col-sm-1 no-padding-left">
+                                                    <label class="form-label">Issued Shares</label>
+                                                </div>
+                                                <div class="col-sm-1">
+                                                    <label class="form-label">Issue Date</label>
+                                                </div>
+                                                <div class="col-sm-1">
+                                                    <label class="form-label">Share Price</label>
+                                                </div>
+                                                <div class="col-sm-1">
+                                                    <label class="form-label">Transferred Status</label>
+                                                </div>
+                                            </div>
+                                            <div class="row" >
+                                                <div class="col-sm-2" ng-if="!ctrl.isSecurityAccessible">
+                                                    {{::ctrl.securityIssuance.security}}
+                                                </div>
+                                                <div class="col-sm-2 hyperlink-text" ng-if="ctrl.isSecurityAccessible" ng-click="ctrl.viewSecurityDetail(ctrl.seedCapSecurityTransaction.conversionSecurityId)">
+                                                    {{::ctrl.securityIssuance.security}}
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    {{::ctrl.securityIssuance.certificateNumber}}
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    {{::ctrl.securityIssuance.registeredName}}
+                                                </div>
+                                                <div class="col-sm-1">
+                                                    {{::ctrl.securityIssuance.issueType}}
+                                                </div>
+                                                <div class="col-sm-1">
+                                                    {{::ctrl.securityIssuance.source}}
+                                                </div>
+                                                <div class="col-sm-1 no-padding-left">
+                                                    {{::ctrl.securityIssuance.sharesIssued}}
+                                                </div>
+                                                <div class="col-sm-1">
+                                                    {{::ctrl.securityIssuance.issueDate | date: "MM/dd/yyyy"}}
+                                                </div>
+                                                <div class="col-sm-1">
+                                                    {{::ctrl.securityIssuance.sharePrice | currency}}
+                                                </div>
+                                                <div class="col-sm-1">
+                                                    {{::ctrl.securityIssuance.issueStatus}}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </uib-accordion-group>
+                                </uib-accordion>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+    </treasure-overlay-spinner>
+</div>

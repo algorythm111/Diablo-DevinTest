@@ -1,0 +1,21 @@
+﻿@{
+    ViewBag.Title = "Securities";
+    Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
+}
+<div id="settings.securities">
+    <div ng-controller="settingsSecurityListController as ctrl">
+
+        @* Directive controls list page *@
+        <list-page name="{{ctrl.pageName}}"
+                   datasourcepromise="ctrl.datasourcePromise"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   selectedrows="selectedSecurities.rows"
+                   spinnerstatus="ctrl.spinnerStatus"
+                   usegridalert="'true'"
+                   refreshafterdelfn="ctrl.setRefreshAfterDelFn(theDirFn)"
+                   onclickfunc="ctrl.onRowClick">
+        </list-page>
+
+    </div>
+</div>

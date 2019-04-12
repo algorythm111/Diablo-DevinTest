@@ -1,0 +1,276 @@
+﻿(function() {
+
+    angular.module('admin.transactions').controller('adminTransactionsListController', ctrlFn);
+    ctrlFn.$inject = [
+        "transactionSvc", "transactionsGatewaySvc", "$state", "$stateParams", "$q", "deleteService", "uiAlertsService",
+        "$confirm", "$scope", "$sessionStorage", "$window", "$timeout"
+    ];
+
+    function ctrlFn(transactionSvc,
+        transactionsGatewaySvc,
+        $state,
+        $stateParams,
+        $q,
+        deleteService,
+        uiAlertsService,
+        $confirm,
+        $scope,
+        $sessionStorage,
+        $window,
+        $timeout) {
+
+        uiAlertsService.clearAlerts();
+
+        var vm = this;
+        vm.pageName = 'Transactions';
+        vm.transactionSvc = transactionSvc;
+        vm.transGateway = transactionsGatewaySvc;
+        vm.spinnerStatus = {
+            active: false
+        }
+        vm.equityHolderIds = null;
+        vm.isLoaded = true;
+        vm.storage = $sessionStorage;
+        vm.selectedTransactions = [];
+        vm.justAddedGrantIdsToStorage = false;
+        var fixedAwardTypes = [
+            'NQSO', 'ISO', 'CSAR', 'SSAR', 'PNQ', 'RSU', 'RSA', 'RSP', 'CRSU', 'PSSB', 'PSSM', 'CPSUB', 'CPSUM', 'PSUB',
+            'PSUM'
+        ];
+        var fixedEventTypes = [
+            'Stock Option Exercise',
+            'Normal Vesting w/ Release',
+            'Vesting w/ Deferral',
+            'Deferred Release',
+            'PSU Performance Payment',
+            'RSA, PSS, RSP 83(b) Election',
+            'CRSU - Normal Vesting w/ Payout',
+            'CPSU - Normal Vesting w/ Payout',
+            'Dividend Payout - DIVI',
+            'Dividend Payout - OI',
+            'RSU/ DSU -  Retirement Eligibility Date',
+            'RSU/ DSU - Vest w/Release after Retirement Eligibility Date',
+            'RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date'
+        ];
+
+        var fixedExerciseStatus = ["Modeled", "Elected", "Transacted", "Settled", "Final", "Cancelled", "Pending"];
+
+        var defer = $q.defer();
+        var filterOptionsObj = [];
+        var filter1 = { id: 'awardType', value: fixedAwardTypes };
+        var filter2 = { id: 'transactionType', value: fixedEventTypes };
+        filterOptionsObj.push(filter1);
+        filterOptionsObj.push(filter2);
+        filterOptionsObj.push({
+            id: "exerciseStatus",
+            value: fixedExerciseStatus
+        });
+        defer.resolve(filterOptionsObj);
+        vm.serverFilters = defer.promise;
+
+        vm.columnDefs = [
+            {field: "sequenceNumber", displayName: "SEQUENCE NUMBER", visible: false},
+            { field: 'equityHolder.displayName', displayName: 'NAME', visible:true },
+            { field: 'equityHolder.equityHolderCode',displayName: 'PARTICIPANT ID', visible: true },
+            { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
+            { field: 'awardType', displayName: 'GRANT TYPE', filter: { type: 'select' }, visible: true },
+            { field: 'grantDate', displayName: 'GRANT DATE', type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'grantPrice', displayName: 'GRANT PRICE', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
+            { field: 'sharesGranted', displayName: 'SHARES GRANTED', cellFilter: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true },
+            { field: 'transactionType', minWidth: 200, displayName: 'EVENT TYPE', filter: { type: 'select' }, visible: true },
+            { field: 'exerciseStatus', displayName: 'STATUS', filter: { type: 'select' }, visible: true },
+            { field: 'eventDate', displayName: 'EVENT DATE', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, visible: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'eventShares', displayName: 'EVENT SHARES', cellFilter: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true }
+        ];
+
+        vm.deleteSelected = function () {
+
+            $confirm(
+                { text: 'Deleting the selected transaction(s) cannot be reversed. Continue?'},
+                { size: 'sm' })
+                .then(function () {
+                    vm.spinnerStatus.active = true;
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNewAlert({
+                        type: "info",
+                        message: "Deleting " + vm.selectedTransactions.length + " transaction(s)..."
+                    });
+
+                    var deletePromises = [];
+                    vm.selectedTransactions.forEach(function (transaction) {
+                        if (transaction.transactionListType === "RS Event" || transaction.transactionListType === "Performance Event") {
+                            deletePromises.push(transactionSvc.deleteTaxableEvents(transaction.id));
+                        } else {
+                            deletePromises.push(transactionSvc.deleteExercise(transaction.id));
+                        }
+                    });
+
+                    $q.all(deletePromises).then(function(results) {
+
+                        uiAlertsService.clearAlerts();
+                        var deletedCount = 0;
+                        results.forEach(function(result) {
+                            if (result.successful) {
+                                deletedCount += 1;
+                            }
+                        });
+                        var alert = deletedCount === results.length
+                            ? {
+                                type: "success",
+                                message: "Successfully deleted the selected transaction(s)."
+                            }
+                            : {
+                                type: "warning",
+                                message: "Unable to delete all selected transaction(s)."
+                            };
+                        uiAlertsService.addNewAlert(alert);
+                        vm.spinnerStatus.active = false;
+                        vm.callingDataPagerDirFn();
+                    });
+                });
+        }
+
+        vm.newTransaction = function () {
+            $state.go("Transactions.EquityTransactions.NewTransaction");
+        }
+        vm.viewGrants = function () {
+            if (vm.selectedTransactions.length > 0) {
+                vm.storage["grant_ids"] = _.pluck(vm.selectedTransactions, "grantId");
+                vm.justAddedGrantIdsToStorage = true;
+            }
+            window.location.href = "/em/Administration/Grants/Index";
+        }
+
+        vm.newRSEvent = function () {
+            window.location.href = "/em/Administration/Grants/ViewProcessEvents#/RS";
+        }
+
+        vm.newPerformanceEvent = function () {
+            window.location.href = "/em/Administration/Grants/ViewProcessEvents#/Performance";
+        }
+
+
+        vm.viewRelatedParticipant = function () {
+            window.location.href = '/em/Administration/Participants/Detail/' + vm.selectedTransactions[0].equityHolder.id;
+        }
+        vm.actionList = [
+            {
+                displayName: 'Delete Selected',
+                action: vm.deleteSelected,
+                disabled: true,
+                safeForReadOnly: false
+            },
+            {
+                displayName: 'New Option Exercise',
+                action: vm.newTransaction,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "New RS Event",
+                action: vm.newRSEvent,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "New Performance Event",
+                action: vm.newPerformanceEvent,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "View Participant Record",
+                action: vm.viewRelatedParticipant
+            },
+            {
+                displayName: "View Grants",
+                action: vm.viewGrants
+            }
+        ];
+        vm.onclickfunc = function (rowEntity) {
+            if (rowEntity.transactionListType === 'RS Event') {
+                $state.go("Transactions.EquityTransactions.Details.RSEvent", { id: rowEntity.id });
+            }
+            else if (rowEntity.transactionListType === 'Performance Event') {
+                $state.go("Transactions.EquityTransactions.Details.PerformanceEvent", { id: rowEntity.id });
+            }
+            else {
+                $state.go("Transactions.EquityTransactions.Details.DetailsTab", { id: rowEntity.id });
+            }
+        }
+
+        vm.setRefreshAfterDelFn = function (directiveFn) {
+            vm.callingDataPagerDirFn = directiveFn;
+        }
+
+        if ($state.current.name.indexOf("Details") === -1) {
+            vm.dataPager = getDataPager();
+        }
+        else {
+            vm.dataPager = function () {
+                var def = $q.defer();
+                return def.promise;
+            }
+        }
+
+        function getDataPager() {
+            return function(pageSize, pageNum, asOfDate, filters, sort) {
+                var deferredValue = $q.defer();
+                vm.equityHolderIds = vm.equityHolderIds ? vm.equityHolderIds : vm.storage["participant_ids"];
+                if (angular.isUndefined(filters) || filters === null) {
+                    filters = {}
+                }
+                if (vm.equityHolderIds && vm.equityHolderIds.length > 0) {
+                    filters["equityHolderId"] = vm.equityHolderIds;
+                }
+                if (vm.storage["grant_ids"] && vm.storage["grant_ids"].length > 0) {
+                    filters["grantId"] = vm.storage["grant_ids"];
+                }
+
+                var promise = vm.transactionSvc.getExercisesAndEvents(pageSize, pageNum, filters, sort);
+                promise.then(function (result) {
+                    result.data.forEach(function(data) {
+                        if (data.isEvent) {
+                            data.transactionListType = data.awardType && data.awardType[0] === 'P'
+                                ? "Performance Event"
+                                : "RS Event";
+                        } else {
+                            data.transactionListType = "Stock Option Exercise";
+                        }
+                    });
+                    deferredValue.resolve(result);
+                });
+                return deferredValue.promise;
+            }
+        }
+
+        $scope.$watch(function() {
+                return vm.selectedTransactions;
+            },
+            function (value) {
+                vm.actionList[0].disabled = vm.selectedTransactions.length === 0;
+                vm.actionList.forEach(function (action) {
+                    if (action.displayName === "VIEW PARTICIPANT RECORD") {
+                        action.disabled = vm.selectedTransactions.length !== 1;
+                    }
+                    if (action.displayName === "VIEW GRANTS") {
+                        action.disabled = vm.selectedTransactions.length === 0;
+                    }
+                });
+            }); 
+
+        window.onbeforeunload = clearStorage;
+        function clearStorage() {
+            $sessionStorage["participant_ids"] = null;
+            if (!vm.justAddedGrantIdsToStorage) {
+                $sessionStorage["grant_ids"] = null;
+            }
+            $sessionStorage.$apply();
+        }
+        $scope.$on("filtersChanged",
+            function () {
+                vm.isLoaded = false;
+                vm.dataPager = getDataPager();
+                $timeout(function() {
+                    vm.isLoaded = true;
+                });
+            });
+    }
+})();

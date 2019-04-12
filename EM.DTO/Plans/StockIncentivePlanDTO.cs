@@ -1,0 +1,79 @@
+﻿using System;
+using System.Collections.Generic;
+using EM.DTO.Awards;
+using EM.DTO.Securities;
+using EM.DTO.Taxes;
+
+namespace EM.DTO.Plans
+{
+    public class StockIncentivePlanDTO
+    {
+        public int Id { get; set; }
+        public int CompanyId { get; set; }
+        public string PlanName { get; set; }
+        public int PlanExpirationYears { get; set; }
+        public decimal CurrentReserveShares { get; set; }
+        public SecurityDTO Security { get; set; }
+        public DateTime EffectiveDate { get; set; }
+        public string PricingModel { get; set; } // enum
+        public bool UseDividendsInPricing { get; set; }
+        public string PreAdoptionExpenseAllocation { get; set; } // enum
+        public string PostAdoptionExpenseAllocationNonPerformanceAwards { get; set; } // enum
+        public string PostAdoptionExpenseAllocationPerformanceAwards { get; set; } // enum
+        public string GrantLifeModel { get; set; } // enum
+        public string StraightLineExpensingMethod { get; set; } // enum
+        public string GrantNumberLevel { get; set; } // enum
+        public string GrantNumberPrefixLevel { get; set; } // enum
+        public string GrantNumberSuffixLevel { get; set; } // enum
+        public string PlanLevelGrantPrefix { get; set; }
+        public int PlanLevelNextGrantNumber { get; set; }
+        public string PlanlevelGrantSuffix { get; set; }
+        public bool CalculateVolatilityDynamically { get; set; }
+        public decimal? VolatilityLookbackYears { get; set; }
+        public string CompanyPlanId { get; set; }
+        public string ComputeFairValueForPerformanceAwardsAsOf { get; set; } // enum
+        public string AmortizeExpenseAsOf { get; set; } // enum
+        public bool ApprovedByShareholders { get; set; }
+        public string GrantDateMarketPriceType { get; set; } // enum
+        public string DefaultGrantActionSetup { get; set; } // enum
+        public bool ParticipateInEarnings { get; set; }
+        public string WhenToApplyDefaultRSTaxPaymentMethod { get; set; } // enum
+        public ReleaseTermDTO ReleaseTerm { get; set; }
+        public bool UseSalePriceToCalcTaxableCompForSellAll { get; set; }
+        public bool UseSalePriceToCalcTaxableCompForSellToCover { get; set; }
+        public bool TerminationShouldAccelerateVesting { get; set; }
+        public int TerminationAccelerationYears { get; set; }
+        public int SequenceNumber { get; set; }
+        public TaxElectionTextDTO TaxElectionText { get; set; }
+        public List<string> LinkedAwardTypes { get; set; } // enum
+        public string ExercisePackage { get; set; }
+
+        public List<ReserveSharesDTO> ReserveShares { get; set; }
+        public List<ReserveSharesParameterDTO> ReserveSharesParameters { get; set; }
+        public List<GrantNamingRuleDTO> GrantNamingRules { get; set; }
+        public List<PlanProvisionDTO> PlanProvisions { get; set; }
+        public List<FairMarketValueDefinitionDTO> FairMarketValueDefinitions { get; set; }
+        public List<RoundingRuleDefinitionDTO> RoundingRuleDefinitions { get; set; }
+        public List<TaxPaymentConfigurationDTO> TaxPaymentConfigurations { get; set; }
+        public List<DividendEquivalentConfigurationDTO> DividendEquivalentConfigurations { get; set; }
+        public List<AwardTerminationConfigurationDTO> TerminationConfigurations { get; set; }
+        public List<ExercisePaymentShareElectionConfigurationDTO> ExercisePaymentShareElections { get; set; }
+
+        public StockIncentivePlanDTO()
+        {
+            ReleaseTerm = new ReleaseTermDTO();
+            TaxElectionText = new TaxElectionTextDTO();
+            LinkedAwardTypes = new List<string>();
+            ReserveShares = new List<ReserveSharesDTO>();
+            ReserveSharesParameters = new List<ReserveSharesParameterDTO>();
+            GrantNamingRules = new List<GrantNamingRuleDTO>();
+            PlanProvisions = new List<PlanProvisionDTO>();
+            FairMarketValueDefinitions = new List<FairMarketValueDefinitionDTO>();
+            RoundingRuleDefinitions = new List<RoundingRuleDefinitionDTO>();
+            TaxPaymentConfigurations = new List<TaxPaymentConfigurationDTO>();
+            DividendEquivalentConfigurations = new List<DividendEquivalentConfigurationDTO>();
+            TerminationConfigurations = new List<AwardTerminationConfigurationDTO>();
+            ExercisePaymentShareElections = new List<ExercisePaymentShareElectionConfigurationDTO>();
+        }
+    }
+}

@@ -1,0 +1,23 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Accounting.ValuationAssumptions;
+using EM.DTO.Accounting.ValuationAssumptions;
+using EM.Services.Mappings.FromDTO.Awards;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.FromDTO.Accounting
+{
+    /// <summary>
+    /// FiscalPeriodDTO to FiscalPeriod
+    /// </summary>
+    public class FromFiscalPeriodDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<FiscalPeriodDTO, FiscalPeriod>()
+                .ForMember(dest => dest.FiscalPeriodFrequency, src => src.ResolveUsing(x => ReverseAccountingEnumMapping.MapFiscalPeriodFrequency(x.FiscalPeriodFrequency))).IgnoreAllNonExisting();
+        }
+    }
+}

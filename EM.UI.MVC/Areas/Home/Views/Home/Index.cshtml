@@ -1,0 +1,92 @@
+﻿@model EM.UI.MVC.Areas.Home.Models.HomePageViewModel
+
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_LegacyLayoutDynamicMenuAngular.cshtml";
+}
+
+@section AddScripts {
+    @Scripts.Render("~/bundles/js/Home/")
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @if (Model.IsSOA)
+    {
+        @Scripts.Render("~/bundles/js/Hotkeys/")
+        @Scripts.Render("~/bundles/js/navearch/")
+    }
+}
+
+@foreach (var css in Model.CustomCSS)
+{
+    <link rel="stylesheet" type="text/css" href="@css" />
+}
+
+<script>
+    var SUID = '@Model.SUID';
+</script>
+
+<div>
+    @Html.Raw(Model.HomePageText)
+</div>
+
+
+@if (Model.HasAlerts() || Model.HasUserMsgs())
+{
+    <div ng-app="home">
+        <div ng-controller="homeAlertCtrl as alertCtrl">
+            <script type="text/ng-template" id="alertModal.html">
+                <!-- Keep in mind that this scope is separate-->
+                <div class="modal-header">
+                    <h3 class="modal-title">Alerts</h3>
+                </div>
+                <div class="modal-body">
+                    <div id="alert-body">
+                        @Html.Raw(Model.AlertText)
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-link" type="button" ng-click="cancel()">Please Log Me Out</button>
+                    <button class="btn btn-link" type="button" ng-click="ok()">I Understand</button>
+                </div>
+            </script>
+            <script type="text/ng-template" id="userMessages.html">
+                <!-- Keep in mind that this scope is separate-->
+                <div class="modal-header">
+                    <h3 class="modal-title">Messages & Notifications</h3>
+                </div>
+                <div class="modal-body">
+                    <div id="userMsg-body">
+                        <p>New Messages Requiring your attention</p>
+                        <table class="table">
+                            <tr>
+                                <th>Subject</th>
+                                <th>Company</th>
+                                <th>Equityholder</th>
+                                <th>Order/Exercise Sequence</th>
+                                <th>Last Update</th>
+                            </tr>
+                            @foreach (var item in Model.UserMessages)
+                            {
+                                <tr>
+                                    <th>@(item.Subject)</th>
+                                    <th>@(item.CompanyName)</th>
+                                    <th>@(item.Name) ( @(item.EquityHolderCode) )</th>
+                                    <th>@(item.OrderSequenceNumber) / @(item.ExerciseSequenceNumber)</th>
+                                    <th>@(item.LastUpdate)</th>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-link" type="button" ng-click="cancel()">Please Log Me Out</button>
+                    <button class="btn btn-link" type="button" ng-click="ok()">I Understand</button>
+                </div>
+            </script>
+        </div>
+    </div>
+}
+
+
+<div id="data-for-angular" showalerts="@Html.Raw(Model.HasAlerts())" showusermsgs="@Html.Raw(Model.HasUserMsgs())">
+</div>

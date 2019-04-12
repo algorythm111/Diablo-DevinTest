@@ -1,0 +1,52 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">{{ctrl.modalPageName}}</h3>
+</div>
+<div class="row">
+    <!-- alerts -->
+    <div class="col-sm-10 col-sm-offset-1 top-buffer">
+        <modal-alert class="borderless"></modal-alert>
+    </div>
+</div>
+<div class="modal-body" ng-form="crForm">
+    <treasure-overlay-spinner active="!ctrl.initialized">
+        <div class="row">
+            <div class="col-sm-10 col-sm-offset-1">
+                <div class="form form-group">
+                    <label class="control-label" for="countryCode">COUNTRY</label>
+                    <select type="text" class="form-control input-sm" ng-model="ctrl.countryRule.countryCode" id="countryCode" name="countryCode"  
+                            ng-options="k.toUpperCase() as v for (k, v) in ctrl.lists.countries" required element-modifier="inputValModifier"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-10 col-sm-offset-1">
+                <div class="form form-group">
+                    <label class="control-label" for="rule">RULE</label>
+                    <select type="text" class="form-control input-sm" ng-model="ctrl.countryRule.ruleId" id="rule" name="rule"  
+                            ng-options="k as v for (k, v) in ctrl.lists.rules" required element-modifier="inputValModifier"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-if="ctrl.countryRule.ruleId === '2'" >
+            <div class="col-sm-10 col-sm-offset-1">
+                <div class="form form-group">
+                    <label class="control-label" for="exercise">BASIS</label>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="exercise" name="exercise" value="E" element-modifier="inputValModifier"
+                               ng-model="ctrl.countryRule.basis" ng-required="ctrl.countryRule.ruleId === '2'">
+                        <label class="control-label" for="exercise">Exercise Date</label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="vest" name="vest" value="V" required element-modifier="inputValModifier"
+                               ng-model="ctrl.countryRule.basis" ng-required="ctrl.countryRule.ruleId === '2'">
+                        <label class="control-label" for="vest">Vest Date</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.save()">Save</button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>

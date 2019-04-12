@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xsd:schema xmlns:platformCommonTyp="urn:types.common.platform.webservices.netsuite.com" xmlns:platformCoreTyp="urn:types.core_2_5.platform.webservices.netsuite.com" xmlns:tranInvtTyp="urn:types.inventory_2_5.transactions.webservices.netsuite.com" xmlns:tranInvt="urn:inventory_2_5.transactions.webservices.netsuite.com" xmlns:platformCommon="urn:common_2_5.platform.webservices.netsuite.com" xmlns:platformCore="urn:core_2_5.platform.webservices.netsuite.com" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="urn:inventory_2_5.transactions.webservices.netsuite.com" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/platform/v2_5_0/core.xsd" namespace="urn:core_2_5.platform.webservices.netsuite.com" />
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/platform/v2_5_0/common.xsd" namespace="urn:common_2_5.platform.webservices.netsuite.com" />
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/transactions/v2_5_0/inventoryTypes.xsd" namespace="urn:types.inventory_2_5.transactions.webservices.netsuite.com" />
+  <xsd:element name="InventoryAdjustment" type="tranInvt:InventoryAdjustment" />
+  <xsd:complexType name="InventoryAdjustment">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:Record">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="postingPeriod" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="tranDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" name="tranId" type="xsd:string" />
+          <xsd:element minOccurs="0" name="account" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="estimatedTotalValue" type="xsd:double" />
+          <xsd:element minOccurs="0" name="customer" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="department" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="class" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="location" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="memo" type="xsd:string" />
+          <xsd:element minOccurs="0" name="inventoryList" type="tranInvt:InventoryAdjustmentInventoryList" />
+        </xsd:sequence>
+        <xsd:attribute name="internalId" type="xsd:string" />
+        <xsd:attribute name="externalId" type="xsd:string" />
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="InventoryAdjustmentInventory">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="item" type="platformCore:RecordRef" />
+      <xsd:element minOccurs="0" name="description" type="xsd:string" />
+      <xsd:element minOccurs="0" name="location" type="platformCore:RecordRef" />
+      <xsd:element minOccurs="0" name="units" type="platformCore:RecordRef" />
+      <xsd:element minOccurs="0" name="qtyOnHand" type="xsd:double" />
+      <xsd:element minOccurs="0" name="currentValue" type="xsd:double" />
+      <xsd:element minOccurs="0" name="adjustQtyBy" type="xsd:double" />
+      <xsd:element minOccurs="0" name="binNumbers" type="xsd:string" />
+      <xsd:element minOccurs="0" name="serialNumbers" type="xsd:string" />
+      <xsd:element minOccurs="0" name="newQty" type="xsd:double" />
+      <xsd:element minOccurs="0" name="unitCost" type="xsd:double" />
+      <xsd:element minOccurs="0" name="memo" type="xsd:string" />
+      <xsd:element minOccurs="0" name="expirationDate" type="xsd:dateTime" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="InventoryAdjustmentInventoryList">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="inventory" type="tranInvt:InventoryAdjustmentInventory" />
+    </xsd:sequence>
+    <xsd:attribute default="true" name="replaceAll" type="xsd:boolean" />
+  </xsd:complexType>
+</xsd:schema>

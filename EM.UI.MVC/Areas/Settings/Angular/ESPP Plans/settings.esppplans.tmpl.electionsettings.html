@@ -1,0 +1,410 @@
+﻿<div ng-form="electionSettingsForm">
+    <div class="row">
+        <div class="bottom-buffer col-sm-1 pull-right">
+            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+
+            <uib-accordion close-others="false">
+                <!-- Basic information -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.payrollDeductionSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Payroll Deduction Elections</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.payrollDeductionSection.open, 'glyphicon-chevron-right': !ctrl.payrollDeductionSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <label>PER PAYCHECK CONTRIBUTIONS</label>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="esppPlanDetail.percentBasedContrib" ng-model="ctrl.esppPlanService.esppPlanDetail.allowPercentContrib"
+                                               ng-change="ctrl.esppPlanService.esppPlanDetail.percentContribMin = ctrl.esppPlanService.esppPlanDetail.allowPercentContrib? ctrl.esppPlanService.esppPlanDetail.percentContribMin:'';
+                                               ctrl.esppPlanService.esppPlanDetail.percentContribMax = ctrl.esppPlanService.esppPlanDetail.allowPercentContrib? ctrl.esppPlanService.esppPlanDetail.percentContribMax:'';">
+                                        <label class="control-label" for="esppPlanDetail.percentBasedContrib">Enable Percent-Based Contributions (Whole percent only)</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="amountBasedContrib" ng-model="ctrl.esppPlanService.esppPlanDetail.allowAmountContrib" 
+                                               ng-change="ctrl.esppPlanService.esppPlanDetail.amountContribMin = ctrl.esppPlanService.esppPlanDetail.allowAmountContrib? ctrl.esppPlanService.esppPlanDetail.amountContribMin:'';
+                                               ctrl.esppPlanService.esppPlanDetail.amountContribMax = ctrl.esppPlanService.esppPlanDetail.allowAmountContrib? ctrl.esppPlanService.esppPlanDetail.amountContribMax:'';">
+                                        <label class="control-label" for="amountBasedContrib">Enable Amount-Based Contributions</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+        
+                        
+                        <div class="row">
+                            <div class="col-sm-1">
+                                <label class="control-label" for="percentBasedMinimum">MINIMUM(%)</label>
+                                <input type="number" class="form-control input-sm text-right" name="percentBasedMinimum" id="percentBasedMinimum" 
+                                       ng-model="ctrl.esppPlanService.esppPlanDetail.percentContribMin"  ng-change="ctrl.roundToNearestWholeNumber()" element-modifier="inputValModifier"
+                                       required min="0" max="100" ng-disabled="!ctrl.esppPlanService.esppPlanDetail.allowPercentContrib"/>
+                            </div>
+                            <div class="col-sm-1">
+                                <label class="control-label" for="percentBasedMaximum">MAXIMUM(%)</label>
+                                <input type="number" class="form-control input-sm text-right" name="percentBasedMaximum" id="percentBasedMaximum"
+                                       ng-model="ctrl.esppPlanService.esppPlanDetail.percentContribMax" ng-change="ctrl.roundToNearestWholeNumber()" required element-modifier="inputValModifier"
+                                       min="0" max="100" ng-disabled="!ctrl.esppPlanService.esppPlanDetail.allowPercentContrib"/>
+                            </div>
+                            <div class="col-sm-2">
+                            </div>
+                            <div class="col-sm-1">
+                                <div class="form form-group">
+                                    <label class="control-label" for="amountBasedMinimum">MINIMUM($)</label>
+                                    <input type="number" class="form-control input-sm text-right" name="amountBasedMinimum" id="amountBasedMinimum"
+                                           ng-model="ctrl.esppPlanService.esppPlanDetail.amountContribMin" ng-change="ctrl.roundToNearestWholeNumber()" required element-modifier="inputValModifier"
+                                           min="0" ng-disabled="!ctrl.esppPlanService.esppPlanDetail.allowAmountContrib" step="0.01"/>
+                                </div>
+                            </div>
+                            <div class="col-sm-1">
+                                <div class="form form-group">
+                                    <label class="control-label" for="amountBasedMaximum">MAXIMUM($)</label>
+                                    <input type="number" class="form-control input-sm text-right" name="amountBasedMaximum" id="amountBasedMaximum"
+                                           ng-model="ctrl.esppPlanService.esppPlanDetail.amountContribMax" ng-change="ctrl.roundToNearestWholeNumber()" required element-modifier="inputValModifier"
+                                           min="0"  ng-disabled="!ctrl.esppPlanService.esppPlanDetail.allowAmountContrib" step="0.01"/>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-12">
+                                <p>INSTRUCTIONS</p>
+                            <textarea rows="6" class="form-control" ng-model="ctrl.esppPlanService.esppPlanDetail.payrollDeductionsText" ng-maxlength="1000"></textarea>
+                        </div>
+                    </div>
+                      
+                </div>
+            </uib-accordion-group>
+
+            <!-- Offering Details-->
+            <uib-accordion-group class="card card-default" is-open="ctrl.midcycleSection.open">
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border">Mid-Cycle Changes</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.midcycleSection.open, 'glyphicon-chevron-right': !ctrl.midcycleSection.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <label>Mid-Cycle Election Changes</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-2">
+                            <div class="form form-group">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="enableLockout" ng-model="ctrl.esppPlanService.esppPlanDetail.enableLockout"
+                                           ng-change="ctrl.esppPlanService.esppPlanDetail.lockoutPriortoPP = ctrl.esppPlanService.esppPlanDetail.enableLockout ?  ctrl.esppPlanService.esppPlanDetail.lockoutPriortoPP :'';
+                                               ctrl.esppPlanService.esppPlanDetail.allowLockoutWithdrawal = !ctrl.esppPlanService.esppPlanDetail.enableLockout ? 'N': 'N'"/>                                           >
+                                    <label class="control-label" for="enableLockout">Enable lock out period</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-1">
+                            <div class="form form-group"  style="padding-top:10px;">
+                                <input type="number" class="form-control input-sm text-right" id="enableLockoutText" ng-model="ctrl.esppPlanService.esppPlanDetail.lockoutPriortoPP" 
+                                       ng-disabled="!ctrl.esppPlanService.esppPlanDetail.enableLockout" ng-change="ctrl.roundToNearestWholeNumber()"/>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form form-group"  style="padding-top:15px;">
+                                <label class="control-label" for="enableLockoutText">days prior to purchase period end.</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group" >
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="allowLockoutWithdrawal" ng-model="ctrl.esppPlanService.esppPlanDetail.allowLockoutWithdrawal"
+                                           ng-disabled ="!ctrl.esppPlanService.esppPlanDetail.enableLockout">
+                                    <label class="control-label" for="allowLockoutWithdrawal">Allow withdrawal during lock out period</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <label>PAYROLL DEDUCTION CHANGES</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <div class="radio radio-primary">
+                                    <input type="radio" id="separateInc" name="separateInc" ng-model="ctrl.esppPlanService.esppPlanDetail.showIncAndDec" value="Y">
+                                    <label class="control-label" for="separateInc">Separate Increases and Decreases</label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-5">
+                                    <div class="form form-group">
+                                        <div class="form form-group">
+                                            <select class="form-control input-sm" ng-model="ctrl.esppPlanService.esppPlanDetail.midcycleIncreases" 
+                                                    ng-disabled ="ctrl.esppPlanService.esppPlanDetail.showIncAndDec === 'N'" required id="Increases"
+                                                    ng-change="ctrl.esppPlanService.esppPlanDetail.midcycleIncAllowedTimes =''">
+                                                <option value="No Increases Allowed">No Increases Allowed</option>
+                                                <option value="Unlimited Increases">Unlimited Increases</option>
+                                                <option value="Limit Increases To">Limit Increases To</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <input type="number" class="form-control input-sm text-right" id="payrollIncreaseValue" ng-disabled="!ctrl.EnablePayrollIncrease()"
+                                               ng-model="ctrl.esppPlanService.esppPlanDetail.midcycleIncAllowedTimes" ng-change="ctrl.roundToNearestWholeNumber()" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form form-group"  style="padding-top:10px;">
+                                        <label class="control-label" for="payrollIncreaseValue">times.</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-5">
+                                    <div class="form form-group">
+                                        <select class="form-control input-sm" ng-model="ctrl.esppPlanService.esppPlanDetail.midcycleDecreases"
+                                                ng-disabled ="ctrl.esppPlanService.esppPlanDetail.showIncAndDec === 'N'" required id="Decreases"
+                                                ng-change="ctrl.esppPlanService.esppPlanDetail.midcycleDecAlllowedTimes =''">
+                                            <option value="No Decreases Allowed">No Decreases Allowed</option>
+                                            <option value="Unlimited Decreases">Unlimited Decreases</option>
+                                            <option value="Limit Decreases To">Limit Decreases To</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <input type="number" class="form-control input-sm text-right" id="payrollDecreaseValue" ng-disabled="!ctrl.EnablePayrollDecrease()"
+                                               ng-model="ctrl.esppPlanService.esppPlanDetail.midcycleDecAlllowedTimes" ng-change="ctrl.roundToNearestWholeNumber()" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form form-group"  style="padding-top:10px;">
+                                        <label class="control-label" for="payrollDecreaseValue">times.</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <div class="radio radio-primary">
+                                    <input type="radio" id="combineInc" name="combineInc" ng-model="ctrl.esppPlanService.esppPlanDetail.showIncAndDec" value="N">
+                                    <label class="control-label" for="combineInc">Combine Increases and Decreases</label>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-sm-5">
+                                    <div class="form form-group">
+                                        <div class="form form-group">
+                                            <select class="form-control input-sm" ng-model="ctrl.esppPlanService.esppPlanDetail.midcycleChanges"
+                                                    ng-disabled="ctrl.esppPlanService.esppPlanDetail.showIncAndDec === 'Y'" required id="Changes"
+                                                    ng-change="ctrl.esppPlanService.esppPlanDetail.midcycleChangeAllowedTimes =''">
+                                                <option value="No Changes Allowed">No Changes Allowed</option>
+                                                <option value="Unlimited Changes">Unlimited Changes</option>
+                                                <option value="Limit Changes To">Limit Changes To</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <input type="number" class="form-control input-sm text-right" id="payrollChangeValue" ng-disabled="!ctrl.EnablePayrollChange()"
+                                               ng-model="ctrl.esppPlanService.esppPlanDetail.midcycleChangeAllowedTimes" ng-change="ctrl.roundToNearestWholeNumber()" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form form-group, align-left"  style="padding-top:10px;">
+                                        <label class="control-label" for="payrollChangeValue">times.</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                  
+
+
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label></label>
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="allowWithdrawals" ng-model="ctrl.esppPlanService.esppPlanDetail.allowWithdrawals">
+                                    <label class="control-label" for="allowWithdrawals">Allow Withdrawals</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label></label>
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="incSuspendAsDecrease" name="incSuspendAsDecrease" ng-model="ctrl.esppPlanService.esppPlanDetail.incSuspendAsDecrease"/>
+                                    <label class="control-label" for="incSuspendAsDecrease">Include suspends as decrease election</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row bottom-buffer">
+                        <div class="col-sm-12">
+                            <p>CUSTOMIZABLE INSTRUCTIONS FOR PORTAL</p>
+                            <textarea rows="6" class="form-control" ng-model="ctrl.esppPlanService.esppPlanDetail.lockoutPeriodText" ng-maxlength="1000"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </uib-accordion-group>
+
+
+                <uib-accordion-group class="card card-default" is-open="ctrl.participantWithdrawalSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Participant Withdrawal and Contribution Suspend Choices</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.participantWithdrawalSection.open, 'glyphicon-chevron-right': !ctrl.participantWithdrawalSection.open}"></i>
+                    </uib-accordion-heading>
+                    
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                        <div class="radio radio-primary">
+                                            <input type="radio" name="withdrawMe" id="withdrawMe" value="Withdraw"
+                                                   ng-model="ctrl.esppPlanService.esppPlanDetail.participantWdContribSuspendOption" />
+                                            <label for="withdrawMe">
+                                                Show Withdraw and Refund Selection - You will be withdrawn from the Offering and must re-enroll to begin participation again.
+                                                Contributions will stop and contributions collected to date will be refunded.<br /><br />
+                                                Choices presented to the Participant:<br /><br />
+                                                <ul>
+                                                    <li>Withdraw Me. </li>
+                                                </ul>
+                                            </label>
+                                        </div>
+                               </div>
+                            </div>
+                        </div>
+   
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <div class="radio radio-primary">
+                                        <input type="radio" name="suspendContrib" id="suspendContrib" value="withdrawsuspend"
+                                                ng-model="ctrl.esppPlanService.esppPlanDetail.participantWdContribSuspendOption" />
+                                        <label for="suspendContrib">
+                                            Show Withdraw and choice of Purchase or Refund Selection - You will be withdrawn from the Offering and must re-enroll to begin participation again.
+                                            Contributions will stop. Select from below choices for what needs to be done with contributions collected to date.<br /><br />
+                                            Choices presented to the Participant:<br /><br />
+                                            <ul>
+                                                <li>Refund Contributions collected to date. </li>
+                                                <li>Use Contributions collected to date to purchase shares on the next purchase date. </li>
+                                            </ul>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <div class="radio radio-primary">
+                                        <input type="radio" name="refund" id="refund" value="Suspend"
+                                               ng-model="ctrl.esppPlanService.esppPlanDetail.participantWdContribSuspendOption" />
+                                        <label for="refund">
+                                        Show Suspend/Purchase and Withdraw/Refund Selection - Select from below choices to suspend contributions collected and purchase with contributions collected to date
+                                        or withdraw from the Offering and have your contributions refunded.<br /><br />
+                                        Choices presented to the Participant:<br /><br />
+                                        <ul>
+                                            <li>Suspend Contributions. </li>
+                                            <li>Withdraw Me. </li>
+                                        </ul>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <div class="radio radio-primary">
+                                        <input type="radio" name="withdrawBeforeXDays" id="withdrawBeforeXDays" value="withdrawBeforeXDays"
+                                               ng-model="ctrl.esppPlanService.esppPlanDetail.participantWdContribSuspendOption" />
+                                        <label for="withdrawBeforeXDays">
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    Show Withdraw/Purchase Date-Dependent Selection - Number of days the participant’s withdrawal must be made before the purchase date in order to receive a refund of their contributions to date
+                                                </div>
+                                                <div class="col-sm-1">
+                                                    <input type="number" class="form-control input-sm text-right" id="withdrawDays" ng-disabled="ctrl.esppPlanService.esppPlanDetail.participantWdContribSuspendOption != 'withdrawBeforeXDays'"
+                                                           ng-model="ctrl.esppPlanService.esppPlanDetail.withdrawBeforeXDays" ng-change="ctrl.roundToNearestWholeNumber()" />
+                                                </div>
+                                                <div style="padding-top: 25px;">
+                                                    day(s).
+                                                </div>
+                                            </div>
+                                            
+                                            <div class ="row">
+                                                <div class="col-sm-12">
+                                                    <br />
+                                                    Choices presented to the Participant:<br/><br/>
+                                                    <ul>
+                                                        <li>You will be withdrawn from the Offering and must re-enroll to begin participation again. Contributions will stop.<br/>
+                                                            If your withdrawal is made less than <b>{{ctrl.esppPlanService.esppPlanDetail.withdrawBeforeXDays?ctrl.esppPlanService.esppPlanDetail.withdrawBeforeXDays:0}}</b> day(s) before the purchase date,
+                                                            your contributions collected to date will be used to purchase shares, otherwise your contributions collected to date will be refunded.
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <div class="radio radio-primary">
+                                        <input type="radio" name="withdrawMandatoryPurchase" id="withdrawMandatoryPurchase" value="withdrawMandatoryPurchase"
+                                               ng-model="ctrl.esppPlanService.esppPlanDetail.participantWdContribSuspendOption" />
+                                        <label for="withdrawMandatoryPurchase">
+                                            Show Withdraw and Mandatory Purchase Selection – You will be withdrawn from the Offering and must re-enroll to begin participation again.
+                                            Your contributions to date will be used to purchase shares on the next purchase date following your withdrawal.<br /><br />
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row bottom-buffer">
+                        <div class="col-sm-12">
+                            <p>CUSTOMIZABLE INSTRUCTIONS FOR WITHDRAWAL</p>
+                            <textarea rows="6" class="form-control" ng-model="ctrl.esppPlanService.esppPlanDetail.participantWdText" 
+                                      ng-disabled="ctrl.esppPlanService.esppPlanDetail.participantWdContribSuspendOption == 'withdrawBeforeXDays' || ctrl.esppPlanService.esppPlanDetail.participantWdContribSuspendOption == 'withdrawMandatoryPurchase'" 
+                                      ng-maxlength="1000"></textarea>
+                        </div>
+                    </div>
+                    <div class="row bottom-buffer">
+                        <div class="col-sm-12">
+                            <p>CUSTOMIZABLE INSTRUCTIONS FOR SUSPEND</p>
+                            <textarea rows="6" class="form-control" ng-model="ctrl.esppPlanService.esppPlanDetail.participantSuspedText"
+                                      ng-disabled="!(ctrl.esppPlanService.esppPlanDetail.participantWdContribSuspendOption == 'Suspend')" ng-maxlength="1000"></textarea>
+                        </div>
+                    </div>
+                </div>
+                </uib-accordion-group>
+            </uib-accordion>
+
+        </div>
+    </div>
+</div>

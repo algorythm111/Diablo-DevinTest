@@ -1,0 +1,37 @@
+﻿<div class="tabbedlist" ui-view="main">
+    <div class="row title-bar right-buffer-sm left-buffer-sm">
+        <div class="col-sm-4 pull-left">
+            <h1>Lookups</h1>
+        </div>
+        <div class="col-sm-2 pull-right text-right">
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+
+    <div class="card card-default right-buffer-sm left-buffer-sm top-buffer20">
+        <div class="card-body">
+            <div class="row">
+                <div class="master-detail">
+                    <div class="col-sm-4 master">
+                        <div class="master-header">CATEGORIES</div>
+                        <div class="master-body">
+                            <div ng-repeat="category in ctrl.categories">
+                                <div class="master-item" ng-class="{'selected-item': ctrl.selectedCategoryIndex == $index}" ng-click="ctrl.loadLookupValues(category.id, $index)">
+                                    {{category.category}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-8 detail">
+                        <div class="detail-header">VALUES</div>
+                        <div class="detail-body">
+                            <div class="detail-item">
+                                <simple-list-page options="ctrl.gridOptions" selected="selectedValues.rows" rowactionfn="ctrl.viewDetail"></simple-list-page>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

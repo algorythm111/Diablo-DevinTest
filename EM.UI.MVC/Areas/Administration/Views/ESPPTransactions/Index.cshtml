@@ -1,0 +1,22 @@
+﻿@{
+    ViewBag.Title = "Transactions";
+    Layout = "~/Areas/Administration/Views/Shared/_EsppLayout.cshtml";
+}
+
+<div id="admin.esppTransactions">
+    <div ng-controller="adminEsppTransactionsController as ctrl">
+
+        @*Directive controls list page*@
+        <list-page name="{{ctrl.pageName}}"
+                   datapager="ctrl.dataPager"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   selectedrows="selectedEsppTransactions"
+                   spinnerstatus="ctrl.spinnerStatus"
+                   preventrowclick="true"
+                   enableserverfiltering="'true'"
+                   serverfilterpromise="ctrl.serverFilters">
+        </list-page>
+
+    </div>
+</div>

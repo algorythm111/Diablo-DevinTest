@@ -1,0 +1,70 @@
+﻿using System.Collections.Generic;
+using EM.DTO.Companies;
+
+namespace EM.DTO.Brokers
+{
+    public class CompanyBrokerSettingsDTO
+    {
+        public int Id { get; set; }
+        public int BrokerId { get; set; }
+        public int CompanyId { get; set; }
+
+        public string BrokerName { get; set; }
+        public bool ChargeForSameDaySale { get; set; }
+        public bool ChargeForNonSameDaySale { get; set; }
+        
+        public bool NonSection16DefaultBroker { get; set; }
+        public bool NonSection16DedicatedFixBroker { get; set; }
+        public bool NonSection16FAFacilitatesSDS { get; set; }
+        public bool NonSection16FAFacilitatesNonSDS { get; set; }
+        public bool NonSection16BrokerSDS { get; set; }
+        public bool NonSection16BrokerNonSDS { get; set; }
+
+        public bool Section16DefaultBroker { get; set; }
+        public bool Section16DedicatedFixBroker { get; set; }
+        public bool Section16FAFacilitatesSDS { get; set; }
+        public bool Section16FAFacilitatesNonSDS { get; set; }
+        public bool Section16BrokerSDS { get; set; }
+        public bool Section16BrokerNonSDS { get; set; }
+
+        public bool SupportFixSellAll { get; set; }
+        public bool SupportFixSellRemaining { get; set; }
+        public bool SupportFixSellToCover { get; set; }
+
+        public decimal MaxValueFixTransaction { get; set; }
+        public decimal DWACRequestTiming { get; set; }
+        public bool DWACEligible { get; set; }
+        public decimal DWACNumber { get; set; }
+        public int XCommissionCostPerShare { get; set; }
+
+        public decimal MinimumCommissionAmount { get; set; }
+        public decimal MaximumCommissionAmount { get; set; }
+
+        public bool ChgMarginInterestSale { get; set; }
+        public bool ChgMarginInterestNonSale { get; set; }
+
+        public bool GTCLimitOrderSupported { get; set; }
+        public bool DayLimitOrdersSupported { get; set; }
+        public int GTCMonthsToExpire { get; set; }
+        public int GTCDaysToExpire { get; set; }
+
+        public bool CalculateSECSection31Fee { get; set; }
+        public int STCPaddingsHRAmount { get; set; }
+        public int MaxFixSSTCSHRAmount { get; set; }
+
+        public string CommissionBasis { get; set; }
+        public int MarginIntYearDays { get; set; }
+        public int MarginIntLoanOutDays { get; set; }
+        public bool MarginInterestBasisGrantPrice { get; set; }
+        public bool MarginInterestBasisTaxes { get; set; }
+        public bool MarginInterestBasisFees { get; set; }
+        public bool StopFixExpireLimitCancelOrdMsg { get; set; }
+        // FacilitationAccountNBR
+        public bool ProrateCommissionOnPartialFill { get; set; }
+
+        public string ShareOrDollarAmountCode { get; set; }
+
+        public Dictionary<bool, string> LimitPriceChange { get; set; }
+        public List<CompanyBrokerFeesDTO> BrokerFees { get; set; }
+    }
+}

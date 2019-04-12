@@ -1,0 +1,34 @@
+﻿<!-- begin: Settings/Areas/Company/broker.partials/settings.company.tmpl.fixSettingsSection.html -->
+<div class="card-body">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <label class="control-label" for="fixTicker">FIX TICKER</label>
+                <select name="fixTicker" id="fixTicker" class="input-sm form-control short-select" element-modifier="inputValModifier"
+                        ng-model="ctrl.companySvc.company.fixSettings.fixTickerSymbol"
+                        ng-options="item.value.toString() as item.value for item in ctrl.companySvc.options.fixtickers | orderBy:'value'"></select>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <label class="control-label" for="participantTaxLocation">PARTICIPANT TAX LOCATION</label>
+                <select name="participantTaxLocation" id="participantTaxLocation" class="input-sm form-control short-select" element-modifier="inputValModifier"
+                        ng-model="ctrl.companySvc.company.fixSettings.participantTaxLocation"
+                        ng-options="item.value as item.value for item in ctrl.companySvc.options.participanttaxlocations | orderBy:'value'" required></select>
+            </div>
+        </div>
+        <!--<div class="col-sm-12 hidden">
+            <div class="form form-group">
+                <label>&nbsp;</label>
+                <div class="checkbox checkbox-primary">
+                    <input disabled type="checkbox" name="automaticDBIApprovalFlag" id="automaticDBIApprovalFlag" element-modifier="inputValModifier"
+                           ng-model="ctrl.companySvc.company.fixSettings.automaticDBIApprovalFlag" />
+                    <label class="control-label" for="automaticDBIApprovalFlag">
+                        DBI Automatic Approval (Daily)
+                    </label>
+                </div>
+            </div>
+        </div>-->
+    </div>
+</div>
+<!-- end: Settings/Areas/Company/broker.partials/settings.company.tmpl.fixSettingsSection.html -->

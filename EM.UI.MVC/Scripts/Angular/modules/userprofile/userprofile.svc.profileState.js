@@ -1,0 +1,272 @@
+﻿(function() {
+    angular.module("userprofile").service("profileState", svcFn);
+
+    svcFn.$inject = ["gatewaySvc", "$q", "$localStorage"];
+    function svcFn(gatewaySvc, $q, $localStorage) {
+        var me = this;
+        me.initialized = false;
+        me.initializing = false;
+        if ($localStorage["userProfileLocal"] == null) {
+            $localStorage["userProfileLocal"] = {};
+        }
+        me.storage = $localStorage["userProfileLocal"];
+
+        // this service is used to hold the state of the current user
+        // this should be extended to hold UI preferences when we implement that
+        me.userName = "";
+        me.userId = 0;
+        me.roleId = 0;
+        me.roleName = "";
+        me.brokerId = 0;
+        me.isCapTableAnalyticsCompany = false;
+        me.companyId = 0;
+        me.proxyCompanyId = 0;
+        me.proxyEquityholderId = 0;
+        me.clientCompanyId = 0;
+        me.companyCount = 0;
+        me.roleCount = 0;
+        me.participantPortalChoice = 0;
+        me.suid = "";
+        me.companyName = "";
+        me.userEmail = "";
+        me.hasBoxApiKey = false;
+        me.rootDirectory = ""; //<- get
+        me.version = "";
+        me.securityLevel = 0;
+        me.companyCity = "";
+        me.companyState = "";
+        me.certentEmployee = false;
+        me.showChangePasswordLink = false;
+        me.showChat = false;
+        me.defaultSchema = "";
+        me.publiclyTradedFlag = false;
+        me.netsuiteInternalId = "";
+        me.channelPartnerId = 0;
+        me.hideInteractive = 'N';
+        me.enablePendo = true;
+        me.enableSeedCapital = false;
+        me.enableTotango = false;
+
+        me.clear = function() {
+            me.userName = "";
+            me.userId = 0;
+            me.roleId = 0;
+            me.roleName = "";
+            me.companyId = 0;
+            me.brokerId = 0;
+            me.companyName = "";
+            me.companyDateFormat = "";
+            me.isCapTableAnalyticsCompany = false;
+            me.proxyCompanyId = 0;
+            me.proxyEquityholderId = 0;
+            me.clientCompanyId = 0;
+            me.companyCount = 0;
+            me.roleCount = 0;
+            me.suid = "";
+            me.participantPortalChoice = 0;
+            me.rootDirectory = "";
+            me.hasBoxApiKey = null;
+            me.version = "";
+            me.userEmail = "";
+            me.securityLevel = 0;
+            me.storage["isValid"] = false;
+            me.storage["lastload"] = null;
+            me.accessibleMenus = null;
+            me.connectorTypes = null;
+            me.legacyHRPC = false;
+            me.showBrokerJurisdiction = false;
+            me.showClassicExperienceSwitcher = false;
+            me.showChangePasswordLink = false;
+            me.readOnlyMenusPerRole = null;
+            me.companyCity = "";
+            me.companyState = "";
+            me.certentEmployee = false;
+            me.defaultSchema = "";
+            me.publiclyTradedFlag = false;
+            me.showChat = false;
+            me.netsuiteInternalId = "";
+            me.channelPartnerId = 0;
+            me.enablePendo = true;
+            me.enableSeedCapital = false;
+            me.enableTotango = false;
+        }
+
+        me.reload = function (forceReload) {
+            var defer = $q.defer();
+            me.initializing = true;
+            var mustFetch = false;
+
+            if (me.storage["isValid"]) {
+                var lastLoad = new Date(me.storage["lastload"]);
+                var lastLoadMs = lastLoad.getTime(); // gets time in milliseconds since 1/1/1970
+                var nowDate = new Date();
+                var nowDateMs = nowDate.getTime();
+                if (lastLoadMs + 7200000 < nowDateMs) {
+                    // more than 2 hours has passed. reload!
+                    mustFetch = true;
+                } else {
+                    loadStateFromCache();
+                    me.initializing = false;
+                    me.initialized = true;
+                    defer.resolve(true);
+                }
+            } else {
+                mustFetch = true;
+            }
+
+            if (mustFetch || forceReload) {
+                var profileResource = gatewaySvc.createResource("/EM/api/account/profile");
+                var actualPromise = profileResource.query().$promise;
+                actualPromise.then(function (result) {
+                    me.userName = result.userName;
+                    me.userId = result.userId;
+                    me.userEmail = result.userEmail;
+                    me.roleId = result.roleId;
+                    me.roleName = result.roleName;
+                    me.brokerId = result.brokerId;
+                    me.companyId = result.company.id;
+                    me.companyName = result.company.companyName;
+                    me.companyDateFormat = result.company.dateFormat;
+                    me.isCapTableAnalyticsCompany = result.company.isCapTableAnalyticsCompany;
+                    me.proxyCompanyId = result.proxyCompanyId;
+                    me.proxyEquityholderId = result.proxyEquityholderId;
+                    me.suid = result.suid;
+                    me.hasBoxApiKey = result.company.hasBoxApiKey;
+                    me.participantPortalChoice = result.company.participantPortalChoice;
+                    me.rootDirectory = result.rootDirectory;
+                    me.clientCompanyId = result.company.clientCompanyId;
+                    me.companyCount = result.companyCount;
+                    me.roleCount = result.roleCount;
+                    me.version = result.version;
+                    me.securityLevel = result.securityLevel;
+                    me.accessibleMenus = result.accessibleMenus;
+                    me.connectorTypes = result.company.connectorTypes;
+                    me.legacyHRPC = result.company.legacyHRPC;
+                    me.showBrokerJurisdiction = result.company.showBrokerJurisdiction;
+                    me.showClassicExperienceSwitcher = result.showClassicExperienceSwitcher;
+                    me.showChangePasswordLink = result.showChangePasswordLink;
+                    me.readOnlyMenusPerRole = result.readonlyMenusForRole;
+                    me.deuPrecision = result.company.deuPrecision;
+                    me.hideEqhCode = result.company.hideEquityholderCode;
+                    me.certentEmployee = result.certentEmployee;
+                    me.defaultSchema = result.defaultSchema;
+                    me.publiclyTradedFlag = result.company.publiclyTradedFlag;
+                    me.channelPartnerId = result.company.channelPartnerId;
+                    me.showChat = result.company.showChat;
+                    me.netsuiteInternalId = result.company.netsuiteInternalId;
+                    me.enablePendo = result.enablePendo;
+                    me.enableSeedCapital = result.enableSeedCapital;
+                    me.enableTotango = result.enableTotango;
+                    if (result.company.companyAddress) {
+                        me.companyCity = result.company.companyAddress.city;
+                        me.companyState = result.company.companyAddress.state;
+                    }
+                    $localStorage.companyDateFormat = result.company.dateFormat;
+                    me.hideInteractive = result.company.hideInteractive;
+
+                    saveToCache();
+                    me.initializing = false;
+                    me.initialized = true;
+                    defer.resolve(true);
+                });
+                actualPromise.catch(function (err) {
+                    console.log(err);
+                    me.initializing = false;
+                    me.initialized = false;
+                    defer.reject(err);
+                });
+            }
+
+            return defer.promise;
+        }
+
+        function loadStateFromCache() {
+            me.userName = me.storage["userName"];
+            me.userId = me.storage["userId"];
+            me.roleId = me.storage["roleId"];
+            me.roleName = me.storage["roleName"];
+            me.companyId = me.storage["companyId"];
+            me.brokerId = me.storage["brokerId"];
+            me.companyName = me.storage["companyName"];
+            me.userEmail = me.storage["userEmail"];
+            me.companyDateFormat = me.storage["companyDateFormat"];
+            me.isCapTableAnalyticsCompany = me.storage["isCapTableAnalyticsCompany"];
+            me.proxyCompanyId = me.storage["proxyCompanyId"];
+            me.proxyEquityholderId = me.storage["proxyEquityholderId"];
+            me.clientCompanyId = me.storage["clientCompanyId"];
+            me.companyCount = me.storage["companyCount"];
+            me.roleCount = me.storage["roleCount"];
+            me.suid = me.storage["suid"];
+            me.participantPortalChoice = me.storage["participantPortalChoice"];
+            me.rootDirectory = me.storage["rootDirectory"];
+            me.hasBoxApiKey = me.storage["hasBoxApiKey"];
+            me.version = me.storage["version"];
+            me.securityLevel = me.storage["securityLevel"];
+            me.showClassicExperienceSwitcher = me.storage["showClassicExperienceSwitcher"];
+            me.showChangePasswordLink = me.storage["showChangePasswordLink"];
+            me.readOnlyMenusPerRole = me.storage["readOnlyMenusPerRole"];
+            me.deuPrecision = me.storage["deuPrecision"];
+            me.hideEqhCode = me.storage["hideEqhCode"];
+            me.companyCity = me.storage["companyCity"];
+            me.companyState = me.storage["companyState"];
+            me.certentEmployee = me.storage["certentEmployee"];
+            me.publiclyTradedFlag = me.storage["publiclyTradedFlag"];
+            me.showChat = me.storage["showChat"];
+            me.defaultSchema = me.storage["defaultSchema"];
+            me.netsuiteInternalId = me.storage["netsuiteInternalId"];
+            me.channelPartnerId = me.storage["channelPartnerId"];
+            me.hideInteractive = me.storage["hideInteractive"];
+            me.enablePendo = me.storage["enablePendo"];
+            me.enableSeedCapital = me.storage["enableSeedCapital"];
+            me.enableTotango = me.storage["enableTotango"];
+        }
+
+        function saveToCache() {
+            me.storage["userName"] = me.userName;
+            me.storage["userEmail"] = me.userEmail;
+            me.storage["userId"] = me.userId;
+            me.storage["roleId"] = me.roleId;
+            me.storage["roleName"] = me.roleName;
+            me.storage["companyId"] = me.companyId;
+            me.storage["brokerId"] = me.brokerId;
+            me.storage["companyName"] = me.companyName;
+            me.storage["companyDateFormat"] = me.companyDateFormat;
+            me.storage["isCapTableAnalyticsCompany"] = me.isCapTableAnalyticsCompany;
+            me.storage["proxyCompanyId"] = me.proxyCompanyId;
+            me.storage["proxyEquityholderId"] = me.proxyEquityholderId;
+            me.storage["clientCompanyId"] = me.clientCompanyId;
+            me.storage["companyCount"] = me.companyCount;
+            me.storage["roleCount"] = me.roleCount;
+            me.storage["suid"] = me.suid;
+            me.storage["participantPortalChoice"] = me.participantPortalChoice;
+            me.storage["rootDirectory"] = me.rootDirectory;
+            me.storage["hasBoxApiKey"] = me.hasBoxApiKey;
+            me.storage["version"] = me.version;
+            me.storage["securityLevel"] = me.securityLevel;
+            me.storage["accessibleMenus"] = me.accessibleMenus;
+            me.storage["isValid"] = true;
+            me.storage["lastload"] = new Date();
+            me.storage["connectorTypes"] = me.connectorTypes;
+            me.storage["legacyHRPC"] = me.legacyHRPC;
+            me.storage["showBrokerJurisdiction"] = me.showBrokerJurisdiction;
+            me.storage["showClassicExperienceSwitcher"] = me.showClassicExperienceSwitcher;
+            me.storage["showChangePasswordLink"] = me.showChangePasswordLink;
+            me.storage["readOnlyMenusPerRole"] = me.readOnlyMenusPerRole;
+            me.storage["deuPrecision"] = me.deuPrecision;
+            me.storage["hideEqhCode"] = me.hideEqhCode;
+            me.storage["companyCity"] = me.companyCity;
+            me.storage["companyState"] = me.companyState;
+            me.storage["certentEmployee"] = me.certentEmployee;
+            me.storage["publiclyTradedFlag"] = me.publiclyTradedFlag;
+            me.storage["showChat"] = me.showChat;
+            me.storage["defaultSchema"] = me.defaultSchema;
+            me.storage["netsuiteInternalId"] = me.netsuiteInternalId;
+            me.storage["channelPartnerId"] = me.channelPartnerId;
+            me.storage["hideInteractive"] = me.hideInteractive; 
+            me.storage["enablePendo"] = me.enablePendo;
+            me.storage["enableSeedCapital"] = me.enableSeedCapital;
+            me.storage["enableTotango"] = me.enableTotango;
+        }
+
+    }
+})();

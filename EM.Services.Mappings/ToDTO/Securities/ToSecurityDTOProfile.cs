@@ -1,0 +1,24 @@
+﻿using AutoMapper;
+using EM.DTO.Securities;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.ToDTO.Securities
+{
+    /// <summary>
+    /// Security to SecurityDTO
+    /// </summary>
+    public class ToSecurityDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<BusinessLogic.Securities.Security, SecurityDTO>()
+                .ForMember(dest => dest.DividendsAccrualFrequency,
+                    src => src.ResolveUsing(security => security.DividendsAccrualFrequency.GetDescription()))
+                .ForMember(dest => dest.DividendsPaidConvertible,
+                    src=>src.ResolveUsing(security => security.DividendsPaidConvertible.GetDescription()));
+        }
+    }
+}

@@ -1,0 +1,31 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Import Now</h3>
+</div>
+<div class="modal-body" ng-form="issuerImportForm" ng-style="{'overflow':'auto'}">
+    <treasure-overlay-spinner active="!ctrl.initialized">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="form form-group">
+                    <label class="control-label" for="fileTypes">FILE TYPE</label>
+                    <select name="fileTypes" id="fileTypes" 
+                            class="form-control input-sm" element-modifier="inputValModifier" required
+                            ng-model="ctrl.selectedFileType"
+                            ng-options="item as item.value for item in ctrl.fileTypes"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-11 col-sm-offset-1">
+                <file-upload loaded-file="ctrl.loadedFile"></file-upload>  
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()" ng-show="ctrl.loadedFile" ng-disabled="!ctrl.loadedFile">
+        Import
+    </button>
+    <button class="btn btn-primary" type="button" ng-click="ctrl.cancel()">
+        Cancel
+    </button>
+</div>

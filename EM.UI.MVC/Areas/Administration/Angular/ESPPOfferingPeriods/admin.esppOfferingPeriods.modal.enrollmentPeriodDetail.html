@@ -1,0 +1,77 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Enrollment Period</h3>
+
+    <modal-alert class="borderless"></modal-alert>
+
+</div>
+<div class="modal-body" ng-form="enrollmentPeriodForm">
+
+    <treasure-overlay-spinner active="ctrl.isLoadingModal">
+
+        <div class="row">
+
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label class="form-label" for="enrollmentPeriodNumber">ENROLLMENT PERIOD NUMBER</label>
+                    <input type="number" class="form-control input-sm" id="enrollmentPeriodNumber" name="enrollmentPeriodNumber" required ng-model="ctrl.enrollmentPeriod.enrollmentNumber" element-modifier="inputValModifier" ng-maxlength="15"/>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label class="form-label" for="appliesToPurchasePeriod">APPLIES TO</label>
+                    <select class="form-control input-sm" id="appliesToPurchasePeriod" name="appliesToPurchasePeriod" element-modifier="inputValModifier" ng-model="ctrl.enrollmentPeriod.purchasePeriodId"
+                            ng-options="option.id as  '(' + option.purchasePeriodNum + ') ' + option.beginDate + ' - ' + option.endDate for option in ctrl.offeringPeriodsSvc.offeringPeriod.purchasePeriods">
+                        <option value="">Entire Offering Period</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="form form-group">
+                    <label class="control-label" for="openDate">OPEN</label>
+                    <date-picker-input input-id="openDate" input-name="openDate" date-model="ctrl.enrollmentPeriod.beginDate" is-required="true"></date-picker-input>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="form form-group">
+                    <label class="control-label" for="closedEnd">CLOSE</label>
+                    <date-picker-input input-id="closedEnd" input-name="closedEnd" date-model="ctrl.enrollmentPeriod.endDate" is-required="true"></date-picker-input>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label class="form-label" for="closeDateCutoffTime">CLOSE DATE CUTOFF TIME</label>
+                    <select class="form-control input-sm" id="closeDateCutoffTime" name="closeDateCutoffTime" element-modifier="inputValModifier" ng-model="ctrl.enrollmentPeriod.closeDayCutOffTime" required
+                            ng-options="option for option in ctrl.offeringPeriodsSvc.options.closeDayCutOffTimes"></select>
+                </div>
+            </div>
+
+
+
+            <div class="col-sm-12">
+                <div class="form-group">
+                    <label for="description" class="form-label">DESCRIPTION</label>
+                    <textarea rows="8" class="form-control input-sm" name="description" id="description" element-modifier="inputValModifier" required
+                              ng-model="ctrl.enrollmentPeriod.description"></textarea>
+
+                </div>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+
+    <!-- modal footer -->
+<div class="modal-footer">
+    <div class="row">
+        <div class="col-sm-offset-8 col-sm-2 no-padding-right">
+                <button class="btn btn-primary" ng-click="ctrl.save()" ng-if="!ctrl.readOnlyUser"  ng-disabled="ctrl.isLoadingModal">SAVE</button>
+        </div>
+
+        <div class="col-sm-2">
+                <button class="btn" ng-click="ctrl.cancel()">CANCEL</button>
+        </div>
+    </div>
+</div>

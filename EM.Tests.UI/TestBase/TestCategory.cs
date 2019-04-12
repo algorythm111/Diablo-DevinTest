@@ -1,0 +1,18 @@
+﻿using System;
+
+namespace EM.Tests.UI.TestBase
+{
+    public static class TestCategory
+    {
+        [Obsolete]
+        public const string ActiveBug = "ActiveBug";
+
+        public const string Smoke = "Smoke";
+        public const string Bvt = "BVT";
+        public const string SelfTest = "SelfTest";
+        public const string Unstable = "Unstable";
+        public const string IE = "IE";
+        public const string BamlAndNonBaml = "BamlAndNonBaml";
+        public const string BamlOnly = "BamlOnly";
+    }
+}

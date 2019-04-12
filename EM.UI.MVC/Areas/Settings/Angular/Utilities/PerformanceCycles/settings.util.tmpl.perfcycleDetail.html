@@ -1,0 +1,167 @@
+﻿<div ng-form="scheduleDetailForm">
+    <div class="card card-default">
+        <treasure-overlay-spinner active="!ctrl.isInitialized">
+
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="card-heading no-border no-border">Performance Cycle Schedule Detail</div>
+                </div>
+                <div class="col-sm-3 pull-right settings-perfcycles-action-btn">
+                    <!-- actions -->
+                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+
+                </div>
+            </div>
+
+            <hr class="settings-perfcycles-divider" />
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card-body">
+                        <div class="row">
+
+                            <!-- Cycle Schedule Name -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="cycleScheduleDetailName">CYCLE SCHEDULE NAME</label>
+                                    <input type="text" id="cycleScheduleDetailName" name="cycleScheduleDetailName" class="form-control input-sm" ng-model="ctrl.perfcycle.cycleScheduleName" readonly />
+                                </div>
+                            </div>
+
+                            <!-- Performance Model -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="performanceDetailModel">PERFORMANCE MODEL</label>
+                                    <input type="text" id="performanceDetailModel" name="performanceDetailModel" class="form-control input-sm" ng-model="ctrl.perfcycle.model" readonly />
+                                </div>
+                            </div>
+
+                            <!-- Performance Cycle Measurement -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="perfcycleMeasurementDetail">PERFORMANCE CYCLE MEASUREMENT USING</label>
+                                    <input ng-if="ctrl.perfcycle.useGrantDateForCycleStartFlag == 'Y'" type="text" id="perfcycleMeasurementDetail" name="perfcycleMeasurementDetail" class="form-control input-sm" value="Grant Date" readonly />
+                                    <input ng-if="ctrl.perfcycle.useGrantDateForCycleStartFlag == 'N'" type="date" id="perfcycleMeasurementDetail" name="perfcycleMeasurementDetail" class="form-control input-sm" ng-model="ctrl.perfcycle.cycleStartDate" readonly />
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="row">
+
+                <div class="col-sm-12">
+
+                    <div class="card-heading no-border no-border">Applies to plans <span ng-if="ctrl.perfcycle.appliesToPlans.length === 0">(No Plans)</span></div>
+
+                </div>
+
+                <div class="col-sm-12">
+
+                    <!-- Applies to Plans -->
+                    <div class="col-sm-3" ng-repeat="plan in ctrl.perfcycle.appliesToPlans track by $index">
+                        <div class="form form-group">
+                            <label class="control-label" for="appliesToPlans{{::$index}}">Plan {{$index + 1}}</label>
+                            <input type="text" id="appliesToPlans{{::$index}}" name="appliesToPlans{{::$index}}" class="form-control input-sm" ng-model="plan.value" readonly/>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <hr />
+
+            <div class="row">
+
+                <div class="col-sm-12">
+                    <div class="card-heading no-border">Peformance Cycle Segments and Metrics</div>
+                </div>
+
+                <div class="col-sm-12">
+
+                    <!-- segment header area -->
+                    <div class="form-group col-sm-1">
+                        <label class="form-label">CYCLE NUMBER</label>
+                    </div>
+                    <div class="form-group col-sm-1">
+                        <label class="form-label">METRIC NUMBER</label>
+                    </div>
+                    <div class="form-group col-sm-1">
+                        <label class="form-label">TIME PERIOD</label>
+                    </div>
+                    <div class="form-group col-sm-1">
+                        <label class="form-label">% OF GRANTED SHARES</label>
+                    </div>
+                    <div class="form-group col-sm-2 settings-perfcycle-detail-list-field">
+                        <label class="form-label">METRIC NAME</label>
+                    </div>
+                    <div class="form-group col-sm-1">
+                        <label class="form-label">% OF SEGMENT SHARES</label>
+                    </div>
+                    <div class="form-group col-sm-2 settings-perfcycle-detail-list-field">
+                        <label class="form-label">MINIMUM PERF. FACTOR</label>
+                    </div>
+                    <div class="form-group col-sm-2 settings-perfcycle-detail-list-field">
+                        <label class="form-label">MAXIMUM PERF. FACTOR</label>
+                    </div>
+                </div>
+            </div>
+
+            <div ng-form="segmentForm">
+
+                <div class="row settings-perfcycle-detail-segments" ng-repeat="segment in ctrl.convertedCycleSegments track by $index">
+
+                    <!-- CYCLE NUMBER -->
+                    <div class="form-group col-sm-1">
+                        <input type="number" name="cycleNumber{{::$index}}" class="form-control input-sm" ng-model="segment.cycleNumber" readonly/>
+                    </div>
+
+                    <!-- METRIC NUMBER -->
+                    <div class="form-group col-sm-1">
+                        <input type="number" name="metricNumber{{::$index}}" class="form-control input-sm" ng-model="segment.metricNumber" required element-modifier="inputValModifier" readonly/>
+                    </div>
+
+                    <!-- TIME PERIOD -->
+                    <div class="form-group col-sm-1">
+                        <input type="text" name="timePeriod{{::$index}}" class="form-control input-sm" ng-model="segment.timePeriod" required element-modifier="inputValModifier" readonly/>
+                    </div>
+
+                    <!-- % OF GRANTED SHARES -->
+                    <div class="form-group col-sm-1">
+                        <input type="number" name="grantedShares{{::$index}}" class="form-control input-sm" ng-model="segment.percentSharesGranted" required element-modifier="inputValModifier" readonly/>
+                    </div>
+
+                    <!-- METRIC NAME -->
+                    <div class="form-group col-sm-2">
+                        <input type="text" name="metricName{{::$index}}" class="form-control input-sm" ng-model="segment.metricName" required element-modifier="inputValModifier" readonly/>
+                    </div>
+
+                    <!-- % OF SEGMENT SHARES -->
+                    <div class="form-group col-sm-1">
+                        <input type="number" name="segmentShares{{::$index}}" class="form-control input-sm" ng-model="segment.percentOfCycleSegmentShares" required element-modifier="inputValModifier" readonly/>
+                    </div>
+
+                    <!-- MINIMUM PERF. FACTOR -->
+                    <div class="form-group col-sm-2">
+                        <input type="number" name="minFactor{{::$index}}" class="form-control input-sm" ng-model="segment.minimumPerformanceFactor" required element-modifier="inputValModifier"/>
+                    </div>
+
+                    <!-- MAXIMUM PERF. FACTOR -->
+                    <div class="form-group col-sm-2">
+                        <input type="number" name="maxFactor{{::$index}}" class="form-control input-sm" ng-model="segment.maximumPerformanceFactor" required element-modifier="inputValModifier"/>
+                    </div>
+
+                </div>
+            </div>
+
+</treasure-overlay-spinner>
+    </div>
+</div>

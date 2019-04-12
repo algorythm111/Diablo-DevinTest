@@ -1,0 +1,75 @@
+﻿@model EM.UI.MVC.Models.Common.AddressViewModel
+
+<div class="panel panel-default">
+    <div class="panel-heading">
+        @Html.DisplayFor(x => x.AddressType, new { @class = "form-control" })
+    </div>
+    <div class="panel-body">
+        <div class="col-md-6">
+            <div class="form-group">
+                @Html.LabelFor(x => x.Address1)
+                @Html.TextBoxFor(x => x.Address1, new {@class = "form-control"})
+                @Html.ValidationMessageFor(x => x.Address1, "", new {@class = "text-danger"})
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(x => x.Address3)
+                @Html.TextBoxFor(x => x.Address3, new {@class = "form-control"})
+                @Html.ValidationMessageFor(x => x.Address3, "", new {@class = "text-danger"})
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(x => x.State)
+                @Html.TextBoxFor(x => x.State, new {@class = "form-control"})
+                @Html.ValidationMessageFor(x => x.State, "", new {@class = "text-danger"})
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(x => x.PostalCode)
+                @Html.TextBoxFor(x => x.PostalCode, new {@class = "form-control"})
+                @Html.ValidationMessageFor(x => x.PostalCode, "", new {@class = "text-danger"})
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(x => x.PhoneNumber)
+                @Html.TextBoxFor(x => x.PhoneNumber, new {@class = "form-control"})
+                @Html.ValidationMessageFor(x => x.PhoneNumber, "", new {@class = "text-danger"})
+            </div>
+
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                @Html.LabelFor(x => x.Address2)
+                @Html.TextBoxFor(x => x.Address2, new {@class = "form-control"})
+                @Html.ValidationMessageFor(x => x.Address2, "", new {@class = "text-danger"})
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(x => x.City)
+                @Html.TextBoxFor(x => x.City, new {@class = "form-control"})
+                @Html.ValidationMessageFor(x => x.City, "", new {@class = "text-danger"})
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(x => x.DistrictOrRegion)
+                @Html.TextBoxFor(x => x.DistrictOrRegion, new {@class = "form-control"})
+                @Html.ValidationMessageFor(x => x.DistrictOrRegion, "", new {@class = "text-danger"})
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(x => x.Country)
+                @Html.TextBoxFor(x => x.Country, new {@class = "form-control"})
+                @Html.ValidationMessageFor(x => x.Country, "", new {@class = "text-danger"})
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(x => x.FaxNumber)
+                @Html.TextBoxFor(x => x.FaxNumber, new {@class = "form-control"})
+                @Html.ValidationMessageFor(x => x.FaxNumber, "", new {@class = "text-danger"})
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

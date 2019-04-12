@@ -1,0 +1,416 @@
+﻿using System;
+using EM.BusinessLogic.Plans.Enums;
+
+namespace EM.Entities.Helpers
+{
+    public class PlanEnumTranslator
+    {
+        public PricingModel TranslatePricingModel(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "M") return PricingModel.FASBMinimumValueModel;
+                if (code.ToUpper().Trim() == "B") return PricingModel.BlackScholesModel;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a PricingModel enum");
+        }
+
+        public string TranslatePricingModel(PricingModel code)
+        {
+            if (code == PricingModel.BlackScholesModel) return "B";
+            if (code == PricingModel.FASBMinimumValueModel) return "M";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public ExpenseAllocation TranslateExpenseAllocation(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "S") return ExpenseAllocation.StraightLine;
+                if (code.ToUpper().Trim() == "G") return ExpenseAllocation.Graded;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a ExpenseAllocation enum");
+        }
+
+        public string TranslateExpenseAllocation(ExpenseAllocation code)
+        {
+            if (code == ExpenseAllocation.StraightLine) return "S";
+            if (code == ExpenseAllocation.Graded) return "G";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public GrantLifeModel TranslateGrantLifeModel(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "S") return GrantLifeModel.SingleLife;
+                if (code.ToUpper().Trim() == "M") return GrantLifeModel.MultipleLife;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a GrantLifeModel enum");
+        }
+
+        public string TranslateGrantLifeModel(GrantLifeModel code)
+        {
+            if (code == GrantLifeModel.SingleLife) return "S";
+            if (code == GrantLifeModel.MultipleLife) return "M";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public StraightLineExpensingMethod TranslateStraightLineExpensingMethod(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "GREATER") return StraightLineExpensingMethod.GreaterOfPureOrModifiedSL;
+                if (code.ToUpper().Trim() == "MSLISO422") return StraightLineExpensingMethod.ISONQSplitAwardsUseModifiedSL;
+                if (code.ToUpper().Trim() == "MSL") return StraightLineExpensingMethod.AllAwardsUseModifiedStraightLine;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a StraightLineExpensingMethod enum");
+        }
+
+        public string TranslateStraightLineExpensingMethod(StraightLineExpensingMethod code)
+        {
+            if (code == StraightLineExpensingMethod.GreaterOfPureOrModifiedSL) return "GREATER";
+            if (code == StraightLineExpensingMethod.ISONQSplitAwardsUseModifiedSL) return "MSLISO422";
+            if (code == StraightLineExpensingMethod.AllAwardsUseModifiedStraightLine) return "MSL";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public GrantNumberLevel TranslateGrantNumberLevel(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "P") return GrantNumberLevel.Plan;
+                if (code.ToUpper().Trim() == "O") return GrantNumberLevel.OptionType;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a GrantNumberLevel enum");
+        }
+
+        public string TranslateGrantNumberLevel(GrantNumberLevel code)
+        {
+            if (code == GrantNumberLevel.Plan) return "P";
+            if (code == GrantNumberLevel.OptionType) return "O";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public ExpenseStartType TranslateExpenseStartType(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "G") return ExpenseStartType.GrantDate;
+                if (code.ToUpper().Trim() == "V") return ExpenseStartType.VestingStartDate;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a ExpenseStartType enum");
+        }
+
+        public string TranslateExpenseStartType(ExpenseStartType code)
+        {
+            if (code == ExpenseStartType.GrantDate) return "G";
+            if (code == ExpenseStartType.VestingStartDate) return "V";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public GrantDateMarketPriceType TranslateGrantDateMarketPriceType(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "C") return GrantDateMarketPriceType.GrantDayMarketPrice;
+                if (code.ToUpper().Trim() == "P") return GrantDateMarketPriceType.PriorDayMarketPrice;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a GrantDateMarketPriceType enum");
+        }
+
+        public string TranslateGrantDateMarketPriceType(GrantDateMarketPriceType code)
+        {
+            if (code == GrantDateMarketPriceType.GrantDayMarketPrice) return "C";
+            if (code == GrantDateMarketPriceType.PriorDayMarketPrice) return "P";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public GrantActionSetup TranslateGrantActionSetup(int code)
+        {
+            if (code == 0) return GrantActionSetup.None;
+            if (code == 1) return GrantActionSetup.Acknowledgement;
+            if (code == 2) return GrantActionSetup.AcceptanceRequested;
+            if (code == 3) return GrantActionSetup.AcceptanceRequired;
+            if (code == 4) return GrantActionSetup.AcceptanceEnforced;
+            throw new ArgumentException("Cannot translate " + code + " to a GrantActionSetup enum");
+        }
+
+        public int TranslateGrantActionSetup(GrantActionSetup code)
+        {
+            if (code == GrantActionSetup.None) return 0;
+            if (code == GrantActionSetup.Acknowledgement) return 1;
+            if (code == GrantActionSetup.AcceptanceRequested) return 2;
+            if (code == GrantActionSetup.AcceptanceRequired) return 3;
+            if (code == GrantActionSetup.AcceptanceEnforced) return 4;
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public RSTaxPaymentMethodTiming TranslateRSTaxPaymentMethodTiming(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "G") return RSTaxPaymentMethodTiming.TimeOfGrant;
+                if (code.ToUpper().Trim() == "T") return RSTaxPaymentMethodTiming.TimeOfTax;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a RSTaxPaymentMethodTiming enum");
+        }
+
+        public string TranslateRSTaxPaymentMethodTiming(RSTaxPaymentMethodTiming code)
+        {
+            if (code == RSTaxPaymentMethodTiming.TimeOfGrant) return "G";
+            if (code == RSTaxPaymentMethodTiming.TimeOfTax) return "T";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public ReleaseTermType TranslateReleaseTermType(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "Y") return ReleaseTermType.Years;
+                if (code.ToUpper().Trim() == "D") return ReleaseTermType.OnDate;
+                if (code.ToUpper().Trim() == "T") return ReleaseTermType.OnTermination;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a ReleaseTermType enum");
+        }
+
+        public string TranslateReleaseTermType(ReleaseTermType code)
+        {
+            if (code == ReleaseTermType.Years) return "Y";
+            if (code == ReleaseTermType.OnDate) return "D";
+            if (code == ReleaseTermType.OnTermination) return "T";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public FairMarketValueCategory TranslateFairMarketValueCategory(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "O") return FairMarketValueCategory.Options;
+                if (code.ToUpper().Trim() == "A") return FairMarketValueCategory.Special;
+                if (code.ToUpper().Trim() == "P") return FairMarketValueCategory.Proxy;
+                if (code.ToUpper().Trim() == "E") return FairMarketValueCategory.ESPP;
+                if (code.ToUpper().Trim() == "R") return FairMarketValueCategory.RestrictedStock;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a FairMarketValueCategory enum");
+        }
+
+        public string TranslateFairMarketValueCategory(FairMarketValueCategory code)
+        {
+            if (code == FairMarketValueCategory.Options) return "O";
+            if (code == FairMarketValueCategory.Special) return "A";
+            if (code == FairMarketValueCategory.Proxy) return "P";
+            if (code == FairMarketValueCategory.ESPP) return "E";
+            if (code == FairMarketValueCategory.RestrictedStock) return "R";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public FMVBasis TranslateFMVBasis(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "A") return FMVBasis.Average;
+                if (code.ToUpper().Trim() == "C") return FMVBasis.Close;
+                if (code.ToUpper().Trim() == "S") return FMVBasis.Special;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a FMVBasis enum");
+        }
+
+        public string TranslateFMVBasis(FMVBasis code)
+        {
+            if (code == FMVBasis.Average) return "A";
+            if (code == FMVBasis.Close) return "C";
+            if (code == FMVBasis.Special) return "S";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public ExchangeClosedRule TranslateExchangeClosedRule(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "P") return ExchangeClosedRule.FirstBusinessDayPrior;
+                if (code.ToUpper().Trim() == "N") return ExchangeClosedRule.NextBusinessDayAfter;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a ExchangeClosedRule enum");
+        }
+
+        public string TranslateExchangeClosedRule(ExchangeClosedRule code)
+        {
+            if (code == ExchangeClosedRule.FirstBusinessDayPrior) return "P";
+            if (code == ExchangeClosedRule.NextBusinessDayAfter) return "N";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public PriceDay TranslatePriceDay(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "C") return PriceDay.TransactionDay;
+                if (code.ToUpper().Trim() == "P") return PriceDay.PriorDay;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a PriceDay enum");
+        }
+
+        public string TranslatePriceDay(PriceDay code)
+        {
+            if (code == PriceDay.TransactionDay) return "C";
+            if (code == PriceDay.PriorDay) return "P";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public RoundingCategory TranslateRoundingCategory(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "C") return RoundingCategory.ShareCalculation;
+                if (code.ToUpper().Trim() == "P") return RoundingCategory.SharePayment;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a RoundingCategory enum");
+        }
+
+        public string TranslateRoundingCategory(RoundingCategory code)
+        {
+            if (code == RoundingCategory.ShareCalculation) return "C";
+            if (code == RoundingCategory.SharePayment) return "P";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public RoundingRule TranslateRoundingRule(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "D") return RoundingRule.Down;
+                if (code.ToUpper().Trim() == "DOWN") return RoundingRule.Down;
+                if (code.ToUpper().Trim() == "FLOOR") return RoundingRule.Down;
+                if (code.ToUpper().Trim() == "U") return RoundingRule.Up;
+                if (code.ToUpper().Trim() == "UP") return RoundingRule.Up;
+                if (code.ToUpper().Trim() == "CEIL") return RoundingRule.Up;
+                if (code.ToUpper().Trim() == "FIVE4") return RoundingRule.Standard54;
+                if (code.ToUpper().Trim() == "5") return RoundingRule.Standard54;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a RoundingRule enum");
+        }
+
+        public string TranslateRoundingRule(RoundingRule code, string oracleTable)
+        {
+            if (oracleTable == "EMS_PLAN_RESERVE_FACTOR")
+            {
+                if (code == RoundingRule.Up) return "U";
+                if (code == RoundingRule.Down) return "D";
+                if (code == RoundingRule.Standard54) return "5";
+            }
+
+            if (oracleTable == "EMS_ROUNDING")
+            {
+                if (code == RoundingRule.Up) return "UP";
+                if (code == RoundingRule.Down) return "DOWN";
+                if (code == RoundingRule.Standard54) return "FIVE4";
+            }
+
+            if (oracleTable == "BS__EMS_STOCK_OPTION_PLAN" || oracleTable == "EMS_RS_AWARD" || oracleTable == "BS__EMS_SECURITY_SPLIT")
+            {
+                if (code == RoundingRule.Up) return "CEIL";
+                if (code == RoundingRule.Down) return "FLOOR";
+                if (code == RoundingRule.Standard54) return "FIVE4";
+                return "";
+            }
+
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public RoundingResidualTreatment TranslateRoundingResidualTreatment(string code)
+        {
+            if (!String.IsNullOrEmpty(code) && code.Trim().Length > 0)
+            {
+                if (code.ToUpper().Trim().Substring(code.Trim().Length - 1, 1) == "C") return RoundingResidualTreatment.Collect;
+                if (code.ToUpper().Trim().Substring(code.Trim().Length - 1, 1) == "I") return RoundingResidualTreatment.Ignore;
+                if (code.ToUpper().Trim().Substring(code.Trim().Length - 1, 1) == "P") return RoundingResidualTreatment.PayOut;
+                if (code.ToUpper().Trim().Substring(code.Trim().Length - 1, 1) == "T") return RoundingResidualTreatment.PlaceInTaxes;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a RoundingResidualTreatment enum");
+        }
+
+        public string TranslateRoundingResidualTreatment(RoundingResidualTreatment code, RoundingRule rule, string oracleTable)
+        {
+            if (oracleTable == "EMS_ROUNDING")
+            {
+                if (code == RoundingResidualTreatment.Ignore && rule == RoundingRule.Down) return "DI";
+                if (code == RoundingResidualTreatment.Ignore && rule == RoundingRule.Up) return "UI";
+
+                if (code == RoundingResidualTreatment.Collect && rule == RoundingRule.Down) return "DC";
+                if (code == RoundingResidualTreatment.Collect && rule == RoundingRule.Up) return "UC";
+
+                if (code == RoundingResidualTreatment.PayOut && rule == RoundingRule.Down) return "DP";
+                if (code == RoundingResidualTreatment.PayOut && rule == RoundingRule.Up) return "UP";
+
+                if (code == RoundingResidualTreatment.PlaceInTaxes && rule == RoundingRule.Down) return "DT";
+                if (code == RoundingResidualTreatment.PlaceInTaxes && rule == RoundingRule.Up) return "UT";
+
+                return "";
+            }
+
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public TerminationAction TranslateTerminationAction(string code)
+        {
+            if (!String.IsNullOrEmpty(code))
+            {
+                if (code.ToUpper().Trim() == "A") return TerminationAction.Accelerate;
+                if (code.ToUpper().Trim() == "V") return TerminationAction.ContinueVest;
+                if (code.ToUpper().Trim() == "F") return TerminationAction.Forfeit;
+                if (code.ToUpper().Trim() == "P") return TerminationAction.ProrateWithContinueVest;
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a TerminationAction enum");
+        }
+
+        public string TranslateTerminationAction(TerminationAction code)
+        {
+            if (code == TerminationAction.Accelerate) return "A";
+            if (code == TerminationAction.ContinueVest) return "V";
+            if (code == TerminationAction.Forfeit) return "F";
+            if (code == TerminationAction.ProrateWithContinueVest) return "P";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public TerminationType TranslateTerminationType(int code)
+        {
+            if (code == 1) return TerminationType.ForCause;
+            if (code == 2) return TerminationType.Voluntary;
+            if (code == 3) return TerminationType.Involuntary;
+            if (code == 4) return TerminationType.Death;
+            if (code == 5) return TerminationType.Disability;
+            if (code == 459) return TerminationType.Retirement;
+            throw new ArgumentException("Cannot translate " + code + " to a TerminationType enum");
+        }
+
+        public int TranslateTerminationType(TerminationType code)
+        {
+            if (code == TerminationType.ForCause) return 1;
+            if (code == TerminationType.Voluntary) return 2;
+            if (code == TerminationType.Involuntary) return 3;
+            if (code == TerminationType.Death) return 4;
+            if (code == TerminationType.Disability) return 5;
+            if (code == TerminationType.Retirement) return 459;
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+    }
+}

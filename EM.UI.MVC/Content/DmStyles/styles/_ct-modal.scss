@@ -1,0 +1,34 @@
+﻿// So far (11/2015 russg), this is primarily layout DIVs inside a modal box, basic assumption is that
+// the modal looks like a Bootstrap (or ui-bootstrap) modal. This is the place to override or extend
+// core Bootstrap modal style.
+
+// .modal is a Bootstrap class;  ALL MODALS AFFECTED by any changes here, careful!
+.modal {
+    top: 150px;
+}
+
+// style guide calls them "popups", so using that terminology here just to be confusing
+.ct-popup-title {
+    color: #37474F;
+    font-size: 24px;
+    font-weight: 400;   // WAG at "Light", whatever that means
+}
+
+.ct-modal-body {
+    text-align:center;
+    padding:40px 80px 80px 80px;
+}
+
+.ct-modal-action-message {
+    font-size:x-large;
+}
+
+.ct-modal-spinner {
+    padding-top:20px;
+    padding-bottom:20px;
+    color: orange;  // black looks terrible FWIW
+}
+
+.ct-modal-detail-message {
+    // nothing yet
+}

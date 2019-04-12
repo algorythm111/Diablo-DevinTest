@@ -1,0 +1,21 @@
+<samlp:Response Version="2.0" ID="CT8Lgq2dU_yt4YRKJgZWBzmh8Sc" IssueInstant="2018-06-11T14:00:38.110Z" xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol"><saml:Issuer xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion">tcf:saml2</saml:Issuer><samlp:Status><samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success"/></samlp:Status><saml:Assertion ID="Nmac4qkb4MJaeQM_vRNpML7QRn." IssueInstant="2018-06-11T14:00:38.126Z" Version="2.0" xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion"><saml:Issuer>tcf:saml2</saml:Issuer><ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+<ds:SignedInfo>
+<ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/>
+<ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"/>
+<ds:Reference URI="#Nmac4qkb4MJaeQM_vRNpML7QRn.">
+<ds:Transforms>
+<ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/>
+<ds:Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/>
+</ds:Transforms>
+<ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>
+<ds:DigestValue>m5elZCWu2+AZocl7d/8gjCcnpWLJ8YyxG1kR6orB6oc=</ds:DigestValue>
+</ds:Reference>
+</ds:SignedInfo>
+<ds:SignatureValue>
+ZbY/Vce+X9GhmYNMme8r6QORJWyKY3WF3DHfuTClCsZ//3hcUuoYCiBJQktUhkOIViGPYWfTtD0q
+VEgYfK8p/xxBbDjOh5gF2wJTvIk1lmBvjD2KpkoTHMpzHWfGCwdzHpFn2Dzk9iWlcARQaRhM0IPV
+hQQigJVfIKZ3HiQX06FxD6O1/Uui4W7GjN8zlcNeWCKz8if8C8uMT2xe6fer0eAcr47jpN3wqVxk
++0Da1SwV+MtRC8DBysTcL9S2/kbKJfATg5GlhSuQkkVtbJi2JScHP8X518R/syeAuasXPlIlkg9h
+aKNC8b4X1Hl76IuL6YYduKLtoceSRygmhR03Tw==
+</ds:SignatureValue>
+</ds:Signature><saml:Subject><saml:NameID Format="urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified">t168158</saml:NameID><saml:SubjectConfirmation Method="urn:oasis:names:tc:SAML:2.0:cm:bearer"><saml:SubjectConfirmationData Recipient="https://app.certent.com/sys/sso/saml/acs.aspx" NotOnOrAfter="2018-06-11T14:05:38.126Z"/></saml:SubjectConfirmation></saml:Subject><saml:Conditions NotBefore="2018-06-11T13:55:38.126Z" NotOnOrAfter="2018-06-11T14:05:38.126Z"><saml:AudienceRestriction><saml:Audience>tcfpingfed</saml:Audience></saml:AudienceRestriction></saml:Conditions><saml:AuthnStatement SessionIndex="Nmac4qkb4MJaeQM_vRNpML7QRn." AuthnInstant="2018-06-11T14:00:38.110Z"><saml:AuthnContext><saml:AuthnContextClassRef>urn:oasis:names:tc:SAML:2.0:ac:classes:unspecified</saml:AuthnContextClassRef></saml:AuthnContext></saml:AuthnStatement><saml:AttributeStatement><saml:Attribute Name="ROLE" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic"><saml:AttributeValue xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">PARTICIPANT</saml:AttributeValue></saml:Attribute><saml:Attribute Name="USER" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:unspecified"><saml:AttributeValue xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">168158</saml:AttributeValue></saml:Attribute><saml:Attribute Name="COMPANY" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic"><saml:AttributeValue xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">TCF16196</saml:AttributeValue></saml:Attribute></saml:AttributeStatement></saml:Assertion></samlp:Response>

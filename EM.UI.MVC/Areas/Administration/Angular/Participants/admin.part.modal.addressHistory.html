@@ -1,0 +1,107 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">{{ctrl.label}}</h3>
+</div>
+<div class="modal-body">
+    <treasure-overlay-spinner active="ctrl.spinner.active">
+        <div ng-repeat="item in ctrl.historicalItems track by $index">
+            <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form form-group">
+                                <label class="control-label" for="phone">ADDRESS LINE 1</label>
+                                <input type="text" class="form-control input-sm" name="addressLine1" element-modifier="inputValModifier" ng-model="item.addressLine1" id="addressLine1" ng-change="ctrl.onChange(item)" />
+
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <label class="control-label" for="phone">CITY</label>
+                            <input type="text" class="form-control input-sm" name="city" element-modifier="inputValModifier" ng-model="item.city" id="city" ng-change="ctrl.onChange(item)" />
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="state">STATE</label>
+                                <select name="state" id="state" ng-model="item.state" class="form-control input-sm" element-modifier="inputValModifier" ng-change="ctrl.onChange(item); ctrl.updateDropdownsBasedOnSelection($index)"
+                                        ng-disabled="item.contactOptions.addressStates.length === 0"
+                                        ng-options="item.description as item.description for item in item.contactOptions.addressStates | orderBy: 'value'"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form form-group">
+                                <label class="control-label" for="phone">ADDRESS LINE 2</label>
+                                <input type="text" class="form-control input-sm" name="addressLine2" element-modifier="inputValModifier" ng-model="item.addressLine2" id="addressLine2" ng-change="ctrl.onChange(item)" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <label class="control-label" for="phone">ZIP CODE</label>
+                            <input type="text" class="form-control input-sm" name="postalCode" element-modifier="inputValModifier" ng-model="item.postalCode" id="postalCode" ng-change="ctrl.onChange(item)" />
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="district">REGION</label>
+                                <select name="district" id="district" ng-model="item.district" class="form-control input-sm" element-modifier="inputValModifier" ng-change="ctrl.onChange(item)"
+                                        ng-disabled="item.contactOptions.addressDistricts.length === 0"
+                                        ng-options="item.value as item.value for item in item.contactOptions.addressDistricts | orderBy: 'value'"></select>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form form-group">
+                                <label class="control-label" for="addressLine3">ADDRESS LINE 3</label>
+                                <input type="text" class="form-control input-sm" name="addressLine3" element-modifier="inputValModifier" ng-model="item.addressLine3" id="addressLine3" ng-change="ctrl.onChange(item)" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="region">COUNTRY</label>
+                                <select name="country" id="country" ng-model="item.country" class="form-control input-sm" element-modifier="inputValModifier" ng-change="ctrl.onChange(item); ctrl.updateDropdownsBasedOnSelection($index)"
+                                        ng-options="item.description as item.description for item in item.contactOptions.addressCountries | orderBy: 'value'"></select>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="phone">PHONE</label>
+                                <input type="text" class="form-control input-sm" name="phone" element-modifier="inputValModifier" ng-model="item.phone" id="phone" ng-change="ctrl.onChange(item)" />
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row" ng-if="item.addressType === 'Residential'">
+                        <div class="col-sm-6">
+                            <div class="form form-group">
+                                <label class="control-label" for="addressLine4">ADDRESS LINE 4</label>
+                                <input type="text" class="form-control input-sm" name="addressLine4" element-modifier="inputValModifier" ng-model="item.addressLine4" id="addressLine4" ng-change="ctrl.onChange(item)" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="residentialAddressAsOf">AS OF</label>
+                                <date-picker-input input-id="residentialAddressAsOf" input-name="residentialAddressAsOf" is-required="false" date-change="ctrl.onChange(item)"
+                                                   date-model="item.asOfDate"></date-picker-input>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 pull-right">
+                            <div class="form form-group">
+                                <button class="btn btn-primary" ng-disabled="item.historicalItems.length === 1" ng-click="ctrl.delete(item)">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.save()">Save</button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>

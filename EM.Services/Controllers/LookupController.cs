@@ -1,0 +1,367 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Web.Http;
+using System.Web.Http.Description;
+using AutoMapper;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Lookup;
+using EM.DTO.Lookup;
+using EM.Entities.Helpers;
+using EM.Entities.Results;
+using EM.Services.Attributes;
+using EM.Services.Helpers;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// Implementation of Look up service layer
+    /// </summary>
+    [RoutePrefix("lookup")]
+    public class LookupController : BaseController
+    {
+        private static readonly log4net.ILog Log =
+            log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+
+        private readonly ILookupRepository _lookupRepository;
+        private readonly ILookupValidationRepository _lookupValidationRepository;
+
+        /// <summary>
+        /// default ctor for assigning dependencies
+        /// </summary>
+        /// <param name="lookupRepository"></param>
+        /// <param name="lookupValidationRepository"></param>
+        public LookupController(ILookupRepository lookupRepository, ILookupValidationRepository lookupValidationRepository)
+        {
+            _lookupRepository = lookupRepository;
+            _lookupValidationRepository = lookupValidationRepository;
+        }
+
+        /// <summary>
+        /// Get lookups for the compnay id
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("categories")]
+        [ResponseType(typeof(List<LookupCategoryDTO>))]
+        public HttpResponseMessage GetCategories()
+        {
+            var categories = _lookupRepository.GetLookups(SessionVars.CompanyID, SessionVars.UserID);
+            if (categories == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest);
+            }
+
+            var dtos = Mapper.Map<List<LookupCategoryDTO>>(categories);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Get lookups for the compnay id
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("esppcategories")]
+        [ResponseType(typeof(List<LookupCategoryDTO>))]
+        public HttpResponseMessage GetEsppCategories()
+        {
+            var categories = _lookupRepository.GetEsppLookups(SessionVars.CompanyID, SessionVars.UserID);
+            if (categories == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest);
+            }
+
+            var dtos = Mapper.Map<List<LookupCategoryDTO>>(categories);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Get lookups for the compnay id and lookup category id
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("esppcategory/{lookupCategoryId:int}")]
+        [ResponseType(typeof(LookupCategoryDTO))]
+        public HttpResponseMessage GetEsppLookupByLookupCategory(int lookupCategoryId)
+        {
+            var categoryDomain = _lookupRepository.GetEsppLookupCategoriesByLookupId(lookupCategoryId, SessionVars.CompanyID);
+            if (categoryDomain == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest);
+            }
+
+            var dto = Mapper.Map<LookupCategoryDTO>(categoryDomain);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Get lookups for the compnay id and lookup category id
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("category/{lookupCategoryId:int}")]
+        [ResponseType(typeof(LookupCategoryDTO))]
+        public HttpResponseMessage GetLookupByLookupCategory(int lookupCategoryId)
+        {
+            var categoryDomain = _lookupRepository.GetLookupCategoriesByLookupId(lookupCategoryId, SessionVars.CompanyID);
+            if (categoryDomain == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest);
+            }
+
+            var dto = Mapper.Map<LookupCategoryDTO>(categoryDomain);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Get lookups for the compnay id and lookup category id
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{lookupValueId:int}")]
+        [ResponseType(typeof(LookupCategoryValueDTO))]
+        public HttpResponseMessage GetLookupCategoryValueDomainByLookupValueId(int lookupValueId)
+        {
+            var lookupDomain = _lookupRepository.GetLookupCategoryValueDomainByLookupValueId(lookupValueId, SessionVars.CompanyID);
+            if (lookupDomain == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest);
+            }
+
+            var dto = Mapper.Map<LookupCategoryValueDTO>(lookupDomain);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Create a Lookup
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("detail")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage SaveChanges(LookupCategoryValueDTO dto)
+        {
+
+            LookupCategoryValueDomain lookup;
+
+            try
+            {
+                lookup = Mapper.Map<LookupCategoryValueDomain>(dto);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while mapping DTO to Lookup Domain", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error creating Lookup Values.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = lookup.Save(_lookupRepository, _lookupValidationRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
+            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Create a Lookup
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("details")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage SaveAllChanges(LookupCategoryValueDTO dto)
+        {
+            LookupCategoryValueDomain lookup;
+
+            try
+            {
+                lookup = Mapper.Map<LookupCategoryValueDomain>(dto);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while lookup id to int", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error creating Lookup Values.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = _lookupRepository.SaveLookups(lookup.Id, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Delete a Lookup
+        /// </summary>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("detail/{lookupValueId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteLookup(int lookupValueId)
+        {
+            var result = _lookupRepository.DeleteLookup(lookupValueId, SessionVars.CompanyID);
+            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        }
+
+
+
+        /// <summary>
+        /// Delete a Lookup
+        /// </summary>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("details/{lookupId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteAllLookups(int lookupId)
+        {
+            var result = _lookupRepository.DeleteAllLookup(lookupId, SessionVars.CompanyID);
+            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Gets options for lookup
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("options")]
+        [ResponseType(typeof(LookupOptionsDTO))]
+        public HttpResponseMessage GetLookupOptions()
+        {
+            var options = _lookupRepository.GetLookupOptions(SessionVars.CompanyID);
+            var dto = Mapper.Map<LookupOptionsDTO>(options);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Get exchange rates for the company
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("rates")]
+        [ResponseType(typeof(List<LookupExchangeRateDateDTO>))]
+        public HttpResponseMessage GetExchangeRates()
+        {
+            var rates = _lookupRepository.GetExchangeRates(SessionVars.CompanyID);
+            if (rates == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest);
+            }
+
+            var dtos = Mapper.Map<List<LookupExchangeRateDateDTO>>(rates);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        ///// <summary>
+        ///// Get exchange rates for the company and datee
+        ///// </summary>
+        ///// <returns></returns>
+        //[HttpGet]
+        //[Route("rates/detail/{date}")]
+        //[ResponseType(typeof(List<LookupExchangeRateDateDTO>))]
+        //public HttpResponseMessage GetExchangeRateDetails(string date)
+        //{
+        //    var dt = DateTime.Parse(date);
+        //    var rates = _lookupRepository.GetExchangeRateDetails(dt, SessionVars.CompanyID);
+        //    if (rates == null)
+        //    {
+        //        return Request.CreateResponse(HttpStatusCode.BadRequest);
+        //    }
+
+        //    var dtos = Mapper.Map<List<LookupExchangeRateDateDTO>>(rates);
+        //    var response = Request.CreateResponseMessage(dtos);
+        //    return response;
+        //}
+
+        /// <summary>
+        /// Get exchange rates for the company and datee
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("rates/detail/{date:long}")]
+        [ResponseType(typeof(List<LookupExchangeRateDateDTO>))]
+        public HttpResponseMessage GetExchangeRateDetails(long date)
+        {
+            var dt = new DateTime(1970, 01, 01).AddMilliseconds(date);
+
+            var rates = _lookupRepository.GetExchangeRateDetails(dt, SessionVars.CompanyID);
+            if (rates == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest);
+            }
+
+            var dtos = Mapper.Map<List<LookupExchangeRateDateDTO>>(rates);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets exchange rate options
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rates/options")]
+        [ResponseType(typeof(ExchangeRateOptionsDTO))]
+        public HttpResponseMessage GetExchangeRateOptions()
+        {
+            var options = _lookupRepository.GetExhcangeRateOptions(SessionVars.CompanyID);
+            var dto = Mapper.Map<ExchangeRateOptionsDTO>(options);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Create a Lookup
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("rates/details")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage SaveExchangeRatesChanges(LookupExchangeRateChangesDTO dto)
+        {
+
+            LookupExchangeRateChanges exchangeRateChanges;
+
+            try
+            {
+                exchangeRateChanges = Mapper.Map<LookupExchangeRateChanges>(dto);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while mapping DTO to Lookup Domain", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error creating Lookup Values.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = exchangeRateChanges.Save(_lookupRepository, _lookupValidationRepository, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        }
+    }
+}

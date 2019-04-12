@@ -1,0 +1,36 @@
+﻿<div class="tabbedlist" ui-view="main">
+    <div class="row title-bar">
+        <div class="col-sm-4 pull-left">
+            <h1>Exchange Rates</h1>
+        </div>
+        <div class="col-sm-2 pull-right text-right">
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+    <div class="card card-default">
+        <div class="card-body">
+            <div class="row">
+                <div class="master-detail">
+                    <div class="col-sm-4 master">
+                        <div class="master-header">AS OF WEEK</div>
+                        <div class="master-body">
+                            <div ng-repeat="week in ctrl.weeks">
+                                <div class="master-item" ng-class="{'selected-item': ctrl.selectedWeekIndex == $index}" ng-click="ctrl.loadExchangeRates($index)">
+                                    {{week.displayAsOf}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-8 detail">
+                        <div class="detail-header">EXCHANGE RATES</div>
+                        <div class="detail-body">
+                            <div class="detail-item">
+                                <simple-list-page options="ctrl.gridOptions" rowactionfn="ctrl.viewDetail"></simple-list-page>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

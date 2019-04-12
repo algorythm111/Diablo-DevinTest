@@ -1,0 +1,1482 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Lookup;
+using EM.Entities.Companies;
+using EM.Entities.Lookups;
+using EM.Entities.Results;
+using EM.Utilities.Extensions;
+using Z.EntityFramework.Plus;
+
+
+namespace EM.Entities.Repositories
+{
+    public class LookupRepository : SessionInfoRepository, ILookupRepository
+    {
+        private static readonly log4net.ILog Log =
+            log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+
+        /// <summary>
+        /// constructor
+        /// </summary>
+        /// <param name="dbContext"></param>
+        public LookupRepository(IOracleContext dbContext) : base(dbContext)
+        {
+        }
+
+        /// <summary>
+        /// get all lookups with lookup category for the company
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        public IList<LookupCategoryDomain> GetLookups(int companyId, int userId)
+        {
+            using (var trans = context.Database.BeginTransaction())
+            {
+                var companyCategory =
+                context.BS__COMPANY_LOOKUP_CATEGORIES.FirstOrDefault(
+                    a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == 21);
+                if (companyCategory == null)
+                {
+                    context.BS__COMPANY_LOOKUP_CATEGORIES.Add(new BS__COMPANY_LOOKUP_CATEGORY
+                    {
+                        COMPANYID = companyId,
+                        LOOKUPCATEGORYID = 21,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId
+                    });
+
+                }
+
+
+                context.BS__LOOKUP_VALUES.Where(
+                    country =>
+                        country.COMPANYID == companyId && country.LOOKUPCATEGORYID == 6 &&
+                        !context.BS__LOOKUP_VALUES.Any(
+                            currency =>
+                                currency.LOOKUPCATEGORYID == 21 && currency.COMPANYID == companyId &&
+                                currency.VALUE == country.VALUE)).ForEach(
+                    country =>
+                    {
+
+                        var defaultCountry =
+                            context.BS__LOOKUP_VALUES.FirstOrDefault(
+                                a => a.COMPANYID == null && a.LOOKUPCATEGORYID == 21 && a.VALUE == country.VALUE);
+
+                        var key =
+                            context.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
+                                .FirstOrDefault();
+
+                        var entity = new BS__LOOKUP_VALUE
+                        {
+                            LOOKUPID = key,
+                            COMPANYID = companyId,
+                            LOOKUPCATEGORYID = 21,
+                            VALUE = country.VALUE,
+                            DESCRIPTION = defaultCountry?.DESCRIPTION,
+                            PARENTLOOKUPID = null,
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID = userId
+                        };
+                        context.BS__LOOKUP_VALUES.Add(entity);
+
+                    });
+
+                context.SaveChanges();
+
+                trans.Commit();
+            }
+
+
+
+
+
+
+            var lookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y").Select(a => new
+            {
+                Id = (int)a.LOOKUPCATEGORYID,
+                Category = a.LOOKUPCATEGORY,
+                ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
+                ParentCategory = a.BS__LOOKUP_CATEGORY2,
+                //LookupValues = a.BS__LOOKUP_VALUE.Where(b => b.COMPANYID == companyId).ToList(),
+            });
+
+            var categories = new List<LookupCategoryDomain>();
+
+            lookup.OrderBy(a => a.Category).ForEach(a => categories.Add(new LookupCategoryDomain
+            {
+                Id = a.Id,
+                Category = a.Category,
+                ParentLookupCategory =
+                    a.ParentCategory == null
+                        ? null
+                        : new LookupCategoryDomain
+                        {
+                            Id = (int)a.ParentCategory.LOOKUPCATEGORYID,
+                            Category = a.ParentCategory.LOOKUPCATEGORY
+                        },
+                LookupValues = new List<LookupValueDomain>()
+            }));
+
+            return categories;
+        }
+
+
+        /// <summary>
+        /// get all ESPP lookups with lookup category for the company
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        public IList<LookupCategoryDomain> GetEsppLookups(int companyId, int userId)
+        {
+
+            var lookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y" && (a.LOOKUPCATEGORYID == 29 || a.LOOKUPCATEGORYID == 33)).Select(a => new
+            {
+                Id = (int)a.LOOKUPCATEGORYID,
+                Category = a.LOOKUPCATEGORYID == 29? "ESPP Subscription Agreement Code" : a.LOOKUPCATEGORY,
+                ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
+                ParentCategory = a.BS__LOOKUP_CATEGORY2,
+            });
+
+            var categories = new List<LookupCategoryDomain>();
+
+            lookup.OrderBy(a => a.Category).ForEach(a => categories.Add(new LookupCategoryDomain
+            {
+                Id = a.Id,
+                Category = a.Category,
+                ParentLookupCategory =
+                    a.ParentCategory == null
+                        ? null
+                        : new LookupCategoryDomain
+                        {
+                            Id = (int)a.ParentCategory.LOOKUPCATEGORYID,
+                            Category = a.ParentCategory.LOOKUPCATEGORY
+                        },
+                LookupValues = new List<LookupValueDomain>()
+            }));
+
+            return categories;
+        }
+        /// <summary>
+        /// get lookup all categories and lookup values for a category
+        /// </summary>
+        /// <param name="lookupCategoryId"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        public LookupCategoryDomain GetEsppLookupCategoriesByLookupId(int lookupCategoryId, int companyId)
+        {
+            if (lookupCategoryId == 29)
+            {
+                var lookup =
+                    context.BS__LOOKUP_CATEGORIES.Where(x => x.LOOKUPCATEGORYID == lookupCategoryId).Select(a => new
+                    {
+                        Id = (int)a.LOOKUPCATEGORYID,
+                        Category = a.LOOKUPCATEGORY,
+                        ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
+                        ParentCategory = a.BS__LOOKUP_CATEGORY2,
+                        LookupValues = (from v in context.BS__LOOKUP_VALUES
+                                        join ct in context.EMS_LOOKUP_CATEGORY_TYPES on v.LOOKUPID equals ct.LOOKUPID
+                                        where v.LOOKUPCATEGORYID == lookupCategoryId && v.COMPANYID == companyId && ct.TYPE == "ESPP"
+                                        select new
+                                        {
+                                            LOOKUPID = v.LOOKUPID,
+                                            VALUE = v.VALUE,
+                                            DESCRIPTION = v.DESCRIPTION,
+                                        //parent = v.BS__LOOKUP_VALUE2,
+                                        parentLOOKUPID = v.BS__LOOKUP_VALUE2 == null ? 0 : v.BS__LOOKUP_VALUE2.LOOKUPID,
+                                            parentVALUE = v.BS__LOOKUP_VALUE2.VALUE,
+                                            parentDESCRIPTION = v.BS__LOOKUP_VALUE2.DESCRIPTION
+
+                                        }
+                                        ).ToList()
+                    }).First();
+                var category = lookup == null
+                ? new LookupCategoryDomain()
+                : new LookupCategoryDomain
+                {
+                    Id = lookup.Id,
+                    Category = lookup.Category,
+                    ParentLookupCategory = lookup.ParentCategory == null
+                        ? null
+                        : new LookupCategoryDomain
+                        {
+                            Id = (int)lookup.ParentCategory.LOOKUPCATEGORYID,
+                            Category = lookup.ParentCategory.LOOKUPCATEGORY
+                        },
+                    LookupValues =
+                        lookup.LookupValues == null || !lookup.LookupValues.Any()
+                            ? new List<LookupValueDomain>()
+                            : lookup.LookupValues.Select(
+                                b =>
+                                    new LookupValueDomain
+                                    {
+                                        Id = (int)b.LOOKUPID,
+                                        Value = b.VALUE,
+                                        Description = b.DESCRIPTION,
+                                        ParentLookupValue = b.parentLOOKUPID == 0
+                                            ? null
+                                            : new LookupValueDomain
+                                            {
+                                                Id = b.parentLOOKUPID.ToInt(),
+                                                Value = b.parentVALUE,
+                                                Description = b.parentDESCRIPTION
+                                            }
+                                    }).ToList()
+                };
+
+                return category;
+            }
+            else if (lookupCategoryId == 33)
+            {
+                var lookup =
+                    context.BS__LOOKUP_CATEGORIES.Where(x => x.LOOKUPCATEGORYID == lookupCategoryId).Select(a => new
+                    {
+                        Id = (int)a.LOOKUPCATEGORYID,
+                        Category = a.LOOKUPCATEGORY,
+                        ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
+                        ParentCategory = a.BS__LOOKUP_CATEGORY2,
+                        LookupValues = a.BS__LOOKUP_VALUE.Where(b => b.COMPANYID == companyId).ToList(),
+                    }).First();
+
+                var category = lookup == null
+                ? new LookupCategoryDomain()
+                : new LookupCategoryDomain
+                {
+                    Id = lookup.Id,
+                    Category = lookup.Category,
+                    ParentLookupCategory = lookup.ParentCategory == null
+                        ? null
+                        : new LookupCategoryDomain
+                        {
+                            Id = (int)lookup.ParentCategory.LOOKUPCATEGORYID,
+                            Category = lookup.ParentCategory.LOOKUPCATEGORY
+                        },
+                    LookupValues =
+                        lookup.LookupValues == null || !lookup.LookupValues.Any()
+                            ? new List<LookupValueDomain>()
+                            : lookup.LookupValues.Select(
+                                b =>
+                                    new LookupValueDomain
+                                    {
+                                        Id = (int)b.LOOKUPID,
+                                        Value = b.VALUE,
+                                        Description = b.DESCRIPTION,
+                                        ParentLookupValue = b.BS__LOOKUP_VALUE2 == null
+                                            ? null
+                                            : new LookupValueDomain
+                                            {
+                                                Id = (int)b.BS__LOOKUP_VALUE2.LOOKUPID,
+                                                Value = b.BS__LOOKUP_VALUE2.VALUE,
+                                                Description = b.BS__LOOKUP_VALUE2.DESCRIPTION
+                                            }
+                                    }).ToList()
+                };
+
+                return category;
+            }
+            else
+            {
+                return new LookupCategoryDomain();
+            }
+           
+        }
+
+
+
+        /// <summary>
+        /// get lookup all categories and lookup values for a category
+        /// </summary>
+        /// <param name="lookupCategoryId"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        public LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId)
+        {
+
+            var lookup =
+                context.BS__LOOKUP_CATEGORIES.Where(x => x.LOOKUPCATEGORYID == lookupCategoryId).Select(a => new
+                {
+                    Id = (int)a.LOOKUPCATEGORYID,
+                    Category = a.LOOKUPCATEGORY,
+                    ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
+                    ParentCategory = a.BS__LOOKUP_CATEGORY2,
+                    LookupValues = a.BS__LOOKUP_VALUE.Where(b => b.COMPANYID == companyId).ToList(),
+                }).First();
+
+            var category = lookup == null
+                ? new LookupCategoryDomain()
+                : new LookupCategoryDomain
+                {
+                    Id = lookup.Id,
+                    Category = lookup.Category,
+                    ParentLookupCategory = lookup.ParentCategory == null
+                        ? null
+                        : new LookupCategoryDomain
+                        {
+                            Id = (int)lookup.ParentCategory.LOOKUPCATEGORYID,
+                            Category = lookup.ParentCategory.LOOKUPCATEGORY
+                        },
+                    LookupValues =
+                        lookup.LookupValues == null || !lookup.LookupValues.Any()
+                            ? new List<LookupValueDomain>()
+                            : lookup.LookupValues.Select(
+                                b =>
+                                    new LookupValueDomain
+                                    {
+                                        Id = (int)b.LOOKUPID,
+                                        Value = b.VALUE,
+                                        Description = b.DESCRIPTION,
+                                        ParentLookupValue = b.BS__LOOKUP_VALUE2 == null
+                                            ? null
+                                            : new LookupValueDomain
+                                            {
+                                                Id = (int)b.BS__LOOKUP_VALUE2.LOOKUPID,
+                                                Value = b.BS__LOOKUP_VALUE2.VALUE,
+                                                Description = b.BS__LOOKUP_VALUE2.DESCRIPTION
+                                            }
+                                    }).ToList()
+                };
+
+            return category;
+        }
+
+        /// <summary>
+        /// get a lookup category and look up value domain for a lookup value id
+        /// </summary>
+        /// <param name="lookupValueId"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        public LookupCategoryValueDomain GetLookupCategoryValueDomainByLookupValueId(int lookupValueId, int companyId)
+        {
+
+            var lookup =
+                context.BS__LOOKUP_VALUES.FirstOrDefault(a => a.LOOKUPID == lookupValueId && a.COMPANYID == companyId);
+
+            if (lookup == null) return new LookupCategoryValueDomain();
+
+            var lookValue = new LookupCategoryValueDomain
+            {
+                Id = (int)lookup.LOOKUPCATEGORYID,
+                Category = lookup.BS__LOOKUP_CATEGORY.LOOKUPCATEGORY,
+                LookupValueId = (int?)lookup.LOOKUPID,
+                Value = lookup.VALUE,
+                Description = lookup.DESCRIPTION,
+                ParentLookupValueId = (int?)lookup.PARENTLOOKUPID,
+                ParentLookupValue = lookup.BS__LOOKUP_VALUE2?.VALUE
+            };
+
+            return lookValue;
+
+        }
+
+        /// <summary>
+        /// get look up options
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        public LookupOptions GetLookupOptions(int companyId)
+        {
+            var futures = new
+            {
+                Categories = GetCategories(),
+                Countries = GetCountries(companyId),
+                CountryCurrenyCountries = GetCountryCurrencyCountries(companyId),
+                LookupState = GetStates(companyId),
+                DistrictStateCountries = GetStatesAndCountriesForDistrictRegion(companyId),
+                StockExchanges = GetStockExchange(companyId),
+            };
+
+            var options = new LookupOptions
+            {
+                Categories = futures.Categories.ToDictionary(a=>(int)a.LOOKUPCATEGORYID, a=>a.LOOKUPCATEGORY),
+                Countries = futures.Countries.ToDictionary(a=>a.VALUE, a=>a.DESCRIPTION),
+                CountryCurrenyCountries = futures.CountryCurrenyCountries.ToDictionary(a => a.VALUE, a => a.DESCRIPTION),
+                LookupState = new LookupState {States = futures.LookupState.Item1.ToDictionary(a=>a.VALUE, a=>a.DESCRIPTION), Countries = futures.LookupState.Item2.ToDictionary(a => (int)a.LOOKUPID, a => a.DESCRIPTION)},
+                DistrictStateCountries = futures.DistrictStateCountries.ToDictionary(a=>(int)a.LOOKUPID, a=>$"{(string.IsNullOrEmpty(a.VALUE.Trim()) ? "- None -" : a.DESCRIPTION)}, {a.BS__LOOKUP_VALUE2.DESCRIPTION}"),
+                StockExchanges = futures.StockExchanges.ToDictionary(a=>a.VALUE, a=>a.DESCRIPTION)
+            };
+
+            return options;
+        }
+
+        /// <summary>
+        /// Get Exchange Rate options
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        public ExchangeRateOptions GetExhcangeRateOptions(int companyId)
+        {
+
+            var options = new ExchangeRateOptions
+            {
+                CountryCurrencies = GetCountryCurrency(companyId)
+            };
+
+            return options;
+        }
+
+        /// <summary>
+        /// Save exchange rates
+        /// </summary>
+        /// <param name="exchangeRates"></param>
+        /// <param name="compnayId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        public ISaveResult SaveExchangeRates(LookupExchangeRateChanges exchangeRates, int compnayId, int userId)
+        {
+            var result = new SaveResult();
+
+            if (exchangeRates.State.Equals("new"))
+            {
+                using (var trans = context.Database.BeginTransaction())
+                {
+
+                    context.EMS_CURRENCY_EXCHANGE_RATES.AddRange(
+                        exchangeRates.Data.Where(a => a.ExchangeRate.HasValue)
+                            .Select(a => new EMS_CURRENCY_EXCHANGE_RATE
+                            {
+                                ASOFDATE = a.AsOf.Date,
+                                COMPANYID = compnayId,
+                                COUNTRYCODE = a.CountryCode,
+                                EXCHANGERATE = a.ExchangeRate.GetValueOrDefault(),
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = userId
+                            }));
+
+                    try
+                    {
+                        result.RecordsChanged += context.SaveChanges();
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("Database error saving Exchange Rates", ex);
+                        result.Errors.Add("Error while saving Exchange Rates");
+                        trans.Rollback();
+                        return result;
+                    }
+                    trans.Commit();
+                }
+            }
+            else
+            {
+                using (var trans = context.Database.BeginTransaction())
+                {
+
+                    exchangeRates.Data.Where(a => !a.ExchangeRate.HasValue).ForEach(invalidRate =>
+                    {
+                        var entity =
+                            context.EMS_CURRENCY_EXCHANGE_RATES.FirstOrDefault(
+                                currency =>
+                                    currency.COMPANYID == compnayId &&
+                                    currency.COUNTRYCODE == invalidRate.CountryCode &&
+                                    currency.ASOFDATE == invalidRate.AsOf);
+
+                        if (entity == null) return;
+                        context.EMS_CURRENCY_EXCHANGE_RATES.Remove(entity);
+                    });
+
+                    exchangeRates.Data.Where(a => a.ExchangeRate.HasValue).ForEach(rate =>
+                    {
+                        var entity =
+                            context.EMS_CURRENCY_EXCHANGE_RATES.FirstOrDefault(
+                                currency =>
+                                    currency.COMPANYID == compnayId && currency.COUNTRYCODE == rate.CountryCode &&
+                                    currency.ASOFDATE == rate.AsOf);
+
+                        if (entity == null)
+                        {
+                            context.EMS_CURRENCY_EXCHANGE_RATES.Add(new EMS_CURRENCY_EXCHANGE_RATE
+                            {
+                                ASOFDATE = rate.AsOf.Date,
+                                COMPANYID = compnayId,
+                                COUNTRYCODE = rate.CountryCode,
+                                EXCHANGERATE = rate.ExchangeRate.GetValueOrDefault(),
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = userId
+
+                            });
+                            return;
+                        }
+                        if (entity.EXCHANGERATE == rate.ExchangeRate.GetValueOrDefault()) return;
+                        entity.EXCHANGERATE = rate.ExchangeRate.GetValueOrDefault();
+                        entity.LASTMODDATETIME = DateTime.Now;
+                        entity.LASTMODUSERID = userId;
+                    });
+
+                    try
+                    {
+                        result.RecordsChanged += context.SaveChanges();
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("Database error saving Exchange Rates", ex);
+                        result.Errors.Add("Error while saving Exchange Rates");
+                        trans.Rollback();
+                        return result;
+                    }
+                    trans.Commit();
+                }
+            }
+            return result;
+        }
+
+        public List<LookupExchangeRateDate> GetExchangeRates(int companyId)
+        {
+
+            var rates = context.EMS_CURRENCY_EXCHANGE_RATES.Where(a => a.COMPANYID == companyId).Select(a => new
+            {
+                AsOf = a.ASOFDATE,
+                CountryCode = a.COUNTRYCODE,
+                ExchangeRate = a.EXCHANGERATE
+            }).ToList();
+
+
+            var lookups =
+                context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 21 && a.COMPANYID == companyId && a.VALUE != "USA" && a.DESCRIPTION != null).Where(a=>a.DESCRIPTION.Length > 0)
+                    .Join(context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 6 && a.COMPANYID == companyId),
+                        currency => currency.VALUE,
+                        country => country.VALUE, (currency, country) => new
+                        {
+                            CountryCode = country.VALUE,
+                            Country = country.DESCRIPTION,
+                            CurrencyDescription = currency.DESCRIPTION
+                        }).ToList();
+
+
+            if (!rates.Any())
+            {
+                var date = DateTime.Now.Date;
+                var dateRange =
+                    date.StartOfWeek(DayOfWeek.Sunday)
+                        .GetDateRangeTo(date.EndOfWeek(DayOfWeek.Saturday).AddDays(1))
+                        .ToList();
+
+                var noRatesList = new LookupExchangeRateDate()
+                {
+                    DisplayAsOf = $"{date.StartOfWeek(DayOfWeek.Sunday):MM/dd/yyyy} - {date.EndOfWeek(DayOfWeek.Saturday):MM/dd/yyyy}",
+                    DateRange = dateRange,
+                    ExchangeRates = new List<LookupExchangeRate>()
+                };
+
+                lookups.ForEach(country =>
+                {
+                    var countryExchangeRate = new LookupExchangeRate
+                    {
+                        CountryCode = country.CountryCode,
+                        Country = country.Country,
+                        CurrencyDescription = $"{country.CurrencyDescription.Split(new[] { "|" }, StringSplitOptions.None)[2]} ({country.Country})",
+                        Sunday = new LookupExchangeRateDetail { AsOf = dateRange[0], ExchangeRate = null },
+                        Monday = new LookupExchangeRateDetail { AsOf = dateRange[1], ExchangeRate = null },
+                        Tuesday = new LookupExchangeRateDetail { AsOf = dateRange[2], ExchangeRate = null },
+                        Wednesday = new LookupExchangeRateDetail { AsOf = dateRange[3], ExchangeRate = null },
+                        Thursday = new LookupExchangeRateDetail { AsOf = dateRange[4], ExchangeRate = null },
+                        Friday = new LookupExchangeRateDetail { AsOf = dateRange[5], ExchangeRate = null },
+                        Saturday = new LookupExchangeRateDetail { AsOf = dateRange[6], ExchangeRate = null }
+                    };
+
+                    noRatesList.ExchangeRates.Add(countryExchangeRate);
+                });
+
+                return new List<LookupExchangeRateDate> {noRatesList};
+
+            }
+
+            var result1 = (from rate in rates
+                           from lookup in lookups
+                           select new
+                           {
+                               lookup.CountryCode,
+                               lookup.Country,
+                               CurrencyDescription = $"{lookup.CurrencyDescription.Split(new[] { "|" }, StringSplitOptions.None)[2]} ({lookup.Country})",
+                               DisplayAsOf = $"{rate.AsOf.StartOfWeek(DayOfWeek.Sunday):MM/dd/yyyy} - {rate.AsOf.EndOfWeek(DayOfWeek.Saturday):MM/dd/yyyy}",
+                               DateRange = rate.AsOf.StartOfWeek(DayOfWeek.Sunday).GetDateRangeTo(rate.AsOf.EndOfWeek(DayOfWeek.Saturday).AddDays(1)).ToList(),
+                               rate.AsOf,
+                               ExchangeRate = lookup.CountryCode == rate.CountryCode ? rate.ExchangeRate : (decimal?)null
+                           }).OrderBy(a => a.DisplayAsOf).ThenBy(a => a.AsOf).ToList();
+
+
+            var result2 = result1.GroupBy(a => a.DisplayAsOf).Select(a =>
+            {
+                var firstOrDefault = a.FirstOrDefault(b => b.DisplayAsOf == a.Key);
+                if (firstOrDefault != null)
+                    return new
+                    {
+                        DisplayAsOf = a.Key,
+                        firstOrDefault.DateRange,
+                        List = a.Select(b => new
+                        {
+                            b.CountryCode,
+                            b.Country,
+                            b.CurrencyDescription,
+                            b.AsOf,
+                            b.AsOf.DayOfWeek,
+                            b.ExchangeRate
+                        }).ToList()
+                    };
+                return null;
+            }).ToList();
+
+            var entities = result2.Select(a => new LookupExchangeRateDate
+            {
+                DisplayAsOf = a.DisplayAsOf,
+                DateRange = a.DateRange,
+                ExchangeRates = a.List.GroupBy(b => new { b.CountryCode, b.Country, b.CurrencyDescription }).Select(b =>
+                   {
+                       var sunday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Sunday).ToList();
+                       DateTime sundayAsOf;
+                       var sundayRate = (decimal?)null;
+                       if (sunday.Any())
+                       {
+                           sundayAsOf = sunday.Max(c => c.AsOf);
+                           sundayRate = sunday.Max(c => c.ExchangeRate);
+                       }
+                       else
+                       {
+                           sundayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Sunday).Date;
+                       }
+
+                       var monday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Monday).ToList();
+                       DateTime mondayAsOf;
+                       var mondayRate = (decimal?)null;
+                       if (monday.Any())
+                       {
+                           mondayAsOf = monday.Max(c => c.AsOf);
+                           mondayRate = monday.Max(c => c.ExchangeRate);
+                       }
+                       else
+                       {
+                           mondayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Monday).Date;
+                       }
+
+                       var tuesday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Tuesday).ToList();
+                       DateTime tuesdayAsOf;
+                       var tuesdayRate = (decimal?)null;
+                       if (tuesday.Any())
+                       {
+                           tuesdayAsOf = tuesday.Max(c => c.AsOf);
+                           tuesdayRate = tuesday.Max(c => c.ExchangeRate);
+                       }
+                       else
+                       {
+                           tuesdayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Tuesday).Date;
+                       }
+
+                       var wednesday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Wednesday).ToList();
+                       DateTime wednesdayAsOf;
+                       var wednesdayRate = (decimal?)null;
+                       if (wednesday.Any())
+                       {
+                           wednesdayAsOf = wednesday.Max(c => c.AsOf);
+                           wednesdayRate = wednesday.Max(c => c.ExchangeRate);
+                       }
+                       else
+                       {
+                           wednesdayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Wednesday).Date;
+                       }
+
+                       var thursday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Thursday).ToList();
+                       DateTime thursdayAsOf;
+                       var thursdayRate = (decimal?)null;
+                       if (thursday.Any())
+                       {
+                           thursdayAsOf = thursday.Max(c => c.AsOf);
+                           thursdayRate = thursday.Max(c => c.ExchangeRate);
+                       }
+                       else
+                       {
+                           thursdayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Thursday).Date;
+                       }
+
+                       var friday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Friday).ToList();
+                       DateTime fridayAsOf;
+                       var fridayRate = (decimal?)null;
+                       if (friday.Any())
+                       {
+                           fridayAsOf = friday.Max(c => c.AsOf);
+                           fridayRate = friday.Max(c => c.ExchangeRate);
+                       }
+                       else
+                       {
+                           fridayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Friday).Date;
+                       }
+
+                       var saturday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Saturday).ToList();
+                       DateTime saturdayAsOf;
+                       var saturdayRate = (decimal?)null;
+                       if (saturday.Any())
+                       {
+                           saturdayAsOf = saturday.Max(c => c.AsOf);
+                           saturdayRate = saturday.Max(c => c.ExchangeRate);
+                       }
+                       else
+                       {
+                           saturdayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Saturday).Date;
+                       }
+
+                       return new LookupExchangeRate
+                       {
+                           CountryCode = b.Key.CountryCode,
+                           Country = b.Key.Country,
+                           CurrencyDescription = b.Key.CurrencyDescription,
+                           Sunday = new LookupExchangeRateDetail { AsOf = sundayAsOf, ExchangeRate = sundayRate },
+                           Monday = new LookupExchangeRateDetail { AsOf = mondayAsOf, ExchangeRate = mondayRate },
+                           Tuesday = new LookupExchangeRateDetail { AsOf = tuesdayAsOf, ExchangeRate = tuesdayRate },
+                           Wednesday = new LookupExchangeRateDetail { AsOf = wednesdayAsOf, ExchangeRate = wednesdayRate },
+                           Thursday = new LookupExchangeRateDetail { AsOf = thursdayAsOf, ExchangeRate = thursdayRate },
+                           Friday = new LookupExchangeRateDetail { AsOf = fridayAsOf, ExchangeRate = fridayRate },
+                           Saturday = new LookupExchangeRateDetail { AsOf = saturdayAsOf, ExchangeRate = saturdayRate }
+                       };
+                   }).OrderBy(b => b.Country).ToList()
+            }).OrderByDescending(a => a.DisplayAsOf).ToList();
+
+
+            return entities;
+        }
+
+        public List<LookupExchangeRateDate> GetExchangeRateDetails(DateTime date, int companyId)
+        {
+            var startDate = date.StartOfWeek(DayOfWeek.Sunday);
+            var endDate = date.EndOfWeek(DayOfWeek.Saturday);
+
+            var rates =
+                context.EMS_CURRENCY_EXCHANGE_RATES.Where(
+                    a => a.COMPANYID == companyId && a.ASOFDATE >= startDate && a.ASOFDATE <= endDate).Select(a => new
+                    {
+                        AsOf = a.ASOFDATE,
+                        CountryCode = a.COUNTRYCODE,
+                        ExchangeRate = a.EXCHANGERATE
+                    }).ToList();
+
+
+            var lookups =
+                context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 21 && a.COMPANYID == companyId && a.VALUE != "USA").Where(a => a.DESCRIPTION.Length > 0)
+                    .Join(context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 6 && a.COMPANYID == companyId),
+                        currency => currency.VALUE,
+                        country => country.VALUE, (currency, country) => new
+                        {
+                            CountryCode = country.VALUE,
+                            Country = country.DESCRIPTION,
+                            CurrencyDescription = currency.DESCRIPTION
+                        }).ToList();
+
+
+            if (!rates.Any())
+            {
+                var dateRange =
+                    date.StartOfWeek(DayOfWeek.Sunday)
+                        .GetDateRangeTo(date.EndOfWeek(DayOfWeek.Saturday).AddDays(1))
+                        .ToList();
+
+                var noRatesList = new LookupExchangeRateDate()
+                {
+                    DisplayAsOf = $"{date.StartOfWeek(DayOfWeek.Sunday):MM/dd/yyyy} - {date.EndOfWeek(DayOfWeek.Saturday):MM/dd/yyyy}",
+                    DateRange = dateRange,
+                    ExchangeRates = new List<LookupExchangeRate>()
+                };
+
+                lookups.ForEach(country =>
+                {
+                    var countryExchangeRate = new LookupExchangeRate
+                    {
+                        CountryCode = country.CountryCode,
+                        Country = country.Country,
+                        CurrencyDescription = $"{country.CurrencyDescription.Split(new[] { "|" }, StringSplitOptions.None)[2]} ({country.Country})",
+                        Sunday = new LookupExchangeRateDetail { AsOf = dateRange[0], ExchangeRate = null },
+                        Monday = new LookupExchangeRateDetail { AsOf = dateRange[1], ExchangeRate = null },
+                        Tuesday = new LookupExchangeRateDetail { AsOf = dateRange[2], ExchangeRate = null },
+                        Wednesday = new LookupExchangeRateDetail { AsOf = dateRange[3], ExchangeRate = null },
+                        Thursday = new LookupExchangeRateDetail { AsOf = dateRange[4], ExchangeRate = null },
+                        Friday = new LookupExchangeRateDetail { AsOf = dateRange[5], ExchangeRate = null },
+                        Saturday = new LookupExchangeRateDetail { AsOf = dateRange[6], ExchangeRate = null }
+                    };
+
+                    noRatesList.ExchangeRates.Add(countryExchangeRate);
+                });
+
+                return new List<LookupExchangeRateDate> { noRatesList };
+
+            }
+
+            var result1 = (from rate in rates
+                           from lookup in lookups
+                           select new
+                           {
+                               lookup.CountryCode,
+                               lookup.Country,
+                               CurrencyDescription = $"{lookup.CurrencyDescription.Split(new[] { "|" }, StringSplitOptions.None)[2]} ({lookup.Country})",
+                               DisplayAsOf = $"{rate.AsOf.StartOfWeek(DayOfWeek.Sunday):MM/dd/yyyy} - {rate.AsOf.EndOfWeek(DayOfWeek.Saturday):MM/dd/yyyy}",
+                               DateRange = rate.AsOf.StartOfWeek(DayOfWeek.Sunday).GetDateRangeTo(rate.AsOf.EndOfWeek(DayOfWeek.Saturday).AddDays(1)).ToList(),
+                               rate.AsOf,
+                               ExchangeRate = lookup.CountryCode == rate.CountryCode ? rate.ExchangeRate : (decimal?)null
+                           }).OrderBy(a => a.DisplayAsOf).ThenBy(a => a.AsOf).ToList();
+
+
+            var result2 = result1.GroupBy(a => a.DisplayAsOf).Select(a =>
+            {
+                var firstOrDefault = a.FirstOrDefault(b => b.DisplayAsOf == a.Key);
+                if (firstOrDefault != null)
+                    return new
+                    {
+                        DisplayAsOf = a.Key,
+                        firstOrDefault.DateRange,
+                        List = a.Select(b => new
+                        {
+                            b.CountryCode,
+                            b.Country,
+                            b.CurrencyDescription,
+                            b.AsOf,
+                            b.AsOf.DayOfWeek,
+                            b.ExchangeRate
+                        }).ToList()
+                    };
+                return null;
+            }).ToList();
+
+            var entities = result2.Select(a => new LookupExchangeRateDate
+            {
+                DisplayAsOf = a.DisplayAsOf,
+                DateRange = a.DateRange,
+                ExchangeRates = a.List.GroupBy(b => new { b.CountryCode, b.Country, b.CurrencyDescription }).Select(b =>
+                {
+                    var sunday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Sunday).ToList();
+                    DateTime sundayAsOf;
+                    var sundayRate = (decimal?)null;
+                    if (sunday.Any())
+                    {
+                        sundayAsOf = sunday.Max(c => c.AsOf);
+                        sundayRate = sunday.Max(c => c.ExchangeRate);
+                    }
+                    else
+                    {
+                        sundayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Sunday).Date;
+                    }
+
+                    var monday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Monday).ToList();
+                    DateTime mondayAsOf;
+                    var mondayRate = (decimal?)null;
+                    if (monday.Any())
+                    {
+                        mondayAsOf = monday.Max(c => c.AsOf);
+                        mondayRate = monday.Max(c => c.ExchangeRate);
+                    }
+                    else
+                    {
+                        mondayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Monday).Date;
+                    }
+
+                    var tuesday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Tuesday).ToList();
+                    DateTime tuesdayAsOf;
+                    var tuesdayRate = (decimal?)null;
+                    if (tuesday.Any())
+                    {
+                        tuesdayAsOf = tuesday.Max(c => c.AsOf);
+                        tuesdayRate = tuesday.Max(c => c.ExchangeRate);
+                    }
+                    else
+                    {
+                        tuesdayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Tuesday).Date;
+                    }
+
+                    var wednesday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Wednesday).ToList();
+                    DateTime wednesdayAsOf;
+                    var wednesdayRate = (decimal?)null;
+                    if (wednesday.Any())
+                    {
+                        wednesdayAsOf = wednesday.Max(c => c.AsOf);
+                        wednesdayRate = wednesday.Max(c => c.ExchangeRate);
+                    }
+                    else
+                    {
+                        wednesdayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Wednesday).Date;
+                    }
+
+                    var thursday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Thursday).ToList();
+                    DateTime thursdayAsOf;
+                    var thursdayRate = (decimal?)null;
+                    if (thursday.Any())
+                    {
+                        thursdayAsOf = thursday.Max(c => c.AsOf);
+                        thursdayRate = thursday.Max(c => c.ExchangeRate);
+                    }
+                    else
+                    {
+                        thursdayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Thursday).Date;
+                    }
+
+                    var friday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Friday).ToList();
+                    DateTime fridayAsOf;
+                    var fridayRate = (decimal?)null;
+                    if (friday.Any())
+                    {
+                        fridayAsOf = friday.Max(c => c.AsOf);
+                        fridayRate = friday.Max(c => c.ExchangeRate);
+                    }
+                    else
+                    {
+                        fridayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Friday).Date;
+                    }
+
+                    var saturday = b.Where(c => c.AsOf.DayOfWeek == DayOfWeek.Saturday).ToList();
+                    DateTime saturdayAsOf;
+                    var saturdayRate = (decimal?)null;
+                    if (saturday.Any())
+                    {
+                        saturdayAsOf = saturday.Max(c => c.AsOf);
+                        saturdayRate = saturday.Max(c => c.ExchangeRate);
+                    }
+                    else
+                    {
+                        saturdayAsOf = a.DateRange.FirstOrDefault(c => c.Date.DayOfWeek == DayOfWeek.Saturday).Date;
+                    }
+
+                    return new LookupExchangeRate
+                    {
+                        CountryCode = b.Key.CountryCode,
+                        Country = b.Key.Country,
+                        CurrencyDescription = b.Key.CurrencyDescription,
+                        Sunday = new LookupExchangeRateDetail { AsOf = sundayAsOf, ExchangeRate = sundayRate },
+                        Monday = new LookupExchangeRateDetail { AsOf = mondayAsOf, ExchangeRate = mondayRate },
+                        Tuesday = new LookupExchangeRateDetail { AsOf = tuesdayAsOf, ExchangeRate = tuesdayRate },
+                        Wednesday = new LookupExchangeRateDetail { AsOf = wednesdayAsOf, ExchangeRate = wednesdayRate },
+                        Thursday = new LookupExchangeRateDetail { AsOf = thursdayAsOf, ExchangeRate = thursdayRate },
+                        Friday = new LookupExchangeRateDetail { AsOf = fridayAsOf, ExchangeRate = fridayRate },
+                        Saturday = new LookupExchangeRateDetail { AsOf = saturdayAsOf, ExchangeRate = saturdayRate }
+                    };
+                }).OrderBy(b => b.Country).ToList()
+            }).OrderByDescending(a => a.DisplayAsOf).ToList();
+
+
+            return entities;
+
+        }
+
+        private QueryFutureEnumerable<BS__LOOKUP_CATEGORY> GetCategories()
+        {
+            var categories = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y");
+            return categories.Future();
+        }
+
+        private QueryFutureEnumerable<BS__LOOKUP_VALUE> GetCountries(int companyId)
+        {
+            var lookupCountries =
+                context.BS__LOOKUP_VALUES.Where(
+                    a =>
+                        a.COMPANYID == null && a.LOOKUPCATEGORYID == 6 &&
+                        !context.BS__LOOKUP_VALUES.Where(b => b.COMPANYID == companyId && b.LOOKUPCATEGORYID == 6)
+                            .Any(b => b.VALUE == a.VALUE));
+
+            return lookupCountries.Future();
+        }
+
+        private QueryFutureEnumerable<BS__LOOKUP_VALUE> GetCountryCurrencyCountries(int companyId)
+        {
+            var lookupCountries =
+                context.BS__LOOKUP_VALUES.Where(
+                    a =>
+                        a.COMPANYID == null && a.LOOKUPCATEGORYID == 6 &&
+                        !context.BS__LOOKUP_VALUES.Where(b => b.COMPANYID == companyId && b.LOOKUPCATEGORYID == 21)
+                            .Any(b => b.VALUE == a.VALUE));
+
+            return lookupCountries.Future();
+        }
+
+        //private LookupState GetStates(int companyId)
+        //{
+        //    var lookupStates = new Dictionary<string, string>();
+        //    var lookupCountries = new Dictionary<int, string>();
+
+        //    context.BS__LOOKUP_VALUE_CATALOGS.Where(
+        //        a =>
+        //            a.LOOKUPCATEGORYID == 1 &&
+        //            !context.BS__LOOKUP_VALUES.Where(b => b.COMPANYID == companyId && b.LOOKUPCATEGORYID == 1)
+        //                .Any(b => b.VALUE == a.VALUE)).ForEach(a => lookupStates.Add(a.VALUE, a.DESCRIPTION));
+
+        //    context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 6 && a.COMPANYID == companyId)
+        //        .ForEach(a => lookupCountries.Add((int)a.LOOKUPID, a.DESCRIPTION));
+
+        //    var lookupState = new LookupState { States = lookupStates, Countries = lookupCountries };
+        //    return lookupState;
+
+        //}
+
+        private Tuple<QueryFutureEnumerable<BS__LOOKUP_VALUE_CATALOG>, QueryFutureEnumerable<BS__LOOKUP_VALUE>> GetStates(int companyId)
+        {
+            var lookupStates =
+                context.BS__LOOKUP_VALUE_CATALOGS.Where(
+                    a =>
+                        a.LOOKUPCATEGORYID == 1 &&
+                        !context.BS__LOOKUP_VALUES.Where(b => b.COMPANYID == companyId && b.LOOKUPCATEGORYID == 1)
+                            .Any(b => b.VALUE == a.VALUE));
+
+            var lookupCountries = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 6 && a.COMPANYID == companyId);
+
+            var lookupState = Tuple.Create(lookupStates.Future(), lookupCountries.Future());
+            return lookupState;
+
+        }
+
+        private QueryFutureEnumerable<BS__LOOKUP_VALUE> GetStatesAndCountriesForDistrictRegion(int companyId)
+        {
+
+            var statesAndCountries = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 1 && a.COMPANYID == companyId);
+
+            //context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 1 && a.COMPANYID == companyId)
+            //    .ForEach(
+            //        a =>
+            //            statesAndCountries.Add((int)a.LOOKUPID,
+            //                $"{a.VALUE}, {a.BS__LOOKUP_VALUE2.DESCRIPTION}"));
+
+            return statesAndCountries.Future();
+        }
+
+        private QueryFutureEnumerable<BS__LOOKUP_VALUE> GetStockExchange(int compnayId)
+        {
+            var stockExchanges =
+                context.BS__LOOKUP_VALUES.Where(
+                    a =>
+                        a.LOOKUPCATEGORYID == 16 && a.COMPANYID == null &&
+                        !context.BS__LOOKUP_VALUES.Where(b => a.LOOKUPCATEGORYID == 16 && b.COMPANYID == compnayId)
+                            .Any(b => b.VALUE == a.VALUE));
+            return stockExchanges.Future();
+        }
+
+        /// <summary>
+        /// get country currencies
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        private Dictionary<string, string> GetCountryCurrency(int companyId)
+        {
+            var countryCurrencies = new Dictionary<string, string>();
+
+            var result =
+                context.BS__LOOKUP_VALUES.Where(
+                        a => a.LOOKUPCATEGORYID == 21 && a.COMPANYID == companyId && a.VALUE != "USA" && a.DESCRIPTION != null).Where(a=>a.DESCRIPTION.Length > 0)
+                    .Join(context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 6 && a.COMPANYID == companyId),
+                        currency => currency.VALUE, country => country.VALUE,
+                        (currency, country) =>
+                            new
+                            {
+                                CountryCode = currency.VALUE,
+                                CountryDescription = country.DESCRIPTION,
+                                CurrencyDescription = currency.DESCRIPTION,
+                            }).OrderBy(a => a.CountryDescription).ToList();
+
+            result.ForEach(a => countryCurrencies.Add(a.CountryCode, $"{a.CurrencyDescription.Split(new[] { "|" }, StringSplitOptions.None)[2]} ({a.CountryDescription})"));
+
+            return countryCurrencies;
+
+        }
+
+        /// <summary>
+        /// Save or update a lookup
+        /// </summary>
+        /// <param name="lookupValue"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        public ISaveResult SaveLookup(LookupCategoryValueDomain lookupValue, int companyId, int userId, int roleId)
+        {
+            var result = new SaveResult();
+
+            var companyCategory =
+                context.BS__COMPANY_LOOKUP_CATEGORIES.FirstOrDefault(
+                    a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == lookupValue.Id);
+
+            using (var trans = context.Database.BeginTransaction())
+            {
+                if (companyCategory == null)
+                {
+                    context.BS__COMPANY_LOOKUP_CATEGORIES.Add(new BS__COMPANY_LOOKUP_CATEGORY
+                    {
+                        COMPANYID = companyId,
+                        LOOKUPCATEGORYID = lookupValue.Id,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId
+                    });
+
+
+                    if (lookupValue.Id == 6)
+                    {
+                        var companyCategoryCurrency =
+                            context.BS__COMPANY_LOOKUP_CATEGORIES.FirstOrDefault(
+                                a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == 21);
+
+                        if (companyCategoryCurrency == null)
+                        {
+                            context.BS__COMPANY_LOOKUP_CATEGORIES.Add(new BS__COMPANY_LOOKUP_CATEGORY
+                            {
+                                COMPANYID = companyId,
+                                LOOKUPCATEGORYID = 21,
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = userId
+                            });
+                        }
+                    }
+                }
+
+                BS__LOOKUP_VALUE entity;
+                if (!lookupValue.LookupValueId.HasValue)
+                {
+                    entity = new BS__LOOKUP_VALUE();
+                    var key =
+                    context.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
+                        .FirstOrDefault();
+                    entity.LOOKUPID = key;
+                    entity.COMPANYID = companyId;
+                    entity.LOOKUPCATEGORYID = lookupValue.Id;
+                    context.BS__LOOKUP_VALUES.Add(entity);
+
+
+                    if (lookupValue.Id == 6)
+                    {
+                        var currency =
+                            context.BS__LOOKUP_VALUES.FirstOrDefault(
+                                a =>
+                                    a.LOOKUPCATEGORYID == 21 && a.COMPANYID == null &&
+                                    a.VALUE == lookupValue.Value);
+
+                        if (currency != null)
+                        {
+
+                            var currencySeq =
+                                context.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
+                                    .FirstOrDefault();
+
+                            context.BS__LOOKUP_VALUES.Add(new BS__LOOKUP_VALUE
+                            {
+                                LOOKUPID = currencySeq,
+                                COMPANYID = companyId,
+                                LOOKUPCATEGORYID = 21,
+                                VALUE = currency.VALUE,
+                                DESCRIPTION = currency.DESCRIPTION,
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = userId
+                            });
+                        }
+                        else
+                        {
+                            var currencySeq =
+                                context.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
+                                    .FirstOrDefault();
+
+                            context.BS__LOOKUP_VALUES.Add(new BS__LOOKUP_VALUE
+                            {
+                                LOOKUPID = currencySeq,
+                                COMPANYID = companyId,
+                                LOOKUPCATEGORYID = 21,
+                                VALUE = lookupValue.Value,
+                                DESCRIPTION = "",
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = userId
+                            });
+                        }
+
+                    }
+                    //if category id is 29, then it is role dependent and need to insert into EMS_LOOKUP_CATEGORY_TYPE 
+                    else if (lookupValue.Id == 29)
+                    {
+                        if (roleId == 22)
+                        {
+                            context.EMS_LOOKUP_CATEGORY_TYPES.Add(new EMS_LOOKUP_CATEGORY_TYPE
+                            {
+                                LOOKUPID = key,
+                                LOOKUPCATEGORYID = 29,
+                                TYPE = "LTIP"
+                            });
+                        }else if (roleId == 23)
+                        {
+                            context.EMS_LOOKUP_CATEGORY_TYPES.Add(new EMS_LOOKUP_CATEGORY_TYPE
+                            {
+                                LOOKUPID = key,
+                                LOOKUPCATEGORYID = 29,
+                                TYPE = "ESPP"
+                            });
+                        }
+                    }
+                }
+                else
+                {
+                    entity =
+                        context.BS__LOOKUP_VALUES.FirstOrDefault(
+                            a => a.LOOKUPID == lookupValue.LookupValueId && a.COMPANYID == companyId);
+                }
+
+                if (entity != null)
+                {
+                    entity.VALUE = lookupValue.Value;
+                    entity.DESCRIPTION = lookupValue.Description;
+                    entity.PARENTLOOKUPID = lookupValue.ParentLookupValueId;
+                    entity.LASTMODDATETIME = DateTime.Now;
+                    entity.LASTMODUSERID = userId;
+                }
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    if (entity != null) result.CreatedIds.Add(entity.LOOKUPID.ToInt());
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Database error saving Lookup Value", ex);
+                    result.Errors.Add("Error while saving Lookup Value");
+                    trans.Rollback();
+                    return result;
+                }
+                trans.Commit();
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Save all lookups
+        /// </summary>
+        /// <param name="lookupId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        public ISaveResult SaveLookups(int lookupId, int companyId, int userId)
+        {
+            var result = new SaveResult();
+
+            var companyCategory =
+                context.BS__COMPANY_LOOKUP_CATEGORIES.FirstOrDefault(
+                    a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == lookupId);
+
+            using (var trans = context.Database.BeginTransaction())
+            {
+                if (companyCategory == null)
+                {
+                    context.BS__COMPANY_LOOKUP_CATEGORIES.Add(new BS__COMPANY_LOOKUP_CATEGORY
+                    {
+                        COMPANYID = companyId,
+                        LOOKUPCATEGORYID = lookupId,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId
+                    });
+
+                    if (lookupId == 6)
+                    {
+                        var companyCategoryCurrency =
+                            context.BS__COMPANY_LOOKUP_CATEGORIES.FirstOrDefault(
+                                a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == 21);
+
+                        if (companyCategoryCurrency == null)
+                        {
+                            context.BS__COMPANY_LOOKUP_CATEGORIES.Add(new BS__COMPANY_LOOKUP_CATEGORY
+                            {
+                                COMPANYID = companyId,
+                                LOOKUPCATEGORYID = 21,
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = userId
+                            });
+                        }
+                    }
+
+                }
+
+                var lookupValues = context.BS__LOOKUP_VALUES.Where(
+                a =>
+                    a.COMPANYID == null && a.LOOKUPCATEGORYID == lookupId &&
+                    !context.BS__LOOKUP_VALUES.Where(b => b.COMPANYID == companyId && b.LOOKUPCATEGORYID == lookupId)
+                        .Any(b => b.VALUE == a.VALUE)).Select(a => a).ToList();
+
+
+                lookupValues.ForEach(lookupValue =>
+                {
+                    var key =
+                        context.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
+                            .FirstOrDefault();
+                    var entity = new BS__LOOKUP_VALUE
+                    {
+                        LOOKUPID = key,
+                        COMPANYID = companyId,
+                        LOOKUPCATEGORYID = lookupValue.LOOKUPCATEGORYID,
+                        VALUE = lookupValue.VALUE,
+                        DESCRIPTION = lookupValue.DESCRIPTION,
+                        PARENTLOOKUPID = lookupValue.PARENTLOOKUPID,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId
+                    };
+                    context.BS__LOOKUP_VALUES.Add(entity);
+                });
+
+                if (lookupId == 6)
+                {
+
+                    var currencies =
+                        context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 21 && a.COMPANYID == null).ToList();
+
+                    var currencyEntities = currencies.Join(lookupValues, currency => currency.VALUE,
+                        country => country.VALUE, (currency, country) => new
+                        {
+                            Value = country.VALUE,
+                            Description = currency.DESCRIPTION
+                        }).ToList();
+
+                    if (currencyEntities.Any())
+                    {
+                        currencyEntities.ForEach(c =>
+                        {
+                            var currencyKey =
+                                context.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
+                                    .FirstOrDefault();
+
+                            var currencyEntity = new BS__LOOKUP_VALUE
+                            {
+                                LOOKUPID = currencyKey,
+                                COMPANYID = companyId,
+                                LOOKUPCATEGORYID = 21,
+                                VALUE = c.Value,
+                                DESCRIPTION = c.Description,
+                                PARENTLOOKUPID = null,
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = userId
+                            };
+
+                            context.BS__LOOKUP_VALUES.Add(currencyEntity);
+                        });
+                    }
+
+
+                    lookupValues.ForEach(country =>
+                    {
+                        var currencyException =
+                            context.BS__LOOKUP_VALUES.FirstOrDefault(
+                                a => a.LOOKUPCATEGORYID == 21 && a.COMPANYID == null && a.VALUE == country.VALUE);
+
+                        if (currencyException == null)
+                        {
+                            var currencyKey =
+                                context.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
+                                    .FirstOrDefault();
+
+                            var currencyEntity = new BS__LOOKUP_VALUE
+                            {
+                                LOOKUPID = currencyKey,
+                                COMPANYID = companyId,
+                                LOOKUPCATEGORYID = 21,
+                                VALUE = country.VALUE,
+                                DESCRIPTION = "",
+                                PARENTLOOKUPID = null,
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = userId
+                            };
+
+                            context.BS__LOOKUP_VALUES.Add(currencyEntity);
+                        }
+
+                    });
+
+                }
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Database error saving Lookup Value", ex);
+                    result.Errors.Add("Error while saving Lookup Value");
+                    trans.Rollback();
+                    return result;
+                }
+                trans.Commit();
+
+            }
+
+            return result;
+
+        }
+
+        public ISaveResult DeleteLookup(int lookupValueId, int companyId)
+        {
+            var result = new SaveResult();
+            var entity = context.BS__LOOKUP_VALUES.FirstOrDefault(
+                a => a.LOOKUPID == lookupValueId && a.COMPANYID == companyId);
+
+            if (entity == null)
+            {
+                result.Errors.Add("Could not find the lookup to delete.");
+                return result;
+            }
+            using (var trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+
+                    if (entity.LOOKUPCATEGORYID == 6)
+                    {
+                        var currency =
+                            context.BS__LOOKUP_VALUES.FirstOrDefault(
+                                a => a.LOOKUPCATEGORYID == 21 && a.COMPANYID == companyId && a.VALUE == entity.VALUE);
+
+                        if (currency != null)
+                        {
+                            context.BS__LOOKUP_VALUES.Remove(currency);
+                        }
+                    }
+
+                    context.BS__LOOKUP_VALUES.Remove(entity);
+                    result.RecordsChanged += context.SaveChanges();
+                }
+                catch (Exception ex)
+                {
+                    if (ex.InnerException?.InnerException != null)
+                    {
+                        if (
+                            ex.InnerException.InnerException.Message.Contains(
+                                "States / Provinces must have Countries as parents.  PARENTLOOKUPID cannot be NULL"))
+                        {
+                            Log.Error("Error deleting the lookup. State exists for this country. Please delete the state before deleting the country.", ex);
+                            result.Errors.Add("Error deleting the lookup. State exists for this country. Please delete the state before deleting the country.");
+                            trans.Rollback();
+                            return result;
+                        }
+                    }
+
+                    Log.Error("Error deleting the lookup", ex);
+                    result.Errors.Add("Error deleting the lookup");
+                    trans.Rollback();
+                    return result;
+                }
+                trans.Commit();
+            }
+            return result;
+        }
+
+        public ISaveResult DeleteAllLookup(int lookupId, int companyId)
+        {
+            var result = new SaveResult();
+            var lookups =
+                context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == lookupId && a.COMPANYID == companyId)
+                    .ToList();
+
+            if (!lookups.Any())
+            {
+                result.Errors.Add("There are no lookups to delete.");
+                return result;
+            }
+            using (var trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    lookups.ForEach(lookup => context.BS__LOOKUP_VALUES.Remove(lookup));
+                    result.RecordsChanged += context.SaveChanges();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error deleting the lookups", ex);
+                    result.Errors.Add("Error deleting the lookups");
+                    trans.Rollback();
+                    return result;
+                }
+                trans.Commit();
+            }
+            return result;
+        }
+
+    }
+}

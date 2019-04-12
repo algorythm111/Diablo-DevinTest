@@ -1,0 +1,37 @@
+@import "../_bootstrapvariables-legacy.scss";
+
+
+.login-form{
+  margin-top:12rem;
+}
+
+.login-form-logo {
+  display: block;
+  margin: 0 auto 2rem auto;
+}
+
+.login-btn{ 
+    background-color:$certent-primary;
+    color:white;
+}
+
+.login-panel{ 
+    border-color:$certent-contrast;
+    border-width:4px;
+    padding-top:2rem;
+    padding-bottom:2rem;
+}
+
+.login-link a{
+    color:$certent-primary;
+}
+
+.login-body{
+    background-color:white;
+}
+
+.login-error{ 
+    color:red;
+    font-weight:bold;
+    text-align:center;
+}

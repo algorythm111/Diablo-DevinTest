@@ -1,0 +1,137 @@
+@import "Mixins/_v-align.scss";
+@import "_bootstrapvariables.scss";
+@import "sass_vars.scss";
+/* disable outline everywhere so they don't have to be disabled at element level. Outlines look awful with the UI specs.*/
+:focus{
+    outline: none;
+}
+
+
+.title-bar-container {
+    background-color: white;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-bottom-color: $certent-card;
+}
+
+.title-bar {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.title-bar h1 {
+    padding-bottom: $padding-base-vertical;
+    padding-top: $padding-base-vertical;
+    padding-left: $padding-base-horizontal;
+    padding-right: $padding-base-horizontal;
+}
+
+.nav-tabs-title {
+    border-bottom-width: 0px;
+}
+
+.nav-tabs-title a {
+    color:  $certent-text-light !important;
+    font-family: "Open Sans";
+}
+
+.tab-title-active{
+    border-bottom-style: solid!important;
+    border-bottom-width: 2px!important;
+    border-bottom-color: $certent-primary !important;
+    color: $certent-contrast !important;
+    font-family: "Open Sans" !important;
+}
+
+.tab-title-error a {
+    color:red!important;
+    font-weight:bold;
+}
+
+.tab-title-error a::after {
+   content: '\f111';
+   font-family: FontAwesome;
+   font-weight: normal;
+   font-style: normal;
+   font-size:xx-small;
+   margin: 0 0 0 10px;
+   text-decoration:none;
+   vertical-align: text-top;
+}
+
+.tab-bar {
+    background-color: white;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.row_spacer, .row-spacer {
+    margin-top: 2rem;
+}
+
+.row-spacer-sm {
+    margin-top: 1rem;
+}
+
+
+.list-row {
+    padding: .25rem;
+}
+
+.list-row:nth-of-type(even), .ole-table tr:nth-of-type(even) {
+    background-color: #F0F0F0;
+}
+
+// overriding Bootstrap's bottom
+.alert {
+    margin-bottom: 0;    
+}
+
+.v-align {
+    @include v-align;
+}
+
+
+// icon customization
+.fa-icon-red {
+    color:#984C4A;
+    background-color:#FEB0AE;
+}
+
+.fa-info-circle-red {
+    color:#FF0000;
+    margin:0 0 0 5px;
+}
+
+// validation colors
+input.input-invalid {
+    background-color:#FEB0AE;
+}
+
+select.select-invalid {
+    background-color:#FEB0AE;
+}
+
+label.label-invalid {
+    color:#FF0000 !important;
+    margin-bottom: 5px !important;
+}
+
+label.label-disabled {
+    color:#8F9CA2 !important;
+}
+
+// used in the detail pages header
+.disabled-gray {
+    color: gray !important;
+}
+
+// makes a ui-grid in a tab fit and not smash the footer
+.container-fluid.container-fluid-padded {
+    padding: 0 20px 0px 20px;
+}
+
+body{
+    font-family: "Open Sans";
+    overflow-x: hidden;
+}

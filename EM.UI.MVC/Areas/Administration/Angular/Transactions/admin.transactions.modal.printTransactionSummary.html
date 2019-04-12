@@ -1,0 +1,13 @@
+﻿<div class="modal-header">
+    Exercise Summary
+</div>
+<div class="modal-body">
+    <div class="row" id="htmlToPrint" media="print">
+        <ng-include src="'/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.details.html'"></ng-include>
+         <ng-include src="'/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.order.html'"></ng-include>
+    </div>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary" ng-click="ctrl.print()">Print</button>
+    <button type="button" class="btn btn-default" ng-click="ctrl.close()">Close</button>
+</div>

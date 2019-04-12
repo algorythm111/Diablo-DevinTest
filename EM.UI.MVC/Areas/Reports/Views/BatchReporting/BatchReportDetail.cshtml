@@ -1,0 +1,103 @@
+﻿@{
+    ViewBag.Title = "Batch Report Admin";
+    Layout = "~/Areas/Reports/Views/Shared/_ReportLayout.cshtml";
+}
+
+
+<div id="reports.batch">
+    <div ng-controller="batchReports as batchReportsCtrl">
+
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-4 pull-left">
+                    <h1>
+                        <span class="disabled-gray">Batch Reports</span>
+                    </h1>
+                </div>
+
+                <div class="col-sm-2 pull-right text-right">
+                   @* <actions-dropdown action-list="headerCtrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>*@
+                </div>
+            </div>
+
+            <div class="row static-third-row">
+                <div class="col-sm-6 col-sm-offset-3 top-buffer">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+
+            <div class="row static-second-row">
+                <div class="col-sm-12">
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation" ng-class="batchReportsCtrl.reportsSvc.validationContext.adminForm || !batchReportsCtrl.reportsSvc.validationContext.adminForm.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" ui-sref="Admin" ui-sref-active="tab-title-active" data-target="#/Admin">Admin</a>
+                        </li>
+                        <li role="presentation" ng-class="batchReportsCtrl.reportsSvc.validationContext.queueForm || !batchReportsCtrl.reportsSvc.validationContext.adminForm.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" ui-sref="Queue" ui-sref-active="tab-title-active" data-target="#/Queue">Queue</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container static-header-view-container">
+            <treasure-overlay-spinner active="!batchReportsCtrl.reportsSvc.isInitialized.initialized">
+                <div class="row">
+                    <div class="col-sm-12">
+
+                        <div ui-view></div>
+
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+
+       
+
+  
+
+    </div>
+</div>
+
+
+
+<div ng-form="batchAdminDetail">
+    <div class="row">
+        <div class="bottom-buffer col-sm-1 pull-right">
+            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <uib-accordion close-others="false">
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.batchDetail.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">Batch Details</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.batchDetail.open, 'glyphicon-chevron-right': !ctrl.batchDetail.open}"></i>
+                    </uib-accordion-heading>
+                    <ng-include src="'../../Areas/Settings/Angular/BatchReporting/reports.batch.tmpl.batchDetail.html'"></ng-include>
+                </uib-accordion-group>
+
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.batchReports.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">Selected Reports</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.batchReports.open, 'glyphicon-chevron-right': !ctrl.batchReports.open}"></i>
+                    </uib-accordion-heading>
+                    <ng-include src="'../../Areas/Settings/Angular/BatchReporting/reports.batch.tmpl.batchReports.html'"></ng-include>
+                </uib-accordion-group>
+            </uib-accordion>
+        </div>
+    </div>
+</div>
+
+
+<div ng-form="batchQueue">
+    <div class="row">
+
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+
+        </div>
+    </div>
+</div>

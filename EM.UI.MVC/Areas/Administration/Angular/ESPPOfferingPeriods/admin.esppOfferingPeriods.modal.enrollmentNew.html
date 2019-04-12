@@ -1,0 +1,124 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title" ng-if="ctrl.isCreatingNew">New Enrollment</h3>
+    <h3 class="modal-title" ng-if="!ctrl.isCreatingNew">Enrollment Details</h3>
+
+    <modal-alert class="borderless"></modal-alert>
+
+</div>
+<div class="modal-body" ng-form="enrollmentForm">
+
+    <treasure-overlay-spinner active="ctrl.isLoadingModal">
+
+
+        <div class="row">
+
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label class="form-label" for="enrollmentPeriod">ENROLLMENT PERIOD</label>
+                    <select class="form-control input-sm" id="enrollmentPeriod" name="enrollmentPeriod" required element-modifier="inputValModifier" ng-model="ctrl.enrollment.enrollmentPeriodId"
+                            ng-options="option.id as option.periodRange for option in ctrl.enrollmentOptions.enrollmentPeriodOptions" ng-change="ctrl.enrollmentPeriodChanged();"></select>
+                </div>
+            </div>
+
+            <!--<div class="col-sm-6">
+                <div class="form-group" ng-if="ctrl.showPurchasePeriod">
+                    <label class="form-label" for="purchasePeriod">PURCHASE PERIOD</label>
+                    <select class="form-control input-sm" id="purchasePeriod" name="purchasePeriod" required element-modifier="inputValModifier" ng-model="ctrl.enrollment.purchasePeriodId"
+                            ng-options="option.id as option.periodRange for option in ctrl.enrollmentOptions.purchasePeriodOptions"></select>
+                </div>
+            </div>-->
+        </div>
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label class="control-label profile-label" for="participants">PARTICIPANT</label>
+                    <input type="text"
+                           id="participants"
+                           required
+                           element-modifier="inputValModifier"
+                           ng-model="ctrl.participantSearchName"
+                           placeholder="Search Participant ID or Name"
+                           uib-typeahead="eq.id as eqhTypeAheadLabel(eq) for eq in ctrl.offeringPeriodsSvc.getparticipantList($viewValue,ctrl.offeringPeriodsSvc.selectedOfferingPeriodId, ctrl.enrollment.enrollmentPeriodId)"
+                           typeahead-loading="ctrl.loadingparticipant"
+                           typeahead-no-results="ctrl.noparticipantFound"
+                           typeahead-wait-ms="500"
+                           typeahead-min-length="1"
+                           typeahead-append-to-body="false"
+                           fixed-position-top="47"
+                           typeahead-select-on-blur="false"
+                           typeahead-on-select="ctrl.pickparticipant($item, $model, $label, $event)"
+                           typeahead-input-formatter="ctrl.participantTypeAheadFormat($model)"
+                           ng-focus="ctrl.isOnFocus = true"
+                           ng-blur="ctrl.resetToSuccessfulSearch()"
+                           class="form-control"
+                           tabindex="1"
+                           autofocus
+                           ng-if="ctrl.isParticipantEditable">
+
+                    <div ng-if="!ctrl.isParticipantEditable">
+                        {{ctrl.participantSearchName}}
+                        <i class="fa fa-pencil-square-o" aria-hidden="true" ng-click="ctrl.startEditingParticipant()"></i>
+                    </div>
+                    <div>
+                        <div ng-show="ctrl.isOnFocus && ctrl.loadingparticipant">
+                            <i class="fa fa-circle-o-notch fa-spin"></i> Searching For Participants...
+                        </div>
+                        <div ng-show="ctrl.isOnFocus && ctrl.noparticipantFound">
+                            <i class="glyphicon glyphicon-remove"></i> No Results Found
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <hr />
+        <div class="row">
+
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label for="enrollmentDate" class="form-label">ENROLLMENT DATE</label>
+                    <date-picker-input input-id="enrollmentDate" input-name="enrollmentDate" date-model="ctrl.enrollment.asOfDate" is-required="true" validation-min="ctrl.warrant.issueDate" validation-max="ctrl.warrant.expirationDate" ></date-picker-input>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label for="electionDate" class="form-label">ELECTION DATE</label>
+                    <date-picker-input input-id="electionDate" input-name="electionDate" date-model="ctrl.enrollment.payrollElections[0].electionDate" is-required="true"></date-picker-input>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label for="enrollmentType" class="form-label">AMOUNT TYPE</label>
+                    <select class="form-control input-sm" id="enrollmentType" name="enrollmentType" element-modifier="inputValModifier" required ng-model="ctrl.enrollment.payrollElections[0].electionContributionMethod"
+                            ng-options="option as option for option in ['Percentage', 'Dollar']"></select>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label for="electionAmount" class="form-label">ELECTION AMOUNT</label>
+                    <input type="number" class="form-control input-sm" id="electionAmount" name="electionAmount" element-modifier="inputValModifier" required ng-model="ctrl.enrollment.payrollElections[0].electionAmount" max="ctrl.enrollment.payrollElections[0].electionContributionMethod=='Percentage'?100" min ="0"/>
+                </div>
+            </div>
+
+        </div>
+    </treasure-overlay-spinner>
+</div>
+
+<!-- modal footer -->
+<div class="modal-footer">
+    <div class="row">
+        <div class="col-sm-offset-8 col-sm-2 no-padding-right">
+            <button class="btn btn-primary btn-block" ng-click="ctrl.save()" ng-disabled="ctrl.isLoadingModal">SAVE</button>
+        </div>
+
+        <div class="col-sm-2">
+            <button class="btn btn-block" ng-click="ctrl.cancel()">CANCEL</button>
+        </div>
+    </div>
+</div>

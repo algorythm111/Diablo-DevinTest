@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <RunConfiguration>
+    <DisableParallelization>true</DisableParallelization>
+  </RunConfiguration>
+  <TestRunParameters>
+    <Parameter name="TargetEnv" value="qaintman" />
+    <Parameter name="Browser" value="Internet Explorer" />
+  </TestRunParameters>
+</RunSettings>

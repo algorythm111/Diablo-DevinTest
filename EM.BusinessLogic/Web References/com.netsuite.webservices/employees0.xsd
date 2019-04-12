@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xsd:schema xmlns:listEmpTyp="urn:types.employees_2_5.lists.webservices.netsuite.com" xmlns:platformCoreTyp="urn:types.core_2_5.platform.webservices.netsuite.com" xmlns:platformCommon="urn:common_2_5.platform.webservices.netsuite.com" xmlns:platformCommonTyp="urn:types.common_2_5.platform.webservices.netsuite.com" xmlns:listEmp="urn:employees_2_5.lists.webservices.netsuite.com" xmlns:platformCore="urn:core_2_5.platform.webservices.netsuite.com" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="urn:employees_2_5.lists.webservices.netsuite.com" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/platform/v2_5_0/core.xsd" namespace="urn:core_2_5.platform.webservices.netsuite.com" />
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/lists/v2_5_0/employeeTypes.xsd" namespace="urn:types.employees_2_5.lists.webservices.netsuite.com" />
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/platform/v2_5_0/common.xsd" namespace="urn:common_2_5.platform.webservices.netsuite.com" />
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/platform/v2_5_0/commonTypes.xsd" namespace="urn:types.common_2_5.platform.webservices.netsuite.com" />
+  <xsd:element name="Employee" type="listEmp:Employee" />
+  <xsd:complexType name="Employee">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:Record">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="customForm" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="entityId" type="xsd:string" />
+          <xsd:element minOccurs="0" name="salutation" type="xsd:string" />
+          <xsd:element minOccurs="0" name="firstName" type="xsd:string" />
+          <xsd:element minOccurs="0" name="middleName" type="xsd:string" />
+          <xsd:element minOccurs="0" name="lastName" type="xsd:string" />
+          <xsd:element minOccurs="0" name="phone" type="xsd:string" />
+          <xsd:element minOccurs="0" name="fax" type="xsd:string" />
+          <xsd:element minOccurs="0" name="email" type="xsd:string" />
+          <xsd:element minOccurs="0" name="defaultAddress" type="xsd:string" />
+          <xsd:element minOccurs="0" name="isInactive" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="initials" type="xsd:string" />
+          <xsd:element minOccurs="0" name="officePhone" type="xsd:string" />
+          <xsd:element minOccurs="0" name="homePhone" type="xsd:string" />
+          <xsd:element minOccurs="0" name="mobilePhone" type="xsd:string" />
+          <xsd:element minOccurs="0" name="department" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="class" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="location" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="billingClass" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="accountNumber" type="xsd:string" />
+          <xsd:element minOccurs="0" name="comments" type="xsd:string" />
+          <xsd:element minOccurs="0" name="unsubscribe" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="image" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="payFrequency" type="listEmpTyp:EmployeePayFrequency" />
+          <xsd:element minOccurs="0" name="lastPaidDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" name="useTimeData" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="directDeposit" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="socialSecurityNumber" type="xsd:string" />
+          <xsd:element minOccurs="0" name="supervisor" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="approver" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="approvalLimit" type="xsd:double" />
+          <xsd:element minOccurs="0" name="employeeType" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="isSalesRep" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="isSupportRep" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="birthDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" name="hireDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" name="releaseDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" name="lastReviewDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" name="nextReviewDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" name="title" type="xsd:string" />
+          <xsd:element minOccurs="0" name="employeeStatus" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="jobDescription" type="xsd:string" />
+          <xsd:element minOccurs="0" name="giveAccess" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="sendEmail" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="hasOfflineAccess" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="password" type="xsd:string" />
+          <xsd:element minOccurs="0" name="password2" type="xsd:string" />
+          <xsd:element minOccurs="0" name="requirePwdChange" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="inheritIPRules" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="IPAddressRule" type="xsd:string" />
+          <xsd:element minOccurs="0" name="billPay" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="dateCreated" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="xsd:dateTime" />
+          <xsd:element minOccurs="0" name="addressbookList" type="listEmp:EmployeeAddressbookList" />
+          <xsd:element minOccurs="0" name="rolesList" type="listEmp:EmployeeRolesList" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:CustomFieldList" />
+        </xsd:sequence>
+        <xsd:attribute name="internalId" type="xsd:string" />
+        <xsd:attribute name="externalId" type="xsd:string" />
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="EmployeeAddressbook">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="defaultShipping" type="xsd:boolean" />
+      <xsd:element minOccurs="0" name="defaultBilling" type="xsd:boolean" />
+      <xsd:element minOccurs="0" name="label" type="xsd:string" />
+      <xsd:element minOccurs="0" name="attention" type="xsd:string" />
+      <xsd:element minOccurs="0" name="addressee" type="xsd:string" />
+      <xsd:element minOccurs="0" name="phone" type="xsd:string" />
+      <xsd:element minOccurs="0" name="addr1" type="xsd:string" />
+      <xsd:element minOccurs="0" name="addr2" type="xsd:string" />
+      <xsd:element minOccurs="0" name="city" type="xsd:string" />
+      <xsd:element minOccurs="0" name="zip" type="xsd:string" />
+      <xsd:element minOccurs="0" name="country" type="platformCommonTyp:Country" />
+      <xsd:element minOccurs="0" name="addrText" type="xsd:string" />
+      <xsd:element minOccurs="0" name="override" type="xsd:boolean" />
+      <xsd:element minOccurs="0" name="internalId" type="xsd:string" />
+      <xsd:element minOccurs="0" name="state" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="EmployeeAddressbookList">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="addressbook" type="listEmp:EmployeeAddressbook" />
+    </xsd:sequence>
+    <xsd:attribute default="true" name="replaceAll" type="xsd:boolean" />
+  </xsd:complexType>
+  <xsd:complexType name="EmployeeRoles">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="selectedRole" type="platformCore:RecordRef" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="EmployeeRolesList">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="roles" type="listEmp:EmployeeRoles" />
+    </xsd:sequence>
+    <xsd:attribute default="true" name="replaceAll" type="xsd:boolean" />
+  </xsd:complexType>
+  <xsd:element name="employeeSearch" type="listEmp:EmployeeSearch" />
+  <xsd:complexType name="EmployeeSearch">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="basic" type="platformCommon:EmployeeSearchBasic" />
+          <xsd:element minOccurs="0" name="messagesJoin" type="platformCommon:MessageSearchBasic" />
+          <xsd:element minOccurs="0" name="messagesFromJoin" type="platformCommon:MessageSearchBasic" />
+          <xsd:element minOccurs="0" name="messagesToJoin" type="platformCommon:MessageSearchBasic" />
+          <xsd:element minOccurs="0" name="transactionJoin" type="platformCommon:TransactionSearchBasic" />
+          <xsd:element minOccurs="0" name="userNotesJoin" type="platformCommon:NoteSearchBasic" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+</xsd:schema>

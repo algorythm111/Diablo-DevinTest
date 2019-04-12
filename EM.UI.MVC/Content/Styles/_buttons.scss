@@ -1,0 +1,18 @@
+﻿@import "_bootstrapvariables.scss";
+@import "Mixins/_inverse-button.scss";
+
+.btn{
+    font-size:12px;
+}
+
+.form-control[disabled].btn-primary{
+    background-color: $certent-btn-primary;
+}
+
+.btn-primary-inverse {
+  @include button-inverse($certent-btn-primary, #fff, darken($btn-primary-bg, 5%),lighten($certent-btn-primary,10%));
+}
+
+.form-group .multiselect button.btn {
+    margin-top: 0px;
+}

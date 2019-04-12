@@ -1,0 +1,265 @@
+﻿<!-- modal header -->
+<div class="modal-header">
+    <h3 class="modal-title">View Grant Package</h3>
+
+    <modal-alert class="borderless"></modal-alert>
+
+</div>
+
+<!-- modal body -->
+<div class="modal-body">
+
+    <treasure-overlay-spinner active="ctrl.isLoadingModal">
+
+        <div class="row">
+
+            <!-- Participant Name -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="participantName">PARTICIPANT NAME</label>
+                    <input type="text" class="form-control input-sm" name="participantName" id="participantName"
+                           ng-model="ctrl.grantService.grantPackageModels.displayName" readonly />
+                </div>
+            </div>
+
+            <!-- Participant Id -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="participantId">PARTICIPANT ID</label>
+                    <input type="text" class="form-control input-sm" name="participantId" id="participantId"
+                           ng-model="ctrl.grantService.grantPackageModels.equityHolderCode" readonly />
+                </div>
+            </div>
+
+            <!-- Grant Number -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="grantNumber">GRANT NUMBER</label>
+                    <input type="text" class="form-control input-sm" name="grantNumber" id="grantNumber"
+                           ng-model="ctrl.grantService.grantPackageModels.awardNumber" readonly />
+                </div>
+            </div>
+
+            <!-- Grant Type -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="grantType">GRANT TYPE</label>
+                    <input type="text" class="form-control input-sm" name="grantType" id="grantType"
+                           ng-model="ctrl.grantService.grantPackageModels.awardType" readonly />
+                </div>
+            </div>
+
+            <!-- Grant Date -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="grantDate">GRANT DATE</label>
+                    <date-picker-input input-name="grantDate" input-id="grantDate"
+                                       date-model="ctrl.grantService.grantPackageModels.grantDate" is-readonly="true"></date-picker-input>
+                </div>
+            </div>
+
+            <!-- Grant Price -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="grantPrice">GRANT PRICE</label>
+                    <input type="text" class="form-control input-sm" name="grantPrice" id="grantPrice"
+                           ng-model="ctrl.grantService.grantPackageModels.grantPrice" readonly />
+                </div>
+            </div>
+
+            <!-- Shares Granted -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="sharesGranted">SHARES GRANTED</label>
+                    <input type="text" class="form-control input-sm" name="sharesGranted" id="sharesGranted"
+                           ng-model="ctrl.grantService.grantPackageModels.sharesGranted" readonly />
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row">
+            <!-- Address -->
+            <div class="col-sm-8">
+
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form form-group">
+                            <label class="control-label" for="address1">ADDRESS LINE 1</label>
+                            <input type="text" class="form-control input-sm" name="address1" id="address1"
+                                   ng-model="ctrl.equityResidenceInfo.addressLine1" readonly />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="form form-group">
+                            <label class="control-label" for="address2">ADDRESS LINE 2</label>
+                            <input type="text" class="form-control input-sm" name="address2" id="address2"
+                                   ng-model="ctrl.equityResidenceInfo.addressLine2" readonly />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="form form-group">
+                            <label class="control-label" for="address3">ADDRESS LINE 3</label>
+                            <input type="text" class="form-control input-sm" name="address3" id="address3"
+                                   ng-model="ctrl.equityResidenceInfo.addressLine3" readonly />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="form form-group">
+                                    <label class="control-label" for="city">CITY</label>
+                                    <input type="text" class="form-control input-sm" name="city" id="city"
+                                           ng-model="ctrl.equityResidenceInfo.city" readonly />
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="form form-group">
+                                    <label class="control-label" for="state">STATE</label>
+                                    <input type="text" class="form-control input-sm" name="state" id="state"
+                                           ng-model="ctrl.equityResidenceInfo.state" readonly />
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="form form-group">
+                                    <label class="control-label" for="zipCode">ZIP CODE</label>
+                                    <input type="text" class="form-control input-sm" name="zipCode" id="zipCode"
+                                           ng-model="ctrl.equityResidenceInfo.postalCode" readonly />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+            </div>
+        </div>
+
+        <div ng-if="ctrl.documentList.length > 0">
+            <hr />
+
+            <div class="row">
+
+                <div class="col-sm-12">
+                    <p>Document Info.</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-4" ng-repeat="document in ctrl.documentList track by $index">
+                    <div class="form form-group">
+                        <label class="control-label" for="document-{{::$index}}">DOCUMENTS IN GRANT PACKAGE</label>
+                        <div class="input-group comms-ogc-fileDownload-input">
+                            <input type="text" id="document-{{::$index}}" name="document-{{::$index}}" class="form-control input-sm" ng-model="document.documentName" readonly />
+                            <span class="input-group-addon comms-ogc-fileDownload-btn" 
+                                  ng-click="ctrl.viewDownloadDocument(document.id, document.mergeTypeDocument )">
+                                <span class="fa fa-download" aria-hidden="true" title="Download Document"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div ng-if="ctrl.documentList.length === 0">
+            <hr/>
+            <div class="row">
+                <div class="col-sm-12">
+                    <p>No Documents.</p>
+                </div>
+            </div>
+        </div>
+
+        <hr />
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <p>Grant Package Response</p>
+                </div>
+
+                <!-- Package Status -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="status">GRANT ACTION STATUS</label>
+                        <input type="text" class="form-control input-sm" name="status" id="status"
+                               ng-model="ctrl.grantService.grantPackageModels.grantActionStatus" readonly />
+                    </div>
+                </div>
+
+                <!-- By Name -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="byName">GRANT ACTION STATUS CHANGED BY NAME</label>
+                        <input type="text" class="form-control input-sm" name="byName" id="byName"
+                               ng-model="ctrl.grantService.grantPackageModels.grantActionStatusChangedByName" readonly/>
+                    </div>
+                </div>
+
+                <!-- By Login ID -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="byLoginID">GRANT ACTION STATUS CHANGED BY ID</label>
+                        <input type="text" class="form-control input-sm" name="byLoginID" id="byLoginID"
+                               ng-model="ctrl.grantService.grantPackageModels.grantActionStatusChangedBy" readonly />
+                    </div>
+                </div>
+
+                <!-- Changed By Date -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="grantActionStatusChangeTimestmap">GRANT ACTION STATUS CHANGED DATE</label>
+                        <input type="text" class="form-control input-sm" name="grantActionStatusChangeTimestmap" id="grantActionStatusChangeTimestmap" readonly
+                               ng-model="ctrl.grantService.grantPackageModels.grantActionStatusChangedByDate" />
+                    </div>
+                </div>
+
+            </div>
+
+        <div ng-if="ctrl.grantService.grantPackageModels.grantActionStatus === 'Pending'">
+            <div class="row">
+                <div class="col-sm-12">
+                    <p>Grant Actions</p>
+                </div>
+
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="specialInstructions">SPECIAL INSTRUCTIONS</label>
+                        <select name="specialInstructions" ng-model="ctrl.grantService.grantPackageModels.specialInstructions" class="form-control input-sm" required element-modifier="inputValModifier"
+                                ng-disabled="ctrl.grantService.isGrantActionDisabled" id="specialInstructions" ng-options="item as item for item in ctrl.grantService.awardOptions.specialInstructions"></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" ng-if="ctrl.safeForReadOnly">
+       
+                <div class="col-sm-4 align-center" ng-if="ctrl.grantService.grantPackageModels.grantActionSetup === 'Acknowledgement'">
+                    <button class="btn btn-primary btn-block" type="button" ng-click="ctrl.takeGrantActionForParticiapnt(1)">ACKNOWLEDGE FOR PARTICIPANT</button>
+                    <p ng-if="ctrl.grantService.grant.grantStatus === 'Pending'" class="input-sm">*This will activate the grant.</p>
+                </div>
+
+                <div class="col-sm-4 align-center" ng-if="ctrl.showAcceptForPart">
+                    <button class="btn btn-primary btn-block" type="button" ng-click="ctrl.takeGrantActionForParticiapnt(2)">ACCEPT FOR PARTICIPANT</button>
+                    <p ng-if="ctrl.grantService.grant.grantStatus === 'Pending'" class="input-sm">*This will activate the grant.</p>
+                </div>
+
+                <div class="col-sm-3 align-center" ng-if="ctrl.grantService.grantPackageModels.grantActionSetup !== 'None'">
+                    <button class="btn btn-default btn-block" type="button" ng-click="ctrl.takeGrantActionForParticiapnt(3)">DECLINE FOR PARTICIPANT</button>
+                    <p ng-if="ctrl.grantService.grant.grantStatus === 'Pending'" class="input-sm">*This will activate the grant.</p>
+                </div>
+            </div>
+
+        </div>
+
+    </treasure-overlay-spinner>
+
+
+</div>
+
+<!-- modal footer -->
+<div class="modal-footer">
+    <button class="btn btn-default" type="button" ng-click="ctrl.exitModal()">Exit</button>
+</div>

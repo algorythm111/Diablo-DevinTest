@@ -1,0 +1,29 @@
+.login-page-wrapper{
+  display: block;
+  height: 100%;
+  min-height: 100%;
+  background-color: rgba(255, 122, 64, 0.90);
+  text-align: center;
+}
+.login-page{
+  background: url(../../assets/certent/login_bridge.jpg) no-repeat center;
+  background-size: cover;
+  height: 100%;
+  min-height: 100%;
+}
+
+.login-page a{
+  color:white;
+}
+
+
+
+
+.login-form{
+  margin-top:140px;
+}
+
+.login-form-logo {
+  display: block;
+  margin: 0 auto 40px auto;
+}

@@ -1,0 +1,52 @@
+﻿<!-- begin: Settings/Angular/Company/general.partials/settings.company.tmpl.ftpSettingsSection.html -->
+<div class="card-body">
+    <div class="row">
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="ftp_password">SET FTP PASSWORD</label>
+                <input type="text" class="form-control input-sm" name="ftp_password" id="ftp_password" element-modifier="inputValModifier"
+                       ng-model="ctrl.companySvc.company.ftpProfile.newPassword"/>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group" ng-if="ctrl.companySvc.company.ftpProfile.expirationDate">
+                <label class="control-label" for="ftp_expiration">EXPIRATION DATE</label>
+                <input disabled type="text" datetime="MM-dd-yyyy" class="form-control input-sm" name="ftp_expiration" id="ftp_expiration" element-modifier="inputValModifier"
+                       ng-model="ctrl.companySvc.company.ftpProfile.expirationDate"/>
+            </div>
+        </div>
+        <!--<div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="ftp_host">DBI-FTP HOST</label>
+                <input type="text" class="form-control input-sm" name="ftp_host" id="ftp_host" element-modifier="inputValModifier" 
+                       ng-model="ctrl.companySvc.company.ftpProfile.ftpDomain"/>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="ftp_login">DBI-FTP LOGIN</label>
+                <input type="text" class="form-control input-sm" name="ftp_login" id="ftp_login" element-modifier="inputValModifier" 
+                       ng-model="ctrl.companySvc.company.ftpProfile.username"/>
+            </div>
+        </div>-->
+    </div>
+    <!--<div class="row">
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="passwordDbi">DBI-FTP PASSWORD</label>
+                <input type="password" class="form-control input-sm" name="passwordDbi" id="passwordDbi" element-modifier="inputValModifier" 
+                       ng-model="ctrl.companySvc.company.ftpProfile.passwordDBI" />
+            </div>
+        </div>
+        <div class="col-sm-8">
+            <div class="form form-group ftp-button">
+                <label></label>
+                <button ng-disabled="ctrl.companySvc.company.ftpProfile.ftpDomain == '' || ctrl.companySvc.company.ftpProfile.password == '' || ctrl.companySvc.company.ftpProfile.username == ''" type="button" class="btn btn-primary" ng-click="ctrl.companySvc.testFtp()"> TEST DBI FTP CONNECTION </button>
+                <label class="control-label" ng-if="ctrl.companySvc.ftp.success"><i class="glyphicon glyphicon-ok success"></i>{{ctrl.companySvc.ftp.message}}</label>
+                <label class="control-label" ng-if="ctrl.companySvc.ftp.fail"><i class="glyphicon glyphicon-remove fail"></i>{{ctrl.companySvc.ftp.message}}</label>
+                <label class="control-label" ng-if="ctrl.companySvc.ftp.testing"><img class="loading" src="/em/Content/assets/certent/hourglass.svg" alt="Loading..."/></label>
+            </div>
+        </div>
+    </div>-->
+</div>
+<!-- end: Settings/Angular/Company/general.partials/settings.company.tmpl.ftpSettingsSection.html -->

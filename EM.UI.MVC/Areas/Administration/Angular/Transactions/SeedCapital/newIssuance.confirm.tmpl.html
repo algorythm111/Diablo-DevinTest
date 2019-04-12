@@ -1,0 +1,155 @@
+﻿<treasure-overlay-spinner active="confirm.service.isLoadingData">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-heading">Confirm Issuance</div>
+
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-offset-1 col-md-10">
+              <div class="col-md-4 col-sm-6">
+                <div class="form-group">
+                  <label class="control-label">SECURITY ISSUED</label>
+                  <input class="form-control input-sm" disabled type="text" value="{{confirm.service.model.securityIssued.securityName}}"/>
+                </div>
+              </div>
+
+              <div class="col-md-4 col-sm-6">
+                <div class="form-group">
+                  <label class="control-label">CONVERSION SECURITY</label>
+                  <input class="form-control input-sm" disabled type="text" value="{{confirm.service.model.conversionSecurity.value}}"/>
+                </div>
+              </div>
+
+              <div class="col-md-4 col-sm-6">
+                <div class="form-group">
+                  <label class="control-label">VALUATION CAP</label>
+                  <input class="form-control input-sm" disabled type="text" value="{{confirm.service.model.valuationCap}}"/>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-sm-12">
+              <hr/>
+            </div>
+          </div>
+          
+          <div class="row" ng-show="confirm.service.model.participantIssuanceDetails.length > 0">
+            <div class="col-md-12 hidden-xs hidden-sm">
+              <div class="col-md-1 md-col-negmargin-leftright">
+                <div class="md-text-center">
+                  <div class="form-group">
+                    <label class="form-label">SELECT</label>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-2 md-col-negmargin-leftright">
+                <div class="form-group"><label class="form-label">NAME</label></div>               
+              </div>
+              <div class="col-md-2 md-col-negmargin-leftright">
+                <div class="form-group">
+                  <label class="form-label">ISSUE DATE</label>
+                </div>                
+              </div>
+              <div class="col-md-2 md-col-negmargin-leftright">
+                <div class="form-group">
+                  <label class="form-label">PRINCIPAL ISSUED</label>
+                </div>                
+              </div>
+              <div class="col-md-1 md-col-negmargin-leftright">
+                <div class="form-group">
+                  <label class="form-label">DISCOUNT %</label>
+                </div>                
+              </div>
+              <div class="col-md-1 md-col-negmargin-leftright" ng-if="confirm.service.model.securityIssued.securityType.toLowerCase().trim() === 'convertible debt'">
+                <div class="form-group">
+                  <label class="form-label">INTEREST RATE %</label>
+                </div>            
+              </div>
+              <div class="col-md-3 md-col-negmargin-leftright">
+                <div class="form-group">
+                  <label class="form-label">ERROR/INFORMATION</label>
+                </div>
+              </div>
+            </div>
+    
+            <div ng-form="confirmIssuanceParticipants">
+
+              <div class="col-sm-12" ng-repeat="details in confirm.service.model.participantIssuanceDetails track by details.id">
+                <div class="col-xs-6 col-md-1 md-col-negmargin-leftright">
+                  <div class="md-text-center">
+                    <div class="form-group">
+                      <div class="checkbox checkbox-primary">
+                        <input class="form-control input-sm" id="isSelected_{{::$index}}" name="isSelected-{{::$index}}"
+                               ng-model="details.isSelected" role="checkbox" type="checkbox"/>
+                        <label class="form-label" for="isSelected_{{::$index}}">
+                          <span class="control-label visible-xs visible-sm">SELECT</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="visible-xs visible-sm control-label" for="name_{{::$index}}">NAME</label>
+                    <input class="form-control input-sm" disabled id="name_{{::$index}}" ng-model="details.name" type="text" />
+                  </div>
+                </div>
+
+                <div class="col-md-2 hidden-xs hidden-sm md-col-negmargin-leftright">
+                  <label class="visible-xs visible-sm control-label" for="issueDate_{{::$index}}"></label>
+                  <date-picker-input input-id="issueDate_{{::$index}}" input-name="issueDate-{{::$index}}" date-model="details.issueDate" is-required="true"></date-picker-input>
+                </div>
+
+                <div class="col-xs-6 visible-xs visible-sm">
+                  <div class="form-group">
+                    <label class="visible-xs visible-sm control-label" for="issueDate__{{::$index}}">ISSUE DATE</label>
+                    <date-picker-input input-id="issueDate__{{::$index}}" input-name="issueDate--{{::$index}}" date-model="details.issueDate" is-required="true"></date-picker-input>
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="visible-xs visible-sm control-label" for="debtIssued_{{::$index}}">PRINCIPAL ISSUED</label>
+                    <input class="form-control input-sm" element-modifier="inputValModifier" id="debtIssued_{{::$index}}" ng-model="details.debtIssued" required type="number" />
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-1 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="visible-xs visible-sm control-label" for="discountPercentage_{{::$index}}">DISCOUNT %</label>
+                    <input class="form-control input-sm" element-modifier="inputValModifier" id="discountPercentage_{{::$index}}" ng-model="details.discountPercentage" required type="number" />
+                  </div>
+                </div>
+
+                  <div class="col-xs-6 col-md-1 md-col-negmargin-leftright"
+                       ng-if="confirm.service.model.securityIssued.securityType.toLowerCase().trim() === 'convertible debt'">
+                  <div class="form-group">
+                    <label class="visible-xs visible-sm control-label" for="interestRate_{{::$index}}">INTEREST RATE</label>
+                    <input class="form-control input-sm" element-modifier="inputValModifier" id="interestRate_{{::$index}}" ng-model="details.interestRate" required type="number" />
+                  </div>
+                </div>
+
+                <div class="col-xs-12 col-md-3 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="visible-xs visible-sm control-label" for="errorInfo_{{::$index}}">ERROR/INFORMATION</label>
+                    <input class="form-control input-sm" disabled id="errorInfo_{{::$index}}" ng-model="details.errorInfo" type="text" />
+                  </div>
+                </div>
+
+                <div class="visible-xs visible-sm">
+                  <div class="col-xs-offset-1 col-xs-10">
+                    <hr />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</treasure-overlay-spinner>

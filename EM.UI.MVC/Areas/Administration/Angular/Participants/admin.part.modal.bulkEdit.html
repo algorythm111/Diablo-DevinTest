@@ -1,0 +1,346 @@
+﻿<!-- bulk edit header -->
+<div class="modal-header">
+    <h3 class="modal-title">Bulk Edit</h3>
+</div>
+
+<!-- bulk edit body -->
+<div class="modal-body" ng-form="partBulkEditForm">
+    <treasure-overlay-spinner active="!ctrl.participantService.isInitialized.initialized">
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="isDirectorAsOf">SAVE AS OF</label>
+                    <date-picker-input input-id="bulkeditasof" input-name="bulkeditasof" is-required="false" date-model="ctrl.bulkEditAsOfDate"></date-picker-input>
+                </div>
+            </div>
+        </div>
+
+        <!-- profile -->
+        <p>Profile</p>
+
+        <div class="row">
+
+            <!-- COMPENSATION SOURCE -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="compensationSource">COMPENSATION SOURCE</label>
+                    <select id="compensationSource" class="form-control input-sm"
+                            ng-model="ctrl.equityHolderItems.compensationSource.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.compensationSources | orderBy: 'value'"></select>
+                </div>
+            </div>
+
+            <!-- CITIZENSHIP -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="citizenship">CITIZENSHIP</label>
+                    <select id="citizenship" class="form-control input-sm"
+                            ng-model="ctrl.equityHolderItems.citizenship.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.citizenship | orderBy: 'value'"></select>
+                </div>
+            </div>
+
+            <!-- EXERCISE TAX TREATMENT -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="exerciseTaxTreatment">EXERCISE TAX TREATMENT</label>
+                    <select id="exerciseTaxTreatment" class="form-control input-sm"
+                            ng-model="ctrl.equityHolderItems.exerciseTaxTreatment.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.exerciseTaxTreatments | orderBy: 'value'"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- HOME COUNTRY -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="homeCountry">HOME COUNTRY</label>
+                    <select id="homeCountry" class="form-control input-sm"
+                            ng-model="ctrl.equityHolderItems.homeCountry.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.homeCountries | orderBy: 'value'"></select>
+                </div>
+            </div>
+
+            <!-- HOST COUNTRY -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="hostCountry">HOST COUNTRY</label>
+                    <select id="hostCountry" class="form-control input-sm" element-modifier="inputValModifier"
+                            ng-model="ctrl.equityHolderItems.hostCountry.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.hostCountries | orderBy: 'value'"></select>
+                </div>
+            </div>
+
+            <!-- EXPATRIATE TAX STATUS -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="expatriateTaxStatus">EXPATRIATE TAX STATUS</label>
+                    <select id="expatriateTaxStatus" class="form-control input-sm"
+                            ng-model="ctrl.equityHolderItems.expatriateTaxStatus.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.expatriateTaxStatuses | orderBy: 'value'"></select>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- divider -->
+        <hr />
+
+
+        <!-- Employment Status -->
+        <p>Employment Status</p>
+
+        <div class="row">
+
+            <!-- RELATIONSHIP -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="relationship">RELATIONSHIP</label>
+                    <select name="relationship" id="relationship" class="form-control input-sm" element-modifier="inputValModifier"
+                            ng-model="ctrl.equityHolderItems.relationship.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.relationships | orderBy: 'value'">
+                        <option value=""></option>
+                    </select>
+
+                </div>
+            </div>
+
+            <!-- HIRED ON -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="hireDate">HIRED ON</label>
+                    <date-picker-input input-id="hireDate" input-name="hireDate" is-required="false" date-model="ctrl.equityHolderItems.hireDate.value"></date-picker-input>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+
+            <!-- STATUS -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="status">STATUS</label>
+                    <select name="status" id="status" class="form-control input-sm" element-modifier="inputValModifier" ng-change="ctrl.updateTermDates()"
+                            ng-model="ctrl.equityHolderItems.status.value"
+                            ng-options="item.id as item.value for item in ctrl.participantService.options.statuses | orderBy: 'value'">
+                        <option value=""></option>
+                    </select>
+
+                </div>
+            </div>
+
+            <!-- TERMINATION TYPE -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="terminationType">TERMINATION TYPE</label>
+                    <select name="terminationType" id="terminationType" class="form-control input-sm" element-modifier="inputValModifier"
+                            ng-model="ctrl.equityHolderItems.terminationType.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.terminationTypes | orderBy: 'value'"
+                            ng-required="ctrl.equityHolderItems.terminationDate.value || ctrl.equityHolderItems.status.value === 't'"
+                            ng-disabled="ctrl.equityHolderItems.status.value !== 't'"></select>
+
+                </div>
+            </div>
+
+            <!-- TERMINATED ON -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" ng-class="{'label-disabled' : ctrl.equityHolderItems.status.value !== 't'}" for="terminationDate">TERMINATED ON</label>
+                    <!--<input type="date" class="form-control input-sm" name="terminationDate" element-modifier="inputValModifier"
+                           ng-model="ctrl.equityHolderItems.terminationDate.value" id="terminationDate"
+                           ng-required="ctrl.equityHolderItems.terminationType.value || ctrl.equityHolderItems.status.value === 't'"
+                           ng-disabled="ctrl.equityHolderItems.status.value !== 't'"/>-->
+                    <date-picker-input input-id="terminationDate" input-name="terminationDate" is-required="ctrl.equityHolderItems.terminationType.value || ctrl.equityHolderItems.status.value === 't'" 
+                                       date-model="ctrl.equityHolderItems.terminationDate.value" is-disabled="ctrl.equityHolderItems.status.value !== 't'">
+                    </date-picker-input>
+                </div>
+            </div>
+        </div>
+
+        <!-- divider -->
+        <hr />
+
+        <!-- Employment Info -->
+        <p>Employment Info</p>
+
+        <div class="row">
+            <!-- TITLE -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="title">TITLE</label>
+                    <select name="title" id="title" class="form-control input-sm" element-modifier="inputValModifier"
+                            ng-model="ctrl.equityHolderItems.title.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.titles | orderBy: 'value'"></select>
+                </div>
+            </div>
+
+            <!-- DEPARTMENT -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="department">DEPARTMENT</label>
+                    <select name="department" id="department" class="form-control input-sm" element-modifier="inputValModifier"
+                            ng-model="ctrl.equityHolderItems.department.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.departments | orderBy: 'value'"></select>
+                </div>
+            </div>
+
+            <!-- BRANCH -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="branch">BRANCH/LOCATION</label>
+                    <select name="branch" id="branch" class="form-control input-sm" element-modifier="inputValModifier"
+                            ng-model="ctrl.equityHolderItems.branch.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.branches | orderBy: 'value'"></select>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row">
+
+            <!-- SECTION -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="section">SECTION</label>
+                    <select name="section" id="section" class="form-control input-sm" element-modifier="inputValModifier"
+                            ng-model="ctrl.equityHolderItems.section.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.sections | orderBy: 'value'"></select>
+                </div>
+            </div>
+
+            <!-- SUBSIDIARY -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="subsidiary">SUBSIDIARY</label>
+                    <select name="subsidiary" id="subsidiary" class="form-control input-sm" element-modifier="inputValModifier"
+                            ng-model="ctrl.equityHolderItems.subsidiary.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.subsidiaries | orderBy: 'value'"></select>
+                </div>
+            </div>
+
+            <!-- ANNUAL SALARY -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="annualSalary">ANNUAL SALARY</label>
+                    <input string-to-number type="number" class="form-control input-sm" name="annualSalary" element-modifier="inputValModifier"
+                           ng-model="ctrl.equityHolderItems.annualSalary.value" id="annualSalary" />
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row">
+
+            <!-- TAX ENTITY CODE -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="taxEntityID">TAX ENTITY CODE</label>
+                    <select name="taxEntityID" id="taxEntityID" class="form-control input-sm" element-modifier="inputValModifier"
+                            ng-model="ctrl.equityHolderItems.taxEntityID.value"
+                            ng-options="item.id as item.taxEntityDescription for item in ctrl.participantService.options.taxEntities | orderBy: 'value'"></select>
+                </div>
+            </div>
+
+            <!-- EXPERIENCE GROUP -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="experienceGroup">EXPERIENCE GROUP</label>
+                    <select name="experienceGroup" id="experienceGroup" class="form-control input-sm" element-modifier="inputValModifier"
+                            ng-model="ctrl.equityHolderItems.experienceGroup.value"
+                            ng-options="item.value as item.value for item in ctrl.participantService.options.experienceGroups | orderBy: 'value'"></select>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row">
+
+            <!-- Blackout insider -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="isBlackoutInsider" ng-model="ctrl.equityHolderItems.isBlackoutInsider.value">
+                        <label class="control-label" for="isBlackoutInsider">Blackout Insider</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Officer -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="isOfficer" ng-model="ctrl.equityHolderItems.isOfficer.value">
+                        <label class="control-label" for="isOfficer">Officer</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S16 insider -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="isSection16Insider" ng-model="ctrl.equityHolderItems.isSection16Insider.value">
+                        <label class="control-label" for="isSection16Insider">Section 16 Insider</label>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row">
+
+            <!-- Named executive -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="isNamedExecutive" ng-model="ctrl.equityHolderItems.isNamedExecutive.value">
+                        <label class="control-label" for="isNamedExecutive">Named Executive</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Over 10 Owner -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="isOver10PercentOwner" ng-model="ctrl.equityHolderItems.isOver10PercentOwner.value">
+                        <label class="control-label" for="isOver10PercentOwner">> 10% Shareholder</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Director -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="isDirector" ng-model="ctrl.equityHolderItems.isDirector.value">
+                        <label class="control-label" for="isDirector">Director</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Suspend vest -->
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="suspendAwardVestUponTerm" ng-model="ctrl.equityHolderItems.suspendAwardVestUponTerm.value">
+                        <label class="control-label" for="suspendAwardVestUponTerm">Suspend vest processing of restricted awards upon termination</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+
+<!-- bulk edit footer -->
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.save()"
+            ng-disabled="partBulkEditForm.$error.required">
+        Save
+    </button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>

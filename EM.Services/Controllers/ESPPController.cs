@@ -1,0 +1,2875 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.ESPP;
+using EM.BusinessLogic.ESPP.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
+using EM.DTO;
+using EM.DTO.Common;
+using EM.DTO.Equityholders;
+using EM.DTO.ESPP;
+using EM.Entities.Results;
+using EM.Services.Attributes;
+using EM.Services.Helpers;
+using EM.Utilities.Extensions;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Web.Http;
+using System.Web.Http.Description;
+using System.Linq;
+using System.Threading.Tasks;
+using EM.BusinessLogic.Communications;
+using EM.DTO.Communications;
+using EM.DTO.Workflow;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// 
+    /// </summary>
+    [RoutePrefix("espp")]
+    public class ESPPController : BaseController
+    {
+        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly ICompanyRepository _companyRepository;
+        private readonly IESPPDispositionsRepository _dispositionsRepository;
+        private readonly IESPPEligibilityRepository _esppEligibilityRepository;
+        private readonly IESPPEmployeeTransactionRepository _esppEmployeeTransactionRepository;
+        private readonly IESPPEnrollmentRepository _esppEnrollmentRepository;
+        private readonly IESPPEnrollmentPeriodRepository _esppEnrollmentPeriodRepository;
+        private readonly IESPPEquityholderPayrollDataRepository _esppEquityholderPayrollDataRepository;
+        private readonly IESPPForfeitureExpPercentRepository _esppForfeitureExpPercentRepository;
+        private readonly IESPPOfferingPeriodsRepository _esppOfferingPeriodsRepository;
+        private readonly IESPPParticipantPortalConfigRepository _esppParticipantPortalConfigRepository;
+        private readonly IESPPPlansRepository _esppPlansRepository;
+        private readonly IESPPPayrollElectionRepository _esppPayrollElectionRepository;
+        private readonly IESPPPurchasePeriodRepository _esppPurchasePeriodRepository;
+        private readonly IESPPPurchaseRepository _esppPurchaseRepository;
+        private readonly IESPPRepository _esppRepository;
+        private readonly IESPPValidationRepository _validationRepo;
+        private readonly IESPPVolatilityRateRepository _esppVolatilityRateRepository;
+        private readonly IEquityHolderRepository _equityHolderRepository;
+        private readonly IESPPTransactionsMoneyAmountRepository _esppTransactionsMoneyAmountRepository;
+        private readonly IESPPNotificationPreferenceRepository _esppNotificationPreferenceRepository;
+        private readonly ICommunicationRepository _communicationRepository;
+        private readonly IWorkflowRepository _workflowRepository;
+        
+        /// <summary>
+        /// Default ctor
+        /// </summary>
+        /// <param name="companyRepository"></param>
+        /// <param name="esppRepository"></param>
+        /// <param name="esppPlansRepository"></param>
+        /// <param name="esppOfferingPeriodsRepository"></param>
+        /// <param name="validationRepository">Validation repository for ESPP</param>
+        /// <param name="esppDispositionsRepository">Disposition repository for ESPP</param>
+        /// <param name="esppVolatilityRateRepository">Volatility repository for ESPP</param>
+        /// <param name="esppForfeitureExpPercentRepository">ForfeiturePercentage repository for ESPP</param>
+        /// <param name="esppEquityholderPayrollDataRepository">Payroll repository for ESPP</param>
+        /// <param name="esppParticipantPortalConfigRepository">Participant Portal repository for ESPP</param>
+        /// <param name="esppEligibilityRepository">Eligibility repository for ESPP</param>
+        /// <param name="esppEnrollmentRepository">Enrollment repository for ESPP</param>
+        /// <param name="esppEnrollmentPeriodRepository">Enrollment period repository for ESPP</param>
+        /// <param name="esppEmployeeTransactionRepository">Employee Transaction period repository for ESPP</param>
+        /// <param name="esppPayrollElectionRepository">Payroll election repository for ESPP</param>
+        /// <param name="esppPurchasePeriodRepository">Purchase period repository for ESPP</param>
+        /// <param name="esppPurchaseRepository">Purchase repository for ESPP</param>
+        /// <param name="equityHolderRepository">Equity holder repository</param>
+        /// <param name="esppNotificationPreferenceRepository">Notification Preference repository for ESPP</param>
+        /// <param name="communicationRepository">Communication repository</param>
+        /// <param name="workflowRepository">Workflow repository</param>
+        public ESPPController(ICompanyRepository companyRepository, IESPPRepository esppRepository, IESPPPlansRepository esppPlansRepository, IESPPOfferingPeriodsRepository esppOfferingPeriodsRepository,
+            IESPPDispositionsRepository esppDispositionsRepository, IESPPValidationRepository validationRepository, IESPPVolatilityRateRepository esppVolatilityRateRepository, IESPPForfeitureExpPercentRepository esppForfeitureExpPercentRepository,
+            IESPPEquityholderPayrollDataRepository esppEquityholderPayrollDataRepository, IESPPParticipantPortalConfigRepository esppParticipantPortalConfigRepository, IESPPEligibilityRepository esppEligibilityRepository,
+            IESPPEnrollmentRepository esppEnrollmentRepository, IESPPEnrollmentPeriodRepository esppEnrollmentPeriodRepository, IESPPEmployeeTransactionRepository esppEmployeeTransactionRepository,
+            IESPPPayrollElectionRepository esppPayrollElectionRepository, IESPPPurchasePeriodRepository esppPurchasePeriodRepository, IESPPPurchaseRepository esppPurchaseRepository, IEquityHolderRepository equityHolderRepository,
+            IESPPTransactionsMoneyAmountRepository esppTransactionsMoneyAmountRepository, IESPPNotificationPreferenceRepository esppNotificationPreferenceRepository, ICommunicationRepository communicationRepository,
+            IWorkflowRepository workflowRepository)
+        {
+            _companyRepository = companyRepository;
+            _esppRepository = esppRepository;
+            _esppOfferingPeriodsRepository = esppOfferingPeriodsRepository;
+            _esppPlansRepository = esppPlansRepository;
+            _validationRepo = validationRepository;
+            _dispositionsRepository = esppDispositionsRepository;
+            _esppVolatilityRateRepository = esppVolatilityRateRepository;
+            _esppForfeitureExpPercentRepository = esppForfeitureExpPercentRepository;
+            _esppEquityholderPayrollDataRepository = esppEquityholderPayrollDataRepository;
+            _esppParticipantPortalConfigRepository = esppParticipantPortalConfigRepository;
+            _esppEligibilityRepository = esppEligibilityRepository;
+            _esppEnrollmentRepository = esppEnrollmentRepository;
+            _esppEnrollmentPeriodRepository = esppEnrollmentPeriodRepository;
+            _esppEmployeeTransactionRepository = esppEmployeeTransactionRepository;
+            _esppPayrollElectionRepository = esppPayrollElectionRepository;
+            _esppPurchasePeriodRepository = esppPurchasePeriodRepository;
+            _esppPurchaseRepository = esppPurchaseRepository;
+            _equityHolderRepository = equityHolderRepository;
+            _esppTransactionsMoneyAmountRepository = esppTransactionsMoneyAmountRepository;
+            _esppNotificationPreferenceRepository = esppNotificationPreferenceRepository;
+            _communicationRepository = communicationRepository;
+            _workflowRepository = workflowRepository;
+        }
+
+        /// <summary>
+        /// Looks for ESPP offering periods that haven't been activated and looks for ESPP plans that don't export contribution treatments defined
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [Route("validation")]
+        [HttpGet]
+        [SkipURLCheck]
+        [ResponseType(typeof(MetaData<string>))]
+        public HttpResponseMessage ESPPValidationCheck()
+        {
+            StringBuilder alertBuilder = new StringBuilder();
+            var offeringMsg = _esppRepository.OfferingPeriodNotActivatedMessage(SessionVars.CompanyID);
+            var planTermMsg = _esppRepository.PlanTermContribUndefinedMessage(SessionVars.CompanyID);
+            if (!string.IsNullOrEmpty(offeringMsg))
+            {
+                alertBuilder.Append("You have at least one Offering Period that has not been activated.<br /><br />");
+                alertBuilder.Append(offeringMsg);
+                alertBuilder.Append("Offering Periods must be activated before expense can be calculated.<br /><br />");
+                alertBuilder.Append("In addition to preparing your data for expense calculations, the Offering Period Activation process is also required if your export ");
+                alertBuilder.Append("allows for residual balance carry forward from one Offering to another or continued participation from one Offering to another.<br /><br />");
+            }
+
+            if (!string.IsNullOrEmpty(planTermMsg))
+            {
+                alertBuilder.Append("<br /><br />You have at least one export where Treatment of Contributions upon Termination is not set.<br /><br />");
+                alertBuilder.Append(planTermMsg);
+            }
+
+            return Request.CreateResponseMessage(alertBuilder.ToString());
+        }
+
+        /// <summary>
+        /// Gets espp plans for a company
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("plans")]
+        [ResponseType(typeof(MetaData<List<ESPPPlanDTO>>))]
+        public HttpResponseMessage GetEsppPlans()
+        {
+            var esppPlans = _esppRepository.GetEsppPlans(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<ESPPPlanDTO>>(esppPlans);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Gets espp plans for a company by securityId.  Used from ESPP Plan Admin role.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("planslistbysecurity/{securityId:int}")]
+        [ResponseType(typeof(MetaData<List<ESPPPlanDTO>>))]
+        public HttpResponseMessage GetEsppPlansListbySecurity(int securityId)
+        {
+            var esppPlans = _esppPlansRepository.GetEsppPlansbySecurity(SessionVars.CompanyID, securityId);
+            var dtos = Mapper.Map<List<ESPPPlanDTO>>(esppPlans);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Gets espp plans for a company.  Used from ESPP Plan Admin role.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("planslist")]
+        [ResponseType(typeof(MetaData<List<ESPPPlanDTO>>))]
+        public HttpResponseMessage GetEsppPlansList()
+        {
+            var esppPlans = _esppPlansRepository.GetEsppPlans(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<ESPPPlanDTO>>(esppPlans);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Create a new ESPP Plan
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("planslist")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateEsppPlan(ESPPPlanDTO model)
+        {
+            ESPPPlan esppPlan;
+            try
+            {
+                esppPlan = Mapper.Map<ESPPPlan>(model);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an error while mapping to ESPPPlan", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error creating the ESPP Plan.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = esppPlan.Save(SessionVars.CompanyID, SessionVars.UserID, _validationRepo, _esppPlansRepository);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Make updates to an existing ESPP plan
+        /// </summary>
+        /// <param name="planId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("planslist/detail/{planId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateESPPPlan(int planId, ESPPPlanDTO model)
+        {
+            ISaveResult result;
+
+            try
+            {
+                var esppPlan = Mapper.Map<ESPPPlan>(model);
+                esppPlan.Id = planId;
+                result = esppPlan.Save(SessionVars.CompanyID, SessionVars.UserID, _validationRepo, _esppPlansRepository);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an error while mapping to ESPPPlan", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error saving the ESPP plan");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Finds a plan with top-level information. Use other calls to get full details.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("planslist/detail/{planId:int}")]
+        [ResponseType(typeof(ESPPPlanDTO))]
+        public HttpResponseMessage GetPlan(int planId)
+        {
+            var plan = _esppPlansRepository.GetEsppPlan(planId);
+            var dto = Mapper.Map<ESPPPlanDTO>(plan);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Delete Espp Plan
+        /// </summary>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("planslist/detail/{planId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteEsppPlan(int planId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppPlansRepository.DeleteEsppPlan(planId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unexpected error while deleting ESPP Plan", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while deleting ESPP Plan.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Gets espp Volatility Rate for a company.  Used from ESPP Plan Admin role.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("volatilityrate")]
+        [ResponseType(typeof(MetaData<List<ESPPVolatilityRateDTO>>))]
+        public HttpResponseMessage GetEsppVolatilityRateList()
+        {
+            var esppvolatilityrates = _esppVolatilityRateRepository.GetEsppVolatilityRates(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<ESPPVolatilityRateDTO>>(esppvolatilityrates);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Create a new ESPP VolatilityRate
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("volatilityrate")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateEsppVolatilityRate(ESPPVolatilityRateDTO model)
+        {
+            ESPPVolatilityRate esppVolatilityRate;
+            try
+            {
+                esppVolatilityRate = Mapper.Map<ESPPVolatilityRate>(model);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an error while mapping to ESPP Volatility Rate", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error creating the ESPP Volatility Rate.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = esppVolatilityRate.Save(SessionVars.CompanyID, SessionVars.UserID, _validationRepo, _esppVolatilityRateRepository);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Make updates to an existing ESPP VolatilityRate
+        /// </summary>
+        /// <param name="volatilityRateId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("volatilityrate/{volatilityRateId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateEsppVolatilityRate(ESPPVolatilityRateDTO model, int volatilityRateId)
+        {
+            ISaveResult result;
+
+            try
+            {
+                var esppVolatilityRate = Mapper.Map<ESPPVolatilityRate>(model);
+                esppVolatilityRate.VolatilityRateId = volatilityRateId;
+                result = esppVolatilityRate.Save(SessionVars.CompanyID, SessionVars.UserID, _validationRepo, _esppVolatilityRateRepository);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an error while mapping to ESPP Volatility Rate", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error saving the ESPP Volatility Rate");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Delete Espp VolatilityRate
+        /// </summary>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("volatilityrate/{volatilityRateId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteEsppVolatilityRate(int volatilityRateId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppVolatilityRateRepository.DeleteEsppVolatilityRate(volatilityRateId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unexpected error while deleting ESPP VolatilityRate", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while deleting ESPP VolatilityRate.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Finds a VolatilityRate with top-level information.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("volatilityrate/detail/{volatilityRateId:int}")]
+        [ResponseType(typeof(ESPPVolatilityRateOptionsDTO))]
+        public HttpResponseMessage GetEsppVolatilityRate(int volatilityRateId)
+        {
+            var plan = _esppVolatilityRateRepository.GetEsppVolatilityRateDetail(SessionVars.CompanyID, volatilityRateId);
+            var dto = Mapper.Map<ESPPVolatilityRateOptionsDTO>(plan);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Finds a ESPP Participant Portal config.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("participantportal")]
+        [ResponseType(typeof(ESPPParticipantPortalConfigDTO))]
+        public HttpResponseMessage GetEsppParticipantPortal()
+        {
+            var esppParticipantPortal = _esppParticipantPortalConfigRepository.GetEsppParticipantPortalConfig(SessionVars.CompanyID);
+            var dto = Mapper.Map<ESPPParticipantPortalConfigDTO>(esppParticipantPortal);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Make updates to an existing ESPP Participant Portal config.
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("participantportal")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateParticipantPortal(ESPPParticipantPortalConfigDTO model)
+        {
+            ISaveResult result;
+
+            try
+            {
+                var esppParticipantPortal = Mapper.Map<ESPPParticipantPortalConfig>(model);
+                result = esppParticipantPortal.Save(SessionVars.CompanyID, SessionVars.UserID, _validationRepo, _esppParticipantPortalConfigRepository);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an error while mapping to ESPP Participant Portal", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error saving the ESPP Participant Portal");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Gets espp Forfeiture Percentage for a company.  Used from ESPP Plan Admin role.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("forfeiturepercentage")]
+        [ResponseType(typeof(MetaData<List<ESPPForfeitureExpPercentDTO>>))]
+        public HttpResponseMessage GetEsppForfeiturePercentageList()
+        {
+            var esppForfeiturePercentages = _esppForfeitureExpPercentRepository.GetEsppForfeitureExpPercents(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<ESPPForfeitureExpPercentDTO>>(esppForfeiturePercentages);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Create a new ESPP Forfeiture Percentage
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("forfeiturepercentage")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateEsppForfeiturePercentage(ESPPForfeitureExpPercentDTO model)
+        {
+            ESPPForfeitureExpPercent esppForfeitureExpPercent;
+            try
+            {
+                esppForfeitureExpPercent = Mapper.Map<ESPPForfeitureExpPercent>(model);
+                esppForfeitureExpPercent.CompanyId = SessionVars.CompanyID;
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an error while mapping to ESPP Forfeiture Percentage", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error creating the ESPP Forfeiture Percentage.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = esppForfeitureExpPercent.Save(SessionVars.CompanyID, SessionVars.UserID, _validationRepo, _esppForfeitureExpPercentRepository);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Make updates to an existing ESPP Forfeiture Percentage
+        /// </summary>
+        /// <param name="forfeitureExpPctId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("forfeiturepercentage/detail/{forfeitureExpPctId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateEsppForfeiturePercentage(ESPPForfeitureExpPercentDTO model, int forfeitureExpPctId)
+        {
+            ISaveResult result;
+
+            try
+            {
+                var esppForfeitureExpPercent = Mapper.Map<ESPPForfeitureExpPercent>(model);
+                esppForfeitureExpPercent.Id = forfeitureExpPctId;
+                result = esppForfeitureExpPercent.Save(SessionVars.CompanyID, SessionVars.UserID, _validationRepo, _esppForfeitureExpPercentRepository);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an error while mapping to ESPP Forfeiture Percentage", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error saving the ESPP Forfeiture Percentage");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Get dropdown options for accounting pages
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("forfeitureoptions")]
+        [ResponseType(typeof(ESPPForfeitureOptionsDTO))]
+        public HttpResponseMessage GetForfeitureOptions()
+        {
+            var forfeitureOptions = _esppForfeitureExpPercentRepository.GetEsppForfeitureOptions(SessionVars.CompanyID);
+            var dtos = Mapper.Map<ESPPForfeitureOptionsDTO>(forfeitureOptions);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Delete Espp Esppforfeiturepercentage
+        /// </summary>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("forfeiturepercentage/{forfeitureExpPctId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteEsppforfeiturepercentage(int forfeitureExpPctId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppForfeitureExpPercentRepository.DeleteEsppForfeitureExpPercent(forfeitureExpPctId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unexpected error while deleting ESPP Forfeiture Percentage", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while deleting ESPP Forfeiture Percentage.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Finds a forfeiturepercentage with top-level information.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("forfeiturepercentage/detail/{forfeiturepercentageId:int}")]
+        [ResponseType(typeof(ESPPForfeitureExpPercentDTO))]
+        public HttpResponseMessage GetEsppForfeiturePercentage(int forfeiturepercentageId)
+        {
+            var plan = _esppForfeitureExpPercentRepository.GetEsppForfeitureExpPercent(SessionVars.CompanyID, forfeiturepercentageId);
+            var dto = Mapper.Map<ESPPForfeitureExpPercentDTO>(plan);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets just enough data about salaries to generate a listview.
+        /// </summary>
+        /// <param name="pageSize">salaries per page</param>
+        /// <param name="page">Page number</param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns>array of equityholders</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("salaries")]
+        [ResponseType(typeof(MetaData<List<ESPPEquityholderPayrollDataDTO>>))]
+        public HttpResponseMessage GetEsppPayrollDatas(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            //var salaries = _esppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollDataList(SessionVars.CompanyID);
+            //var dtos = Mapper.Map<List<ESPPEquityholderPayrollDataDTO>>(salaries);
+            //return Request.CreateResponseMessage(dtos);
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ?? new Dictionary<string, List<string>>();
+            var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO { SortColumn = null, SortDescending = false };
+            // validate paging inputs
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (page < 1) page = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+            var tuple = _esppEquityholderPayrollDataRepository.GetPayrolldataWithSprocNew(SessionVars.CompanyID, pageSize, page, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+            var count = tuple.Item1;
+            var payrollDatas = tuple.Item2;
+            var dtos = Mapper.Map<List<ESPPEquityholderPayrollDataDTO>>(payrollDatas);
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+
+        }
+
+        /// <summary>
+        /// Gets espp Participants for ESPP Salaries
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("salariesparticipants")]
+        [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
+        public HttpResponseMessage GetEsppParticipants([FromUri]string searchTerm)
+        {
+
+            var equityholders = _esppEquityholderPayrollDataRepository.GetEquityholderList(SessionVars.CompanyID, searchTerm);
+
+            var dtos = Mapper.Map<List<EquityHolderDTO>>(equityholders);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Delete Espp payroll data
+        /// </summary>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("salaries/{payrollDataId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteEsppPayrollData(int payrollDataId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppEquityholderPayrollDataRepository.DeleteEsppEquityholderPayrollData(payrollDataId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unexpected error while deleting ESPP payroll data", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while deleting ESPP payroll data.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Gets existing ESPP PayrollData
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("salaries/detail/{payrollDataId:int}")]
+        [ResponseType(typeof(ESPPEquityholderPayrollDataDTO))]
+        public HttpResponseMessage GetEsppPayrollData(int payrollDataId)
+        {
+            var ops = _esppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollData(payrollDataId);
+            var dtos = Mapper.Map<ESPPEquityholderPayrollDataDTO>(ops);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Make updates to an existing ESPP PayrollData
+        /// </summary>
+        /// <param name="model"></param>
+        /// <param name="payrollDataId"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("salaries/detail/{payrollDataId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateEsppPayrollData(ESPPEquityholderPayrollDataDTO model, int payrollDataId)
+        {
+            ISaveResult result;
+
+            try
+            {
+                var esppPayrollData = Mapper.Map<ESPPEquityholderPayrollData>(model);
+                result = esppPayrollData.Save(SessionVars.CompanyID, SessionVars.UserID, _validationRepo, _esppEquityholderPayrollDataRepository, false);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an error while mapping to ESPP PayrollData", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error saving the ESPP PayrollData");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Create a new ESPP PayrollData
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("salaries/detail")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateEspPayrollData(ESPPEquityholderPayrollDataDTO model)
+        {
+            ESPPEquityholderPayrollData esppPayrollData;
+            try
+            {
+                esppPayrollData = Mapper.Map<ESPPEquityholderPayrollData>(model);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an error while mapping to ESPP Forfeiture Percentage", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error creating the ESPP Forfeiture Percentage.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = esppPayrollData.Save(SessionVars.CompanyID, SessionVars.UserID, _validationRepo, _esppEquityholderPayrollDataRepository, true);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Gets espp offering periods for a company
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("offeringperiods")]
+        [ResponseType(typeof(MetaData<List<ESPPOfferingPeriodDTO>>))]
+        public HttpResponseMessage GetEsppOfferingPeriods()
+        {
+            var ops = _esppOfferingPeriodsRepository.GetEsppOfferingPeriodsList(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<ESPPOfferingPeriodDTO>>(ops);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Gets espp offering periods for a company and Plan
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("offeringperiodsbyplan/{planId:int}")]
+        [ResponseType(typeof(MetaData<List<ESPPOfferingPeriodDTO>>))]
+        public HttpResponseMessage GetEsppOfferingPeriodsbyplan(int planId)
+        {
+            var ops = _esppOfferingPeriodsRepository.GetEsppOfferingPeriodsListbyPlanId(SessionVars.CompanyID, planId);
+            var dtos = Mapper.Map<List<ESPPOfferingPeriodDTO>>(ops);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Gets espp offering periods for a company
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("dispositions")]
+        [ResponseType(typeof(MetaData<List<ESPPDispositionDTO>>))]
+        public HttpResponseMessage GetEsppDispositions(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ?? new Dictionary<string, List<string>>();
+            var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO { SortColumn = null, SortDescending = false };
+            // validate paging inputs
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (page < 1) page = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+            var dispositions = _dispositionsRepository.GetEsppDispositionsWithPaging(SessionVars.CompanyID, pageSize, page, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+            var count = _dispositionsRepository.CountEsppDispositions(SessionVars.CompanyID, deserializedFilters);
+            var dtos = Mapper.Map<List<ESPPDispositionDTO>>(dispositions);
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+
+        }
+
+        /// <summary>
+        /// Export All Dispositions
+        /// </summary>
+        /// <param></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("dispositions/ExportAllDispositions")]
+        [ResponseType(typeof(DTO.Reports.ReportResultDTO))]
+        [SkipReadOnlyCheck]
+        public HttpResponseMessage ExportAllDispositions()
+        {
+            var runReport =
+                _dispositionsRepository.ExportAllDispositions(SessionVars.CompanyID) as ReportResult;
+            var dtoReport = Mapper.Map<DTO.Reports.ReportResultDTO>(runReport);
+            var result = new HttpResponseMessage(HttpStatusCode.OK);
+            result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
+            result.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+            result.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment")
+            {
+                FileName = "download.csv"
+            };
+            return result;
+        }
+
+        /// <summary>
+        /// Get disposition details
+        /// </summary>
+        /// <param name="dispositionId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("dispositions/{dispositionId:int}")]
+        [ResponseType(typeof(ESPPDispositionDTO))]
+        public HttpResponseMessage GetDisposition(int dispositionId)
+        {
+            var disposition = _dispositionsRepository.GetEsppDisposition(SessionVars.CompanyID, dispositionId);
+            var dto = Mapper.Map<ESPPDispositionDTO>(disposition);
+            return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// Create a new ESPP Disposition
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("dispositions")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateEsppDisposition(ESPPDispositionDTO model)
+        {
+            ESPPDisposition esppDisposition;
+            try
+            {
+                esppDisposition = Mapper.Map<ESPPDisposition>(model);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an error while mapping to ESPPDisposition", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error creating the ESPP Disposition.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = esppDisposition.Save(SessionVars.UserID, _validationRepo, _dispositionsRepository);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Make updates to an existing ESPP Disposition
+        /// </summary>
+        /// <param name="dispositionId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("dispositions/{dispositionId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateEsppDisposition(int dispositionId, ESPPDispositionDTO model)
+        {
+            ISaveResult result;
+
+            try
+            {
+                var esppDisposition = Mapper.Map<ESPPDisposition>(model);
+                esppDisposition.Id = dispositionId;
+                result = esppDisposition.Save(SessionVars.UserID, _validationRepo, _dispositionsRepository);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an error while mapping to ESPPDisposition", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error saving the ESPP Disposition");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Gets espp purchase lots for an equityholder in a company
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("dispositionLots")]
+        [ResponseType(typeof(MetaData<List<ESPPDispositionPurchaseLotDTO>>))]
+        public HttpResponseMessage GetEsppPurchaseLots(int eqhId, DateTime dispositionDt, int dispositionId)
+        {
+            var lots = _dispositionsRepository.GetPurchaseLots(SessionVars.CompanyID, eqhId, dispositionDt, dispositionId);
+            var dtos = Mapper.Map<List<ESPPDispositionPurchaseLotDTO>>(lots);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Delete Espp Disposition
+        /// </summary>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("dispositions/{dispositionId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteEsppDisposition(int dispositionId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _dispositionsRepository.DeleteEsppDisposition(dispositionId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unexpected error while deleting ESPP Disposition", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while deleting ESPP Disposition.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Gets espp purchase periods for a company
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("purchaseperiods")]
+        [ResponseType(typeof(MetaData<List<ESPPPurchasePeriodDTO>>))]
+        public HttpResponseMessage GetEsppPurchasePeriods()
+        {
+            var pps = _esppRepository.GetPurchasePeriods(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<ESPPPurchasePeriodDTO>>(pps);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Submits a manual ESPP export. Returns an error, if any.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered when creating the export. See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("manualexport")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage SubmitManualExport(ESPPManualExportDTO exp)
+        {
+            var result = _esppRepository.SubmitExport(exp.ConnectorId, SessionVars.CompanyID, exp.ConnectorFileId,
+                exp.EsppPlanId, exp.OfferingPeriodId, exp.PurchasePeriodId, exp.MasterPurchaseId, exp.DestinationCode, exp.ExportSentItems, false);
+
+            if (result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+        }
+
+        /// <summary>
+        /// Submits a manual ESPP export. Returns an error, if any.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered when creating the export. See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("manualexportforce")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage SubmitManualExportForce(ESPPManualExportDTO exp)
+        {
+            var result = _esppRepository.SubmitExport(exp.ConnectorId, SessionVars.CompanyID, exp.ConnectorFileId,
+                exp.EsppPlanId, exp.OfferingPeriodId, exp.PurchasePeriodId, exp.MasterPurchaseId, exp.DestinationCode, exp.ExportSentItems, true);
+
+            if (result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+        }
+
+        /// <summary>
+        /// Get Offering Period details
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}")]
+        [ResponseType(typeof(ESPPOfferingPeriodDTO))]
+        public HttpResponseMessage GetOfferingPeriod(int offeringPeriodId)
+        {
+            var offeringPeriod = _esppOfferingPeriodsRepository.GetEsppOfferingPeriod(SessionVars.CompanyID,
+                offeringPeriodId);
+            var dto = Mapper.Map<ESPPOfferingPeriodDTO>(offeringPeriod);
+            return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// Get Offering Period details
+        /// </summary>
+        /// <param name="offeringPeriodNumber"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/bynumber")]
+        [ResponseType(typeof(ESPPOfferingPeriodDTO))]
+        public HttpResponseMessage GetEsppOfferingPeriodByNumber(string offeringPeriodNumber)
+        {
+            var offeringPeriod = _esppOfferingPeriodsRepository.GetEsppOfferingPeriod(SessionVars.CompanyID, offeringPeriodNumber);
+            var dto = Mapper.Map<ESPPOfferingPeriodDTO>(offeringPeriod);
+            return Request.CreateResponseMessage(dto);
+        }        
+
+        /// <summary>
+        /// Create a new offering period
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateOfferingPeriod(ESPPOfferingPeriodDTO model)
+        {
+            ESPPOfferingPeriod offeringPeriod;
+            try
+            {
+                offeringPeriod = Mapper.Map<ESPPOfferingPeriod>(model);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an error while mapping to ESPPOfferingPeriod", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error creating the offering period.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = offeringPeriod.Save(SessionVars.CompanyID, _validationRepo, _esppOfferingPeriodsRepository);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Save an existing offering period
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("offeringperiods/{offeringPeriodId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateOfferingPeriod(int offeringPeriodId, ESPPOfferingPeriodDTO model)
+        {
+            ISaveResult result;
+            try
+            {
+                var offeringPeriod = Mapper.Map<ESPPOfferingPeriod>(model);
+                offeringPeriod.Id = offeringPeriodId;
+                result = offeringPeriod.Save(SessionVars.CompanyID, _validationRepo, _esppOfferingPeriodsRepository);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an error while mapping to ESPPOfferingPeriod", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error saving the offering period");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Delete an offering period
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("offeringperiods/{offeringPeriodId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteOfferingPeriod(int offeringPeriodId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.DeleteOfferingPeriod(SessionVars.CompanyID, offeringPeriodId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unexpected error while deleting offering period", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while deleting offering period.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Get list of enrollment periods for a specific offering period
+        /// </summary>
+        /// <param name="offeringPeriodId">Offering Period ID</param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollmentperiods")]
+        [ResponseType(typeof(MetaData<List<ESPPEnrollmentPeriodsDTO>>))]
+        public HttpResponseMessage GetEnrollmentPeriodsByOfferingPeriod(int offeringPeriodId)
+        {
+            var enrollmentPeriods = _esppOfferingPeriodsRepository.GetEnrollmentPeriods(SessionVars.CompanyID,
+                offeringPeriodId);
+            var dtos = Mapper.Map<List<ESPPEnrollmentPeriodsDTO>>(enrollmentPeriods);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Create a new Enrollment Period
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollmentperiods")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateEnrollmentPeriod(int offeringPeriodId, ESPPEnrollmentPeriodsDTO model)
+        {
+            ESPPEnrollmentPeriod period;
+            ISaveResult result;
+            try
+            {
+                period = Mapper.Map<ESPPEnrollmentPeriod>(model);
+                result = period.Save(_validationRepo, _esppOfferingPeriodsRepository, SessionVars.CompanyID,
+                    offeringPeriodId, null);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unable to map enrollment period from DTO", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while saving Enrollment Period.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Save an existing enrollment period
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="enrollmentPeriodId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollmentperiods/{enrollmentPeriodId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage SaveEnrollmentPeriod(int offeringPeriodId, int enrollmentPeriodId,
+            ESPPEnrollmentPeriodsDTO model)
+        {
+            ESPPEnrollmentPeriod period;
+            ISaveResult result;
+            try
+            {
+                period = Mapper.Map<ESPPEnrollmentPeriod>(model);
+                result = period.Save(_validationRepo, _esppOfferingPeriodsRepository, SessionVars.CompanyID,
+                    offeringPeriodId, enrollmentPeriodId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unable to map enrollment period from DTO", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while saving Enrollment Period.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Delete enrollment period.
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="enrollmentPeriodId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollmentperiods/{enrollmentPeriodId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteEnrollmentPeriod(int offeringPeriodId, int enrollmentPeriodId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.DeleteEnrollmentPeriod(SessionVars.CompanyID, offeringPeriodId,
+                    enrollmentPeriodId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while deleting enrollment period", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while deleting enrollment period");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Get list of purchase periods for a specific offering period.
+        /// </summary>
+        /// <param name="offeringPeriodId">Offering Period ID</param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods")]
+        [ResponseType(typeof(MetaData<List<ESPPPurchasePeriodDTO>>))]
+        public HttpResponseMessage GetPurchasePeriodsByOfferingPeriod(int offeringPeriodId)
+        {
+            var purchasePeriods = _esppOfferingPeriodsRepository.GetPurchasePeriods(SessionVars.CompanyID,
+                offeringPeriodId);
+            var dtos = Mapper.Map<List<ESPPPurchasePeriodDTO>>(purchasePeriods);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Get a purchase period for a specific offering period by purchase period Id.
+        /// </summary>
+        /// <param name="offeringPeriodId">Offering Period ID</param>
+        /// <param name="purchasePeriodId">Purchase Period ID</param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}")]
+        [ResponseType(typeof(ESPPPurchasePeriodDTO))]
+        public HttpResponseMessage GetPurchasePeriodsByOfferingPeriodByPurchasePeriodId(int offeringPeriodId, int purchasePeriodId)
+        {
+            var purchasePeriods = _esppOfferingPeriodsRepository.GetPurchasePeriod(SessionVars.CompanyID,
+                offeringPeriodId, purchasePeriodId);
+            var dtos = Mapper.Map<ESPPPurchasePeriodDTO>(purchasePeriods);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Save Purchase Period
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="purchasePeriodId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage SavePurchasePeriod(int offeringPeriodId, int purchasePeriodId, ESPPPurchasePeriodDTO model)
+        {
+            ISaveResult result;
+            try
+            {
+                var period = Mapper.Map<ESPPPurchasePeriod>(model);
+                result = period.Save(_esppOfferingPeriodsRepository, SessionVars.CompanyID, offeringPeriodId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while saving purchase period", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while saving purchase period.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Get list of contributions in a purchase period.
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="purchasePeriodId"></param>
+        /// <param name="pageNum"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="searchTerm"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/contributions/participantslist")]
+        [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
+        public HttpResponseMessage GetContributionsParticipantsList(int offeringPeriodId, int purchasePeriodId, string searchTerm, int pageNum, int pageSize)
+        {
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (pageNum < 1) pageNum = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+            var participants = _esppOfferingPeriodsRepository.GetEquityholderListForContribution(SessionVars.CompanyID, offeringPeriodId,
+                purchasePeriodId, searchTerm, pageNum, pageSize);
+            var count = _esppOfferingPeriodsRepository.CountEquityholderListForContribution(SessionVars.CompanyID, offeringPeriodId,
+                purchasePeriodId, searchTerm);
+            var dtos = Mapper.Map<List<EquityHolderDTO>>(participants);
+            return Request.CreateResponseMessage(dtos, count);
+
+        }
+
+        /// <summary>
+        /// Get list of contributions in a purchase period.
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="purchasePeriodId"></param>
+        /// <param name="pageNum"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/contributions")]
+        [ResponseType(typeof(MetaData<List<ESPPContributionDTO>>))]
+        public HttpResponseMessage GetPurchasePeriodContributions(int offeringPeriodId, int purchasePeriodId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri]string sort = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                          new Dictionary<string, List<string>>();
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (pageNum < 1) pageNum = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+            var contributions = _esppOfferingPeriodsRepository.GetPurchasePeriodContributions(SessionVars.CompanyID,
+                purchasePeriodId, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var count = _esppOfferingPeriodsRepository.CountContributions(SessionVars.CompanyID, purchasePeriodId, deserializedFilters);
+            var dtos = Mapper.Map<List<ESPPContributionDTO>>(contributions);
+            return Request.CreateResponseMessage(dtos, count);
+
+        }
+
+        /// <summary>
+        /// Create a new contribution
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="purchasePeriodId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/contributions")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateContribution(int offeringPeriodId, int purchasePeriodId, ESPPContributionDTO model)
+        {
+            var bo = Mapper.Map<ESPPContribution>(model);
+            try
+            {
+                var result = bo.Save(_esppOfferingPeriodsRepository, _validationRepo, SessionVars.CompanyID,
+                    SessionVars.UserID);
+                if (result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.OK, result);
+                }
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error creating contribution", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error creating contribution.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// Delete a contribution
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="purchasePeriodId"></param>
+        /// <param name="contributionId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/contributions/{contributionId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteContribution(int offeringPeriodId, int purchasePeriodId, int contributionId)
+        {
+
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.DeletePurchasePeriodContribution(SessionVars.CompanyID, contributionId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while deleting enrollment period", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while deleting enrollment period");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Delete All contributions for a Purchase Period
+        /// </summary>
+        /// <param name="purchasePeriodId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("offeringperiods/purchaseperiods/{purchasePeriodId:int}/allcontributions")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage deleteAllContributions(int purchasePeriodId)
+        {
+
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.DeleteAllContributions(purchasePeriodId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while deleting the contributions", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while deleting the contributions");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Get list of espp eligibilities 
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/esppeligibility")]
+        [ResponseType(typeof(MetaData<List<ESPPEligibilityDTO>>))]
+        public HttpResponseMessage GetEsppEligibilities(int offeringPeriodId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO { SortColumn = null, SortDescending = false };
+            // validate paging inputs
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                          new Dictionary<string, List<string>>();
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (pageNum < 1) pageNum = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+            var eligibilities = _esppOfferingPeriodsRepository.GetOfferingPeriodEligibilitiesWithPaging(SessionVars.CompanyID, offeringPeriodId, pageSize, pageNum, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+            var count = _esppOfferingPeriodsRepository.CountOfferingPeriodEligibilities(SessionVars.CompanyID, offeringPeriodId, deserializedFilters);
+            var dtos = Mapper.Map<List<ESPPEligibilityDTO>>(eligibilities);
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+        /// <summary>
+        /// Get list of espp enrollmentparticipant 
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollments/participantlist")]
+        [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
+        public HttpResponseMessage GetEnrollmentParticipantList(int offeringPeriodId, int enrollmentPeriodId, string searchTerm)
+        {
+
+            var participants = _esppOfferingPeriodsRepository.GetEnrollmentParticipantList(SessionVars.CompanyID, offeringPeriodId, enrollmentPeriodId, searchTerm);
+            var dtos = Mapper.Map<List<EquityHolderDTO>>(participants);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Get list of espp enrollmentparticipant 
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        //37294 
+        [Route("offeringperiods/{enrollmentPeriodId:int}/esppeligibility/participantlist")]
+        //[Route("offeringperiods/esppeligibility/participantlist")]
+        [ResponseType(typeof(MetaData<List<ESPPEligibilityDTO>>))]
+        //public HttpResponseMessage GetEligibilityParticipantList(string searchTerm)
+        public HttpResponseMessage GetEligibilityParticipantList(string searchTerm, int enrollmentPeriodId)
+        {
+            //var participants = _esppOfferingPeriodsRepository.GetEligibilityParticipantList(SessionVars.CompanyID, searchTerm);
+            var participants = _esppOfferingPeriodsRepository.GetEligibilityParticipantList(SessionVars.CompanyID, searchTerm, enrollmentPeriodId);
+            var dtos = Mapper.Map<List<ESPPEligibilityDTO>>(participants);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Get espp eligibility    
+        /// </summary>
+        /// <param name="eligibilityId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/esppeligibility/{eligibilityId:int}")]
+        [ResponseType(typeof(ESPPEligibilityDTO))]
+        public HttpResponseMessage GetEsppEligibility(int eligibilityId)
+        {
+            var eligibility = _esppOfferingPeriodsRepository.GetEligibilityDetails(SessionVars.CompanyID, eligibilityId);
+            var dto = Mapper.Map<ESPPEligibilityDTO>(eligibility);
+            return Request.CreateResponse(dto);
+        }
+
+        /// <summary>
+        /// Get dropdown options for Eligibility Details
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("eligibilityoptions")]
+        [ResponseType(typeof(ESPPEligibilityOptionsDTO))]
+        public HttpResponseMessage GetEligibilityOptions()
+        {
+            var forfeitureOptions = _esppOfferingPeriodsRepository.GetEsppEligibilityOptions(SessionVars.CompanyID);
+            var dtos = Mapper.Map<ESPPEligibilityOptionsDTO>(forfeitureOptions);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Create espp eligibility
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods/esppeligibility")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateEligibility(ESPPEligibilityDTO model)
+        {
+            ISaveResult result;
+            try
+            {
+                var bo = Mapper.Map<ESPPEligibility>(model);
+                bo.CompanyId = SessionVars.CompanyID;
+                result = bo.Save(_esppOfferingPeriodsRepository, _validationRepo, SessionVars.CompanyID);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while creating an eligibility", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while creating an eligibility.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Update espp eligibility
+        /// </summary>
+        /// <param name="model"></param>
+        /// <param name="eligibilityId"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("offeringperiods/esppeligibility/{eligibilityId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateEligibility(int eligibilityId, ESPPEligibilityDTO model)
+        {
+            ISaveResult result;
+            try
+            {
+                var bo = Mapper.Map<ESPPEligibility>(model);
+                result = bo.Save(_esppOfferingPeriodsRepository, _validationRepo, SessionVars.CompanyID);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while updating an eligibility", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while updating an eligibility.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Delete an eligiblity
+        /// </summary>
+        /// <param name="eligibilityId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("offeringPeriods/esppeligibility/{eligibilityId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteEligibility(int eligibilityId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.DeleteEligibilty(SessionVars.CompanyID, eligibilityId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while deleting an eligibility", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while deleting an eligibility.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        //[HttpDelete]
+        //[Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/contributions/{contributionId:int}")]
+        //[ResponseType(typeof(ISaveResult))]
+        //public HttpResponseMessage DeleteContribution(int offeringPeriodId, int purchasePeriodId, int contributionId)
+        //{
+
+        //    ISaveResult result;
+        //    try
+        //    {
+        //        result = _esppOfferingPeriodsRepository.DeletePurchasePeriodContribution(SessionVars.CompanyID, contributionId);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        log.Error("There was an unexpected error while deleting enrollment period", ex);
+        //        var errResult = new SaveResult();
+        //        errResult.Errors.Add("There was an unexpected error while deleting enrollment period");
+        //        return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+        //    }
+        //    return CreateResponseFromResult(result);
+        //}
+
+        /// <summary>
+        /// Get enrollment for a offering period 
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="pageNum">Page number for paging</param>
+        /// <param name="pageSize">Number of records to return</param>
+        /// <param name="filters">Filters object</param>
+        /// <param name="sort">Sort object</param>
+        /// <param name="enrollmentId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
+        [ResponseType(typeof(MetaData<List<ESPPEnrollmentDTO>>))]
+        public HttpResponseMessage GetOfferingPeriodEnrollments(int offeringPeriodId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+            var enrollments = _esppOfferingPeriodsRepository.GetOfferingPeriodEnrollments(SessionVars.CompanyID, offeringPeriodId, enrollmentId);
+            var dtos = Mapper.Map<List<ESPPEnrollmentDTO>>(enrollments);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Get enrollment history for a enrollment
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="enrollmentId"></param>
+        /// <param name="pageNum">Page number for paging</param>
+        /// <param name="pageSize">Number of records to return</param>
+        /// <param name="filters">Filters object</param>
+        /// <param name="sort">Sort object</param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollments/{enrollmentId:int}/history")]
+        [ResponseType(typeof(MetaData<List<ESPPElectionDTO>>))]
+        public HttpResponseMessage GetOfferingPeriodEnrollmentHistory(int offeringPeriodId, int enrollmentId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = "" )
+        {
+            var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO { SortColumn = null, SortDescending = false };
+            // validate paging inputs
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                          new Dictionary<string, List<string>>();
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (pageNum < 1) pageNum = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+            var history = _esppOfferingPeriodsRepository.GetOfferingPeriodEnrollmentHistory(SessionVars.CompanyID, offeringPeriodId, enrollmentId, pageSize, pageNum, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+            var count = _esppOfferingPeriodsRepository.CountOfferingPeriodEnrollmentHistory(SessionVars.CompanyID, offeringPeriodId, enrollmentId, deserializedFilters);
+            var dtos = Mapper.Map<List<ESPPElectionDTO>>(history);
+            var response = Request.CreateResponseMessage(dtos,count);
+            return response;
+        }
+        /// <summary>
+        /// Get enrollment for a offering period 
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="pageNum">Page number for paging</param>
+        /// <param name="pageSize">Number of records to return</param>
+        /// <param name="filters">Filters object</param>
+        /// <param name="sort">Sort object</param>
+        /// <param name="enrollmentId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollmentslist")]
+        [ResponseType(typeof(MetaData<List<TempEnrollmentsDTO>>))]
+        public HttpResponseMessage GetOfferingPeriodEnrollmentsList(int offeringPeriodId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                          new Dictionary<string, List<string>>();
+            // validate paging inputs
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (pageNum < 1) pageNum = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+            var tuple = _esppOfferingPeriodsRepository.GetEnrollmentsWithSprocNew(SessionVars.CompanyID, offeringPeriodId, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+
+            var count = tuple.Item1;
+            var enrollments = tuple.Item2;
+            var dtos = Mapper.Map<List<TempEnrollmentsDTO>>(enrollments);
+            return Request.CreateResponseMessage(dtos, count);
+        }
+
+        /// <summary>
+        /// Create a new Enrollment
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateEnrollment(int offeringPeriodId, ESPPEnrollmentDTO model)
+        {
+            var bo = Mapper.Map<ESPPEnrollment>(model);
+            try
+            {
+                var result = bo.CreateEnrollment(_validationRepo, _esppOfferingPeriodsRepository, SessionVars.CompanyID,
+                    SessionVars.UserID, SessionVars.SessionID);
+                if (result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.OK, result);
+                }
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error creating enrollment", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error creating enrollment.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+
+        /// <summary>
+        /// Add a new cycle enrollment and election.
+        /// </summary>
+        /// <param name="equityholderId"></param>
+        /// <param name="model"></param>
+        /// <param name="isDateChanged"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods/{offeringPeriodId:int}/equityholder/{equityholderId:int}/enrollments")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateEnrollment(int offeringPeriodId, int equityholderId, ESPPEnrollmentDTO model, bool isDateChanged = true)
+        {
+            var equityholder = _equityHolderRepository.FindById(equityholderId, model.Equityholder.CompanyId, DateTime.Now);
+            model.Equityholder = Mapper.Map<EquityHolderDTO>(equityholder);
+            var boEnrollment = Mapper.Map<ESPPEnrollment>(model);
+            ISaveResult result = null;
+            try
+            {
+                result = boEnrollment.CreateEnrollment(_validationRepo, _esppOfferingPeriodsRepository, model.Equityholder.CompanyId, SessionVars.UserID, SessionVars.SessionID);
+                if (result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.OK, result);
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error Adding new cycle enrollment and election", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error adding new cycle enrollment and election.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+        }
+
+        /// <summary>
+        /// Delete an eligiblity
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="enrollmentId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteEnrollment(int offeringPeriodId, int enrollmentId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.DeleteEnrollment(SessionVars.CompanyID, enrollmentId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while deleting an enrollment", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while deleting an enrollment.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+        /// <summary>
+        /// Export All Enrollments
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods/{offeringPeriodId:int}/ExportAllEnrollments")]
+        [ResponseType(typeof(DTO.Reports.ReportResultDTO))]
+        [SkipReadOnlyCheck]
+        public HttpResponseMessage ExportAllEnrollments(int offeringPeriodId)
+        {
+            var runReport =
+                _esppOfferingPeriodsRepository.ExportAllEnrollments(offeringPeriodId) as ReportResult;
+            var dtoReport = Mapper.Map<DTO.Reports.ReportResultDTO>(runReport);
+
+            var result = new HttpResponseMessage(HttpStatusCode.OK);
+            result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
+            result.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+            result.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment")
+            {
+                FileName = "download.csv"
+            };
+            return result;
+        }
+        /// <summary>
+        /// Export All Purchases
+        /// </summary>
+        /// <param name="purchasePeriodId"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods/ExportAllPurchases/{purchasePeriodId:int}")]
+        [ResponseType(typeof(DTO.Reports.ReportResultDTO))]
+        [SkipReadOnlyCheck]
+        public HttpResponseMessage ExportAllPurchases(int purchasePeriodId)
+        {
+            var runReport =
+                _esppOfferingPeriodsRepository.ExportAllPurchases(SessionVars.CompanyID, purchasePeriodId) as ReportResult;
+            var dtoReport = Mapper.Map<DTO.Reports.ReportResultDTO>(runReport);
+
+            var result = new HttpResponseMessage(HttpStatusCode.OK);
+            result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
+            result.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+            result.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment")
+            {
+                FileName = "download.csv"
+            };
+            return result;
+        }
+        /// <summary>
+        /// Delete an enrollment
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollment/delete")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteEnrollment(int offeringPeriodId, ESPPEnrollmentDTO model)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.DeleteEnrollment(SessionVars.CompanyID, model.Id);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while deleting an enrollment", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while deleting an enrollment.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Delete an eligiblity
+        /// </summary>
+        /// <param name="enrollmentIds"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods/delete/enrollments")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteEnrollmentBatch(int[] enrollmentIds)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.DeleteEnrollmentBatch(SessionVars.CompanyID, enrollmentIds, SessionVars);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while deleting an enrollment", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while deleting an enrollment.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+
+        /// <summary>
+        /// Save Enrollment residual handling
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("offeringperiods/{offeringPeriodId:int}/setGrantDateFMV")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage setGrantDateMVForEnrollments(int offeringPeriodId)
+        {
+            ISaveResult result;
+            try
+            {                
+                result = _esppOfferingPeriodsRepository.setGrantDateMVForEnrollments(offeringPeriodId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while updating the grant date and grant date FMV for enrollments", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while updating the grant date and grant date FMV for enrollments.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+
+        /// <summary>
+        /// Save Enrollment residual handling
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage SaveEnrollmentResidualHandling(int offeringPeriodId, ESPPEnrollmentDTO model)
+        {
+            ISaveResult result;
+            try
+            {
+                var enrl = Mapper.Map<ESPPEnrollment>(model);
+                result = _esppOfferingPeriodsRepository.SaveEnrollmentResidualHandling(offeringPeriodId, enrl);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while saving purchase period", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while saving purchase period.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+        /// <summary>
+        /// Add a mid cycle election for enrollments.
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="enrollmentId"></param>
+        /// <param name="model"></param>
+        /// <param name="type"></param>
+        /// <param name="isDateChanged"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollments/{enrollmentId:int}/midcycleelection")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage AddMidcycleElection(int offeringPeriodId, int enrollmentId, ESPPElectionDTO model, string type = "", bool isDateChanged = true)
+        {
+            var bo = Mapper.Map<ESPPElection>(model);
+            ISaveResult result = null;
+            try
+            {
+                result = bo.AddMidCycleElection(SessionVars.CompanyID, offeringPeriodId, enrollmentId, SessionVars.UserID,
+                    SessionVars.SessionID, _esppOfferingPeriodsRepository, _validationRepo, isDateChanged, type);
+                if (result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.OK, result);
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error Adding Mid cycle election", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error adding mid cycle election.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+        }
+        
+        /// <summary>
+        /// delete mid-cycle election by enrollmentId and date
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="enrollmentId"></param>
+        /// <param name="electionDate"></param>
+        /// <param name="electionType"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollments/{enrollmentId:int}/midcycleelection")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteElection(int offeringPeriodId, int enrollmentId, DateTime electionDate, char electionType)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.DeleteElection(enrollmentId, electionDate, electionType);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while deleting an election", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while deleting an election.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }        
+
+        /// <summary>
+        /// Gets the reserve shares associated with a plan
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("planslist/detail/{planId:int}/ReserveShares")]
+        [ResponseType(typeof(MetaData<List<ESPPPlanReserveDTO>>))]
+        public HttpResponseMessage GetPlanReserveShares(int planId)
+        {
+            var reserveShares = _esppPlansRepository.GetEsppPlanReserves(planId);
+            var dtos = Mapper.Map<List<ESPPPlanReserveDTO>>(reserveShares);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the reserve shares associated with a plan
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("planslist/detail/{planId:int}/FMV")]
+        [ResponseType(typeof(MetaData<List<ESPPPlanFMVDefinitionDTO>>))]
+        public HttpResponseMessage GetPlanFMVDefinition(int planId)
+        {
+            var fmvDefinition = _esppPlansRepository.GetEsppPlansFmvDefiniton(planId);
+            var dtos = Mapper.Map<List<ESPPPlanFMVDefinitionDTO>>(fmvDefinition);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Get purchases for a purchase period
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="purchasePeriodId"></param>
+        /// <param name="includetemptable"></param>
+        /// <param name="pageNum">Page number for paging</param>
+        /// <param name="pageSize">Number of records to return</param>
+        /// <param name="filters">Filters object</param>
+        /// <param name="sort">Sort object</param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases")]
+        [ResponseType(typeof(MetaData<List<ESPPPurchaseDTO>>))]
+        public HttpResponseMessage GetPurchasePeriodPurchases(int offeringPeriodId, int purchasePeriodId, int includetemptable, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (pageNum < 1) pageNum = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+            var tuple = _esppOfferingPeriodsRepository.GetPurchasePeriodPurchasesWithSprocNew(SessionVars.CompanyID, purchasePeriodId, includetemptable, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var count = tuple.Item1;
+            var purchase = tuple.Item2;
+            var dtos = Mapper.Map<List<ESPPPurchaseDTO>>(purchase);
+
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+
+        }
+
+        /// <summary>
+        /// Get master purchases for a purchase period
+        /// </summary>
+        /// <param name="purchasePeriodId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("purchaseperiods/masterpurchases")]
+        [ResponseType(typeof(MetaData<List<ESPPPurchaseDTO>>))]
+        public HttpResponseMessage GetPurchasePeriodMasterPurchases()
+        {
+            var purchases = _esppOfferingPeriodsRepository.GetPurchasePeriodMasterPurchases(SessionVars.CompanyID);
+            var count = purchases.Count;
+            var dtos = Mapper.Map<List<ESPPPurchaseDTO>>(purchases);
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+        /// <summary>
+        /// Activate Offering Period
+        /// </summary>
+        /// <param name="inFromOpId"></param>
+        /// <param name="inActivateOpId"></param>
+        /// <param name="inRollFwdType"></param>
+        /// <param name="inInclude"></param>
+        /// <param name="inWithdraw"></param>
+        /// <param name="equityholders"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods/activate")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage ActivateOfferingPeriod(int inFromOpId, int inActivateOpId, string inRollFwdType, int inInclude, int inWithdraw, [FromBody] List<EquityHolderDTO> equityholders)
+        {
+            try
+            {
+                var eqhs = Mapper.Map<List<EM.BusinessLogic.Equityholders.EquityHolder>>(equityholders);
+                var result = _esppOfferingPeriodsRepository.SaveActivateOfferingPeriod(inFromOpId, inActivateOpId, inRollFwdType, inInclude, inWithdraw, SessionVars.UserID, eqhs);
+                if (result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.OK, result);
+                }
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error Activating Offering Period.", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error Activating Offering Period.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// get Offering Period for Activation
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/activate")]
+        [ResponseType(typeof(MetaData<List<ESPPOfferingPeriodDTO>>))]
+        public HttpResponseMessage GetOfferingPeriodsListForActivation(int offeringPeriodId)
+        {
+            var op = _esppOfferingPeriodsRepository.GetOfferingPeriodsListForActivation(offeringPeriodId);
+            var dtos = Mapper.Map<List<ESPPOfferingPeriodDTO>>(op);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+
+        }
+
+        /// <summary>
+        /// Activate Offering Period
+        /// </summary>
+        /// <param name="inFromOpId"></param>
+        /// <param name="inActivateOpId"></param>
+        /// <param name="inRollFwdType"></param>
+        /// <param name="inInclude"></param>
+        /// <param name="inWithdraw"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/activationresults")]
+        [ResponseType(typeof(MetaData<List<ESPPActivationDTO>>))]
+        public HttpResponseMessage PreviewActivation(int inFromOpId, int inActivateOpId, string inRollFwdType, int inInclude, int inWithdraw)
+        {
+            var tuple = _esppOfferingPeriodsRepository.PreviewActivationResult(inFromOpId, inActivateOpId, inRollFwdType, inInclude, inWithdraw, SessionVars.UserID, 0, 0, null);
+            var count = tuple.Item1;
+            var act = tuple.Item2;
+            var dtos = Mapper.Map<List<ESPPActivationResultDTO>>(act);
+
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+
+        }
+
+        /// <summary>
+        /// Activation Refund for Offering Period
+        /// </summary>
+        /// <param name="inFromOpId"></param>
+        /// <param name="inActivateOpId"></param>
+        /// <param name="inRollFwdType"></param>
+        /// <param name="inInclude"></param>
+        /// <param name="inWithdraw"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/activationrefundresult")]
+        [ResponseType(typeof(MetaData<List<ESPPActivationRefundDTO>>))]
+        public HttpResponseMessage PreviewActivationRefund(int inFromOpId, int inActivateOpId, string inRollFwdType, int inInclude, int inWithdraw)
+        {
+            var tuple = _esppOfferingPeriodsRepository.PreviewActivationRefund(inFromOpId, inActivateOpId, inRollFwdType, inInclude, inWithdraw, SessionVars.UserID, 0, 0, null);
+            var count = tuple.Item1;
+            var act = tuple.Item2;
+            var dtos = Mapper.Map<List<ESPPActivationRefundDTO>>(act);
+
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+
+        }
+
+        /// <summary>
+        /// delete Actication
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("offeringperiods/{offeringPeriodId:int}/activate")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UndoActivateOfferingPeriod(int offeringPeriodId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.UndoActivateOfferingPeriod(SessionVars.CompanyID, offeringPeriodId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while undo-Activation", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while undo-Activation.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Create and update a new purcahse
+        /// </summary>
+        /// <param name="planId"></param>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="purchasePeriodId"></param>
+        /// <param name="purchaseDate"></param>
+        /// <param name="purchasePrice"></param>
+        /// <param name="isTrial"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreatePurchasePeriodPurchases(int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int isTrial, DateTime? settlementDate)
+        {
+            try
+            {
+                var result = _esppOfferingPeriodsRepository.SavePurchase(SessionVars.CompanyID, planId,
+                    offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, SessionVars.UserID, isTrial, settlementDate);
+                if (result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.OK, result);
+                }
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error creating enrollment", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error creating enrollment.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// Create and update a new purcahse
+        /// </summary>
+        /// <param name="planId"></param>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="purchasePeriodId"></param>
+        /// <param name="purchaseDate"></param>
+        /// <param name="purchasePrice"></param>
+        /// <param name="isTrial"></param>
+        /// <param name="pageNum"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param> 
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/previewpurchases")]
+        [ResponseType(typeof(MetaData<List<ESPPPurchaseDTO>>))]
+        public HttpResponseMessage PreviewPurchases(int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int isTrial, DateTime? settlementDate, int pageSize, int pageNum, [FromUri]string filters = "", [FromUri]string sort = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (pageNum < 1) pageNum = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+            var tuple = _esppOfferingPeriodsRepository.PreviewPurchase(SessionVars.CompanyID, planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, SessionVars.UserID, isTrial, settlementDate, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var count = tuple.Item1;
+            var purchase = tuple.Item2;
+            var dtos = Mapper.Map<List<ESPPPurchaseDTO>>(purchase);
+
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+
+        }
+        /// <summary>
+        /// Get the shares available
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases/validatesharesavailable")]
+        [ResponseType(typeof(int))]
+        public HttpResponseMessage GetMarketPriceForESPP(int offeringPeriodId, int purchasePeriodId, int esppPlanId, DateTime purchaseDate)
+        {
+            var sharesAvailable = _esppOfferingPeriodsRepository.GetAvailableShares(esppPlanId, purchaseDate);
+            var dto = new PrimitiveDTO() { Value = sharesAvailable };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+
+          
+        /// <summary>
+        /// Get the shares available
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchases/validateFiscalCalendarYear")]
+        [ResponseType(typeof(DateTime))]
+        public HttpResponseMessage GetFiscalCalendarYear(int offeringPeriodId, DateTime purchaseDate)
+        {
+            var annualLimitStartDate = _esppOfferingPeriodsRepository.GetFiscalCalendarYear(offeringPeriodId, purchaseDate);
+            var dto = new PrimitiveDTO() { Value = annualLimitStartDate };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+
+        /// <summary>
+        /// delete a purchase
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="purchasePeriodId"></param>
+        /// <param name="transactionId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases/{transactionId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeletePurchase(int offeringPeriodId, int purchasePeriodId, int transactionId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.DeletePurchase(purchasePeriodId, transactionId, SessionVars.UserID);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while deleting a purchase", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while deleting a purchase.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+        /// <summary>
+        /// delete entire purchase
+        /// </summary>
+        /// <param name="purchasePeriodId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("offeringperiods/purchaseperiods/{purchasePeriodId:int}/purchases/entirepurchase")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteEntirePurchase(int purchasePeriodId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.DeleteEntirePurchase(SessionVars.CompanyID, purchasePeriodId, SessionVars.UserID);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while deleting entire purchase", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while deleting entire purchase.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Gets active Enrollment Period variable
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollmentperiods/activeenrollmentperiod")]
+        [ResponseType(typeof(string))]
+        public HttpResponseMessage GetActiveEnrollmentPeriod(int offeringPeriodId)
+        {
+            int activeEnrollmentPeriod = _esppOfferingPeriodsRepository.GetActiveEnrollmentPeriod(offeringPeriodId);
+            var dto = new PrimitiveDTO { Value = activeEnrollmentPeriod };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets active Enrollment Period variable
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollmentperiods/activeenrollmentperiodId")]
+        [ResponseType(typeof(string))]
+        public HttpResponseMessage GetActiveEnrollmentPeriodId(int offeringPeriodId)
+        {
+            int activeEnrollmentPeriodId = _esppOfferingPeriodsRepository.GetActiveEnrollmentPeriodId(offeringPeriodId);
+            var dto = new PrimitiveDTO { Value = activeEnrollmentPeriodId };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+
+        #region equity holder
+        /// <summary>
+        /// Get equity holder ESPP dispositions 
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("equityHolder/{equityHolderId:int}/dispositions")]
+        [ResponseType(typeof(MetaData<List<ESPPDispositionDTO>>))]
+        public HttpResponseMessage EquityHolderDispositions(int equityHolderId)
+        {
+            var dispositions = _dispositionsRepository.GetEsppDispositionsByEquityHolderId(SessionVars.CompanyID, equityHolderId);
+            var dtos = Mapper.Map<List<ESPPDispositionDTO>>(dispositions);
+            var response = Request.CreateResponseMessage(dtos, dispositions.Count);
+            return response;
+        }
+
+        /// <summary>
+        /// Update equity holder ESPP dispositions 
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("equityHolder/{equityHolderId:int}/dispositionLot")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateEquityHolderDispositionLot(int equityHolderId, ESPPDispositionPurchaseLotDTO model)
+        {
+            var dispLot = Mapper.Map<ESPPDispositionPurchaseLot>(model);
+            var result = _dispositionsRepository.UpdateDispositionPurchaseLot(SessionVars.UserID, dispLot);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Get equity holder ESPP contributions 
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("equityHolder/{equityHolderId:int}/contributions")]
+        [ResponseType(typeof(MetaData<List<ESPPContributionDTO>>))]
+        public HttpResponseMessage EquityHolderContributions(int equityHolderId)
+        {
+            var contributions = _esppEmployeeTransactionRepository.GetESPPContributionsByEquityHolderId(SessionVars.CompanyID, equityHolderId);
+            var dtos = Mapper.Map<List<ESPPContributionDTO>>(contributions);
+            var response = Request.CreateResponseMessage(dtos, contributions.Count);
+            return response;
+        }
+
+        /// <summary>
+        /// Get equity holder ESPP eligibilities by equity holder code
+        /// </summary>
+        /// <param name="equityHolderCode"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("equityHolder/eligibilities")]
+        [ResponseType(typeof(MetaData<List<ESPPEligibilityShallowDTO>>))]
+        public HttpResponseMessage EquityHolderEligibilitiesByCode([FromUri] string equityHolderCode)
+        {
+            var eligibilities = _esppEligibilityRepository.GetESPPEligibilitiesByEquityHolderCode(SessionVars.CompanyID, equityHolderCode);
+            var dtos = Mapper.Map<List<ESPPEligibilityShallowDTO>>(eligibilities);
+            var response = Request.CreateResponseMessage(dtos, eligibilities.Count);
+            return response;
+        }
+
+        /// <summary>
+        /// Get equity holder ESPP enrollments 
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("equityHolder/{equityHolderId:int}/enrollments")]
+        [ResponseType(typeof(MetaData<List<ESPPEnrollmentDTO>>))]
+        public HttpResponseMessage EquityHolderEnrollments(int equityHolderId)
+        {
+            var enrollments = _esppEnrollmentRepository.GetESPPEnrollmentsByEquityHolderId(SessionVars.CompanyID, equityHolderId);
+            var dtos = Mapper.Map<List<ESPPEnrollmentDTO>>(enrollments);
+            var response = Request.CreateResponseMessage(dtos, enrollments.Count);
+            return response;
+        }
+
+        /// <summary>
+        /// Get equity holder ESPP enrollment periods 
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("equityHolder/{equityHolderId:int}/enrollmentPeriods")]
+        [ResponseType(typeof(MetaData<List<ESPPEnrollmentPeriodsDTO>>))]
+        public HttpResponseMessage EquityHolderEnrollmentPeriods(int equityHolderId)
+        {
+            var enrollmentPeriods = _esppEnrollmentPeriodRepository.GetESPPEnrollmentPeriodsByEquityHolderId(SessionVars.CompanyID, equityHolderId);
+            var dtos = Mapper.Map<List<ESPPEnrollmentPeriodsDTO>>(enrollmentPeriods);
+            var response = Request.CreateResponseMessage(dtos, enrollmentPeriods.Count);
+            return response;
+        }
+
+        /// <summary>
+        /// Get equity holder ESPP data by equity holder code
+        /// </summary>
+        /// <param name="equityHolderCode"></param>
+        /// <param name="byId"></param>
+        /// <param name="includeCompanyExtended"></param>
+        /// <param name="includeDispositions"></param>
+        /// <param name="includeEligibilities"></param>
+        /// <param name="includeEmployeeEnrollments"></param>
+        /// <param name="includeEmployeeTransactions"></param>
+        /// <param name="includeEnrollmentPeriods"></param>
+        /// <param name="includeEquityHolderData"></param>
+        /// <param name="includeEquityHolderPayrollData"></param>
+        /// <param name="includeOfferingPeriods"></param>
+        /// <param name="includePayrollElectionHistory"></param>
+        /// <param name="includePlans"></param>
+        /// <param name="includePurchasePeriods"></param>
+        /// <param name="includePurchases"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("equityHolder/esppData")]
+        [ResponseType(typeof(MetaData<ESPPDataDTO>))]
+        public HttpResponseMessage EquityHolderEsppData([FromUri] string equityHolderCode, [FromUri] bool byId = false, [FromUri] bool includeCompanyExtended = false,
+            [FromUri] bool includeDispositions = false, [FromUri] bool includeEligibilities = false, [FromUri] bool includeEmployeeEnrollments = false,
+            [FromUri] bool includeEmployeeTransactions = false, [FromUri] bool includeEnrollmentPeriods = false, [FromUri] bool includeEquityHolderData = false,
+            [FromUri] bool includeEquityHolderPayrollData = false, [FromUri] bool includeOfferingPeriods = false, [FromUri] bool includePayrollElectionHistory = false,
+            [FromUri] bool includePlans = false, [FromUri] bool includePurchasePeriods = false, [FromUri] bool includePurchases = false)
+        {
+            var begin = DateTime.Now;
+            var dto = Mapper.Map<ESPPDataDTO>(_esppRepository.GetEsppData(new ESPPDataParameters(SessionVars.CompanyID, equityHolderCode, _companyRepository, _equityHolderRepository,
+                _dispositionsRepository, _esppEligibilityRepository, _esppEmployeeTransactionRepository, _esppEnrollmentRepository, _esppEnrollmentPeriodRepository,
+                _esppEquityholderPayrollDataRepository, _esppOfferingPeriodsRepository, _esppPlansRepository, _esppPayrollElectionRepository, _esppPurchasePeriodRepository,
+                _esppPurchaseRepository, byId, includeCompanyExtended, includeDispositions, includeEligibilities, includeEmployeeEnrollments, includeEmployeeTransactions,
+                includeEnrollmentPeriods, includeEquityHolderData, includeEquityHolderPayrollData, includeOfferingPeriods, includePayrollElectionHistory, includePlans,
+                includePurchasePeriods, includePurchases)));
+            var response = Request.CreateResponseMessage(dto);
+            if (log.IsDebugEnabled) log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds",
+                System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds);
+            return response;
+        }
+
+        /// <summary>
+        /// Get equity holder ESPP offering periods 
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("equityHolder/{equityHolderId:int}/offeringPeriods")]
+        [ResponseType(typeof(MetaData<List<ESPPOfferingPeriodDTO>>))]
+        public HttpResponseMessage EquityHolderOfferingPeriods(int equityHolderId)
+        {
+            var offeringPeriods = _esppOfferingPeriodsRepository.GetEsppOfferingPeriodsListByEquityHolderId(SessionVars.CompanyID, equityHolderId);
+            var dtos = Mapper.Map<List<ESPPOfferingPeriodDTO>>(offeringPeriods);
+            var response = Request.CreateResponseMessage(dtos, offeringPeriods.Count);
+            return response;
+        }
+
+        /// <summary>
+        /// Get equity holder ESPP payroll data 
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("equityHolder/{equityHolderId:int}/payrollData")]
+        [ResponseType(typeof(MetaData<ESPPEquityholderPayrollDataDTO>))]
+        public HttpResponseMessage EquityholderPayrollData(int equityHolderId)
+        {
+            var payrollData = _esppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollDataByEquityHolderId(SessionVars.CompanyID, equityHolderId);
+            var dtos = Mapper.Map<ESPPEquityholderPayrollDataDTO>(payrollData);
+            var response = Request.CreateResponseMessage(dtos, 1);
+            return response;
+        }
+
+        /// <summary>
+        /// Get equity holder ESPP plans 
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("equityHolder/{equityHolderId:int}/plans")]
+        [ResponseType(typeof(MetaData<List<ESPPPlanDTO>>))]
+        public HttpResponseMessage EquityholderPlans(int equityHolderId)
+        {
+            var esppPlans = _esppPlansRepository.GetEsppPlansByEquityHolderId(SessionVars.CompanyID, equityHolderId);
+            var dtos = Mapper.Map<List<ESPPPlanDTO>>(esppPlans);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Get equity holder ESPP purchases 
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("equityHolder/{equityHolderId:int}/purchases")]
+        [ResponseType(typeof(MetaData<List<ESPPPurchaseDTO>>))]
+        public HttpResponseMessage EquityholderPurchases(int equityHolderId)
+        {
+            var purchases = _esppEmployeeTransactionRepository.GetESPPPurchasesByEquityHolderId(SessionVars.CompanyID, equityHolderId);
+            var dtos = Mapper.Map<List<ESPPPurchaseDTO>>(purchases);
+            var response = Request.CreateResponseMessage(dtos, purchases.Count);
+            return response;
+        }
+        #endregion
+
+        #region "TransactionMoneyAmounts"
+
+        /// <summary>
+        /// Get list of transactions / events for the company
+        /// </summary>
+        /// <param name="pageNum"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("transactionAmounts")]
+        [ResponseType(typeof(MetaData<List<ESPPTransactionsMoneyAmountDTO>>))]
+        public HttpResponseMessage GetTransactionAmounts(int pageNum, int pageSize, [FromUri]string filters = "", [FromUri]string sort = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (pageNum < 1) pageNum = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+            var events = _esppTransactionsMoneyAmountRepository.GetTransactionsAmounts(SessionVars.CompanyID,
+                pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var count = _esppTransactionsMoneyAmountRepository.CountTransactions(SessionVars.CompanyID, deserializedFilters);
+            var dtos = Mapper.Map<List<ESPPTransactionsMoneyAmountDTO>>(events);
+            return Request.CreateResponseMessage(dtos, count);
+        }
+        #endregion
+
+        /// <summary>
+        /// Export All Participant Transactions
+        /// </summary>
+        /// <param></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("ExportAllPartTransactions")]
+        [ResponseType(typeof(DTO.Reports.ReportResultDTO))]
+        [SkipReadOnlyCheck]
+        public HttpResponseMessage ExportAllPartTransactions()
+        {
+            var runReport =
+                _esppTransactionsMoneyAmountRepository.ExportAllPartTransactions(SessionVars.CompanyID) as ReportResult;
+            var dtoReport = Mapper.Map<DTO.Reports.ReportResultDTO>(runReport);
+            var result = new HttpResponseMessage(HttpStatusCode.OK);
+            result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
+            result.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+            result.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment")
+            {
+                FileName = "download.csv"
+            };
+            return result;
+        }
+
+        /// <summary>
+        /// Get Enrollments
+        /// </summary>
+        /// <param name="pageNum">Page number for paging</param>
+        /// <param name="pageSize">Number of records to return</param>
+        /// <param name="filters">Filters object</param>
+        /// <param name="sort">Sort object</param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("enrollments")]
+        [ResponseType(typeof(MetaData<List<ESPPEnrollmentListDTO>>))]
+        public HttpResponseMessage GetEnrollmentLists( int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (pageNum < 1) pageNum = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+            var tuple = _esppOfferingPeriodsRepository.GetESPPEnrollmentList(SessionVars.CompanyID, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var count = tuple.Item1;
+            var enrollments = tuple.Item2;
+            var dtos = Mapper.Map<List<ESPPEnrollmentListDTO>>(enrollments);
+
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+
+        }
+
+        /// <summary>
+        /// Export All Enrollments
+        /// </summary>
+        /// <param></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("ExportAllEnrollmentList")]
+        [ResponseType(typeof(DTO.Reports.ReportResultDTO))]
+        [SkipReadOnlyCheck]
+        public HttpResponseMessage ExportAllEnrollmentList()
+        {
+            var runReport =
+                _esppOfferingPeriodsRepository.ExportAllEnrollmentList(SessionVars.CompanyID) as ReportResult;
+            var dtoReport = Mapper.Map<DTO.Reports.ReportResultDTO>(runReport);
+            var result = new HttpResponseMessage(HttpStatusCode.OK);
+            result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
+            result.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+            result.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment")
+            {
+                FileName = "download.csv"
+            };
+            return result;
+        }
+
+        /// <summary>
+        /// Get if we can proceed with purchase
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases/canproceedwithpurchase")]
+        [ResponseType(typeof(int))]
+        public HttpResponseMessage GetCanProceedWithPurchase(int offeringPeriodId, int purchasePeriodId )
+        {
+            var canProceedWithPurchase = _esppOfferingPeriodsRepository.GetContinueWithPurchase(purchasePeriodId);
+            var dto = new PrimitiveDTO() { Value = canProceedWithPurchase };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+
+
+     
+
+        #region ESPP Notifications
+
+        /// <summary>
+        /// Gets the ESPP Notification Profile / Preferences
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("notifications/profile")]
+        [ResponseType(typeof(MetaData<ESPPNotificationPreferenceDTO>))]
+        public HttpResponseMessage GetEsppNotificationProfile()
+        {
+            var esppNotificationPreferences = _esppNotificationPreferenceRepository.GetESPPNotificationPreferences(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
+            var dto = Mapper.Map<ESPPNotificationPreferenceDTO>(esppNotificationPreferences);
+
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Saves the ESPP Notification Profile / Preferences
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpPut]
+        [Route("notifications/profile/save/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage SaveEsppNotificationProfile(int id, ESPPNotificationPreferenceDTO model)
+        {
+            ISaveResult result;
+            try
+            {
+                var esppNotifPref = Mapper.Map<ESPPNotificationPreference>(model);
+                esppNotifPref.NotificationPreferenceId = id;
+                result = esppNotifPref.Save(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, _validationRepo, _esppNotificationPreferenceRepository);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while saving the espp notification profile", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while saving the profile.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Gets the list of ESPP Notofications
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("notifications/administration/list")]
+        [ResponseType(typeof(MetaData<List<NotificationDTO>>))]
+        public HttpResponseMessage GetEsppNotifications()
+        {
+            var messages = _communicationRepository.GetESPPNotifications(SessionVars.CompanyID);
+            var count = _communicationRepository.CountESPPNotifications(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<NotificationDTO>>(messages);
+
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the ESPP Notofication Options
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("notifications/administration/notification/options")]
+        [ResponseType(typeof(NotificationCenterOptionDTO))]
+        public HttpResponseMessage GetEsppNotificationOptions()
+        {
+            var options = _communicationRepository.GetESPPNotificationCenterOptions(SessionVars.CompanyID);
+            var dto = Mapper.Map<NotificationCenterOptionDTO>(options);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Create a notification
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("notifications/administration/notification/save/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage SaveEsppNotificationMessage(int id, NotificationDTO dto)
+        {
+            Notification notification;
+
+            try
+            {
+                notification = Mapper.Map<Notification>(dto);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while mapping notification dto to domain", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error while mapping notification dto to domain.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = notification.Save(_communicationRepository, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        }
+
+
+        /// <summary>
+        /// Delete a notification
+        /// </summary>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("notifications/administration/notification/delete/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteEsppNotificationMessage(int id)
+        {
+            var result = _communicationRepository.DeleteNotification(SessionVars.CompanyID, id);
+            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Gets the list of ESPP Notifications History
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("notifications/history/list")]
+        [ResponseType(typeof(MetaData<List<NotificationDTO>>))]
+        public HttpResponseMessage GetEsppWorkflowNotificationHistory(int page, int pageSize, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+
+            var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ??
+                                   new SortDTO { SortColumn = "LASTMODDATETIME", SortDescending = true };
+            
+            // validate paging inputs
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (page < 1) page = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+            var tuple = _workflowRepository.GetWorkflowEmailHistory(SessionVars.CompanyID, pageSize, page, 
+                deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+
+            var count = tuple.Item1;
+            var workflowEmails = tuple.Item2;
+
+            var dtos = Mapper.Map<List<WorkflowEmailDTO>>(workflowEmails);
+
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+        #endregion
+    }
+}
+

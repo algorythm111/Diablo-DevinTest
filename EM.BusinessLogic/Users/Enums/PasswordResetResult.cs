@@ -1,0 +1,11 @@
+﻿namespace EM.BusinessLogic.Users.Enums
+{
+    public static class PasswordResetResult
+    {
+        public static string NotFound = "User not found or current password incorrect";
+        public static string Success = "Your password has been successfully changed";
+        public static string PasswordNotMatch = "Password does not match";
+        public static string FailsComplexity = "Passwords must be at least 10 characters long and contain three of these four character types – uppercase letter, lowercase letter, number, special character.";
+        public static string FailsHistory = "You have already used this password recently";
+    }
+}

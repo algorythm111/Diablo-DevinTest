@@ -1,0 +1,73 @@
+﻿<div class="row">
+    <div class="col-sm-12">
+        <div ng-form="forfeitureRateForm">
+            <div ng-if="ctrl.safeForReadOnly">
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label" for="experienceGroup">Experience Group</label>
+                        <select id="experienceGroup" ng-model="ctrl.forfeitureRate.experienceGroup" class="form-control input-sm"
+                                ng-options="group.value as group.value for group in ctrl.accountingOptions.experienceGroups" tabindex="1">
+                            <option value="">--ALL--</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label for="asOfDate">Effective Date</label>
+                        <date-picker-input input-id="asOfDate" input-name="asOfDate" is-required="true" date-model="ctrl.forfeitureRate.asOfDate" tabindex="2"></date-picker-input>
+                    </div>
+                </div>
+
+
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label for="vestingPeriods">Vesting Period</label>
+                        <select id="vestingPeriods" ng-model="ctrl.forfeitureRate.vestingPeriod" class="form-control input-sm"
+                                ng-options="vestingPeriod as vestingPeriod.value for vestingPeriod in ctrl.accountingOptions.vestingPeriods track by vestingPeriod.id" tabindex="3">
+                            <option value="">--ALL--</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label for="awardType">Award Type</label>
+                        <select id="awardType" ng-model="ctrl.forfeitureRate.awardType" class="form-control input-sm"
+                                ng-options="awardType as awardType.value for awardType in ctrl.accountingOptions.awardTypes track by awardType.id" tabindex="4">
+                            <option value="">--ALL--</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label for="forfeitureRate">Forfeiture Rate</label>
+                        <input id="forfeitureRate" ng-model="ctrl.forfeitureRate.forfeitureExperiencePercentage" required="required" element-modifier="inputValModifier" class="form-control input-sm" type="number" tabindex="5" />
+                    </div>
+                </div>
+
+                <div class="col-sm-2">
+                    <div class="form form-group no-margin-bottom align-center">
+                        <label>Action</label>
+                        <button type="button" ng-disabled="ctrl.addingNew" class="form-control no-margin-top input-sm btn btn-primary" ng-click="ctrl.createForfeitureRate()" tabindex="6">Add New</button>
+                    </div>
+                </div>
+                <div class="col-sm-offset-10 col-sm-2">
+                    <div class="form form-group">
+                        <button type="button" class="form-control input-sm btn btn-primary"
+                                ng-disabled="ctrl.selectedRates.length == 0"
+                                ng-click="ctrl.deleteSelected()">
+                            Delete Selected
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-sm-12">
+            <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedRates"></accounting-list>
+        </div>
+    </div>
+</div>

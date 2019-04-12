@@ -1,0 +1,454 @@
+﻿<div ng-form="profileForm">
+<div class="row">
+    <div class="bottom-buffer col-sm-1 pull-right">
+        <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+    </div>
+</div>
+    <div class="row">
+        <div class="col-sm-12">
+
+            <uib-accordion close-others="false">
+                <!-- Basic information -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.profileSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Profile Settings</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.profileSection.open, 'glyphicon-chevron-right': !ctrl.profileSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="planName">PLAN NAME</label>
+                                    <input type="text" class="form-control input-sm" name="planName" id="planName" element-modifier="inputValModifier" 
+                                           ng-model="ctrl.planService.planDetail.planName" required maxlength="50" />
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label class="control-label" for="planId">PLAN ID</label>
+                                    <input type="text" class="form-control input-sm" id="planId" ng-model="ctrl.planService.planDetail.sequenceNumber" disabled />
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <form-input model="ctrl.planService.planDetail.companyPlanId" labeltext="COMPANY PLAN ID" name="expYears" 
+                                                type="text" ng-maxlength="10" maxlength="10"></form-input>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="securityList">SECURITY</label>
+                                    <select name="name" ng-model="ctrl.planService.planDetail.security" class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-options="item as item.displaySecurityName for item in ctrl.planService.securityList | orderBy: 'displaySecurityName' track by item.id" id="securityList"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label class="control-label" for="effectiveOn">EFFECTIVE ON</label>
+                                    <date-picker-input input-id="effectiveOn" input-name="effectiveOn" is-required="false" 
+                                                       date-model="ctrl.planService.planDetail.effectiveDate"></date-picker-input>
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label class="control-label" for="expYears">EXPIRES IN (YRS)</label>
+                                    <input type="number" class="form-control input-sm" name="expYears" element-modifier="inputValModifier" id="expYears"
+                                           ng-model="ctrl.planService.planDetail.planExpirationYears" required min="1" />
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="planDetail.approvedByShareholders" ng-model="ctrl.planService.planDetail.approvedByShareholders">
+                                        <label class="control-label" for="planDetail.approvedByShareholders">Approved by Shareholders</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label class="control-label pull-right" for="currentReserveShares">CURRENT RESERVE SHARES</label>
+                                    <div class="form-control input-sm pull-right text-right" id="currentReserveShares" disabled>
+                                        {{ctrl.planService.planDetail.currentReserveShares | number}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+                <!-- Reserve Shares-->
+                <uib-accordion-group class="card card-default" is-open="ctrl.reserveSharesSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border">Reserve Shares</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.reserveSharesSection.open, 'glyphicon-chevron-right': !ctrl.reserveSharesSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label class="control-label" for="rsAsOfDate">AS OF DATE</label>
+                                    <date-picker-input input-id="rsAsOfDate" input-name="rsAsOfDate" is-required="false"
+                                                       date-model="ctrl.rshareAsOfDate"></date-picker-input>
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label class="control-label pull-right" for="rspReserveFactor">SHARES</label>
+                                    <input type="text" class="form-control input-sm text-right" id="reserveShareShares" ng-model="ctrl.rshareShares" min="0"
+                                            element-modifier="inputValModifier" name="reserveShareShares" format-numbers/>
+                                </div>
+                            </div>
+                            <div class="col-sm-5">
+                                <div class="form form-group">
+                                    <label class="control-label" for="rspReserveFactor">COMMENT</label>
+                                    <input type="text" class="form-control input-sm" id="reserveShareComment" element-modifier="inputValModifier"
+                                           name="reserveShareComment" ng-maxlength="250" ng-model="ctrl.rshareComment" />
+                                </div>
+                            </div>
+                            <div class="col-sm-1">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <button type="button" class="form-control input-sm btn btn-primary-inverse" id="addReserveShareButton" 
+                                            ng-disabled="ctrl.rsAsOfDateDuplicate(ctrl.rshareAsOfDate) || ctrl.isReserveShareCommentInvalid()"
+                                            ng-click="ctrl.addReserveShare()">ADD</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div ng-repeat="(i,reserveShare) in ctrl.planService.planReserveShares track by $index">
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="reserveShareAsOfDate{{ctrl.planService.planReserveShares[i].asOfDate}}">
+                                            AS OF DATE
+                                        </label>
+                                        <date-picker-input input-id="reserveShareAsOfDate{{ctrl.planService.planReserveShares[i].asOfDate}}" 
+                                                           input-name="reserveShareAsOfDate{{ctrl.planService.planReserveShares[i].asOfDate}}" is-required="false"
+                                                           date-model="ctrl.planService.planReserveShares[i].asOfDate"></date-picker-input>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label pull-right" for="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}">
+                                            SHARES
+                                        </label>
+                                        <input type="text" class="form-control input-sm text-right" id="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
+                                               name="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
+                                               ng-model="ctrl.planService.planReserveShares[i].shares" min="0" element-modifier="inputValModifier" format-numbers/>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-5">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="reserveShareComment{{ctrl.planService.planReserveShares[i].comment}}">
+                                            COMMENTS
+                                        </label>
+                                        <input type="text" class="form-control input-sm" id="reserveShareComment{{ctrl.planService.planReserveShares[i].comment}}"
+                                               ng-model="ctrl.planService.planReserveShares[i].comment" />
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-1">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button type="button" class="form-control input-sm btn btn-primary" id="deleteRsButton{{reserveShare.asOfDate}}" 
+                                                ng-click="ctrl.deleteReserveShare($index)">DELETE</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+                <!-- Reserve Share Parameters -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.reserveShareParametersSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border">Reserve Share Parameters</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.reserveShareParametersSection.open, 'glyphicon-chevron-right': !ctrl.reserveShareParametersSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <label class="control-label" for="rspAwardType">TYPE</label>
+                                <select ng-model="ctrl.rspAwardType" class="form-control input-sm" id="rspAwardType">
+                                    <option value=""></option>
+                                    <option value="ISO">ISO</option>
+                                    <option value="NQSO">NQSO</option>
+                                    <option value="CSAR">CSAR</option>
+                                    <option value="SSAR">SSAR</option>
+                                    <option value="RSA">RSA</option>
+                                    <option value="RSP">RSP</option>
+                                    <option value="RSU">RSU</option>
+                                    <option value="PSU">PSU</option>
+                                    <option value="PSS">PSS</option>
+                                    <option value="PNQ">PNQ</option>
+                                    <option value="CRSU">CRSU</option>
+                                    <option value="CPSU">CPSU</option>
+                                    <option value="DIV">DIV</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label class="control-label" for="rspAsOfDate">AS OF DATE</label>
+                                    <date-picker-input input-id="rspAsOfDate" input-name="rspAsOfDate" is-required="false" date-model="ctrl.rspAsOfDate"></date-picker-input>
+                                </div>
+                                </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label class="control-label" for="rspReserveFactor">RESERVE FACTOR</label>
+                                    <input type="number" class="form-control input-sm text-right" id="rspReserveFactor" element-modifier="inputValModifier"
+                                           ng-model="ctrl.rspReserveFactor" min="0" name="rspReserveFactor" />
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label class="control-label" for="rspRoundingChoice">ROUNDING CHOICE</label>
+                                    <select class="form-control input-sm" id="rspRoundingChoice" ng-model="ctrl.rspRoundingChoice">
+                                        <option value="Down">Down</option>
+                                        <option value="Standard 5/4">Standard 5/4</option>
+                                        <option value="Up">Up</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-1">
+                                <div class="form form-group">
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="rspApplyMaxPerf" ng-model="ctrl.rspApplyMaxPerf" ng-disabled="!ctrl.isPerformanceAward(ctrl.rspAwardType)">
+                                        <label class="control-label" for="rspApplyMaxPerf">APPLY MAX PERF. FACTOR</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-1">
+                                <div class="form form-group">
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="rspReturnPerfCanc" ng-model="ctrl.rspReturnPerfCanc" ng-disabled="!ctrl.isPerformanceAward(ctrl.rspAwardType)">
+                                        <label class="control-label" for="rspReturnPerfCanc">RETURN PERF. CANCELLATIONS</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-1 col-sm-offset-1">
+                                <div class="form form-group">
+                                    <button type="button" class="form-control input-sm btn btn-primary-inverse" id="addParameterButton"
+                                            ng-click="ctrl.addReserveShareParameter()">ADD</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+                        <!-- repeater for reserve share parameters -->
+                        <div ng-repeat="(i,reserveShareParam) in ctrl.planService.planReserveShareParameters">
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="rspAwardType{{reserveShareParam.awardType}}">TYPE</label>
+                                        <select ng-model="reserveShareParam.awardType" class="form-control input-sm" id="rspAwardType{{reserveShareParam.awardType}}" 
+                                                element-modifier="inputValModifier" required>
+                                            <option value="ISO">ISO</option>
+                                            <option value="NQSO">NQSO</option>
+                                            <option value="CSAR">CSAR</option>
+                                            <option value="SSAR">SSAR</option>
+                                            <option value="RSA">RSA</option>
+                                            <option value="RSP">RSP</option>
+                                            <option value="RSU">RSU</option>
+                                            <option value="PSU">PSU</option>
+                                            <option value="PSS">PSS</option>
+                                            <option value="PNQ">PNQ</option>
+                                            <option value="CRSU">CRSU</option>
+                                            <option value="CPSU">CPSU</option>
+                                            <option value="DIV">DIV</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="rspAsOfDate{{ctrl.planService.planReserveShareParameters[i].asOfDate}}">AS OF DATE</label>
+                                        <date-picker-input input-id="rspAsOfDate{{ctrl.planService.planReserveShareParameters[i].asOfDate}}" 
+                                                           input-name="rspAsOfDate{{ctrl.planService.planReserveShareParameters[i].asOfDate}}" is-required="true" 
+                                                           date-model="ctrl.planService.planReserveShareParameters[i].asOfDate"></date-picker-input>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="rspReserveFactor{{ctrl.planService.planReserveShareParameters[i].reserveFactor}}">RESERVE FACTOR</label>
+                                        <input type="number" class="form-control input-sm text-right" id="rspReserveFactor{{ctrl.planService.planReserveShareParameters[i].reserveFactor}}"
+                                               name="rspReserveFactor{{ctrl.planService.planReserveShareParameters[i].reserveFactor}}" 
+                                               ng-model="ctrl.planService.planReserveShareParameters[i].reserveFactor" min="0" element-modifier="inputValModifier" required />      
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="rspRoundingRule{{ctrl.planService.planReserveShareParameters[i].roundingRule}}">ROUNDING CHOICE</label>
+                                        <select class="form-control input-sm" id="rspRoundingRule{{ctrl.planService.planReserveShareParameters[i].roundingRule}}" 
+                                                ng-model="ctrl.planService.planReserveShareParameters[i].roundingRule">
+                                            <option value="Down">Down</option>
+                                            <option value="Standard 5/4">Standard 5/4</option>
+                                            <option value="Up">Up</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="rspApplyMaxPerf{{i}}" ng-model="ctrl.planService.planReserveShareParameters[i].applyMaximumPerformanceFactor" 
+                                                   ng-disabled="!ctrl.isPerformanceAward(reserveShareParam.awardType)">
+                                            <label class="control-label" for="rspApplyMaxPerf{{i}}">APPLY MAX PERF. FACTOR</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="rspReturnPerfCalc{{i}}" ng-model="ctrl.planService.planReserveShareParameters[i].returnPerformanceCancellations"
+                                                   ng-disabled="!ctrl.isPerformanceAward(reserveShareParam.awardType)">
+                                            <label class="control-label" for="rspReturnPerfCalc{{i}}">RETURN PERF. CANCELLATIONS</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1 col-sm-offset-1">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteReserveShareParameter($index)">DELETE</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+                <!-- Grant Settings-->
+                <uib-accordion-group class="card card-default" is-open="ctrl.grantSettingsSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border">Grant Settings</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantSettingsSection.open, 'glyphicon-chevron-right': !ctrl.grantSettingsSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="currentReserveShares">DEFAULT GRANT ACTION SETUP</label>
+                                    <select class="form-control input-sm" id="defaultGrantActionSetup" ng-model="ctrl.planService.planDetail.defaultGrantActionSetup">
+                                        <option value="None">None</option>
+                                        <option value="Acknowledgement">Acknowledgement</option>
+                                        <option value="Acceptance Requested">Acceptance Requested</option>
+                                        <option value="Acceptance Required">Acceptance Required</option>
+                                        <option value="Acceptance Enforced">Acceptance Enforced</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- repeater for plan provisions -->
+                        <div class="col-sm-8">
+                            <table class="table borderless">
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th><label>YEARS</label></th>
+                                        <th><label>MONTHS</label></th>
+                                        <th><label>DAYS</label></th>
+                                    </tr>
+                                </thead>
+                                <tr class="form form-group" ng-repeat="(i, prov) in ctrl.planService.planProvisions">
+                                    <td col-sm-2><label class="row_leader" for="{{prov.awardType}}Years">{{prov.awardType}} EXPIRES IN</label></td>
+                                    <td col-sm-2><input string-to-number type="number" class="form-control input-sm" id="{{prov.awardType}}Years" element-modifier="inputValModifier" min="0" max ="10"
+                                                        name="{{prov.awardType}}Years"
+                                                        ng-model="ctrl.planService.planProvisions[i].expirationYears" required format-numbers/></td>
+                                    <td col-sm-2><input string-to-number type="number" class="form-control input-sm" id="{{prov.awardType}}Months" element-modifier="inputValModifier" min="0" max="11"
+                                                        name="{{prov.awardType}}Months"
+                                                        ng-model="ctrl.planService.planProvisions[i].expirationMonths" format-numbers/></td>
+                                    <td col-sm-2><input string-to-number type="number" class="form-control input-sm" id="{{prov.awardType}}Days" element-modifier="inputValModifier" min="-364" max="364"
+                                                        name="{{prov.awardType}}Days"
+                                                        ng-model="ctrl.planService.planProvisions[i].expirationDays" format-numbers/></td>
+                                </tr>
+                            </table>
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+                <!-- Grant Naming -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.grantNamingSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border">Grant Naming</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantNamingSection.open, 'glyphicon-chevron-right': !ctrl.grantNamingSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="col-sm-8">
+                            <table class="table borderless">
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th><label>PREFIX</label></th>
+                                        <th><label>NUMBER</label></th>
+                                        <th><label>SUFFIX</label></th>
+                                    </tr>
+                                </thead>
+                                <tr>
+                                    <td><label>PLAN</label></td>
+                                    <td>
+                                        <div class="form form-group">
+                                            <input type="text" class="form-control input-sm" id="planPrefix" ng-disabled="ctrl.shouldDisablePlanNamingPrefix()"
+                                                   ng-model="ctrl.planService.planDetail.planLevelGrantPrefix" element-modifier="inputValModifier" max-length="5"/>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form form-group">
+                                            <input type="number" class="form-control input-sm" id="planNumber" ng-disabled="ctrl.shouldDisablePlanNamingNumber()"
+                                                   ng-model="ctrl.planService.planDetail.planLevelNextGrantNumber" ng-required="!ctrl.shouldDisablePlanNamingNumber()"
+                                                   element-modifier="inputValModifier" name="planNumberSetting" min="0"/>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form form-group">
+                                            <input type="text" class="form-control input-sm" id="planSuffix" ng-disabled="ctrl.shouldDisablePlanNamingSuffix()"
+                                                   ng-model="ctrl.planService.planDetail.planlevelGrantSuffix" element-modifier="inputValModifier" max-length="5"/>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td colspan="3">
+                                        <i>OR</i>
+                                    </td>
+                                </tr>
+                                <tr ng-repeat="(i,grantName) in ctrl.planService.planGrantNamingRules track by $index">
+                                    <td><label class="row_leader" for="{{grantName.awardType}}Prefix">{{grantName.awardType}}</label></td>
+                                    <td><div class="form form-group"><input type="text" class="form-control input-sm" id="{{grantName.awardType}}Prefix" max-length="5" element-modifier="inputValModifier"
+                                               ng-model="ctrl.planService.planGrantNamingRules[i].prefix" ng-disabled="ctrl.planService.planDetail.planLevelGrantPrefix" /></div></td>
+                                    <td><div class="form form-group"><input type="number" class="form-control input-sm" id="{{grantName.awardType}}Number" element-modifier="inputValModifier" min="0"
+                                               name="{{grantName.awardType}}Number" ng-required="ctrl.planService.planDetail.planLevelNextGrantNumber == null"
+                                               ng-model="ctrl.planService.planGrantNamingRules[i].nextNumber" ng-disabled="ctrl.planService.planDetail.planLevelNextGrantNumber" /></div></td>
+                                    <td><div class="form form-group"><input type="text" class="form-control input-sm" id="{{grantName.awardType}}Suffix" max-length="5" element-modifier="inputValModifier"
+                                               ng-model="ctrl.planService.planGrantNamingRules[i].suffix" ng-disabled="ctrl.planService.planDetail.planlevelGrantSuffix" /></div></td>
+                                </tr>
+                            </table>
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+
+            </uib-accordion>
+
+        </div>
+    </div>
+</div>

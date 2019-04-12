@@ -1,0 +1,74 @@
+﻿<!-- begin Settings/Company/general/settings.company.tpl.companyProfileSection.html -->
+<div class="card-body">
+    <div class="row">
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="companyProfile.publiclyTraded"
+                           ng-model="ctrl.companySvc.company.publiclyTradedFlag" />
+                    <label class="control-label" for="companyProfile.publiclyTraded"> PUBLICLY TRADED </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="id">COMPANY ID</label>
+                <input disabled type="text" class="form-control input-sm" name="id" id="id" element-modifier="inputValModifier"
+                       ng-model="ctrl.companySvc.company.clientCompanyId" />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="companyName">COMPANY NAME</label>
+                <input disabled type="text" class="form-control input-sm" name="" id="companyName" element-modifier="inputValModifier"
+                       ng-model="ctrl.companySvc.company.companyName" required />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="webAddress">WEBSITE</label>
+                <input type="text" class="form-control input-sm" name="webAddress" id="webAddress" element-modifier="inputValModifier"
+                       ng-model="ctrl.companySvc.company.webAddress" />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="addressLine1">ADDRESS 1</label>
+                <input type="text" class="form-control input-sm" name="addressLine1" id="addressLine1" element-modifier="inputValModifier"
+                       ng-model="ctrl.companySvc.company.companyAddress.addressLine1" />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="addressLine2">ADDRESS 2</label>
+                <input type="text" class="form-control input-sm" name="addressLine2" id="addressLine2" element-modifier="inputValModifier"
+                       ng-model="ctrl.companySvc.company.companyAddress.addressLine2" />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="city">CITY</label>
+                <input type="text" class="form-control input-sm" name="city" id="city" element-modifier="inputValModifier"
+                       ng-model="ctrl.companySvc.company.companyAddress.city" required />
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="state">STATE</label>
+                <select name="state" id="state" class="input-sm form-control" element-modifier="inputValModifier"
+                        ng-model="ctrl.companySvc.company.companyAddress.state"
+                        ng-options="item.id.toUpperCase() as item.value for item in ctrl.companySvc.options.states | orderBy: 'value'"></select>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="postalCode">ZIP</label>
+                <input type="text" class="form-control input-sm" name="postalCode" id="postalCode" element-modifier="inputValModifier"
+                       ng-model="ctrl.companySvc.company.companyAddress.postalCode" />
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end Settings/Company/general/settings.company.tpl.companyProfileSection.html -->

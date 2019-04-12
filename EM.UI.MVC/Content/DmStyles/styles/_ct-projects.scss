@@ -1,0 +1,30 @@
+﻿@import "ct-colors";
+
+#ct-panel-projects {
+    margin-top: 20px;
+
+    .ct-panel-project {
+        margin-bottom:20px;
+        border: 1px solid $panelBorderColor;
+    }
+    .ct-panel-project-header {
+        background-color: #FFFFFF;
+        padding: 0px 0px 6px 10px;
+        border-bottom: 1px solid lightgray;
+    }
+    .ct-panel-project-content {
+        background-color: $projectContentBackground;
+    }
+    .ct-project-status-text {
+        font-size: .8em;
+    }
+    .ct-project-status-link, .ct-section-status-link {
+        text-decoration: underline;     // no underline is the default for links
+    }
+
+    .ct-report-row {
+        background-color: $projectContentBackground;
+        padding: 10px;
+        border-bottom: 1px solid lightgray;
+    }
+}

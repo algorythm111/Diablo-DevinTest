@@ -1,0 +1,530 @@
+﻿
+
+<div class="container-fluid title-bar-container" ng-form="newTransactionForm">
+    <treasure-overlay-spinner active="ctrl.loading">
+        <div class="row title-bar">
+            <div class="col-sm-3 pull-left">
+                <h1>
+                    <a class="disabled-gray" ui-sref="Transactions.EquityTransactions" ui-sref-opts="{reload: true}">Transactions</a>
+                    <i class="fa fa-angle-right disabled-gray"></i>
+                    <span>Stock Option Exercise</span>
+                </h1>
+            </div>
+            <div class="col-sm-6">
+                <form-alert class="borderless"></form-alert>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group pull-right">
+                    <button class="btn btn-primary" ng-disabled="!ctrl.grant" ng-click="ctrl.saveClick()">SAVE EXERCISE</button>
+                    <button class="btn btn-primary" ng-click="ctrl.exitWithoutSaving()">EXIT WITHOUT SAVING</button>
+                </div>
+            </div>
+        </div>
+
+    <div class="row-spacer"></div>
+        <treasure-overlay-spinner active="ctrl.loadingGrants">
+
+            <div class="row">
+                <div class="col-sm-2 col-sm-offset-1">
+                    <div class="form-group">
+                        <label class="control-label profile-label" for="participants"></label>
+                        <input type="text"
+                               id="participants"
+                               ng-model="ctrl.participantSearchName"
+                               placeholder="Search Participant IDs or Names"
+                               uib-typeahead="eq.id as (eq.firstName + ' ' + eq.lastName + ' (' +eq.equityHolderCode+')') for eq in ctrl.transactionSvc.getparticipantList($viewValue)"
+                               typeahead-loading="ctrl.loadingparticipant"
+                               typeahead-no-results="ctrl.noparticipantFound"
+                               typeahead-wait-ms="500"
+                               typeahead-min-length="1"
+                               typeahead-append-to-body="true"
+                               typeahead-select-on-blur="false"
+                               typeahead-on-select="ctrl.pickparticipant($item, $model, $label, $event)"
+                               typeahead-input-formatter="ctrl.participantTypeAheadFormat($model)"
+                               ng-focus="ctrl.isOnFocus = true"
+                               ng-blur="ctrl.resetToSuccessfulSearch()"
+                               class="form-control"
+                               tabindex="1"
+                               autofocus
+                               ng-if="ctrl.isParticipantEditable">
+                        <div ng-if="!ctrl.isParticipantEditable">
+                            {{ctrl.participantSearchName}}
+                            <i class="fa fa-pencil-square-o" aria-hidden="true" ng-click="ctrl.startEditingParticipant()"></i>
+                        </div>
+                        <div>
+                            <div ng-show="ctrl.isOnFocus && ctrl.loadingparticipant">
+                                <i class="fa fa-circle-o-notch fa-spin"></i> Searching For Participants...
+                            </div>
+                            <div ng-show="ctrl.isOnFocus && ctrl.noparticipantFound">
+                                <i class="glyphicon glyphicon-remove"></i> No Results Found
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="row">
+                <div class="col-sm-2 col-sm-offset-1">
+                    <div class="form form-group">
+                        <label class="control-label" for="participantId">PARTICIPANT ID</label>
+                        <input type="text" class="form-control input-sm" name="participantId" id="participantId"
+                               ng-model="ctrl.participant.equityHolderCode" readonly />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label" for="participantName">PARTICIPANT NAME</label>
+                        <input type="text" class="form-control input-sm" name="participantName" id="participantName"
+                               ng-model="ctrl.participant.displayName" readonly />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label" for="participantStatus">PARTICIPANT STATUS</label>
+                        <input type="text" class="form-control input-sm" name="participantStatus" id="participantStatus"
+                               ng-model="ctrl.participant.equityHolderCompanyInfo.status" readonly />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label" for="terminationDate">TERMINATION DATE</label>
+                        <date-picker-input input-name="terminationDate" input-id="terminationDate"
+                                           date-model="ctrl.participant.equityHolderCompanyInfo.terminationDate" is-readonly="true"></date-picker-input>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="row">
+                <div class="col-sm-10 col-sm-offset-1">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-sm-1">
+                                    <div class="form-group no-margin-bottom align-center">
+                                        <label for="">Select</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group no-margin-bottom">
+                                        <label for="">Grant Number</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group no-margin-bottom">
+                                        <label for="">Grant Type</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group no-margin-bottom">
+                                        <label for="">Grant Date</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group no-margin-bottom">
+                                        <label for="">Shares Granted</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group no-margin-bottom">
+                                        <label for="">Grant Price</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group">
+                                        <label for="">Shares Vested</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group no-margin-bottom">
+                                        <label for="">Shares Cancelled</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form-group no-margin-bottom">
+                                        <label for="">Shares Exercisable</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" ng-if="ctrl.participant && !ctrl.exercisingFromStorage" ng-repeat="grant in ctrl.grantOptions track by $index">
+
+                                <!-- SELECT -->
+                                <div class="form-group col-sm-1 radio radio-primary transactions-exercise-selectbox">
+                                    <input type="radio" id="select-{{::$index}}" name="select-{{::$index}}" ng-value="true"
+                                           class="form-control input-sm" ng-model="grant.isSelectedToCreate" ng-change="ctrl.setSelectGrant($index)" />
+                                    <label for="select-{{::$index}}"></label>
+
+                                </div>
+
+                                <div class="col-sm-1">
+                                    <div class="form-group">
+                                        <p>{{grant.grantNumberWithPrefixAndSuffix}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group">
+                                        <p>{{grant.awardType}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group grid-align-number-right">
+                                        <p>{{grant.grantDate | date: "MM/dd/yyyy"}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group transaction-new-exercise-number-align">
+                                        <p>{{grant.sharesGranted | number}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group grid-align-number-right">
+                                        <p>${{grant.grantPrice | number: 2}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group grid-align-number-right">
+                                        <p>{{grant.sharesVested | number}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group transaction-new-exercise-number-align">
+                                        <p>{{grant.cancelledShares | number}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group align-right">
+                                        <p>{{grant.exercisableShares | number}}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row" ng-if="ctrl.participant && ctrl.exercisingFromStorage">
+
+                                <!-- SELECT -->
+                                <div class="form-group col-sm-1 radio radio-primary transactions-exercise-selectbox">
+                                    <input type="radio" id="select" ng-value="true" name="select" class="form-control input-sm" ng-model="ctrl.grant.isSelectedToCreate" />
+                                    <label for="select"></label>
+
+                                </div>
+
+                                <div class="col-sm-1">
+                                    <div class="form-group">
+                                        <p>{{ctrl.grant.grantNumberWithPrefixAndSuffix}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group">
+                                        <p>{{ctrl.grant.awardType}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group">
+                                        <p>{{ctrl.grant.grantDate | date: "MM/dd/yyyy"}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group transaction-new-exercise-number-align">
+                                        <p>{{ctrl.grant.sharesGranted | number}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group grid-align-number-right">
+                                        <p>${{ctrl.grant.grantPrice | number: 2}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group grid-align-number-right">
+                                        <p>{{ctrl.grant.sharesVested | number}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group transaction-new-exercise-number-align">
+                                        <p>{{ctrl.grant.cancelledShares | number}}</p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form-group align-right">
+                                        <p>{{ctrl.grant.exercisableShares | number}}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </treasure-overlay-spinner>
+        <treasure-overlay-spinner active="ctrl.loadingOptions">
+            <div class="row" ng-show="ctrl.participant && ctrl.grant">
+                <div class="col-sm-10 col-sm-offset-1">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="exerciseDate" class="form-label">EXERCISE DATE</label>
+                                <date-picker-input input-id="exerciseDate" input-name="exerciseDate" date-model="ctrl.exercise.exerciseDate"
+                                                   is-required="true" is-readonly="false" date-change="ctrl.getQuote(); ctrl.getSharesExercisable()"></date-picker-input>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="sharesToExercise">SHARES TO EXERCISE</label>
+                                <input type="text" id="sharesToExercise" name="sharesToExercise" class="form-control input-sm" ng-model="ctrl.exercise.sharesToExercise"
+                                       max="{{ctrl.grant.exercisableShares}}"
+                                       format-numbers required="required" element-modifier="inputValModifier" />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label>EXERCISE MODE</label>
+                                <div class="form-inline">
+                                    <div class="radio radio-primary">
+                                        <input type="radio" id="modeled" name="modeled" value="modeled" ng-model="ctrl.exercise.exerciseStatus" required="required"
+                                               element-modifier="inputValModifier" />
+                                        <label for="modeled">Modeled</label>
+                                    </div>
+                                    <div class="radio radio-primary">
+                                        <input type="radio" id="transacted" name="transacted" value="transacted" ng-model="ctrl.exercise.exerciseStatus" required="required"
+                                               element-modifier="inputValModifier" />
+                                        <label for="transacted">Transacted</label>
+                                    </div>
+                                    <div class="radio radio-primary">
+                                        <input type="radio" id="settled" name="settled" value="settled" ng-model="ctrl.exercise.exerciseStatus" required="required"
+                                               element-modifier="inputValModifier" />
+                                        <label for="settled">Settled</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3" ng-if="ctrl.grantPaymentOptions.length > 0">
+                            <div class="form-group">
+                                <label class="form-label" for="grantPricePaymentMethod">
+                                    GRANT PRICE PAYMENT METHOD
+                                </label>
+                                <select class="input-sm form-control" ng-model="ctrl.exercise.awardPaymentMethod"
+                                        ng-options="paymentMethod as paymentMethod for paymentMethod in ctrl.grantPaymentOptions"
+                                        ng-change="ctrl.updateVisibility()"
+                                        required="required"
+                                        element-modifier="inputValModifier"
+                                        id="grantPricePaymentMethod"></select>
+                            </div>
+                        </div>
+                        <div class="col-sm-3" ng-if="ctrl.exercise.awardPaymentMethod != 'Cashless'">
+                            <div class="form-group">
+                                <label class="form-label" for="taxesDuePaymentMethod">
+                                    TAXES DUE PAYMENT METHOD
+                                </label>
+                                <select class="input-sm form-control" ng-model="ctrl.exercise.taxPaymentMethod"
+                                        ng-options="paymentMethod as paymentMethod for paymentMethod in ctrl.taxPaymentOptions"
+                                        ng-change="ctrl.updateVisibility()"
+                                        required="required"
+                                        element-modifier="inputValModifier"
+                                        id="taxesDuePaymentMethod"></select>
+                            </div>
+                        </div>
+                    </div>
+                    <!--Not available for SOA-->
+                    <div class="row">
+                        <div class="col-sm-4 pull-left" ng-if="ctrl.role === 'advisor'">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <h1>Countdown to exercise submission cutoff time:</h1>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-4 text-center ">
+                                    <div class="jumbotron text-center no-padding-left no-padding-right bottom-buffe">
+                                        <h1>{{ctrl.timeTillMarketShutOff.hours}}</h1>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="jumbotron text-center no-padding-left no-padding-right bottom-buffe">
+                                        <h1>{{ctrl.timeTillMarketShutOff.minutes}}</h1>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="jumbotron text-center no-padding-left no-padding-right bottom-buffe">
+                                        <h1>{{ctrl.timeTillMarketShutOff.seconds}}</h1>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-4 text-center">
+                                    <h1>Hours</h1>
+                                </div>
+
+                                <div class="col-sm-4 text-center">
+                                    <h1>Minutes</h1>
+
+                                </div>
+                                <div class="col-sm-4 text-center">
+                                    <h1>Seconds</h1>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" ng-if="ctrl.role === 'advisor'">
+                        <div class="col-sm-12">
+                            <br />
+                            <br />
+                        </div>
+                    </div>
+
+                    <!--Only relative to advisor role-->
+                    <!--<div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label>ORDER TYPE</label>
+                                <div class="form-inline">
+                                    <div class="radio radio-primary">
+                                        <input type="radio" id="marketOrder" name="marketOrder" value="marketOrder" ng-model="ctrl.exercise.orderType"/>
+                                        <label for="marketOrder">Market Order</label>
+                                    </div>
+                                    <div class="radio radio-primary">
+                                        <input type="radio" id="dayLimitOrder" name="dayLimitOrder" value="dayLimitOrder" ng-model="ctrl.exercise.orderType"/>
+                                        <label for="dayLimitOrder">Day Limit Order</label>
+                                    </div>
+                                    <div class="radio radio-primary">
+                                        <input type="radio" id="goodUntilCancelled" name="goodUntilCancelled" value="goodUntilCancelled" ng-model="ctrl.exercise.orderType"/>
+                                        <label for="goodUntilCancelled">Good Until Cancelled</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>-->
+
+
+                    <div class="row">
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label for="fmvForExerciseDate" class="form-label">FMV FOR EXERCISE DATE</label>
+                                <input type="text" id="fmvForExerciseDate" name="fmvForExerciseDate" class="form-control input-sm" ng-model="ctrl.exercise.fmvForExerciseDate"
+                                       format-numbers required="required" element-modifier="inputValModifier" ng-change="vm.getQuote" />
+                                <i class="fa fa-spin fa-refresh" aria-hidden="true" ng-show="ctrl.loadingFmvForExerciseDate"></i>
+                            </div>
+                        </div>
+                        <div class="col-sm-2"
+                             ng-if="ctrl.visibility.fmvForSharePayment">
+                            <div class="form-group">
+                                <label for="sharesToExercise">FMV FOR SHARE PAYMENT</label>
+                                <input type="text" id="fmvForSharePayment" name="fmvForSharePayment" class="form-control input-sm" ng-model="ctrl.exercise.fmvForSharePayment"
+                                       format-numbers />
+                            </div>
+                        </div>
+                        <!-- Only for advisor role -->
+                        <!--<div class="col-sm-2">
+                            <div class="form-group">
+                                <label for="sharesToExercise" class="form-label">LIMIT PRICE</label>
+                                <input type="text" id="limitPrice" name="limitPrice" class="form-control input-sm" ng-model="ctrl.exercise.limitPrice" format-numbers/>
+                            </div>
+                        </div>
+                        <div class="col-sm-2"
+                             ng-if="ctrl.visibility.fmvForSharePayment">
+                            <div class="form-group">
+                                <label class="form-label"></label>
+                                <button type="button" class="btn btn-primary" id="getQuote" ng-click="ctrl.getQuote()" ng-disabled="!ctrl.exercise.exerciseDate">GET QUOTE</button>
+                            </div>
+                        </div>-->
+                    </div>
+                    <div class="row" ng-if="ctrl.visibility.salePrice">
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label for="salePrice" class="form-label">SALE PRICE</label>
+                                <input type="text" class="form-control input-sm" id="salePrice" name="salePrice"
+                                       ng-required="['Sell to Cover', 'Sell All'].indexOf(ctrl.exercise.awardPaymentMethod) > -1 || ['Sell to Cover', 'Sell All'].indexOf(ctrl.exercise.taxPaymentMethod) > -1 || ctrl.exercise.sellRemaining"
+                                       ng-model="ctrl.exercise.salePrice" />
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="panel">
+                                <div class="panel-body">
+                                    <p>
+                                        The Sale Price shown is the best available share price provided by your company. It is used to model the calculation
+                                        for taxes, fees, and commissions, in order to provide the estimated net proceeds for this exercise. If a different process is
+                                        desired to model this exercise, please enter a new Sale Price.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-2" ng-if="ctrl.visibility.withholdTaxes">
+                            <div class="form-group">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="withholdTaxes" ng-model="ctrl.exercise.withholdTaxes" />
+                                    <label for="withholdTaxes">Withhold Taxes</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-2" ng-if="ctrl.visibility.sellRemaining">
+                            <div class="form-group">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="sellRemaining" ng-model="ctrl.exercise.sellRemaining" ng-change="ctrl.updateVisibility()" />
+                                    <label for="sellRemaining">Sell Remaining</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" ng-if="ctrl.visibility.attestationOrSurrender">
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <div class="radio radio-primary">
+                                    <input type="radio" name="actionType" id="attestation" value="Attestation" ng-required="ctrl.visibility.attestationOrSurrender" ng-model="ctrl.exercise.stockSwapMethod" />
+                                    <label class="form-label" for="attestation">Attestation</label>
+                                </div>
+                                <div class="radio radio-primary">
+                                    <input type="radio" name="actionType" id="surrender" value="Surrender" ng-required="ctrl.visibility.attestationOrSurrender"
+                                           ng-model="ctrl.exercise.stockSwapMethod" />
+                                    <label class="form-label" for="surrender">Surrender</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-2" ng-show="ctrl.exercise.stockSwapMethod === 'Surrender'">
+                            <div class="form-group">
+                                <label for="sharesToExercise">SHARES TO SURRENDER</label>
+                                <input type="text" id="sharesToSurrender" name="sharesToSurrender" class="form-control input-sm" ng-model="ctrl.exercise.surrenderedShares"
+                                       format-numbers element-modifier="inputValModifier" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <p>
+                                This grant is eligible for an 83(b) election. To make an 83(b) election,
+                                click on the checkbox and enter an election date.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="83bElection" ng-model="ctrl.exercise.take83bElection" />
+                                    <label for="83bElection">83(b) Election</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2" ng-show="ctrl.exercise.take83bElection">
+                            <div class="form-group">
+                                <label for="electionDate" class="form-label">ELECTION DATE</label>
+                                <date-picker-input input-id="electionDate" input-name="electionDate" date-model="ctrl.exercise.electionDateFor83b" is-readonly="false"
+                                                   is-required="ctrl.exercise.take83bElection"></date-picker-input>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </treasure-overlay-spinner>
+    </treasure-overlay-spinner>
+</div>

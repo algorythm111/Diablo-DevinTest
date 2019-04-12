@@ -1,0 +1,35 @@
+﻿<!-- list header -->
+<div class="modal-header">
+    <h3 class="modal-title">Ticker Symbol Stock Exchange List</h3>
+</div>
+
+<!-- list body -->
+<div class="modal-body" ng-form="userSelectTickerExchangeForm">
+    <treasure-overlay-spinner active="!ctrl.userAccountService.isInitialized.initialized">
+        <div class="row">
+            <div class="row" ng-controller="settingsAcctPeerGroupVolatilityController as ctrl">
+                <treasure-overlay-spinner active="!ctrl.isInitialized">
+
+                    <div ng-form="forms.peerGroupChooseTickerExchangeForm">
+                        <div class="panel">
+
+                            <div class="panel-body">
+                                <div class="row">
+                                    <accounting-list options="ctrl.peerGroupChooseTickerOptions" savechanges="ctrl.chooseTickerSymbolExchange" selected="ctrl.selectedTickerExchange"></accounting-list>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </treasure-overlay-spinner>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+
+<!-- send notification footer -->
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.send()">
+        OK
+    </button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.exit()">Cancel</button>
+</div>

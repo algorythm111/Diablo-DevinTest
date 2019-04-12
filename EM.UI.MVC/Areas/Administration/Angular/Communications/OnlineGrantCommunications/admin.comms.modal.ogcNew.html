@@ -1,0 +1,74 @@
+﻿<!-- bulk edit header -->
+<div class="modal-header">
+    <h3 class="modal-title">Add New Document</h3>
+</div>
+
+<div ng-repeat="alert in ctrl.alerts" role="alert" class="ng-cloak">
+    <div class="alert alert-{{alert.type}}">
+        <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
+        <i class="fa fa-{{ctrl.getIconClass(alert.type)}}" aria-hidden="true"></i> {{alert.message}}
+    </div>
+</div>
+
+<!-- bulk edit body -->
+<div class="modal-body" ng-form="newDocumentForm">
+    <treasure-overlay-spinner active="">
+
+        <div calss="row">
+            <div class="col-sm-12">
+                <file-upload as-element="true" loaded-file="ctrl.ogcDocument.file" accepted-types="ctrl.acceptedTypes.types" custom-class="comms-file-upload"></file-upload>
+            </div>
+        </div>
+
+        <br/>
+        <br />
+        <br />
+
+
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="form form-group">
+                    <label class="control-label" for="documentName">DOCUMENT NAME</label>
+                    <input class="form-control input-sm" type="text" id="documentName" name="documentName" required ng-model="ctrl.ogcDocument.documentName" element-modifier="inputValModifier" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Merge Type Document-->
+        <div class="row">
+        <div class="col-sm-12">
+            <label class="control-label"></label>
+            <div class="checkbox checkbox-primary">
+                <input type="checkbox" id="mergeTypeDocument" name="mergeTypeDocument" ng-model="ctrl.ogcDocument.mergeTypeDocument" ng-change="ctrl.resetFile()"/>
+                <label for="mergeTypeDocument">Merge Type Document</label>
+                <p><strong>This means that merge tags will be substituted with data when presented in HTML or Word documents only.</strong></p>
+            </div>
+        </div>
+    </div>
+
+        <!-- Acceptance Document-->
+
+        <div class="row">
+            <div class="col-sm-12">
+                <label class="control-label"></label>
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="acceptanceDocument" name="acceptanceDocument" ng-model="ctrl.ogcDocument.acceptanceRequired"/>
+                    <label for="acceptanceDocument">Acceptance Document</label>
+                    <p><strong>This document is the one to be presented for acceptance on the participant portal. There can only be one checked; others will be unchecked.</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+
+
+    </treasure-overlay-spinner>
+</div>
+
+<!-- bulk edit footer -->
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.save()">
+        Save
+    </button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>

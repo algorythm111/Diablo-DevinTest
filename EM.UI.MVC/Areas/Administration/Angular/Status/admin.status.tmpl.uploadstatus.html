@@ -1,0 +1,35 @@
+﻿<p class="card card-body">
+    The different Error Types are as follows: <br/><br />
+    D: Invalid Datatype<br/> F: Parent record not found<br /> M: No value in a Mandatory field<br /> A: Field contains unallowed values<br /> R: Record not found for updation/deletion<br /> E: Other unknown error found in the record
+</p>
+<div ng-form="uploadStatusForm">
+    <div class="row">
+        <div class="col-sm-12">
+                <list-page name="{{ctrl.pageName}}" class="tabbedList"
+                           datapager="ctrl.dataPager"
+                           actionlist="ctrl.actionList"
+                           columndefs="ctrl.columnDefs"
+                           datatransformer="ctrl.dataTransformer"
+                           spinnerstatus="ctrl.spinner"
+                           onclickcolfunc="ctrl.onclickColFunc"
+                           selectedrows="selectedImportLogs">
+                </list-page>
+
+
+        </div>
+    </div>
+    <!--<div class="row">
+        <div class="col-sm-12">
+            <br/>
+            <p>Error codes:</p>
+            <p>
+                D: Invalid Datatype;
+                F: Parent record not found;
+                M: No value in a Mandatory field;
+                A: Field contains unallowed values;
+                R: Record not found for updation/deletion;
+                E: Other unknown error found in the record.
+            </p>
+        </div>
+    </div>-->
+</div>

@@ -1,0 +1,69 @@
+﻿<div ng-form="generalForm">
+    <div class="row">
+        <div class="bottom-buffer col-sm-1 pull-right">
+            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <uib-accordion close-others="false">
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.companyProfileSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">Company Profile</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.companyProfileSection.open, 'glyphicon-chevron-right': !ctrl.companyProfileSection.open}"></i>
+                    </uib-accordion-heading>
+                    <ng-include src="'../../Areas/Settings/Angular/Company/general.partials/settings.company.tmpl.companyProfileSection.html'"></ng-include>
+                </uib-accordion-group>
+
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.primaryContactSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">Primary Contact</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.primaryContactSection.open, 'glyphicon-chevron-right': !ctrl.primaryContactSection.open}"></i>
+                    </uib-accordion-heading>
+                    <ng-include src="'../../Areas/Settings/Angular/Company/general.partials/settings.company.tmpl.primaryContactSection.html'"></ng-include>
+                </uib-accordion-group>
+
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.generalSettingsSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">General Settings</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.generalSettingsSection.open, 'glyphicon-chevron-right': !ctrl.generalSettingsSection.open}"></i>
+                    </uib-accordion-heading>
+                    <ng-include src="'../../Areas/Settings/Angular/Company/general.partials/settings.company.tmpl.generalSettingsSection.html'"></ng-include>
+                </uib-accordion-group>
+
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.participantLabelsSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">Participant Level User Defined Field Labels</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.participantLabelsSection.open, 'glyphicon-chevron-right': !ctrl.participantLabelsSection.open}"></i>
+                    </uib-accordion-heading>
+                    <ng-include src="'../../Areas/Settings/Angular/Company/general.partials/settings.company.tmpl.participantLabelsSection.html'"></ng-include>
+                </uib-accordion-group>
+
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.grantLablesSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">Grant Level User Defined Field Labels</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantLablesSection.open, 'glyphicon-chevron-right': !ctrl.grantLablesSection.open}"></i>
+                    </uib-accordion-heading>
+                    <ng-include src="'../../Areas/Settings/Angular/Company/general.partials/settings.company.tmpl.grantLablesSection.html'"></ng-include>
+                </uib-accordion-group>
+
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.ftpSettingsSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">FTP Settings</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.ftpSettingsSection.open, 'glyphicon-chevron-right': !ctrl.ftpSettingsSection.open}"></i>
+                    </uib-accordion-heading>
+                    <ng-include src="'../../Areas/Settings/Angular/Company/general.partials/settings.company.tmpl.ftpSettingsSection.html'"></ng-include>
+                </uib-accordion-group>
+
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.executiveCompSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">Executive Compensation Disclosure Information</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.executiveCompSection.open, 'glyphicon-chevron-right': !ctrl.executiveCompSection.open}"></i>
+                    </uib-accordion-heading>
+                    <ng-include src="'../../Areas/Settings/Angular/Company/general.partials/settings.company.tmpl.executiveCompSection.html'"></ng-include>
+                </uib-accordion-group>
+
+            </uib-accordion>
+        </div>
+    </div>
+</div>

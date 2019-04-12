@@ -1,0 +1,33 @@
+﻿@Model EM.DTO.Reports.ReportResultDTO
+
+<div class="modal-header">
+    <div class="row">
+        <div class="col-sm-2">
+            <h5 class="modal-title text-center">Report Run: @DateTime.Now.ToString("G")</h5>
+        </div>
+        <div class="col-sm-8">
+            <h3 class="modal-title text-center">@Model.Report.CompanyName</h3>
+            <h4 class="modal-title text-center">@Model.Report.Title</h4>
+            <h5 class="modal-title text-center">@Model.Report.ReportCode</h5>
+            <h5 class="modal-title text-center">@Model.SelectedParameters</h5>
+        </div>
+        <div class="col-sm-2"></div>
+    </div>
+</div>
+
+<div class="modal-body" ng-form="reportViewForm">
+    <div class="container-fluid report-table">
+        @if (Model.ReportData.Tables.Count < 1)
+        {
+            <div class="row">
+                <h4 class="text-center">This report has no data.</h4>
+            </div>
+        }
+        else
+        {
+            <div class="row">
+
+            </div>
+        }
+    </div>
+</div>

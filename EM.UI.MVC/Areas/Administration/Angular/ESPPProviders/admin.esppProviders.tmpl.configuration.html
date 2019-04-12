@@ -1,0 +1,133 @@
+﻿<div ng-from="providerForm">
+    <div class="row">
+        
+        <div class="col-sm-12">
+            <div class="card card-default">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form form-group">
+                                Below is the information Certent needs to facilitate the transfer of files between Certent and the ESPP Provider. <br />
+                                <br />
+                                Types of provider relationships that are supported: <br />
+                                <div>
+                                    <ul style="list-style-type: square">
+                                        <li ng-repeat="relationship in ctrl.relationships">{{relationship.code + ' &mdash; ' + relationship.description}}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <treasure-overlay-spinner active="ctrl.spinner.active">
+                <div class="card card-default">
+                    <div class="card-heading">Provider</div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <strong>{{ctrl.info.companyName}}</strong>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label ng-class="['control-label', {'highlight': ctrl.relationshipError}]" for="relationship">Relationship</label>
+                                    <select class="form-control input-sm" id="relationship" ng-model="ctrl.selectedRelationship"
+                                            ng-options="relationship.code for relationship in ctrl.relationships"></select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-default">
+                    <div class="card-heading">Schedule</div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <strong>Import Files</strong>
+                                    <div class="espp-providers-schedule-text">
+                                        ESPP provider files are ready for pick up
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label ng-class="['control-label', {'highlight': ctrl.importStartError}]" for="start">Start Time</label>
+                                    <md-time-picker ng-model="ctrl.importStartTime" message="message"></md-time-picker>
+                                    <!--<div uib-timepicker id="importScheduleStart" id="start"
+                             ng-model="ctrl.time.twelve"
+                             hour-step="1" minute-step="1"
+                             show-meridian="true" show-spinners="false" />-->
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label ng-class="['control-label', {'highlight': ctrl.importEndError}]" for="end">End Time</label>
+                                    <md-time-picker ng-model="ctrl.importEndTime" message="message"></md-time-picker>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label ng-class="['control-label', {'highlight': ctrl.importFrequencyError}]" for="">Frequency</label>
+                                    <div class="radio radio-primary">
+                                        <input type="radio" id="daily" ng-model="ctrl.info.importSchedule.scheduleSubCode" ng-value="'Every day'">
+                                        <label class="control-label" for="daily">Daily</label>
+                                    </div>
+                                    <div class="radio radio-primary">
+                                        <input type="radio" id="weekdays" ng-model="ctrl.info.importSchedule.scheduleSubCode" ng-value="'Weekdays'">
+                                        <label class="control-label" for="weekdays">Daily excluding weekends</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <strong>Export Files</strong>
+                                    <div class="espp-providers-schedule-text">
+                                        ESPP provider looks for files from Certent
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label ng-class="['control-label', {'highlight': ctrl.exportStartError}]" for="start">Start Time</label>
+                                    <md-time-picker ng-model="ctrl.exportStartTime" message="message"></md-time-picker>
+                                    <!--<div uib-timepicker id="importScheduleStart" id="start"
+                             ng-model="ctrl.time.twelve"
+                             hour-step="1" minute-step="1"
+                             show-meridian="true" show-spinners="false" />-->
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label ng-class="['control-label', {'highlight': ctrl.exportEndError}]" for="end">End Time</label>
+                                    <md-time-picker ng-model="ctrl.exportEndTime" message="message"></md-time-picker>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label ng-class="['control-label', {'highlight': ctrl.exportFrequencyError}]" for="">Frequency</label>
+                                    <div class="radio radio-primary">
+                                        <input type="radio" ng-model="ctrl.info.exportSchedule.scheduleSubCode" ng-value="'Every day'">
+                                        <label class="control-label" for="notificationsEnabled">Daily</label>
+                                    </div>
+                                    <div class="radio radio-primary">
+                                        <input type="radio" ng-model="ctrl.info.exportSchedule.scheduleSubCode" ng-value="'Weekdays'">
+                                        <label class="control-label" for="notificationsDisabled">Daily excluding weekends</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" ng-click="ctrl.save()">Save</button>
+                <button type="button" class="btn pull-right" ng-click="ctrl.cancel()">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>

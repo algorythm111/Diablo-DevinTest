@@ -1,0 +1,20 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Accounting.Enums;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.ToDTO.Accounting.Enums
+{
+    /// <summary>
+    /// PreAdoptionExpenseMethod to string
+    /// </summary>
+    public class ToPreAdoptionExpenseMethodEnumDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper Configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<PreAdoptionExpenseMethod, string>().ConvertUsing(src => src.GetDescription());
+        }
+    }
+}

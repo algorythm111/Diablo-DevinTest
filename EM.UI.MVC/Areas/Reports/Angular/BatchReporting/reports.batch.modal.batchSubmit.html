@@ -1,0 +1,84 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Submit Batch</h3>
+</div>
+<div class="modal-body">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-sm-12">
+                Select the fiscal period, select whether or not a job to compute and store fair values is to be run first,
+                and then click "Submit" to proceed. Click "Cancel" to close this windows without submitting the batch.
+            </div>
+        </div>
+        <div class="row row-spacer">
+            <div class="col-sm-3">
+                <div class="form form-group">
+                    <label class="control-label">REPORT DATES</label>
+                    <div class="radio radio-primary">
+                        <input type="radio" name="reportDate" id="reportDate" element-modifier="inputValModifier"
+                               value="Fiscal Period"
+                               ng-model="ctrl.submitInfo.reportDateSelection" />
+                        <label class="control-label" for="reportDate">FISCAL PERIOD</label>
+                    </div>
+
+                    <div class="radio radio-primary">
+                        <input type="radio" name="reportDate" id="reportDate" element-modifier="inputValModifier"
+                               value="Custom Range"
+                               ng-model="ctrl.submitInfo.reportDateSelection" />
+                        <label class="control-label" for="reportDate">CUSTOM DATE RANGE</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-9">
+                <div class="form form-group" ng-show="ctrl.submitInfo.reportDateSelection === 'Fiscal Period'">
+                    <label class="control-label" for="state">FISCAL PERIOD</label>
+                    <select name="state" id="state" class="input-sm form-control" element-modifier="inputValModifier"
+                            ng-model="ctrl.submitInfo.fiscalPeriod"
+                            ng-options="key*1 as value for (key, value) in ctrl.options.fiscalPeriods"></select>
+                </div>
+                <div class="form form-group" ng-show="ctrl.submitInfo.reportDateSelection === 'Custom Range'">
+                    <label class="control-label" for="scheduleDuration">REPORT DATES</label>
+                    <date-range from-id="scheduleDuration-From" from-name="scheduleDuration-From" from-date="ctrl.submitInfo.reportDates[0].value"
+                                to-id="scheduleDuration-To" to-name="scheduleDuration-To" to-date="ctrl.submitInfo.reportDates[1].value">
+                    </date-range>
+                </div>
+                <div class="form form-group" ng-show="ctrl.submitInfo.reportDateSelection === 'Custom Range'">
+                    <label class="control-label" for="state">MONTHLY/QUARTERLY/YEARLY</label>
+                    <select name="state" id="state" class="input-sm form-control" element-modifier="inputValModifier"
+                            ng-model="ctrl.submitInfo.dateRangeSelected"
+                            ng-options="key as value for (key, value) in ctrl.options.monthQuarterly"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row row-spacer">
+            <div class="col-sm-3">
+                <div class="form form-group">
+                    <label class="control-label">NOTIFY ON COMPLETION</label>
+                    <div class="radio radio-primary">
+                        <input type="radio" name="notifyOnCompletion" id="notifyOnCompletion" element-modifier="inputValModifier"
+                               ng-value="true"
+                               ng-model="ctrl.submitInfo.notifyOnCompletion" />
+                        <label class="control-label" for="notifyOnCompletion">Yes</label>
+                    </div>
+
+                    <div class="radio radio-primary">
+                        <input type="radio" name="notifyOnCompletion" id="notifyOnCompletion" element-modifier="inputValModifier"
+                               ng-value="false"
+                               ng-model="ctrl.submitInfo.notifyOnCompletion" />
+                        <label class="control-label" for="notifyOnCompletion">No</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-9">
+                <div class="form form-group">
+                    <label class="control-label" for="emailForNotification">EMAIL FOR NOTIFICATION</label>
+                    <input ng-disabled="ctrl.submitInfo.notifyOnCompletion === false" type="text" class="form-control input-sm" name="" id="emailForNotification" element-modifier="inputValModifier"
+                           ng-model="ctrl.submitInfo.emailForNotification" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.close()">Cancel</button>
+    <button class="btn btn-primary" type="button" ng-click="ctrl.submit()">Submit</button>
+</div>

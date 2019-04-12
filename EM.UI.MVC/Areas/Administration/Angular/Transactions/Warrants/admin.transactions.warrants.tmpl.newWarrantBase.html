@@ -1,0 +1,69 @@
+﻿<div class="container-fluid title-bar-container">
+    <div class="row title-bar">
+        <div class="col-sm-6">
+            <h1>
+                <a class="disabled-gray" ui-sref="Transactions.Warrants.List">Transactions</a>
+                <i class="fa fa-angle-right disabled-gray"></i>
+                <span>New Warrant</span>
+            </h1>
+        </div>
+
+        <!-- actions -->
+        <div class="col-sm-2 pull-right">
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- alerts -->
+        <div class="col-sm-6 col-sm-offset-3 top-buffer">
+            <form-alert class="borderless"></form-alert>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-8">
+            <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                <li role="presentation">
+                    <a role="tab" ng-click="ctrl.goToSelectUsers()"
+                       ui-sref="Transactions.Warrants.NewWarrant.SelectOwner"
+                       ui-sref-active="tab-title-active">Select Security Owner</a>
+                </li>
+                <li role="presentation" ng-class="ctrl.transactionSvc.validationContext.newWarrantForm|| !ctrl.transactionSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                    <a role="tab" ng-click="ctrl.goToCompleteDetails()"
+                       ui-sref="Transactions.Warrants.NewWarrant.Details"
+                       ui-sref-active="tab-title-active">Complete Details</a>
+                </li>
+            </ul>
+
+        </div>
+        <div class="col-sm-2 col-sm-offset-2" ng-cloak>
+            <button type="button" class="btn btn-default" ng-disabled="ctrl.currentState.includes('Transactions.Warrants.NewWarrant.SelectOwner')"
+                    ng-click="ctrl.previousStep()">
+                BACK
+            </button>
+            <button type="button" class="btn btn-primary" ng-click="ctrl.nextStep()"
+                    ng-disabled="ctrl.currentState.includes('Transactions.Warrants.NewWarrant.Details')">
+                NEXT
+            </button>
+        </div>
+
+    </div>
+</div><!-- End title bar -->
+
+<div class="row-spacer"></div>
+
+<div class="container" ng-form="newWarrantForm">
+    <treasure-overlay-spinner active="!ctrl.transactionSvc.isInitialized.initialized">
+        <div class="row">
+            <div class="col-sm-12">
+
+                <div ng-show="ctrl.selectingUsers"
+                     ng-include src="'/EM/Areas/Administration/Angular/Transactions/Warrants/admin.transactions.warrants.tmpl.new.selectOwner.html'"></div>
+                <div ng-show="!ctrl.selectingUsers"
+                     ng-include src="'/EM/Areas/Administration/Angular/Transactions/Warrants/admin.transactions.warrants.tmpl.new.details.html'"></div>
+
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+

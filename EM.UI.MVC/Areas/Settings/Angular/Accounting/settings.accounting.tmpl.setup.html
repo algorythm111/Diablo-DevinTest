@@ -1,0 +1,275 @@
+﻿<div class="card card-default">
+
+    <!-- card header -->
+    <div class="card-heading">
+        Accounting Setup Details
+        <div class="col-sm-3 pull-right text-right" ng-if="ctrl.safeForReadOnly">
+            <button type="button" class="input input-sm btn btn-primary" ng-click="ctrl.saveChanges()"
+                    ng-disabled="accountingSetupForm.defaultEPFPercentage.$error.number || accountingSetupForm.defaultEffectiveTaxRate.$error.number">
+                SAVE CHANGES
+            </button>
+        </div>
+    </div>
+
+    <!-- card body -->
+    <div class="card-body">
+        <div ng-form="accountingSetupForm" role="form">
+
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label">SFAS123R EFFECTIVE DATE</label>
+                        <date-picker-input input-id="effectiveDate" input-name="effectiveDate" is-required="true" date-model="ctrl.setup.sfaS123REffectiveDate"></date-picker-input>
+                    </div>
+                </div>
+
+                <div class="col-sm-9">
+                    <div class="form form-group">
+                        <label>PRE 123R FORFEITURE METHOD</label>
+                        <div class="form-inline">
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.setup.pre123RForfeitureMethod" name="pre123RForfeitureMethod" id="estimated" value="Estimated">
+                                <label for="estimated">
+                                    ESTIMATED
+                                </label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.setup.pre123RForfeitureMethod" name="pre123RForfeitureMethod" id="actual" value="Actual">
+                                <label for="actual">
+                                    ACTUAL
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-9">
+                    <div class="form form-group">
+                        <label>TRANSITION METHOD</label>
+                        <div class="form-inline">
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.setup.transitionMethod" name="transitionMethod" id="MPA" value="ModifiedProspectiveApplication">
+                                <label for="MPA">
+                                    MPA[MODIFIED PROSPECTIVE APPLICATION]
+                                </label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.setup.transitionMethod" name="transitionMethod" id="MRA" value="ModifiedRetrospectiveApplication">
+                                <label for="MRA">
+                                    MRA [MODIFIED RETROSPECTIVE APPLICATION]
+                                </label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.setup.transitionMethod" name="transitionMethod" id="PA" value="ProspectiveApplication">
+                                <label for="PA">
+                                    PA [PROSPECTIVE APPLICATION]
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" ng-show="ctrl.setup.transitionMethod === 'ProspectiveApplication'">
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label>PRE ADOPTION EXPENSE RECOGNIZED?</label>
+                        <div class="form-inline">
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.setup.preAdoptionExpenseRecognized" ng-checked="ctrl.setup.preAdoptioinExpenseRecognized" name="preAdoptionExpenseRecognized" id="expenseRecognizedYes" value="Y">
+                                <label for="expenseRecognizedYes">
+                                    YES
+                                </label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.setup.preAdoptionExpenseRecognized" ng-checked="!ctrl.setup.preAdoptioinExpenseRecognized" name="preAdoptionExpenseRecognized" id="expenseRecognizedNo" value="N">
+                                <label for="expenseRecognizedNo">
+                                    NO
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-5">
+                    <div class="form form-group" ng-show="ctrl.setup.preAdoptionExpenseRecognized == 'Y'">
+                        <label>EXPENSE METHOD</label>
+                        <div class="form-inline">
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.setup.calculatedValueMethod" name="preAdoptionExpenseMethod" id="APB25" value="APB25">
+                                <label for="APB25">
+                                    APB25
+                                </label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.setup.calculatedValueMethod" name="preAdoptionExpenseMethod" id="MinVal" value="MinimumValue">
+                                <label for="MinVal">
+                                    MINIMUM VALUE
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-5">
+                    <div class="form form-group">
+                        <label>APIC POOL CALCULATION METHOD</label>
+                        <div class="form-inline">
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.setup.apicPoolCalculationMethod" name="apicPoolCalculationMethod" id="Regular" value="Regular">
+                                <label for="Regular">
+                                    REGULAR
+                                </label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.setup.apicPoolCalculationMethod" name="apicPoolCalculationMethod" id="Alternative" value="Alternative">
+                                <label for="Alternative">
+                                    ALTERNATIVE
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="form form-group">
+                        <label>CALCULATE DTA REVERSAL USING</label>
+                        <div class="form-inline">
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.setup.dtaTaxReversalAsOf" name="dtaReversalCalculation" id="periodEndDate" value="TaxRateAsOfPeriodEndDate">
+                                <label for="periodEndDate">
+                                    TAX RATE AS OF PERIOD END DATE
+                                </label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" ng-model="ctrl.setup.dtaTaxReversalAsOf" name="dtaReversalCalculation" id="tansactionDate" value="TaxRateAsOfTransactionDate">
+                                <label for="tansactionDate">
+                                    TAX RATE AS OF TRANSACTION DATE
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="form form-group form-inline">
+                        <label>USE ENTIRE TAX BENEFIT IN CALCULATION OF CE DILUTED EPS</label>
+                        <div class="checkbox checkbox-primary">
+                            <input class="checkbox-primary" type="checkbox" id="useEntireTaxBenefitinCalcOfCEDilutedEPS" ng-model="ctrl.setup.useTaxBenefitInCalculation" />
+                            <label for="useEntireTaxBenefitinCalcOfCEDilutedEPS"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="form form-group form-inline">
+                        <label>IGNORE CE TAX BENEFIT OR DEFICIENCY</label>
+                        <div class="checkbox checkbox-primary">
+                            <input class="checkbox-primary" type="checkbox" id="ignoreCETaxBenefit" ng-model="ctrl.setup.ignoreCETaxBenefit" />
+                            <label for="ignoreCETaxBenefit"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="form form-group form-inline">
+                        <label>DEFAULT EPF PERCENTAGE</label>
+                        <input class="form-control input input-sm" name="defaultEPFPercentage" type="number" id="defaultEPFPercentage" ng-model="ctrl.setup.defaultPercentage" element-modifier="inputValModifier" required />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="form form-group form-inline">
+                        <label>USE FIFO FOR EXPENSE REVERSAL</label>
+                        <div class="checkbox checkbox-primary">
+                            <input class="checkbox-primary" type="checkbox" id="useFIFOforExpenseReversal" ng-model="ctrl.setup.useFIFOForExpenseReversal" />
+                            <label for="useFIFOforExpenseReversal"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="form form-group form-inline">
+                        <label>USE HYPERBOLIC FORFEITURE CALCULATION</label>
+                        <div class="checkbox checkbox-primary">
+                            <input class="checkbox-primary" type="checkbox" id="useHyperbolicForfeitureCalculation" ng-model="ctrl.setup.useHyperbolicForfCalc" />
+                            <label for="useHyperbolicForfeitureCalculation"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="form form-group form-inline">
+                        <label>DEFAULT EFFECTIVE TAX RATE</label>
+                        <input class="form-control input input-sm" name="defaultEffectiveTaxRate" type="number" id="defaultEffectiveTaxRate" ng-model="ctrl.setup.defaultEffectiveTaxRate" element-modifier="inputValModifier" required />
+                        <label>(ENTER EFFECTIVE TAX RATE WITHOUT THE PERCENT SYMBOL(%))</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="form form-group form-inline">
+                        <label>USE SALE PRICE ON PROXY EXERCISE REPORTING</label>
+                        <div class="checkbox checkbox-primary">
+                            <input class="checkbox-primary" type="checkbox" id="useSalePriceOnProxyExerciseReporting" ng-model="ctrl.setup.useSalePriceOnExcerciseReporting" />
+                            <label for="useSalePriceOnProxyExerciseReporting">(OPTION EXERCISE AND STOCK VESTED REPORTS)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-2">
+                    <div class="form form-group form-inline">
+                        <label class="form-label">
+                            ASU 2016-09 ADOPTION DATE
+                        </label>
+                        <date-picker-input input-id="asuAdoptionDate" input-name="asuAdoptionDate" date-model="ctrl.setup.asuAdoptionDate"></date-picker-input>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="form form-group form-inline">
+                        <label>
+                            FOR PRIVATE COMPANIES ADOPTING ASU 2016-09, CHECK TO USE THE INTRINSIC VALUE FOR LIABILITY AWARD VALUATIONS
+                        </label>
+                        <div class="checkbox checkbox-primary">
+                            <input class="checkbox-primary" type="checkbox" id="intrinsicValueForAwardValuation" ng-model="ctrl.setup.intrinsicValueForAwardValuation" />
+                            <label for="intrinsicValueForAwardValuation"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-2">
+                    <div class="form form-group form-inline">
+                        <label class="form-label">
+                            ASU 2018-07 ADOPTION DATE
+                        </label>
+                        <date-picker-input input-id="asu201807Date" input-name="asu201807Date" date-model="ctrl.setup.asu201807Date"></date-picker-input>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

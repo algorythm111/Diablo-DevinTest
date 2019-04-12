@@ -1,0 +1,17 @@
+﻿using System;
+
+namespace EM.DTO.Accounting.PerformanceFactors
+{
+    public class PerformanceFlagsDto
+    {
+        public int Id { get; set; }
+        public int CompanyId { get; set; }
+        public string AwardType { get; set; } // enum
+        public string AwardNumber { get; set; } 
+        public decimal PlanId { get; set; }
+        public string PlanName { get; set; }
+        public DateTime? GrantDate { get; set; }
+        public string Flag { get; set; } //enum
+        public DateTime AsOfDate { get; set; }
+    }
+}

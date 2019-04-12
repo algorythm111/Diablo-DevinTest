@@ -1,0 +1,67 @@
+﻿<div ng-controller="newConversionHeaderController as header">
+  <div class="container-fluid title-bar-container">
+    <div class="row title-bar">
+      <div class="col-sm-6">
+        <h1>
+          <!-- ReSharper disable Html.PathError -->
+          <a class="disabled-gray" href="/EM/Administration/Transactions/Index#/Transactions/SeedCapital">Transactions</a>
+          <i class="fa fa-angle-right disabled-gray"></i>
+          <span class="ng-cloak">New Conversion</span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-sm-offset-3 col-sm-6 top-buffer">
+        <form-alert class="borderless"></form-alert>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-sm-8">
+        <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+          <li role="presentation" ng-class="header.getTabCssClass('Convert.Issuance')">
+            <a role="tab" ng-class="header.getTabLinkCssClass('Convert.Issuance')">1. SELECT ISSUANCE</a>
+          </li>
+          <li role="presentation" ng-class="header.getTabCssClass('Convert.Details')">
+            <a role="tab" ng-class="header.getTabLinkCssClass('Convert.Details')">2. CONVERSION DETAILS</a>
+          </li>
+          <li role="presentation" ng-class="header.getTabCssClass('Convert.Confirm')">
+            <a role="tab" ng-class="header.getTabLinkCssClass('Convert.Confirm')">3. CONFIRM CONVERSION</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="col-md-offset-1 col-md-3 col-sm-4" ng-cloak>
+        <div class="visible-xs">
+          <br/>
+        </div>
+        <div class="d-inline">
+          <button class="btn btn-default" ng-click="header.previousStep()" ng-disabled="header.backButtonDisabled()" type="button">BACK</button>
+          <button class="btn btn-primary" ng-click="header.nextStep()" ng-disabled="header.nextButtonDisabled()" ng-if="header.nextButtonVisible()" type="button">NEXT</button>
+          <button class="btn btn-primary" ng-click="header.convertIssuance(true)" ng-disabled="header.convertButtonDisabled()"
+                  ng-show="header.convertButtonVisible()" type="button">
+            CONVERT
+          </button>
+          <button class="btn btn-primary" ng-click="header.validateConversion()" ng-disabled="header.validateConversionButtonDisabled()"
+                  ng-show="header.validateButtonVisible()" type="button">
+            VALIDATE
+          </button>
+          <div class="visible-xs">
+            <br/>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-spacer"></div>
+
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div ui-view></div>
+      </div>
+    </div>
+  </div>
+</div>

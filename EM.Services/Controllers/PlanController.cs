@@ -1,0 +1,437 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Web.Http;
+using System.Web.Http.Description;
+using AutoMapper;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Plans;
+using EM.DTO;
+using EM.DTO.Awards;
+using EM.DTO.Plans;
+using EM.DTO.Taxes;
+using EM.Entities.Helpers;
+using EM.Entities.Results;
+using EM.Services.Helpers;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// 
+    /// </summary>
+    [RoutePrefix("plan")]
+    public class PlanController : BaseController
+    {
+        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly IPlanRepository _planRepository;
+
+        /// <summary>
+        /// Default ctor that requires dependencies
+        /// </summary>
+        public PlanController(IPlanRepository planRepository)
+        {
+            _planRepository = planRepository;
+        }
+
+
+        /// <summary>
+        /// Looks for plans that don't have a FMV and looks for missing exercise payment rounding. LEGACY SUPPORT
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("validation")]
+        [ResponseType(typeof(MetaData<string>))]
+        public HttpResponseMessage PlanValidation()
+        {
+            StringBuilder alertBuilder = new StringBuilder();
+            var isFMVProblem = _planRepository.PlansWithoutFMVRecords(SessionVars.CompanyID) > 0;
+            var isEPRProblem = _planRepository.PlansWithoutexercisePaymentRounding(SessionVars.CompanyID) > 0;
+
+            if (isFMVProblem)
+            {
+                alertBuilder.Append("Fair Market Value (FMV) definitions have not yet been setup for one or more stock incentive plans. ");
+                alertBuilder.Append(" FMV definitions must be selected before transactions can be added or viewed (grants, exercises, vesting, etc.). ");
+                alertBuilder.Append(" To set up a Fair Market Value Definition for each plan, go to Maintenance | Stock Incentive Plans.");
+            }
+
+            if (isEPRProblem)
+            {
+                alertBuilder.Append("Share Payment Rounding definitions have not yet been setup for one or more stock incentive plans. ");
+                alertBuilder.Append(" Share Payment Rounding definitions must be selected before exercises can be entered. ");
+                alertBuilder.Append(" To set up a Share Payment Rounding definition for each plan, go to Maintenance | Stock Incentive Plans.");
+            }
+
+            return Request.CreateResponseMessage(alertBuilder.ToString());
+        }
+
+        /// <summary>
+        /// Finds plan list view with minimal detail 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("")]
+        [ResponseType(typeof(MetaData<List<StockIncentivePlanDTO>>))]
+        public HttpResponseMessage GetPlanList()
+        {
+            var plans = _planRepository.GetPlans(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<StockIncentivePlanDTO>>(plans);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Get just the plan names
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("names")]
+        [ResponseType(typeof(List<string>))]
+        public HttpResponseMessage GetPlanNamesList()
+        {
+            var names = _planRepository.GetPlanNames(SessionVars.CompanyID);
+            var response = Request.CreateResponseMessage(names);
+            return response;
+        }
+
+        /// <summary>
+        /// Get the list of available exercise packages
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("exercisepackages")]
+        [ResponseType(typeof(List<string>))]
+        public HttpResponseMessage GetExercisePackagesList()
+        {
+            var packages = _planRepository.GetExercisePackages(SessionVars.CompanyID);
+            var response = Request.CreateResponseMessage(packages);
+            return response;
+        }
+
+        /// <summary>
+        /// Finds a plan with top-level information. Use other calls to get full details.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{planId:int}")]
+        [ResponseType(typeof(StockIncentivePlanDTO))]
+        public HttpResponseMessage GetPlan(int planId)
+        {
+            var plan = _planRepository.GetPlan(planId,SessionVars.CompanyID);
+            var dto = Mapper.Map<StockIncentivePlanDTO>(plan);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Gets the reserve share parameters associated with a plan
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{planId:int}/ReserveShareParameters")]
+        [ResponseType(typeof(MetaData<List<ReserveSharesParameterDTO>>))]
+        public HttpResponseMessage GetPlanReserveShareParameters(int planId)
+        {
+            var rules = _planRepository.GetPlanReserveShareParameters(planId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<ReserveSharesParameterDTO>>(rules);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the reserve shares associated with a plan
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{planId:int}/ReserveShares")]
+        [ResponseType(typeof(MetaData<List<ReserveSharesDTO>>))]
+        public HttpResponseMessage GetPlanReserveShares(int planId)
+        {
+            var reserveShares = _planRepository.GetPlanReserveShares(planId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<ReserveSharesDTO>>(reserveShares);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the grant naming rules associated with a plan
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{planId:int}/GrantNamingRules")]
+        [ResponseType(typeof(MetaData<List<GrantNamingRuleDTO>>))]
+        public HttpResponseMessage GetPlanGrantNamingRules(int planId)
+        {
+            var rules = _planRepository.GetPlanGrantNamingRules(planId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<GrantNamingRuleDTO>>(rules);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the provisions associated with a plan
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{planId:int}/PlanProvisions")]
+        [ResponseType(typeof(MetaData<List<PlanProvisionDTO>>))]
+        public HttpResponseMessage GetPlanProvisions(int planId)
+        {
+            var provisions = _planRepository.GetPlanProvisions(planId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<PlanProvisionDTO>>(provisions);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the fair market value definitions associated with a plan
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{planId:int}/FairMarketValueDefinitions")]
+        [ResponseType(typeof(MetaData<List<FairMarketValueDefinitionDTO>>))]
+        public HttpResponseMessage GetFairMarketValueDefinitions(int planId)
+        {
+            var fmvds = _planRepository.GetFairMarketValueDefinitions(planId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<FairMarketValueDefinitionDTO>>(fmvds);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the fair market value definitions associated with a plan
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{planId:int}/RoundingRuleDefinitions")]
+        [ResponseType(typeof(MetaData<List<RoundingRuleDefinitionDTO>>))]
+        public HttpResponseMessage GetRoundingRuleDefinitions(int planId)
+        {
+            var rules = _planRepository.GetRoundingRuleDefinitions(planId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<RoundingRuleDefinitionDTO>>(rules);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the tax payment configurations associated with a plan
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{planId:int}/TaxPaymentConfigurations")]
+        [ResponseType(typeof(MetaData<List<TaxPaymentConfigurationDTO>>))]
+        public HttpResponseMessage GetTaxPaymentConfigurations(int planId)
+        {
+            var taxPayments = _planRepository.GetPlanTaxPaymentConfigurations(planId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<TaxPaymentConfigurationDTO>>(taxPayments);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the DEU configurations associated with a plan
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{planId:int}/DividendEquivalentConfigurations")]
+        [ResponseType(typeof(MetaData<List<DividendEquivalentConfigurationDTO>>))]
+        public HttpResponseMessage GetDividendEquivalentConfigurations(int planId)
+        {
+            var deuConfigs = _planRepository.GetPlanDividendEquivalentConfigurations(planId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DividendEquivalentConfigurationDTO>>(deuConfigs);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the termination configurations associated with a plan
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{planId:int}/TerminationConfigurations")]
+        [ResponseType(typeof(MetaData<List<AwardTerminationConfigurationDTO>>))]
+        public HttpResponseMessage GetTerminationConfigurations(int planId)
+        {
+            var termConfigs = _planRepository.GetPlanTerminationConfigurations(planId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<AwardTerminationConfigurationDTO>>(termConfigs);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the exercise payment / share election configurations associated with a plan
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{planId:int}/ExercisePaymentShareElections")]
+        [ResponseType(typeof(MetaData<List<ExercisePaymentShareElectionConfigurationDTO>>))]
+        public HttpResponseMessage GetExercisePaymentShareElections(int planId)
+        {
+            var configs = _planRepository.GetPlanExercisePaymentShareElectionConfigurations(planId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<ExercisePaymentShareElectionConfigurationDTO>>(configs);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Creates a new stock incentive plan. Returns an array of errors, if any.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered when creating the new plan. See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("")]
+        [ResponseType(typeof(SavePlanResult))]
+        public HttpResponseMessage CreatePlan(StockIncentivePlanDTO planDTO)
+        {
+            StockIncentivePlan plan;
+            try
+            {
+                plan = Mapper.Map<StockIncentivePlan>(planDTO);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unable to map supplied plan with name of " + planDTO.PlanName + " for company " + SessionVars.CompanyID,ex);
+                var errResult = new SavePlanResult();
+                errResult.AddError("Missing required fields.");
+                var errResponse = Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+                return errResponse;
+            }
+            
+            plan.CompanyId = SessionVars.CompanyID;
+            var validationResult = plan.Validate();
+            if (!validationResult.IsValid)
+            {
+                var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
+                return CreateErrResponse(errors);
+            }
+
+            var result = plan.Save(_planRepository);
+            if (!result.Successful)
+            {
+                var errors = result.Errors.ToList();
+                return CreateErrResponse(errors);
+            }
+
+            var response = Request.CreateResponse(HttpStatusCode.OK, result);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates an existing plan. The entire plan must be sent as the deltas will be updated. Be sure to include ALL elements of the plan to include sub-collections.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors updating the plan. See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("detail/{planId:int}")]
+        [ResponseType(typeof(SavePlanResult))]
+        public HttpResponseMessage UpdatePlan(int planId, StockIncentivePlanDTO planDTO)
+        {
+            if (planId != planDTO.Id)
+            {
+                var errors = new List<string> {"Plan ID mismatch"};
+                CreateErrResponse(errors);
+            }
+
+            var plan = Mapper.Map<StockIncentivePlan>(planDTO);
+            plan.CompanyId = SessionVars.CompanyID;
+            var validationResult = plan.Validate();
+            if (!validationResult.IsValid)
+            {
+                var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
+                return CreateErrResponse(errors);
+            }
+
+            var result = plan.Save(_planRepository);
+            if (!result.Successful)
+            {
+                var errors = result.Errors.ToList();
+                return CreateErrResponse(errors);
+            }
+
+            var response = Request.CreateResponse(HttpStatusCode.OK, result);
+            return response;
+        }
+
+        /// <summary>
+        /// Deletes an existing plan. This will irreversibly destroy all linked data.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors deleting the plan. See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("detail/{planId:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeletePlan(int planId)
+        {
+            var plan = _planRepository.GetPlan(planId, SessionVars.CompanyID);
+            ISaveResult result = new SaveResult();
+            try
+            {
+                result = plan.Delete(_planRepository, SessionVars.UserID);
+            }
+            catch (Exception ex)
+            {
+                result.Errors.Add(ex.Message);
+            }
+            if (!result.Successful)
+            {
+                var errors = result.Errors.ToList();
+                return CreateErrResponse(errors);
+            }
+
+            var response = Request.CreateResponse(HttpStatusCode.OK, result);
+            return response;
+        }
+
+        private HttpResponseMessage CreateErrResponse(IList<string> errors)
+        {
+            var errResult = new SavePlanResult();
+            foreach (var error in errors)
+            {
+                errResult.AddError(error);
+            }
+            var errResponse = Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            return errResponse;
+        }
+
+    }
+}

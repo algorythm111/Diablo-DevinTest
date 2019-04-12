@@ -1,0 +1,956 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xsd:schema xmlns:platformCore="urn:core_2_5.platform.webservices.netsuite.com" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:platformCommonTyp="urn:types.common_2_5.platform.webservices.netsuite.com" xmlns="http://www.w3.org/2001/XMLSchema" attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="urn:common_2_5.platform.webservices.netsuite.com" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/platform/v2_5_0/core.xsd" namespace="urn:core_2_5.platform.webservices.netsuite.com" />
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/platform/v2_5_0/commonTypes.xsd" namespace="urn:types.common_2_5.platform.webservices.netsuite.com" />
+  <xsd:complexType name="EntitySearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="address" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="city" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="country" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="county" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="dateCreated" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="email" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="entityId" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="fax" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="giveAccess" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="image" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="language" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="phone" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="phoneticName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="state" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="unsubscribe" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="zipCode" type="platformCore:SearchStringField" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="ContactSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="address" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="availableOffline" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="category" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="city" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="company" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="contactRole" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="country" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="county" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="dateCreated" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="email" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="entityId" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="fax" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="firstName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="giveAccess" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="group" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="hasDuplicates" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="image" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isPrivate" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="language" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="lastName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="middleName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="owner" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="phone" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="phoneticName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="salutation" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="state" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="title" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="type" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="unsubscribe" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="zipCode" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="CustomerSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="accountNumber" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="address" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="availableOffline" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="balance" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="boughtAmount" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="boughtDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="category" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="ccCustomerCode" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="ccDefault" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="ccExpDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="ccHolderName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="ccNumber" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="ccType" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="city" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="classBought" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="comments" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="contact" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="contribution" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="country" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="county" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="creditHoldOverride" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="creditLimit" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="currency" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="custStage" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="custStatus" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="dateClosed" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="dateCreated" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="daysOverdue" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="deptBought" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="email" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="endDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="entityId" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="entityStatus" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="fax" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="firstName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="firstSaleDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="giveAccess" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="group" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="hasDuplicates" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="image" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isPerson" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isReportedLead" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isShipAddress" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="itemsBought" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="itemsOrdered" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="language" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="lastName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="leadSource" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="locationBought" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="manualCreditHold" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="merchantAccount" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="middleName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="onCreditHold" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="overdueBalance" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="parent" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="parentItemsBought" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="partner" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="pec" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="phone" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="phoneticName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="priceLevel" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="prospectDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="pstExempt" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="reminderDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="resaleNumber" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="salesRep" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="salesTeamMember" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="salesTeamRole" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="salutation" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="shipComplete" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="shippingItem" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="stage" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="startDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="state" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="taxable" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="territory" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="unsubscribe" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="url" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="webLead" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="zipCode" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="CalendarEventSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="attendee" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="calendar" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="completedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="createdDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isUpcomingEvent" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="location" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="organizer" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="resource" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="response" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="startDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="status" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="title" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="TaskSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="assigned" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="company" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="completedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="contact" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="createdDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="endDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="estimatedTime" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="estimatedTimeOverride" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isPrivate" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="milestone" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="owner" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="percentComplete" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="percentTimeComplete" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="priority" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="startDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="status" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="title" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="OpportunitySearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="amount" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="availableOffline" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="class" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="closeDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="competitor" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="contribution" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="currencyName" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="custType" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="dateCreated" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="daysOpen" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="daysToClose" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="department" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="entity" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="entityStatus" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="expectedCloseDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="forecastType" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="item" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="leadSource" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="location" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="memo" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="number" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="partner" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="postingPeriod" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="probability" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="projAltSalesAmt" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="projectedTotal" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="rangeHigh" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="rangeHighAlt" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="rangeLow" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="rangeLowAlt" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="salesRep" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="salesTeamMember" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="salesTeamRole" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="status" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="title" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="tranDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="tranId" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="winLossReason" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="wonBy" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="EmployeeSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="address" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="alienNumber" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="anniversary" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="approvalLimit" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="authworkDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="billingClass" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="birthDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="birthDay" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="cContribution" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="city" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="class" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="country" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="county" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="dateCreated" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="deduction" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="department" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="earning" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="education" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="eligibleForCommission" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="email" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="employeeStatus" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="employeeType" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="employeeTypeKpi" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="entityId" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="ethnicity" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="fax" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="firstName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="gender" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="giveAccess" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="group" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="hireDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="I9Verified" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="image" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isJobResource" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isTemplate" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="jobDescription" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="laborCost" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="language" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="lastName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="lastReviewDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="location" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="maritalStatus" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="middleName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="nextReviewDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="offlineAccess" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="phone" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="phoneticName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="releaseDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="residentStatus" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="salesRep" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="salesRole" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="salutation" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="socialSecurityNumber" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="state" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="supervisor" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="supportRep" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="title" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="type" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="unsubscribe" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="visaExpDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="visaType" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="withholding" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="zipCode" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="PhoneCallSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="assigned" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="company" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="completedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="contact" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="createdBy" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="createdDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isPrivate" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="owner" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="phone" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="priority" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="startDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="status" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="title" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="SupportCaseSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="assigned" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="awaitingReply" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="caseNumber" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="category" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="closedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="company" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="contact" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="createdDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="email" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="escalateTo" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="helpDesk" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="inboundEmail" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="issue" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="item" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="lastMessage" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="lastReopenedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="locked" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="message" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="messageAuthor" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="messageDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="messageType" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="module" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="number" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="origin" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="priority" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="product" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="stage" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="status" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="title" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="type" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="MessageSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="author" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="authorEmail" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="bcc" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="cc" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="hasAttachment" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalOnly" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="message" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="messageDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="messageType" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="recipient" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="recipientEmail" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="subject" type="platformCore:SearchStringField" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="NoteSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="author" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="direction" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="note" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="noteDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="noteType" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="title" type="platformCore:SearchStringField" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="CustomRecordSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element name="recType" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="availableOffline" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="created" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="lastModified" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="lastModifiedBy" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="name" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="owner" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="BinSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="binNumber" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="location" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="memo" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="DepartmentSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="name" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="LocationSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="address" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="city" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="country" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="county" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isOffice" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="name" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="phone" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="state" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="zip" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="ClassificationSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="name" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="TransactionSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="account" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="accountType" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="altSalesAmount" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="altSalesNetAmount" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="amount" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="amountPaid" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="amountRemaining" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="anyLineItem" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="billable" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="billAddress" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="billAddressee" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="billAttention" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="billCity" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="billCountry" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="billCounty" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="billingSchedule" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="billingStatus" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="billPhone" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="billState" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="billZip" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="ccCustomerCode" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="ccExpireDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="ccName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="ccNumber" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="class" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="cleared" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="closeDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="commissionEffectiveDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="commit" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="contribution" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="createdFrom" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="creditAmount" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="currencyName" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="customerSubOf" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="customForm" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="custType" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="dateCreated" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="daysOpen" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="daysOverdue" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="debitAmount" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="deferRevRec" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="department" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="dueDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="employee" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="endDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="entityStatus" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="excludeCommission" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="expectedCloseDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="finChrg" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="forecastType" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="fxAmount" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="giftCertificate" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="grossAmount" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="inVsoeBundle" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isPayPalMeth" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isShipAddress" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="item" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="itemSubOf" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="leadSource" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="location" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="mainline" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="memo" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="memorized" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="merchantAccount" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="name" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="nameText" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="netAmount" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="nextBillDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="number" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="otherRefNum" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="parent" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="partner" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="paymentMethod" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="payPalPending" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="payPalStatus" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="payPalTranId" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="poAsText" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="posting" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="postingPeriod" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="probability" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="promoCode" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="quantity" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="revRecEndDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="revRecStartDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="revRecTermInMonths" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="salesRep" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="salesTeamMember" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="salesTeamRole" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="serialNumber" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="shipAddress" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="shipAddressee" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="shipAttention" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="shipCity" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="shipComplete" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="shipCountry" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="shipCounty" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="shipDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="shipMethod" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="shipPhone" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="shipRecvStatus" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="shipState" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="shipZip" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="startDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="status" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="taxItem" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="taxRate" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="terms" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="totalAmount" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="trackingNumbers" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="tranDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="tranId" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="tranIsVsoeBundle" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="type" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="unit" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="vendType" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="voided" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="vsoeAllocation" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="vsoeAmount" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="vsoeDeferral" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="vsoeDelivered" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="vsoePermitDiscount" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="vsoePrice" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="ItemSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="account" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="autoLeadTime" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="autoPreferredStockLevel" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="autoReorderPoint" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="availableToPartners" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="category" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="class" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="component" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="copyDescription" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="cost" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="costingMethod" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="created" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="dateViewed" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="daysBeforeExpiration" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="demandModifier" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="department" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="ebayAuction" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="ebayAuctionDuration" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="ebayBuyNowPrice" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="ebayCategoryId" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="ebayItemDescr" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="ebayItemSubtitle" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="ebayItemTitle" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="ebayReservePrice" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="ebayStartPrice" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="ebayStore" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="feedDescription" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="feedName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="froogleProductFeed" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="giftCertAuthCode" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="giftCertEmail" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="giftCertExpDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="giftCertFrom" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="giftCertMsg" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="giftCertOrigAmt" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="giftCertRecipient" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="imageUrl" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isAvailable" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isDropShipItem" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isFeatured" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isOnline" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isSpecialOrderItem" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="issueProduct" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isTaxable" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isVsoeBundle" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="itemUrl" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="lastQuantityAvailableChange" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="leadTime" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="location" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="manufacturer" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="matrix" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="matrixChild" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="metaTagHtml" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="minimumQuantity" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="mpn" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="name" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="nexTagCategory" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="nexTagProductFeed" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="numberAllowedDownloads" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="offerSupport" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="onlineCustomerPrice" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="onSpecial" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="overallQuantityPricingType" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="pageTitle" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="parent" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="preferredLocation" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="preferredStockLevel" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="preferredStockLevelDays" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="price" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="pricingGroup" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="purchaseUnit" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="quantityAvailable" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="quantityBackOrdered" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="quantityCommitted" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="quantityOnHand" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="quantityOnOrder" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="quantityPricingSchedule" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="reorderPoint" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="revRecSchedule" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="safetyStockLevel" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="safetyStockLevelDays" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="salesDescription" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="saleUnit" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="searchKeywords" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="seasonalDemand" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="serialNumber" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="shippingRate" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="shoppingDotComCategory" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="shoppingProductFeed" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="shopzillaCategoryId" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="shopzillaProductFeed" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="softDescriptor" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="stockDescription" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="stockUnit" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="storeDescription" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="subType" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="taxCode" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="thumbnailUrl" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="totalValue" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="trackLandedCost" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="type" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="unitsType" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="urlComponent" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="useBins" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="useMarginalRates" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="vendor" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="vsoeDeferral" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="vsoeDelivered" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="vsoePermitDiscount" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="vsoePrice" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="weight" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="PartnerSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="address" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="assignTasks" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="category" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="city" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="class" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="country" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="county" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="dateCreated" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="department" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="eligibleForCommission" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="email" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="entityId" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="fax" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="firstName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="giveAccess" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="group" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="image" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isPerson" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="language" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="lastName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="location" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="middleName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="parent" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="partnerCode" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="phone" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="phoneticName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="promoCode" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="salutation" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="state" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="unsubscribe" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="URL" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="zipCode" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="VendorSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="accountNumber" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="address" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="balance" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="category" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="city" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="contact" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="country" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="county" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="creditLimit" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="currency" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="dateCreated" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="eligibleForCommission" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="email" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="entityId" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="fax" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="firstName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="giveAccess" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="group" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="image" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isJobResourceVend" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="isPerson" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="laborCost" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="language" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="lastModifiedDate" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="lastName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="middleName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="phone" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="phoneticName" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="salutation" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="state" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="taxIdNum" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="unsubscribe" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="url" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="zipCode" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="SiteCategorySearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="dateViewed" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="description" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="name" type="platformCore:SearchMultiSelectField" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="TimeBillSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="approved" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="billable" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="class" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="customer" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="date" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="dateCreated" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="department" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="duration" type="platformCore:SearchDoubleField" />
+          <xsd:element minOccurs="0" name="employee" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="item" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="lastModified" type="platformCore:SearchDateField" />
+          <xsd:element minOccurs="0" name="location" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="memo" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="paidByPayroll" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="paidExternally" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="payItem" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="status" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="SolutionSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="abstract" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="code" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="description" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="find" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="number" type="platformCore:SearchLongField" />
+          <xsd:element minOccurs="0" name="status" type="platformCore:SearchEnumMultiSelectField" />
+          <xsd:element minOccurs="0" name="title" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="topic" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="customFieldList" type="platformCore:SearchCustomFieldList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="TopicSearchBasic">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="description" type="platformCore:SearchStringField" />
+          <xsd:element minOccurs="0" name="externalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="internalId" type="platformCore:SearchMultiSelectField" />
+          <xsd:element minOccurs="0" name="isInactive" type="platformCore:SearchBooleanField" />
+          <xsd:element minOccurs="0" name="name" type="platformCore:SearchStringField" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+</xsd:schema>

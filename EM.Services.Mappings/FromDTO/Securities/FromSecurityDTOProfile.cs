@@ -1,0 +1,28 @@
+﻿using AutoMapper;
+using EM.DTO.Securities;
+using EM.Entities.Helpers;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.FromDTO.Securities
+{
+    /// <summary>
+    /// SecurityDTO to Security
+    /// </summary>
+    public class FromSecurityDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<SecurityDTO, BusinessLogic.Securities.Security>()
+                .ForMember(dest => dest.DividendsAccrualFrequency,
+                    src => src.ResolveUsing(x => x.DividendsAccrualFrequency.ToDividendsAccrualFrequencyType()))
+                .ForMember(dest => dest.DividendsPaidConvertible,
+                    src => src.ResolveUsing(x => x.DividendsPaidConvertible.ToDividendsPaidUponType()))
+                .ForMember(dest => dest.SecurityType, src => src.ResolveUsing(x => ReverseSecurityEnumMapping.MapSecurityType(x.SecurityType)))
+                .ForMember(dest => dest.GeneralBasis, src => src.ResolveUsing(x => ReverseSecurityEnumMapping.MapGeneralBasis(x.GeneralBasis)))
+                .IgnoreAllNonExisting();
+        }
+    }
+}

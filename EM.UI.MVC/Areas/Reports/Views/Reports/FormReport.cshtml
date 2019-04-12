@@ -1,0 +1,109 @@
+﻿@using EM.Utilities.Extensions
+
+@model EM.DTO.Reports.ReportResultDTO
+
+@{
+    var currencySymbol = Model.FormReport.CurrencySymbol;
+    var exerciseFromDate = Model.FormReport.ExerciseFromDate;
+    var exerciseToDate = Model.FormReport.ExerciseToDate;
+    var isSOA = Model.FormReport.IsSOA;
+    var isESPP = Model.FormReport.IsESPP;
+}
+@if (Model.FormReport.FormReportGraphs.Count == 0)
+{
+    <div style="text-align: center; font-size: 16px;">This report has no data.</div>
+}
+@foreach (var formReportGraph in Model.FormReport.FormReportGraphs)
+{
+    @Html.Raw(formReportGraph.HeaderSection)
+
+    if (isSOA)
+    {
+        <table class="grants">
+            <tr class="ac">
+                <th>1<br/>Date Option Granted</th>
+                <th>2<br/>Date Option Exercised</th>
+                <th>3<br/>Exercise Price per Share</th>
+                <th>4<br/>Fair Market Value per Share on Exercise Date</th>
+                <th>5<br/>Number of Shares Transferred</th>
+                <th>6<br/>TRANSFEROR (If Other)</th>
+                <th>Account Number</th>
+            </tr>
+
+            @foreach (var formReportData in formReportGraph.FormReportDataList)
+            {
+                <tr>
+                    <td>@formReportData.GrantDate.ToString("MM/dd/yyyy")</td>
+                    <td>@formReportData.ExerciseDate.ToString("MM/dd/yyyy")</td>
+                    <td class="ar">@formReportData.GrantPrice.ToString().FormatAsCurrency(2, currencySymbol)</td>
+                    <td class="ar">@formReportData.MarketPrice.ToString().FormatAsCurrency(2, currencySymbol)</td>
+                    <td class="ar">@formReportData.ShareExercised.ToString().FormatAsDecimal(0)</td>
+                    <td class='ar'></td>
+                    @if(formReportData.ExerciseSequenceNo == 0){
+                        <td>0</td>
+                    }
+                    else {
+                        <td>@formReportData.ExerciseSequenceNo.ToString("#.0")</td>
+                    }
+                </tr>
+            }
+        </table>
+
+        <h2>This report reflects exercises from @exerciseFromDate.ToString("MM/dd/yyyy") to @exerciseToDate.ToString("MM/dd/yyyy")</h2>
+
+        @Html.Raw(formReportGraph.FooterSection)
+
+        <p style="page-break-after: always">&nbsp;</p>
+    }
+    if (isESPP)
+    {
+        <table class="grants">
+            <tr class="ac">
+                <th>1<br />Date Option Granted</th>
+                <th>2<br />Date Option Exercised</th>
+                <th>3<br />Fair Market Value per Share on Grant Date</th>
+                <th>4<br />Fair Market Value per Share on Exercise Date</th>
+                <th>5<br />Exercise Price Paid per Share</th>
+                <th>6<br />Number of Shares Transferred</th>
+                <th>7<br />Date Legal Title Transferred</th>
+                <th>8<br />Exercise Price per Share Determined as if the Option Was Exercised on the Date Option Granted</th>
+                <th><br />Account Number</th>
+            </tr>
+
+            @foreach (var formReportData in formReportGraph.FormReportDataList.OrderBy(x=> x.ExerciseDate) )
+            {
+                <tr>
+                    <td>@formReportData.GrantDate.ToString("MM/dd/yyyy")</td>
+                    <td>@formReportData.ExerciseDate.ToString("MM/dd/yyyy")</td>
+                    <td class="ar">@formReportData.GrantPrice.ToString().FormatAsDecimal(2)</td>
+                    <td class="ar">@formReportData.MarketPrice.ToString().FormatAsCurrency(2, currencySymbol)</td>
+                    <td class="ar">@formReportData.PurchasePrice.ToString().FormatAsCurrency(2, currencySymbol)</td>
+                    <td class="ar">@formReportData.ShareExercised.ToString().FormatAsDecimal(0)</td>
+                    <td>@formReportData.ExerciseDate.ToString("MM/dd/yyyy")</td>
+                    @if (formReportData.LookBackEx != null)
+                    {
+                        <td class="ar">@formReportData.LookBackEx.ToString().FormatAsDecimal(4)</td>
+                    }
+                    else
+                    {
+                        <td class="ar"></td>
+                    }
+                    @if (formReportData.ExerciseSequenceNo == 0)
+                    {
+                        <td class="ar">0</td>
+                    }
+                    else
+                    {
+                        <td class="ar">@formReportData.ExerciseSequenceNo.ToString("#")</td>
+                    }
+                </tr>
+            }
+
+        </table>
+        <h2>This report reflects exercises from @exerciseFromDate.ToString("MM/dd/yyyy") to @exerciseToDate.ToString("MM/dd/yyyy")</h2>
+
+        @Html.Raw(formReportGraph.FooterSection)
+
+        <p style="page-break-after: always">&nbsp;</p>
+    }
+}

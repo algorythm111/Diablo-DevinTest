@@ -1,0 +1,17 @@
+﻿<div id="newissuance.participants">
+  <div class="tabbedList" ng-if="participants.isDataLoaded">
+    <list-page columndefs="participants.columnDefinitions"
+               datapager="participants.dataPager"
+               datatransformer="participants.dataTransformer"
+               enableserverfiltering="'true'"
+               hideactionbuttons="true"
+               name="{{participants.viewName}}"
+               preventrowclick="true"
+               selectedrows="participants.service.model.selectedParticipants"
+               serverfilterpromise="participants.serverFilters"
+               spinnerstatus="participants.service.isGridLoading"
+               staticdata="participants.service.displayedParticipants"
+               totalavailablerows="participants.service.totalAvailableParticipants">
+    </list-page>
+  </div>
+</div>

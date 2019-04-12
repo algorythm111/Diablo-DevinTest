@@ -1,0 +1,94 @@
+﻿
+<div class="row">
+    <div class="col-sm-10 col-xs-1">
+        <div class="row" style="height:40px">
+        </div>
+        <treasure-overlay-spinner active="ctrl.inProgress">
+            <div class="row">
+                <div class="col-md-12">
+                    <div id="chart">
+                        <nvd3 data="ctrl.data" options="ctrl.options"></nvd3>
+                    </div>
+                </div>
+            </div>
+        </treasure-overlay-spinner>
+    </div>
+    <div class="col-sm-2">
+        <p></p>
+            <div class="row">
+                <div class="col-sm-4">
+                    <label style="font-size:14px">ConnectorType</label><br />
+                    <input type="radio" name="rbt_eventType" id="rbt_eventType0" ng-click="ctrl.changeEventType()" value="1" checked>
+                    <label for="rbt_eventType0" style="font-size:14px; font-weight:normal">Broker</label><br />
+                    <input type="radio" name="rbt_eventType" id="rbt_eventType1" ng-click="ctrl.changeEventType()" value="2">
+                    <label for="rbt_eventType1" style="font-size:14px; font-weight:normal">Issuer</label><br />
+                </div>
+                <div class="col-sm-4 col-xs-offset-1">
+                    <label style="font-size:14px">Timesegment</label><br />
+                    <input type="radio" name="rbt_timeSegment" id="rbt_timeSegment0" ng-click="ctrl.changeTimesegmentType()" value="date" checked>
+                    <label for="rbt_timeSegment0" style="font-size:14px; font-weight:normal">By dates</label><br />
+                    <input type="radio" name="rbt_timeSegment" id="rbt_timeSegment1" ng-click="ctrl.changeTimesegmentType()" value="range">
+                    <label for="rbt_timeSegment0" style="font-size:14px; font-weight:normal">By range</label><br />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <label style="font-size:14px">Time defenition</label><br />
+                    <div class="col-sm-5">
+                        <label>From:</label>
+                        <input type="time" id="appt-time-from" name="appt-time" step="300" min="00:00" value="11:00" required style="height:20px"/>
+                    </div>
+                    <div class="col-sm-5 col-sm-offset-0">
+                        <label>To:</label>
+                        <input type="time" id="appt-time-to" name="appt-time" step="300" value="20:00" required style="height:20px"/>
+                    </div>
+                </div>
+                <div class="col-sm-10">
+                    <p></p>
+                    <input type="checkbox" name="chb_aggr" id="chb_aggr" ng-click="ctrl.changechbAggrValue()">
+                    <label for="chb_aggr" style="font-size:14px; font-weight:normal">Total value by range </label><br />
+                </div>
+            </div>
+            <div class="row">
+                 <div class="col-sm-11 col-xs-1">
+                        <div class="row">
+                            <p></p>
+                        </div>
+                        <p></p>
+                        <label class="control-label" for="eventType" id="eventType">BROKER NAME</label>
+                        <multiselect class="input-xlarge multiselect" ng-model="ctrl.selectedCompanyNames"
+                                     options="item for item in ctrl.companyNames"
+                                     header="-- SELECT --" selected-header="options selected" multiple="true" complex-models="true" required
+                                     enable-filter="true" filter-placeholder="select..." show-all="true">
+                        </multiselect>
+                    </div>
+             </div>
+             <div class="row">
+                    <div class="col-sm-12">
+                        <p></p>
+                        <label class="control-label">CALENDAR</label>
+                        <uib-datepicker id="calendar" ng-model="ctrl.date" ng-change="ctrl.addDate()" data-d></uib-datepicker>
+                    </div>
+             </div>
+             <div class="row">
+                    <div class="col-sm-11 col-xs-1">
+                        <p></p>
+                        <label class="control-label" id="timesegmentType">SELECTED DATES</label>
+                        <br />
+                        <textarea type="text" ng-model="ctrl.datesListTextArea" input-name="datesListTextArea" input-id="datesListTextArea" cols="35" rows="4" placeholder="select date from calendar" style="background-color: white; border-color: #cccccc;resize:none; line-height:125%" disabled></textarea>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 col-xs-1">
+                        <!--<p></p>-->
+                        <label class=""></label>
+                        <button class="btn btn-primary form-control" ng-click="$datesListTextArea.value= ''; ctrl.clearDatesList()">CLEAR DATELIST</button>
+                    </div>
+                    <div class="col-sm-5 col-xs-1">
+                        <label class=""></label>
+                        <button class="btn btn-primary form-control" ng-click="ctrl.getData()" ng-disabled="ctrl.inProgress">SUBMIT</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+

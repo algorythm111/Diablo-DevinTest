@@ -1,0 +1,185 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Awards.Helpers;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
+
+namespace EM.BusinessLogic.Awards
+{
+    public abstract class PerformanceRestrictedAward : RestrictedAward, IPerformanceRestrictedAward
+    {        
+        public PerformanceAwardType PerformanceAwardType { get; set; }
+        public PerformanceTreatmentType PerformanceTreatmentType { get; set; }
+        public decimal? MinimumPerformanceFactor { get; set; }
+        public decimal? MaximumPerformanceFactor { get; set; }
+        public decimal MinimumPerformanceFactorForCreationOfPerformanceSchedule { get; set; }
+        public decimal MaximumPerformanceFactorForCreationOfPerformanceSchedule { get; set; }
+        public int PerformanceScheduleId { get; set; }
+        public string PerformanceSchedule { get; set; }        
+        public decimal TargetSharesGranted { get; set; } 
+        public decimal SharesScheduledToVest { get; set; } 
+        public decimal? FinalPerformanceFactor { get; set; }
+        public decimal UnvestedShares { get; set; }
+        //public decimal SharesCancelledDueToPerformance { get; set; }
+        public decimal SharesCancelledDueToPerformance
+            =>
+                PerformanceCycleSegments.All(a => a.CycleSharesCancelled == 0)
+                    ? 0
+                    : PerformanceCycleSegments.Sum(a => a.CycleSharesCancelled);
+        //public decimal IncrementalShares { get; set; } 
+        public decimal IncrementalShares
+            =>
+                PerformanceCycleSegments.All(a => a.CycleIncrementalShares == 0)
+                    ? 0
+                    : PerformanceCycleSegments.Sum(a => a.CycleIncrementalShares);
+        public decimal SharesWithheldForTaxes { get; set; }
+
+        //public decimal ActualSharesEarned
+        //    =>
+        //        PerformanceCycleSegments.All(a => a.BankedSharesForCycle == 0)
+        //            ? 0
+        //            : PerformanceCycleSegments.Sum(a => a.BankedSharesForCycle);
+
+        public decimal ActualSharesEarned =>
+            (from cycleSegment in (from cycleSegment in PerformanceCycleSegments
+                                   group cycleSegment by new { cycleSegment.VestDate }
+                    into grp
+                                   select new
+                                   {
+                                       grp.Key.VestDate,
+                                       BankedSharesForCycle = grp.Sum(a => a.BankedSharesForCycle + a.CycleSharesCancelled)
+                                   })
+             where cycleSegment.BankedSharesForCycle > 0
+             join cancellation in CombinedCancellations on new { A = cycleSegment.VestDate } equals new { A = (DateTime?)cancellation.VestDate } into cancelJoin
+             from c in cancelJoin.DefaultIfEmpty()
+             select new
+             {
+                 ActulSharesEarnedLessCancellation = Math.Max(cycleSegment.BankedSharesForCycle - c?.Cancelled ?? 0, 0)
+             }).Sum(a => a.ActulSharesEarnedLessCancellation);
+
+        public decimal NetSharesIssued => Math.Max(ActualSharesEarned - SharesWithheldForTaxes, 0);
+        public string MetricName { get; set; }
+        public List<PerformanceCycleSegment> PerformanceCycleSegments { get; set; }
+
+        public bool LockPerformanceSchedule => PerformanceCycleSegments.Any(a => a.PerformanceMetricSegments.Any(b => b.ProcessedDate.HasValue));
+
+        protected PerformanceRestrictedAward()
+        {
+            PerformanceCycleSegments = new List<PerformanceCycleSegment>();
+        }
+
+
+        public override ISaveResult Delete(IAwardRepository repo, int companyId, int userId)
+        {
+            // unwind modification if this is a re-grant
+            repo.UnwindModification(Id, "A");
+            repo.DeleteDivPayment(companyId, Id);
+            var result = repo.DeletePerformanceRestrictedAward(companyId, Id);
+            return result;
+        }
+
+        public override ISaveResult Save(IAwardRepository repo, IAwardValidationRepository valRepo, IPlanRepository planRepo, int userId, int companyId)
+        {
+            if (IsValid)
+            {
+
+                if (Id == 0)
+                {
+                    // get the next grant number
+                    AwardNumber = repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
+
+                    // load the default termination overrides from the plan for a new grant
+                    LoadPlanTerminationSettings(planRepo);
+
+                    var saveResult = repo.CreateRestrictedAward(companyId, userId, this);
+                    if (saveResult.Successful)
+                    {
+                        Id = saveResult.CreatedIds.First();
+                    }
+
+                    // create vesting schedules
+                    repo.CreateVestingSchedules(Id, userId, "RS");
+
+                    if (!AwardType.IsBankingModel())
+                    {
+                        repo.CreateRestrictedAwardPerformanceSchedules(Id, userId, MinimumPerformanceFactor.GetValueOrDefault(), MaximumPerformanceFactor.GetValueOrDefault(), MetricName);
+                    }
+
+                    repo.CreateRestrictedAwardBankingSchedule(Id, userId);
+
+                    //if (AwardType.IsBankingModel())
+                    //{
+                    //    repo.CreateRestrictedAwardBankingSchedule(Id, userId);
+                    //}
+                    //else
+                    //{
+                    //    // create performance schedules  
+                    //    repo.CreateRestrictedAwardPerformanceSchedules(Id, userId, MinimumPerformanceFactor, MaximumPerformanceFactor, MetricName);
+                    //}
+
+                    return saveResult;
+                }
+
+                //get original award
+                var original = repo.GetPerformanceRestrictedAward(companyId, Id);
+
+                // persist their updated data
+                var updateResult = repo.UpdatePerformanceRestrictedAward(companyId, userId, this);
+
+                if (!updateResult.Successful) return updateResult;
+
+                var vestingScheduleUpdated = false;
+
+                //create vesting schedule
+                if (original.VestingTemplateId != VestingTemplateId ||
+                    (original.SharesGranted != SharesGranted && GrantStatus == GrantStatus.Pending &&
+                     VestingTemplateId > 0) || original.VestingStartDate != VestingStartDate ||
+                    !original.VestingSchedules[original.VestingSchedules.Count - 1].VestingSegments.Any())
+                {
+                    repo.CreateVestingSchedules(Id, userId, "RS");
+                    vestingScheduleUpdated = true;
+                }
+
+                // update performance schedule
+                if (original.PerformanceScheduleId != PerformanceScheduleId) repo.CreateRestrictedAwardBankingSchedule(Id, userId);
+
+                if (vestingScheduleUpdated)
+                {
+                    if (!AwardType.IsBankingModel())
+                    {
+                        var metricName = PerformanceCycleSegments.Any() ? (PerformanceCycleSegments[0].PerformanceMetricSegments.Any() ? PerformanceCycleSegments[0].PerformanceMetricSegments[0].MetricName : null) : null;
+                        repo.CreateRestrictedAwardPerformanceSchedules(Id, userId, MinimumPerformanceFactorForCreationOfPerformanceSchedule, MaximumPerformanceFactorForCreationOfPerformanceSchedule, metricName);
+                    }
+
+                    repo.CreateRestrictedAwardBankingSchedule(Id, userId);
+                }
+
+                if (MinimumPerformanceFactor.HasValue && MaximumPerformanceFactor.HasValue)
+                {
+                    updateResult = repo.UpdatePerformanceFactor(Id, MinimumPerformanceFactor, MaximumPerformanceFactor, userId);
+                }
+
+                //if (original.MinimumPerformanceFactor != MinimumPerformanceFactor ||
+                //    original.MaximumPerformanceFactor != MaximumPerformanceFactor)
+                //    updateResult = repo.UpdatePerformanceFactor(Id, MinimumPerformanceFactor, MaximumPerformanceFactor, userId);
+
+                return updateResult;
+            }
+
+            if (Id == 0) CompanyId = companyId;
+            var result = Validate(valRepo);
+            if (result.IsValid)
+            {
+                var saveResult = Save(repo, valRepo,planRepo,userId, companyId);
+                return saveResult;
+            }
+            var errFac = new ResultErrorFactory();
+            return errFac.GetErrorResult(result);
+
+        }
+    }
+}

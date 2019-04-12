@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xsd:schema xmlns:tranSalesTyp="urn:types.sales_2_5.transactions.webservices.netsuite.com" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="urn:types.sales_2_5.transactions.webservices.netsuite.com" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <xsd:simpleType name="SalesOrderItemCommitInventory">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_availableQty" />
+      <xsd:enumeration value="_completeQty" />
+      <xsd:enumeration value="_doNotCommit" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="SalesOrderItemCreatePo">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_dropShipment" />
+      <xsd:enumeration value="_specialOrder" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="SalesOrderOrderStatus">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_pendingApproval" />
+      <xsd:enumeration value="_pendingFulfillment" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentExportTypeUps">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_domesticExports" />
+      <xsd:enumeration value="_foreignExports" />
+      <xsd:enumeration value="_foreignMilitarySales" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentLicenseExceptionUps">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_agr" />
+      <xsd:enumeration value="_apr" />
+      <xsd:enumeration value="_avs" />
+      <xsd:enumeration value="_bag" />
+      <xsd:enumeration value="_civ" />
+      <xsd:enumeration value="_ctp" />
+      <xsd:enumeration value="_enc" />
+      <xsd:enumeration value="_gbs" />
+      <xsd:enumeration value="_gft" />
+      <xsd:enumeration value="_gov" />
+      <xsd:enumeration value="_kmi" />
+      <xsd:enumeration value="_lvs" />
+      <xsd:enumeration value="_nlr" />
+      <xsd:enumeration value="_rpl" />
+      <xsd:enumeration value="_tmp" />
+      <xsd:enumeration value="_tspa" />
+      <xsd:enumeration value="_tsr" />
+      <xsd:enumeration value="_tsu" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentMethodOfTransportUps">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_air" />
+      <xsd:enumeration value="_airContainerized" />
+      <xsd:enumeration value="_auto" />
+      <xsd:enumeration value="_fixedTransportInstallations" />
+      <xsd:enumeration value="_mail" />
+      <xsd:enumeration value="_passengerHandcarried" />
+      <xsd:enumeration value="_pedestrian" />
+      <xsd:enumeration value="_rail" />
+      <xsd:enumeration value="_railContainerized" />
+      <xsd:enumeration value="_roadOther" />
+      <xsd:enumeration value="_seaBarge" />
+      <xsd:enumeration value="_seaContainerized" />
+      <xsd:enumeration value="_seaNoncontainerized" />
+      <xsd:enumeration value="_truck" />
+      <xsd:enumeration value="_truckContainerized" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentThirdPartyTypeUps">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_consigneeBilling" />
+      <xsd:enumeration value="_noneSelected" />
+      <xsd:enumeration value="_thirdPartyBilling" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentPackageUpsCodMethodUps">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_cashiersCheckMoneyOrder" />
+      <xsd:enumeration value="_checkCashiersCheckMoneyOrder" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentPackageUpsDeliveryConfUps">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_adultSignatureRequired" />
+      <xsd:enumeration value="_deliveryConfirmation" />
+      <xsd:enumeration value="_signatureRequired" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentPackageUpsPackagingUps">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_upsExpressBox" />
+      <xsd:enumeration value="_upsLetter" />
+      <xsd:enumeration value="_upsPak" />
+      <xsd:enumeration value="_upsTube" />
+      <xsd:enumeration value="_yourPackaging" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentB13AFilingOptionFedEx">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_filedElectronically" />
+      <xsd:enumeration value="_manuallyAttached" />
+      <xsd:enumeration value="_notRequired" />
+      <xsd:enumeration value="_summaryReporting" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentHomeDeliveryTypeFedEx">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_appointment" />
+      <xsd:enumeration value="_dateCertain" />
+      <xsd:enumeration value="_evening" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentThirdPartyTypeFedEx">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_billRecipient" />
+      <xsd:enumeration value="_billThirdParty" />
+      <xsd:enumeration value="_noneSelected" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentPackageFedExAdmPackageTypeFedEx">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_bag" />
+      <xsd:enumeration value="_barrel" />
+      <xsd:enumeration value="_basketOrHamper" />
+      <xsd:enumeration value="_box" />
+      <xsd:enumeration value="_bucket" />
+      <xsd:enumeration value="_bundle" />
+      <xsd:enumeration value="_cage" />
+      <xsd:enumeration value="_carton" />
+      <xsd:enumeration value="_case" />
+      <xsd:enumeration value="_chest" />
+      <xsd:enumeration value="_container" />
+      <xsd:enumeration value="_crate" />
+      <xsd:enumeration value="_cylinder" />
+      <xsd:enumeration value="_drum" />
+      <xsd:enumeration value="_envelope" />
+      <xsd:enumeration value="_package" />
+      <xsd:enumeration value="_pail" />
+      <xsd:enumeration value="_pallet" />
+      <xsd:enumeration value="_parcel" />
+      <xsd:enumeration value="_pieces" />
+      <xsd:enumeration value="_reel" />
+      <xsd:enumeration value="_roll" />
+      <xsd:enumeration value="_sack" />
+      <xsd:enumeration value="_shrinkWrapped" />
+      <xsd:enumeration value="_skid" />
+      <xsd:enumeration value="_tank" />
+      <xsd:enumeration value="_toteBin" />
+      <xsd:enumeration value="_tube" />
+      <xsd:enumeration value="_unit" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentPackageFedExCodMethodFedEx">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_any" />
+      <xsd:enumeration value="_cash" />
+      <xsd:enumeration value="_guaranteedFunds" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentPackageFedExDeliveryConfFedEx">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_signatureRequired" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentPackageFedExPackagingFedEx">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_fedExBox" />
+      <xsd:enumeration value="_fedExEnvelope" />
+      <xsd:enumeration value="_fedExPak" />
+      <xsd:enumeration value="_fedExTube" />
+      <xsd:enumeration value="_yourPackaging" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentPackageFedExSignatureOptionsFedEx">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_adult" />
+      <xsd:enumeration value="_direct" />
+      <xsd:enumeration value="_indirect" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentTermsOfSaleFedEx">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_fob" />
+      <xsd:enumeration value="_cf" />
+      <xsd:enumeration value="_cif" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentShipStatus">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_packed" />
+      <xsd:enumeration value="_picked" />
+      <xsd:enumeration value="_shipped" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="OpportunityStatus">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_closedLost" />
+      <xsd:enumeration value="_closedWon" />
+      <xsd:enumeration value="_inProgress" />
+      <xsd:enumeration value="_issuedEstimate" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="TransactionType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_bill" />
+      <xsd:enumeration value="_cashRefund" />
+      <xsd:enumeration value="_cashSale" />
+      <xsd:enumeration value="_check" />
+      <xsd:enumeration value="_customerPayment" />
+      <xsd:enumeration value="_customerRefund" />
+      <xsd:enumeration value="_creditMemo" />
+      <xsd:enumeration value="_estimate" />
+      <xsd:enumeration value="_inventoryAdjustment" />
+      <xsd:enumeration value="_invoice" />
+      <xsd:enumeration value="_itemFulfillment" />
+      <xsd:enumeration value="_journal" />
+      <xsd:enumeration value="_opportunity" />
+      <xsd:enumeration value="_payment" />
+      <xsd:enumeration value="_purchaseOrder" />
+      <xsd:enumeration value="_returnAuthorization" />
+      <xsd:enumeration value="_salesOrder" />
+      <xsd:enumeration value="_vendorBill" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="TransactionStatus">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_billOpen" />
+      <xsd:enumeration value="_billPaidInFull" />
+      <xsd:enumeration value="_cashSaleDeposited" />
+      <xsd:enumeration value="_cashSaleNotDeposited" />
+      <xsd:enumeration value="_cashSaleUnapprovedPayment" />
+      <xsd:enumeration value="_checkOnlineBillPayPendingAccountingApproval" />
+      <xsd:enumeration value="_checkVoided" />
+      <xsd:enumeration value="_creditMemoFullyApplied" />
+      <xsd:enumeration value="_creditMemoOpen" />
+      <xsd:enumeration value="_estimateClosed" />
+      <xsd:enumeration value="_estimateOpen" />
+      <xsd:enumeration value="_estimateProcessed" />
+      <xsd:enumeration value="_estimateVoided" />
+      <xsd:enumeration value="_invoiceOpen" />
+      <xsd:enumeration value="_invoicePaidInFull" />
+      <xsd:enumeration value="_itemFulfillmentPacked" />
+      <xsd:enumeration value="_itemFulfillmentPicked" />
+      <xsd:enumeration value="_itemFulfillmentShipped" />
+      <xsd:enumeration value="_journalApprovedForPosting" />
+      <xsd:enumeration value="_journalPendingApproval" />
+      <xsd:enumeration value="_opportunityClosedLost" />
+      <xsd:enumeration value="_opportunityClosedWon" />
+      <xsd:enumeration value="_opportunityInProgress" />
+      <xsd:enumeration value="_opportunityIssuedEstimate" />
+      <xsd:enumeration value="_paymentDeposited" />
+      <xsd:enumeration value="_paymentNotDeposited" />
+      <xsd:enumeration value="_paymentUnapprovedPayment" />
+      <xsd:enumeration value="_purchaseOrderClosed" />
+      <xsd:enumeration value="_purchaseOrderFullyBilled" />
+      <xsd:enumeration value="_purchaseOrderPartiallyReceived" />
+      <xsd:enumeration value="_purchaseOrderPendingBill" />
+      <xsd:enumeration value="_purchaseOrderPendingBillingPartiallyReceived" />
+      <xsd:enumeration value="_purchaseOrderPendingReceipt" />
+      <xsd:enumeration value="_purchaseOrderPendingSupervisorApproval" />
+      <xsd:enumeration value="_purchaseOrderRejectedBySupervisor" />
+      <xsd:enumeration value="_returnAuthorizationCancelled" />
+      <xsd:enumeration value="_returnAuthorizationClosed" />
+      <xsd:enumeration value="_returnAuthorizationPartiallyReceived" />
+      <xsd:enumeration value="_returnAuthorizationPendingApproval" />
+      <xsd:enumeration value="_returnAuthorizationPendingReceipt" />
+      <xsd:enumeration value="_returnAuthorizationPendingRefund" />
+      <xsd:enumeration value="_returnAuthorizationPendingRefundPartiallyReceived" />
+      <xsd:enumeration value="_returnAuthorizationRefunded" />
+      <xsd:enumeration value="_salesOrderBilled" />
+      <xsd:enumeration value="_salesOrderCancelled" />
+      <xsd:enumeration value="_salesOrderClosed" />
+      <xsd:enumeration value="_salesOrderPartiallyFulfilled" />
+      <xsd:enumeration value="_salesOrderPendingApproval" />
+      <xsd:enumeration value="_salesOrderPendingBilling" />
+      <xsd:enumeration value="_salesOrderPendingBillingPartiallyFulfilled" />
+      <xsd:enumeration value="_salesOrderPendingFulfillment" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ItemFulfillmentPackageFedExCodFreightTypeFedEx">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="_cODCharge" />
+      <xsd:enumeration value="_noneSelected" />
+      <xsd:enumeration value="_orderChargeNet" />
+      <xsd:enumeration value="_orderChargeTotal" />
+      <xsd:enumeration value="_shippingCharge" />
+      <xsd:enumeration value="_totalCharge" />
+    </xsd:restriction>
+  </xsd:simpleType>
+</xsd:schema>

@@ -1,0 +1,387 @@
+﻿using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Securities.Enums;
+using EM.BusinessLogic.Users;
+using EM.BusinessLogic.Users.Enums;
+using EM.Entities.Companies;
+using EM.Entities.Users;
+using EM.Tests.UI.Factory;
+using EM.Tests.UI.Model.Components;
+using EM.Tests.UI.Model.Diablo.Enums;
+using EM.Tests.UI.TestBase;
+using NUnit.Framework;
+using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+
+namespace EM.Tests.UI.SelfTest
+{
+    [Category(TestCategory.SelfTest)]
+    public class DataOperations : BaseWebDriverTest
+    {
+        public DataOperations()
+            : base(EnvironmentManager.Instance.CompanyId)
+        {
+        }
+
+        [TestCase(LoginRole.StockOptionAdmin)]
+        [TestCase(LoginRole.ESPPPlanAdmin)]
+        public void SaveReportMetadata(LoginRole loginRole)
+        {
+            var fileName = $"Reports_{loginRole}.txt";
+            var path = Path.Combine(EnvironmentManager.Instance.CurrentDirectory, fileName);
+            var user = EnvironmentManager.Instance.MultipleRolesRW;
+            var apiClient = WebApiClient.Login(user.Name, user.Password, (int)loginRole, CompanyId);
+
+            var contents = apiClient.GetAllAvailableReports()
+                .Where(x => !x.IsCustomBirt)
+                .Select(r =>
+                {
+                    ReportsEnum reportsEnum;
+                    string attributeFileName = null;
+                    int attributeColumnsCount = -1;
+                    if (Enum.TryParse(r.ReportCode, out reportsEnum))
+                    {
+                        attributeFileName = reportsEnum.FileName();
+                        attributeColumnsCount = reportsEnum.ColumnsCount();
+                    }
+
+                    var value = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(r.Name.ToLower());
+                    value = Regex.Replace(value, @"\W", "");
+                    value = Regex.Replace(value, @"^(?=\d)", "_");
+                    return
+                        $@"[Report(Code = ""{r.ReportCode}"", Title = ""{r.Name}"", Name = ""{r.Title}"", FileName = ""{attributeFileName}"", ColumnsCount = {attributeColumnsCount})]" +
+                        $"{Environment.NewLine}{value},{Environment.NewLine}";
+                });
+
+            File.WriteAllLines(path, contents);
+        }
+
+        [Test]
+        public void RemoveTemporaryCompanies()
+        {
+            var companies = ApiClient.GetCompanyNames().Where(x => x.Value.StartsWith("~"));
+
+            var username = EnvironmentManager.Instance.MultipleRolesRW.Name;
+            var password = EnvironmentManager.Instance.MultipleRolesRW.Password;
+
+            Parallel.ForEach(companies, company =>
+                WebApiClient.Login(username, password, (int)LoginRole.StockOptionAdmin, company.Key).DeleteCompany(company.Key).CheckSuccess());
+        }
+
+        [Test]
+        public void AddPricesToSecurity()
+        {
+            var securityId = TestData.SecurityId.OptionShares;
+            var marketPrices = GetMarketPrices(securityId, 10, 90, 2000, 2000);
+            var parallelOptions = new ParallelOptions { MaxDegreeOfParallelism = 16 };
+
+            var existingPrices = new HashSet<DateTime>(ApiClient.GetMarketPrices(securityId).Select(p => p.PriceDate));
+            marketPrices = marketPrices.Where(p => !existingPrices.Contains(p.PriceDate)).ToList();
+
+            //foreach (var price1 in marketPrices)
+            //    ApiClient.CreateMarketPrice(securityId, price1).CheckSuccess();
+            Parallel.ForEach(marketPrices, parallelOptions, price => ApiClient.CreateMarketPrice(securityId, price).CheckSuccess());
+        }
+
+        private List<MarketPrice> GetMarketPrices(int securityId, int minPrice, int maxPrice, int daysBack, int daysForward)
+        {
+            var marketPrices = new List<MarketPrice>();
+            var previousPrice = decimal.Round((minPrice + maxPrice) / 2);
+            for (int i = -daysBack; i <= daysForward; i++)
+            {
+                var price = new MarketPrice();
+                price.SecurityId = securityId;
+                price.PriceDate = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Unspecified).AddDays(i);
+                price.ClosePrice = Math.Max(minPrice, Math.Min(maxPrice, previousPrice + StaticRandom.GetInt(0, 5) - 2));
+                price.LowPrice = Math.Max(minPrice, Math.Min(maxPrice, price.ClosePrice - StaticRandom.GetInt(0, 6)));
+                price.HighPrice = Math.Max(minPrice, Math.Min(maxPrice, price.ClosePrice + StaticRandom.GetInt(0, 6)));
+                price.SpecialPrice = StaticRandom.GetInt((int)price.LowPrice, (int)price.HighPrice + 1);
+                marketPrices.Add(price);
+                previousPrice = price.ClosePrice;
+            }
+            return marketPrices;
+        }
+
+        [Test]
+        public void CreateUser()
+        {
+            string loginId = EnvironmentManager.Instance.MultipleRolesRW.Name.ToUpper();
+
+            if (!Db.Database.BS__EMS_USERS.Any(x => x.LOGINID == loginId))
+            {
+                var userId = Db.UserManagementRepository.CreateUser(new User
+                {
+                    FirstName = StaticRandom.GetString(),
+                    LastName = StaticRandom.GetString()
+                }, 0).CheckSuccess().CreatedIds.Single();
+
+                var userEntity = Db.Database.BS__EMS_USERS.Single(x => x.USERID == userId);
+                userEntity.LOGINID = loginId;
+                userEntity.SSOENABLED = "N";
+                Db.Database.SaveChanges();
+            }
+        }
+
+        [Test]
+        public void SetUserPassword()
+        {
+            var multipleRolesRW = EnvironmentManager.Instance.MultipleRolesRW;
+            var multipleRolesRO = EnvironmentManager.Instance.MultipleRolesRO;
+            var StockOptionAdminRO = EnvironmentManager.Instance.StockOptionAdminRO;
+            var SecurityAdmin = EnvironmentManager.Instance.SecurityAdmin;
+
+            ChangePassword(multipleRolesRW.Name, multipleRolesRW.Password);
+            ChangePassword(multipleRolesRO.Name, multipleRolesRO.Password);
+            ChangePassword(StockOptionAdminRO.Name, StockOptionAdminRO.Password);
+            ChangePassword(SecurityAdmin.Name, SecurityAdmin.Password);
+        }
+
+        [TestCase(111)]
+        [TestCase(561)]
+        [TestCase(562)]
+        [TestCase(563)]
+        public void AddCompanyRoleUser(int roleId)
+        {
+            var userId = Db.Database.BS__EMS_USERS.Single(
+                x => x.LOGINID == EnvironmentManager.Instance.MultipleRolesRW.Name.ToUpper()
+            ).USERID;
+
+            if (!Db.Database.BS__EMS_COMPANY_ROLES.Any(cr => cr.COMPANYID == CompanyId && cr.ROLEID == roleId))
+            {
+                Db.Database.BS__EMS_COMPANY_ROLES.Add(new BS__EMS_COMPANY_ROLE
+                {
+                    COMPANYID = CompanyId,
+                    ROLEID = roleId,
+                    USENEWUX = "Y"
+                });
+            }
+            Db.Database.SaveChanges();
+
+            if (!Db.Database.BS__EMS_USER_ROLES.Any(ur => ur.USERID == userId && ur.ROLEID == roleId))
+            {
+                Db.Database.BS__EMS_USER_ROLES.Add(new BS__EMS_USER_ROLE
+                {
+                    USERID = userId,
+                    ROLEID = roleId,
+                });
+            }
+            Db.Database.SaveChanges();
+
+            if (!Db.Database.BS__EMS_COMPANY_ROLE_USERS.Any(cru => cru.COMPANYID == CompanyId && cru.ROLEID == roleId && cru.USERID == userId))
+            {
+                Db.Database.BS__EMS_COMPANY_ROLE_USERS.Add(new BS__EMS_COMPANY_ROLE_USER
+                {
+                    USERID = userId,
+                    ROLEID = roleId,
+                    COMPANYID = CompanyId,
+                    SECURITYLEVEL = (int)LegacySecurityLevel.ReadWrite
+                });
+            }
+            Db.Database.SaveChanges();
+        }
+
+        [TestCase("Certent Automation Company", LoginRole.BamlEsppApi)]
+        public void AssignBamlEsppApiRoleToCompany(string companyName, LoginRole loginRole)
+        {
+            var companyId = Db.Database.BS__EMS_COMPANIES.Single(
+                x => x.COMPANYNAME == companyName
+            ).COMPANYID;
+
+            if (!Db.Database.BS__EMS_COMPANY_ROLES.Any(x => x.ROLEID == (int)loginRole && x.COMPANYID == companyId))
+            {
+                Db.Database.BS__EMS_COMPANY_ROLES.Add(new BS__EMS_COMPANY_ROLE
+                {
+                    ROLEID = (int)loginRole,
+                    COMPANYID = companyId,
+                    USENEWUX = "Y",
+                    ENABLECLASSICUX = "Y"
+                });
+                Db.Database.SaveChanges();
+            }
+        }
+
+        [Test]
+        public void AssignRoles()
+        {
+            var roleIds = new[] {
+                LoginRole.Advisor,
+                LoginRole.Broker,
+                LoginRole.BrokerIntegrator,
+                LoginRole.AccountingAnonymous,
+                LoginRole.AccountingSetup,
+                LoginRole.BatchReportingOnly,
+                LoginRole.CustomerServiceRep,
+                LoginRole.DeveloperOperations,
+                LoginRole.EmTestDrive,
+                LoginRole.ESPPPlanAdmin,
+                LoginRole.HrAdmin,
+                LoginRole.HrWithExercises,
+                LoginRole.ImplementationAdmin,
+                LoginRole.Modeling,
+                LoginRole.ReportsOnly,
+                LoginRole.ReportBuilder,
+                LoginRole.SoaPptRo,
+                LoginRole.SoaTransactionsRo,
+                LoginRole.StockOptionAdmin,
+                LoginRole.SystemAdministrator,
+                LoginRole.Section16Admin,
+                LoginRole.SecurityAdmin,
+                LoginRole.BamlEsppApi,
+            }.Select(x => (decimal)x);
+
+            var userId = Db.Database.BS__EMS_USERS.Single(
+                x => x.LOGINID == EnvironmentManager.Instance.MultipleRolesRW.Name.ToUpper()
+            ).USERID;
+
+            foreach (var roleId in roleIds)
+            {
+                if (!Db.Database.BS__EMS_ROLES.Any(r => r.ROLEID == roleId))
+                    continue;
+
+                if (!Db.Database.BS__EMS_USER_ROLES.Any(ur => ur.USERID == userId && ur.ROLEID == roleId))
+                {
+                    Db.Database.BS__EMS_USER_ROLES.Add(new BS__EMS_USER_ROLE
+                    {
+                        USERID = userId,
+                        ROLEID = roleId,
+                    });
+                    Db.Database.SaveChanges();
+                }
+
+                var assignedCompanies = Db.Database.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId && x.ROLEID == roleId).Select(x => x.COMPANYID);
+                var companiesToAssign = Db.Database.BS__EMS_COMPANY_ROLES
+                    .Where(cr => cr.ROLEID == roleId)
+                    .Select(cr => cr.COMPANYID)
+                    .Except(assignedCompanies)
+                    .ToList();
+                Db.Database.BS__EMS_COMPANY_ROLE_USERS.AddRange(companiesToAssign.Select(c =>
+                    new BS__EMS_COMPANY_ROLE_USER
+                    {
+                        USERID = userId,
+                        ROLEID = roleId,
+                        COMPANYID = c,
+                        SECURITYLEVEL = (int)LegacySecurityLevel.ReadWrite
+                    }));
+                Db.Database.SaveChanges();
+            }
+        }
+
+        [Test]
+        public void GetUserPasswords()
+        {
+            var multipleRolesRW = EnvironmentManager.Instance.MultipleRolesRW;
+            var multipleRolesRO = EnvironmentManager.Instance.MultipleRolesRO;
+            var StockOptionAdminRO = EnvironmentManager.Instance.StockOptionAdminRO;
+            var SecurityAdmin = EnvironmentManager.Instance.SecurityAdmin;
+
+            var password_multipleRolesRW = Db.GetPassword(multipleRolesRW.Name);
+            var password_multipleRolesRO = Db.GetPassword(multipleRolesRO.Name);
+            var password_StockOptionAdminRO = Db.GetPassword(StockOptionAdminRO.Name);
+            var password_SecurityAdmin = Db.GetPassword(SecurityAdmin.Name);
+        }
+
+        [TestCase(999)]
+        public void SetWebSiteTimeout(decimal timeoutInMinutes)
+        {
+            Db.SetWebSiteTimeout(EnvironmentManager.Instance.CompanyId, timeoutInMinutes);
+        }
+
+        private void ChangePassword(string loginId, string password)
+        {
+            loginId = loginId.ToUpper();
+            var user = Db.Database.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID.ToUpper() == loginId);
+
+            if (user == null)
+            {
+                throw new InvalidOperationException("User not found");
+            }
+
+            var p1 = new OracleParameter("password", password);
+            var p2 = new OracleParameter("loginid", loginId);
+            var parameters = new object[] { p1, p2 };
+            var result = Db.Database.Database.ExecuteSqlCommand("UPDATE BS__EMS_USER SET PASSWORD = CRYPT(:password) WHERE UPPER(LOGINID) = :loginid", parameters);
+            if (result <= 0)
+            {
+                throw new InvalidOperationException("");
+            }
+
+            user.PASSWORDMUSTCHANGE = "N";
+            user.PASSWORDMODIFIEDDATE = DateTime.Now;
+            user.UNSUCCESSFULLOGINATTEMPTS = 0;
+            user.ACCOUNTDISABLED = "N";
+            user.PASSWORDNEVEREXPIRES = "Y";
+            user.PASSWORDVALIDFORDAYS = 3650;
+
+            Db.Database.SaveChanges();
+        }
+
+        [Test]
+        public void AddBamlPartnerApiUser()
+        {
+            var loginId = Db.SchemaPropertiesRepository.GetSchemaPropertyValueByName("PARTNER_API_BAML_USER");
+            var roleName = Db.SchemaPropertiesRepository.GetSchemaPropertyValueByName("PARTNER_API_BAML_ROLE");
+            var userId = Db.Database.BS__EMS_USERS.Single(u => u.LOGINID == loginId).USERID;
+            var roleId = (int)Db.Database.BS__EMS_ROLES.Single(r => r.ROLENAME == roleName).ROLEID;
+            Db.AddCompanyRoleUser(CompanyId, roleId, userId);
+        }
+
+        [Test]
+        public void EsppEligibilityMaterialization()
+        {
+            foreach (var offeringPeriod in Db.Database.ESPP_OFFERING_PERIODS)
+            {
+                //try
+                //{
+                var eligibilities = Db.Database.ESPP_ELIGIBILITIES.Where(x => x.OFFERINGPERIODID == offeringPeriod.OFFERINGPERIODID);
+                var taxId = eligibilities.Select(x => x.TAXID).ToList();
+                var materialized = eligibilities.ToList();
+                if (materialized.Any())
+                    Debug.WriteLine($"Success: OFFERINGPERIODID = {offeringPeriod.OFFERINGPERIODID}");
+                else
+                    Debug.WriteLine($"No eligibilities: OFFERINGPERIODID = {offeringPeriod.OFFERINGPERIODID}");
+                //}
+                //catch (InvalidCastException)
+                //{
+                //    Debug.WriteLine($"InvalidCastException: OFFERINGPERIODID = {offeringPeriod.OFFERINGPERIODID}");
+                //}
+            }
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
+        public void CreateManyConvertibleDebtIssuances()
+        {
+            var apiClient2 = WebApiClient.Login(EnvironmentManager.Instance.MultipleRolesRW.Name, EnvironmentManager.Instance.MultipleRolesRW.Password, (int)LoginRole.StockOptionAdmin, EnvironmentManager.Instance.Company2Id);
+
+            var seedCapital = new List<SeedCapital>();
+            for (int i = 0; i < 10; ++i)
+            {
+                seedCapital.Add(SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, SecurityType.ConvertibleDebt, TestData.SecurityId.AwardShares, GetNextName()));
+                seedCapital.Last().Id = apiClient2.CreateSeedCapital(seedCapital.Last()).CreatedId();
+            }
+
+            var equityHolder = new List<EquityHolder>();
+            for (int i = 0; i < 10; ++i)
+            {
+                equityHolder.Add(EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName()));
+                equityHolder.Last().Id = apiClient2.CreateEquityHolder(equityHolder.Last()).CreatedId();
+            }
+
+            for (int i = 0; i < 10; ++i)
+            {
+                for (int j = 0; j < 10; ++j)
+                {
+                    var issuance = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital[i], equityHolder[j].Id, GetNextName());
+                    issuance.Id = apiClient2.CreateSeedCapitalTransaction(issuance).CreatedId();
+                }
+            }
+        }
+    }
+}

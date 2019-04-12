@@ -1,0 +1,186 @@
+﻿<!-- modal header -->
+<div class="modal-header">
+    <h3 class="modal-title">Dividend Equivalent Vesting Schedule</h3>
+
+    <modal-alert class="borderless"></modal-alert>
+
+</div>
+
+<!-- modal body -->
+<div class="modal-body" ng-form="deuScheduleForm">
+
+    <treasure-overlay-spinner active="ctrl.isLoadingModal">
+
+        <p>Dividend Equivalent Details</p>
+
+        <div class="row">
+
+            <!-- Grant Number -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="grantNumber">GRANT NUMBER</label>
+                    <input type="text" class="form-control input-sm" name="grantNumber" id="grantNumber"
+                           ng-model="ctrl.deuVestingScheduleDetails.grantNumber" readonly />
+                </div>
+            </div>
+
+            <!-- Record Date -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="recordDate">RECORD DATE</label>
+                    <date-picker-input input-name="recordDate" input-id="recordDate"
+                                       date-model="ctrl.deuVestingScheduleDetails.recordDate" is-readonly="true"></date-picker-input>
+                </div>
+            </div>
+
+            <!-- DE Sequence Number -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="deSequenceNumber">DE SEQUENCE NUMBER</label>
+                    <input type="number" class="form-control input-sm" name="deSequenceNumber" id="deSequenceNumber"
+                           ng-model="ctrl.deuVestingScheduleDetails.deSequenceNumber" readonly />
+                </div>
+            </div>
+
+            <!-- Dividend Equivalent Units -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="deus">DIVIDEND EQUIVALENT UNITS</label>
+                    <input type="number" class="form-control input-sm" name="deus" id="deus"
+                           ng-model="ctrl.deuVestingScheduleDetails.dividendEquivalentUnits" readonly />
+                </div>
+            </div>
+
+            <!-- Vested -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="vested">VESTED</label>
+                    <input type="text" class="form-control input-sm text-right" name="vested" id="vested"
+                           ng-model="ctrl.deuVestingScheduleDetails.vested" readonly />
+                </div>
+            </div>
+
+            <!-- Unvested -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="unvested">UNVESTED</label>
+                    <input type="text" class="form-control input-sm text-right" name="unvested" id="unvested"
+                           ng-model="ctrl.deuVestingScheduleDetails.unvested" readonly />
+                </div>
+            </div>
+
+            <!-- Cancelled -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="cancelled">CANCELLED</label>
+                    <input type="text" class="form-control input-sm text-right" name="cancelled" id="cancelled"
+                           ng-model="ctrl.deuVestingScheduleDetails.cancelled" readonly />
+                </div>
+            </div>
+
+        </div>
+
+        <hr />
+        <p>Vesting Schedule</p>
+
+        <div class="row">
+            <!-- DE Vest Method -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="deVestMethod">DE VEST METHOD</label>
+                    <input type="text" class="form-control input-sm" name="deVestMethod" id="deVestMethod"
+                           ng-model="ctrl.deuVestingScheduleDetails.deVestMethod" readonly />
+                </div>
+            </div>
+
+
+            <!-- As of date -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="asOfDate">AS OF DATE</label>
+                    <select class="form-control input-sm" id="asOfDate" name="asOfDate" ng-model="ctrl.selectedAsOfDate"
+                            ng-options="date for date in ctrl.deuVestingScheduleDetails.vestingScheduleAsOfDates" ng-change="ctrl.queryVestingSegment(ctrl.selectedAsOfDate)"></select>
+                </div>
+            </div>
+        </div>
+
+        <hr />
+        <p>Vesting Segments</p>
+        <div class="row">
+
+            <div class="col-sm-3">
+                <label class="form-label">Seg</label>
+            </div>
+
+            <div class="col-sm-3">
+                <label class="form-label">Shares</label>
+            </div>
+
+            <div class="col-sm-3">
+                <label class="form-label">Frequency</label>
+            </div>
+
+            <div class="col-sm-3">
+                <label class="form-label">Vest Date</label>
+            </div>
+
+            <!--<div class="col-sm-2">
+                <label class="form-label">Shares</label>
+            </div>-->
+        </div>
+
+
+        <div class="row" ng-repeat="segment in ctrl.deuVestingScheduleDetails.deVestingSegments track by $index">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <input type="text" id="seg-{{::$index}}" name="seg-{{::$index}}" class="form-control input-sm" readonly="" ng-value="segment.seg"/>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <input type="number" step="1" id="shares-{{::$index}}" name="shares-{{::$index}}" class="form-control input-sm" ng-model="segment.shares" element-modifier="inputValModifier" required ng-readonly="!segment.isShareEditable"/>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <input type="text" id="frequency-{{::$index}}" name="frequency-{{::$index}}" class="form-control input-sm" readonly ng-value="segment.frequency"/>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <input type="date" id="vestDate-{{::$index}}" name="vestDate-{{::$index}}" class="form-control input-sm" readonly ng-model="segment.vestDate"/>
+                </div>
+            </div>
+            <!--<div class="col-sm-2">
+                <div class="form-group">
+                    <input type="text" id="sharesFixed-{{::$index}}" name="sharesFixed-{{::$index}}" class="form-control input-sm" readonly ng-value=""/>
+                </div>
+            </div>-->
+        </div>
+
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <p class="align-right input-sm top-buffer5">Total:</p>
+                </div>
+            </div>
+
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <input tpe="text" id="total" name="total" ng-value="ctrl.totalShares" class="form-control input-sm" readonly/>
+                </div>
+            </div>
+        </div>
+
+
+
+    </treasure-overlay-spinner>
+
+
+</div>
+
+<!-- modal footer -->
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-disabled="!ctrl.deuVestingScheduleDetails.isScheduleEditable" ng-click="ctrl.saveVestingSchedule()">Save</button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.exitModal()">Exit</button>
+</div>

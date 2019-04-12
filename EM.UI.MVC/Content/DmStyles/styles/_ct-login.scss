@@ -1,0 +1,77 @@
+﻿@import "ct-colors";
+
+// This decl is a critical component of the color layering:
+body, html {
+    height: 100%;
+    width: 100%;
+}
+
+#ct-body-login {
+    background:url('/img/login_bridge.jpg');
+    //background:url('/img/Heresjohnny.jpg');
+    background-size: cover;
+    z-index: -1;
+}
+
+#ct-body-color-layer {
+    height: 100%;
+    width: 100%;
+    background: $certent-orange;
+    opacity: 0.95;
+    position: fixed;
+}
+
+#ct-panel-login {
+    color: white;
+    width: 400px;
+    margin: 0 auto;
+    margin-top: 300px;
+    text-align: center;
+
+    div, form, input, a {
+        background-color: transparent;
+    }
+
+    input {
+        color: white;
+    }
+
+    #ct-panel-login-logo {
+        margin-bottom: 30px;
+    }
+
+    #ct-btn-login {
+        @include button-variant($certent-orange, white, transparent);
+        font-weight: bold;
+        display: block; 
+        width: 100%;
+    }
+
+    // for input 'placeholder' override, web says do these (2998 upvotes!):
+    ::-webkit-input-placeholder { /* WebKit, Blink, Edge */
+        color: white;
+    }
+    :-moz-placeholder { /* Mozilla Firefox 4 to 18 */
+       color: white;
+       opacity:  1;
+    }
+    ::-moz-placeholder { /* Mozilla Firefox 19+ */
+       color: white;
+       opacity:  1;
+    }
+    :-ms-input-placeholder { /* Internet Explorer 10-11 */
+       color: white;
+    }
+
+    #ct-panel-login-message {
+        margin-top: 20px;
+        min-height: 30px;
+    }
+
+    #ct-panel-forgot-password {
+        margin-top: 20px;
+        a {
+            color: white;
+        }
+    }
+}

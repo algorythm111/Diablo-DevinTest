@@ -1,0 +1,20 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Workflow.Enums;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.ToDTO.Workflow.Enums
+{
+    /// <summary>
+    /// JobPriority to string
+    /// </summary>
+    public class ToJobPriorityEnumDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<JobPriority, string>().ConvertUsing(src => src.GetDescription());
+        }
+    }
+}

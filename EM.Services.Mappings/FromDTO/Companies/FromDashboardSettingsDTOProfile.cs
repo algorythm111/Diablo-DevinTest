@@ -1,0 +1,21 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Companies;
+using EM.DTO.Companies;
+
+namespace EM.Services.Mappings.FromDTO.Companies
+{
+    /// <summary>
+    /// 
+    /// </summary>
+    public class FromDashboardSettingsDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<DashboardSettingsDTO, DashboardSettings>()
+                .ForMember(dest => dest.MethodForEstimatedValueColumn, src => src.ResolveUsing(x => ReverseCompaniesEnumMapping.MapEstimatedValue(x.MethodForEstimatedValueColumn)));
+        }
+    }
+}

@@ -1,0 +1,95 @@
+﻿@import "ct-colors";
+
+#ct-main-nav.navbar {
+    min-height: 0px;
+    margin: 0px;
+    padding: 0px;
+    background-color: $navBackground;
+}
+
+#ct-main-nav {
+    // Force links to use the correct cursor in the nav
+    a {
+        cursor: pointer;
+    }
+
+    // Kill the extra padding on the Left edge
+    .container, .container-fluid {
+        padding-left: 0px;
+        padding-right: 10px;
+        // If we kill it completely on the Right edge, the popover(s) on the icons must also change; 
+        // so top navbar padding is asymmetrical, that too is a little odd!
+    }
+
+    // This affects almost all elements
+    .navbar-nav > li > a {
+        margin: 0px;
+        padding: 20px 25px 20px 25px;
+        font-size: 1.2em;
+    }
+    span.navbar-brand {
+        height: initial;  // This one is a key Bootstrap override
+        height: auto; // "height: initial" doesn't work in IE, this is a workaround
+        margin: 0px;
+        padding: 10px 20px 0px 0px;
+    }
+
+    #nav-user-icon .popover-inner {
+        min-width: 250px;
+    }
+
+    #nav-help-icon .popover-inner {
+        min-width: 200px;
+    }
+
+    #nav-launch-icon .popover-inner {
+        min-width: 200px;
+    }
+
+    .popover-content {
+        margin: 0px;
+        padding: 0px;
+    }
+
+    #ct-main-nav-right {
+        font-size: 1.4em;
+        ct-badge-icon, .ct-nav-icon-link {
+            
+        }
+    }
+
+    // kill the RHS padding on the rightmost link
+    #ct-main-nav-right li:last-child a {
+        padding-right: 0px;
+    }
+
+    .ct-nav-text-link, .ct-nav-icon-link {
+        color: $inactiveNav;
+        &:hover,
+        &:active {
+            color: $activeNav;
+        }
+        &:link,
+        &:visited {
+            color: $inactiveNav;
+        }
+    }
+    
+    .ct-nav-text-link-current {
+        background-color: $navBackground;
+        font-weight: bold; 
+        border-bottom: $borderBottomLink;
+    }
+
+    #nav-user-icon div.popover {
+        // this next (left) def is *dicey*, brittle on the navbar padding, at the least
+        left: -190px !important;
+        div.arrow {
+            left: 90%;
+        }
+    }
+    
+    #nav-user-icon a {
+    }
+
+}

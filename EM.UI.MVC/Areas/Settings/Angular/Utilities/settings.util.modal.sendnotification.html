@@ -1,0 +1,63 @@
+﻿<!-- send notification header -->
+<div class="modal-header">
+    <h3 class="modal-title">Send Notification</h3>
+    
+    <div ng-repeat="alert in ctrl.results.alerts" role="alert" class="ng-cloak">
+        <div class="alert alert-{{alert.type}}">
+            <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
+            <i class="fa fa-{{ctrl.getIconClass(alert.type)}}" aria-hidden="true"></i> {{alert.message}}
+        </div>
+    </div>
+
+</div>
+
+<!-- send notification body -->
+<div class="modal-body" ng-form="userSendNotificationForm">
+    <treasure-overlay-spinner active="!ctrl.userAccountService.isInitialized.initialized">
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="fromEmailAddress">FROM ADDRESS</label>
+                    <input type="email" class="form-control input-sm" name="fromEmailAddress" id="fromEmailAddress" maxlength="200" element-modifier="inputValModifier"
+                           ng-model="ctrl.results.fromEmailAddress" required />
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="subject">SUBJECT</label>
+                    <input type="text" class="form-control input-sm" name="subject" id="subject" maxlength="200" element-modifier="inputValModifier"
+                           ng-model="ctrl.results.subject" required />
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-11">
+                <div class="form form-group">
+                    <label class="control-label" for="emailBody">EMAIL TEXT</label>
+                    <textarea class="form-control" name="emailBody" id="emailBody" ng-model="ctrl.results.body" rows="10" element-modifier="inputValModifier" required></textarea>
+                    <p class="input-sm pull-right" ng-style="ctrl.results.body.length > 400 && {'color': 'red'}">{{ctrl.results.body.length}}/400 chars.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-8">
+                <div class="form form-group">
+                    <label class="control-label" for="notificationTarget">TARGET GROUP</label>
+                    <select id="notificationTarget" class="form-control input-sm" element-modifier="inputValModifier" required
+                            ng-model="ctrl.results.targetGroup"
+                            ng-options="(item.id | uppercase) as item.value for item in ctrl.userAccountService.options.notificationTarget"></select>
+                </div>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+
+<!-- send notification footer -->
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.send()" ng-disabled="userSendNotificationForm.$error.required || ctrl.results.body.length > 400">
+        Send Notification
+    </button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.exit()">Exit</button>
+</div>

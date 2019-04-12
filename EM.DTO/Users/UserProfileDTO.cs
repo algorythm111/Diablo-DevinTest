@@ -1,0 +1,33 @@
+﻿using System.Collections.Generic;
+using EM.DTO.Companies;
+
+namespace EM.DTO.Users
+{
+    public class UserProfileDTO
+    {
+        public string UserName { get; set; }
+        public int UserId { get; set; }
+        public string UserEmail { get; set; }
+        public int RoleId { get; set; }
+        public string RoleName { get; set; }
+        public int BrokerId { get; set; }
+        public int ProxyCompanyId { get; set; }
+        public int ProxyEquityholderId { get; set; }
+        public string Suid { get; set; }
+        public BasicCompanyDTO Company { get; set; }
+        public int CompanyCount { get; set; } // how many companies the user has access to
+        public int RoleCount { get; set; } // how many roles the user has access to
+        public string RootDirectory { get; set; }
+        public string Version { get; set; }
+        public int SecurityLevel { get; set; }
+        public List<string> AccessibleMenus { get; set; }
+        public bool ShowClassicExperienceSwitcher { get; set; }
+        public bool ShowChangePasswordLink { get; set; }
+        public List<string> ReadonlyMenusForRole { get; set; }
+        public string DefaultSchema { get; set; }
+        public bool CertentEmployee { get; set; }
+        public bool EnablePendo { get; set; }
+        public bool EnableSeedCapital { get; set; }
+        public bool EnableTotango { get; set; }
+    }
+}

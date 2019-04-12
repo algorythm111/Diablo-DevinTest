@@ -1,0 +1,27 @@
+﻿
+<div class="container-fluid title-bar-container">
+    <div class="row">
+        <div class="col-sm-12">
+            <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                <li role="presentation">
+                    <a role="tab" ui-sref="NotificationCenter.Dashboard" ui-sref-active="tab-title-active">Notification Dashboard</a>
+                </li>
+                <li role="presentation">
+                    <a role="tab" ui-sref="NotificationCenter.CustomNotifications" ui-sref-active="tab-title-active">Custom Notifications</a>
+                </li>
+            </ul>
+
+        </div>
+
+    </div>
+
+    <hr class="no-margin-top" />
+
+    <br />
+
+    <!-- tab views -->
+
+        <div ui-view="main"></div>
+
+
+</div><!-- End title bar -->

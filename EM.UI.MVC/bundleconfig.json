@@ -1,0 +1,14 @@
+[
+  {
+    "outputFileName": "Areas/Reports/Content/reports.min.css",
+    "inputFiles": [
+      "Areas/Reports/Content/reports.css"
+    ]
+  },
+  {
+    "outputFileName": "Scripts/Angular/modules/multiselect/multiselectDropdown.min.js",
+    "inputFiles": [
+      "Scripts/Angular/modules/multiselect/multiselectDropdown.js"
+    ]
+  }
+]

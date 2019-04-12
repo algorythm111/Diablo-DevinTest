@@ -1,0 +1,117 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Audit Details</h3>
+
+    <modal-alert class="borderless"></modal-alert>
+
+</div>
+<div class="modal-body" ng-form="">
+
+    <treasure-overlay-spinner active="ctrl.isLoadingModal">
+
+        <div class="row">
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="AUDID" class="form-label">AUDID</label>
+                    <input type="text" class="form-control input-sm" id="AUDID" name="AUDID" ng-model="ctrl.auditDetail.audid" readonly />
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="COMPANYID" class="form-label">COMPANYID</label>
+                    <input type="text" class="form-control input-sm" id="COMPANYID" name="COMPANYID" ng-model="ctrl.auditDetail.companyid" readonly/>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="host" class="form-label">HOST</label>
+                    <input type="text" class="form-control input-sm" id="host" name="host" required ng-model="ctrl.auditDetail.host" readonly/>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="iP_ADDRESS" class="form-label">IP_ADDRESS</label>
+                    <input type="text" class="form-control input-sm" id="iP_ADDRESS" name="iP_ADDRESS" required ng-model="ctrl.auditDetail.iP_ADDRESS" readonly/>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="rn" class="form-label">RN</label>
+                    <input type="text" class="form-control input-sm" id="rn" name="rn" required ng-model="ctrl.auditDetail.rn" readonly/>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="roleid" class="form-label">ROLEID</label>
+                    <input type="text" class="form-control input-sm" id="roleid" name="roleid" required ng-model="ctrl.auditDetail.roleid" readonly/>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="sessionid" class="form-label">SESSIONID</label>
+                    <input type="text" class="form-control input-sm" id="sessionid" name="sessionid" required ng-model="ctrl.auditDetail.sessionid" readonly/>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="tblhist" class="form-label">TBLHIST</label>
+                    <input type="text" class="form-control input-sm" id="tblhist" name="tblhist" required ng-model="ctrl.auditDetail.tblhist" readonly/>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="tblparent" class="form-label">TBLPARENT</label>
+                    <input type="text" class="form-control input-sm" id="tblparent" name="tblparent" required ng-model="ctrl.auditDetail.tblparent" readonly/>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="terminal" class="form-label">TERMINAL</label>
+                    <input type="text" class="form-control input-sm" id="terminal" name="terminal" required ng-model="ctrl.auditDetail.terminal" readonly/>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="transdate" class="form-label">TRANSDATE</label>
+                    <input type="text" class="form-control input-sm" id="transdate" name="transdate" required ng-model="ctrl.auditDetail.transdate" readonly/>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="transtype" class="form-label">TRANSTYPE</label>
+                    <input type="text" class="form-control input-sm" id="transtype" name="transtype" required ng-model="ctrl.auditDetail.transtype" readonly/>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="userid" class="form-label">USERID</label>
+                    <input type="text" class="form-control input-sm" id="userid" name="userid" required ng-model="ctrl.auditDetail.userid" readonly/>
+                </div>
+            </div>
+        </div>
+
+        
+    </treasure-overlay-spinner>
+</div>
+
+<!-- modal footer -->
+<div class="modal-footer">
+    <div class="row">
+
+        <div class="col-sm-offset-10 col-sm-2">
+            <button class="btn" ng-click="ctrl.cancel()">CANCEL</button>
+        </div>
+    </div>
+</div>

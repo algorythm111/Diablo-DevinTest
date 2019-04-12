@@ -1,0 +1,89 @@
+﻿@using System.Configuration
+@using System.Web.Optimization
+@model EM.UI.MVC.Models.Login.LoginUserViewModel
+
+@{
+    Layout = "";
+    var environment = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ENV"]) ? ConfigurationManager.AppSettings["ENV"] : "";
+    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+    var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
+        "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
+    var isBamlEnv = companyName.ToLower() == "baml";
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    @if (isBamlEnv)
+    {
+        <meta http-equiv="X-UA-Compatible" content="IE=9; IE=10; IE=11; IE=edge">
+    }
+    <title>Login</title>
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+    @Html.Partial("_AntiClickjacking")
+    @Styles.Render("~/Content/primaryCss")
+    @Scripts.Render("~/bundles/angular")
+    <link rel="stylesheet" href="@Url.Content("~/content/styles/areas/login/login.min.css")" />
+</head>
+<body class="@(companyName.ToLower())">
+    <div class="login-page">
+        <div class="login-page-wrapper">
+            <div class="container">
+                <div class="login-form">
+                    <div class="row">
+                        <div class="col-md-4"></div>
+                        <div class="col-md-4 text-center login-center">
+                            <img class="login-form-logo" src="@Url.Content("~/content/assets/" + companyName.ToLower() + "/trans-background.png")">
+                            @*<p class="login-content-text">Welcome to the new Equity Management login page.</p>*@
+                            <form action="" method="POST">
+                                @Html.AntiForgeryToken()
+                                <div class="form-group">
+                                    @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", @placeholder = "user name", @id = "loginUserName" })
+                                </div>
+                                <div class="form-group">
+                                    @Html.PasswordFor(m => m.Password, new { @class = "form-control", @placeholder = "password", @id = "loginPassword" })
+                                </div>
+                                @Html.HiddenFor(x => x.CommunityReturnURL)
+                                <input type="submit" value="LOG IN" name="LoginSubmit:Login" class="btn btn-default btn-block login-btn" id="loginSubmitAction" />
+                                <div class="text-left">
+                                    <input type="submit" value="Forgot your password?" name="LoginSubmit:Forgot" class="btn btn-link login-btn-link" id="loginForgotPasswordAction" formnovalidate="formnovalidate" />
+                                </div>
+                            </form>
+                            <div class="text-center login-content-text">
+                                <p class="login-content-text">Current Version - @ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"]</p>
+                                @*<small>Current Version - @ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"]</small><br/>*@
+                                @if (colorScheme.ToLower().Contains("non-prod") || isBamlEnv)
+                                {
+                                    <small> Environment - @environment.ToUpper()</small><br />
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-4"></div>
+                    </div>
+
+                </div>
+
+
+                <div class="row-spacer"></div>
+
+            </div><!-- container -->
+
+            @if (Model != null && Model.ErrorMessage != null && Model.ErrorMessage.Length > 0)
+            {
+                <div class="login-error">
+                    @Html.Raw(Model.ErrorMessage)
+                </div>
+            }
+
+        </div><!-- login-page-wrapper -->
+    </div> <!-- login-page -->
+
+    @Scripts.Render("~/bundles/angularLibraries")
+    @Scripts.Render("~/bundles/app")
+    @Scripts.Render("~/bundles/bootstrap")
+</body>
+
+</html>

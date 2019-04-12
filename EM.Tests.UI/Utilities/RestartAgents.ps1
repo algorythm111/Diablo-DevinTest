@@ -1,0 +1,1 @@
+﻿Restart-Computer -ComputerName "tfsqaauto1.easiadmin.local", "tfsqaauto2.easiadmin.local", "tfsqaauto4.easiadmin.local", "tfsqaauto5.easiadmin.local" -Force -Credential easiadmin\qaauto

@@ -1,0 +1,136 @@
+﻿<div class="container" ng-form="vestingTemplateDetailForm">
+    <div class="row title-bar no-margin">
+        <div class="col-sm-8 pull-left">
+            <h1>
+                <a ui-sref="VestingTemplates" ui-sref-opts="{ reload: true }" class="disabled-gray">Vesting Template</a> <i class="fa fa-angle-right disabled-gray"></i>
+                <span ng-if="ctrl.templateSvc.isNewTemplate" class="ng-cloak">New Vesting Template</span>
+                <span ng-if="!ctrl.templateSvc.isNewTemplate" class="ng-cloak">{{ctrl.templateSvc.templateDetail.scheduleName}}</span>
+            </h1>
+        </div>
+        <div class="col-sm-2 pull-right text-right">
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+
+    <div class="row-spacer"></div>
+
+    <div class="card card-default">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label" for="scheduleName">Template Name</label>
+                        <input type="text" class="form-control input-sm" name="scheduleName" id="scheduleName" maxlength="50" ng-model="ctrl.templateSvc.templateDetail.scheduleName" element-modifier="inputValModifier" required />
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="form form-group">
+                        <label class="control-label" for="description">Description</label>
+                        <input type="text" class="form-control input-sm" name="description" id="description" maxlength="4000" ng-model="ctrl.templateSvc.templateDetail.description" element-modifier="inputValModifier" />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label></label>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" class="form-control input-sm" ng-model="ctrl.templateSvc.templateDetail.isDefault" id="isDefault" />
+                            <label class="form-label" for="isDefault">USE AS DEFAULT</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            SEGMENT #
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            NUMBER
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            UNITS
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            FREQUENCY
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            PERCENT
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="row" ng-repeat="segment in ctrl.templateSvc.templateDetail.vestingTemplateSegments track by $index">
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <input class="form-control input-sm" type="number" ng-model="segment.segmentNumber" min="0" ng-disabled="true" id="segmentNumber-{{$index}}" />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <input class="form-control input-sm" type="number" ng-model="segment.periodicUnits" min="0" id="periodicUnits-{{$index}}" required />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <select id="unit-{{$index}}" name="unit-{{$index}}" class="form-control input-sm"
+                                ng-model="segment.periodicUnitType"
+                                ng-options="type.id as type.value for type in ctrl.templateSvc.templateOptions.units | orderBy : 'value'"
+                                element-modifier="inputValModifier" ng-required="true"></select>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <div class="form form-group">
+                            <select id="frequency-{{$index}}" name="frequency-{{$index}}" class="form-control input-sm"
+                                    ng-model="segment.vestFrequency"
+                                    ng-options="type.value as type.value for type in ctrl.templateSvc.templateOptions.frequencies | orderBy : 'value'"
+                                    element-modifier="inputValModifier" ng-required="true" ></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group" ng-if="!$last">
+                        <input class="form-control input-sm" type="number" ng-model="segment.vestingPercent" min="0" id="vestingPercent-{{$index}}" required ng-change="ctrl.onSharesChange($index)" focus-On="focusTextInput-{{$index}}"/>
+                    </div>
+                    <div class="form form-group" ng-if="$last">
+                        <input class="form-control input-sm" type="number" ng-model="segment.vestingPercent" min="0" id="vestingPercent-last-{{$index}}" required ng-focus="ctrl.addNewSegments($index)" ng-change="ctrl.onSharesChange($index)" />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <button class="btn btn-primary" type="button" id="deleteSegment-{{$index}}" ng-click="ctrl.deleteSegment($index)" ng-if="$index > 0">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="settings-vestingtemplates-seperator">
+            <div class="row">
+                <div class="col-sm-2 col-sm-offset-8">
+                    <div class="form form-group">
+                        <label class="control-label" for="totalpercentage">TOTAL</label>
+                        <input class="form-control input-sm" type="number" min="100" max="100" name="totalpercentage" id="totalpercentage" ng-model="ctrl.totalShares" readonly element-modifier="inputValModifier" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

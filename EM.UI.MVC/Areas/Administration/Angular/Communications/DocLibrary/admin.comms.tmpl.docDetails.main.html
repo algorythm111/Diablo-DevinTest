@@ -1,0 +1,67 @@
+﻿<div class="card-body">
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="oz-upload">File Upload</label>
+                <input type="file" style="display:none;" id="oz-upload" />
+                <file-upload as-element="true" loaded-file="ctrl.docLibSvc.document.file" accepted-types="ctrl.allowedTypes"></file-upload>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="fileName">File Name</label>
+                <label class="description-text" name="fileName" id="fileName">
+                    <i ng-click="ctrl.showDocument()" ng-show="ctrl.docLibSvc.document.fileName !== null && ctrl.docLibSvc.document.fileName !== ''" class="glyphicon glyphicon-eye-open"></i>
+                    {{ctrl.docLibSvc.document.fileName}}
+                </label>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="documentCode">Document Code</label>
+                <label class="description-text" name="documentCode" id="documentCode">{{ctrl.docLibSvc.document.documentCode}}</label>
+            </div>
+        </div>
+    </div>
+    <div class="row row-spacer">
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="documentName">DOCUMENT NAME</label>
+                <input type="text" class="form-control input-sm" name="documentName" id="documentName" element-modifier="inputValModifier" required
+                       ng-model="ctrl.docLibSvc.document.documentName" />
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="documentCategory">DOCUMENT CATEGORY</label>
+                <select name="documentCategories" id="documentCategories" class="input-sm form-control"
+                        element-modifier="inputValModifier" required
+                        ng-model="ctrl.docLibSvc.document.category.id"
+                        ng-options="key*1 as value for (key,value) in ctrl.docLibSvc.options.categories"></select>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="effectiveDate">EFFECTIVE DATE</label>
+                <date-picker-input input-id="effectiveDate" input-name="effectiveDate" is-required="true"
+                                   date-model="ctrl.docLibSvc.document.effectiveDate"></date-picker-input>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="documentDescription">DOCUMENT DESCRIPTION</label>
+                <input type="text" class="form-control input-sm" name="documentDescription" id="documentDescription" element-modifier="inputValModifier"
+                       ng-model="ctrl.docLibSvc.document.documentDescription" />
+            </div>
+        </div>
+        <div class="col-sm-8">
+            <div class="form form-group vertical-align-checkbox">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="mergeTypeDocument"
+                           ng-model="ctrl.docLibSvc.document.mergeTypeDocument" />
+                    <label class="control-label" for="mergeTypeDocument"> Merge tags will be substituted with data when presented in HTML/MS-Word documents only. </label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

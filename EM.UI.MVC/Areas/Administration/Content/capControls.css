@@ -1,0 +1,13 @@
+﻿.capcontrols-grid {
+    height: 250px;
+}
+
+.capcontrols-grid-align-number-header {
+    /*padding-left: 15px;*/
+    text-align: left;
+}
+
+.capcontrols-grid-align-number-cell-left {
+    /*padding-right: 40px;*/
+    text-align: left;
+}

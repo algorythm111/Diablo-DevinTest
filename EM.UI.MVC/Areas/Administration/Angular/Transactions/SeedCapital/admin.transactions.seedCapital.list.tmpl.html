@@ -1,0 +1,13 @@
+﻿<div class="tabbedList" ng-show="seed.isDataLoaded">
+  <list-page actionlist="seed.actionButtonItems"
+             columndefs="seed.columnDefinitions"
+             datapager="seed.dataPager"
+             datatransformer="seed.dataTransformer"
+             enableserverfiltering="'true'"
+             name="Issuances"
+             onclickfunc="seed.onSeedCapitalTransactionClick"
+             selectedrows="seed.selectedIssuances"
+             callingdatapager="seed.setCallingDataPagerFn(theDirFn)"
+             spinnerstatus="seed.service.isGridLoading">
+  </list-page>
+</div>

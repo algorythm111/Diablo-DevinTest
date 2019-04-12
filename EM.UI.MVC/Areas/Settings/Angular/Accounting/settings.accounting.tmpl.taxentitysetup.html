@@ -1,0 +1,62 @@
+﻿<div class="card card-default">
+
+    <div ng-form="taxEntityForm">
+
+        <!-- card header -->
+        <div class="card-heading">
+
+            <div class="row" ng-if="ctrl.safeForReadOnly">
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label" for="taxEntityCode">TAX ENTITY CODE</label>
+                        <input id="taxEntityCode" ng-model="ctrl.taxEntity.taxEntityCode" class="form-control input-sm" name="taxEntityCode" type="text" maxlength="10" element-modifier="inputValModifier" required />
+                    </div>
+                </div>
+
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label for="taxEntityDescription">TAX ENTITY DESCRIPTION</label>
+                        <input id="taxEntityDescription" ng-model="ctrl.taxEntity.taxEntityDescription" class="form-control input-sm" name="taxEntityDescription" type="text" element-modifier="inputValModifier" required />
+                    </div>
+                </div>
+
+
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label for="taxEntityDescription">CORPORATE DEFAULT</label>
+                        <div class="checkbox">
+                            <input type="checkbox" id="corporateDefault" ng-model="ctrl.taxEntity.corporateDefault" />
+                            <label for="corporateDefault"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label></label>
+                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createTaxEntity()">ADD NEW</button>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label></label>
+                        <button type="button" class="form-control input-sm btn btn-primary" ng-disabled="ctrl.selectedRows.length === 0" ng-click="ctrl.deleteSelected()">
+                            DELETE SELECTED
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+        <!-- card body -->
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-12">
+                    <accounting-list options="ctrl.gridOptions" selected="ctrl.selectedRows" savechanges="ctrl.saveChangesFn" rowactionfn="ctrl.showTaxEntityRatesModal"></accounting-list>
+                </div>
+            </div>
+        </div>
+
+</div>

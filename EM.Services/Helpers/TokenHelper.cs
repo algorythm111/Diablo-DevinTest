@@ -1,0 +1,34 @@
+﻿using EM.BusinessLogic.Interfaces.Persistence;
+
+namespace EM.Services.Helpers
+{
+    /// <summary>
+    /// Utilities to aid with token creation
+    /// </summary>
+    public class TokenHelper
+    {
+        private readonly IUserRepository _userRepository;
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="userRepository"></param>
+        public TokenHelper(IUserRepository userRepository)
+        {
+            _userRepository = userRepository;
+        }
+
+        /// <summary>
+        /// Finds the users chosen company + role to find the configurable timeout period for them
+        /// </summary>
+        /// <param name="suid">SUID that should exist in the session table</param>
+        /// <returns>Timeout in seconds</returns>
+        public decimal GetBearerTokenTimeout(string suid)
+        {
+            decimal expectedTimeout = _userRepository.GetWebsiteSessionTimeout(suid);
+            // we are looking up the expected timeout, meaning refresh token. we are passing back the
+            // bearer token timeout which needs to account for the span of time that the refresh lasts longer than bearer.
+            return expectedTimeout;
+        }
+    }
+}

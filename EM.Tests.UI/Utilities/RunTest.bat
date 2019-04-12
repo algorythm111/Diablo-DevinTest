@@ -1,0 +1,1 @@
+﻿"C:\Program Files (x86)\Microsoft Visual Studio\2017\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe" EM.Tests.UI.dll /Settings:localhost-qaintman.runsettings /Tests:OfferingPeriodsDetailPage_TC29079

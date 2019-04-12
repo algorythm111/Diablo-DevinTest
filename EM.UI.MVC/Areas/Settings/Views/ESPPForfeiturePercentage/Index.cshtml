@@ -1,0 +1,25 @@
+﻿
+@{
+    ViewBag.Title = "Forfeiture Percentage";
+    Layout = "~/Areas/Settings/Views/Shared/_EsppSettingsLayout.cshtml";
+}
+
+<div id="settings.esppforfeiturepercentage">
+    <div ng-controller="settingsEsppForfeiturePercentageController as ctrl">
+
+        @*Directive controls list page*@
+        <list-page name="{{ctrl.pageName}}"
+                   datasourcepromise="ctrl.datasourcePromise"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   selectedrows="ctrl.selectedRates"
+                   spinnerstatus="ctrl.spinnerStatus"
+                   usegridalert="'true'"
+                   refreshafterdelfn="ctrl.setRefreshAfterDelFn(theDirFn)"
+                   detailrelativeurl="ctrl.detailRelativeUrl">
+        </list-page>
+
+
+    </div>
+</div>
+

@@ -1,0 +1,38 @@
+﻿(function () {
+    angular.module('settings.accounting').controller('settingsValAssumpController', ctrlFn);
+
+    ctrlFn.$inject = ["accountingSvc", "$scope", "$timeout"];
+    function ctrlFn(accountingSvc, $scope, $timeout) {
+        var vm = this;
+
+        accountingSvc.isInitialized.initialized = true;
+        vm.expectedTermSection = {};
+        vm.expectedTermSection.open = true;
+        vm.dividendSection = {};
+        vm.dividendSection.open = true;
+        vm.volatilitiesSection = {};
+        vm.volatilitiesSection.open = true;
+        vm.pgvSection = {};
+        vm.pgvSection.open = true;
+        vm.peerGroupProfile = {};
+        vm.peerGroupProfile.open = true;
+        vm.toggleAllText = "Collapse All";
+        $timeout(function() {
+            vm.toggleAll();
+        },0);
+        vm.toggleAll = function () {
+            if (vm.toggleAllText == "Collapse All") {
+                vm.expectedTermSection.open = vm.dividendSection.open = vm.volatilitiesSection.open = vm.pgvSection.open = vm.peerGroupProfile.open = false;
+                vm.toggleAllText = "Expand All";
+            } else {
+                vm.expectedTermSection.open = vm.dividendSection.open = vm.volatilitiesSection.open = vm.pgvSection.open = vm.peerGroupProfile.open = true;
+                vm.toggleAllText = "Collapse All";
+            }
+        }
+
+        $scope.$on('AnExpectedTermAdded', function () {
+            $scope.$broadcast('refreshVolatilityRates');
+        });
+
+    }
+})();

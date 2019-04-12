@@ -1,0 +1,61 @@
+﻿using System;
+using System.Web.Mvc;
+using System.Web.Optimization;
+
+namespace EM.UI.MVC.Areas.Administration
+{
+    public class AdministrationAreaRegistration : AreaRegistration 
+    {
+        public override string AreaName => "Administration";
+
+        public override void RegisterArea(AreaRegistrationContext context) 
+        {
+            RegisterBundles(BundleTable.Bundles);
+            RegisterRoutes(context);
+        }
+
+        private void RegisterRoutes(AreaRegistrationContext context)
+        {
+            // Conventional routing is disabled in favor of attribute based routing
+            //context.MapRoute(
+            //    "Administration_default",
+            //    "Administration/{controller}/{action}/{id}",
+            //    new { action = "Index", id = UrlParameter.Optional }
+            //);
+        }
+
+        private void RegisterBundles(BundleCollection bundles)
+        {
+            if (bundles == null) { throw new ArgumentNullException(nameof(bundles)); }
+
+            // Scripts needed for this Area
+            bundles.Add(new ScriptBundle("~/bundles/js/Administration/")
+                         .Include("~/Areas/Administration/Angular/Grants/admin.grants.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/Grants", "*.js", true)
+                         .Include("~/Areas/Administration/Angular/Communications/admin.comms.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/Communications", "*.js", true)
+                         .Include("~/Areas/Administration/Angular/Transactions/admin.transactions.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/Transactions", "*.js", true)
+                         .Include("~/Areas/Administration/Angular/ESPPOfferingPeriods/admin.esppOfferingPeriods.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/ESPPOfferingPeriods", "*.js", true)
+                         .Include("~/Areas/Administration/Angular/Status/admin.status.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/Status", "*.js", true)
+                         .Include("~/Areas/Administration/Angular/Participants/admin.part.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/Participants", "*.js", true)
+                        .Include("~/Areas/Administration/Angular/ESPPDispositions/admin.esppDispositions.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/ESPPDispositions", "*.js", true)
+                        .Include("~/Areas/Administration/Angular/ESPPTransactions/admin.esppTransactions.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/ESPPTransactions", "*.js", true)
+                        .Include("~/Areas/Administration/Angular/ESPPEnrollments/admin.esppEnrollments.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/ESPPEnrollments", "*.js", true)
+                        .Include("~/Areas/Administration/Angular/ESPPNotifications/admin.esppNotifications.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/ESPPNotifications", "*.js", true)
+                        .Include("~/Areas/Administration/Angular/ESPPProviders/admin.esppProviders.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/ESPPProviders", "*.js", true));
+            // CSS needed for this area
+            bundles.Add(new StyleBundle("~/Administration/css")
+                .IncludeDirectory("~/Areas/Administration/Content/", "*.css", true));
+
+        }
+    }
+}

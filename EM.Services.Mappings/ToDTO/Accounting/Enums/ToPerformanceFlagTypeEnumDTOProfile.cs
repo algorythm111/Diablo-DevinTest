@@ -1,0 +1,20 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Accounting.Enums;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.ToDTO.Accounting.Enums
+{
+    /// <summary>
+    /// PerformanceFlagType to string
+    /// </summary>
+    public class ToPerformanceFlagTypeEnumDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper Configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<PerformanceFlagType, string>().ConvertUsing(src => src.GetDescription());
+        }
+    }
+}

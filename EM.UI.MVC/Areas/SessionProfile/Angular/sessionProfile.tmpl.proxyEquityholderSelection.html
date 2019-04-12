@@ -1,0 +1,52 @@
+﻿<treasure-overlay-spinner active='ctrl.profile.spinner.proxyequityholder.active'>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="FormHdr">Proxy Equityholder</div>
+            <div class="FormInstr">
+                Please enter the name or equityholder code (participant ID) of the participant below.  A list will automatically populate if the name or equityholder code matches.
+            </div>
+            <div>
+                <form class="form-inline ProfileForm">
+                    <div class="form-group">
+                        <label for="proxyEquityholderChoice" class="FormLbl">Proxy Equityholder:</label>
+                        <input type="text"
+                               ng-model="ctrl.profile.proxyEquityholderChoice"
+                               placeholder="Search Equityholder Names"
+                               uib-typeahead="eq.id as (eq.firstName + ' ' + eq.lastName + ' (' +eq.equityHolderCode+')') for eq in ctrl.profile.getProxyEqList($viewValue)"
+                               typeahead-loading="ctrl.loadingProxyEq"
+                               typeahead-no-results="ctrl.noResultsForProxyEq"
+                               typeahead-wait-ms="500"
+                               typeahead-min-length="1"
+                               typeahead-select-on-blur="true"
+                               typeahead-input-formatter="ctrl.profile.equityholderTypeAheadFormat($model)"
+                               class="form-control"
+                               tabindex="1"
+                               autofocus
+                               style="width:30rem">
+                    </div>
+
+
+                    <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+                    <button class="FormSubmitLink btn-link"
+                       ng-click="(ctrl.profile.proxyEquityholderChoice == null || ctrl.profile.proxyEquityholderChoice == '') || ctrl.profile.selectProxyEquityholder()"
+                       tooltip="Invalid Proxy Equityholder!  Please choose a Proxy Equityholder from the dropdown"
+                       tooltip-placement="right"
+                       tooltip-trigger="mouseenter"
+                       tooltip-enable="ctrl.profile.proxyEquityholderChoice == null || ctrl.profile.proxyEquityholderChoice == ''"
+                       tabindex="2"
+                       href="">
+                        Continue
+                    </button>
+                    <div style="margin-left:14rem">
+                        <div ng-show="ctrl.loadingProxyEq"><i class="fa fa-circle-o-notch fa-spin"></i> Searching...</div>
+                        <div ng-show="ctrl.noResultsForProxyEq">
+                            <i class="glyphicon glyphicon-remove"></i> No Results Found
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</treasure-overlay-spinner>
+
+<uib-alert ng-repeat="alert in ctrl.alerts" type="{{alert.type}}" close="ctrl.closeAlert($index)">{{alert.msg}}</uib-alert>

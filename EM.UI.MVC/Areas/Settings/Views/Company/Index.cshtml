@@ -1,0 +1,66 @@
+﻿@{
+    ViewBag.Title = "Company";
+    Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
+}
+
+<div id="settings.company">
+    <div ng-controller="settingsCompanyHeaderController as headerCtrl">
+
+        <div class="container-fluid title-bar-container" ng-cloak>
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8 pull-left">
+                    <h1>
+                        <!-- TODO: Make disabled gray classes-->
+                        <span class="disabled-gray">Company Name</span>
+                        <i class="fa fa-angle-right disabled-gray"></i>
+                        <span class="ng-cloak">{{headerCtrl.companySvc.company.companyName}}</span>
+                    </h1>
+                </div>
+
+                <!-- actions -->
+                <div class="col-sm-2 pull-right text-right">
+                    <actions-dropdown action-list="headerCtrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+            <div class="row static-third-row-tall">
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+            <div class="row static-second-row-tall">
+                <div class="col-sm-12">
+
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.COMPANY.GENERAL') > 0"
+                            ng-class="headerCtrl.companySvc.validationContext.generalForm || !headerCtrl.companySvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" ui-sref="General" ui-sref-active="tab-title-active" data-target="#/General">General</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.COMPANY.BROKER') > 0"
+                            ng-class="headerCtrl.companySvc.validationContext.brokerForm || !headerCtrl.companySvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" ui-sref="BrokerList" ui-sref-active="tab-title-active" data-target="#/BrokerList">Brokers</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL') > 0"
+                            ng-class="headerCtrl.companySvc.validationContext.configpptPortalForm || !headerCtrl.companySvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" ui-sref="ConfigureParticipantPortal" ui-sref-active="tab-title-active" data-target="#/ConfigureParticipantPortal">Configure Participant Portal</a>
+                        </li>
+                    </ul>
+
+                </div>
+            </div>
+        </div><!-- End title bar -->
+
+        <div class="row-spacer"></div>
+        <div class="container static-header-view-container">
+            <treasure-overlay-spinner active="!headerCtrl.companySvc.isInitialized.initialized">
+                <div class="row">
+                    <div class="col-sm-12">
+
+                        <div ui-view></div>
+
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+
+    </div>
+</div>

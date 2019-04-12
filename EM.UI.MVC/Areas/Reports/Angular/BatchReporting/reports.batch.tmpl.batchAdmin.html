@@ -1,0 +1,11 @@
+﻿<div ui-view="main">
+    <div ng-if="ctrl.batchReportSvc.isInitialized.initialized" class="tabbedList">
+        <list-page name="{{ctrl.pageName}}"
+                   datasourcepromise="ctrl.datasourcePromise"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   selectedrows="selectedRows.rows"
+                   onclickfunc="ctrl.viewDetail">
+        </list-page>
+    </div>
+</div>

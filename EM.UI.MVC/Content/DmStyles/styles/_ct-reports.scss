@@ -1,0 +1,100 @@
+﻿@import "ct-colors";
+
+// DEFER: probably more IDs and fewer classes when this is perfectly re-factored
+#ct-panel-report {
+
+    #ct-panel-report-overview {
+        background-color: #FFFFFF;
+        margin-top: 15px;
+        padding: 0px 0px 10px 10px;
+        border: 1px solid lightgray;
+
+        ct-loading {
+            font-size: 18px;    // to match the <h1> of the title
+        }
+    }
+
+    // The tab-content is synonomous with the "details", i.e. everything that follows below the overview
+    #ct-panel-report-tab-content {
+        background-color: $panelContentBackground;
+        margin-top: 10px;
+    }
+    #ct-panel-report-tab-content li > a {
+        background-color: $panelContentBackground;
+        border: none;
+        &:link,
+        &:visited,
+        &:active {
+            background-color: $panelContentBackground;
+            border: none;
+        }
+        &:hover {
+            background-color: $sectionContentBackground;
+        }
+    }
+    #ct-panel-report-tab-content li.active {
+            background-color: $panelContentBackground;
+            font-weight: bold; 
+            border-bottom: $borderBottomTab;
+    }
+
+    #ct-report-details-people, #ct-report-details-activity {
+        padding: 20px;
+    }
+    #ct-report-details-people {
+        background-color: $peopleContentBackground;
+        border-top: none;
+        border-left: 1px solid lightgray;
+        border-bottom: 1px solid lightgray;
+        border-right: 1px solid lightgray;
+    }
+    #ct-report-details-activity  {
+        background-color: $activityContentBackground;
+        border-top: none;
+        border-left: 1px solid lightgray;
+        border-bottom: 1px solid lightgray;
+        border-right: 1px solid lightgray;
+    }
+    .ct-section-row, #ct-related-files-header, .ct-related-file-row {
+        background-color: $sectionContentBackground;
+        border-top: none;
+        border-right: 1px solid lightgray;
+        border-bottom: 1px solid lightgray;
+        border-left: 1px solid lightgray;
+    }
+    .ct-section-row {
+        padding: 10px 20px;
+    }
+    #ct-related-files-header, .ct-related-file-row {
+        padding: 10px;
+    }
+    // DEFER: check or redo color(s) when used
+    /*.ct-section-status-link {
+        color: $progressGood;
+        font-size: .8em;
+    }*/
+    .ct-report-image {
+        color: $reportTitle;
+        font-size: 3em;
+    }
+    .ct-section-image {
+        color: $reportTitle;
+        font-size: 1.5em;
+    }
+    // DEFER: check or redo color(s) when used
+    /*.ct-section-title {
+        color: $reportTitle;
+        font-size: 1em;
+    }*/
+    .ct-related-file-title {
+        color: $reportTitle;
+        font-size: 1em;
+    }
+    .ct-report-details-action-area {
+        padding-bottom: 20px;
+    }
+
+    .ct-report-image:hover, .ct-report-title:hover {
+        text-decoration: none;
+    }
+}

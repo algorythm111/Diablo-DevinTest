@@ -1,0 +1,12 @@
+﻿<treasure-overlay-spinner active='ctrl.profile.spinner.startProfileSetup.active'>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="FormHdr">Loading...
+            </div>
+            <div class="FormInstr">
+            </div>
+        </div>
+    </div>
+</treasure-overlay-spinner>
+
+<uib-alert ng-repeat="alert in ctrl.alerts" type="{{alert.type}}" close="ctrl.closeAlert($index)">{{alert.msg}}</uib-alert>

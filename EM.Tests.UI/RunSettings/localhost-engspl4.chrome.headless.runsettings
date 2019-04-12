@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <TestRunParameters>
+    <Parameter name="TargetEnv" value="engspl4" />
+    <Parameter name="Browser" value="chrome" />
+    <Parameter name="BrowserMode" value="headless" />
+    <Parameter name="BaseUrl" value="http://localhost/" />
+  </TestRunParameters>
+</RunSettings>

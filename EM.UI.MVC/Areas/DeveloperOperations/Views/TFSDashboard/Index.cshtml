@@ -1,0 +1,87 @@
+﻿@{
+    ViewBag.Title = "TFS Dashboard";
+    Layout = "~/Areas/DeveloperOperations/Views/Shared/_DeveloperOperationsLayout.cshtml";
+}
+<div id="tfsdashboard" >
+    <div class="container-fluid" ng-controller="tfsDashBoardHeaderController as ctrl" ng-cloak>
+        <div class="row">
+            <div class="col-sm-9">
+                <div class="master-detail master-20-80">
+                    <div class="col-sm-4 master">
+                        <div class="master-body" style="overflow: hidden;">
+                            <div class="master-item">
+                                <div class="align-center">
+                                    <i class="fa fa-play align-center" ng-click="ctrl.startInterval()" ng-if="!ctrl.playing"></i>
+                                    <i class="fa fa-pause align-center" ng-click="ctrl.stopInterval()" ng-if="ctrl.playing"></i>
+                                </div>
+                            </div>
+                            <div ng-repeat="team in ctrl.teams track by $index">
+                                <div class="master-item" ng-class="{'selected-item': ctrl.currentMasterSelectedItemIndex == $index}" ng-click="ctrl.loadTeam(team.code, $index)">
+                                    {{team.name}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-8 detail">
+                        <div class="detail-body" style="overflow: hidden;">
+                            <div class="row" >
+                                <div class="col-sm-9">
+                                    <nvd3 options="ctrl.options" data="ctrl.data"></nvd3>
+                                </div>
+                                <div class="col-sm-9 ericOverlay" style="height: 50px; top:300px;" ng-if="!ctrl.ready">
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3" style="height: 520px; overflow: scroll;">
+                <div>Release Name : <a href="{{ctrl.release.url}}" target="_blank">{{ctrl.release.releaseName}}</a></div>
+                <div>Author : {{ctrl.release.author}}</div>
+                <div>Time: {{ctrl.release.timeStamp}}</div>
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th>Environment</th>
+                        <th>Deploy Status</th>
+                    </tr>
+                    </thead>
+                    <tr ng-repeat="environment in ctrl.release.environments">
+                        <td>{{environment.name}}</td>
+                        <td ng-if="environment.status === 'Not Started'">{{environment.status}}</td>
+                        <td ng-if="environment.status === 'inProgress'"><i class="fa fa-refresh fa-spin"></i></td>
+                        <td ng-if="environment.status === 'succeeded'"><i class="fa fa-check-circle"></i></td>
+                        <td ng-if="environment.status === 'canceled'"><i class="fa fa-ban"></i></td>
+                        <td ng-if="environment.status === 'rejected'"><i class="fa fa-eject"></i></td>
+                        <td ng-if="environment.status === 'queued'"><i class="fa fa-list"></i></td>
+                        <td ng-if="environment.status === 'scheduled'"><i class="fa fa-calendar-check"></i></td>
+                        <td ng-if="environment.status === 'partiallySucceeded'"><i class="fa fa-exclamation-circle"></i></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div class="row" style="height: 325px; overflow: scroll">
+            <div >
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th></th>
+                        <th>Author</th>
+                        <th>Time Stamp</th>
+                        <th>Comment</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr ng-repeat="changeset in ctrl.changeSets">
+                        <td ng-class="{'flash' : changeset.justAdded}"><img width="20" height="20" src="{{changeset.imageUrl}}"/></td>
+                        <td ng-class="{'flash' : changeset.justAdded}">{{changeset.author}}</td>
+                        <td ng-class="{'flash' : changeset.justAdded}">{{changeset.timeStamp}}</td>
+                        <td ng-class="{'flash' : changeset.justAdded}">{{changeset.comment}}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

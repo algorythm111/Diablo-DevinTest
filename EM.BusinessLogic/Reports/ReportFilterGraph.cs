@@ -1,0 +1,28 @@
+﻿using System.Collections.Generic;
+
+namespace EM.BusinessLogic.Reports
+{
+    public class ReportFilterGraph
+    {
+        public bool IsSummary { get; set; }
+        public string ReportCode { get; set; }
+        public bool IsBirtReport { get; set; }
+        public bool IsCustomBirt { get; set; }
+        public bool UseLegacyReport { get; set; }
+        public bool IncludeCSV { get; set; }
+        public bool EmailOnComplete { get; set; }
+        public string EmailAddress { get; set; }
+
+        public List<ReportFilter> Filters { get; set; }
+
+        public ReportFilterGraph()
+        {
+            Filters = new List<ReportFilter>();
+        }
+
+        public void Update(string reportCode, string filtersXml)
+        {
+            ReportCode = reportCode;
+        }
+    }
+}

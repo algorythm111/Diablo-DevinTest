@@ -1,0 +1,65 @@
+@import '_type.scss';
+@import '_bootstrapvariables.scss';
+
+$certent-card:      #E4E4E4 !default;
+
+.card{
+  background-color:white;
+  border-style: solid;
+  border-color: $certent-card;
+  border-width:1px;
+  border-radius:5px;
+  margin-bottom:1rem;
+}
+$card-padding: 1rem;
+.card-header, .card-heading{
+  @include txt-section-title;
+  border-bottom-width:1px;
+  border-bottom-color:$certent-card;
+  border-bottom-style:solid;
+  padding:$card-padding;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  > i {
+      color: $certent-primary;
+  }
+}
+
+/*
+
+#news-carousel{
+    height: 100%;
+    top: auto;
+    .carousel-indicators{
+        li{
+            background-color: $gray-lighter;
+        }
+        .active{
+            background-color: $certent-primary;
+        }
+    }
+}
+
+.carousel-control.right, .carousel-control.left{
+    background: none;
+    background-image: none;
+    .glyphicon {
+        color:$certent-primary;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+}*/
+.card-body{
+  padding:$card-padding;
+  .list-group-item {
+      width: 100%;
+      margin-bottom: 10px;
+      list-style: none;
+      box-shadow: 0 0 2px 3px $certent-background;
+  }
+}
+
+.card-heading .dropdown-menu {
+    top: 24px;
+}
+

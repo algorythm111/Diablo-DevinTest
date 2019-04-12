@@ -1,0 +1,86 @@
+﻿@model EM.UI.MVC.Models.Menus.MenuWrapperViewModel
+
+@* THIS CODE IS IN PRODUCTION - DO NOT MODIFY!!!
+    There is an alternate login sequence with a new UI that will be released Summer 2016 *@
+
+<link href="/sys/css/easi.navisearch.css?12.12.3" type="text/css" rel="stylesheet" />
+<nav class="navbar-default navbar-static-top">
+
+    <div class="container-fluid">
+        <!-- header -->
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                @foreach (var item in Model.Menus)
+                {
+                    <span class="icon-bar"></span>
+                }
+            </button>          
+        </div>
+
+        <!-- actual nav items. -->
+        <div class="navbar-collapse collapse">
+            <ul class="nav navbar-nav nav-pills">
+
+                @foreach (var item in Model.Menus)
+                {
+                    if (item.Children.Count > 0)
+                    {
+                        <li class="dropdown">
+                            <a href="#" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">@item.Caption<span class="caret"></span></a>
+                            <ul class="dropdown-menu">
+                                @foreach (var childItem in item.Children)
+                                {
+                                    if (childItem.UseOldSite)
+                                    {
+                                        <li>@Html.ActionLink(childItem.Caption, "Redirector", "Header", new {url = childItem.OldSiteURL }, null)</li>
+                                    }
+                                    else if (childItem.UseExternalSite)
+                                    {
+                                        <li><a href="@childItem.ExternalURL" target="_blank">@childItem.Caption</a></li>
+                                    }
+                                    else
+                                    {
+                                        <li>@Html.ActionLink(childItem.Caption, childItem.Action, childItem.Controller, new {Area = childItem.Area}, null)</li>
+                                    }
+                                }
+                            </ul>
+                        </li>
+                    } 
+                    else
+                    {
+                        if (item.UseOldSite)
+                        {
+                            <li>@Html.ActionLink(item.Caption, "Redirector", "Header", new {url = item.OldSiteURL }, new {@class = "navbar-item"})</li>
+                        }
+                        else
+                        {
+                            <li>@Html.ActionLink(item.Caption, item.Action, item.Controller, new {Area = item.Area}, new {@class = "navbar-item"})</li>
+                        }
+                    }
+
+                }
+
+                @if (Model.HasMultipleRoles)
+                {
+                    <li><a href="@Url.Action("LegacyProfileSetup", "Profile", new {area = "SessionProfile"})#/roleSelection" class="navbar-item">Change Role</a></li>
+                }
+
+                @if (Model.HasMultipleCompanies)
+                {
+                    <li><a href="@Url.Action("LegacyProfileSetup", "Profile", new {area = "SessionProfile"})#/companySelection" class="navbar-item">Change Company</a></li>
+                }
+
+                @if (Model.ShowCommunity)
+                {
+                    <li><a href="http://community.certent.com/p/us/in" class="navbar-item">Community</a></li>
+                }
+                
+            </ul>
+            <ul class="nav navbar-nav navbar-right">
+                <li id="horizontalNav">&nbsp;</li>
+             </ul>
+        </div>
+
+
+    </div>
+</nav>

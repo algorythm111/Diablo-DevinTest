@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package>
+  <metadata>
+    <id>EM.Utilities</id>
+    <version>1.0.0.0</version>
+    <title>EM Utilities</title>
+    <authors>Certent Inc.</authors>
+    <owners>Certent Inc.</owners>
+    <licenseUrl>http://www.certent.com/</licenseUrl>
+    <projectUrl>http://www.certent.com/</projectUrl>
+    <iconUrl>https://packages.disclosurenet.com:442/CertentPackage.png</iconUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>EM Utilities</description>
+    <releaseNotes>Package that contains EM Utilities.</releaseNotes>
+    <copyright>Copyright 2019</copyright>
+    <tags>EM Utilities</tags>
+  </metadata>
+  <files>
+    <file src="EM.Utilities.dll" target="lib\net45\EM.Utilities.dll" />
+    <file src="EM.Utilities.pdb" target="lib\net45\EM.Utilities.pdb" />
+  </files>
+</package>

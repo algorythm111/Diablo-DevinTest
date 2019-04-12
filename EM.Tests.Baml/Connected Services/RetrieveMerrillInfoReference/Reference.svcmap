@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" ID="013adb1b-8159-4ee9-97e3-e0213ff0e6d2" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <GenerateTaskBasedAsynchronousMethod>true</GenerateTaskBasedAsynchronousMethod>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings />
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>true</ReferenceAllAssemblies>
+    <ReferencedAssemblies />
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="https://qaintmanservicesbaml.certent.com/Partner/Soap/Baml/RetrieveMerrillInfo.svc" Protocol="http" SourceId="1" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="RetrieveMerrillInfo.xsd" MetadataType="Schema" ID="0078d6c5-5c1e-435b-9d9b-375cb57cc8c8" SourceId="1" SourceUrl="https://qaintmanservicesbaml.certent.com/Partner/Soap/Baml/RetrieveMerrillInfo.svc?xsd=xsd0" />
+    <MetadataFile FileName="RetrieveMerrillInfo.disco" MetadataType="Disco" ID="cb5cd8f7-75f6-4a98-8ab3-574e9876d5fc" SourceId="1" SourceUrl="https://qaintmanservicesbaml.certent.com/Partner/Soap/Baml/RetrieveMerrillInfo.svc?disco" />
+    <MetadataFile FileName="RetrieveMerrillInfo.wsdl" MetadataType="Wsdl" ID="61ee8290-989e-4481-a7ae-e80423ea6afa" SourceId="1" SourceUrl="https://qaintmanservicesbaml.certent.com/Partner/Soap/Baml/RetrieveMerrillInfo.svc?wsdl" />
+    <MetadataFile FileName="RetrieveMerrillInfo1.wsdl" MetadataType="Wsdl" ID="afe0ce63-c367-4b15-9578-d4cbb04ae41a" SourceId="1" SourceUrl="https://qaintmanservicesbaml.certent.com/Partner/Soap/Baml/RetrieveMerrillInfo.svc?wsdl=wsdl0" />
+    <MetadataFile FileName="RetrieveMerrillInfo1.xsd" MetadataType="Schema" ID="4feea578-a9fb-45d4-91a0-8ef158a4ec0c" SourceId="1" SourceUrl="https://qaintmanservicesbaml.certent.com/Partner/Soap/Baml/RetrieveMerrillInfo.svc?xsd=xsd1" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>

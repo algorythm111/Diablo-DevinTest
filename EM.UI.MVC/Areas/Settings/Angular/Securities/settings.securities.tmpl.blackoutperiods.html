@@ -1,0 +1,18 @@
+﻿
+<div ng-form="blackoutPeriodForm">
+    <div class="row">
+        <div class="col-sm-12">
+            <list-page name="{{ctrl.pageName}}"
+                       class="tabbedList"
+                       datasourcepromise="ctrl.datasourcepromise"
+                       actionlist="ctrl.actionList"
+                       columndefs="ctrl.columnDefs"
+                       spinnerstatus="ctrl.spinnerStatus"
+                       selectedrows="selectedBlackoutPeriods.rows"
+                       refreshafterdelfn="ctrl.setRefreshAfterDelFn(theDirFn)"
+                       onclickfunc="ctrl.editBlackoutPeriod"
+                       excludeexport="true">
+            </list-page>
+        </div>
+    </div>
+</div>

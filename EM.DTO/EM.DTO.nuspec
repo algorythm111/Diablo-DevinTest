@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package>
+  <metadata>
+    <id>EM.DTO</id>
+    <version>1.0.0.0</version>
+    <title>EM DTO</title>
+    <authors>Certent Inc.</authors>
+    <owners>Certent Inc.</owners>
+    <licenseUrl>http://www.certent.com/</licenseUrl>
+    <projectUrl>http://www.certent.com/</projectUrl>
+    <iconUrl>https://packages.disclosurenet.com:442/CertentPackage.png</iconUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>EM DTO</description>
+    <releaseNotes>Package that contains EM DTOs.</releaseNotes>
+    <copyright>Copyright 2019</copyright>
+    <tags>EM DTO</tags>
+  </metadata>
+  <files>
+    <file src="EM.DTO.dll" target="lib\net45\EM.DTO.dll" />
+    <file src="EM.DTO.pdb" target="lib\net45\EM.DTO.pdb" />
+  </files>
+</package>

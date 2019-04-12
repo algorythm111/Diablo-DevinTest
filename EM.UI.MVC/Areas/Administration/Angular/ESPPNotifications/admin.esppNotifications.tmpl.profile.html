@@ -1,0 +1,58 @@
+﻿<div ng-form="profileForm">
+    <div class="card card-body">
+        <treasure-overlay-spinner active="!ctrl.initialized">
+
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label" for="">NOTIFICATION MASTER SWITCH</label>
+                        <div class="radio radio-primary">
+                            <input type="radio" id="notificationsEnabled" name="notificationsEnabled" ng-model="ctrl.profileData.notificationsEnabled" ng-value="true">
+                            <label class="control-label" for="notificationsEnabled">Notifications are enabled</label>
+                        </div>
+                        <div class="radio radio-primary">
+                            <input type="radio" id="notificationsDisabled" name="notificationsDisabled" ng-model="ctrl.profileData.notificationsEnabled" ng-value="false">
+                            <label class="control-label" for="notificationsDisabled">Notifications are disabled</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-2 col-sm-offset-7 pull-right">
+                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+            <div class="row row-spacer"></div>
+
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label" for="defaultFromAddress">DEFAULT FROM ADDRESS</label>
+                        <input type="email" class="form-control input-sm" id="defaultFromAddress" name="defaultFromAddress" ng-model="ctrl.profileData.defaultFromAddress"
+                               element-modifier="inputValModifier"/>
+                    </div>
+                </div>
+            </div>
+            <div class="row row-spacer"></div>
+
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label" for="">ENABLE RECIPIENTS</label>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="enableSendToParticipant" name="enableSendToParticipant" ng-model="ctrl.profileData.enableSendToParticipant"/>
+                            <label class="control-label" for="enableSendToParticipant">Participants</label>
+                        </div>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="enableSendToRole" name="enableSendToRole" ng-model="ctrl.profileData.enableSendToRole"/>
+                            <label class="control-label" for="enableSendToRole">Specific Role</label>
+                        </div>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="enableSendToEmail" name="enableSendToEmail" ng-model="ctrl.profileData.enableSendToEmail" ng-value="true"/>
+                            <label class="control-label" for="enableSendToEmail">Specific Email Address</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </treasure-overlay-spinner>
+    </div>
+</div>

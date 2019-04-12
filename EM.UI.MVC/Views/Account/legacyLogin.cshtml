@@ -1,0 +1,110 @@
+﻿@using System.Web.Optimization
+@model EM.UI.MVC.Models.Login.LoginUserViewModel
+
+@{
+    Layout = null;
+}
+
+@* THIS CODE IS IN PRODUCTION - DO NOT MODIFY!!!
+   There is an alternate login sequence with a new UI that will be released Summer 2016 *@
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Certent</title>
+    <link rel="icon" href="@Url.Content("~/content/favicon.ico")" />
+    @Styles.Render("~/Content/legacyCss")
+    <link rel="stylesheet" href="@Url.Content("~/content/validation.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/content/legacystyles/areas/login-legacy.min.css")"/>
+    @foreach (var css in Model.CustomCSS)
+    {
+        <link rel="stylesheet" type="text/css" href="@css" />
+    }
+    <script src="~/Scripts/suppress-login-error.js"></script>
+    <script src="~/Scripts/clear-url-hash.js"></script>
+</head>
+<body class="login-body">
+    <div class="container">
+        <div class="login-form">
+            <div class="row">
+                <div class="col-md-4 col-xs-2"></div> <!-- outer spacer -->
+                <div class="col-md-4 col-xs-8">
+                    <!--[if lt IE 9]>
+                            <div class="ei-msg-alert" style="text-align:center">
+                                <div class="ei-icon ei-icon--msg-alert"></div>
+                                <div class="ei-msg-alert-content">
+                          <p><span class="ui-icon ui-icon-alert" style="float: left; margin-right: .3em; margin-top:.2em;"></span>
+                          <strong>Warning:</strong> You are using an old version of Internet Explorer
+                                        that is no longer supported by Certent. This may cause the site to display improperly or not at all. We highly recommend you consider downloading
+                    either the latest <a href="http://windows.microsoft.com/en-US/internet-explorer/products/ie/home" target="_blank">Internet Explorer from Microsoft</a> or
+                    <a href="https://www.google.com/chrome" target="_blank">Google Chrome from Google</a>. 
+                        <div><b>If you are using IE 9 or higher and seeing this message, please turn off compatibility mode.</b></div>
+                            </div>
+                         </div>
+            <![endif]-->
+
+
+
+                    <!-- main form spacer -->
+                    <img class="center-block login-form-logo" 
+                         src="@Url.Content("/images/logo-certent-pg-header-bgFFFFFF.jpg")">
+
+                    <div class="panel panel-default login-panel">
+                        <!-- main form container -->
+                        <div class="panel-body">
+                            <!-- panel body contents -->
+                            <div class="row">
+                                <div class="col-xs-2"></div> <!-- inner spacer -->
+                                <div class="col-xs-8">
+                                    <p>
+                                        Please enter your Login ID and Password. Click 'Log In'.
+                                    </p>
+                                    <form action="" method="POST">
+                                        @Html.AntiForgeryToken()
+                                        @Html.ValidationSummary(true, "", new { @class = "text-danger", @id="loginValidationSummary" })
+                                        <div class="form-group">
+                                            @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", @placeholder = "Username", @id="loginUserName"})
+                                            @Html.ValidationMessageFor(m => m.UserName, "Username is required", new { @class = "text-danger", @id="loginUserNameValidationMsg" })
+                                        </div>
+                                        <div class="form-group">
+                                            @Html.PasswordFor(m => m.Password, new { @class = "form-control", @placeholder = "Password", @id="loginPassword" })
+                                            @Html.ValidationMessageFor(m => m.Password, "Password is required", new { @class = "text-danger", @id="loginPasswordValidationMsg" })
+                                        </div>
+                                        @Html.HiddenFor(x => x.CommunityReturnURL)
+                                        <div class="form-group">
+                                            <input type="submit" value="LOG IN" name="LoginSubmit:Login" class="btn btn-default btn-block login-btn" id="loginSubmitAction" onclick="SuppressErrorText()"/>
+                                        </div>
+                                        <div class="text-center login-link">
+                                            <input type="submit" value="Change Password" name="LoginSubmit:Change" class="btn btn-link" id="loginChangePasswordAction" formnovalidate="formnovalidate" />
+                                        </div>
+                                        <div class="text-center login-link">
+                                            <input type="submit" value="Forgot Password" name="LoginSubmit:Forgot" class="btn btn-link" id="loginForgotPasswordAction" formnovalidate="formnovalidate"  />
+                                        </div>
+                                    </form>
+
+                                </div>
+
+                                <div class="col-xs-2"></div> <!-- inner spacer -->
+                            </div>
+                        </div> <!-- end panel body -->
+                    </div> <!-- end main form container-->
+                    @if (Model != null && Model.ErrorMessage != null && Model.ErrorMessage.Length > 0)
+                    {
+                    <div class="login-error">
+                        @Html.Raw(Model.ErrorMessage)
+                    </div>
+                    }
+                </div> <!-- end main form spacer -->
+                <div class="col-md-4 col-xs-2"></div> <!-- outer spacer -->
+            </div> <!-- end row-->
+            <img ID="imgVersion" src="/images/blank.gif" AlternateText="@Model.VersionInfo" style="width: 8px">
+        </div>
+    </div><!--End container -->
+        
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/bootstrap")
+</body>
+</html>

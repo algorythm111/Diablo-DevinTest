@@ -1,0 +1,66 @@
+﻿@{
+    ViewBag.Title = "Performance Monitor";
+    Layout = "~/Areas/DeveloperOperations/Views/Shared/_DeveloperOperationsLayout.cshtml";
+}
+
+
+<div id="developerOperations">
+    <div ng-controller="developerOperationsHeaderController as headerCtrl">
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8 pull-left">
+                    <h1>
+                        <!-- TODO: Make disabled gray classes-->
+                        <a style="color: gray">Performance Monitor</a>
+                    </h1>
+                </div>
+            </div>
+
+            <div class="row static-third-row">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+
+
+            <div class="row static-second-row">
+                <div class="col-sm-12">
+
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation">
+                            <a role="tab" ui-sref="CacheLoads" ui-sref-active="tab-title-active">Cache Loads</a>
+                        </li>
+                        <!--
+                        <li role="presentation">
+                            <a role="tab" ui-sref="DailyDetail" ui-sref-active="tab-title-active">Daily Detail</a>
+                        </li>
+                        <li role="presentation">
+                            <a role="tab" ui-sref="DailySummary" ui-sref-active="tab-title-active">Daily Summary</a>
+                        </li>
+                        -->
+                        <li role="presentation">
+                            <a role="tab" ui-sref="FileTransfers" ui-sref-active="tab-title-active">File Transfers</a>
+                        </li>
+                        <li role="presentation">
+                            <a role="tab" ui-sref="BrokerActivityDateRange" ui-sref-active="tab-title-active">Broker Activity (Date Range)</a>
+                        </li>
+                        <li role="presentation">
+                            <a role="tab" ui-sref="BrokerActivityDailyDetail" ui-sref-active="tab-title-active">Broker Activity (Daily Detail)</a>
+                        </li>
+                        <li role="presentation">
+                            <a role="tab" ui-sref="HrpcActivity" ui-sref-active="tab-title-active">HRPC Activity</a>
+                        </li>
+                        <li role="presentation">
+                            <a role="tab" ui-sref="DailyGraphs" ui-sref-active="tab-title-active">DailyGraphs</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div><!-- End title bar -->
+        <div class="static-third-row-tall">
+            <div ui-view></div>
+
+        </div>
+    </div>
+</div>

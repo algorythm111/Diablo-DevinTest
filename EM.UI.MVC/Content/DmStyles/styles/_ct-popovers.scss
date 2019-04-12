@@ -1,0 +1,44 @@
+﻿@import "ct-colors";
+
+// override well-known class "popover-title" from Bootstrap
+
+.popover {
+    // Nuke bootstrap's max-width setting
+    max-width: none;
+}
+
+.ct-popover-menu {
+        ul {
+         list-style-type: none;
+         margin: 0;
+         padding: 0;
+    }
+}
+
+.ct-popover-menu-title {
+    background-color: $pageBackground;
+    text-align: center;
+    font-weight: 800;
+    padding: 15px 10px 15px 10px;
+}
+
+.ct-popover-menu-item {
+    border-top: 1px solid lightgray;
+    padding: 10px;
+
+    a {
+        color: $labelDark;
+        font-size: 11px;
+        font-weight: 600;
+        &:link,
+        &:visited,
+        &:hover,
+        &:active {
+            text-decoration: none;
+        }
+    }
+
+    /*li {
+         padding: 5px;
+    }*/
+}

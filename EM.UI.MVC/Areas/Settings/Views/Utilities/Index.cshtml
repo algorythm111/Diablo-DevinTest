@@ -1,0 +1,67 @@
+﻿@{
+    ViewBag.Title = "Utilities";
+    Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
+}
+
+<div id="settings.util">
+    <div ng-controller="utilHeaderController as headerCtrl">
+
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8 pull-left">
+                    <h1>
+                        <!-- TODO: Make disabled gray classes-->
+                        <a style="color: gray">Utilities</a>
+                    </h1>
+                </div>
+            </div>
+            <!-- alerts -->
+            <div class="row static-third-row">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+
+            <div class="row static-second-row">
+                <div class="col-sm-12">
+
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.UTILITIES.USERACCOUNTS') > -1">
+                            <a href="#" role="tab" ui-sref="UserAccounts" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">User Accounts</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.UTILITIES.LOOKUPTABLES') > -1">
+                            <a href="#" role="tab" ui-sref="LookupTables" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Lookup Tables</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.UTILITIES.TAXITEMS') > -1">
+                            <a href="#" role="tab" ui-sref="TaxItems" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Tax Items</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.UTILITIES.VESTINGSCHEDULES') > -1">
+                            <a href="#" role="tab" ui-sref="VestingTemplates" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Vesting Schedules</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.UTILITIES.PERFORMANCECYCLES') > -1">
+                            <a href="#" role="tab" ui-sref="PerformanceCycles" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Performance Cycles</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.UTILITIES.IMPORTERTEMPLATES') > -1">
+                            <a href="#" role="tab" ui-sref="ImporterTemplates" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Importer Templates</a>
+                        </li>
+                    </ul>
+
+                </div>
+            </div>
+        </div><!-- End title bar -->
+
+        <div class="container-fluid container-fluid-padded static-header-view-container">
+            <treasure-overlay-spinner active="!headerCtrl.utilitiesMainSvc.isInitialized.intialized">
+                <div class="row">
+                    <div class="col-sm-12">
+
+                        <div ui-view></div>
+
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+
+    </div>
+</div>

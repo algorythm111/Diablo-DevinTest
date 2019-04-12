@@ -1,0 +1,256 @@
+﻿<div ng-form="performanceViewProcessEventForm">
+    <div class="card card-default">
+        <treasure-overlay-spinner active="!ctrl.grantService.isInitialized.intialized">
+
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="card-heading no-border">Event Details</div>
+                </div>
+            </div>
+
+            <hr class="grant-divider" />
+
+            <div class="row">
+                <div class="col-sm-12">
+
+                    <!-- Event Type -->
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="eventType" ng-class="{'label-disabled': ctrl.useValidEventTypeLabel}">EVENT TYPE</label>
+                            <select class="form-control input-sm" ng-model="ctrl.grantService.selectedEventType" id="eventType" name="eventType" ng-change="ctrl.settingModelAndFactorFields()" required element-modifier="inputValModifier"
+                                    ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.performanceEventTypes"></select>
+                        </div>
+                    </div>
+
+                    <!-- Banking or multiplier Type -->
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="performanceModel" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE MODEL</label>
+                            <select class="form-control input-sm" ng-model="ctrl.grantService.selectedModel" id="performanceModel" name="performanceModel" ng-required="ctrl.grantService.selectedEventType >= 2 && ctrl.grantService.selectedEventType !==5" element-modifier="inputValModifier"
+                                    ng-disabled="ctrl.isPerfModelSelectDisabled" ng-change="ctrl.resettingPerformanceFactor()"
+                                    ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.performanceAwardTypes"></select>
+                        </div>
+                    </div>
+
+                    <!-- Performance Factor (Percent) -->
+                    <div class="col-sm-3 grants-process-perf-perfFactor">
+                        <div class="form form-group">
+                            <label class="control-label" for="performanceFactor" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE FACTOR (PERCENT)</label>
+                            <input type="number" class="form-control input-sm" id="performanceFactor" name="performanceFactor"
+                                   ng-required="([2, 3, 4].indexOf(ctrl.grantService.selectedEventType) >= 0 && ctrl.grantService.selectedModel && ctrl.grantService.selectedModel === 1) || (ctrl.grantService.selectedEventType === 0 && ctrl.grantService.selectedModel === 2) || (ctrl.grantService.selectedEventType && ctrl.grantService.selectedEventType !== 5 && !ctrl.grantService.selectedModel)"
+                                   element-modifier="inputValModifier" ng-model="ctrl.grantService.performanceFactor"
+                                   ng-disabled="ctrl.isPerformanceFactorDisabled || (ctrl.grantService.selectedModel === 2 && [2, 3, 4].indexOf(ctrl.grantService.selectedEventType) >= 0)" ng-keyup="ctrl.resettingLabel()" />
+                        </div>
+                    </div>
+
+                    <!-- view button -->
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <label></label>
+                            <button type="button" class="form-control input-sm btn btn-primary" id="viewButton" name="viewButton"
+                                    ng-click="ctrl.generateEventGrid()">
+                                VIEW RECORDS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        <div class="row">
+            <div class="col-sm-12">
+
+                <!-- grant type -->
+                <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType === 0">
+                    <div class="form form-group">
+                        <label class="control-label" for="grantType">GRANT TYPE</label>
+                        <multiselect class="multiselect" id="grantType" name="grantType" element-modifier="inputValModifier"
+                                     ng-model="ctrl.grantService.grantTypes" options="item for item in ctrl.performanceTypes" multiple="true"></multiselect>
+                    </div>
+                </div>
+
+                <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType === 5">
+                    <div class="form form-group">
+                        <label class="control-label" for="grantType">GRANT TYPE</label>
+                        <multiselect class="multiselect" id="grantType" name="grantType" element-modifier="inputValModifier"
+                                     ng-model="ctrl.grantService.grantTypes" options="item for item in ctrl.performanceAwardTypes" multiple="true"></multiselect>
+                    </div>
+                </div>
+
+                <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType === 2">
+                    <div class="form form-group">
+                        <label class="control-label" for="grantType">GRANT TYPE</label>
+                        <multiselect class="multiselect" id="grantType" name="grantType" element-modifier="inputValModifier"
+                                     ng-model="ctrl.grantService.grantTypes" options="item for item in ctrl.performanceVestWithReleaseTypes" multiple="true"></multiselect>
+                    </div>
+                </div>
+
+                <!-- vest date -->
+                <div class="col-sm-6" ng-if="[1,2,3, 4].indexOf(ctrl.grantService.selectedEventType) > -1">
+                    <div class="form form-group">
+                        <label class="control-label" for="vestDate">VEST DATE RANGE</label>
+                        <date-range left-text="Begin:" right-text="End:" from-id="fromVestBeginDate" from-name="fromVestBeginDate" to-id="toVestBeginDate" to-name="toVestBeginDate"
+                                    from-date="ctrl.grantService.vestBeginDate" to-date="ctrl.grantService.vestEndDate" is-required="true"></date-range>
+                    </div>
+                </div>
+
+                <!-- begin date, end date-->
+                <div class="col-sm-6" ng-if="ctrl.grantService.selectedEventType === 0">
+                    <div class="form form-group">
+                        <label class="control-label" for="beginEndDate">CYCLE DATE RANGE</label>
+                        <date-range left-text="Begin:" right-text="End:" from-id="fromBeginDate" from-name="fromBeginDate" to-id="toBeginDate" to-name="toBeginDate"
+                                    from-date="ctrl.grantService.beginDate" to-date="ctrl.grantService.endDate"></date-range>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12">
+                <!-- Award Number -->
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label" for="grantNumber">GRANT NUMBER</label>
+                        <input type="text" class="form-control input-sm" id="grantNumber" name="grantNumber"
+                               ng-model="ctrl.grantService.perfGrantNumber" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Events Section -->
+            <div ng-if="ctrl.isViewButtonClicked">
+                <hr class="grant-divider" />
+                <div class="row">
+
+                    <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType >= 2 && !ctrl.noRecordsFound">
+
+                        <div class="col-sm-12">
+                            <div class="card-heading no-border">Override Items</div>
+                        </div>
+
+                        <!-- Override Event Date -->
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="overrideEventDate">OVERRIDE EVENT DATE</label>
+                                <date-picker-input input-id="overrideEventDate" input-name="overrideEventDate" date-model="ctrl.grantService.processPerformanceAward.overrideEventDate"></date-picker-input>
+                            </div>
+                        </div>
+
+                        <!-- Override Tax Comp FMV -->
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="overrideTaxCompensationFmv">OVERRIDE TAX COMP FMV</label>
+                                <input type="number" class="form-control input-sm" id="overrideTaxCompensationFmv" name="overrideTaxCompensationFmv"
+                                       ng-model="ctrl.grantService.processPerformanceAward.overrideTaxCompensationFmv" />
+                            </div>
+                        </div>
+
+                        <!-- Override WHTC FMV -->
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="overrideWhtcFmv">OVERRIDE WHTC FMV</label>
+                                <input type="number" class="form-control input-sm" id="overrideWhtcFmv" name="overrideWhtcFmv"
+                                       ng-model="ctrl.grantService.processPerformanceAward.overrideWhtcFmv" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" ng-if="ctrl.grantService.processPerformanceAward.awardsOutsideRangeFlag">
+                        <div class="col-sm-12 buffer15 hyperlink-text">
+                            <span class="buffer15 color-red" ng-click="ctrl.viewAwardsOutsideRange()">Click here to see records outside the minimum and maximum performance factor range.</span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="row" ng-if="ctrl.noRecordsFound">
+                        <div class="col-sm-12">
+                            <div class="col-sm-12">
+                                <div class="buffer15">No records found to process the event.</div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div ng-if="!ctrl.noRecordsFound">
+
+                        <div class="col-sm-12">
+
+                            <div ng-if="ctrl.noMarketPriceErrorList.length > 0" class="col-sm-12">
+                                <hr />
+
+                                <p class="color-red">{{::ctrl.noMarketPriceError}}</p>
+                                <p><span ng-repeat="date in ctrl.noMarketPriceErrorList track by $index">{{::date}}&nbsp;&nbsp;&nbsp;&nbsp;</span></p>
+                            </div>
+
+                            <div ng-if="ctrl.bankingNotFullyProcessedErrorList.length > 0" class="col-sm-12">
+                                <hr />
+
+                                <p class="color-red">{{::ctrl.bankingNotFullyProcessedError}}</p>
+                                <p><span ng-repeat="awardNumber in ctrl.bankingNotFullyProcessedErrorList track by $index">{{::awardNumber}}&nbsp;&nbsp;&nbsp;&nbsp;</span></p>
+                            </div>
+
+                        </div>
+
+                        <div class="col-sm-12">
+                            <br />
+                            <div class="card-heading no-border no-padding-top">Selected records: {{selectedRecords.rows.length}}</div>
+                        </div>
+
+                        <!-- Performance Banking Section -->
+                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 0 && ctrl.bankingGridOptions.data.length > 0">
+
+
+
+                            <list-page name="Records"
+                                       staticdata="ctrl.bankingGridOptions.data"
+                                       actionlist="ctrl.actionList"
+                                       totalavailablerows="ctrl.bankingGridOptions.data.length"
+                                       columndefs="ctrl.bankingGridOptions.columnDefs"
+                                       selectedrows="selectedRecords.rows"
+                                       enablecheckboxremoved="true"
+                                       preventrowclick="true">
+                            </list-page>
+                        </div>
+
+                        <!-- Performance NQ Vesting Section -->
+                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 1 && ctrl.NQVestingGridOptions.data.length > 0">
+
+
+
+                            <list-page name="Records"
+                                       staticdata="ctrl.NQVestingGridOptions.data"
+                                       actionlist="ctrl.actionList"
+                                       totalavailablerows="ctrl.NQVestingGridOptions.data.length"
+                                       columndefs="ctrl.NQVestingGridOptions.columnDefs"
+                                       selectedrows="selectedRecords.rows"
+                                       enablecheckboxremoved="true"
+                                       preventrowclick="true">
+                            </list-page>
+                        </div>
+
+                        <!-- Performance Events Section -->
+                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType >= 2 && ctrl.eventGridOptions.data.length > 0">
+
+
+                            <list-page name="Records"
+                                       staticdata="ctrl.eventGridOptions.data"
+                                       actionlist="ctrl.actionList"
+                                       totalavailablerows="ctrl.eventGridOptions.data.length"
+                                       columndefs="ctrl.eventGridOptions.columnDefs"
+                                       selectedrows="selectedRecords.rows"
+                                       enablecheckboxremoved="true"
+                                       preventrowclick="true">
+                            </list-page>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </treasure-overlay-spinner>
+    </div>
+</div>

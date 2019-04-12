@@ -1,0 +1,181 @@
+﻿
+<div class="row">
+    <div class="bottom-buffer col-sm-1 pull-right">
+        <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-12">
+
+        <uib-accordion close-others="false">
+
+            <!-- Performance Cycle Parameters -->
+            <uib-accordion-group class="card card-default" is-open="ctrl.grantPackageSection.open">
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Grant Package Document Selection</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantPackageSection.open, 'glyphicon-chevron-right': !ctrl.grantPackageSection.open}"></i>
+                </uib-accordion-heading>
+                <treasure-overlay-spinner active="!ctrl.ogcService.isInitialized">
+
+                    <div class="card-body">
+
+                        <div class="row">
+
+                            <!-- Grant Package Code -->
+                            <div class="col-sm-3">
+                                <div class="form">
+                                    <label class="control-label" for="grantPackageCode">GRANT PACKAGE CODE</label>
+                                    <select class="form-control input-sm" ng-model="ctrl.selectedPackageCode" id="grantPackageCode" name="grantPackageCode" ng-change="ctrl.getDocumentsAndGrantList()"
+                                                    ng-options="item as item.value for item in ctrl.ogcService.getGrantPackageCodeListOptions | orderBy: 'value'" required element-modifier="inputValModifier"></select>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3 pull-right">
+                                <!-- actions -->
+                                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+
+                            </div>
+                        </div>
+
+                        <hr/>
+
+                        <div ng-if="ctrl.selectedPackageCode">
+
+                            <div class="row">
+
+                                <!-- Option/SAR Grants Accepted Grant Package -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="osgagp">OPTION/SAR GRANTS ACCEPTED GRANT PACKAGE</label>
+                                        <input type="text" id="osgagp" name="osgagp" class="form-control input-sm" ng-model="ctrl.packageCodeDocuments.grantPackageAwardCount.numberOfOptions" readonly />
+                                    </div>
+                                </div>
+
+                                <!-- Restricted Awards Accepted Grant Package -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="raagp">RESTRICTED AWARDS ACCEPTED GRANT PACKAGE</label>
+                                        <input type="text" id="raagp" name="raagp" class="form-control input-sm" ng-model="ctrl.packageCodeDocuments.grantPackageAwardCount.numberOfAwards" readonly/>
+                                    </div>
+                                </div>
+
+                            </div> <!-- end of row -->
+
+                            <hr/>
+
+                            <!-- docuemnt in grant package list titles -->
+                            <div class="row" ng-if="ctrl.packageCodeDocuments.documents.length > 0">
+                                <div class="form-group col-sm-3">
+                                    <label class="form-label">Documents In Grant Package</label>
+                                </div>
+                                <div class="form-group col-sm-3">
+                                    <label class="form-label">File Name</label>
+                                </div>
+                                <div class="form-group col-sm-2">
+                                    <label class="form-label">Merge Type Document</label>
+                                </div>
+                                <div class="form-group col-sm-3">
+                                    <label class="form-label">Acceptance Document</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" ng-if="ctrl.selectedPackageCode && ctrl.packageCodeDocuments.documents.length === 0">
+                            <div class="col-sm-12">
+                                <p>No documents for this grant package.</p>
+                            </div>
+                        </div>
+
+                        <div class="row" ng-repeat="document in ctrl.packageCodeDocuments.documents | orderBy: 'documentName' track by $index">
+
+                            <!-- Document in grant package -->
+                            <div class="form-group col-sm-3">
+                                <div class="input-group comms-ogc-fileDownload-input">
+                                    <input type="text" id="document-{{::$index}}" name="document-{{::$index}}" class="form-control input-sm" ng-model="document.documentName" readonly/>
+                                    <span class="input-group-addon comms-ogc-fileDownload-btn" ng-click="ctrl.ogcService.getDocumentFile(document.id)">
+                                        <span class="fa fa-download" aria-hidden="true" title="Download Document"></span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- File Name -->
+                            <div class="form-group col-sm-3 ">
+
+                                <input type="text" id="fileName-{{::$index}}" name="fileName-{{::$index}}" class="form-control input-sm" ng-model="document.fileName" readonly/>
+                            </div>
+
+                            <!-- Merge Type Document -->
+                            <div class="form-group col-sm-2">
+                                <input type="text" id="mergeTypeDocument-{{::$index}}" name="mergeTypeDocument-{{::$index}}" class="form-control input-sm" ng-model="document.mergeTypeDocument" readonly/>
+                            </div>
+
+                            <!-- Acceptance Document -->
+                            <div class="form-group col-sm-2">
+                                <input type="text" id="acceptanceDocument-{{::$index}}" name="acceptanceDocument-{{::$index}}" class="form-control input-sm" ng-model="document.acceptanceRequired" readonly/>
+                            </div>
+
+                            <!-- Delete Button-->
+                            <div class="col-sm-2">
+                                <button ng-disabled="ctrl.isDeleteDisabled" type="button" class="form-control btn btn-primary" ng-click="ctrl.deleteDocument(document.id)" ng-if="ctrl.safeForReadOnly">DELETE</button>
+                            </div>
+
+                        </div>
+
+                        <div class="row" ng-if="ctrl.isDeleteDisabled">
+                            <div class="col-sm-2 col-sm-offset-10">
+                                <p>Documents can't be added or removed from a grant package if accepted.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </treasure-overlay-spinner>
+
+            </uib-accordion-group>
+
+            <!-- Performance Cycle Segments -->
+            <uib-accordion-group class="card card-default" is-open="ctrl.grantStatusSection.open">
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Grant Action Status Detail List</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantStatusSection.open, 'glyphicon-chevron-right': !ctrl.grantStatusSection.open}"></i>
+                </uib-accordion-heading>
+
+
+                <div class="card-body">
+
+                    <div ng-show="ctrl.selectedPackageCode !== null">
+
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <button type="button" class="form-control btn btn-primary btn-block" ng-click="ctrl.resetSelectedGrantStatus()" ng-disabled="ctrl.selectedGrants.rows.length === 0"  ng-if="ctrl.safeForReadOnly">RESET GRANT ACTION STATUS</button>
+                            </div>
+                        </div>
+
+                        <list-page name="{{::ctrl.pageName}}"
+                                    datapager="ctrl.dataPager"
+                                    columndefs="ctrl.columnDefs"
+                                    selectedrows="ctrl.selectedGrants.rows"
+                                    callingdatapager="ctrl.setCallingDataPagerFn(theDirFn)"
+                                    spinnerstatus="ctrl.spinnerStatus"
+                                    datatransformer="ctrl.dataTransformer"
+                                    hideactionbuttons="true"
+                                    onclickfunc="ctrl.toGrantDetailwithNewTab">
+                        </list-page>
+                    </div>
+
+                    <div ng-show="ctrl.selectedPackageCode === null">
+
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <p>No Grant Package Code Selected.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </uib-accordion-group>
+
+
+        </uib-accordion>
+    </div>
+</div>

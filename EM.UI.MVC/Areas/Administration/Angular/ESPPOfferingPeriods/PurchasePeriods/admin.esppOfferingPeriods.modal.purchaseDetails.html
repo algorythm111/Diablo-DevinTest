@@ -1,0 +1,47 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title" ng-if="ctrl.isCreatingNew">New Purchase</h3>
+    <h3 class="modal-title" ng-if="!ctrl.isCreatingNew">Purchase Details</h3>
+
+    <modal-alert class="borderless"></modal-alert>
+
+</div>
+<div class="modal-body" ng-form="purchaseForm">
+
+    <treasure-overlay-spinner active="ctrl.isLoadingModal">
+        
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label for="purchaseDate" class="form-label">PURCHASE DATE</label>
+                    <date-picker-input input-id="purchaseDate" input-name="purchaseDate" date-model="ctrl.purchase.purchaseDate" is-required="true"></date-picker-input>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label for="settlementDate" class="form-label">SETTLEMENT DATE</label>
+                    <date-picker-input input-id="settlementDate" input-name="settlementDate" date-model="ctrl.purchase.settlementDate" 
+                                       date-change="ctrl.validateSettlementDate()" element-modifier="inputValModifier"></date-picker-input>
+                </div>
+            </div>
+        </div>
+       
+        <div class="row">
+
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label class="form-label" for="purchasePrice">PURCHASE PRICE</label>
+                    <input type="text" class="form-control input-sm" id="purchasePrice" name="purchasePrice" 
+                           ng-model="ctrl.purchase.purchasePrice" format-numbers/>
+                </div>
+            </div>
+        </div>
+        
+    </treasure-overlay-spinner>
+</div>
+
+<!-- modal footer -->
+<div class="modal-footer">
+    <button class="btn btn-primary" ng-click="ctrl.save()" ng-disabled="ctrl.isLoadingModal || ctrl.invalidFields">PREVIEW</button>
+
+    <button class="btn pull-right" ng-click="ctrl.cancel()">CANCEL</button>
+</div>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xsd:schema xmlns:platformCoreTyp="urn:types.core_2_5.platform.webservices.netsuite.com" xmlns:platformCommonTyp="urn:types.common_2_5.platform.webservices.netsuite.com" xmlns:docFileCab="urn:filecabinet_2_5.documents.webservices.netsuite.com" xmlns:docFileCabTyp="urn:types.filecabinet_2_5.documents.webservices.netsuite.com" xmlns:platformCore="urn:core_2_5.platform.webservices.netsuite.com" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="urn:filecabinet_2_5.documents.webservices.netsuite.com" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/platform/v2_5_0/core.xsd" namespace="urn:core_2_5.platform.webservices.netsuite.com" />
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/documents/v2_5_0/fileCabinetTypes.xsd" namespace="urn:types.filecabinet_2_5.documents.webservices.netsuite.com" />
+  <xsd:complexType name="File">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:Record">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="name" type="xsd:string" />
+          <xsd:element minOccurs="0" name="fileType" type="docFileCabTyp:MediaType" />
+          <xsd:element minOccurs="0" name="content" type="xsd:base64Binary" />
+          <xsd:element minOccurs="0" name="folder" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="fileSize" type="xsd:double" />
+          <xsd:element minOccurs="0" name="url" type="xsd:string" />
+          <xsd:element minOccurs="0" name="description" type="xsd:string" />
+          <xsd:element minOccurs="0" name="isOnline" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="isInactive" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="createdDate" type="xsd:dateTime" />
+        </xsd:sequence>
+        <xsd:attribute name="internalId" type="xsd:string" />
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+</xsd:schema>

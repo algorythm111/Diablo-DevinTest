@@ -1,0 +1,23 @@
+﻿
+@{
+    Layout = "~/Areas/Reports/Views/Shared/_ReportLayout.cshtml";
+}
+
+<div id="reports">
+    <div ng-controller="reportFavoriteController as ctrl">
+
+        @* Directive controls list page *@
+        <list-page name="{{ctrl.pageName}}"
+                   datasourcepromise="ctrl.datasourcePromise"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   prevent-row-click="true"
+                   prevent-row-selection="true"
+                   detailrelativeurl="ctrl.detailRelativeUrl"
+                   appscopeprovider="ctrl.gridScopeObjects"
+                   datatransformer="ctrl.reportService.dataTransformer">
+        </list-page>
+
+
+    </div>
+</div>

@@ -1,0 +1,66 @@
+﻿@import "ct-bootstrap-variables";
+@import "ct-colors";
+
+// Certent styled buttons go here
+// 'button-variant' parameter order is color (text), background, border
+
+$btn-certent-border: darken($certent-orange, 5%) !default;
+$btn-secondary: #B0BEC5;
+$btn-secondary-border: darken($btn-secondary, 5%) !default;
+
+.ct-btn-new {
+    @include button-variant(white, $certent-orange, $btn-certent-border);
+}
+
+.ct-btn-action {
+    @include button-variant(white, $certent-orange, $btn-certent-border);
+}
+
+.ct-btn-submit {
+    @include button-variant(white, $certent-orange, $btn-certent-border);
+}
+
+.ct-btn-reset {
+    @include button-variant(white, $certent-orange, $btn-certent-border);
+}
+
+.ct-btn-cancel {
+    // taken directly from Bootstrap btn-default;  please, CHANGE THIS COMMENT IF YOU CHANGE THE COLORS
+    @include button-variant(white, $btn-secondary, $btn-secondary-border);
+}
+
+.ct-btn-upload {
+    // taken directly from Bootstrap btn-default;  please, CHANGE THIS COMMENT IF YOU CHANGE THE COLORS
+    @include button-variant(#333, #fff, #ccc);
+}
+
+.ct-btn-ok {
+    // taken directly from Bootstrap btn-default;  please, CHANGE THIS COMMENT IF YOU CHANGE THE COLORS
+    @include button-variant(#333, #fff, #ccc);
+}
+
+.ct-btn-yes {
+    @include button-variant(white, $certent-orange, $btn-certent-border);
+}
+
+.ct-btn-no {
+    @include button-variant(white, $btn-secondary, $btn-secondary-border);
+}
+
+.ct-btn-details {
+    @include button-variant(white, $btn-secondary, $btn-secondary-border);
+}
+
+// taken directly from Bootstrap btn-primary;  please, CHANGE THIS COMMENT IF YOU CHANGE THE COLORS
+.ct-btn-download {
+    @include button-variant(white, $brand-primary, darken($brand-primary, 5%));
+}
+
+// taken directly from Bootstrap btn-danger;  please, CHANGE THIS COMMENT IF YOU CHANGE THE COLORS
+.ct-btn-delete {
+    @include button-variant(white, $brand-danger, darken($brand-danger, 5%));
+}
+
+.ct-related-file-row .btn.btn-xs {
+    margin-top: 4px;
+}

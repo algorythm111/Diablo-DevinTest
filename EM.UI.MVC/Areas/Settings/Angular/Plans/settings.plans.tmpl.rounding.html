@@ -1,0 +1,154 @@
+﻿<div ng-form="roundingForm">
+    <div class="row">
+        <div class="bottom-buffer col-sm-1 pull-right">
+            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-12">
+
+            <uib-accordion close-others="false">
+
+                <!-- Share Calculation Rounding Rules -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.shareCalc.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border">Share Calculation Rounding Rules</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.shareCalc.open, 'glyphicon-chevron-right': !ctrl.shareCalc.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <label>SHARE CALCULATION</label>
+                            </div>
+                            <div class="col-sm-4">
+                                <label>ROUNDING RULE</label>
+                            </div>
+                        </div>
+
+                        <div ng-repeat="rule in ctrl.planService.planRoundingRules | filter: {roundingCategory: 'Share Calculation'} | orderBy: 'roundingPurpose'">
+                            <div class="row bottom-buffer">
+                                <div class="col-sm-4">
+                                    <label>{{::rule.roundingPurpose}}</label>
+                                </div>
+                                <div class="col-sm-4">
+                                    <select class="form-control input-sm" ng-model="rule.roundingRule" required>
+                                        <option value="Down">Down</option>
+                                        <option value="Standard 5/4">Standard 5/4</option>
+                                        <option value="Up">Up</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+                <!-- Share Payment Rounding Rules -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.sharePayment.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border">Share Payment Rounding Rules</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.sharePayment.open, 'glyphicon-chevron-right': !ctrl.sharePayment.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-4">
+                                <label>SHARE PAYMENT TYPE</label>
+                            </div>
+                            <div class="col-sm-4">
+                                <label>RULE AND RESIDUAL TREATMENT</label>
+                            </div>
+                        </div>
+
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-4">
+                                <label>Option Grant Price Payment: Withhold to Cover</label>
+                            </div>
+                            <div class="col-sm-4">
+                                <select class="form-control input-sm" id="optionGrantPricePaymentWHTCRule" ng-model="(ctrl.planService.planRoundingRules | filter:{roundingPurpose:'Option Grant Price Payment:  Withhold to Cover'})[0].roundingRule" required>
+                                    <option value="Down">Down</option>
+                                    <option value="Up">Up</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-4">
+                                <label>Option/SARs Tax Payment: Withhold to Cover</label>
+                            </div>
+                            <div class="col-sm-4">
+                                <select class="form-control input-sm" id="optionTaxPaymentWHTCRule" ng-model="(ctrl.planService.planRoundingRules | filter:{roundingPurpose:'Option/SARs Tax Payment: Withhold to Cover'})[0].roundingRule" required>
+                                    <option value="Down">Down</option>
+                                    <option value="Up">Up</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-4">
+                                <label>Option Grant Price Payment: Stock Swap</label>
+                            </div>
+                            <div class="col-sm-4">
+                                <select class="form-control input-sm" id="optionGrantPricePaymentStockSwapRule" ng-model="(ctrl.planService.planRoundingRules | filter:{roundingPurpose:'Option Grant Price Payment: Stock Swap'})[0].roundingRule" required>
+                                    <option value="Down">Down</option>
+                                    <option value="Up">Up</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-4">
+                                <label>Option Tax Payment: Stock Swap</label>
+                            </div>
+                            <div class="col-sm-4">
+                                <select class="form-control input-sm" id="optionTaxPaymentStockSwapRule" ng-model="(ctrl.planService.planRoundingRules | filter:{roundingPurpose:'Option Tax Payment'})[0].roundingRule" required>
+                                    <option value="Down">Down</option>
+                                    <option value="Up">Up</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-4">
+                                <label>Handling of DOWN Exercise Residual Amounts</label>
+                            </div>
+                            <div class="col-sm-4">
+                                <select class="form-control input-sm" id="handlingDownExerciseResidualRule" ng-model="(ctrl.planService.planRoundingRules | filter:{roundingPurpose:'Handling of DOWN Exercise Residual Amounts'})[0].displayName" required>
+                                    <option value="Round Down and Collect">Round Down and Collect</option>
+                                    <option value="Round Down and Ignore">Round Down and Ignore</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-4">
+                                <label>Handling of UP Exercise Residual Amounts</label>
+                            </div>
+                            <div class="col-sm-4">
+                                <select class="form-control input-sm" id="handlingUpExerciseResidualRule" ng-model="(ctrl.planService.planRoundingRules | filter:{roundingPurpose:'Handling of UP Exercise Residual Amounts'})[0].displayName" required>
+                                    <option value="Round Up and Pay Out">Round Up and Pay Out</option>
+                                    <option value="Round Up and Place in Taxes">Round Up and Place in Taxes</option>
+                                    <option value="Round Up and Ignore">Round Up and Ignore</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-4">
+                                <label>Restricted Awards Tax Payment: Withhold to Cover</label>
+                            </div>
+                            <div class="col-sm-4">
+                                <select class="form-control input-sm" id="restrictedAwardsTaxPaymentWHTCRule" ng-model="(ctrl.planService.planRoundingRules | filter:{roundingPurpose:'Restricted Awards Tax Payment: Withhold to Cover'})[0].displayName" required>
+                                    <option value="Round Down and Collect">Round Down and Collect</option>
+                                    <option value="Round Down and Ignore">Round Down and Ignore</option>
+                                    <option value="Round Up and Pay Out">Round Up and Pay Out</option>
+                                    <option value="Round Up and Place in Taxes">Round Up and Place in Taxes</option>
+                                    <option value="Round Up and Ignore">Round Up and Ignore</option>
+                                </select>
+                            </div>
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+
+            </uib-accordion>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,31 @@
+﻿@using System.Web.Optimization
+@{
+    Layout = "~/Views/Shared/_LegacyLayoutDynamicMenu.cshtml";
+}
+
+@* THIS CODE IS IN PRODUCTION - DO NOT MODIFY!!!
+    There is an alternate login sequence with a new UI that will be released Summer 2016 *@
+
+<!-- #region Section Redefinitions -->
+@section AddStyles {
+    @RenderSection("AddStyles", required: false)
+}
+@section AddHeadScripts {
+    @RenderSection("AddHeadScripts", required: false)
+}
+@section AddScripts {
+    @RenderSection("AddScripts", required: false)
+}
+<!-- #endregion Section Redefinitions -->
+<!-- #region BODY -->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            @RenderBody()
+        </div>
+    </div>
+</div>
+@Scripts.Render("~/bundles/jquery")
+@Scripts.Render("~/bundles/jqueryval")
+@Scripts.Render("~/bundles/bootstrap")
+<!-- #endregion BODY -->

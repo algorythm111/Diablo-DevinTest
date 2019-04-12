@@ -1,0 +1,93 @@
+﻿[
+  {
+    "outputFile": "Areas/Settings/Content/Styles/administration.css",
+    "inputFile": "Areas/Settings/Content/Styles/administration.scss"
+  },
+  {
+    "outputFile": "Areas/SessionProfile/Content/Styles/sessionProfile.css",
+    "inputFile": "Areas/SessionProfile/Content/Styles/sessionProfile.scss"
+  },
+  {
+    "outputFile": "Content/Styles/treasure-overlay-spinner.css",
+    "inputFile": "Content/Styles/treasure-overlay-spinner.scss"
+  },
+  {
+    "outputFile": "Content/legacy.css",
+    "inputFile": "Content/legacy.scss",
+    "minify": {
+      "enabled": true
+    },
+    "sourceMap": true,
+    "options": {
+      "sourceMap": true
+    }
+  },
+  {
+    "outputFile": "Content/newprimary.css",
+    "inputFile": "Content/newprimary.scss",
+    "sourceMap": true
+  },
+  {
+    "outputFile": "Content/primary.css",
+    "inputFile": "Content/primary.scss",
+    "minify": {
+      "enabled": true
+    },
+    "options": {
+      "sourceMap": true
+    }
+  },
+  {
+    "outputFile": "Content/primary-mustbeless.css",
+    "inputFile": "Content/primary-mustbeless.less",
+    "minify": {
+      "enabled": true
+    },
+    "sourceMap": true,
+    "options": {
+      "sourceMap": true
+    }
+  },
+  {
+    "outputFile": "Content/Styles/ct-ui-grid.css",
+    "inputFile": "Content/Styles/ct-ui-grid.less",
+    "minify": {
+      "enabled": true
+    },
+    "sourceMap": true,
+    "options": {
+      "sourceMap": true
+    }
+  },
+  {
+    "outputFile": "Content/Styles/_ui-grid-variables.css",
+    "inputFile": "Content/Styles/_ui-grid-variables.less",
+    "minify": {
+      "enabled": true
+    },
+    "sourceMap": true,
+    "options": {
+      "sourceMap": true
+    }
+  },
+  {
+    "outputFile": "Content/bower_components/angular-ui-grid/ui-grid.es5.js",
+    "inputFile": "Content/bower_components/angular-ui-grid/ui-grid.js"
+  },
+  {
+    "outputFile": "Content/Styles/Areas/Login/login.css",
+    "inputFile": "Content/Styles/Areas/Login/login.scss"
+  },
+  {
+    "outputFile": "Content/Styles/Areas/navs.css",
+    "inputFile": "Content/Styles/Areas/navs.scss"
+  },
+  {
+    "outputFile": "Content/Styles/_buttons.css",
+    "inputFile": "Content/Styles/_buttons.scss"
+  },
+  {
+    "outputFile": "Content/Styles/Areas/Settings/Utilities/settings.vestingtemplates.css",
+    "inputFile": "Content/Styles/Areas/Settings/Utilities/settings.vestingtemplates.scss"
+  }
+]

@@ -1,0 +1,138 @@
+﻿@using System.Configuration
+@{
+    Layout = null;
+    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <meta charset="utf-8" />
+    <title></title>
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="icon" type="image/ico" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
+    <style type="text/css">
+        /* css from legacy, only font-size changed to 96% */
+        body {
+            font-size: 96%;
+            padding: 10px
+        }
+
+        h2, h3, strong, p, div, span, th, td {
+            font-size: 1em;
+            line-height: 1em;
+            text-align: left
+        }
+
+        table {
+            border-collapse: collapse;
+            border-spacing: 0;
+            width: 100%
+        }
+
+        th, td {
+            vertical-align: top;
+            font-size: 1.4em;
+            line-height: 1.2em;
+            border: solid 1px silver;
+            padding: 10px
+        }
+
+        th {
+            font-weight: bold;
+            background: white;
+            border: solid 1px #fff;
+            border-bottom: solid 3px white;
+            color: #2D2D2D
+        }
+
+        td span {
+            font-size: 1em
+        }
+
+        .grants th, .grants td {
+            font-size: 1.2em
+        }
+
+        strong {
+            font-weight: bold;
+            font-style: inherit;
+            line-height: inherit
+        }
+
+        tr.ac td, tr.ac th {
+            text-align: center
+        }
+
+        td.ar {
+            text-align: right
+        }
+
+        .irs-form, .grants {
+            margin-bottom: 20px
+        }
+
+        .irs-form-nbr {
+            white-space: nowrap
+        }
+
+            .irs-form-nbr strong {
+                font-size: 1.3em
+            }
+
+        .irs-form-copy strong {
+            font-size: 1.2em
+        }
+
+        .irs-form-copy div {
+            font-size: .8em;
+            color: #575757;
+            line-height: 1.2em;
+            margin-top: 10px;
+            text-align: right
+        }
+
+        .fld-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: .8em;
+            color: #575757
+        }
+
+        h2, h3 {
+            font-weight: bold;
+            padding-top: .6em
+        }
+
+        h2 {
+            font-size: 1.6em;
+            margin-bottom: .4em
+        }
+
+        h3 {
+            font-size: 1.4em;
+            margin-bottom: .6em;
+            color: #424242
+        }
+
+        p {
+            line-height: 1.4em;
+            margin-bottom: .5em;
+            font-size: 1.2em;
+            color: #3D3D3D
+        }
+
+            p strong {
+                color: #000
+            }
+
+        .details {
+            padding: 10px 0 10px 20px;
+            border-bottom: solid 1px silver
+        }
+    </style>
+</head>
+<body>
+</body>
+</html>

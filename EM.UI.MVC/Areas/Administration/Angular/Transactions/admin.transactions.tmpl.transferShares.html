@@ -1,0 +1,192 @@
+﻿<div class="container-fluid">
+    <div class="row title-bar">
+        <div class="col-sm-3 pull-left">
+            <h1>
+                <a class="disabled-gray" ui-sref="Transactions.SecurityTransactions" ui-sref-opts="{reload: true}">Transactions</a>
+                <i class="fa fa-angle-right disabled-gray"></i>
+                <span>Transfer Selected Shares</span>
+            </h1>
+        </div>
+        <div class="col-sm-6">
+            <form-alert class="borderless"></form-alert>
+        </div>
+        <div class="col-sm-2 pull-right">
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+</div>
+
+<treasure-overlay-spinner active="!ctrl.transactionSvc.isInitialized.initialized">
+    <div class="container top-buffer15" ng-form="transferSharesForm">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="row left-buffer">
+                            <div class="form-group form-inline col-sm-2">
+                                <label class="form-label" for="transferDate">ENTER TRANSFER DATE</label>
+                                <date-picker-input id="transferDate" input-id="transferDate" input-name="transferDate" is-disabled="ctrl.noMoreTransferAllowed"
+                                                   date-model="ctrl.transferDate" date-change="ctrl.loadRelevantTransactions()" is-required="true">
+                                </date-picker-input>
+                            </div>
+                        </div>
+                    </div>
+                    <treasure-overlay-spinner active="ctrl.loadingTransactions">
+                        <div class="card-heading" ng-if="ctrl.transferDate">
+                            Transfer From
+                        </div>
+                        <div class="card-body" ng-if="ctrl.transferDate">
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <label class="form-label">Name</label>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label class="form-label">Participant ID</label>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label class="form-label">Certificate Number</label>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label class="form-label">Security Owner Category</label>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label class="form-label">Security Owner Group</label>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label class="form-label">Available to Transfer</label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="ctrl.selectedTransaction.registeredOwner.displayName" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="ctrl.selectedTransaction.registeredOwner.equityHolderCode" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="ctrl.selectedTransaction.certificateNumber" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="ctrl.selectedTransaction.registeredOwner.equityHolderInfo.securityHolderCategory" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="ctrl.selectedTransaction.registeredOwner.equityHolderInfo.securityHolderGroup" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="ctrl.selectedTransaction.sharesIssued" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </treasure-overlay-spinner>
+
+                    <div class="card-header" ng-if="ctrl.transferDate">
+                        Transfer Shares
+                    </div>
+                    <div class="card-body" ng-if="ctrl.transferDate">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <label class="form-label">
+                                    Name
+                                </label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    Participant ID
+                                </label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    Security Owner Category
+                                </label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    Security Owner Group
+                                </label>
+                            </div>
+                            <div class="col-sm-3">
+                                <label class="form-label">
+                                    Shares
+                                </label>
+                            </div>
+                        </div>
+                        <div class="row" ng-repeat="user in ctrl.shareReceivers track by $index">
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <input type="text" disabled="disabled" class="form-control input-sm" ng-value="user.displayName" />
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form-group">
+                                    <input type="text" disabled="disabled" class="form-control input-sm" ng-value="user.equityHolderCode" />
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form-group">
+                                    <input type="text" disabled="disabled" class="form-control input-sm" ng-value="user.equityHolderInfo.securityHolderCategory" />
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form-group">
+                                    <input type="text" disabled="disabled" class="form-control input-sm" ng-value="user.equityHolderInfo.securityHolderGroup" />
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <input type="number" name="sharesToTransfer-{{$index}}" class="form-control input-sm" required ng-model="user.sharesToTransfer"
+                                            ng-change="ctrl.calculateRunningTotal()" min="0" ng-disabled="ctrl.noMoreTransferAllowed"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" ng-if="ctrl.shareReceivers.length >0">
+                            <div class="col-sm-2 col-sm-offset-7">
+                                Total
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <input type="text" disabled="disabled" class="form-control input-sm" ng-model="ctrl.sharesRunningTotal"
+                                           element-modifier="inputValModifier"
+                                           format-numbers />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-header" ng-if="ctrl.transferDate">
+                        Transfer To
+                    </div>
+                    <div class="card-body" ng-if="ctrl.transferDate">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <list-page name="{{::ctrl.pageName}}"
+                                           datapager="ctrl.dataPager"
+                                           columndefs="ctrl.columnDefs"
+                                           preventrowclick="true"
+                                           actionlist="ctrl.usersActionList"
+                                           selectedrows="ctrl.selectedUsers"
+                                           excludeexport="true"
+                                           enableserverfiltering="'true'"
+                                           spinnerstatus="ctrl.spinner">
+                                </list-page>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</treasure-overlay-spinner>

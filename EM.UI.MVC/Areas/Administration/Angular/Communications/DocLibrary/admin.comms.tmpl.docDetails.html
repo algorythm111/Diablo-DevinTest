@@ -1,0 +1,33 @@
+﻿<div class="container" ng-form="detailForm">
+    <div class="row">
+        <div class="col-sm-12">
+           <div class="card card-default card-section panel panel-default panel-group" is-open="ctrl.documentDetails.open">
+               <div class="panel-heading">
+                   <h4 class="panel-title">
+                       <span class="card-heading no-border">Document Details</span>
+                       <span class="pull-right">
+                           <actions-dropdown action-list="ctrl.documentActionList" action-menu-name="ACTIONS" btn-sz-class="btn-md"></actions-dropdown>
+                           </span>
+</h4>
+               </div>
+               <div class="panel-collapse">
+                   <div class="panel-body">
+                       <ng-include src="'../../Areas/Administration/Angular/Communications/DocLibrary/admin.comms.tmpl.docDetails.main.html'"></ng-include>
+                   </div>
+               </div>
+           </div> 
+            <div class="card card-default card-section panel panel-default panel-group" is-open="ctrl.documentLinkAdmin.open">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="card-heading no-border">Document Links</span>
+                    </h4>
+                </div>
+                <div class="panel-collapse">
+                    <div class="panel-body">
+                        <ng-include src="'../../Areas/Administration/Angular/Communications/DocLibrary/admin.comms.tmpl.docDetails.docLinks.html'"></ng-include>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

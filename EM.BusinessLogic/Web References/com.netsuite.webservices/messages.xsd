@@ -1,0 +1,462 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xsd:schema xmlns:platformMsgs="urn:messages_2_5.platform.webservices.netsuite.com" xmlns:platformFaultTyp="urn:types.faults_2_5.platform.webservices.netsuite.com" xmlns:platformCore="urn:core_2_5.platform.webservices.netsuite.com" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns="http://www.w3.org/2001/XMLSchema" attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="urn:messages_2_5.platform.webservices.netsuite.com" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/platform/v2_5_0/core.xsd" namespace="urn:core_2_5.platform.webservices.netsuite.com" />
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/platform/v2_5_0/faultTypes.xsd" namespace="urn:types.faults_2_5.platform.webservices.netsuite.com" />
+  <xsd:complexType name="SessionInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="userId" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="sessionInfo" type="platformMsgs:SessionInfo" />
+  <xsd:complexType name="ApplicationInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="applicationId" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="applicationInfo" type="platformMsgs:ApplicationInfo" />
+  <xsd:complexType name="PartnerInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="partnerId" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="partnerInfo" type="platformMsgs:PartnerInfo" />
+  <xsd:complexType name="DocumentInfo">
+    <xsd:sequence>
+      <xsd:element name="nsId" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="documentInfo" type="platformMsgs:DocumentInfo" />
+  <xsd:complexType name="Preferences">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="warningAsError" type="xsd:boolean" />
+      <xsd:element minOccurs="0" name="useConditionalDefaultsOnAdd" type="xsd:boolean" />
+      <xsd:element minOccurs="0" name="useConditionalDefaultsOnUpdate" type="xsd:boolean" />
+      <xsd:element minOccurs="0" name="disableMandatoryCustomFieldValidation" type="xsd:boolean" />
+      <xsd:element minOccurs="0" name="disableSystemNotesForCustomFields" type="xsd:boolean" />
+      <xsd:element minOccurs="0" name="ignoreReadOnlyFields" type="xsd:boolean" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="preferences" type="platformMsgs:Preferences" />
+  <xsd:complexType name="SearchPreferences">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" default="true" name="bodyFieldsOnly" type="xsd:boolean" />
+      <xsd:element minOccurs="0" name="pageSize" type="xsd:int" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="searchPreferences" type="platformMsgs:SearchPreferences" />
+  <xsd:complexType name="SessionResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformCore:status" />
+      <xsd:element minOccurs="0" ref="platformCore:wsRoleList" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="sessionResponse" type="platformMsgs:SessionResponse" />
+  <xsd:complexType name="WriteResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformCore:status" />
+      <xsd:element minOccurs="0" name="baseRef" type="platformCore:BaseRef" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="writeResponse" type="platformMsgs:WriteResponse" />
+  <xsd:complexType name="ReadResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformCore:status" />
+      <xsd:element minOccurs="0" name="record" type="platformCore:Record" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="readResponse" type="platformMsgs:ReadResponse" />
+  <xsd:complexType name="WriteResponseList">
+    <xsd:sequence>
+      <xsd:element maxOccurs="unbounded" name="writeResponse" type="platformMsgs:WriteResponse" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="writeResponseList" type="platformMsgs:WriteResponseList" />
+  <xsd:complexType name="ReadResponseList">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="readResponse" type="platformMsgs:ReadResponse" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="readResponseList" type="platformMsgs:ReadResponseList" />
+  <xsd:complexType name="LoginResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:sessionResponse" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="loginResponse" type="platformMsgs:LoginResponse" />
+  <xsd:complexType name="MapSsoResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:sessionResponse" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="mapSsoResponse" type="platformMsgs:MapSsoResponse" />
+  <xsd:complexType name="ChangePasswordOrEmailResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:sessionResponse" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="changePasswordOrEmailResponse" type="platformMsgs:ChangePasswordOrEmailResponse" />
+  <xsd:complexType name="LogoutResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:sessionResponse" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="logoutResponse" type="platformMsgs:LogoutResponse" />
+  <xsd:complexType name="AddResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:writeResponse" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="addResponse" type="platformMsgs:AddResponse" />
+  <xsd:complexType name="AddListResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:writeResponseList" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="addListResponse" type="platformMsgs:AddListResponse" />
+  <xsd:complexType name="UpdateResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:writeResponse" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="updateResponse" type="platformMsgs:UpdateResponse" />
+  <xsd:complexType name="UpdateListResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:writeResponseList" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="updateListResponse" type="platformMsgs:UpdateListResponse" />
+  <xsd:complexType name="DeleteResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:writeResponse" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="deleteResponse" type="platformMsgs:DeleteResponse" />
+  <xsd:complexType name="DeleteListResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:writeResponseList" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="deleteListResponse" type="platformMsgs:DeleteListResponse" />
+  <xsd:complexType name="SearchResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformCore:searchResult" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="searchResponse" type="platformMsgs:SearchResponse" />
+  <xsd:complexType name="SearchMoreResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformCore:searchResult" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="searchMoreResponse" type="platformMsgs:SearchMoreResponse" />
+  <xsd:complexType name="SearchNextResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformCore:searchResult" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="searchNextResponse" type="platformMsgs:SearchNextResponse" />
+  <xsd:complexType name="GetResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:readResponse" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getResponse" type="platformMsgs:GetResponse" />
+  <xsd:complexType name="GetListResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:readResponseList" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getListResponse" type="platformMsgs:GetListResponse" />
+  <xsd:complexType name="GetAllResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformCore:getAllResult" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getAllResponse" type="platformMsgs:GetAllResponse" />
+  <xsd:complexType name="GetCustomizationResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformCore:getCustomizationResult" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getCustomizationResponse" type="platformMsgs:GetCustomizationResponse" />
+  <xsd:complexType name="InitializeResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:readResponse" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="initializeResponse" type="platformMsgs:InitializeResponse" />
+  <xsd:complexType name="getSelectValueResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformCore:getSelectValueResult" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getSelectValueResponse" type="platformMsgs:getSelectValueResponse" />
+  <xsd:complexType name="GetItemAvailabilityResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformCore:getItemAvailabilityResult" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getItemAvailabilityResponse" type="platformMsgs:GetItemAvailabilityResponse" />
+  <xsd:complexType name="AttachResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:writeResponse" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="attachResponse" type="platformMsgs:AttachResponse" />
+  <xsd:complexType name="DetachResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformMsgs:writeResponse" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="detachResponse" type="platformMsgs:DetachResponse" />
+  <xsd:complexType name="AsyncStatusResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformCore:asyncStatusResult" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="asyncAddListResponse" type="platformMsgs:AsyncStatusResponse" />
+  <xsd:element name="asyncUpdateListResponse" type="platformMsgs:AsyncStatusResponse" />
+  <xsd:element name="asyncDeleteListResponse" type="platformMsgs:AsyncStatusResponse" />
+  <xsd:element name="asyncGetListResponse" type="platformMsgs:AsyncStatusResponse" />
+  <xsd:element name="asyncSearchResponse" type="platformMsgs:AsyncStatusResponse" />
+  <xsd:element name="checkAsyncStatusResponse" type="platformMsgs:AsyncStatusResponse" />
+  <xsd:complexType name="GetAsyncResultResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" ref="platformMsgs:asyncResult" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getAsyncResultResponse" type="platformMsgs:GetAsyncResultResponse" />
+  <xsd:complexType name="AsyncResult" abstract="true" />
+  <xsd:element name="asyncResult" type="platformMsgs:AsyncResult" />
+  <xsd:complexType name="AsyncAddListResult">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformMsgs:AsyncResult">
+        <xsd:sequence>
+          <xsd:element ref="platformMsgs:writeResponseList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:element name="asyncAddListResult" type="platformMsgs:AsyncAddListResult" />
+  <xsd:complexType name="AsyncUpdateListResult">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformMsgs:AsyncResult">
+        <xsd:sequence>
+          <xsd:element ref="platformMsgs:writeResponseList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:element name="asyncUpdateListResult" type="platformMsgs:AsyncUpdateListResult" />
+  <xsd:complexType name="AsyncDeleteListResult">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformMsgs:AsyncResult">
+        <xsd:sequence>
+          <xsd:element ref="platformMsgs:writeResponseList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:element name="asyncDeleteListResult" type="platformMsgs:AsyncDeleteListResult" />
+  <xsd:complexType name="AsyncGetListResult">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformMsgs:AsyncResult">
+        <xsd:sequence>
+          <xsd:element ref="platformMsgs:readResponseList" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:element name="asyncGetListResult" type="platformMsgs:AsyncGetListResult" />
+  <xsd:complexType name="AsyncSearchResult">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformMsgs:AsyncResult">
+        <xsd:sequence>
+          <xsd:element ref="platformCore:searchResult" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:element name="asyncSearchResult" type="platformMsgs:AsyncSearchResult" />
+  <xsd:complexType name="GetDeletedResponse">
+    <xsd:sequence>
+      <xsd:element ref="platformCore:getDeletedResult" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getDeletedResponse" type="platformMsgs:GetDeletedResponse" />
+  <xsd:complexType name="LoginRequest">
+    <xsd:sequence>
+      <xsd:element name="passport" type="platformCore:Passport" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="login" type="platformMsgs:LoginRequest" />
+  <xsd:complexType name="MapSsoRequest">
+    <xsd:sequence>
+      <xsd:element name="ssoCredentials" type="platformCore:SsoCredentials" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="mapSso" type="platformMsgs:MapSsoRequest" />
+  <xsd:complexType name="ChangePasswordOrEmailRequest">
+    <xsd:sequence>
+      <xsd:element name="changePasswordOrEmailCredentials" type="platformCore:ChangePasswordOrEmailCredentials" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="changePasswordOrEmail" type="platformMsgs:ChangePasswordOrEmailRequest" />
+  <xsd:complexType name="LogoutRequest" />
+  <xsd:element name="logout" type="platformMsgs:LogoutRequest" />
+  <xsd:complexType name="AddRequest">
+    <xsd:sequence>
+      <xsd:element name="record" type="platformCore:Record" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="add" type="platformMsgs:AddRequest" />
+  <xsd:complexType name="DeleteRequest">
+    <xsd:sequence>
+      <xsd:element name="baseRef" type="platformCore:BaseRef" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="delete" type="platformMsgs:DeleteRequest" />
+  <xsd:complexType name="SearchRequest">
+    <xsd:sequence>
+      <xsd:element name="searchRecord" type="platformCore:SearchRecord" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="search" type="platformMsgs:SearchRequest" />
+  <xsd:complexType name="SearchMoreRequest">
+    <xsd:sequence>
+      <xsd:element name="pageIndex" type="xsd:int" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="searchMore" type="platformMsgs:SearchMoreRequest" />
+  <xsd:complexType name="SearchNextRequest">
+    <xsd:sequence />
+  </xsd:complexType>
+  <xsd:element name="searchNext" type="platformMsgs:SearchNextRequest" />
+  <xsd:complexType name="UpdateRequest">
+    <xsd:sequence>
+      <xsd:element name="record" type="platformCore:Record" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="update" type="platformMsgs:UpdateRequest" />
+  <xsd:complexType name="AddListRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="unbounded" name="record" type="platformCore:Record" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="addList" type="platformMsgs:AddListRequest" />
+  <xsd:complexType name="DeleteListRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="unbounded" name="baseRef" type="platformCore:BaseRef" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="deleteList" type="platformMsgs:DeleteListRequest" />
+  <xsd:complexType name="UpdateListRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="unbounded" name="record" type="platformCore:Record" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="updateList" type="platformMsgs:UpdateListRequest" />
+  <xsd:complexType name="GetRequest">
+    <xsd:sequence>
+      <xsd:element name="baseRef" type="platformCore:BaseRef" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="get" type="platformMsgs:GetRequest" />
+  <xsd:complexType name="GetListRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="unbounded" name="baseRef" type="platformCore:BaseRef" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getList" type="platformMsgs:GetListRequest" />
+  <xsd:complexType name="GetAllRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" name="record" type="platformCore:GetAllRecord" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getAll" type="platformMsgs:GetAllRequest" />
+  <xsd:complexType name="GetCustomizationRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" name="customizationType" type="platformCore:CustomizationType" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getCustomization" type="platformMsgs:GetCustomizationRequest" />
+  <xsd:complexType name="InitializeRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" name="initializeRecord" type="platformCore:InitializeRecord" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="initialize" type="platformMsgs:InitializeRequest" />
+  <xsd:complexType name="getSelectValueRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" name="fieldName" type="platformCore:GetSelectValueField" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getSelectValue" type="platformMsgs:getSelectValueRequest" />
+  <xsd:complexType name="GetItemAvailabilityRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" name="itemAvailabilityFilter" type="platformCore:ItemAvailabilityFilter" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getItemAvailability" type="platformMsgs:GetItemAvailabilityRequest" />
+  <xsd:complexType name="AttachRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" name="attachReferece" type="platformCore:AttachReference" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="attach" type="platformMsgs:AttachRequest" />
+  <xsd:complexType name="DetachRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" name="attachReferece" type="platformCore:AttachReference" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="detach" type="platformMsgs:DetachRequest" />
+  <xsd:complexType name="AsyncAddListRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="unbounded" name="record" type="platformCore:Record" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="asyncAddList" type="platformMsgs:AsyncAddListRequest" />
+  <xsd:complexType name="AsyncUpdateListRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="unbounded" name="record" type="platformCore:Record" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="asyncUpdateList" type="platformMsgs:AsyncUpdateListRequest" />
+  <xsd:complexType name="AsyncDeleteListRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="unbounded" name="baseRef" type="platformCore:BaseRef" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="asyncDeleteList" type="platformMsgs:AsyncDeleteListRequest" />
+  <xsd:complexType name="AsyncGetListRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="unbounded" name="baseRef" type="platformCore:BaseRef" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="asyncGetList" type="platformMsgs:AsyncGetListRequest" />
+  <xsd:complexType name="AsyncSearchRequest">
+    <xsd:sequence>
+      <xsd:element name="searchRecord" type="platformCore:SearchRecord" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="asyncSearch" type="platformMsgs:AsyncSearchRequest" />
+  <xsd:complexType name="CheckAsyncStatusRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" name="jobId" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="checkAsyncStatus" type="platformMsgs:CheckAsyncStatusRequest" />
+  <xsd:complexType name="GetAsyncResultRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" name="jobId" type="xsd:string" />
+      <xsd:element minOccurs="1" maxOccurs="1" name="pageIndex" type="xsd:int" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getAsyncResult" type="platformMsgs:GetAsyncResultRequest" />
+  <xsd:complexType name="GetDeletedRequest">
+    <xsd:sequence>
+      <xsd:element minOccurs="1" maxOccurs="1" name="getDeletedFilter" type="platformCore:GetDeletedFilter" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="getDeleted" type="platformMsgs:GetDeletedRequest" />
+</xsd:schema>

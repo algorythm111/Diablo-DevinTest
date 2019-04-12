@@ -1,0 +1,553 @@
+﻿using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Awards.Helpers;
+using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Plans.Enums;
+using EM.BusinessLogic.Taxes.Enums;
+using EM.BusinessLogic.Transactions.Enums;
+using EM.Tests.UI.Factory;
+using EM.Tests.UI.Flows;
+using EM.Tests.UI.Model.Diablo;
+using EM.Tests.UI.Model.Diablo.Administration.Grants;
+using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
+using EM.Tests.UI.Model.Diablo.Enums;
+using EM.Tests.UI.Model.Extensions;
+using EM.Tests.UI.TestBase;
+using EM.Utilities.Extensions;
+using NUnit.Framework;
+using OpenQA.Selenium;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
+
+namespace EM.Tests.UI.Admin.Grants
+{
+    public class CancellationDialog : BaseDiabloTest
+    {
+        private EquityHolder equityHolder;
+
+        [OneTimeSetUp]
+        public void OneTimeSetUp()
+        {
+            equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
+        }
+
+        [Priority(3)]
+        [TestCase(16680, AwardType.ISO, "Four Year 25%", SharesVestedAtCancellation.None, false)]
+        [TestCase(16688, AwardType.NQSO, "Four Year 25%", SharesVestedAtCancellation.None, false)]
+        [TestCase(16704, AwardType.SSAR, "Four Year 25%", SharesVestedAtCancellation.None, false)]
+        [TestCase(16696, AwardType.CSAR, "Four Year 25%", SharesVestedAtCancellation.None, false)]
+        [TestCase(16768, AwardType.PNQ, "Four Year 25%", SharesVestedAtCancellation.None, false)]
+        [TestCase(16728, AwardType.RSU, "Four Year 25%", SharesVestedAtCancellation.None, false)]
+        [TestCase(16712, AwardType.RSA, "Four Year 25%", SharesVestedAtCancellation.None, false)]
+        [TestCase(16720, AwardType.RSP, "Four Year 25%", SharesVestedAtCancellation.None, false)]
+        [TestCase(16736, AwardType.CRSU, "Four Year 25%", SharesVestedAtCancellation.None, false)]
+        [TestCase(16760, AwardType.CPSUM, "Cliff Vesting After 5", SharesVestedAtCancellation.None, false)]
+        [TestCase(16744, AwardType.PSSM, "Four Year 25%", SharesVestedAtCancellation.None, false)]
+        [TestCase(16744, AwardType.PSUM, "Cliff Vesting After 5", SharesVestedAtCancellation.None, false)]
+        [TestCase(16682, AwardType.ISO, "Four Year 25%", SharesVestedAtCancellation.Some, false)]
+        [TestCase(16690, AwardType.NQSO, "Four Year 25%", SharesVestedAtCancellation.Some, false)]
+        [TestCase(16706, AwardType.SSAR, "Four Year 25%", SharesVestedAtCancellation.Some, false)]
+        [TestCase(16698, AwardType.CSAR, "Four Year 25%", SharesVestedAtCancellation.Some, false)]
+        [TestCase(16770, AwardType.PNQ, "Four Year 25%", SharesVestedAtCancellation.Some, false)]
+        [TestCase(16730, AwardType.RSU, "Four Year 25%", SharesVestedAtCancellation.Some, false)]
+        [TestCase(16714, AwardType.RSA, "Four Year 25%", SharesVestedAtCancellation.Some, false)]
+        [TestCase(16722, AwardType.RSP, "Four Year 25%", SharesVestedAtCancellation.Some, false)]
+        [TestCase(16738, AwardType.CRSU, "Four Year 25%", SharesVestedAtCancellation.Some, false)]
+        [TestCase(16762, AwardType.CPSUM, "Four Year 25%", SharesVestedAtCancellation.Some, false)]
+        [TestCase(16746, AwardType.PSSM, "Four Year 25%", SharesVestedAtCancellation.Some, false)]
+        [TestCase(16754, AwardType.PSUM, "Four Year 25%", SharesVestedAtCancellation.Some, false)]
+        [TestCase(16731, AwardType.RSU, "Four Year 25%", SharesVestedAtCancellation.Some, true)]
+        [TestCase(16715, AwardType.RSA, "Four Year 25%", SharesVestedAtCancellation.Some, true)]
+        [TestCase(16723, AwardType.RSP, "Four Year 25%", SharesVestedAtCancellation.Some, true)]
+        [TestCase(16739, AwardType.CRSU, "Four Year 25%", SharesVestedAtCancellation.Some, true)]
+        [TestCase(16763, AwardType.CPSUM, "Four Year 25%", SharesVestedAtCancellation.Some, true)]
+        [TestCase(16747, AwardType.PSSM, "Four Year 25%", SharesVestedAtCancellation.Some, true)]
+        [TestCase(16755, AwardType.PSUM, "Four Year 25%", SharesVestedAtCancellation.Some, true)]
+        [TestCase(16681, AwardType.ISO, "Four Year 25%", SharesVestedAtCancellation.All, false)]
+        [TestCase(16689, AwardType.NQSO, "Four Year 25%", SharesVestedAtCancellation.All, false)]
+        [TestCase(16705, AwardType.SSAR, "Four Year 25%", SharesVestedAtCancellation.All, false)]
+        [TestCase(16697, AwardType.CSAR, "Four Year 25%", SharesVestedAtCancellation.All, false)]
+        [TestCase(16769, AwardType.PNQ, "Four Year 25%", SharesVestedAtCancellation.All, false)]
+        [TestCase(16729, AwardType.RSU, "Four Year 25%", SharesVestedAtCancellation.All, false)]
+        [TestCase(16713, AwardType.RSA, "Four Year 25%", SharesVestedAtCancellation.All, false)]
+        [TestCase(16721, AwardType.RSP, "Four Year 25%", SharesVestedAtCancellation.All, false)]
+        [TestCase(16737, AwardType.CRSU, "Four Year 25%", SharesVestedAtCancellation.All, false)]
+        [TestCase(16761, AwardType.CPSUM, "Cliff Vesting After 5", SharesVestedAtCancellation.All, false)]
+        [TestCase(16745, AwardType.PSSM, "Four Year 25%", SharesVestedAtCancellation.All, false)]
+        [TestCase(16753, AwardType.PSUM, "Cliff Vesting After 5", SharesVestedAtCancellation.All, false)]
+        public void TestCancellationUsingDialog(int tc, AwardType awardType, string vestingTemplate, SharesVestedAtCancellation sharesVestedAtCancellation, bool releaseShares)
+        {
+            int numSharesGranted = 96;
+            int numSharesVestedAtCancellation;
+            DateTime date;
+
+            if (sharesVestedAtCancellation == SharesVestedAtCancellation.None)
+            {
+                date = DateTime.Today.AddDays(-7);
+                numSharesVestedAtCancellation = 0;
+            }
+            else if (sharesVestedAtCancellation == SharesVestedAtCancellation.Some)
+            {
+                date = DateTime.Today.AddYears(-2).AddMonths(-6);
+                numSharesVestedAtCancellation = numSharesGranted / 2;
+            }
+            else
+            {
+                date = DateTime.Today.AddYears(-7);
+                numSharesVestedAtCancellation = numSharesGranted;
+            }
+
+            bool isOption = awardType == AwardType.ISO || awardType == AwardType.NQSO || awardType == AwardType.SSAR || awardType == AwardType.CSAR || awardType == AwardType.PNQ;
+            int numSharesToCancel;
+            if (isOption)
+            {
+                numSharesToCancel = numSharesGranted;
+            }
+            else
+            {
+                numSharesToCancel = numSharesGranted - numSharesVestedAtCancellation;
+            }
+
+            int vestingTemplateId = ApiClient.GetVestingTemplates().First(t => t.ScheduleName == vestingTemplate).Id;
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan, vestingTemplateId, null, date);
+            award.AwardNumber = GetNextName();
+            if (award is IStockOption)
+                ((IStockOption)award).SharesGranted = numSharesGranted;
+            else if (award is IRestrictedAward)
+                ((IRestrictedAward)award).SharesGranted = numSharesGranted;
+            award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
+
+            if (releaseShares)
+            {
+                ApiClient.CreateMarketPrices(TestData.SecurityId.OptionShares, award.VestingStopDate.Value.AddDays(4));
+                GrantsList.Load();
+                bool isPerformance = awardType == AwardType.PSSM || awardType == AwardType.CPSUM || awardType == AwardType.PSUM;
+                if (isPerformance)
+                {
+                    PerformanceEventType eventType = awardType == AwardType.CPSUM ? PerformanceEventType.CpsuPayoutWithRelease : PerformanceEventType.VestWithRelease;
+                    ProcessPerformanceEvents processPerformanceEventsPage = GrantsListActions.ProcessPerformanceEventsAction();
+                    processPerformanceEventsPage.SelectEventType(eventType);
+                    processPerformanceEventsPage.SelectPerformanceModel("Multiplier");
+                    processPerformanceEventsPage.EnterFromVestBeginDate(award.VestingStartDate.AddMonths(-1));
+                    processPerformanceEventsPage.CompleteCycle(eventType, award.AwardNumber, 100, true);
+                }
+                else
+                {
+                    RsEventTypes eventType = awardType == AwardType.CRSU ? RsEventTypes.CrsuPayoutWithRelease : RsEventTypes.VestWithRelease;
+                    ProcessRsEventsPage processRsEventsPage = GrantsListActions.ProcessRsEventsAction();
+                    processRsEventsPage.SelectEventType(eventType);
+                    processRsEventsPage.EnterGrantNumber(award.AwardNumber);
+                    processRsEventsPage.EnterVestStartDate(award.VestingStartDate.AddMonths(-1));
+                    processRsEventsPage.ViewRecords();
+                    processRsEventsPage.Grid.FilterReset();
+                    processRsEventsPage.Grid.SelectWhere(award.AwardNumber, ProcessRsEventsColumn.GrantNumber, "GRANT NUMBER");
+                    new ProcessEventsActions(Driver).ProcessSelectedAndConfirm();
+                }
+            }
+
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            grantDetailsPage.Load();
+
+            var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+            cancellationPage.EnterCancellationDate(DateTime.Today);
+            Assert.That(cancellationPage.Items.Sum(x => x.Vested), Is.EqualTo(numSharesGranted - numSharesToCancel));
+            Assert.That(cancellationPage.Items.Sum(x => x.Unvested), Is.EqualTo(numSharesToCancel));
+            Assert.That(cancellationPage.Items.Sum(x => x.ContinueToVest), Is.EqualTo(numSharesToCancel));
+            cancellationPage.EnterEffectiveDate(DateTime.Today);
+            cancellationPage.EnterCancellationPercentage(100);
+            cancellationPage.ApplyPercentage();
+            Assert.That(cancellationPage.Items.Select(x => x.ContinueToVest), Is.All.EqualTo(0));
+            Assert.That(cancellationPage.Items.Sum(x => x.Cancel), Is.EqualTo(numSharesToCancel));
+            var vestedTrancheCancellationReason = awardType.IsOptionGrant() ? CancellationReason.Expiration : (CancellationReason?)null;
+            if (sharesVestedAtCancellation == SharesVestedAtCancellation.None)
+            {
+                Assert.That(cancellationPage.Items.Select(x => x.CancellationReason), Is.All.EqualTo(CancellationReason.Termination));
+                Assert.That(cancellationPage.Items.Select(x => x.CancellationReasonEnabled), Is.All.EqualTo(awardType.IsPerformance()));
+            }
+            else if (sharesVestedAtCancellation == SharesVestedAtCancellation.Some)
+            {
+                Assert.That(cancellationPage.Items.Select(x => x.CancellationReason), Is.EqualTo(new CancellationReason?[] {
+                    vestedTrancheCancellationReason, vestedTrancheCancellationReason, CancellationReason.Termination, CancellationReason.Termination }));
+                Assert.That(cancellationPage.Items.Take(2).Select(x => x.CancellationReasonEnabled), Is.All.False);
+                Assert.That(cancellationPage.Items.Skip(2).Select(x => x.CancellationReasonEnabled), Is.All.EqualTo(awardType.IsPerformance()));
+            }
+            else
+            {
+                Assert.That(cancellationPage.Items.Select(x => x.CancellationReason), Is.All.EqualTo(vestedTrancheCancellationReason));
+                Assert.That(cancellationPage.Items.Select(x => x.CancellationReasonEnabled), Is.All.False);
+            }
+            if (numSharesToCancel != 0)
+                cancellationPage.CancellationActions.SaveAndExit();
+
+            grantDetailsPage.Reload();
+            Assert.AreEqual(GrantStatus.Inactive, grantDetailsPage.GrantStatusAsEnum);
+            Assert.AreEqual(numSharesToCancel, grantDetailsPage.CancelledSharesAsDecimal);
+            Assert.AreEqual(numSharesVestedAtCancellation, grantDetailsPage.VestedBalanceAsDecimal);
+
+            var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
+            Assert.AreEqual(numSharesToCancel, grantCancellationsPage.CancelledAsDecimal);
+            var items = grantCancellationsPage.Items;
+            if (numSharesToCancel != 0)
+            {
+                Assert.That(items, Is.Not.Empty);
+                Assert.That(items.Select(item => item.CancellationDateAsDateTime), Is.All.EqualTo(DateTime.Today));
+                Assert.That(items.Sum(item => item.SharesCancelled), Is.EqualTo(numSharesToCancel));
+            }
+            else
+            {
+                Assert.That(items, Is.Empty);
+            }
+        }
+
+        [Priority(3)]
+        [TestCase(16684, AwardType.ISO)]
+        [TestCase(16692, AwardType.NQSO)]
+        [TestCase(16708, AwardType.SSAR)]
+        [TestCase(16700, AwardType.CSAR)]
+        [TestCase(16772, AwardType.PNQ)]
+        public void TestOptionCancellationUsingDialogAfterSomeSharesExercised(int tc, AwardType awardType)
+        {
+            int numSharesGranted = 96;
+            int numSharesExercised = 10;
+            DateTime date = DateTime.Today.AddYears(-3).AddMonths(-6);
+            int numSharesVestedAtCancellation = numSharesGranted * 3 / 4;
+            int numSharesToCancel = numSharesGranted - numSharesExercised;
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            var planId = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.FourYear25, null, date);
+            award.AwardNumber = GetNextName();
+            ((IStockOption)award).SharesGranted = numSharesGranted;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            if (awardType == AwardType.PNQ)
+            {
+                ProcessPerformanceEvents.CompleteCycle(PerformanceEventType.PerformanceBanking, award.AwardNumber, 100);
+                ProcessPerformanceEvents.CompleteCycle(PerformanceEventType.PerformanceNqVesting, award.AwardNumber, 100);
+            }
+
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            grantDetailsPage.Load();
+
+            var optionExercisePage = GrantsListActions.NewOptionExercise();
+            optionExercisePage.EnterExerciseDate(DateTime.Today);
+            optionExercisePage.EnterSharesToExercise(numSharesExercised);
+            optionExercisePage.SelectExerciseMode(ExerciseStatus.Settled);
+            if (optionExercisePage.GrantPricePaymentMethodDisplayed)
+                optionExercisePage.SelectGrantPricePaymentMethod(AwardPaymentMethod.CashCheck);
+            optionExercisePage.SelectTaxesDuePaymentMethod(TaxPaymentMethod.CashCheck);
+            optionExercisePage.SaveExercise();
+
+            grantDetailsPage.Load();
+            var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+            cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, 100);
+            Assert.That(cancellationPage.Items.Select(x => x.ContinueToVest), Is.All.EqualTo(0));
+            Assert.That(cancellationPage.Items.Sum(x => x.Cancel), Is.EqualTo(numSharesGranted - numSharesExercised));
+            Assert.That(cancellationPage.Items.Select(x => x.CancellationReason), Is.EqualTo(
+                new[] { CancellationReason.Expiration, CancellationReason.Expiration, CancellationReason.Expiration, CancellationReason.Termination }));
+            if (awardType == AwardType.PNQ)
+                Assert.That(cancellationPage.Items.Select(x => x.CancellationReasonEnabled), Is.EqualTo(new[] { false, false, false, true }));
+            else
+                Assert.That(cancellationPage.Items.Select(x => x.CancellationReasonEnabled), Is.All.False);
+            cancellationPage.CancellationActions.SaveAndExit();
+
+            grantDetailsPage.Reload();
+            Assert.AreEqual(GrantStatus.Inactive, grantDetailsPage.GrantStatusAsEnum);
+            Assert.AreEqual(numSharesToCancel, grantDetailsPage.CancelledSharesAsDecimal);
+            Assert.AreEqual(numSharesVestedAtCancellation, grantDetailsPage.VestedBalanceAsDecimal);
+            Assert.AreEqual(numSharesExercised, grantDetailsPage.TotalExercisedAsDecimal);
+            Assert.AreEqual(0, grantDetailsPage.ExercisableSharesAsDecimal);
+
+            var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
+            Assert.AreEqual(numSharesToCancel.ToString(), grantCancellationsPage.Cancelled);
+            var items = grantCancellationsPage.Items;
+            Assert.That(items, Is.Not.Empty);
+            Assert.That(items.Select(item => DiabloHelper.ParseDate(item.CancellationDate)), Is.All.EqualTo(DateTime.Today));
+            Assert.AreEqual(numSharesToCancel, items.Sum(item => item.SharesCancelled));
+            Assert.AreEqual(numSharesVestedAtCancellation - numSharesExercised, items.Where(item => item.ReasonAsEnum == CancellationReason.Expiration).Sum(item => item.SharesCancelled));
+            Assert.AreEqual(numSharesGranted - numSharesVestedAtCancellation, items.Where(item => item.ReasonAsEnum == CancellationReason.Termination).Sum(item => item.SharesCancelled));
+        }
+
+        [TestCase(AwardType.NQSO)]
+        [TestCase(AwardType.CSAR)]
+        public void TestOptionCancellationUsingDialogAfterEarlyExercise(AwardType awardType)
+        {
+            int numSharesGranted = 100;
+            int numSharesExercised = 90;
+            DateTime date = DateTime.Today.AddYears(-3).AddMonths(-6);
+            int numSharesVestedAtCancellation = numSharesGranted * 3 / 4;
+            int numSharesToCancel = numSharesGranted - numSharesExercised;
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            var planId = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.FourYear25, null, date);
+            award.AwardNumber = GetNextName();
+            ((IStockOption)award).SharesGranted = numSharesGranted;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+            award.PlanProvisionOverride.AllowEarlyExercise = true;
+            ApiClient.UpdateAward(award);
+
+            if (awardType == AwardType.PNQ)
+            {
+                ProcessPerformanceEvents.CompleteCycle(PerformanceEventType.PerformanceBanking, award.AwardNumber, 100);
+                ProcessPerformanceEvents.CompleteCycle(PerformanceEventType.PerformanceNqVesting, award.AwardNumber, 100);
+            }
+
+            NewOptionExercisePage.Load();
+            NewOptionExercisePage.SetParticipant(equityHolder.EquityHolderCode);
+            NewOptionExercisePage.SelectGrant(award.AwardNumber);
+            NewOptionExercisePage.EnterExerciseDate(DateTime.Today);
+            NewOptionExercisePage.EnterSharesToExercise(numSharesExercised);
+            NewOptionExercisePage.SelectExerciseMode(ExerciseStatus.Settled);
+            if (NewOptionExercisePage.GrantPricePaymentMethodDisplayed)
+                NewOptionExercisePage.SelectGrantPricePaymentMethod(AwardPaymentMethod.CashCheck);
+            NewOptionExercisePage.SelectTaxesDuePaymentMethod(TaxPaymentMethod.CashCheck);
+            NewOptionExercisePage.SaveExercise();
+
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            grantDetailsPage.Load();
+            var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+            cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, 100);
+            Assert.That(cancellationPage.Items.Select(x => x.ContinueToVest), Is.All.EqualTo(0));
+            Assert.That(cancellationPage.Items.Sum(x => x.Cancel), Is.EqualTo(numSharesToCancel));
+            Assert.That(cancellationPage.Items.Select(x => x.CancellationReason), Is.EqualTo(
+                new CancellationReason?[] { null, null, null, CancellationReason.Termination }));
+            Assert.That(cancellationPage.Items.Select(x => x.CancellationReasonEnabled), Is.All.False);
+            cancellationPage.CancellationActions.SaveAndExit();
+
+            grantDetailsPage.Reload();
+            Assert.AreEqual(GrantStatus.Inactive, grantDetailsPage.GrantStatusAsEnum);
+            Assert.AreEqual(numSharesToCancel, grantDetailsPage.CancelledSharesAsDecimal);
+            Assert.AreEqual(numSharesVestedAtCancellation, grantDetailsPage.VestedBalanceAsDecimal);
+            Assert.AreEqual(numSharesExercised, grantDetailsPage.TotalExercisedAsDecimal);
+            Assert.AreEqual(numSharesVestedAtCancellation, grantDetailsPage.VestedExercisedAsDecimal);
+            Assert.AreEqual(numSharesExercised - numSharesVestedAtCancellation, grantDetailsPage.UnvestedExercisedAsDecimal);
+            Assert.AreEqual(0, grantDetailsPage.ExercisableSharesAsDecimal);
+
+            var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
+            Assert.AreEqual(numSharesToCancel.ToString(), grantCancellationsPage.Cancelled);
+            var items = grantCancellationsPage.Items;
+            Assert.That(items, Is.Not.Empty);
+            Assert.That(items.Select(item => DiabloHelper.ParseDate(item.CancellationDate)), Is.All.EqualTo(DateTime.Today));
+            Assert.That(items.Select(item => item.ReasonAsEnum), Is.All.EqualTo(CancellationReason.Termination));
+            Assert.AreEqual(numSharesToCancel, items.Sum(item => item.SharesCancelled));
+        }
+
+        [TestCase(AwardType.SSAR)]
+        [TestCase(AwardType.RSA)]
+        public void NewCancellationFractionalShares(AwardType awardType)
+        {
+            var numSharesGranted = StaticRandom.GetDecimal(10, 100);
+            var awardDate = DateTime.Today.AddYears(-2).AddMonths(-6);
+            var numSharesToCancel = numSharesGranted / 3;
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.FourYear25, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var grantVestingSchedulePage = new GrantDetailsVestingSchedule(Driver, awardType, award.Id, SecuredPage).Load();
+            var tranches = grantVestingSchedulePage.GetSegments().Select(s => s.SharesAsDecimal).ToArray();
+            var expectedSharesAvailableToCancel = awardType.IsOptionGrant() ? numSharesGranted : tranches[2] + tranches[3];
+
+            var grantCancellationsPage = new GrantDetailsCancellations(Driver, awardType, award.Id, SecuredPage).Load();
+            Assert.That(grantCancellationsPage.OutstandingSharesAsDecimal, Is.EqualTo(expectedSharesAvailableToCancel).Within(1e-3));
+            Assert.That(grantCancellationsPage.GrantedAsDecimal, Is.EqualTo(numSharesGranted).Within(1e-3));
+
+            var cancellationPage = grantCancellationsPage.NewCancellation();
+            Assert.That(cancellationPage.SharesGranted, Is.EqualTo(numSharesGranted).Within(1e-3));
+
+            cancellationPage.EnterCancellationDate(DateTime.Today.AddYears(5));
+            Assert.That(cancellationPage.Items.Sum(c => c.Vested), Is.EqualTo(awardType.IsOptionGrant() ? 0 : numSharesGranted).Within(4e-3));
+
+            cancellationPage.EnterCancellationDate(awardDate);
+            Assert.That(cancellationPage.Items.Sum(c => c.Unvested), Is.EqualTo(numSharesGranted).Within(4e-3));
+            Assert.That(cancellationPage.Items.Sum(c => c.ContinueToVest), Is.EqualTo(numSharesGranted).Within(4e-3));
+
+            cancellationPage.EnterCancellationDate(DateTime.Today);
+            if (awardType.IsOptionGrant())
+            {
+                cancellationPage.Items[0].EnterCancel(numSharesToCancel / 4);
+                cancellationPage.Items[1].EnterCancel(numSharesToCancel / 4);
+                cancellationPage.Items[2].EnterCancel(numSharesToCancel / 4);
+                cancellationPage.Items[3].EnterCancel(numSharesToCancel / 4);
+            }
+            else
+            {
+                cancellationPage.Items[2].EnterCancel(numSharesToCancel / 2);
+                cancellationPage.Items[3].EnterCancel(numSharesToCancel / 2);
+            }
+            cancellationPage.CancellationActions.SaveAndExit();
+
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(numSharesToCancel).Within(1e-3));
+            Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(tranches[0] + tranches[1]).Within(1e-3));
+            Assert.That(grantDetailsPage.OutstandingSharesAsDecimal, Is.EqualTo(expectedSharesAvailableToCancel - numSharesToCancel).Within(1e-3));
+
+            grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
+            Assert.That(grantCancellationsPage.CancelledAsDecimal, Is.EqualTo(numSharesToCancel).Within(1e-3));
+            var items = grantCancellationsPage.Items;
+            Assert.That(items, Is.Not.Empty);
+            Assert.That(items.Sum(item => item.SharesCancelled), Is.EqualTo(numSharesToCancel).Within(4e-3));
+        }
+
+        [TestCase(AwardType.RSU)]
+        [TestCase(AwardType.PSSM)]
+        [TestCase(AwardType.CPSUB)]
+        [TestCase(AwardType.CRSU)]
+        public void NewCancellationSharesReleasedInFuture(AwardType awardType)
+        {
+            int numSharesGranted = 160;
+            var date = DateTime.Today.AddMonths(-3);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            var planId = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle, date);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            new TaxableEventManager(Driver, SecuredPage).ProcessAllTaxableEvents(equityHolder.EquityHolderCode, awardType, award.AwardNumber);
+
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+            cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, 100);
+            Assert.That(cancellationPage.Items.Select(x => x.ContinueToVest), Is.All.EqualTo(0));
+            Assert.That(cancellationPage.Items.Select(x => x.Unvested), Is.All.EqualTo(0));
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled), Is.All.False);
+        }
+
+        [TestCase(AwardType.PSUM)]
+        [TestCase(AwardType.PNQ)]
+        [TestCase(AwardType.CPSUB)]
+        public void NewCancellationPerformance(AwardType awardType)
+        {
+            int numSharesGranted = 160;
+            int numSharesToCancel = 20;
+            var date = DateTime.Today.AddMonths(-5);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            var planId = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle, date);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+            cancellationPage.Items.Single().EnterCancel(numSharesToCancel);
+            cancellationPage.Items.Single().SelectCancellationReason(CancellationReason.Performance);
+            cancellationPage.CancellationActions.Save();
+
+            grantDetailsPage.Reload();
+            Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(numSharesToCancel));
+            Assert.That(grantDetailsPage.OutstandingSharesAsDecimal, Is.EqualTo(numSharesGranted - numSharesToCancel));
+
+            var cancellationsPage = GrantDetailsTabBar.OpenCancellations();
+            Assert.That(cancellationsPage.Items.Single().SharesCancelled, Is.EqualTo(numSharesToCancel));
+            Assert.That(cancellationsPage.Items.Single().ReasonAsEnum, Is.EqualTo(CancellationReason.Performance));
+        }
+
+        [TestCase(AwardType.PSUM, 90)]
+        [TestCase(AwardType.PSSM, 110)]
+        [TestCase(AwardType.PSSB, 60)]
+        [TestCase(AwardType.CPSUB, 110)]
+        public void PerformanceVestingAfterCancellation(AwardType awardType, decimal performanceFactor)
+        {
+            int numSharesGranted = 160;
+            int numSharesToCancel = 20;
+            int numSharesRemainingAfterCancellation = numSharesGranted - numSharesToCancel;
+            var expectedSharesEarned = numSharesRemainingAfterCancellation * performanceFactor / 100m;
+            var expectedPerformanceSharesCancelled = Math.Max(0, numSharesRemainingAfterCancellation - expectedSharesEarned);
+            var expectedPerformanceSharesIncremental = Math.Max(0, expectedSharesEarned - numSharesRemainingAfterCancellation);
+            var date = DateTime.Today.AddMonths(-1);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            var planId = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle, date);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+            cancellationPage.Items.Single().EnterCancel(numSharesToCancel);
+            cancellationPage.Items.Single().SelectCancellationReason(CancellationReason.Performance);
+            cancellationPage.CancellationActions.Save();
+
+            if (awardType.IsBankingModel())
+            {
+                ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, performanceFactor);
+                if (awardType.IsCashSettled())
+                    ProcessPerformanceEvents.Load().CpsuPayoutWithReleaseBanking(award.AwardNumber);
+                else
+                    ProcessPerformanceEvents.Load().VestWithReleaseBanking(award.AwardNumber);
+            }
+            else
+            {
+                if (awardType.IsCashSettled())
+                    ProcessPerformanceEvents.Load().CpsuPayoutWithReleaseMultiplier(award.AwardNumber, performanceFactor);
+                else
+                    ProcessPerformanceEvents.Load().VestWithReleaseMultiplier(award.AwardNumber, performanceFactor);
+            }
+
+            grantDetailsPage.Reload();
+            Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(numSharesToCancel), "CancelledShares"); // TODO: Why not numSharesToCancel+expectedPerformanceSharesCancelled?
+            Assert.That(grantDetailsPage.OutstandingSharesAsDecimal, Is.EqualTo(numSharesRemainingAfterCancellation), "OutstandingShares"); // TODO: Why not numSharesGranted-numSharesToCancel-expectedPerformanceSharesCancelled?
+            //Assert.That(grantDetailsPage.ShareBalanceAsDecimal, Is.EqualTo(numSharesGranted), "ShareBalance");
+
+            var performancePage = GrantDetailsTabBar.OpenPerformance();
+            var cycleSegments = performancePage.CycleSegmentRows;
+            var metricSegments = performancePage.MetricSegmentRows;
+            Assume.That(performancePage.CycleSegments.GetColumnOfDecimals("Banked Shares For Cycle"), Is.All.EqualTo(expectedSharesEarned), "Banked Shares For Cycle / User Story 40296 - Partial cancellations");
+            Assert.Multiple(() =>
+            {
+                Assert.That(performancePage.CancelledSharesAsDecimal, Is.EqualTo(expectedPerformanceSharesCancelled), "CANCELLED SHARES");
+                Assert.That(performancePage.IncrementalSharesAsDecimal, Is.EqualTo(expectedPerformanceSharesIncremental), "INCREMENTAL SHARES");
+                Assert.That(performancePage.ActualSharesEarnedAsDecimal, Is.EqualTo(expectedSharesEarned), "ACTUAL SHARES EARNED");
+                Assert.That(cycleSegments.Select(x => x.CycleTargetShares), Is.All.EqualTo(numSharesGranted), "Cycle Target Shares");
+                Assert.That(cycleSegments.Select(x => x.CycleSharesCancelled), Is.All.EqualTo(expectedPerformanceSharesCancelled), "Cycle Shares Cancelled");
+                Assert.That(cycleSegments.Select(x => x.CycleIncrementalShares), Is.All.EqualTo(expectedPerformanceSharesIncremental), "Cycle Incremental Shares");
+                Assert.That(cycleSegments.Select(x => x.BankedSharesForCycle), Is.All.EqualTo(expectedSharesEarned), "Banked Shares For Cycle");
+                Assert.That(metricSegments.Select(x => x.MetricTargetShares), Is.All.EqualTo(numSharesGranted), "Metric Target Shares");
+                Assert.That(metricSegments.Select(x => x.MetricCancelledShares), Is.All.EqualTo(expectedPerformanceSharesCancelled), "Metric Cancelled Shares");
+                Assert.That(metricSegments.Select(x => x.MetricIncrementalShares), Is.All.EqualTo(expectedPerformanceSharesIncremental), "Metric Incremental Shares");
+            });
+
+            var cancellationsPage = GrantDetailsTabBar.OpenCancellations();
+            Assert.Multiple(() =>
+            {
+                Assert.That(cancellationsPage.CancelledAsDecimal, Is.EqualTo(numSharesToCancel), "CANCELLED"); // TODO: Why not numSharesToCancel+expectedPerformanceSharesCancelled?
+                Assert.That(cancellationsPage.OutstandingSharesAsDecimal, Is.EqualTo(numSharesGranted - numSharesToCancel), "OUTSTANDING"); // TODO: Why not numSharesGranted-numSharesToCancel-expectedPerformanceSharesCancelled?
+                if (performanceFactor < 100)
+                    Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EquivalentTo(new[] { numSharesToCancel, expectedPerformanceSharesCancelled }), "SHARES CANCELLED");
+                else
+                    Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EquivalentTo(new[] { numSharesToCancel }), "SHARES CANCELLED");
+                Assert.That(cancellationsPage.Items.Select(x => x.ReasonAsEnum), Is.All.EqualTo(CancellationReason.Performance), "REASON");
+            });
+        }
+
+        public enum SharesVestedAtCancellation
+        {
+            None,
+            Some,
+            All
+        }
+    }
+}

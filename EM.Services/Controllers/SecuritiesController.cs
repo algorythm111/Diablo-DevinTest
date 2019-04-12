@@ -1,0 +1,554 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Security.Principal;
+using System.Text;
+using System.Web.Http;
+using System.Web.Http.Description;
+using AutoMapper;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO;
+using EM.DTO.Securities;
+using EM.Services.Attributes;
+using EM.Services.Helpers;
+using EM.BusinessLogic.Securities;
+using EM.DTO.Common;
+using EM.Entities.Results;
+using Newtonsoft.Json;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// 
+    /// </summary>
+    [RoutePrefix("securities")]
+    public class SecuritiesController : BaseController
+    {
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly ISecuritiesRepository _securitiesRepository;
+
+        /// <summary>
+        /// Default ctor that requires dependencies
+        /// </summary>
+        public SecuritiesController(ISecuritiesRepository securitiesRepository)
+        {
+            _securitiesRepository = securitiesRepository;
+        }
+
+
+        /// <summary>
+        /// Looks for securities without a default market price set. True is a problem.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("validation")]
+        [ResponseType(typeof(MetaData<string>))]
+        public HttpResponseMessage SecuritiesValidation()
+        {
+            StringBuilder alertBuilder = new StringBuilder();
+            var isProblem = _securitiesRepository.SecuritiesWithoutDefaultMarketPrices(SessionVars.CompanyID) > 0;
+            if (isProblem)
+            {
+                alertBuilder.Append("A Default Market Price of either \"Closing Price\" or \"Average\" has not yet been selected ");
+                alertBuilder.Append("for at least one Security.  The Market Price will be populated with the Closing Price for ");
+                alertBuilder.Append("the day until a Default is set up.  To set up a Default Market Price for each security, ");
+                alertBuilder.Append("go to Maintenance | Company Securities.");
+            }
+
+            return Request.CreateResponseMessage(alertBuilder.ToString());
+        }
+
+        /// <summary>
+        /// Get options for drop down lists for all security detail pages
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("securityoptions")]
+        [ResponseType(typeof(SecurityOptionsDTO))]
+        public HttpResponseMessage GetSecurityOptions()
+        {
+            var options = _securitiesRepository.GetSecurityOptions(SessionVars.CompanyID);
+            var dtos = Mapper.Map<SecurityOptionsDTO>(options);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Finds securities list view with minimal detail 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("")]
+        [ResponseType(typeof(MetaData<List<SecurityDTO>>))]
+        public HttpResponseMessage GetSecuritiesList()
+        {
+            var securities = _securitiesRepository.GetSecurityList(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<SecurityDTO>>(securities);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Finds a security with top-level information. Use other calls to get full details.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{securityId:int}")]
+        [ResponseType(typeof(SecurityDTO))]
+        public HttpResponseMessage GetSecurity(int securityId)
+        {
+            var security = _securitiesRepository.GetSecurity(securityId, SessionVars.CompanyID);
+            var dto = Mapper.Map<SecurityDTO>(security);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Finds the Blackout Periods with the related details
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{securityId:int}/blackouts/{periodId:int}")]
+        [ResponseType(typeof(BlackoutPeriodDTO))]
+        public HttpResponseMessage GetBlackouts(int securityId, int periodId)
+        {
+            var blackoutPeriodDetail = _securitiesRepository.GetBlackoutPeriodDetails(securityId, periodId);
+            var dto = Mapper.Map<BlackoutPeriodDTO>(blackoutPeriodDetail);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Deletes the Blackout Periods 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("detail/{securityId:int}/blackouts/{periodId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteBlackout(int securityId, int periodId)
+        {
+            try
+            {
+                var result = _securitiesRepository.DeleteBlackoutPeriod(securityId, periodId);
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while saving blackout", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error creating blackout.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// Saves the new or updated Blackout Period 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("detail/blackouts/{securityId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateBlackouts(int securityId, BlackoutPeriodDTO model)
+        {
+            var bo = Mapper.Map<BlackoutPeriod>(model);
+            try
+            {
+                var result = bo.Save(_securitiesRepository, securityId, SessionVars.UserID);
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while saving blackout", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error creating blackout.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// Create a security
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("detail")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateSecurity(SecurityDTO model)
+        {
+            BusinessLogic.Securities.Security security;
+            try
+            {
+                security = Mapper.Map<BusinessLogic.Securities.Security>(model);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while mapping DTO to Security", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error creating security.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            security.CompanyId = SessionVars.CompanyID;
+
+            var result = security.Save(_securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Update a Security
+        /// </summary>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("detail/{securityId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateSecurity(SecurityDTO model)
+        {
+            BusinessLogic.Securities.Security security;
+            try
+            {
+                security = Mapper.Map<BusinessLogic.Securities.Security>(model);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while mapping DTO to Security", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error updating security.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            security.CompanyId = SessionVars.CompanyID;
+            var result = security.Save(_securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Save stock split
+        /// </summary>
+        /// <param name="securityId"></param>
+        /// <param name="splits"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("detail/{securityId:int}/stocksplits")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage SaveStockSplits(int securityId, List<StockSplitDTO> splits)
+        {
+            List<StockSplit> stockSplits;
+            try
+            {
+                stockSplits = Mapper.Map<List<StockSplit>>(splits);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while mapping DTO to Security", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error updating security.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            foreach (var stockSplit in stockSplits)
+            {
+                var validatedResult = stockSplit.Validate();
+                if (!validatedResult.IsValid)
+                {
+                    var errResult = new SaveResult();
+                    errResult.Errors.Add("Error validating stock splits");
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+                }
+            }
+
+            var result = _securitiesRepository.SaveStockSplits(stockSplits, securityId, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Gets the market prices associated with a security
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{securityId:int}/marketprices")]
+        [ResponseType(typeof(MetaData<List<MarketPriceDTO>>))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetMarketPrices(int securityId, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        {
+            if (filters == null) filters = "";
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+
+            var count = _securitiesRepository.CountMarketPrices(securityId, SessionVars.CompanyID, deserializedFilters);
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+            var marketPrices = _securitiesRepository.GetMarketPrices(securityId, SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn ?? "PriceDate", sortDto?.SortDescending ?? true);
+            var dtos = Mapper.Map<List<MarketPriceDTO>>(marketPrices);
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+        /// <summary>
+        /// Get security market price for given as of date
+        /// </summary>
+        /// <param name="securityId"></param>
+        /// <param name="asOfDate"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("detail/{securityId:int}/marketprice")]
+        [ResponseType(typeof(MarketPriceDTO))]
+        public HttpResponseMessage GetMarketPrice(int securityId, [FromUri]DateTime asOfDate)
+        {
+            var marketPrice = _securitiesRepository.GetMarketPrice(securityId, SessionVars.CompanyID, asOfDate);
+            var dto = Mapper.Map<MarketPriceDTO>(marketPrice);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Get the market price associated with a security
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/marketprice")]
+        [ResponseType(typeof(decimal))]
+        public HttpResponseMessage GetMarketPrice(DateTime asOfDate, int stockOptionPlanId, string grantType = "RS", string priceType = null)
+        {
+            string[] optionTypes = { "ISO", "NQSO", "CSAR", "SSAR", "PNQ" };
+            if (string.IsNullOrEmpty(priceType))
+            {
+                priceType = optionTypes.Contains(grantType) ? "OGRANTPRICE" : "RGRANTPRICE";
+            }
+            var marketPrice = _securitiesRepository.GetMarketPrice(asOfDate, stockOptionPlanId, priceType);
+            var dto = new PrimitiveDTO() { Value = marketPrice };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Get the market price for ESPP
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/marketpriceforESPP")]
+        [ResponseType(typeof(decimal))]
+        public HttpResponseMessage GetMarketPriceForESPP(DateTime asOfDate, int esppPlanId, string priceType)
+        {
+            var marketPrice = _securitiesRepository.GetMarketPriceForESPP(asOfDate, esppPlanId, priceType);
+            var dto = new PrimitiveDTO() { Value = marketPrice };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+
+        //[ResponseType(typeof(decimal))]
+        //public HttpResponseMessage GetMarketPrice(DateTime asOfDate, int stockOptionPlanId)
+        //{
+        //    var marketPrice = _securitiesRepository.GetMarketPrice(asOfDate, stockOptionPlanId, MarketPriceTransactionType.RestrictedStockGrantPrice);
+        //    var response = Request.CreateResponse(marketPrice);
+        //    return response;
+        //}
+
+
+        /// <summary>
+        /// Create Market Price
+        /// </summary>
+        /// <param name="securityId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("detail/{securityId:int}/marketprices")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateMarketPrice(int securityId, MarketPriceDTO model)
+        {
+            MarketPrice price;
+            try
+            {
+                price = Mapper.Map<MarketPrice>(model);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Unable to map DTO to MarketPrice", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error while creating market price");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            price.SecurityId = securityId;
+            var result = price.Save(SessionVars.CompanyID, _securitiesRepository);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Update Market Price
+        /// </summary>
+        /// <param name="securityId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("detail/{securityId:int}/marketprices")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateMarketPrice(int securityId, MarketPriceDTO model)
+        {
+            MarketPrice price;
+            try
+            {
+                price = Mapper.Map<MarketPrice>(model);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Unable to map DTO to MarketPrice", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error while updating market price");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            price.SecurityId = securityId;
+            var result = price.Save(SessionVars.CompanyID, _securitiesRepository);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Delete a Security
+        /// </summary>
+        /// <param name="securityId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("{securityId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteSecurity(int securityId)
+        {
+            var result = _securitiesRepository.DeleteSecurity(securityId, SessionVars.CompanyID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Delete Market Price
+        /// </summary>
+        /// <param name="securityId"></param>
+        /// <param name="priceDate"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("detail/{securityId:int}/marketprices")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteMarketPrice(int securityId, DateTime priceDate)
+        {
+
+            var result = _securitiesRepository.DeleteMarketPrice(SessionVars.CompanyID, securityId, priceDate);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+        /// <summary>
+        /// Gets the authorized shares associated with a security
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{securityId:int}/authorizedshares")]
+        [ResponseType(typeof(MetaData<List<AuthorizedSharesDTO>>))]
+        public HttpResponseMessage GetAuthorizedShares(int securityId)
+        {
+            var authShares = _securitiesRepository.GetAuthorizedShares(securityId);
+            var dtos = Mapper.Map<List<AuthorizedSharesDTO>>(authShares);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Gets the blackout periods associated with a security
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{securityId:int}/blackoutperiods")]
+        [ResponseType(typeof(MetaData<List<BlackoutPeriodDTO>>))]
+        public HttpResponseMessage GetBlackoutPeriods(int securityId)
+        {
+            var periods = _securitiesRepository.GetBlackoutPeriods(securityId);
+            var dtos = Mapper.Map<List<BlackoutPeriodDTO>>(periods);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Gets the stock splits associated with a security
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{securityId:int}/stocksplits")]
+        [ResponseType(typeof(MetaData<List<StockSplitDTO>>))]
+        public HttpResponseMessage GetStockSplits(int securityId)
+        {
+            var splits = _securitiesRepository.GetStockSplits(securityId);
+            var dtos = Mapper.Map<List<StockSplitDTO>>(splits);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+    }
+}

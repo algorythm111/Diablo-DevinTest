@@ -1,0 +1,54 @@
+<samlp:Response Destination="https://app.easiadmin.com/sys/sso/saml/acs.aspx" IssueInstant="2018-12-06T02:30:48.065Z" ID="ID9ea67ff2249d1c22e1ec1c55cf602ffabe381509cc28637f01" Version="2.0" xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol"><saml:Issuer xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion">Imperva:SAML2</saml:Issuer><samlp:Status><samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success" /></samlp:Status><saml:Assertion Version="2.0" IssueInstant="2018-12-06T02:30:48.065Z" ID="ID7b44d1e3c17fb23352527fc1934f00aed8f43b371486143701" xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion" xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol"><saml:Issuer>Imperva:SAML2</saml:Issuer><ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+<ds:SignedInfo>
+<ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#" />
+<ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256" />
+<ds:Reference URI="#ID7b44d1e3c17fb23352527fc1934f00aed8f43b371486143701">
+<ds:Transforms>
+<ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature" />
+<ds:Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#" />
+</ds:Transforms>
+<ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256" />
+<ds:DigestValue>fhwXhAoopNKO9FszVxGaLKtopwiK87KLpv/OMDL3H2Q=</ds:DigestValue>
+</ds:Reference>
+</ds:SignedInfo>
+<ds:SignatureValue>
+ZZuxlBo8FJ0vm6tMbVwfEjwhzkdMVsuS8V9syZEaIeMViL0w3jLJFaU9RRM7VKgKR3Yyt9Rurs+S
+Nzvh+QeZ+UucGSYPqPlqS7dBRheEx3ItSDRCIbE5xb6q5LQN9EH1gk5Rbm8SBA+WhNzG12VpRfC5
+eln4kXo6nLHD/9vWmk56699SLT8j6ZRu7beRqjqXJg79ZXA133AUPAptY4MEOMjky3hMPRMQoKMZ
+bNPn6W7FJjey46AoWJNwYMrGCJOJel/dias+2Yom3Oe13gXZcOsT4vdD+BpPnZnkrm+CGpDGvkBs
+f6F1Sn+tMax5X3BrttnikEV3PF4vzNswUiyq+A==
+</ds:SignatureValue>
+<ds:KeyInfo>
+<ds:X509Data>
+<ds:X509Certificate>
+MIIDMjCCAhqgAwIBAgIGAT1bYJV8MA0GCSqGSIb3DQEBBQUAMFoxCzAJBgNVBAYTAlVTMQswCQYD
+VQQIEwJDTzEPMA0GA1UEBxMGRGVudmVyMRYwFAYDVQQKEw1QaW5nIElkZW50aXR5MRUwEwYDVQQD
+EwxJbXBlcnZhU0FNTDIwHhcNMTMwMzExMjEzNDQ5WhcNMjMwMzEzMjEzNDQ5WjBaMQswCQYDVQQG
+EwJVUzELMAkGA1UECBMCQ08xDzANBgNVBAcTBkRlbnZlcjEWMBQGA1UEChMNUGluZyBJZGVudGl0
+eTEVMBMGA1UEAxMMSW1wZXJ2YVNBTUwyMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA
+hUnD2NyoKE7hU7H1RD6fB73dV6wAdMwbcIw2T4kVWl1gvG8gTnnjvrH4kauCWAGkjaYkkyaVOeK9
+GLg9FiaDOnTxxCiuwwgdTP2p5jedOrCVeG7dh4HE7MUMavSDwgIvlwA69A/PLorbBqii+JDeR0aO
+XkkgxCsGvNKliTUbiQCP0uWgDGVGUFKs1f5pRJ8oEkGnIvwbPic4zgwZXUXxAdEspNQ8aws1qHUP
+aOH24IntmiICcsdGcguz/rJk6C8+IErLREsVIRm/der9CycTln6SB02kjpu6zJ02WkmpOkRY7i16
+/6U/P5RQ9VulQsaGI3RWxlj8WkRNfZ4hL8Z8nwIDAQABMA0GCSqGSIb3DQEBBQUAA4IBAQBB1NaV
+Mz3Sdt5ZA5VUHkx2ksJPaG4AQZvN+sFV0vPD7gNO3ZmfBkbQbRQF4wbRgaqWWQ+bHTjNjcrzyR+x
+u7rvHxGA8K491Ri3F4AFzzSpQwL45IcVIf/iYp1VBKSNIoMHyKqqYkF/IykWAcKLcXHlZkpbHNKq
+gXtuMOxMy8mc5nRnRxiyuvLJSrOFBL/vK6F05hBMN/Mbn4dE+PnKsG9G/4nLZ8ltqpH8hlJV9+mM
+iHBjLk+5F9tyeOlSWGf6wyoBwqeZrocbHx/hrwOqd5qyD2QlswS6eL9gxYK+5OTAnUkZEjVxFN8C
+q+xulYQzj6wu7o5WZICOhi3XmyYfvUzy
+</ds:X509Certificate>
+</ds:X509Data>
+<ds:KeyValue>
+<ds:RSAKeyValue>
+<ds:Modulus>
+hUnD2NyoKE7hU7H1RD6fB73dV6wAdMwbcIw2T4kVWl1gvG8gTnnjvrH4kauCWAGkjaYkkyaVOeK9
+GLg9FiaDOnTxxCiuwwgdTP2p5jedOrCVeG7dh4HE7MUMavSDwgIvlwA69A/PLorbBqii+JDeR0aO
+XkkgxCsGvNKliTUbiQCP0uWgDGVGUFKs1f5pRJ8oEkGnIvwbPic4zgwZXUXxAdEspNQ8aws1qHUP
+aOH24IntmiICcsdGcguz/rJk6C8+IErLREsVIRm/der9CycTln6SB02kjpu6zJ02WkmpOkRY7i16
+/6U/P5RQ9VulQsaGI3RWxlj8WkRNfZ4hL8Z8nw==
+</ds:Modulus>
+<ds:Exponent>AQAB</ds:Exponent>
+</ds:RSAKeyValue>
+</ds:KeyValue>
+</ds:KeyInfo>
+</ds:Signature><saml:Subject><saml:NameID Format="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress">willy.campbell@imperva.com</saml:NameID><saml:SubjectConfirmation Method="urn:oasis:names:tc:SAML:2.0:cm:bearer"><saml:SubjectConfirmationData NotOnOrAfter="2018-12-06T02:45:48.065Z" Recipient="https://app.easiadmin.com/sys/sso/saml/acs.aspx" /></saml:SubjectConfirmation></saml:Subject><saml:Conditions NotOnOrAfter="2018-12-06T02:45:48.065Z" NotBefore="2018-12-06T02:25:48.065Z"><saml:AudienceRestriction><saml:Audience>Imp94065_Certent</saml:Audience></saml:AudienceRestriction></saml:Conditions><saml:AuthnStatement AuthnInstant="2018-12-06T02:30:48.065Z" SessionIndex="icaOTa95llF8k0RBEwfDSSrX6eR"><saml:AuthnContext><saml:AuthnContextClassRef>urn:oasis:names:tc:SAML:2.0:ac:classes:unspecified</saml:AuthnContextClassRef><saml:AuthenticatingAuthority>Imperva:SAML2</saml:AuthenticatingAuthority></saml:AuthnContext></saml:AuthnStatement><saml:AttributeStatement xmlns:xs="http://www.w3.org/2001/XMLSchema"><saml:Attribute NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic" Name="PingOne.idpid"><saml:AttributeValue xsi:type="xs:string" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">7416ecfe-7c8b-4764-a05a-84bb664a1c6f</saml:AttributeValue></saml:Attribute><saml:Attribute NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic" Name="PingOne.AuthenticatingAuthority"><saml:AttributeValue xsi:type="xs:string" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">Imperva:SAML2</saml:AttributeValue></saml:Attribute></saml:AttributeStatement></saml:Assertion></samlp:Response>

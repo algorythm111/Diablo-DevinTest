@@ -1,0 +1,623 @@
+﻿using System;
+using EM.BusinessLogic.Plans.Enums;
+using EM.Entities.Helpers;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Xunit;
+using Assert = Xunit.Assert;
+
+namespace EM.Tests.RepositoryTests.EnumMapperTests
+{
+    
+    public class PlanEnumTranslatorTests : BaseTest
+    {
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslatePricingModelToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(PricingModel.FASBMinimumValueModel, translator.TranslatePricingModel("M"));
+            Assert.Equal(PricingModel.FASBMinimumValueModel, translator.TranslatePricingModel("m"));
+            Assert.Equal(PricingModel.BlackScholesModel, translator.TranslatePricingModel("B"));
+            Assert.Equal(PricingModel.BlackScholesModel, translator.TranslatePricingModel("b"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslatePricingModelFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("M", translator.TranslatePricingModel(PricingModel.FASBMinimumValueModel));
+            Assert.Equal("B", translator.TranslatePricingModel(PricingModel.BlackScholesModel));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslatePricingModelBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslatePricingModel("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslatePricingModel("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslatePricingModel("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslatePricingModel(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslatePricingModel(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslatePricingModel("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslatePricingModel(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateExpenseAllocationToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(ExpenseAllocation.StraightLine, translator.TranslateExpenseAllocation("S"));
+            Assert.Equal(ExpenseAllocation.StraightLine, translator.TranslateExpenseAllocation("s"));
+            Assert.Equal(ExpenseAllocation.Graded, translator.TranslateExpenseAllocation("G"));
+            Assert.Equal(ExpenseAllocation.Graded, translator.TranslateExpenseAllocation("g"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateExpenseAllocationFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("S", translator.TranslateExpenseAllocation(ExpenseAllocation.StraightLine));
+            Assert.Equal("G", translator.TranslateExpenseAllocation(ExpenseAllocation.Graded));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateExpenseAllocationBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseAllocation("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseAllocation("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseAllocation("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseAllocation(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseAllocation(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseAllocation("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseAllocation(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateGrantLifeModelToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(GrantLifeModel.SingleLife, translator.TranslateGrantLifeModel("S"));
+            Assert.Equal(GrantLifeModel.SingleLife, translator.TranslateGrantLifeModel("s"));
+            Assert.Equal(GrantLifeModel.MultipleLife, translator.TranslateGrantLifeModel("M"));
+            Assert.Equal(GrantLifeModel.MultipleLife, translator.TranslateGrantLifeModel("m"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateGrantLifeModelFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("S", translator.TranslateGrantLifeModel(GrantLifeModel.SingleLife));
+            Assert.Equal("M", translator.TranslateGrantLifeModel(GrantLifeModel.MultipleLife));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateGrantLifeModelBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantLifeModel("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantLifeModel("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantLifeModel("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantLifeModel(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantLifeModel(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantLifeModel("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantLifeModel(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateStraightLineExpensingMethodToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(StraightLineExpensingMethod.GreaterOfPureOrModifiedSL, translator.TranslateStraightLineExpensingMethod("GREATER"));
+            Assert.Equal(StraightLineExpensingMethod.GreaterOfPureOrModifiedSL, translator.TranslateStraightLineExpensingMethod(" greater "));
+            Assert.Equal(StraightLineExpensingMethod.ISONQSplitAwardsUseModifiedSL, translator.TranslateStraightLineExpensingMethod("MSLISO422"));
+            Assert.Equal(StraightLineExpensingMethod.ISONQSplitAwardsUseModifiedSL, translator.TranslateStraightLineExpensingMethod("mslisO422 "));
+            Assert.Equal(StraightLineExpensingMethod.AllAwardsUseModifiedStraightLine, translator.TranslateStraightLineExpensingMethod("MSL"));
+            Assert.Equal(StraightLineExpensingMethod.AllAwardsUseModifiedStraightLine, translator.TranslateStraightLineExpensingMethod(" msl"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateStraightLineExpensingMethodFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("GREATER", translator.TranslateStraightLineExpensingMethod(StraightLineExpensingMethod.GreaterOfPureOrModifiedSL));
+            Assert.Equal("MSLISO422", translator.TranslateStraightLineExpensingMethod(StraightLineExpensingMethod.ISONQSplitAwardsUseModifiedSL));
+            Assert.Equal("MSL", translator.TranslateStraightLineExpensingMethod(StraightLineExpensingMethod.AllAwardsUseModifiedStraightLine));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateStraightLineExpensingMethodBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateStraightLineExpensingMethod("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateStraightLineExpensingMethod("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateStraightLineExpensingMethod("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateStraightLineExpensingMethod(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateStraightLineExpensingMethod(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateStraightLineExpensingMethod("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateStraightLineExpensingMethod(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateGrantNumberLevelToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(GrantNumberLevel.Plan, translator.TranslateGrantNumberLevel("P"));
+            Assert.Equal(GrantNumberLevel.Plan, translator.TranslateGrantNumberLevel("p"));
+            Assert.Equal(GrantNumberLevel.OptionType, translator.TranslateGrantNumberLevel("O"));
+            Assert.Equal(GrantNumberLevel.OptionType, translator.TranslateGrantNumberLevel("o"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateGrantNumberLevelFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("P", translator.TranslateGrantNumberLevel(GrantNumberLevel.Plan));
+            Assert.Equal("O", translator.TranslateGrantNumberLevel(GrantNumberLevel.OptionType));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateGrantNumberLevelBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantNumberLevel("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantNumberLevel("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantNumberLevel("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantNumberLevel(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantNumberLevel(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantNumberLevel("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantNumberLevel(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateExpenseStartTypeToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(ExpenseStartType.GrantDate, translator.TranslateExpenseStartType("G"));
+            Assert.Equal(ExpenseStartType.GrantDate, translator.TranslateExpenseStartType("g"));
+            Assert.Equal(ExpenseStartType.VestingStartDate, translator.TranslateExpenseStartType("V"));
+            Assert.Equal(ExpenseStartType.VestingStartDate, translator.TranslateExpenseStartType("v"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateExpenseStartTypeFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("G", translator.TranslateExpenseStartType(ExpenseStartType.GrantDate));
+            Assert.Equal("V", translator.TranslateExpenseStartType(ExpenseStartType.VestingStartDate));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateExpenseStartTypeBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseStartType("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseStartType("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseStartType("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseStartType(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseStartType(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseStartType("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExpenseStartType(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateGrantDateMarketPriceTypeToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(GrantDateMarketPriceType.GrantDayMarketPrice, translator.TranslateGrantDateMarketPriceType("C"));
+            Assert.Equal(GrantDateMarketPriceType.GrantDayMarketPrice, translator.TranslateGrantDateMarketPriceType("c"));
+            Assert.Equal(GrantDateMarketPriceType.PriorDayMarketPrice, translator.TranslateGrantDateMarketPriceType("P"));
+            Assert.Equal(GrantDateMarketPriceType.PriorDayMarketPrice, translator.TranslateGrantDateMarketPriceType("p"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateGrantDateMarketPriceTypeFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("C", translator.TranslateGrantDateMarketPriceType(GrantDateMarketPriceType.GrantDayMarketPrice));
+            Assert.Equal("P", translator.TranslateGrantDateMarketPriceType(GrantDateMarketPriceType.PriorDayMarketPrice));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateGrantDateMarketPriceTypeBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateGrantActionSetupToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(GrantActionSetup.None, translator.TranslateGrantActionSetup(0));
+            Assert.Equal(GrantActionSetup.Acknowledgement, translator.TranslateGrantActionSetup(1));
+            Assert.Equal(GrantActionSetup.AcceptanceRequested, translator.TranslateGrantActionSetup(2));
+            Assert.Equal(GrantActionSetup.AcceptanceRequired, translator.TranslateGrantActionSetup(3));
+            Assert.Equal(GrantActionSetup.AcceptanceEnforced, translator.TranslateGrantActionSetup(4));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateGrantActionSetupFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(0, translator.TranslateGrantActionSetup(GrantActionSetup.None));
+            Assert.Equal(1, translator.TranslateGrantActionSetup(GrantActionSetup.Acknowledgement));
+            Assert.Equal(2, translator.TranslateGrantActionSetup(GrantActionSetup.AcceptanceRequested));
+            Assert.Equal(3, translator.TranslateGrantActionSetup(GrantActionSetup.AcceptanceRequired));
+            Assert.Equal(4, translator.TranslateGrantActionSetup(GrantActionSetup.AcceptanceEnforced));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateGrantActionSetupBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateGrantDateMarketPriceType(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateRSTaxPaymentMethodTimingToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(RSTaxPaymentMethodTiming.TimeOfGrant, translator.TranslateRSTaxPaymentMethodTiming("G"));
+            Assert.Equal(RSTaxPaymentMethodTiming.TimeOfGrant, translator.TranslateRSTaxPaymentMethodTiming("g"));
+            Assert.Equal(RSTaxPaymentMethodTiming.TimeOfTax, translator.TranslateRSTaxPaymentMethodTiming("T"));
+            Assert.Equal(RSTaxPaymentMethodTiming.TimeOfTax, translator.TranslateRSTaxPaymentMethodTiming("t"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateRSTaxPaymentMethodTimingFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("G", translator.TranslateRSTaxPaymentMethodTiming(RSTaxPaymentMethodTiming.TimeOfGrant));
+            Assert.Equal("T", translator.TranslateRSTaxPaymentMethodTiming(RSTaxPaymentMethodTiming.TimeOfTax));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateRSTaxPaymentMethodTimingBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateRSTaxPaymentMethodTiming("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRSTaxPaymentMethodTiming("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRSTaxPaymentMethodTiming("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRSTaxPaymentMethodTiming(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRSTaxPaymentMethodTiming(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRSTaxPaymentMethodTiming("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRSTaxPaymentMethodTiming(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateFairMarketValueCategoryToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(FairMarketValueCategory.Options, translator.TranslateFairMarketValueCategory("O"));
+            Assert.Equal(FairMarketValueCategory.Options, translator.TranslateFairMarketValueCategory("o"));
+            Assert.Equal(FairMarketValueCategory.Special, translator.TranslateFairMarketValueCategory("A"));
+            Assert.Equal(FairMarketValueCategory.Special, translator.TranslateFairMarketValueCategory("a"));
+            Assert.Equal(FairMarketValueCategory.Proxy, translator.TranslateFairMarketValueCategory("P"));
+            Assert.Equal(FairMarketValueCategory.Proxy, translator.TranslateFairMarketValueCategory("p"));
+            Assert.Equal(FairMarketValueCategory.ESPP, translator.TranslateFairMarketValueCategory("E"));
+            Assert.Equal(FairMarketValueCategory.ESPP, translator.TranslateFairMarketValueCategory("e"));
+            Assert.Equal(FairMarketValueCategory.RestrictedStock, translator.TranslateFairMarketValueCategory("R"));
+            Assert.Equal(FairMarketValueCategory.RestrictedStock, translator.TranslateFairMarketValueCategory("r"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateFairMarketValueCategoryFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("O", translator.TranslateFairMarketValueCategory(FairMarketValueCategory.Options));
+            Assert.Equal("A", translator.TranslateFairMarketValueCategory(FairMarketValueCategory.Special));
+            Assert.Equal("P", translator.TranslateFairMarketValueCategory(FairMarketValueCategory.Proxy));
+            Assert.Equal("E", translator.TranslateFairMarketValueCategory(FairMarketValueCategory.ESPP));
+            Assert.Equal("R", translator.TranslateFairMarketValueCategory(FairMarketValueCategory.RestrictedStock));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateFairMarketValueCategoryBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateFairMarketValueCategory("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateFairMarketValueCategory("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateFairMarketValueCategory("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateFairMarketValueCategory(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateFairMarketValueCategory(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateFairMarketValueCategory("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateFairMarketValueCategory(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateFMVBasisToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(FMVBasis.Close, translator.TranslateFMVBasis("C"));
+            Assert.Equal(FMVBasis.Close, translator.TranslateFMVBasis("c"));
+            Assert.Equal(FMVBasis.Average, translator.TranslateFMVBasis("A"));
+            Assert.Equal(FMVBasis.Average, translator.TranslateFMVBasis("a"));
+            Assert.Equal(FMVBasis.Special, translator.TranslateFMVBasis("S"));
+            Assert.Equal(FMVBasis.Special, translator.TranslateFMVBasis("s"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateFMVBasisFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("C", translator.TranslateFMVBasis(FMVBasis.Close));
+            Assert.Equal("A", translator.TranslateFMVBasis(FMVBasis.Average));
+            Assert.Equal("S", translator.TranslateFMVBasis(FMVBasis.Special));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateFMVBasisBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateFMVBasis("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateFMVBasis("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateFMVBasis("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateFMVBasis(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateFMVBasis(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateFMVBasis("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateFMVBasis(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateExchangeClosedRuleToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(ExchangeClosedRule.FirstBusinessDayPrior, translator.TranslateExchangeClosedRule("P"));
+            Assert.Equal(ExchangeClosedRule.FirstBusinessDayPrior, translator.TranslateExchangeClosedRule("p"));
+            Assert.Equal(ExchangeClosedRule.NextBusinessDayAfter, translator.TranslateExchangeClosedRule("N"));
+            Assert.Equal(ExchangeClosedRule.NextBusinessDayAfter, translator.TranslateExchangeClosedRule("n"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateExchangeClosedRuleFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("P", translator.TranslateExchangeClosedRule(ExchangeClosedRule.FirstBusinessDayPrior));
+            Assert.Equal("N", translator.TranslateExchangeClosedRule(ExchangeClosedRule.NextBusinessDayAfter));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateExchangeClosedRuleBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateExchangeClosedRule("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExchangeClosedRule("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExchangeClosedRule("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExchangeClosedRule(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExchangeClosedRule(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExchangeClosedRule("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateExchangeClosedRule(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslatePriceDayToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(PriceDay.PriorDay, translator.TranslatePriceDay("P"));
+            Assert.Equal(PriceDay.PriorDay, translator.TranslatePriceDay("p"));
+            Assert.Equal(PriceDay.TransactionDay, translator.TranslatePriceDay("C"));
+            Assert.Equal(PriceDay.TransactionDay, translator.TranslatePriceDay("c"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslatePriceDayFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("P", translator.TranslatePriceDay(PriceDay.PriorDay));
+            Assert.Equal("C", translator.TranslatePriceDay(PriceDay.TransactionDay));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslatePriceDayBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslatePriceDay("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslatePriceDay("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslatePriceDay("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslatePriceDay(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslatePriceDay(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslatePriceDay("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslatePriceDay(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateRoundingCategoryToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(RoundingCategory.SharePayment, translator.TranslateRoundingCategory("P"));
+            Assert.Equal(RoundingCategory.SharePayment, translator.TranslateRoundingCategory("p"));
+            Assert.Equal(RoundingCategory.ShareCalculation, translator.TranslateRoundingCategory("C"));
+            Assert.Equal(RoundingCategory.ShareCalculation, translator.TranslateRoundingCategory("c"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateRoundingCategoryFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("P", translator.TranslateRoundingCategory(RoundingCategory.SharePayment));
+            Assert.Equal("C", translator.TranslateRoundingCategory(RoundingCategory.ShareCalculation));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateRoundingCategoryBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingCategory("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingCategory("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingCategory("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingCategory(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingCategory(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingCategory("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingCategory(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateRoundingRuleToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(RoundingRule.Down, translator.TranslateRoundingRule("D"));
+            Assert.Equal(RoundingRule.Down, translator.TranslateRoundingRule("DOWN"));
+            Assert.Equal(RoundingRule.Down, translator.TranslateRoundingRule("FLOOR"));
+            Assert.Equal(RoundingRule.Up, translator.TranslateRoundingRule("U"));
+            Assert.Equal(RoundingRule.Up, translator.TranslateRoundingRule("UP"));
+            Assert.Equal(RoundingRule.Up, translator.TranslateRoundingRule("CEIL"));
+            Assert.Equal(RoundingRule.Standard54, translator.TranslateRoundingRule("5"));
+            Assert.Equal(RoundingRule.Standard54, translator.TranslateRoundingRule("FIVE4"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateRoundingRuleBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingRule("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingRule("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingRule("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingRule("F"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingRule(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingRule(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingRule("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingRule(null));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateRoundingResidualTreatmentToEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(RoundingResidualTreatment.Collect, translator.TranslateRoundingResidualTreatment("C"));
+            Assert.Equal(RoundingResidualTreatment.Ignore, translator.TranslateRoundingResidualTreatment("I"));
+            Assert.Equal(RoundingResidualTreatment.PayOut, translator.TranslateRoundingResidualTreatment("P"));
+            Assert.Equal(RoundingResidualTreatment.PlaceInTaxes, translator.TranslateRoundingResidualTreatment("T"));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslateRoundingResidualTreatmentBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingResidualTreatment("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingResidualTreatment("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingResidualTreatment("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingResidualTreatment("F"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingResidualTreatment(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingResidualTreatment(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingResidualTreatment("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateRoundingResidualTreatment(null));
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        [Fact]
+        public void TranslateReleaseTermTypeTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(ReleaseTermType.Years, translator.TranslateReleaseTermType("Y"));
+            Assert.Equal(ReleaseTermType.Years, translator.TranslateReleaseTermType(" Y"));
+            Assert.Equal(ReleaseTermType.Years, translator.TranslateReleaseTermType("y"));
+            Assert.Equal(ReleaseTermType.Years, translator.TranslateReleaseTermType("y "));
+
+            Assert.Equal(ReleaseTermType.OnDate, translator.TranslateReleaseTermType("D"));
+            Assert.Equal(ReleaseTermType.OnDate, translator.TranslateReleaseTermType(" D"));
+            Assert.Equal(ReleaseTermType.OnDate, translator.TranslateReleaseTermType("d"));
+            Assert.Equal(ReleaseTermType.OnDate, translator.TranslateReleaseTermType("d "));
+
+            Assert.Equal(ReleaseTermType.OnTermination, translator.TranslateReleaseTermType("T"));
+            Assert.Equal(ReleaseTermType.OnTermination, translator.TranslateReleaseTermType(" T"));
+            Assert.Equal(ReleaseTermType.OnTermination, translator.TranslateReleaseTermType("t"));
+            Assert.Equal(ReleaseTermType.OnTermination, translator.TranslateReleaseTermType("t "));
+        }
+
+        [Fact]
+        public void TranslateReleaseTermTypeFromEnumTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal("Y", translator.TranslateReleaseTermType(ReleaseTermType.Years));
+            Assert.Equal("D", translator.TranslateReleaseTermType(ReleaseTermType.OnDate));
+            Assert.Equal("T", translator.TranslateReleaseTermType(ReleaseTermType.OnTermination));
+        }
+
+        [Fact]
+        public void TranslateReleaseTermTypeBadDataTest()
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslateReleaseTermType("~"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateReleaseTermType("#"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateReleaseTermType("10"));
+            Assert.Throws<ArgumentException>(() => translator.TranslateReleaseTermType(""));
+            Assert.Throws<ArgumentException>(() => translator.TranslateReleaseTermType(String.Empty));
+            Assert.Throws<ArgumentException>(() => translator.TranslateReleaseTermType("       "));
+            Assert.Throws<ArgumentException>(() => translator.TranslateReleaseTermType(null));
+        }
+        
+        
+
+    }
+}

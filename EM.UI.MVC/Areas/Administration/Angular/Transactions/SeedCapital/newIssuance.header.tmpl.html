@@ -1,0 +1,67 @@
+﻿<div ng-controller="newIssuanceHeaderController as header">
+  <div class="container-fluid title-bar-container">
+    <div class="row title-bar">
+      <div class="col-sm-6">
+        <h1>
+          <!-- ReSharper disable Html.PathError -->
+          <a class="disabled-gray" href="/EM/Administration/Transactions/Index#/Transactions/SeedCapital">Transactions</a>
+          <i class="fa fa-angle-right disabled-gray"></i>
+          <span class="ng-cloak">New Issuance</span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-sm-offset-3 col-sm-6 top-buffer">
+        <form-alert class="borderless"></form-alert>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-sm-8">
+        <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+          <li role="presentation" ng-class="header.getTabCssClass('Issuance.Participants')">
+            <a role="tab" ng-class="header.getTabLinkCssClass('Issuance.Participants')">1. SELECT PARTICIPANT</a>
+          </li>
+          <li role="presentation" ng-class="header.getTabCssClass('Issuance.Details')">
+            <a role="tab" ng-class="header.getTabLinkCssClass('Issuance.Details')">2. ISSUANCE DETAILS</a>
+          </li>
+          <li role="presentation" ng-class="header.getTabCssClass('Issuance.Confirm')">
+            <a role="tab" ng-class="header.getTabLinkCssClass('Issuance.Confirm')">3. CONFIRM ISSUANCE</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="col-md-offset-1 col-md-3 col-sm-4" ng-cloak>
+        <div class="visible-xs">
+          <br/>
+        </div>
+        <div class="d-inline">
+          <button class="btn btn-default" ng-click="header.previousStep()" ng-disabled="header.backButtonDisabled()" type="button">BACK</button>
+          <button class="btn btn-primary" ng-click="header.nextStep()" ng-disabled="header.nextButtonDisabled()" ng-if="header.nextButtonVisible()" type="button">NEXT</button>
+          <button class="btn btn-primary" ng-click="header.createIssuance(false)" ng-disabled="header.createButtonDisabled()"
+                  ng-show="header.createButtonVisible()" type="button">
+            CREATE
+          </button>
+          <button class="btn btn-primary" ng-click="header.validateNewIssuance(true)" ng-disabled="header.validateNewIssuanceButtonDisabled()"
+                  ng-show="header.validateButtonVisible()" type="button">
+            VALIDATE
+          </button>
+          <div class="visible-xs">
+            <br/>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-spacer"></div>
+
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div ui-view></div>
+      </div>
+    </div>
+  </div>
+</div>

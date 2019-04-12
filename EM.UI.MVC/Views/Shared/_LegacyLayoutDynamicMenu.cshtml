@@ -1,0 +1,59 @@
+﻿@{
+    Layout = "~/Views/Shared/_LegacyBaseLayout.cshtml";
+}
+
+@* THIS CODE IS IN PRODUCTION - DO NOT MODIFY!!!
+    There is an alternate login sequence with a new UI that will be released Summer 2016 *@
+
+<!-- #region Section Redefinitions -->
+@section AddStyles {
+    @RenderSection("AddStyles", required: false)
+    <link href="/images/@{ Html.RenderAction("CompanyID", "Header", new { Area = "" });}.css" rel="stylesheet" type="text/css"/>
+}
+@section AddHeadScripts {
+    @RenderSection("AddHeadScripts", required: false)
+}
+@section AddScripts {
+    @RenderSection("AddScripts", required: false)
+}
+<!-- #endregion Section Redefinitions -->
+<!-- #region BODY -->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="easi-page-header">
+                <div id="headerChannelPartnerLogo"></div>
+                <div id="headerCompanyLogo" class="easi-ph-company-logo">
+                </div>
+
+                <ul id="headerNavLinks" class="easi-ph-secondary-nav">
+                    <li class="easi-nav-item">
+                        @{ Html.RenderAction("CompanyName", "Header", new { Area = "" });}
+                    </li>
+                    <li class="easi-nav-item">
+                        <a id="header-link-home" href="/EM/Home/index" class="headerlink easi-nav-link">Home</a>
+                    </li>
+                    <li class="easi-nav-item">
+                        <a id="header-link-contact" href="http://go.certent.com/contact?suid=BB550425B8DA2D47B0C8A3DF02FAAA00" class="headerlink easi-nav-link">Contact Us</a>
+                    </li>
+                    <li class="easi-nav-item">
+                        <a id="header-link-logout" href="/EM/Account/logout" class="headerlink easi-nav-link">Logout</a>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- Menu -->
+@{Html.RenderAction("Menu", "Header", new { Area = ""});}
+<div class="row-spacer"></div>
+
+@RenderBody()
+
+<!-- #endregion BODY -->
+<footer class="footer">
+    <div class="container">
+        <p class="text-muted">&copy; @DateTime.Now.Year Certent</p>
+    </div>
+</footer>

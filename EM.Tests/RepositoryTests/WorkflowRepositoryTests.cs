@@ -1,0 +1,96 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Threading.Tasks;
+using EM.BusinessLogic.Users;
+using EM.Tests.Helpers;
+using Microsoft.Owin.Testing;
+using Newtonsoft.Json;
+using Xunit;
+
+namespace EM.Tests.RepositoryTests
+{
+    public class WorkflowRepositoryTests : BaseTest
+    {
+        [Fact]
+        public void WriteExceptionToWorkflowTest()
+        {
+            var exception = new ArgumentException("I am a test");
+            var url = new Uri("http://certent.com/sometest");
+            var vars = new SessionValues() {RoleID = 22, CompanyID = 153774, LoginID = "TAUTOMATION" };
+            WorkflowRepository.WriteExceptionToWorkflow(exception, vars, url);
+
+            var record = Database.EMS_WORKFLOW_EMAILS.First(x => x.URL == url.AbsolutePath);
+            Assert.NotNull(record);
+            Assert.NotEqual(0,record.EMAILID);
+
+        }
+
+        [Fact]
+        public void GetUploadLogsTest()
+        {
+            int roleId = 22;
+            int companyId = 153774; // RAI services
+
+            // this only works if you explicitly load data
+            if (Database.IMP_RUNLOG.Any())
+            {
+                int count;
+                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out count);
+                Assert.NotEmpty(logs);
+                Assert.True(count > 0);
+            }
+            else
+            {
+                Assert.Equal(true,true);
+            }
+        }
+
+        [Fact]
+        public void GetUploadErrorLogsTest()
+        {
+            int roleId = 22;
+            int companyId = 153774; // RAI services
+
+            // this only works if you explicitly load data
+            if (Database.IMP_RUNLOG.Any())
+            {
+                int count;
+                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out count);
+                var errLog = logs.First(x => x.TotalErrors > 0);
+                var errLogs = WorkflowRepository.GetUploadErrorLogs(companyId, errLog.Id);
+                Assert.NotEmpty(errLogs);
+                Assert.True(count > 0);
+            }
+            else
+            {
+                Assert.Equal(true, true);
+            }
+        }
+
+        [Fact]
+        public void GetUploadErrorTypesTest()
+        {
+            int roleId = 22;
+            int companyId = 153774; // RAI services
+
+            // this only works if you explicitly load data
+            if (Database.IMP_RUNLOG.Any())
+            {
+                int count;
+                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out count);
+                var errLog = logs.First(x => x.TotalErrors > 0);
+                var errLogs = WorkflowRepository.GetUploadErrorTypes(companyId, errLog.Id);
+                Assert.NotEmpty(errLogs);
+                Assert.True(count > 0);
+            }
+            else
+            {
+                Assert.Equal(true, true);
+            }
+        }
+    }
+}

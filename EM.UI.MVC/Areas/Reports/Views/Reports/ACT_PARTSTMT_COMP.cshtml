@@ -1,0 +1,1150 @@
+@using System.Data
+@using EM.Utilities.Helpers
+@model EM.DTO.Reports.ReportResultDTO
+
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+    <style type="text/css">
+        .report-table {
+            font-size: 10px;
+        }
+
+        .printable {
+            display: none;
+        }
+
+        @@media print {
+            .printable {
+                display: block;
+            }
+
+            .non-printable {
+                display: none;
+            }
+
+            .page-break-after {
+                page-break-after: always;
+            }
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td,
+        body .report-table table.table-condensed > tbody > tr > th,
+        body .report-table table.table-condensed > thead > tr > td,
+        body .report-table table.table-condensed > thead > tr > th {
+            padding: 3px;
+        }
+
+        .table-striped > tbody > tr:nth-of-type(odd) {
+            background-color: #eee;
+        }
+
+        body .report-table table tbody tr.is-summary {
+            background-color: white;
+            font-weight: bold;
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td {
+            border-top: none;
+            font-size: 11px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td.top-border {
+            border-top: 1px solid black;
+        }
+
+        body .report-table table.table-condensed > thead > tr > th {
+            background-color: #ccc;
+            color: black;
+            border-top: 1px solid black !important;
+            border-bottom: 1px solid black;
+            vertical-align: middle;
+            font-size: 11px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td {
+            border-top: 1px solid black;
+        }
+
+            body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
+                border: none;
+            }
+
+        td {
+            width: 100px;
+        }
+
+        body .header1 {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        body .header2 {
+            background-color: #ccc;
+            border-top: 1px solid black !important;
+            color: black;
+            border-bottom: 1px solid black;
+            font-size: 15px;
+        }
+
+        body .header3 {
+            border-bottom: 1px solid black;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="modal-header">
+        <div class="container-fluid">
+            @{
+                var reportHeader = "<div class='row'><div class='col-sm-2'><h6 class='modal-title text-left'>Report Run: ";
+                reportHeader += DateTime.Now.ToString("MM/dd/yyyy") + "</h6></div><div class='col-sm-8'><h3 class='modal-title text-center'>";
+                reportHeader += Model.Report.CompanyName + "</h5><h4 class='modal-title text-center'>Equity Compensation Portfolio Statement</h4>"
+                                + "<h5 class='modal-title text-center'>"
+                                + String.Format("Statement Period: {0} to {1}",  Model.Report.ReportFromDate, Model.Report.ReportToDate)
+                                + "</h5>"
+                                + "</div><div class='col-sm-2'><h6 class='modal-title text-right'>Report Nbr: " + Model.Report.ReportCode + "</h6></div></div>";
+                <div class="non-printable">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <a href="#" onclick="window.close()">
+                                <span class="glyphicon glyphicon-remove">Close</span>
+                            </a>&nbsp; - &nbsp;
+                            <a href="#" onclick="window.print()">
+                                <span class="glyphicon glyphicon-print">Print</span>
+                            </a>
+                        </div>
+                    </div>
+                    @Html.Raw(reportHeader)
+                </div>
+            }
+        </div>
+    </div>
+    <div class="modal-body">
+        <div class="container-fluid report-table">
+            @if (Model.Messages.Count > 1)
+            {
+                <div class="printable">
+                    @Html.Raw(reportHeader)
+                </div>
+                <div class="row">
+                    <h4 class="text-center">This report has not been migrated to Diablo. </h4>
+                </div>
+            }
+            else if (Model.DataSetFromJSON.Tables.Count < 1)
+            {
+                <div class="printable">
+                    @Html.Raw(reportHeader)
+                </div>
+                <div class="row">
+                    <h4 class="text-center">This report has no data.</h4>
+                </div>
+            }
+            else
+            {
+                // Each datatable represents a single participant in this model
+                const string lineAbove = "border - top: 1px solid black";
+                var tables = Model.DataSetFromJSON.Tables;
+                var currencySymbol = Model.Report.CurrencySymbol;
+                bool firstPage = true;
+                foreach (DataRow participant in tables["GET_EQH_FOR_PORTFOLIO"].Rows)
+                {
+                    if (firstPage)
+                    {
+                        firstPage = false;
+                    }
+                    else
+                    {
+                        <div style="page-break-after: always"></div>
+                    }
+
+                    <div class="printable">
+                        @Html.Raw(reportHeader)
+                    </div>
+
+                    // Make some magic happen
+                    // Start with the eqh information
+                    var fromDate = Convert.ToDateTime(Model.Report.ReportFromDate);
+                    var toDate = Convert.ToDateTime(Model.Report.ReportToDate);
+                    var equityHolderId = ReportHelper.GetField<decimal>(participant, "equityHolderId");
+                    var participantHeaderRow = tables["GET_HEADER_INFO"].Rows.Cast<DataRow>().FirstOrDefault(headerRow => ReportHelper.GetField<decimal>(headerRow, "equityHolderId") == equityHolderId);
+                    if (participantHeaderRow == null)
+                    {
+                        continue;
+                    }
+
+                    <table class="table table-condensed table-striped">
+                        <thead>
+                            <tr><th>@(ReportHelper.GetField<string>(participantHeaderRow, "equityHolderName"))</th></tr>
+                            <tr><th>@(ReportHelper.GetField<string>(participantHeaderRow, "equityHolderCode"))</th></tr>
+                            <tr><th>@(ReportHelper.GetField<string>(participantHeaderRow, "addr"))</th></tr>
+                        </thead>
+                    </table>
+
+                    // Portfolio summary
+                    var portfolioSummaryRows = tables["GET_EQH_PORTFOLIO_AWARDS"].Rows.Cast<DataRow>().Where(row => ReportHelper.GetField<decimal>(row, "equityHolderId") == equityHolderId);
+                    decimal aggregateMarketValue = 0;
+                    decimal aggregateUnrealizedGain = 0;
+                    decimal aggregateOptExBalance = 0;
+                    decimal aggregateUnvOutBal = 0;
+                    decimal aggregateCostBasis = 0;
+
+                    <div class="header2">Portfolio Summary of Grants Outstanding as of Ending Date</div>
+                    <table class="table table-condensed table-striped">
+                        <thead>
+                            <tr>
+                                <th>Grant Type</th>
+                                <th>Grant Number</th>
+                                <th>Plan Name</th>
+                                <th>Quantity</th>
+                                <th>Grant Date</th>
+                                <th>Grant Price / Purchase Price</th>
+                                <th>Total Grant Price</th>
+                                <th>Market Value of Outstanding as of report end date</th>
+                                <th>Unrealized Gain of Outstanding</th>
+                                <th>Options Exercisable Balance</th>
+                                <th>Outstanding Balance</th>
+                            </tr>
+                        </thead>
+                        @foreach (var row in portfolioSummaryRows)
+                        {
+                            var grantType = ReportHelper.GetField<string>(row, "grantType");
+
+                            decimal costBasis = 0;
+                            string costBasisString;
+                            if (grantType == "SSAR" || grantType == "CSAR")
+                            {
+                                costBasisString = "N/A";
+                            }
+                            else
+                            {
+                                costBasis = ReportHelper.GetField<decimal>(row, "costBasis");
+                                costBasisString = costBasis.ToString();
+                            }
+
+                            // This one has some weird conditions
+                            // If (RoleID = Role.Stock_Option_Admin Or RoleID = Role.ESPP_Plan_Admin) Or ZeroMarketPriceFlag = "N" Then
+                            decimal marketValue = 0;
+                            decimal unrealizedGain = 0;
+                            if (true)
+                            {
+                                marketValue = ReportHelper.GetField<decimal>(row, "MarketValue");
+                                unrealizedGain = ReportHelper.GetField<decimal>(row, "UnrealizedGain");
+                                unrealizedGain = (unrealizedGain > 0) ? unrealizedGain : 0;
+                            }
+
+                            var balance = "N/A";
+                            if (ReportHelper.GetField<string>(row, "OORR") == "O")
+                            {
+                                balance = ReportHelper.GetField<decimal>(row, "OptExBalance").ToString();
+                            }
+
+                            aggregateMarketValue += marketValue;
+                            aggregateUnrealizedGain += unrealizedGain;
+                            aggregateOptExBalance += ReportHelper.GetField<decimal>(row, "OptExBalance");
+                            aggregateUnvOutBal += ReportHelper.GetField<decimal>(row, "UnvOutBal");
+                            aggregateCostBasis += costBasis;
+
+                            <tr>
+                                <td>@grantType</td>
+                                <td>@(ReportHelper.GetField<string>(row, "grantnumber"))</td>
+                                <td>@(ReportHelper.GetField<string>(row, "stockoptionplanname"))</td>
+                                <td>@(ReportHelper.GetDisplay(row, "sharesGranted", ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(row, "grantdate", ReportHelper.DisplayType.Date))</td>
+                                <td>@(ReportHelper.GetDisplay(row, "grantprice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(costBasisString, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(marketValue, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(unrealizedGain, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(balance, ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(row, "unvOutBal", ReportHelper.DisplayType.Integer))</td>
+                            </tr>
+                        }
+
+                        <tr>
+                            <td>Total Portfolio:</td>
+                            <td />
+                            <td />
+                            <td />
+                            <td />
+                            <td />
+                            <td style="@lineAbove">@(ReportHelper.GetDisplay(aggregateCostBasis, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                            <td>@(ReportHelper.GetDisplay(aggregateMarketValue, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                            <td>@(ReportHelper.GetDisplay(aggregateUnrealizedGain, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                            <td>@(ReportHelper.GetDisplay(aggregateOptExBalance, ReportHelper.DisplayType.Integer))</td>
+                            <td>@(ReportHelper.GetDisplay(aggregateUnvOutBal, ReportHelper.DisplayType.Integer))</td>
+                        </tr>
+                    </table>
+
+                    // Option Exercise Summary
+                    decimal totalValueOfDistributions = 0;
+                    decimal totalSharesDelivered = 0;
+                    <div class="header2">Distribution Transactions Summary</div>
+                    <div class="header3">Stock Option / SAR Exercises</div>
+                    <table class="table table-condensed table-striped">
+                        @{
+                            var optionExerciseSummaryRows = tables["GET_EQH_DIST_OPTEX_SUMMARY"].Rows.Cast<DataRow>()
+                                .Where(row => ReportHelper.GetField<decimal>(row, "equityHolderId") == equityHolderId).ToList();
+                            if (optionExerciseSummaryRows.Any())
+                            {
+                                <thead>
+                                    <tr>
+                                        <th>Grant Type</th>
+                                        <th>Grant Number</th>
+                                        <th>Grant Date</th>
+                                        <th>Grant Price</th>
+                                        <th>Exercise Shares</th>
+                                        <th>Total Grant Price</th>
+                                        <th>Ordinary Income</th>
+                                        <th>Shares Delivered</th>
+                                    </tr>
+                                </thead>
+                                decimal ordinaryIncomeSum = 0;
+                                decimal sharesDeliveredSum = 0;
+                                foreach (var row in optionExerciseSummaryRows)
+                                {
+                                    // Get all the various values for the row
+                                    var grantType = ReportHelper.GetField<string>(row, "optionTypeCode");
+                                    var grantCost = "N/A";
+                                    if (grantType == "CSAR" || grantType == "SSAR")
+                                    {
+                                        grantCost = ReportHelper.GetField<decimal>(row, "AggGrantCost").ToString();
+                                    }
+                                    var ordinaryIncome = ReportHelper.GetField<decimal>(row, "OrdinaryIncome");
+                                    var sharesReceived = ReportHelper.GetField<decimal>(row, "SharesReceived");
+                                    var sharesReceivedString = sharesReceived.ToString();
+                                    if (grantType == "CSAR")
+                                    {
+                                        sharesReceived = 0;
+                                        sharesReceivedString = "N/A";
+                                    }
+
+                                    // Increment Sums
+                                    ordinaryIncomeSum += ordinaryIncome;
+                                    sharesDeliveredSum += sharesReceived;
+
+                                    // Output the row
+                                    <tr>
+                                        <td>@(ReportHelper.GetField<string>(row, "optionTypeCode"))</td>
+                                        <td>@(ReportHelper.GetField<string>(row, "grantNumber"))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "grantDate", ReportHelper.DisplayType.Date))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "grantPrice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "sharesExercised", ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(grantCost, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(ordinaryIncome, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(sharesReceivedString, ReportHelper.DisplayType.Integer))</td>
+                                    </tr>
+                                }
+
+                                // Print out the summation row
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>@(ReportHelper.GetDisplay(ordinaryIncomeSum, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td>@(ReportHelper.GetDisplay(sharesDeliveredSum, ReportHelper.DisplayType.Integer))</td>
+                                </tr>
+                                totalValueOfDistributions += ordinaryIncomeSum;
+                                totalSharesDelivered += sharesDeliveredSum;
+                            }
+                        }
+                        <tr></tr>
+                    </table>
+
+                    // Dividends Summary
+                    <div class="header3">Restricted-Based Awards: Dividends and Dividend Equivalents</div>
+                    <table class="table table-condensed table-striped">
+                        @{
+                            var genDistDivAndDivEqSummary = tables["GET_EQH_DIST_DIV_DIVEQ_SUM"].Rows.Cast<DataRow>()
+                                .Where(row => ReportHelper.GetField<decimal>(row, "equityHolderId") == equityHolderId).ToList();
+                            if (genDistDivAndDivEqSummary.Any())
+                            {
+                                <thead>
+                                    <tr>
+                                        <th>Grant Type</th>
+                                        <th>Grant Date</th>
+                                        <th>Dividend Equivalent</th>
+                                        <th>Total Dividends for Reported Period</th>
+                                    </tr>
+                                </thead>
+
+                                decimal totalDividendsSum = 0;
+                                foreach (var row in genDistDivAndDivEqSummary)
+                                {
+                                    var divAmount = ReportHelper.GetField<decimal>(row, "divAmt");
+                                    totalDividendsSum += divAmount;
+
+                                    <tr>
+                                        <td>@(ReportHelper.GetField<string>(row, "restrictedStockTypeCode"))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "awardDate", ReportHelper.DisplayType.Date))</td>
+                                        <td>@(ReportHelper.GetField<string>(row, "divType"))</td>
+                                        <td>@(ReportHelper.GetDisplay(divAmount, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    </tr>
+                                }
+
+                                // Summation row
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>@(ReportHelper.GetDisplay(totalDividendsSum, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                </tr>
+                                totalValueOfDistributions += totalDividendsSum;
+                            }
+                        }
+                    </table>
+
+                    // Vesting and Releases Summary
+                    <div class="header3">Restricted-Based Awards: Vesting and Releases</div>
+                    <table class="table table-condensed table-striped">
+                        @{
+
+                            var genDistRsVestRelSummary = tables["GET_EQH_DIST_RS_EVENT_SUMMARY"].Rows.Cast<DataRow>()
+                                .Where(row => ReportHelper.GetField<decimal>(row, "equityHolderId") == equityHolderId).ToList();
+                            if (genDistRsVestRelSummary.Any())
+                            {
+                                <thead>
+                                    <tr>
+                                        <th>Grant Type</th>
+                                        <th>Grant Number</th>
+                                        <th>Grant Date</th>
+                                        <th>Grant Price</th>
+                                        <th>Total Shares</th>
+                                        <th>Total Grant Price</th>
+                                        <th>Ordinary Income</th>
+                                        <th>Shares Delivered</th>
+                                    </tr>
+                                </thead>
+
+                                decimal sumIncome = 0;
+                                decimal sumSharesDelivered = 0;
+                                foreach (var row in genDistRsVestRelSummary)
+                                {
+                                    var income = ReportHelper.GetField<decimal>(row, "cash");
+                                    var sharesDelivered = ReportHelper.GetField<decimal>
+                                        (row, "sv");
+                                    sumIncome += income;
+                                    sumSharesDelivered += sharesDelivered;
+                                    <tr>
+                                        <td>@(ReportHelper.GetField<string>(row, "awardType"))</td>
+                                        <td>@(ReportHelper.GetField<string>(row, "awardNumber"))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "awardDate", ReportHelper.DisplayType.Date))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "pp", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "sa", ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "comCost", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(income, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(sharesDelivered, ReportHelper.DisplayType.Integer))</td>
+                                    </tr>
+                                }
+
+                                // Summation row
+                                <tr style="@lineAbove">
+                                    <td>Total:</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>@(ReportHelper.GetDisplay(sumIncome, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td>@(ReportHelper.GetDisplay(sumSharesDelivered, ReportHelper.DisplayType.Integer))</td>
+                                </tr>
+                                totalValueOfDistributions += sumIncome;
+                                totalSharesDelivered += sumSharesDelivered;
+                            }
+                        }
+                    </table>
+
+                    // Final summation for summary portion
+                    <div class="header2">Total Distributions from @fromDate.ToString("MM/dd/yyyy") to @toDate.ToString("MM/dd/yyyy")</div>
+                    <table class="table table-condensed table-striped">
+                        <thead>
+                            <tr>
+                                <th>Value of Distributions</th>
+                                <th>Shares Delivered</th>
+                            </tr>
+                        </thead>
+                        <tr>
+                            <td>@(ReportHelper.GetDisplay(totalValueOfDistributions, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                            <td>@(ReportHelper.GetDisplay(totalSharesDelivered, ReportHelper.DisplayType.Integer))</td>
+                        </tr>
+                    </table>
+                    <!--<div style="page-break-after: always"></div>-->
+
+                    // Options section
+                    var options = tables["GET_EQH_OPTION"].Rows.Cast<DataRow>()
+                        .Where(row => ReportHelper.GetField<decimal>(row, "equityHolderId") == equityHolderId).ToList();
+                    foreach (var option in options)
+                    {
+                        <div style="page-break-after: always"></div>
+
+                        var grantId = ReportHelper.GetField<decimal>(option, "grantId");
+                        <div class="header1">Stock Options / SARs</div>
+                        <div class="header2">Grant Details for: @(ReportHelper.GetField<string>(option, "optionTypeCode"))</div>
+                        <table class="table table-condensed table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Plan Name</th>
+                                    <th>Grant Number</th>
+                                    <th>Grant Date</th>
+                                    <th>Granted Quantity</th>
+                                    <th>Incremental Shares</th>
+                                    <th>Grant Price</th>
+                                    <th>Exercised</th>
+                                    <th>Cancelled</th>
+                                    <th>Expiration Date</th>
+                                </tr>
+                            </thead>
+                            <tr>
+                                <td>@(ReportHelper.GetField<string>(option, "stockOptionPlanName"))</td>
+                                <td>@(ReportHelper.GetField<string>(option, "grantNumber"))</td>
+                                <td>@(ReportHelper.GetDisplay(option, "grantDate", ReportHelper.DisplayType.Date))</td>
+                                <td>@(ReportHelper.GetDisplay(ReportHelper.GetField<decimal>(option, "sharesGranted") + ReportHelper.GetField<decimal>(option, "incShares"), ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(option, "incrementalShares", ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(option, "grantPrice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(option, "sharesExercised", ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(ReportHelper.GetField<decimal>(option, "sharesForfeited") + ReportHelper.GetField<decimal>(option, "sharesExpired"), ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(option, "expDate", ReportHelper.DisplayType.Date))</td>
+                            </tr>
+                        </table>
+
+                        // Unvested / Vested info
+                        var vestScheduleRow = tables["GET_OPTION_VEST_DETAIL"].Rows.Cast<DataRow>()
+                            .Where(row => ReportHelper.GetField<decimal>(row, "grantId") == grantId).ToList().First();
+                        var unvOutBal = ReportHelper.GetField<decimal>(vestScheduleRow, "UnvOutBal");
+                        var optExBalance = ReportHelper.GetField<decimal>(vestScheduleRow, "OptExBalance");
+                        var optionType = ReportHelper.GetField<string>(vestScheduleRow, "optionTypeCode");
+                        var grantPrice = ReportHelper.GetField<decimal>(vestScheduleRow, "grantPrice");
+                        var sharesExercised = ReportHelper.GetField<decimal>(option, "sharesExercised");
+                        var sharesVested = ReportHelper.GetField<decimal>(option, "totalSharesVested");
+                        var sharesExercisedUnvested = sharesExercised - sharesVested - ReportHelper.GetField<decimal>(option, "sharesForfeited");
+                        sharesExercisedUnvested = (sharesExercisedUnvested < 0 ? 0 : sharesExercisedUnvested);
+                        var sharesExercisedRepurchased = ReportHelper.GetField<decimal>(option, "repurchasedShares");
+                        var sharesExercisedVested = (sharesVested > sharesExercised ? sharesExercised : sharesVested);
+
+                        var vestedCostBasis = "N/A";
+                        var costBasis = "N/A";
+                        decimal dVestedCostBasisDec = 0;
+                        decimal dCostBasisDec = 0;
+                        if (optionType != "SSAR" && optionType != "CSAR")
+                        {
+                            costBasis = (unvOutBal * grantPrice).ToString();
+                            vestedCostBasis = (optExBalance * grantPrice).ToString();
+                            dCostBasisDec = unvOutBal * grantPrice;
+                            dVestedCostBasisDec = optExBalance * grantPrice;
+                        }
+
+                        // If(RoleID = Role.Stock_Option_Admin Or RoleID = Role.ESPP_Plan_Admin) Or ZeroMarketPriceFlag = "N" Then
+                        decimal? unrealizedGain = 0;
+                        decimal? realizedGain = 0;
+                        decimal? marketPrice = 0;
+                        if (true)
+                        {
+                            marketPrice = ReportHelper.GetField<decimal?>(vestScheduleRow, "marketPrice");
+                            var gainValue = marketPrice - grantPrice;
+                            unrealizedGain = (unvOutBal * gainValue > 0) ? unvOutBal * gainValue : 0;
+                            realizedGain = (optExBalance * gainValue > 0) ? optExBalance * gainValue : 0;
+                        }
+                        <table class="table table-condensed table-striped">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>Quantity</th>
+                                    <th>Exercised</th>
+                                    <th>Cost Basis Total Grant Price</th>
+                                    <th>Market Value of Outstanding as of Report End Date</th>
+                                    <th>Unrealized Gain of Outstanding</th>
+                                </tr>
+                            </thead>
+
+                            <tr>
+                                <td>Unvested:</td>
+                                <td>@(ReportHelper.GetDisplay(unvOutBal, ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(sharesExercisedUnvested, ReportHelper.DisplayType.Integer) + " / " + ReportHelper.GetDisplay(sharesExercisedRepurchased, ReportHelper.DisplayType.Integer) + "   Repurchasable/Repurchased")</td>
+                                <td>@(ReportHelper.GetDisplay(costBasis, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(unvOutBal * marketPrice, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(unrealizedGain, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                            </tr>
+                            <tr>
+                                <td>Vested and/or Exercisable:</td>
+                                <td>@(ReportHelper.GetDisplay(optExBalance, ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(sharesExercisedVested, ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(vestedCostBasis, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(optExBalance * marketPrice, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(realizedGain, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td style="text-align: center;">Total:</td>
+                                <td>@(ReportHelper.GetDisplay(sharesExercisedRepurchased + sharesExercisedUnvested + sharesExercisedVested, ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(((optionType != "SSAR" && optionType != "CSAR") ? (dCostBasisDec + dVestedCostBasisDec).ToString() : "N/A"), ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay((unvOutBal + optExBalance) * marketPrice, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(unrealizedGain + realizedGain, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                            </tr>
+                        </table>
+
+                        // Vesting Schedule
+                        var vestScheduleRows = tables["GET_VESTING_SCHEDULE_OPT"].Rows.Cast<DataRow>()
+                            .Where(row => ReportHelper.GetField<decimal>(row, "grantId") == grantId).ToList();
+                        if (vestScheduleRows.Any())
+                        {
+                            <div class="header3">Vesting Schedule</div>
+                            <table class="table table-condensed table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Vesting Date</th>
+                                        <th>Shares Vesting</th>
+                                    </tr>
+                                </thead>
+                                @foreach (var tranche in vestScheduleRows)
+                                {
+                                    <tr>
+                                        <td>@(ReportHelper.GetDisplay(tranche, "yearVested", ReportHelper.DisplayType.Integer, "####"))</td>
+                                        <td>@(ReportHelper.GetDisplay(tranche, "sharesVested", ReportHelper.DisplayType.Integer))</td>
+                                    </tr>
+                                }
+                            </table>
+                        }
+
+                        // Perf Earning Option
+                        var performanceEarning = tables["GET_PERFORMANCE_EARNING_OPT"].Rows.Cast<DataRow>()
+                            .Where(row => ReportHelper.GetField<decimal>(row, "grantId") == grantId).ToList();
+                        if (performanceEarning.Any())
+                        {
+                            decimal sumTargetGranted = 0;
+                            decimal sumMaximumPotential = 0;
+                            decimal sumIncrementalEarned = 0;
+                            decimal sumPerformanceCancelled = 0;
+                            decimal sumTotalEarned = 0;
+                            decimal sumTotalVestedAndEarned = 0;
+
+                            <table class="table table-condensed table-striped">
+                                <thead>
+                                    <tr><th colspan="10">Performance Award Earnings for @optionType</th></tr>
+                                    <tr>
+                                        <th>Metric</th>
+                                        <th>Cycle Begin Date</th>
+                                        <th>Cycle End Date</th>
+                                        <th>Target Granted Quantity</th>
+                                        <th>Maximum Potential Opportunity</th>
+                                        <th>Final Performance Factor</th>
+                                        <th>Incremental Earned Quantity</th>
+                                        <th>Performance Cancelled Quantity</th>
+                                        <th>Total Earned Quantity</th>
+                                        <th>Total Vested and Earned Quantity</th>
+                                    </tr>
+                                </thead>
+
+                                @foreach (var row in performanceEarning)
+                                {
+                                    var targetGranted = ReportHelper.GetField<decimal>(row, "targetQty");
+                                    var maximumPotential = ReportHelper.GetField<decimal>(row, "maxPotential");
+                                    var incrementalEarned = ReportHelper.GetField<decimal>(row, "incBankQty");
+                                    var performanceCancelled = ReportHelper.GetField<decimal>(row, "perfCancQty");
+                                    var totalEarned = ReportHelper.GetField<decimal>(row, "totalBankQty");
+                                    var totalVestedAndEarned = ReportHelper.GetField<decimal>(row, "totalVestQty");
+
+                                    sumTargetGranted += targetGranted;
+                                    sumMaximumPotential += maximumPotential;
+                                    sumIncrementalEarned += incrementalEarned;
+                                    sumPerformanceCancelled += performanceCancelled;
+                                    sumTotalEarned += totalEarned;
+                                    sumTotalVestedAndEarned += totalVestedAndEarned;
+
+                                    <tr>
+                                        <td>@(ReportHelper.GetField<string>(row, "metric"))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "cycleBeginDate", ReportHelper.DisplayType.Date))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "cycleEndDate", ReportHelper.DisplayType.Date))</td>
+                                        <td>@(ReportHelper.GetDisplay(targetGranted, ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(maximumPotential, ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetField<decimal>(row, "finalPerfFactor"))</td>
+                                        <td>@(ReportHelper.GetDisplay(incrementalEarned, ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(performanceCancelled, ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(totalEarned, ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(totalVestedAndEarned, ReportHelper.DisplayType.Integer))</td>
+                                    </tr>
+                                }
+
+                                <tr>
+                                    <td>Total:</td>
+                                    <td />
+                                    <td />
+                                    <td>@(ReportHelper.GetDisplay(sumTargetGranted, ReportHelper.DisplayType.Integer))</td>
+                                    <td>@(ReportHelper.GetDisplay(sumMaximumPotential, ReportHelper.DisplayType.Integer))</td>
+                                    <td />
+                                    <td>@(ReportHelper.GetDisplay(sumIncrementalEarned, ReportHelper.DisplayType.Integer))</td>
+                                    <td>@(ReportHelper.GetDisplay(sumPerformanceCancelled, ReportHelper.DisplayType.Integer))</td>
+                                    <td>@(ReportHelper.GetDisplay(sumTotalEarned, ReportHelper.DisplayType.Integer))</td>
+                                    <td>@(ReportHelper.GetDisplay(sumTotalVestedAndEarned, ReportHelper.DisplayType.Integer))</td>
+                                </tr>
+                            </table>
+                        }
+
+                        // Option Period Activity
+                        var exercises = tables["GET_EX_PER_ACTIVITY"].Rows.Cast<DataRow>()
+                            .Where(row => ReportHelper.GetField<decimal>(row, "grantId") == grantId).ToList();
+                        if (exercises.Any())
+                        {
+                            <div class="header2">Period Activity</div>
+                            <div class="header3">Exercises:</div>
+                            <table class="table table-condensed table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Exercise Date</th>
+                                        <th>Exercise Sequence No.</th>
+                                        <th>Shares Exercised</th>
+                                        <th>Total Grant Price</th>
+                                        <th>Taxable Gain FMV</th>
+                                        <th>Ordinary Income</th>
+                                        <th>Total Taxes</th>
+                                        <th>Other Transaction Costs</th>
+                                        <th>Total Participant Investment</th>
+                                        <th>Shares Delivered</th>
+                                        <th>Cash Delivered</th>
+                                    </tr>
+                                </thead>
+                                @foreach (var row in exercises)
+                                {
+                                    var grantCost = "N/A";
+                                    if (optionType != "CSAR" && optionType != "SSAR")
+                                    {
+                                        grantCost = ReportHelper.GetField<decimal>(row, "aggGrantCost").ToString();
+                                    }
+                                    var sharesReceived = "N/A";
+                                    if (optionType != "CSAR")
+                                    {
+                                        sharesReceived = ReportHelper.GetField<decimal>(row, "sharesReceived").ToString();
+                                    }
+                                    <tr>
+                                        <td>@(ReportHelper.GetDisplay(row, "exerciseDate", ReportHelper.DisplayType.Date))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "exerciseSequenceNo", ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "exercisedShares", ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(grantCost, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "taxableGainFMV", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "ordinaryIncome", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "totalTaxes", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "otherFees", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "totalPartInVest", ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(sharesReceived, ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "cashReceived", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    </tr>
+                                }
+                            </table>
+                        }
+                        <!--<div style="page-break-after: always"></div>-->
+                    }
+
+                    // RS AWARDS
+                    var rsAwards = tables["GET_EQH_RS_AWARD_DETAIL"].Rows.Cast<DataRow>()
+                        .Where(row => ReportHelper.GetField<decimal>(row, "equityHolderId") == equityHolderId).ToList();
+                    foreach (var rsAward in rsAwards)
+                    {
+                        <div style="page-break-after: always"></div>
+                        var awardId = ReportHelper.GetField<decimal>(rsAward, "rsAwardId");
+                        var awardType = ReportHelper.GetField<string>(rsAward, "rsType");
+                        var grantedQuantity = ReportHelper.GetField<decimal>(rsAward, "grantedQty");
+                        if (awardType.Contains("-B"))
+                        {
+                            grantedQuantity += ReportHelper.GetField<decimal>(rsAward, "perfIncBankQty");
+                        }
+                        var outstandingAmount = ReportHelper.GetField<decimal>(rsAward, "qtyOutstanding");
+                        var ppx = outstandingAmount * ReportHelper.GetField<decimal>(rsAward, "purchasePrice");
+                        decimal mpx = 0;
+                        // If (RoleID = Role.Stock_Option_Admin Or RoleID = Role.ESPP_Plan_Admin) Or ZeroMarketPriceFlag = "N" Then
+                        if (true)
+                        {
+                            mpx = outstandingAmount * ReportHelper.GetField<decimal>(rsAward, "marketPrice");
+                        }
+                        <div class="header1">Restricted-Based Awards</div>
+                        <div class="header2">Grant Details for @awardType</div>
+                        <table class="table table-condensed table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Plan Name</th>
+                                    <th>Grant Number</th>
+                                    <th>Grant Date</th>
+                                    <th>Granted Quantity</th>
+                                    <th>Purchase Price Per Share</th>
+                                    <th>Unvested</th>
+                                    <th>Cancelled</th>
+                                    <th>Performance Incremental Banked Quantity</th>
+                                    <th>Performance Total Banked Quantity</th>
+                                    <th>Total Vested Quantity</th>
+                                </tr>
+                            </thead>
+                            <tr>
+                                <td>@(ReportHelper.GetField<string>(rsAward, "planName"))</td>
+                                <td>@(ReportHelper.GetField<string>(rsAward, "awardNumber"))</td>
+                                <td>@(ReportHelper.GetDisplay(rsAward, "awardDate", ReportHelper.DisplayType.Date))</td>
+                                <td>@(ReportHelper.GetDisplay(grantedQuantity, ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(rsAward, "purchasePrice", ReportHelper.DisplayType.Currency, currencySymbol + "#,##0.000000"))</td>
+                                <td>@(ReportHelper.GetDisplay(rsAward, "unvestedUnits", ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(rsAward, "cancelledUnits", ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(rsAward, "perfIncBankQty", ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(rsAward, "perfTotalBankQty", ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(rsAward, "vestedUnits", ReportHelper.DisplayType.Integer))</td>
+                            </tr>
+                            <thead>
+                                <tr>
+                                    <th>Quantity Outstanding</th>
+                                    <th>Cost Basis Total Grant Price</th>
+                                    <th>Market Value as of end date</th>
+                                    <th>Unrealized Gain</th>
+                                </tr>
+                            </thead>
+                            <tr>
+                                <td>@(ReportHelper.GetDisplay(outstandingAmount, ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(ppx, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(mpx, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(((mpx - ppx) > 0 ? mpx - ppx : 0), ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                            </tr>
+                        </table>
+
+                        // Vesting Schedule
+                        var vestScheduleRows = tables["GET_VESTING_SCHEDULE_RS"].Rows.Cast<DataRow>()
+                            .Where(row => ReportHelper.GetField<decimal>(row, "grantId") == awardId).ToList();
+                        if (vestScheduleRows.Any())
+                        {
+                            <div class="header3">Vesting Schedule</div>
+                            <table class="table table-condensed table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Vesting Date</th>
+                                        <th>Shares Vesting</th>
+                                    </tr>
+                                </thead>
+                                @foreach (var tranche in vestScheduleRows)
+                                {
+                                    <tr>
+                                        <td>@(ReportHelper.GetDisplay(tranche, "yearVested", ReportHelper.DisplayType.Integer, "####"))</td>
+                                        <td>@(ReportHelper.GetDisplay(tranche, "sharesVested", ReportHelper.DisplayType.Integer))</td>
+                                    </tr>
+                                }
+                            </table>
+                        }
+
+                        // Perf Earning Option
+                        var performanceEarning = tables["GET_PERFORMANCE_EARNING_RS"].Rows.Cast<DataRow>()
+                            .Where(row => ReportHelper.GetField<decimal>(row, "grantId") == awardId).ToList();
+                        if (performanceEarning.Any())
+                        {
+                            decimal sumTargetGranted = 0;
+                            decimal sumMaximumPotential = 0;
+                            decimal sumIncrementalEarned = 0;
+                            decimal sumPerformanceCancelled = 0;
+                            decimal sumTotalEarned = 0;
+                            decimal sumTotalVestedAndEarned = 0;
+
+                            <table class="table table-condensed table-striped">
+                                <thead>
+                                    <tr><th>Performance Award Earnings for @(ReportHelper.GetField<string>(rsAward, "rsType"))</th></tr>
+                                    <tr>
+                                        <th>Metric</th>
+                                        <th>Cycle Begin Date</th>
+                                        <th>Cycle End Date</th>
+                                        <th>Target Granted Quantity</th>
+                                        <th>Maximum Potential Opportunity</th>
+                                        <th>Final Performance Factor</th>
+                                        <th>Incremental Earned Quantity</th>
+                                        <th>Performance Cancelled Quantity</th>
+                                        <th>Total Earned Quantity</th>
+                                        <th>Total Vested and Earned Quantity</th>
+                                    </tr>
+                                </thead>
+
+                                @foreach (var row in performanceEarning)
+                                {
+                                    var targetGranted = ReportHelper.GetField<decimal>(row, "targetQty");
+                                    var maximumPotential = ReportHelper.GetField<decimal>(row, "maxPotential");
+                                    var incrementalEarned = ReportHelper.GetField<decimal>(row, "incBankQty");
+                                    var performanceCancelled = ReportHelper.GetField<decimal>(row, "perfCancQty");
+                                    var totalEarned = ReportHelper.GetField<decimal>(row, "totalBankQty");
+                                    var totalVestedAndEarned = ReportHelper.GetField<decimal>(row, "totalVestQty");
+
+                                    sumTargetGranted += targetGranted;
+                                    sumMaximumPotential += maximumPotential;
+                                    sumIncrementalEarned += incrementalEarned;
+                                    sumPerformanceCancelled += performanceCancelled;
+                                    sumTotalEarned += totalEarned;
+                                    sumTotalVestedAndEarned += totalVestedAndEarned;
+
+                                    <tr>
+                                        <td>@(ReportHelper.GetField<string>(row, "metric"))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "cycleBeginDate", ReportHelper.DisplayType.Date))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "cycleEndDate", ReportHelper.DisplayType.Date))</td>
+                                        <td>@(ReportHelper.GetDisplay(targetGranted, ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(maximumPotential, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetField<decimal>(row, "finalPerfFactor"))</td>
+                                        <td>@(ReportHelper.GetDisplay(incrementalEarned, ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(performanceCancelled, ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(totalEarned, ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(totalVestedAndEarned, ReportHelper.DisplayType.Integer))</td>
+                                    </tr>
+                                }
+
+                                <tr style="@lineAbove">
+                                    <td />
+                                    <td />
+                                    <td />
+                                    <td>@(ReportHelper.GetDisplay(sumTargetGranted, ReportHelper.DisplayType.Integer))</td>
+                                    <td>@(ReportHelper.GetDisplay(sumMaximumPotential, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td />
+                                    <td>@(ReportHelper.GetDisplay(sumIncrementalEarned, ReportHelper.DisplayType.Integer))</td>
+                                    <td>@(ReportHelper.GetDisplay(sumPerformanceCancelled, ReportHelper.DisplayType.Integer))</td>
+                                    <td>@(ReportHelper.GetDisplay(sumTotalEarned, ReportHelper.DisplayType.Integer))</td>
+                                    <td>@(ReportHelper.GetDisplay(sumTotalVestedAndEarned, ReportHelper.DisplayType.Integer))</td>
+                                </tr>
+                            </table>
+                        }
+
+                        // Performance Title
+                        <table class="table table-condensed table-striped">
+                            <thead><tr><th>Period Activity from Report Begin to Report End Date</th></tr></thead>
+                        </table>
+
+                        // Dividend activity
+                        var dividendActivityRows = tables["GET_DIV_PERIOD_ACTIVITY"].Rows.Cast<DataRow>()
+                            .Where(row => ReportHelper.GetField<decimal>(row, "grantId") == awardId).ToList();
+                        if (dividendActivityRows.Any())
+                        {
+                            decimal divAmtYear = 0;
+                            decimal divAmtPeriod = 0;
+                            <table class="table table-condensed table-striped">
+                                <thead>
+                                    <tr><th>Dividend and Dividend Equivalents Payments</th></tr>
+                                    <tr>
+                                        <th>Dividend ID</th>
+                                        <th>Dividend Record Date</th>
+                                        <th>FMV on Record Date</th>
+                                        <th>Dividend or Dividend Equivalent</th>
+                                        <th>Payment Type</th>
+                                        <th>Quantity on which Dividends Calculated</th>
+                                        <th>Dividend Rate</th>
+                                        <th>Dividend Amount</th>
+                                    </tr>
+                                </thead>
+                                @foreach (var row in dividendActivityRows)
+                                {
+                                    var divAmt = ReportHelper.GetField<decimal>(row, "divAmt");
+                                    var divDate = ReportHelper.GetField<DateTime>(row, "divDate");
+
+                                    if (fromDate <= divDate && divDate <= toDate)
+                                    {
+                                        divAmtPeriod += divAmt;
+                                        <tr>
+                                            <td>@(ReportHelper.GetField<string>(row, "divId"))</td>
+                                            <td>@(ReportHelper.GetDisplay(divDate, ReportHelper.DisplayType.Date))</td>
+                                            <td>@(ReportHelper.GetField<string>(row, "paymentType") == "Shares" ? ReportHelper.GetDisplay(row, "FMV", ReportHelper.DisplayType.Currency, currencySymbol) : "N/A")</td>
+                                            <td>@(ReportHelper.GetField<string>(row, "dorDe"))</td>
+                                            <td>@(ReportHelper.GetField<string>(row, "paymentType"))</td>
+                                            <td>@(ReportHelper.GetField<double>(row, "qtyCalc"))</td>
+                                            <td>@(ReportHelper.GetField<double>(row, "paymentRate"))</td>
+                                            <td>@(ReportHelper.GetDisplay(divAmt, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        </tr>
+                                    }
+                                    if (divDate.Year == toDate.Year && divDate <= toDate)
+                                    {
+                                        divAmtYear += divAmt;
+                                    }
+                                }
+
+                                <tr>
+                                    <td colspan="5" />
+                                    <td />
+                                    <td>Dividends Paid this Period:</td>
+                                    <td>@(ReportHelper.GetDisplay(divAmtPeriod, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="5" />
+                                    <td>Year Ending: @toDate.Year</td>
+                                    <td>Dividends Paid Year to Date:</td>
+                                    <td>@(ReportHelper.GetDisplay(divAmtYear, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                </tr>
+                            </table>
+                        }
+
+                        // RS Period Activity
+                        var periodActivity = tables["GET_RS_PERIOD_ACTIVITY"].Rows.Cast<DataRow>()
+                            .Where(row => ReportHelper.GetField<decimal>(row, "grantId") == awardId).ToList();
+                        if (periodActivity.Any())
+                        {
+                            <table class="table table-condensed table-striped">
+                                <thead>
+                                    <tr><th>Vesting Releases / Taxable Events:</th></tr>
+                                    <tr>
+                                        <th>Event Date</th>
+                                        <th>Event Type</th>
+                                        <th>Event Shares</th>
+                                        <th>Purchase Price per Share</th>
+                                        <th>Total Grant Price</th>
+                                        <th>Taxable Gain FMV</th>
+                                        <th>Taxable Gain</th>
+                                        <th>Shares Delivered</th>
+                                    </tr>
+                                </thead>
+                                @foreach (var row in periodActivity)
+                                {
+                                    <tr>
+                                        <td>@(ReportHelper.GetDisplay(row, "eventDate", ReportHelper.DisplayType.Date))</td>
+                                        <td>@(ReportHelper.GetField<string>(row, "rsEventTypeMessage"))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "eventShares", ReportHelper.DisplayType.Integer))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "purchasePrice", ReportHelper.DisplayType.Currency, currencySymbol + "#,##0.000000"))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "aggGrantCost", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "taxableGainFMV", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "taxableGain", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                        <td>@(ReportHelper.GetDisplay(row, "sharesReleased", ReportHelper.DisplayType.Integer))</td>
+                                    </tr>
+                                }
+                            </table>
+                        }
+                        <!--            <div style="page-break-after: always"></div>-->
+                    }
+
+                    bool firstSeedCaptital = true;
+
+                    var convertibleDebts = tables["GET_CD_DETAILS"].Rows.Cast<DataRow>()
+                    .Where(row => ReportHelper.GetField<decimal>(row, "equityHolderId") == equityHolderId).ToList();
+                    foreach (var convertibleDebt in convertibleDebts)
+                    {
+                        <div style="page-break-after: always"></div>
+
+                        if (firstSeedCaptital)
+                        {
+                            <div class="header1">Seed Capital</div>
+                            firstSeedCaptital = false;
+                        }
+                        <div class="header2">Issuance Details for: Convertible Debt</div>
+                        <table class="table table-condensed table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Convertible Debt ID</th>
+                                    <th>Issue Date</th>
+                                    <th>Principal Invested</th>
+                                    <th>Interest Rate %</th>
+                                    <th>Interest Accrued</th>
+                                    <th>Estimated Conversion Price</th>
+                                    <th>Discount %</th>
+                                    <th>Estimated Discount Price</th>
+                                </tr>
+                            </thead>
+                            <tr>
+                                <td>@(ReportHelper.GetDisplay(convertibleDebt, "debtidnumber", ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(convertibleDebt, "issueDate", ReportHelper.DisplayType.Date))</td>
+                                <td>@(ReportHelper.GetDisplay(convertibleDebt, "principalinvested", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(convertibleDebt, "interestrate", ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(convertibleDebt, "interestaccrued", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(convertibleDebt, "conversionprice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(convertibleDebt, "discountpercentage", ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(convertibleDebt, "discountprice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                            </tr>
+                        </table>
+                        <table class="table table-condensed table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Esitmated Conversion Shares</th>
+                                    <th>Conversion Security</th>
+                                    <th>Converted</th>
+                                    <th>Conversion Date</th>
+                                    <th>Term Date</th>
+                                    <th>Warrant Coverage</th>
+                                    <th>Warrant Coverage %</th>
+                                </tr>
+                            </thead>
+                            <tr>
+                                <td>@(ReportHelper.GetDisplay(convertibleDebt, "conversionshares", ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetField<string>(convertibleDebt, "conversionsecurityname"))</td>
+                                <td>@(ReportHelper.GetField<string>(convertibleDebt, "converted"))</td>
+                                <td>@(ReportHelper.GetDisplay(convertibleDebt, "conversiondate", ReportHelper.DisplayType.Date))</td>
+                                <td>@(ReportHelper.GetDisplay(convertibleDebt, "termdate", ReportHelper.DisplayType.Date))</td>
+                                <td>@(ReportHelper.GetField<string>(convertibleDebt, "warrantcoverage"))</td>
+                                <td>@(ReportHelper.GetDisplay(convertibleDebt, "warrantcoveragepercentage", ReportHelper.DisplayType.Integer))</td>
+                            </tr>
+                        </table>
+                    }
+
+                    var safes = tables["GET_SAFE_DETAILS"].Rows.Cast<DataRow>()
+                    .Where(row => ReportHelper.GetField<decimal>(row, "equityHolderId") == equityHolderId).ToList();
+                    foreach (var safe in safes)
+                    {
+                        <div style="page-break-after: always"></div>
+
+                        if (firstSeedCaptital)
+                        {
+                            <div class="header1">Seed Capital</div>
+                            firstSeedCaptital = false;
+                        }
+
+                        var warrantCoverage = ReportHelper.GetField<string>(safe, "warrantcoverage");
+                        <div class="header2">Issuance Details for: SAFE</div>
+                        <table class="table table-condensed table-striped">
+                            <thead>
+                                <tr>
+                                    <th>SAFE ID</th>
+                                    <th>Issue Date</th>
+                                    <th>Principal Invested</th>
+                                    <th>Estimated Conversion Price</th>
+                                    <th>Discount %</th>
+                                    <th>Estimated Discount Price</th>
+                                </tr>
+                            </thead>
+                            <tr>
+                                <td>@(ReportHelper.GetDisplay(safe, "debtidnumber", ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(safe, "issueDate", ReportHelper.DisplayType.Date))</td>
+                                <td>@(ReportHelper.GetDisplay(safe, "principalinvested", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(safe, "conversionprice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(safe, "discountpercentage", ReportHelper.DisplayType.Integer))</td>
+                                <td>@(ReportHelper.GetDisplay(safe, "discountprice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                            </tr>
+                        </table>
+                        if (warrantCoverage == "Y")
+                        {
+                            <table class="table table-condensed table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Esitmated Conversion Shares</th>
+                                        <th>Conversion Security</th>
+                                        <th>Converted</th>
+                                        <th>Conversion Date</th>
+                                        <th>Warrant Coverage</th>
+                                        <th>Warrant Coverage %</th>
+                                    </tr>
+                                </thead>
+                                <tr>
+                                    <td>@(ReportHelper.GetDisplay(safe, "conversionshares", ReportHelper.DisplayType.Integer))</td>
+                                    <td>@(ReportHelper.GetField<string>(safe, "conversionsecurityname"))</td>
+                                    <td>@(ReportHelper.GetField<string>(safe, "converted"))</td>
+                                    <td>@(ReportHelper.GetDisplay(safe, "conversiondate", ReportHelper.DisplayType.Date))</td>
+                                    <td>@(ReportHelper.GetField<string>(safe, "warrantcoverage"))</td>
+                                    <td>@(ReportHelper.GetDisplay(safe, "warrantcoveragepercentage", ReportHelper.DisplayType.Integer))</td>
+                                </tr>
+                            </table>
+                        }
+                        else
+                        {
+                            <table class="table table-condensed table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Esitmated Conversion Shares</th>
+                                        <th>Conversion Security</th>
+                                        <th>Converted</th>
+                                        <th>Conversion Date</th>
+                                    </tr>
+                                </thead>
+                                <tr>
+                                    <td>@(ReportHelper.GetDisplay(safe, "conversionshares", ReportHelper.DisplayType.Integer))</td>
+                                    <td>@(ReportHelper.GetField<string>(safe, "conversionsecurityname"))</td>
+                                    <td>@(ReportHelper.GetField<string>(safe, "converted"))</td>
+                                    <td>@(ReportHelper.GetDisplay(safe, "conversiondate", ReportHelper.DisplayType.Date))</td>
+                                </tr>
+                            </table>
+                        }
+                    }
+
+                }
+            }
+        </div>
+    </div>
+</body>
+</html>

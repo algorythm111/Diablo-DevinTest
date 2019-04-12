@@ -1,0 +1,61 @@
+@mixin txt-page-title {
+  font-size:$font-size-large;
+  color:$certent-text;
+  font-weight: bold;
+}
+.txt-page-title {
+  @include txt-page-title;
+}
+
+
+@mixin txt-page-title-inactive {
+  font-size:$font-size-large;
+  color:$certent-text-lighter;
+}
+.txt-page-title-inactive {
+  @include txt-page-title-inactive;
+}
+
+@mixin txt-section-title {
+  font-size:$font-size-largish;
+  color:$certent-text;
+  font-weight:bold;
+}
+.txt-section-title,.section-header{
+  @include txt-section-title
+}
+
+
+@mixin txt_tab_title_active{
+  font-size:$font-size-base;
+  color:$certent-text;
+  font-weight: bolder;
+}
+.txt_tab_title_active {
+  @include txt_tab_title_active;
+}
+
+.txt_section_sub_title,.sub-section-header {
+  @include txt_tab_title_active;
+}
+
+@mixin txt-tab-title-inactive {
+  font-size:$font-size-base;
+  color:$certent-text-light;
+  font-weight: bolder;
+}
+.txt-tab-title-inactive {
+  @include txt-tab-title-inactive;
+}
+
+@mixin txt-field-label{
+	font-size:11px;
+	color:$certent-text-light;
+}
+.txt-field-label{
+	@include txt-field-label;
+}
+label{
+	@include txt-field-label;
+}
+

@@ -1,0 +1,74 @@
+﻿<div ng-form="reserveSharesForm">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card card-default">
+                <div class="card-heading">Reserve Shares</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="rsDate">DATE</label>
+                                <date-picker-input input-id="rsDate" input-name="rsDate" is-required="true"
+                                                   date-model="ctrl.rsDate"></date-picker-input>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label pull-left" for="reserveShares">RESERVE SHARES</label>
+                                <input type="text" class="form-control input-sm text-right" id="reserveShares" ng-model="ctrl.reserveShares" min="0"
+                                       element-modifier="inputValModifier" name="reserveShares" format-numbers ng-max="999999999" />
+                            </div>
+                        </div>
+                        <div class="col-sm-1">
+                            <div class="form form-group">
+                                <label></label>
+                                <button type="button" class="form-control input-sm btn btn-primary-inverse" id="addReserveShareButton" 
+                                        ng-disabled="ctrl.reserveShares > 999999999 || ctrl.rsDuplicateDateCheck(ctrl.rsDate)" ng-if ="!ctrl.readOnlyUser"  ng-click="ctrl.addReserveShare()"> 
+                                    UPDATE
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div ng-repeat="(i,  planReserveShare) in ctrl.esppPlanService.planReserveShares track by $index">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="reserveDate">
+                                        DATE
+                                    </label>
+                                    <date-picker-input input-id="reserveDate" 
+                                                       input-name="reserveDate" is-required="true"
+                                                       date-model="ctrl.esppPlanService.planReserveShares[i].reserveDate"></date-picker-input>
+                                    
+                                </div>
+                                
+                             
+                            </div>
+
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label pull-right" for="reserveShares-{{$index}}">
+                                        RESERVE SHARES
+                                    </label>
+                                    <input type="text" class="form-control input-sm text-right" id="reserveShares-{{$index}}"
+                                           name="reserveShares-{{$index}}"
+                                           ng-model="planReserveShare.reserveShares" min="0" element-modifier="inputValModifier" format-numbers />
+                                </div>
+                            </div>
+                            <div class="col-sm-1">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <button type="button" class="form-control input-sm btn btn-primary" id="deleteRsButton-{{$index}}"
+                                            ng-if ="!ctrl.readOnlyUser" ng-click="ctrl.deleteReserveShare($index)">
+                                        DELETE
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+</div>

@@ -1,0 +1,29 @@
+﻿@{    
+    ViewBag.Title = "Grants";
+    Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="admin.grants">
+    <div ng-controller="adminGrantListController as ctrl">
+
+        @* Directive controls list page *@
+        <list-page name="{{ctrl.pageName}}"
+                   datapager="ctrl.dataPager"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   detailrelativeurl="ctrl.detailRelativeUrl"
+                   pagesource="ctrl.pageSource"
+                   datatransformer="ctrl.dataTransformer"
+                   spinnerstatus="ctrl.spinnerStatus"
+                   selectedrows="selectedGrants"
+                   usegridalert="'true'"
+                   enabledatepicker="true"
+                   refreshafterdelfn="ctrl.setRefreshAfterDelFn(theDirFn)"
+                   callingdatapager="ctrl.setCallingDataPagerFn(theDirFn)"
+                   enableserverfiltering="'true'"
+                   serverfilterpromise="ctrl.serverFilters"   >
+        </list-page>
+
+
+    </div>
+</div>

@@ -1,0 +1,16 @@
+﻿<div class="modal-header">Enter Exercise Date</div>
+<div class="modal-body" ng-style="{'overflow': 'visible'}">
+
+    <div class="form-group">
+
+        <label class="form-label">EXERCISE DATE</label>
+        <date-picker-input input-id="expirationDate" input-name="expirationDate"
+                           date-model="ctrl.exerciseDate" is-readonly="false" is-required="true"
+                           validation-min="ctrl.warrant.issueDate" validation-max="ctrl.warrant.expirationDate"></date-picker-input>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()" ng-disabled="!ctrl.exerciseDate">Process Exercise</button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>

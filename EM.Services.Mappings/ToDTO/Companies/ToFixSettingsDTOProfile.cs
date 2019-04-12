@@ -1,0 +1,20 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Companies;
+using EM.DTO.Companies;
+
+namespace EM.Services.Mappings.ToDTO.Companies
+{
+    /// <summary>
+    /// Fix Settings for Company
+    /// </summary>
+    public class ToFixSettingsDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<FixSettings, FixSettingsDTO>();
+        }
+    }
+}

@@ -1,0 +1,27 @@
+﻿using EM.DTO.Equityholders;
+using System;
+using System.Collections.Generic;
+
+namespace EM.DTO.ESPP
+{
+    public class ESPPEnrollmentListDTO
+    {
+        public string Name { get; set; }
+        public string Equityholdercode { get; set; }
+        public string PlanName { get; set; }
+        public string OpName { get; set; }
+        public DateTime? OpBeginDate { get; set; }
+        public DateTime? OpEndDate { get; set; }
+        public string PpName { get; set; }
+        public DateTime? PpBeginDate { get; set; }
+        public DateTime? PpEndDate { get; set; }
+        public DateTime? TerminationDate { get; set; }
+        public string EnrollmentStatus { get; set; }
+        public DateTime ElectionDate { get; set; }
+        public string PayrollAmount { get; set; }
+        public string EnrollmentType { get; set; }
+        public DateTime? LastModDateTime { get; set; }
+        public int OfferingPeriodID { get; set; }
+        public int EnrollmentId { get; set; }
+    }
+}

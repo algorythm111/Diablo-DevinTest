@@ -1,0 +1,1135 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{8149EE10-AA21-4EDD-AB3A-B1FDD39304FC}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>EM.Entities</RootNamespace>
+    <AssemblyName>EM.Entities</AssemblyName>
+    <TargetFrameworkVersion>v4.7.1</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="FluentValidation, Version=6.1.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\FluentValidation.6.1.0.0\lib\Net45\FluentValidation.dll</HintPath>
+    </Reference>
+    <Reference Include="LinqKit, Version=1.1.3.1, Culture=neutral, PublicKeyToken=bc217f8844052a91, processorArchitecture=MSIL">
+      <HintPath>..\packages\LinqKit.1.1.3.1\lib\net45\LinqKit.dll</HintPath>
+    </Reference>
+    <Reference Include="log4net, Version=1.2.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
+      <HintPath>..\packages\log4net.2.0.5\lib\net45-full\log4net.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.Core, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.Core.2.2.1\lib\net45\Microsoft.AspNet.Identity.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.EntityFramework, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.EntityFramework.2.2.1\lib\net45\Microsoft.AspNet.Identity.EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=7.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.7.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="Oracle.ManagedDataAccess, Version=4.122.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <HintPath>..\packages\Oracle.ManagedDataAccess.12.2.1100\lib\net40\Oracle.ManagedDataAccess.dll</HintPath>
+    </Reference>
+    <Reference Include="Oracle.ManagedDataAccess.EntityFramework, Version=6.122.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <HintPath>..\packages\Oracle.ManagedDataAccess.EntityFramework.12.2.1100\lib\net45\Oracle.ManagedDataAccess.EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="Syncfusion.Compression.Base">
+      <HintPath>Libs\Syncfusion.Compression.Base.dll</HintPath>
+    </Reference>
+    <Reference Include="Syncfusion.Core">
+      <HintPath>Libs\Syncfusion.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Syncfusion.DocIO.Base">
+      <HintPath>Libs\Syncfusion.DocIO.Base.dll</HintPath>
+    </Reference>
+    <Reference Include="Syncfusion.DocToPDFConverter.Base">
+      <HintPath>Libs\Syncfusion.DocToPDFConverter.Base.dll</HintPath>
+    </Reference>
+    <Reference Include="Syncfusion.HtmlConverter.Base">
+      <HintPath>Libs\Syncfusion.HtmlConverter.Base.dll</HintPath>
+    </Reference>
+    <Reference Include="Syncfusion.OfficeChart.Base">
+      <HintPath>Libs\Syncfusion.OfficeChart.Base.dll</HintPath>
+    </Reference>
+    <Reference Include="Syncfusion.Pdf.Base">
+      <HintPath>Libs\Syncfusion.Pdf.Base.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.Linq" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Z.EntityFramework.Plus.EF6, Version=1.6.4.0, Culture=neutral, PublicKeyToken=59b66d028979105b, processorArchitecture=MSIL">
+      <HintPath>..\packages\Z.EntityFramework.Plus.EF6.1.6.4\lib\net45\Z.EntityFramework.Plus.EF6.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Accounting\BS__EMS_VESTING_SCHEDULE.cs" />
+    <Compile Include="Accounting\BS__EMS_VESTING_SCHED_SEGMENT.cs" />
+    <Compile Include="Accounting\BS__EMS_VESTING_TEMPLATE.cs" />
+    <Compile Include="Accounting\BS__EMS_VESTING_TMPLT_SEGMENT.cs" />
+    <Compile Include="Accounting\BS__EMS_VOLATILITY.cs" />
+    <Compile Include="Accounting\Configurations\BS__EMS_VESTING_SCHEDULE_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\BS__EMS_VESTING_SCHED_SEGMENT_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TEMPLATE_Configurations.cs" />
+    <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TMPLT_SEGMENT_Configurations.cs" />
+    <Compile Include="Accounting\Configurations\BS__EMS_VOLATILITY_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_CE_PERFORMANCE_configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_FISCAL_PERIOD_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_OPTIONS_EXPECTED_LIFE.configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_PEER_GROUP_PROFILE_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_PEER_GROUP_TICKERS_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_PEER_GROUP_TICKER_PRICES_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_PEER_GROUP_VOL_CALC_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_PEER_GRP_CALC_TICKERS_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_PERFORMANCE_FLAG_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_PERF_SCHEDULE_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_PERF_SEGMENT_METRIC_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_RECHARGE_COUNTRY_RULE_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_RECHARGE_ALLOC_RULE_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_TAXABLE_GAIN_RULE_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_RECHARGE_EXER_MARKET_VAL_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_RECHARGE_ENTITY_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_VOLATILITY_RATE_Configuration.cs" />
+    <Compile Include="Accounting\EMS_CE_PERFORMANCE.cs" />
+    <Compile Include="Accounting\EMS_FISCAL_PERIOD.cs" />
+    <Compile Include="Accounting\EMS_OPTION_EXPECTED_LIFE.cs" />
+    <Compile Include="Accounting\EMS_PEER_GROUP_PROFILE.cs" />
+    <Compile Include="Accounting\EMS_PEER_GROUP_TICKERS.cs" />
+    <Compile Include="Accounting\EMS_PEER_GROUP_TICKER_PRICES.cs" />
+    <Compile Include="Accounting\EMS_PEER_GROUP_VOL_CALC.cs" />
+    <Compile Include="Accounting\EMS_PEER_GRP_CALC_TICKERS.cs" />
+    <Compile Include="Accounting\EMS_PERFORMANCE_FLAG.cs" />
+    <Compile Include="Accounting\EMS_PERF_SCHEDULE.cs" />
+    <Compile Include="Accounting\EMS_PERF_SEGMENT_METRIC.cs" />
+    <Compile Include="Accounting\EMS_TAXABLE_GAIN_RULE.cs" />
+    <Compile Include="Accounting\EMS_RECHARGE_COUNTRY_RULE.cs" />
+    <Compile Include="Accounting\EMS_RECHARGE_ALLOC_RULE.cs" />
+    <Compile Include="Accounting\EMS_RECHARGE_EXER_MARKET_VAL.cs" />
+    <Compile Include="Accounting\EMS_RECHARGE_ENTITY.cs" />
+    <Compile Include="Accounting\EMS_VOLATILITY_RATE.cs" />
+    <Compile Include="Awards\BS__EMS_NQSO_STATE_LIMITATIONS.cs" />
+    <Compile Include="Awards\BS__EMS_OPTION_GRANT.cs" />
+    <Compile Include="Awards\BS__EMS_OPTION_GRANT_NEXT_NUM.cs" />
+    <Compile Include="Awards\BS__EMS_SAR.cs" />
+    <Compile Include="Awards\Configurations\EMS_AWARD_GRANT_CODE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_AWARD_LABEL_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_FVO_FROM_AWARDS_FILE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_GRANT_DOCUMENT_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_ISO_DD_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_LOAN_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_LOAN_PAYMENT_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_LOAN_WINDOW_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_LOAN_WINDOW_INTEREST_RATE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_OPTION_CANCELLATION_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_OPTION_DTA_BALANCE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_OPTION_FAIR_VALUE_DETAILS_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_OPTION_GRANT_BROKER_CODES_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_OPTION_GRANT_PARAMETER_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_OPTION_TERM_ACTION_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_OPTION_TRANSFER_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_OPT_EXP_OVR_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_PERFORMANCE_AWARD_TYPE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_PERFORMANCE_TREATMENT_TYPE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_PLAN_AWARD_TYPE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_RSU_DEFERRAL_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_RS_AWARD_BANKING_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_RS_AWARD_BROKER_CODES_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_RS_AWARD_CANCELLATION_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_RS_AWARD_PARAMETER_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_RS_AWARD_RELEASED_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_RS_AWARD_TERM_ACTION_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_RS_DTA_BALANCE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_RS_EXP_OVR_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_RS_FAIR_VALUE_DETAILS_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_SERVICE_PERIOD_OVERRIDE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_VIEW_ROUTE_SECURITY_Configuration.cs" />
+    <Compile Include="Awards\EMS_AWARD_GRANT_CODE.cs" />
+    <Compile Include="Awards\EMS_AWARD_LABEL.cs" />
+    <Compile Include="Awards\EMS_FVO_FROM_AWARDS_FILE.cs" />
+    <Compile Include="Awards\EMS_GRANT_DOCUMENT.cs" />
+    <Compile Include="Awards\EMS_ISO_DD.cs" />
+    <Compile Include="Awards\EMS_LOAN.cs" />
+    <Compile Include="Awards\EMS_LOAN_PAYMENT.cs" />
+    <Compile Include="Awards\EMS_LOAN_WINDOW.cs" />
+    <Compile Include="Awards\EMS_LOAN_WINDOW_INTEREST_RATE.cs" />
+    <Compile Include="Awards\EMS_OPTION_CANCELLATION.cs" />
+    <Compile Include="Awards\EMS_OPTION_DTA_BALANCE.cs" />
+    <Compile Include="Awards\EMS_OPTION_FAIR_VALUE_DETAILS.cs" />
+    <Compile Include="Awards\EMS_OPTION_GRANT_BROKER_CODES.cs" />
+    <Compile Include="Awards\EMS_OPTION_GRANT_PARAMETER.cs" />
+    <Compile Include="Awards\EMS_OPTION_TERM_ACTION.cs" />
+    <Compile Include="Awards\EMS_OPTION_TRANSFER.cs" />
+    <Compile Include="Awards\EMS_OPT_EXP_OVR.cs" />
+    <Compile Include="Awards\EMS_PERFORMANCE_AWARD_TYPE.cs" />
+    <Compile Include="Awards\EMS_PERFORMANCE_TREATMENT_TYPE.cs" />
+    <Compile Include="Awards\EMS_PLAN_AWARD_TYPE.cs" />
+    <Compile Include="Awards\EMS_RSU_DEFERRAL.cs" />
+    <Compile Include="Awards\EMS_RS_AWARD_BANKING.cs" />
+    <Compile Include="Awards\EMS_RS_AWARD_BROKER_CODES.cs" />
+    <Compile Include="Awards\EMS_RS_AWARD_CANCELLATION.cs" />
+    <Compile Include="Awards\EMS_RS_AWARD_PARAMETER.cs" />
+    <Compile Include="Awards\EMS_RS_AWARD_RELEASED.cs" />
+    <Compile Include="Awards\EMS_RS_AWARD_TERM_ACTION.cs" />
+    <Compile Include="Awards\EMS_RS_DTA_BALANCE.cs" />
+    <Compile Include="Awards\EMS_RS_EXP_OVR.cs" />
+    <Compile Include="Awards\EMS_RS_FAIR_VALUE_DETAILS.cs" />
+    <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
+    <Compile Include="Brokers\Configurations\EMS_STOCK_EXCHANGE_TICKERS_Configuration.cs" />
+    <Compile Include="Brokers\EMS_STOCK_EXCHANGE_TICKERS.cs" />
+    <Compile Include="Communications\Configurations\EMS_DOCUMENT_MERGE_FIELDS_Configuration.cs" />
+    <Compile Include="Communications\Configurations\EMS_DOCUMENT_MERGE_SQL_Configuration.cs" />
+    <Compile Include="Communications\EMS_DOCUMENT_MERGE_FIELDS.cs" />
+    <Compile Include="Communications\EMS_DOCUMENT_MERGE_SQL.cs" />
+    <Compile Include="Connectors\CDI_CACHE_TABLE.cs" />
+    <Compile Include="Connectors\CDI_CACHE_CONTROL.cs" />
+    <Compile Include="Connectors\Configurations\CDI_CACHE_TABLE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\CDI_CACHE_CONTROL_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_AUTOEXSVC_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_AUTOEX_COMPANY_CONFIG_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_AUTOEX_COMPANY_FILTER_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_AUTOEX_COMPANY_LIST_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_AUTOEX_UPLOAD_ERROR_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_BROKER_INTERFACE_LIST_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_BROKER_VALIDATION_ERROR_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_COMPANY_BROKER_INTERFACE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_CACHE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_TRANSFER_QUEUE_STATE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_FILE_DATATYPE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_FILE_TYPE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_VALIDATION_ERROR_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_COMPANY_APPROVE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_COMPANY_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_COMPANY_FILE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_FILE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_FILE_DEPENDENCY_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_INTERFACE_TYPE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_PROPERTY_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_RELATIONSHIP_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_CONNECTOR_TYPE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_EVENT_STATUS_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_EVENT_TYPE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_SCHEDULE_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_TRANSFER_EVENT_LOG_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_TRANSFER_QUEUE_Configuration.cs" />
+    <Compile Include="Brokers\EMS_BROKER_VALIDATION_ERROR.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_CACHE.cs" />
+    <Compile Include="Connectors\EMS_TRANSFER_QUEUE_STATE.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_FILE_DATATYPE.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_FILE_TYPE.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_VALIDATION_ERROR.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_COMPANY.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_COMPANY_APPROVE.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_COMPANY_FILE.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_FILE.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_FILE_DEPENDENCY.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_INTERFACE_TYPE.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_PROPERTY.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_RELATIONSHIP.cs" />
+    <Compile Include="Connectors\EMS_CONNECTOR_TYPE.cs" />
+    <Compile Include="Connectors\EMS_EVENT_STATUS.cs" />
+    <Compile Include="Connectors\EMS_EVENT_TYPE.cs" />
+    <Compile Include="Connectors\EMS_TRANSFER_EVENT_LOG.cs" />
+    <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
+    <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
+    <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_OPTIONEE_USER_CODES_Configuration.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_CNTR_Configuration.cs" />
+    <Compile Include="Equityholders\EMS_OPTIONEE_USER_CODES.cs" />
+    <Compile Include="Equityholders\EMS_PARTICIPANT_DOCUMENT_CNTR.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_ACTIVATION_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_NOTIFICATION_PREFERENCE_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_PAYROLL_ELECTION_HISTORY_Configuration.cs" />
+    <Compile Include="ESPP\ESPP_ACTIVATION.cs" />
+    <Compile Include="ESPP\ESPP_NOTIFICATION_PREFERENCE.cs" />
+    <Compile Include="ESPP\ESPP_PAYROLL_ELECTION_HISTORY.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_ACTIVATEOP_WT_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_EMPLOYEE_ACCOUNT_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_EMPLOYEE_DATA_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_ENROLLMENT_PERIOD_CNTR_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_EQUITYHOLDER_PAYROLL_DATA_Configuration.cs" />
+    <Compile Include="ESPP\ESPP_ACTIVATEOP_WT.cs" />
+    <Compile Include="ESPP\ESPP_EMPLOYEE_ACCOUNT.cs" />
+    <Compile Include="ESPP\ESPP_EMPLOYEE_DATA.cs" />
+    <Compile Include="ESPP\ESPP_ENROLLMENT_PERIOD_CNTR.cs" />
+    <Compile Include="ESPP\ESPP_EQUITYHOLDER_PAYROLL_DATA.cs" />
+    <Compile Include="Exercises\Configurations\EMS_FIX_ORDER_Configuration.cs" />
+    <Compile Include="Exercises\Configurations\EMS_FIX_ORDER_LOG_Configuration.cs" />
+    <Compile Include="Exercises\EMS_FIX_ORDER.cs" />
+    <Compile Include="Exercises\EMS_FIX_ORDER_LOG.cs" />
+    <Compile Include="Functions\F_BS__EMS_FMT_GRANT_PREFIX_Convention.cs" />
+    <Compile Include="Functions\F_BS__EMS_FMT_GRANT_SUFFIX_Convention.cs" />
+    <Compile Include="Functions\F_BS__EMS_GET_AUTHSHRS_Convention.cs" />
+    <Compile Include="Functions\F_BS__EMS_GET_OUTSTND_SHARES_Convention.cs" />
+    <Compile Include="Functions\F_EMS_DAYSOFWEEK_Convention.cs" />
+    <Compile Include="Functions\F_EMS_DIVIDEND_PER_SHARE_Convention.cs" />
+    <Compile Include="Functions\F_EMS_DIVIDEND_RATE_Convention.cs" />
+    <Compile Include="Functions\F_EMS_EQH_LAST_VAL_LOOKUP_NULL_Convention.cs" />
+    <Compile Include="Functions\F_EMS_EQH_MOST_RECENT_STAT_CHG_Convention.cs" />
+    <Compile Include="Functions\F_EMS_GET_CERT_PREFIX_AND_NUM_Convention.cs" />
+    <Compile Include="Functions\F_EMS_GET_MARKET_PRICE2_Convention.cs" />
+    <Compile Include="Functions\F_EMS_GET_NEXT_AS_OF_DATE_Convention.cs" />
+    <Compile Include="Functions\F_EMS_GET_SCHEDULE_FREQ_Convention.cs" />
+    <Compile Include="Functions\F_EMS_GET_SCHEDULE_NEXTRUNTIME_Convention.cs" />
+    <Compile Include="Functions\F_EMS_GET_SCHEDULE_STATUS_Convention.cs" />
+    <Compile Include="Functions\F_BS__EMS_GRANT_VESTED_BALANCE_Convention.cs" />
+    <Compile Include="Functions\F_EMS_BAT_LOG_DIFF_Convention.cs" />
+    <Compile Include="Functions\F_EMS_EQH_DATE_STATUS_CHANGE_Convention.cs" />
+    <Compile Include="Functions\F_EMS_EQH_LAST_VAL_Convention.cs" />
+    <Compile Include="Functions\F_EMS_EQH_LAST_VAL_LOOKUP_Convention.cs" />
+    <Compile Include="Functions\F_EMS_EQH_LOOKUP_ID_Convention.cs" />
+    <Compile Include="Functions\F_EMS_GET_SPLIT_FACTOR_Convention.cs" />
+    <Compile Include="Functions\F_EMS_ROUND_VALUE_Convention.cs" />
+    <Compile Include="Functions\F_EMS_GET_EXERCISABLE_SHARES_Convention.cs" />
+    <Compile Include="Functions\F_EMS_RS_DIV_EQ_TOTAL_VESTED_Convention.cs" />
+    <Compile Include="Functions\F_EMS_RS_SHARES_VESTED_Convention.cs" />
+    <Compile Include="Functions\F_EMS_RS_SHARE_OUTSTANDING_Convention.cs" />
+    <Compile Include="Functions\F_EMS_TERM_OPTION_TYPE_Convention.cs" />
+    <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEM_COST_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_EMS_GET_SHARES_VESTED_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_EQH_QUALIFIEDSTATUS_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_EXER_NET_PROCEEDS_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_ESPP_ELECTIONAMT_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_ESPP_ELECTIONDATE_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_VESTED_LESS_CANCELLED_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_EQH_STATUS_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_EXER_RESIDUAL_AMOUNT_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_EXER_TAX_AMOUNT_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_SHRS_AVAIL_FOR_SALE_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_MAX_SHARES_FOR_EXERCISE_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_DEU_INC_BANKED_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_DEU_SCHED_VEST_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_DEU_TOTAL_AWARDED_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_EQH_HIRE_DATE_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_EQH_TERM_DATE_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_EQH_TERM_TYPE_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_EXER_CASH_ISSUED_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_EXER_EXERCISE_COST_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_EXER_FEE_AMOUNT_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_EXER_SHARES_ISSUED_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PPT_EXER_COST_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_TAX_TRANS_TYPE_CODE_Convention.cs" />
+    <Compile Include="Helpers\ConnectorEnumTranslator.cs" />
+    <Compile Include="Helpers\SeedCapitalEnumExtensions.cs" />
+    <Compile Include="Helpers\DividendEnumTranslator.cs" />
+    <Compile Include="Helpers\DividendsAccrualFrequencyTypeTranslator.cs" />
+    <Compile Include="Helpers\DividendsPaidUponTypeEnumTranslator.cs" />
+    <Compile Include="Helpers\ESPPEnumTranslator.cs" />
+    <Compile Include="Helpers\ExternalUserFlagEnumTranslator.cs" />
+    <Compile Include="Helpers\FTPFlagEnumTranslator.cs" />
+    <Compile Include="Helpers\IntegrationEnumTranslator.cs" />
+    <Compile Include="Helpers\IntervalEnumTranslator.cs" />
+    <Compile Include="Helpers\SeedCapitalSecurityTransactionExtensions.cs" />
+    <Compile Include="Helpers\StateEnumTranslator.cs" />
+    <Compile Include="Helpers\UserManagementTranslator.cs" />
+    <Compile Include="Helpers\WidgetEnumTranslator.cs" />
+    <Compile Include="Home\Configurations\EMS_HOMEPAGE_MESSAGE_Configuration.cs" />
+    <Compile Include="Home\EMS_HOMEPAGE_MESSAGE.cs" />
+    <Compile Include="Importer\Configurations\IMP_DELIMITER_VALIDATION_Configuration.cs" />
+    <Compile Include="Importer\Configurations\IMP_DETAILINPUT_Configuration.cs" />
+    <Compile Include="Importer\Configurations\IMP_MASTERINPUT_Configuration.cs" />
+    <Compile Include="Brokers\EMS_AUTOEXSVC.cs" />
+    <Compile Include="Brokers\EMS_AUTOEX_COMPANY_CONFIG.cs" />
+    <Compile Include="Brokers\EMS_AUTOEX_COMPANY_FILTER.cs" />
+    <Compile Include="Brokers\EMS_AUTOEX_COMPANY_LIST.cs" />
+    <Compile Include="Brokers\EMS_AUTOEX_UPLOAD_ERROR.cs" />
+    <Compile Include="Brokers\EMS_BROKER_INTERFACE_LIST.cs" />
+    <Compile Include="Brokers\EMS_COMPANY_BROKER_INTERFACE.cs" />
+    <Compile Include="Connectors\EMS_SCHEDULE.cs" />
+    <Compile Include="Importer\IMP_DELIMITER_VALIDATION.cs" />
+    <Compile Include="Importer\IMP_DETAILINPUT.cs" />
+    <Compile Include="Importer\IMP_MASTERINPUT.cs" />
+    <Compile Include="Companies\BS__EMS_WEB_SITE_SESSION_SSO.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_WEB_SITE_SESSION_SSO_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_ALLOWABLE_LOGIN_IP_ADDR_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_BROKER_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_BROKER_DIST_METHOD_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_BROKER_FEE_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_BROKER_FIX_TAG_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_BROKER_ONLINE_TEXT_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_BROKER_PART_GROUP_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_BROKER_SPRTD_DIST_METHOD_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_BROKER_SPRTD_TRANS_TYPE_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_BROKER_SUPPORT_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_BROKER_TRANS_TYPE_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_COMPANY_AUTH_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_COMPANY_AUTH_USER_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_COMPANY_BROKER_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_COMPANY_BROKER_FEE_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_COMPANY_CLONED_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_COMPANY_ENCRYPTIONKEYS_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_COMPANY_EXTRACTS_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_DATA_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_TYPE_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_COMPANY_PRICE_FEED_CONFIG_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_COMP_BROKER_REL_SETTING_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_EXCHANGE_HOLIDAY_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_FIX_BROKER_SESSION_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_LIMIT_ORDER_CHANGE_TYPE_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_COMPANY_SOFT_DELETES_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_DEL_SUPPLEMENTAL_OVERRIDES_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_DOCUMENT_IMAGE_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_ONLINE_TEXT_PURPOSE_Configuration.cs" />
+    <Compile Include="Brokers\Configurations\EMS_STOCK_EXCHANGE_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_PARTICIPANT_HOME_PAGE_MSG_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_PRICE_FEED_ERROR_LOG_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_SORT_BUCKETS_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_SSO_PRIVATE_CERTIFICATE_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_SSO_PROVIDER_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_SSO_TOKEN_TRACKING_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_TAX_ENTITY_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_TAX_ENTITY_RATE_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_VENDOR_COMPANY_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_VENDOR_SERVICE_Configuration.cs" />
+    <Compile Include="Companies\EMS_ALLOWABLE_LOGIN_IP_ADDR.cs" />
+    <Compile Include="Brokers\EMS_BROKER.cs" />
+    <Compile Include="Brokers\EMS_BROKER_DIST_METHOD.cs" />
+    <Compile Include="Brokers\EMS_BROKER_FEE.cs" />
+    <Compile Include="Brokers\EMS_BROKER_FIX_TAG.cs" />
+    <Compile Include="Brokers\EMS_BROKER_ONLINE_TEXT.cs" />
+    <Compile Include="Brokers\EMS_BROKER_PART_GROUP.cs" />
+    <Compile Include="Brokers\EMS_BROKER_SPRTD_DIST_METHOD.cs" />
+    <Compile Include="Brokers\EMS_BROKER_SPRTD_TRANS_TYPE.cs" />
+    <Compile Include="Brokers\EMS_BROKER_SUPPORT.cs" />
+    <Compile Include="Brokers\EMS_BROKER_TRANS_TYPE.cs" />
+    <Compile Include="Brokers\EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.cs" />
+    <Compile Include="Companies\EMS_COMPANY_AUTH.cs" />
+    <Compile Include="Companies\EMS_COMPANY_AUTH_USER.cs" />
+    <Compile Include="Brokers\EMS_COMPANY_BROKER.cs" />
+    <Compile Include="Brokers\EMS_COMPANY_BROKER_FEE.cs" />
+    <Compile Include="Companies\EMS_COMPANY_CLONED.cs" />
+    <Compile Include="Companies\EMS_COMPANY_ENCRYPTIONKEYS.cs" />
+    <Compile Include="Companies\EMS_COMPANY_EXTRACTS.cs" />
+    <Compile Include="Companies\EMS_COMPANY_FILE.cs" />
+    <Compile Include="Companies\EMS_COMPANY_FILE_DATA.cs" />
+    <Compile Include="Companies\EMS_COMPANY_FILE_TYPE.cs" />
+    <Compile Include="Companies\EMS_COMPANY_PRICE_FEED_CONFIG.cs" />
+    <Compile Include="Brokers\EMS_COMP_BROKER_REL_SETTING.cs" />
+    <Compile Include="Brokers\EMS_EXCHANGE_HOLIDAY.cs" />
+    <Compile Include="Brokers\EMS_FIX_BROKER_SESSION.cs" />
+    <Compile Include="Brokers\EMS_LIMIT_ORDER_CHANGE_TYPE.cs" />
+    <Compile Include="Companies\EMS_COMPANY_SOFT_DELETES.cs" />
+    <Compile Include="Companies\EMS_DEL_SUPPLEMENTAL_OVERRIDES.cs" />
+    <Compile Include="Companies\EMS_DOCUMENT_IMAGE.cs" />
+    <Compile Include="Companies\EMS_ONLINE_TEXT_PURPOSE.cs" />
+    <Compile Include="Brokers\EMS_STOCK_EXCHANGE.cs" />
+    <Compile Include="Companies\EMS_PARTICIPANT_HOME_PAGE_MSG.cs" />
+    <Compile Include="Companies\EMS_PRICE_FEED_ERROR_LOG.cs" />
+    <Compile Include="Companies\EMS_SORT_BUCKETS.cs" />
+    <Compile Include="Companies\EMS_SSO_PRIVATE_CERTIFICATE.cs" />
+    <Compile Include="Companies\EMS_SSO_PROVIDER.cs" />
+    <Compile Include="Companies\EMS_SSO_TOKEN_TRACKING.cs" />
+    <Compile Include="Companies\EMS_TAX_ENTITY.cs" />
+    <Compile Include="Companies\EMS_TAX_ENTITY_RATE.cs" />
+    <Compile Include="Companies\EMS_VENDOR_COMPANY.cs" />
+    <Compile Include="Companies\EMS_VENDOR_SERVICE.cs" />
+    <Compile Include="Enums\LookupCategory.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_EQH_COST_SHARING_Configuration.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_TAX_ENTITY_Configuration.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_YTD_COMP_Configuration.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_CAT_Configuration.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_Configuration.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_FILE_Configuration.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_LINK_Configuration.cs" />
+    <Compile Include="Equityholders\EMS_EQH_COST_SHARING.cs" />
+    <Compile Include="Equityholders\EMS_EQUITYHOLDER_TAX_ENTITY.cs" />
+    <Compile Include="Equityholders\EMS_EQUITYHOLDER_YTD_COMP.cs" />
+    <Compile Include="Equityholders\EMS_PARTICIPANT_DOCUMENT.cs" />
+    <Compile Include="Equityholders\EMS_PARTICIPANT_DOCUMENT_CAT.cs" />
+    <Compile Include="Equityholders\EMS_PARTICIPANT_DOCUMENT_FILE.cs" />
+    <Compile Include="Equityholders\EMS_PARTICIPANT_DOCUMENT_LINK.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_DISPOSITIONS_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_ELIGIBILITY_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_EMPLOYEE_ENROLLMENT_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_EMPLOYEE_TRANSACTION_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_ENROLLMENT_PERIOD_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_FORFEITURE_EXP_PERCENTAGE_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_OFFERING_PERIOD_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_PAYROLL_ELECTION_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_PLAN_FMV_DEFINITION_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_PLAN_RESERVE_SHARES_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_PURCHASE_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_PURCHASE_PERIOD_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_RNDG_AND_PRCSN_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_RNDG_AND_PRCSN_PURPOSE_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_SALE_DISP_PURCH_LOT_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_YR_CONTRIBS_Configuration.cs" />
+    <Compile Include="ESPP\ESPP_DISPOSITIONS.cs" />
+    <Compile Include="ESPP\ESPP_ELIGIBILITY.cs" />
+    <Compile Include="ESPP\ESPP_EMPLOYEE_ENROLLMENT.cs" />
+    <Compile Include="ESPP\ESPP_EMPLOYEE_TRANSACTION.cs" />
+    <Compile Include="ESPP\ESPP_ENROLLMENT_PERIOD.cs" />
+    <Compile Include="ESPP\ESPP_FORFEITURE_EXP_PERCENTAGE.cs" />
+    <Compile Include="ESPP\ESPP_OFFERING_PERIOD.cs" />
+    <Compile Include="ESPP\ESPP_PAYROLL_ELECTION.cs" />
+    <Compile Include="ESPP\ESPP_PLAN_FMV_DEFINITION.cs" />
+    <Compile Include="ESPP\ESPP_PLAN_RESERVE_SHARES.cs" />
+    <Compile Include="ESPP\ESPP_PURCHASE.cs" />
+    <Compile Include="ESPP\ESPP_PURCHASE_PERIOD.cs" />
+    <Compile Include="ESPP\ESPP_RNDG_AND_PRCSN.cs" />
+    <Compile Include="ESPP\ESPP_RNDG_AND_PRCSN_PURPOSE.cs" />
+    <Compile Include="ESPP\ESPP_SALE_DISP_PURCH_LOT.cs" />
+    <Compile Include="ESPP\ESPP_YR_CONTRIBS.cs" />
+    <Compile Include="Exercises\BS__EMS_SAR_EXERCISE.cs" />
+    <Compile Include="Exercises\BS__EMS_STOCK_OPTION_EXERCISE.cs" />
+    <Compile Include="Awards\BS__EMS_WARRANT.cs" />
+    <Compile Include="Awards\Configurations\BS__EMS_NQSO_STATE_LIMITATIONS_Configuration.cs" />
+    <Compile Include="Awards\Configurations\BS__EMS_OPTION_GRANT_Configuration.cs" />
+    <Compile Include="Awards\Configurations\BS__EMS_OPTION_GRANT_NEXT_NUM_Configuration.cs" />
+    <Compile Include="Awards\Configurations\BS__EMS_SAR_Configuration.cs" />
+    <Compile Include="Exercises\BS__EMS_STOCK_OPT_EXER_NXT_NUM.cs" />
+    <Compile Include="Exercises\Configurations\BS__EMS_SAR_EXERCISE_Configuration.cs" />
+    <Compile Include="Exercises\Configurations\BS__EMS_STOCK_OPTION_EXERCISE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\BS__EMS_WARRANT_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_AWARDTYPE_TRNXTYPE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_AWARD_LOAN_Configuration.cs" />
+    <Compile Include="Exercises\Configurations\BS__EMS_STOCK_OPT_EXER_NXT_NUM_Configuration.cs" />
+    <Compile Include="Exercises\Configurations\EMS_EXERCISE_ACTION_Configuration.cs" />
+    <Compile Include="Exercises\Configurations\EMS_EXERCISE_ACTION_TYPE_Configuration.cs" />
+    <Compile Include="Exercises\Configurations\EMS_EXERCISE_COST_Configuration.cs" />
+    <Compile Include="Exercises\Configurations\EMS_EXERCISE_COST_TYPE_Configuration.cs" />
+    <Compile Include="Exercises\Configurations\EMS_EXERCISE_PARAMETER_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_RS_AWARD_TX_PMNT_METHOD_Configuration.cs" />
+    <Compile Include="Awards\EMS_AWARD.cs" />
+    <Compile Include="Awards\Configurations\EMS_AWARD_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_AWARD_TYPE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_RS_AWARD_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_RS_TAX_PMNT_METHOD_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_TAX_PAYMENT_METHOD_TYPE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_TRANSACTION_TYPE_Configuration.cs" />
+    <Compile Include="Awards\EMS_AWARDTYPE_TRNXTYPE.cs" />
+    <Compile Include="Awards\EMS_AWARD_LOAN.cs" />
+    <Compile Include="Awards\EMS_AWARD_TYPE.cs" />
+    <Compile Include="Exercises\Configurations\EMS_LOAN_EXERCISE_Configuration.cs" />
+    <Compile Include="Exercises\Configurations\EMS_ORDER_Configuration.cs" />
+    <Compile Include="Exercises\Configurations\EMS_ORDER_NEXT_NUM_Configuration.cs" />
+    <Compile Include="Exercises\Configurations\EMS_ORDER_TYPE_Configuration.cs" />
+    <Compile Include="Exercises\Configurations\EMS_TRANSACTION_Configuration.cs" />
+    <Compile Include="Exercises\EMS_EXERCISE_ACTION.cs" />
+    <Compile Include="Exercises\EMS_EXERCISE_ACTION_TYPE.cs" />
+    <Compile Include="Exercises\EMS_EXERCISE_COST.cs" />
+    <Compile Include="Exercises\EMS_EXERCISE_COST_TYPE.cs" />
+    <Compile Include="Exercises\EMS_EXERCISE_PARAMETER.cs" />
+    <Compile Include="Awards\EMS_RS_AWARD.cs" />
+    <Compile Include="Awards\EMS_RS_AWARD_TX_PMNT_METHOD.cs" />
+    <Compile Include="Awards\EMS_RS_TAX_PMNT_METHOD.cs" />
+    <Compile Include="Awards\EMS_TAX_PAYMENT_METHOD_TYPE.cs" />
+    <Compile Include="Awards\EMS_TRANSACTION_TYPE.cs" />
+    <Compile Include="Companies\BS__COMPANY_LOOKUP_CATEGORY.cs" />
+    <Compile Include="Companies\Configurations\BS__COMPANY_LOOKUP_CATEGORY_Configuration.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_COMPANY_Configuration.cs" />
+    <Compile Include="Companies\BS__EMS_COMPANY_ROLE.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_COMPANY_ROLE_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_COMPANY_CONTACT_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_COMPANY_EXTENDED_Configuration.cs" />
+    <Compile Include="Companies\EMS_COMPANY_CONTACT.cs" />
+    <Compile Include="Companies\EMS_COMPANY_EXTENDED.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_ADVISOR_Configuration.cs" />
+    <Compile Include="Equityholders\EMS_EQUITYHOLDER.cs" />
+    <Compile Include="Equityholders\EMS_EQUITYHOLDER_ADVISOR.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_ADVISOR_Configuration.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_Configuration.cs" />
+    <Compile Include="Companies\BS__EMS_COMPANY_ROLE_USER.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_COMPANY_ROLE_USER_Configuration.cs" />
+    <Compile Include="Equityholders\EMS_EQUITYHOLDER_CONTACT.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_CONTACT_Configuration.cs" />
+    <Compile Include="Equityholders\EMS_EQUITYHOLDER_DATA.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_DATA_Configuration.cs" />
+    <Compile Include="Equityholders\EMS_EQUITYHOLDER_LOCATION.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_LOCATION_Configuration.cs" />
+    <Compile Include="Equityholders\EMS_EQUITYHOLDER_LOOKUP_CATEG.cs" />
+    <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_LOOKUP_CATEG_Configuration.cs" />
+    <Compile Include="Equityholders\EMS_PARTICIPANT_ADVISOR.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_PLAN_Configuration.cs" />
+    <Compile Include="ESPP\Configurations\ESPP_VOLATILITY_RATE_Configuration.cs" />
+    <Compile Include="ESPP\ESPP_PLAN.cs" />
+    <Compile Include="ESPP\ESPP_VOLATILITY_RATE.cs" />
+    <Compile Include="Exercises\Configurations\EMS_EXERCISE_ORDER_CANC_REASON_Configuration.cs" />
+    <Compile Include="Exercises\EMS_EXERCISE_ORDER_CANC_REASON.cs" />
+    <Compile Include="Exercises\EMS_LOAN_EXERCISE.cs" />
+    <Compile Include="Exercises\EMS_ORDER.cs" />
+    <Compile Include="Exercises\EMS_ORDER_NEXT_NUM.cs" />
+    <Compile Include="Exercises\EMS_ORDER_TYPE.cs" />
+    <Compile Include="Exercises\EMS_TRANSACTION.cs" />
+    <Compile Include="Functions\F_BS__EMS_FMT_GRANT_NUMBER_Convention.cs" />
+    <Compile Include="Functions\F_EMS_EQUITYHOLDER_NAME_Convention.cs" />
+    <Compile Include="Functions\F_EMS_GET_SHARES_VESTED_Convention.cs" />
+    <Compile Include="Functions\F_EMS_GET_TRX_TYPE_RS_Convention.cs" />
+    <Compile Include="Functions\F_EMS_PERF_INCREMENTAL_SHARES_Convention.cs" />
+    <Compile Include="Functions\F_EMS_RS_GET_SHARES_FORF_Convention.cs" />
+    <Compile Include="Functions\F_EMS_RS_SHARE_BALANCE_Convention.cs" />
+    <Compile Include="Functions\F_EMS_SHARES_VESTED_Convention.cs" />
+    <Compile Include="Functions\F_EMS_TRANSACTION_TAXABLE_GAIN_Convention.cs" />
+    <Compile Include="Functions\F_EMS_TRANSACTION_TAX_AMOUNT_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_DEU_CANCELLED_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_EMS_RPT_SAVE_PARMS_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_EMS_SERV_U_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_RS_SHARES_CANCELLED_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_SHARES_CANCELLED_Convention.cs" />
+    <Compile Include="Helpers\AccountingEnumTranslator.cs" />
+    <Compile Include="Helpers\AwardEnumTranslator.cs" />
+    <Compile Include="Helpers\CommonEnumTranslator.cs" />
+    <Compile Include="Helpers\DateFormatTranslator.cs" />
+    <Compile Include="Functions\DbMetadataExtensions.cs" />
+    <Compile Include="Helpers\EquityHolderEnumTranslator.cs" />
+    <Compile Include="Helpers\EstimatedValueMethodTranslator.cs" />
+    <Compile Include="Helpers\ExchangeClosedRuleTranslator.cs" />
+    <Compile Include="Helpers\ExerciseEnumTranslator.cs" />
+    <Compile Include="Helpers\ExerciseRuleTranslator.cs" />
+    <Compile Include="Helpers\FeeDescriptionTranslator.cs" />
+    <Compile Include="Helpers\FixTickerSymbolTranslator.cs" />
+    <Compile Include="Helpers\FMVBasisTranslator.cs" />
+    <Compile Include="Helpers\LookUpCategoryTranslator.cs" />
+    <Compile Include="Helpers\MarketPriceTranslator.cs" />
+    <Compile Include="Helpers\ParticipantTaxLocationTranslator.cs" />
+    <Compile Include="Helpers\PlanEnumTranslator.cs" />
+    <Compile Include="Helpers\PriceDayTranslator.cs" />
+    <Compile Include="Helpers\ReportEnumTranslator.cs" />
+    <Compile Include="Helpers\ReverseLookup.cs" />
+    <Compile Include="Helpers\SaveResultExtensions.cs" />
+    <Compile Include="Helpers\SecurityEnumTranslator.cs" />
+    <Compile Include="Helpers\TaxEnumTranslator.cs" />
+    <Compile Include="Helpers\TransactionEnumTranslator.cs" />
+    <Compile Include="Helpers\TreasuryStockAcctMethodTranslator.cs" />
+    <Compile Include="Helpers\UserAccountsYesNoTranslator.cs" />
+    <Compile Include="Helpers\WorkflowEnumTranslator.cs" />
+    <Compile Include="Importer\Configurations\IMP_IMPORTERPARAMETERTABLE_Configuration.cs" />
+    <Compile Include="Importer\IMP_IMPORTERPARAMETERTABLE.cs" />
+    <Compile Include="Importer\EMS_IMPORT_SECURITY.cs" />
+    <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_Configuration.cs" />
+    <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_FILE_Configuration.cs" />
+    <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_TYPE_Configuration.cs" />
+    <Compile Include="Integrations\Configurations\EMS_INTG_EVENT_LOG_Configuration.cs" />
+    <Compile Include="Integrations\Configurations\EMS_INTG_FILE_TYPE_Configuration.cs" />
+    <Compile Include="Integrations\Configurations\EMS_INTG_LOG_STATUS_Configuration.cs" />
+    <Compile Include="Integrations\Configurations\EMS_INTG_TARGET_TYPE_Configuration.cs" />
+    <Compile Include="Integrations\Configurations\EMS_INTG_VALIDATION_ERRORS_Configuration.cs" />
+    <Compile Include="Integrations\EMS_INTG.cs" />
+    <Compile Include="Integrations\EMS_INTG_DATASET.cs" />
+    <Compile Include="Integrations\EMS_INTG_DATASET_FILE.cs" />
+    <Compile Include="Integrations\EMS_INTG_DATASET_TYPE.cs" />
+    <Compile Include="Integrations\EMS_INTG_EVENT_LOG.cs" />
+    <Compile Include="Integrations\EMS_INTG_FILE_TYPE.cs" />
+    <Compile Include="Integrations\EMS_INTG_LOG_STATUS.cs" />
+    <Compile Include="Integrations\EMS_INTG_PROVIDER.cs" />
+    <Compile Include="Integrations\EMS_INTG_TARGET_TYPE.cs" />
+    <Compile Include="Integrations\EMS_INTG_TYPE.cs" />
+    <Compile Include="Integrations\Configurations\EMS_INTG_Configuration.cs" />
+    <Compile Include="Integrations\Configurations\EMS_INTG_PROVIDER_Configuration.cs" />
+    <Compile Include="Integrations\Configurations\EMS_INTG_TYPE_Configuration.cs" />
+    <Compile Include="Integrations\EMS_INTG_VALIDATION_ERRORS.cs" />
+    <Compile Include="IOracleContext.cs" />
+    <Compile Include="Lookups\BS__EMS_STATUS_CODE_LOOKUP.cs" />
+    <Compile Include="Lookups\BS__LOOKUP_CATEGORY.cs" />
+    <Compile Include="Lookups\Configurations\BS__EMS_STATUS_CODE_LOOKUP_Configuration.cs" />
+    <Compile Include="Lookups\Configurations\BS__LOOKUP_CATEGORY_Configuration.cs" />
+    <Compile Include="Lookups\BS__LOOKUP_VALUE.cs" />
+    <Compile Include="Lookups\BS__LOOKUP_VALUE_CATALOG.cs" />
+    <Compile Include="Lookups\Configurations\BS__LOOKUP_VALUE_CATALOG_Configuration.cs" />
+    <Compile Include="Lookups\Configurations\BS__LOOKUP_VALUE_Configuration.cs" />
+    <Compile Include="Lookups\Configurations\EMS_APP_VERSION_Configuration.cs" />
+    <Compile Include="Lookups\Configurations\EMS_CURRENCY_EXCHANGE_RATE_Configuration.cs" />
+    <Compile Include="Lookups\EMS_APP_VERSION.cs" />
+    <Compile Include="Lookups\EMS_CURRENCY_EXCHANGE_RATE.cs" />
+    <Compile Include="Lookups\EMS_LOOKUP_CATEGORY_TYPE.cs" />
+    <Compile Include="Lookups\Configurations\EMS_LOOKUP_CATEGORY_TYPE_Configuration.cs" />
+    <Compile Include="Management\Configurations\EASIMGT_BROKER_REP_Configuration.cs" />
+    <Compile Include="Management\Configurations\EASIMGT_COMPANY_BILLING_EVENT_Configuration.cs" />
+    <Compile Include="Management\Configurations\EASIMGT_COMPANY_PRODUCT_Configuration.cs" />
+    <Compile Include="Management\Configurations\EASIMGT_COMPANY_SALESREP_Configuration.cs" />
+    <Compile Include="Management\Configurations\EASIMGT_COMPANY_TYPE_Configuration.cs" />
+    <Compile Include="Management\Configurations\EASIMGT_INVOICE_DETAIL_Configuration.cs" />
+    <Compile Include="Management\Configurations\EASIMGT_INVOICE_HEADER_Configuration.cs" />
+    <Compile Include="Management\Configurations\EASIMGT_PRODUCT_ITEM_Configuration.cs" />
+    <Compile Include="Management\Configurations\EASIMGT_SALESREP_PROD_COMRATE_Configuration.cs" />
+    <Compile Include="Management\EASIMGT_BROKER_REP.cs" />
+    <Compile Include="Management\EASIMGT_COMPANY_BILLING_EVENT.cs" />
+    <Compile Include="Management\EASIMGT_COMPANY_PRODUCT.cs" />
+    <Compile Include="Management\EASIMGT_COMPANY_SALESREP.cs" />
+    <Compile Include="Management\EASIMGT_COMPANY_TYPE.cs" />
+    <Compile Include="Management\EASIMGT_INVOICE_DETAIL.cs" />
+    <Compile Include="Management\EASIMGT_INVOICE_HEADER.cs" />
+    <Compile Include="Management\EASIMGT_PRODUCT_ITEM.cs" />
+    <Compile Include="Management\EASIMGT_SALESREP_PROD_COMRATE.cs" />
+    <Compile Include="Menus\BS__EMS_MENU_ITEM.cs" />
+    <Compile Include="Menus\BS__EMS_MENU_ITEM_SECURITY.cs" />
+    <Compile Include="Menus\BS__EMS_ROLE_MENU_ITEM.cs" />
+    <Compile Include="Menus\BS__EMS_SECURITY_LEVEL.cs" />
+    <Compile Include="Menus\Configurations\BS__EMS_MENU_ITEM_Configuration.cs" />
+    <Compile Include="Menus\Configurations\BS__EMS_MENU_ITEM_SECURITY_Configuration.cs" />
+    <Compile Include="Menus\Configurations\BS__EMS_ROLE_MENU_ITEM_Configuration.cs" />
+    <Compile Include="Menus\Configurations\BS__EMS_SECURITY_LEVEL_Configuration.cs" />
+    <Compile Include="Menus\Configurations\EMS_API_ROUTE_SECURITY_Configuration.cs" />
+    <Compile Include="Menus\Configurations\EMS_SCHEMA_PROPERTY_Configuration.cs" />
+    <Compile Include="Menus\Configurations\EMS_APP_DEPLOYMENT_Configuration.cs" />
+    <Compile Include="Menus\EMS_API_ROUTE_SECURITY.cs" />
+    <Compile Include="Menus\EMS_SCHEMA_PROPERTY.cs" />
+    <Compile Include="Menus\EMS_APP_DEPLOYMENT.cs" />
+    <Compile Include="Functions\F_BS__EMS_GRANT_SHARE_BALANCE_Convention.cs" />
+    <Compile Include="Functions\OracleFunctions.cs" />
+    <Compile Include="Metrics\Configurations\METRICS_BDBI_CACHELOADS_Configuration.cs" />
+    <Compile Include="Metrics\Configurations\METRICS_BDBI_DAILYDETAILS_Configuration.cs" />
+    <Compile Include="Metrics\Configurations\METRICS_BDBI_DAILYSUMMARY_Configuration.cs" />
+    <Compile Include="Metrics\Configurations\METRICS_BDBI_FILETRANSFERS_Configuration.cs" />
+    <Compile Include="Metrics\METRICS_BDBI_CACHELOADS.cs" />
+    <Compile Include="Metrics\METRICS_BDBI_DAILYDETAILS.cs" />
+    <Compile Include="Metrics\METRICS_BDBI_DAILYSUMMARY.cs" />
+    <Compile Include="Metrics\METRICS_BDBI_FILETRANSFERS.cs" />
+    <Compile Include="Plans\BS__EMS_PLAN_RESERVE_SHARES.cs" />
+    <Compile Include="Plans\BS__EMS_RESTRICTION_EXEMPTED.cs" />
+    <Compile Include="Plans\BS__EMS_STK_OPT_PLAN_PROVISION.cs" />
+    <Compile Include="Plans\BS__EMS_STOCK_OPTION_PLAN.cs" />
+    <Compile Include="Plans\Configurations\BS__EMS_PLAN_RESERVE_SHARES_Configuration.cs" />
+    <Compile Include="Plans\Configurations\BS__EMS_RESTRICTION_EXEMPTED_Configuration.cs" />
+    <Compile Include="Plans\Configurations\BS__EMS_STK_OPT_PLAN_PROVISION_Configuration.cs" />
+    <Compile Include="Plans\Configurations\BS__EMS_STOCK_OPTION_PLAN_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_DEU_CANCELLATION_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_DIV_EQUIVALENTS_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_DIV_EQUIV_PAYMENT_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_EXPECTED_VEST_FACTOR_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_FORFEITURE_EXP_PERCENTAGE_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_LTEIP_AWARD_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_LTEIP_AWARD_PAYOUT_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_LTEIP_PERF_PERIOD_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_LTEIP_PLAN_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_LTEIP_PLAN_PAYOUT_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_PAYMENT_METHOD_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_PERF_SCHEDULE_2_PLAN_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_PLAN_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_PLAN_DIV_EQUIV_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_PLAN_FMV_DEFINITION_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_PLAN_FMV_DEFINITION_TYPE_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_PLAN_PAYMENT_METHOD_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_PLAN_RESERVE_FACTOR_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_PLAN_TERM_ACTION_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_PSU_PLAN_PARAMETERS_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_ROUNDING_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_ROUNDING_PURPOSE_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_TRANCHE_ACCELERATION_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_VESTING_SCHEDULE_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_VESTING_SCHEDULE_SEGMENT_Configuration.cs" />
+    <Compile Include="Plans\EMS_DEU_CANCELLATION.cs" />
+    <Compile Include="Plans\EMS_DIV_EQUIVALENTS.cs" />
+    <Compile Include="Plans\EMS_DIV_EQUIV_PAYMENT.cs" />
+    <Compile Include="Plans\EMS_EXPECTED_VEST_FACTOR.cs" />
+    <Compile Include="Plans\EMS_FORFEITURE_EXP_PERCENTAGE.cs" />
+    <Compile Include="Plans\EMS_LTEIP_AWARD.cs" />
+    <Compile Include="Plans\EMS_LTEIP_AWARD_PAYOUT.cs" />
+    <Compile Include="Plans\EMS_LTEIP_PERF_PERIOD.cs" />
+    <Compile Include="Plans\EMS_LTEIP_PLAN.cs" />
+    <Compile Include="Plans\EMS_LTEIP_PLAN_PAYOUT.cs" />
+    <Compile Include="Plans\EMS_PAYMENT_METHOD.cs" />
+    <Compile Include="Plans\EMS_PERF_SCHEDULE_2_PLAN.cs" />
+    <Compile Include="Plans\EMS_PLAN.cs" />
+    <Compile Include="Plans\EMS_PLAN_DIV_EQUIV.cs" />
+    <Compile Include="Plans\EMS_PLAN_FMV_DEFINITION.cs" />
+    <Compile Include="Plans\EMS_PLAN_FMV_DEFINITION_TYPE.cs" />
+    <Compile Include="Plans\EMS_PLAN_PAYMENT_METHOD.cs" />
+    <Compile Include="Plans\EMS_PLAN_RESERVE_FACTOR.cs" />
+    <Compile Include="Plans\EMS_PLAN_TERM_ACTION.cs" />
+    <Compile Include="Plans\EMS_PSU_PLAN_PARAMETERS.cs" />
+    <Compile Include="Plans\EMS_ROUNDING.cs" />
+    <Compile Include="Plans\EMS_ROUNDING_PURPOSE.cs" />
+    <Compile Include="Plans\EMS_TRANCHE_ACCELERATION.cs" />
+    <Compile Include="Plans\EMS_VESTING_SCHEDULE.cs" />
+    <Compile Include="Plans\EMS_VESTING_SCHEDULE_SEGMENT.cs" />
+    <Compile Include="Reports\Configurations\EMS_EMPLOYEE_FORM_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_EMPLOYEE_FORM_TO_ROLE_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_EVENT_PERFORMANCE_MONITOR_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_COMPANY_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_ERROR_LOG_Configuration.cs" />
+    <Compile Include="Reports\EMS_EMPLOYEE_FORM.cs" />
+    <Compile Include="Reports\EMS_EMPLOYEE_FORM_TO_ROLE.cs" />
+    <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
+    <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
+    <Compile Include="Repositories\AuditTableRepository.cs" />
+    <Compile Include="Repositories\Infrastructure\ConversionCalculator.cs" />
+    <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
+    <Compile Include="Repositories\SeedCapitalRepository.cs" />
+    <Compile Include="Repositories\ESPPProviderRepository.cs" />
+    <Compile Include="Repositories\ESPPNotificationPreferenceRepository.cs" />
+    <Compile Include="Repositories\CapControlsRepository.cs" />
+    <Compile Include="Repositories\CompanyInformationRepository.cs" />
+    <Compile Include="Repositories\ConnectorRepository.cs" />
+    <Compile Include="Repositories\CommunicationRepository.cs" />
+    <Compile Include="Repositories\DocumentRepository.cs" />
+    <Compile Include="Repositories\ESPPDispositionsRepository.cs" />
+    <Compile Include="Repositories\ESPPEmployeeTransactionRepository.cs" />
+    <Compile Include="Repositories\ESPPPurchaseRepository.cs" />
+    <Compile Include="Repositories\ESPPPurchasePeriodRepository.cs" />
+    <Compile Include="Repositories\ESPPPayrollElectionRepository.cs" />
+    <Compile Include="Repositories\ESPPEnrollmentPeriodRepository.cs" />
+    <Compile Include="Repositories\ESPPEnrollmentRepository.cs" />
+    <Compile Include="Repositories\ESPPEquityholderPayrollDataRepository.cs" />
+    <Compile Include="Repositories\ESPPForfeitureExpPercentRepository.cs" />
+    <Compile Include="Repositories\ESPPLookupRepository.cs" />
+    <Compile Include="Repositories\ESPPOfferingPeriodsRepository.cs" />
+    <Compile Include="Repositories\ESPPParticipantPortalConfigRepository.cs" />
+    <Compile Include="Repositories\ESPPPlansRepository.cs" />
+    <Compile Include="Repositories\ESPPEligibilityRepository.cs" />
+    <Compile Include="Repositories\ESPPTransactionsMoneyAmountRepository.cs" />
+    <Compile Include="Repositories\ESPPVolatilityRateRepository.cs" />
+    <Compile Include="Repositories\EventRepository.cs" />
+    <Compile Include="Repositories\ExerciseStatementRepository.cs" />
+    <Compile Include="Repositories\IVBRepository.cs" />
+    <Compile Include="Repositories\MetricsRepository.cs" />
+    <Compile Include="Repositories\OwnershipPercentRepository.cs" />
+    <Compile Include="Repositories\ParticipantSummaryRepository.cs" />
+    <Compile Include="Repositories\PortfolioStatementRepository.cs" />
+    <Compile Include="Repositories\RSTransactionStatementRepository.cs" />
+    <Compile Include="Repositories\Rule701SummaryRepository.cs" />
+    <Compile Include="Repositories\SchemaPropertiesRepository.cs" />
+    <Compile Include="Repositories\SearchRepository.cs" />
+    <Compile Include="Repositories\SessionInfoRepository.cs" />
+    <Compile Include="Repositories\StockLedgerRepository.cs" />
+    <Compile Include="Repositories\UserManagementRepository.cs" />
+    <Compile Include="Repositories\Validation\ESPPValidationRepository.cs" />
+    <Compile Include="Results\SaveBankingResetResult.cs" />
+    <Compile Include="Results\SaveIsoGrantPriceResult.cs" />
+    <Compile Include="Results\SaveVolatilityRateResult.cs" />
+    <Compile Include="SchemaProperties\Configurations\EMS_SCHEMA_PROPERTY_MAST_NAME_Configuration.cs" />
+    <Compile Include="SchemaProperties\Configurations\EMS_SCHEMA_PROPERTY_MAST_VALUE_Configuration.cs" />
+    <Compile Include="SchemaProperties\EMS_SCHEMA_PROPERTY_MAST_NAME.cs" />
+    <Compile Include="SchemaProperties\EMS_SCHEMA_PROPERTY_MAST_VALUE.cs" />
+    <Compile Include="Securities\Configurations\EMS_SEEDCAPITAL_CONVERSIONS_Configuration.cs" />
+    <Compile Include="Securities\Configurations\EMS_SEEDCAPITAL_SECURITY_ISSUE_Configuration.cs" />
+    <Compile Include="Securities\EMS_SEEDCAPITAL_CONVERSIONS.cs" />
+    <Compile Include="Securities\EMS_SEEDCAPITAL_SECURITY_ISSUE.cs" />
+    <Compile Include="Securities\Configurations\EmsSeedCapitalConfiguration.cs" />
+    <Compile Include="Securities\Configurations\EmsVariableInterestRateConfiguration.cs" />
+    <Compile Include="Securities\EmsSeedCapital.cs" />
+    <Compile Include="Securities\EmsVariableInterestRate.cs" />
+    <Compile Include="Users\BS__EMS_USER_PASSWORDS.cs" />
+    <Compile Include="Users\Configurations\BS__EMS_USER_PASSWORDS_Configuration.cs" />
+    <Compile Include="Users\Configurations\EMS_CERTENT_INTERNAL_USER_Configuration.cs" />
+    <Compile Include="Users\Configurations\EMS_SSO_FEDERATIONID_MAP_Configuration.cs" />
+    <Compile Include="Users\EMS_CERTENT_INTERNAL_USER.cs" />
+    <Compile Include="Users\EMS_SSO_FEDERATIONID_MAP.cs" />
+    <Compile Include="Users\EMS_VIEW_ROUTE_SECURITY.cs" />
+    <Compile Include="Views\Configurations\V_EMS_ALL_AWARDS_Configuration.cs" />
+    <Compile Include="Views\Configurations\V_EMS_ALL_STATUS_AWARDS_Configuration.cs" />
+    <Compile Include="Views\Configurations\V_EMS_P_DOC_LINK_Configuration.cs" />
+    <Compile Include="Views\V_EMS_ALL_AWARDS.cs" />
+    <Compile Include="Views\V_EMS_ALL_STATUS_AWARDS.cs" />
+    <Compile Include="Views\V_EMS_P_DOC_LINK.cs" />
+    <Compile Include="Workflow\Configurations\EMS_COMPANY_NOTIFICATION_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_JOB_SCH_ERROR_LOG_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_AUDIENCE_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_BATCH_AWARD_TYPE_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_BATCH_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_BATCH_ENTRY_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_BATCH_PARM_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_BATCH_REPORT_PARAM_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_BATCH_SCHEDULE_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_CATEGORY_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_COLUMN_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_COLUMN_GROUP_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_DISPLAY_PARM_GROUP1_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_DISPLAY_PARM_GROUP_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_FILTERS_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_FREQUENCY_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_GROUP_VISIBILITY_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_PARAMETER_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_PARAMETER_GROUP1_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_PARAMETER_GROUP2_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_PARAMETER_GROUP_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_PARAMETER_TEMPLATE_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_ROLE_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_ROLE_VISIBILITY_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_SELECTION_SETTINGS_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_SQL_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_REPORT_SUBCATEGORY_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_USER_PREFERENCE_Configuration.cs" />
+    <Compile Include="Reports\Configurations\EMS_USER_PREFERENCE_TYPE_Configuration.cs" />
+    <Compile Include="Reports\EMS_EVENT_PERFORMANCE_MONITOR.cs" />
+    <Compile Include="Workflow\Configurations\EMS_JOB_SCH_EVENT_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_JOB_SCH_FREQUENCY_TYPE_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_JOB_SCH_PERIOD_TYPE_Configuration.cs" />
+    <Compile Include="Importer\Configurations\EMS_IMPORT_SECURITY_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_WEB_SITE_OBJECT_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_WEB_SITE_OBJECT_CTL_Configuration.cs" />
+    <Compile Include="Workflow\EMS_COMPANY_NOTIFICATION.cs" />
+    <Compile Include="Workflow\EMS_JOB_SCH_ERROR_LOG.cs" />
+    <Compile Include="Reports\EMS_REPORT.cs" />
+    <Compile Include="Reports\EMS_REPORT_AUDIENCE.cs" />
+    <Compile Include="Reports\EMS_REPORT_BATCH.cs" />
+    <Compile Include="Reports\EMS_REPORT_BATCH_AWARD_TYPE.cs" />
+    <Compile Include="Reports\EMS_REPORT_BATCH_ENTRY.cs" />
+    <Compile Include="Reports\EMS_REPORT_BATCH_PARM.cs" />
+    <Compile Include="Reports\EMS_REPORT_BATCH_REPORT_PARAM.cs" />
+    <Compile Include="Reports\EMS_REPORT_BATCH_SCHEDULE.cs" />
+    <Compile Include="Reports\EMS_REPORT_CATEGORY.cs" />
+    <Compile Include="Reports\EMS_REPORT_COLUMN.cs" />
+    <Compile Include="Reports\EMS_REPORT_COLUMN_GROUP.cs" />
+    <Compile Include="Reports\EMS_REPORT_DISPLAY_PARM_GROUP.cs" />
+    <Compile Include="Reports\EMS_REPORT_DISPLAY_PARM_GROUP1.cs" />
+    <Compile Include="Reports\EMS_REPORT_FILTERS.cs" />
+    <Compile Include="Reports\EMS_REPORT_FREQUENCY.cs" />
+    <Compile Include="Reports\EMS_REPORT_GROUP_VISIBILITY.cs" />
+    <Compile Include="Reports\EMS_REPORT_PARAMETER.cs" />
+    <Compile Include="Reports\EMS_REPORT_PARAMETER_GROUP.cs" />
+    <Compile Include="Reports\EMS_REPORT_PARAMETER_GROUP1.cs" />
+    <Compile Include="Reports\EMS_REPORT_PARAMETER_GROUP2.cs" />
+    <Compile Include="Reports\EMS_REPORT_PARAMETER_TEMPLATE.cs" />
+    <Compile Include="Reports\EMS_REPORT_ROLE_VISIBILITY.cs" />
+    <Compile Include="Reports\EMS_REPORT_SELECTION_SETTINGS.cs" />
+    <Compile Include="Reports\EMS_REPORT_SQL.cs" />
+    <Compile Include="Reports\EMS_REPORT_SUBCATEGORY.cs" />
+    <Compile Include="Reports\EMS_USER_PREFERENCE.cs" />
+    <Compile Include="Reports\EMS_USER_PREFERENCE_TYPE.cs" />
+    <Compile Include="Repositories\AccountingRepository.cs" />
+    <Compile Include="Repositories\DividendRepository.cs" />
+    <Compile Include="Repositories\IntegrationRepository.cs" />
+    <Compile Include="Repositories\LookupRepository.cs" />
+    <Compile Include="Repositories\Validation\LookupValidationRepository.cs" />
+    <Compile Include="Repositories\TaxRepository.cs" />
+    <Compile Include="Repositories\Validation\AccountingValidationRepository.cs" />
+    <Compile Include="Repositories\Validation\AwardValidationRepository.cs" />
+    <Compile Include="Repositories\Validation\CompanyValidationRepository.cs" />
+    <Compile Include="Repositories\Validation\EquityHolderValidationRepository.cs" />
+    <Compile Include="Repositories\Validation\PlanValidationRepository.cs" />
+    <Compile Include="Repositories\Validation\TaxValidationRepository.cs" />
+    <Compile Include="Repositories\Validation\TransactionValidationRepository.cs" />
+    <Compile Include="Results\AwardCancelResult.cs" />
+    <Compile Include="Results\SaveAwardsProcessingResult.cs" />
+    <Compile Include="Results\SavePerformanceEventsProcessingResult.cs" />
+    <Compile Include="Results\SaveUserAccountResult.cs" />
+    <Compile Include="Results\StatisticalVolatilityCalculationResult.cs" />
+    <Compile Include="Section16\Configurations\EMS_SECTION16_EVENT_LOG_Configuration.cs" />
+    <Compile Include="Section16\EMS_SECTION16_EVENT_LOG.cs" />
+    <Compile Include="Taxes\Configurations\EMS_RS_TAXABLE_EVENT_Configuration.cs" />
+    <Compile Include="Taxes\Configurations\EMS_TAX_ITEM_Configuration.cs" />
+    <Compile Include="Taxes\Configurations\EMS_TAX_ITEM_DETAIL_Configuration.cs" />
+    <Compile Include="Taxes\Configurations\EMS_TAX_ITEM_TRANSACTIONS_Configuration.cs" />
+    <Compile Include="Taxes\Configurations\EMS_TAX_ITEM_WITHHOLDING_Configuration.cs" />
+    <Compile Include="Taxes\Configurations\EMS_TRANSACTION_TAX_LIST_Configuration.cs" />
+    <Compile Include="Taxes\EMS_RS_TAXABLE_EVENT.cs" />
+    <Compile Include="Taxes\EMS_TAX_ITEM.cs" />
+    <Compile Include="Taxes\EMS_TAX_ITEM_DETAIL.cs" />
+    <Compile Include="Taxes\EMS_TAX_ITEM_TRANSACTIONS.cs" />
+    <Compile Include="Taxes\EMS_TAX_ITEM_WITHHOLDING.cs" />
+    <Compile Include="Taxes\EMS_TRANSACTION_TAX_LIST.cs" />
+    <Compile Include="Users\Configurations\EMS_USER_AT_LARGE_Configuration.cs" />
+    <Compile Include="Users\Configurations\EMS_WEB_SITE_LOG_Configuration.cs" />
+    <Compile Include="Users\EMS_USER_AT_LARGE.cs" />
+    <Compile Include="Users\EMS_WEB_SITE_LOG.cs" />
+    <Compile Include="Workflow\Configurations\EMS_APP_SERVICE_PRIORITY_OVR_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_APP_SERVICE_REGISTRY_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_APP_SERVICE_VALIDATION_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_IMP_ERROR_CODES_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_JOB_PARMS_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_JOB_PRIORITIES_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_JOB_QUEUE_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_JOB_QUEUE_LOG_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_JOB_STATUS_CODES_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_JOB_TYPES_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_WORKFLOW_ALERT_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_WORKFLOW_CONFIGURATION_Configuration.cs" />
+    <Compile Include="Importer\Configurations\IMP_ERRORLOG_Configuration.cs" />
+    <Compile Include="Importer\Configurations\IMP_RUNLOG_Configuration.cs" />
+    <Compile Include="Workflow\EMS_APP_SERVICE_PRIORITY_OVR.cs" />
+    <Compile Include="Workflow\EMS_APP_SERVICE_REGISTRY.cs" />
+    <Compile Include="Workflow\EMS_APP_SERVICE_VALIDATION.cs" />
+    <Compile Include="Workflow\EMS_IMP_ERROR_CODES.cs" />
+    <Compile Include="Workflow\EMS_JOB_PARMS.cs" />
+    <Compile Include="Workflow\EMS_JOB_PRIORITIES.cs" />
+    <Compile Include="Workflow\EMS_JOB_QUEUE.cs" />
+    <Compile Include="Repositories\AwardRepository.cs" />
+    <Compile Include="Repositories\BaseRepository.cs" />
+    <Compile Include="Repositories\BrokerRepository.cs" />
+    <Compile Include="Repositories\CompanyRepository.cs" />
+    <Compile Include="Repositories\ESPPRepository.cs" />
+    <Compile Include="Repositories\EquityHolderRepository.cs" />
+    <Compile Include="Repositories\LegacyRepository.cs" />
+    <Compile Include="Repositories\PlanRepository.cs" />
+    <Compile Include="Repositories\ReportRepository.cs" />
+    <Compile Include="Repositories\Section16Repository.cs" />
+    <Compile Include="Repositories\SecuritiesRepository.cs" />
+    <Compile Include="Repositories\SiteRepository.cs" />
+    <Compile Include="Repositories\TransactionRepository.cs" />
+    <Compile Include="Repositories\UserRepository.cs" />
+    <Compile Include="Repositories\WorkflowRepository.cs" />
+    <Compile Include="Results\SaveEquityHolderResult.cs" />
+    <Compile Include="Results\SavePlanResult.cs" />
+    <Compile Include="Results\SaveResult.cs" />
+    <Compile Include="Securities\BS__EMS_BLACKOUT_PERIOD.cs" />
+    <Compile Include="Securities\BS__EMS_DIVIDEND.cs" />
+    <Compile Include="Securities\BS__EMS_SECURITIES.cs" />
+    <Compile Include="Securities\BS__EMS_SECURITIES_AUTH_SHARES.cs" />
+    <Compile Include="Securities\BS__EMS_SECURITY_ISSUE.cs" />
+    <Compile Include="Securities\BS__EMS_SECURITY_MARKET_PRICE.cs" />
+    <Compile Include="Securities\BS__EMS_SECURITY_SPLIT.cs" />
+    <Compile Include="Securities\Configurations\BS__EMS_BLACKOUT_PERIOD_Configuration.cs" />
+    <Compile Include="Securities\Configurations\BS__EMS_DIVIDEND_Configuration.cs" />
+    <Compile Include="Securities\Configurations\BS__EMS_SECURITIES_AUTH_SHARES_Configuration.cs" />
+    <Compile Include="Securities\Configurations\BS__EMS_SECURITIES_Configuration.cs" />
+    <Compile Include="Securities\Configurations\BS__EMS_SECURITY_ISSUE_Configuration.cs" />
+    <Compile Include="Securities\Configurations\BS__EMS_SECURITY_MARKET_PRICE_Configuration.cs" />
+    <Compile Include="Securities\Configurations\BS__EMS_SECURITY_SPLIT_Configuration.cs" />
+    <Compile Include="Securities\Configurations\EMS_BLACKOUT_PERIOD_CATEGORIES_Configuration.cs" />
+    <Compile Include="Securities\Configurations\EMS_BLACKOUT_PERIOD_Configuration.cs" />
+    <Compile Include="Securities\Configurations\EMS_BLACKOUT_PERIOD_ELECTION_Configuration.cs" />
+    <Compile Include="Securities\Configurations\EMS_DIVIDEND_Configuration.cs" />
+    <Compile Include="Securities\Configurations\EMS_DIVIDEND_TRANSACT_Configuration.cs" />
+    <Compile Include="Securities\EMS_BLACKOUT_PERIOD.cs" />
+    <Compile Include="Securities\EMS_BLACKOUT_PERIOD_CATEGORIES.cs" />
+    <Compile Include="Securities\EMS_BLACKOUT_PERIOD_ELECTION.cs" />
+    <Compile Include="Securities\EMS_DIVIDEND.cs" />
+    <Compile Include="Securities\EMS_DIVIDEND_TRANSACT.cs" />
+    <Compile Include="Users\BS__EMS_CONTACT_INFO.cs" />
+    <Compile Include="Users\BS__EMS_ROLE.cs" />
+    <Compile Include="Users\BS__EMS_USER_SECURITY_LEVEL.cs" />
+    <Compile Include="Users\BS__EMS_WEB_SITE_SESSION_DATA.cs" />
+    <Compile Include="Users\BS__EMS_WEB_SITE_SESSION_VAR.cs" />
+    <Compile Include="Users\Configurations\BS__EMS_CONTACT_INFO_Configuration.cs" />
+    <Compile Include="Users\Configurations\BS__EMS_ROLE_Configuration.cs" />
+    <Compile Include="Users\BS__EMS_USER.cs" />
+    <Compile Include="Companies\BS__EMS_COMPANY.cs" />
+    <Compile Include="Users\Configurations\BS__EMS_USER_Configuration.cs" />
+    <Compile Include="Identity\IdentityRoleConfiguration.cs" />
+    <Compile Include="Identity\IdentityUserLoginConfiguration.cs" />
+    <Compile Include="Identity\IdentityUserRoleConfiguration.cs" />
+    <Compile Include="OracleContext.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Users\BS__EMS_USER_ROLE.cs" />
+    <Compile Include="Users\Configurations\BS__EMS_USER_ROLE_Configuration.cs" />
+    <Compile Include="Users\BS__EMS_WEB_SITE_SESSION.cs" />
+    <Compile Include="Users\Configurations\BS__EMS_USER_SECURITY_LEVEL_Configuration.cs" />
+    <Compile Include="Users\Configurations\BS__EMS_WEB_SITE_SESSION_Configuration.cs" />
+    <Compile Include="Users\Configurations\BS__EMS_WEB_SITE_SESSION_DATA_Configuration.cs" />
+    <Compile Include="Users\Configurations\BS__EMS_WEB_SITE_SESSION_VAR_Configuration.cs" />
+    <Compile Include="Users\Configurations\EMS_DNS_RESERVED_NAME_Configuration.cs" />
+    <Compile Include="Users\Configurations\EMS_OAUTH_REFRESH_TOKEN_Configuration.cs" />
+    <Compile Include="Users\Configurations\EMS_SSO_COMMUNITY_USER_Configuration.cs" />
+    <Compile Include="Users\Configurations\EMS_SSO_MAP_Configuration.cs" />
+    <Compile Include="Users\Configurations\EMS_WEB_SITE_HELP_Configuration.cs" />
+    <Compile Include="Users\Configurations\EMS_WEB_SITE_TIMEOUT_Configuration.cs" />
+    <Compile Include="Users\EMS_DNS_RESERVED_NAME.cs" />
+    <Compile Include="Users\EMS_OAUTH_REFRESH_TOKEN.cs" />
+    <Compile Include="Users\EMS_SSO_COMMUNITY_USER.cs" />
+    <Compile Include="Users\EMS_SSO_MAP.cs" />
+    <Compile Include="Users\EMS_WEB_SITE_HELP.cs" />
+    <Compile Include="Users\EMS_WEB_SITE_TIMEOUT.cs" />
+    <Compile Include="Workflow\Configurations\EMS_WORKFLOW_EMAIL_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_WORKFLOW_ITEM_CODE_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_WORKFLOW_ITEM_CODE_TYPE_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_WORKFLOW_ITEM_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_WORKFLOW_NOTIFICATION_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_WORKFLOW_NOTIFICATION_LIST_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_WORKFLOW_QUEUE_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_WORKFLOW_STEP_Configuration.cs" />
+    <Compile Include="Workflow\Configurations\EMS_WORKFLOW_TYPE_Configuration.cs" />
+    <Compile Include="Workflow\EMS_JOB_QUEUE_LOG.cs" />
+    <Compile Include="Workflow\EMS_JOB_SCH_EVENT.cs" />
+    <Compile Include="Workflow\EMS_JOB_SCH_FREQUENCY_TYPE.cs" />
+    <Compile Include="Workflow\EMS_JOB_SCH_PERIOD_TYPE.cs" />
+    <Compile Include="Workflow\EMS_JOB_STATUS_CODES.cs" />
+    <Compile Include="Workflow\EMS_JOB_TYPES.cs" />
+    <Compile Include="Workflow\EMS_WEB_SITE_OBJECT.cs" />
+    <Compile Include="Workflow\EMS_WEB_SITE_OBJECT_CTL.cs" />
+    <Compile Include="Workflow\EMS_WORKFLOW_ALERT.cs" />
+    <Compile Include="Workflow\EMS_WORKFLOW_CONFIGURATION.cs" />
+    <Compile Include="Workflow\EMS_WORKFLOW_EMAIL.cs" />
+    <Compile Include="Workflow\EMS_WORKFLOW_ITEM.cs" />
+    <Compile Include="Workflow\EMS_WORKFLOW_ITEM_CODE.cs" />
+    <Compile Include="Workflow\EMS_WORKFLOW_ITEM_CODE_TYPE.cs" />
+    <Compile Include="Workflow\EMS_WORKFLOW_NOTIFICATION.cs" />
+    <Compile Include="Workflow\EMS_WORKFLOW_NOTIFICATION_LIST.cs" />
+    <Compile Include="Workflow\EMS_WORKFLOW_QUEUE.cs" />
+    <Compile Include="Workflow\EMS_WORKFLOW_STEP.cs" />
+    <Compile Include="Workflow\EMS_WORKFLOW_TYPE.cs" />
+    <Compile Include="Importer\IMP_ERRORLOG.cs" />
+    <Compile Include="Importer\IMP_RUNLOG.cs" />
+    <Compile Include="XmlEntities\XmlParameter.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="EM.Entities.nuspec">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Include="packages.config">
+      <SubType>Designer</SubType>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
+      <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
+      <Name>EM.BusinessLogic</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
+      <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
+      <Name>EM.Utilities</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Results\RunReportResult.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Libs\Syncfusion.Compression.Base.dll" />
+    <Content Include="Libs\Syncfusion.Core.dll" />
+    <Content Include="Libs\Syncfusion.DocIO.Base.dll" />
+    <Content Include="Libs\Syncfusion.DocToPDFConverter.Base.dll" />
+    <Content Include="Libs\Syncfusion.HtmlConverter.Base.dll" />
+    <Content Include="Libs\Syncfusion.OfficeChart.Base.dll" />
+    <Content Include="Libs\Syncfusion.Pdf.Base.dll" />
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

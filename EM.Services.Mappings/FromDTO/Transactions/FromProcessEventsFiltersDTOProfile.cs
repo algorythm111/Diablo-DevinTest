@@ -1,0 +1,20 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Transactions;
+using EM.DTO.Transactions;
+
+namespace EM.Services.Mappings.FromDTO.Transactions
+{
+    /// <summary>
+    /// ProcessEventsFiltersDTO to ProcessEventsFilters
+    /// </summary>
+    public class FromProcessEventsFiltersDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configurationProcessEventsFilters
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<ProcessEventsFiltersDTO, ProcessEventsFilters>();
+        }
+    }
+}

@@ -1,0 +1,156 @@
+﻿<div class="modal-header">
+    <div class="row left-buffer-lg">
+        <h1>Peer Group Volatility</h1>
+    </div>
+</div>
+
+<div class="modal-body">
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="form-group">
+                <label class="form-label">
+                    Calculation As-of-Date
+                </label>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <label class="form-label">
+                    Look back period (years)
+                </label>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <label class="form-label">
+                    Frequency
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="form-group">
+                <date-picker-input input-id="calculationAsOfDate" input-name="calculationAsOfDate" date-model="ctrl.pgv.calculationEndDate" is-disabled="true"/>
+
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <input type="text" id="lookBackPeriodYears" class="form-control input input-sm" ng-model="ctrl.pgv.durationYears" disabled="disabled"/>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <input type="text" id="calculationFrequency" class="form-control input input-sm" ng-model="ctrl.pgv.frequency" disabled="disabled"/>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1">
+            <div class="form-group">
+                <div class="form-label">
+                    Number
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group">
+                <div class="form-label">
+                    Ticker Symbol
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group">
+                <div class="form-label">
+                    Name
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-1">
+            <div class="form-group">
+                <div class="form-label">
+                    Percent
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group">
+                <div class="form-label">
+                    First Price Date
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group">
+                <div class="form-label">
+                    Full Volatility
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group">
+                <div class="form-label">
+                    Weighted Volatilty
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row" ng-repeat="ticker in ctrl.pgv.peerGroupTickers">
+        <div class="col-sm-1">
+            <div class="form-group">
+                <input type="text" id="number" class="form-control input input-sm" ng-value="$index + 1" disabled="disabled"/>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group">
+                <input type="text" id="tickerSymbol" class="form-control input input-sm" ng-model="ticker.tickerSymbol"disabled="disabled"/>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group">
+                <input type="text" id="tickerName" class="form-control input input-sm" ng-model="ticker.tickerName"disabled="disabled"/>
+            </div>
+        </div>
+        <div class="col-sm-1">
+            <div class="form-group">
+                <input type="text" id="percent" class="form-control input input-sm" ng-model="ticker.tickerWeightingPercent" disabled="disabled"/>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group">
+                <input type="text" id="firstDatePrice" class="form-control input input-sm" ng-model="ticker.priceDate" disabled="disabled"/>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group">
+                <input type="text" id="fullVolatility" class="form-control input input-sm" ng-model="ticker.periodVolatility" disabled="disabled"/>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group">
+                <input type="text" id="weightedVolatility" class="form-control input input-sm" disabled="disabled" ng-value="ticker.periodVolatility * ticker.tickerWeightingPercent * .01"/>
+            </div>
+        </div>
+    </div>
+
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" ng-disabled="ctrl.downloadingPrices" ng-click="ctrl.getPrices()">
+        <span ng-if="ctrl.downloadingPrices">
+            Downloading Prices &nbsp;
+            <i class="fa fa-spin fa-circle-o-notch" aria-hidden="true"></i>
+        </span>
+        <span ng-if="!ctrl.downloadingPrices">Download Prices</span>
+    </button>
+    <button class="btn btn-primary" ng-disabled="ctrl.runningReport" ng-click="ctrl.printSummary()">
+        <span ng-if="ctrl.runningReport">
+            Running Report &nbsp;<i class="fa fa-spin fa-circle-o-notch" aria-hidden="true"></i>
+        </span>
+
+        <span ng-if="!ctrl.runningReport">Print Summary</span>
+    </button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.exit()">Exit</button>
+</div>

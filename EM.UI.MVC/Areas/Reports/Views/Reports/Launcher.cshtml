@@ -1,0 +1,293 @@
+﻿@using System.Configuration
+@{
+    Layout = null;
+    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <meta charset="utf-8" />
+    <title></title>
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="icon" type="image/ico" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
+    <style type="text/css">
+        .report-table {
+            font-size: 10px;
+        }
+
+        .printable {
+            display: none;
+        }
+
+        @@media all {
+            /*.page-breaker  { display: none; }*/
+            .printable {
+                display: block;
+            }
+            /*.non-printable {
+                display: none;
+            }*/
+        }
+
+        @@media print {
+            .page-break-after {
+                display: block;
+                page-break-before: always;
+            }
+
+            .non-printable {
+                display: none;
+            }
+
+            .rptLnk {
+                font-size: 10px !important;
+            }
+        }
+
+        /*@@media print {
+            .printable {
+                display: block;
+            }
+
+            .non-printable {
+                display: none;
+            }
+
+            .page-break-after {
+                display:block;
+                page-break-before: always;
+            }
+        }*/
+
+        h6.title-date {
+            font-size: 10px;
+            text-align: left;
+        }
+
+        h6.title-report-code {
+            font-size: 10px;
+            text-align: right;
+        }
+
+        h6.title-error {
+            font-size: 10px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        h6.title-parameters {
+            font-size: 10px;
+            text-align: center;
+        }
+
+        h3.company {
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        body {
+            width: 100%;
+        }
+
+            body .report-table table.table-condensed table.table-condensed {
+                white-space: normal;
+                line-height: normal;
+                text-align: start;
+            }
+
+
+            body .report-table table.table-condensed > tbody > tr > td,
+            body .report-table table.table-condensed > tbody > tr > th,
+            body .report-table table.table-condensed > thead > tr > td,
+            body .report-table table.table-condensed > thead > tr > th {
+                padding: 2px;
+                line-height: normal;
+            }
+
+        .table-striped > tbody > tr:nth-of-type(even) {
+            background-color: #eee;
+        }
+
+        body .report-table table tbody tr.is-summary {
+            background-color: white;
+            font-weight: bold;
+            border-bottom: 13px solid white;
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td {
+            border-top: none;
+            font-size: 10px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td.top-border {
+            border-top: 1px solid black;
+        }
+
+        body .report-table table.table-condensed > thead > tr > th {
+            background-color: #ccc;
+            color: black;
+            border-top: 1px solid black !important;
+            border-bottom: 1px solid black;
+            vertical-align: middle;
+            font-size: 10px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td {
+            border-top: 1px solid black;
+        }
+
+            body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
+                border: none;
+            }
+
+        body #errorMsgs {
+            display: none;
+        }
+
+        .report-table-header {
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <script type="text/javascript">
+    function linkReport(reportCodeLinked, value, valueId, rowIndex) {
+        var protocol = location.protocol;
+        var host = location.host;
+        var reportURL = protocol + "//" + host + "/em/Reports/Standard";
+        var standardLaunchUrl = protocol + "//" + host + "/em/Reports/Launcher";
+
+        var xhr = new XMLHttpRequest();
+        var url = reportURL;
+
+        var reportName = "";
+        var bodyTag = document.getElementsByTagName("body")[0];
+
+        xhr.open("POST", url, true);
+        xhr.setRequestHeader("Content-type", "application/json");
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                var htmlStr = xhr.responseText;
+                var target = "child" + rowIndex;
+                var w = window.open(standardLaunchUrl,
+					target,
+					"top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no");
+                var ie = navigator.userAgent.indexOf("Trident") >= 0;
+
+                // elements to load
+                var div = w.document.createElement("div");
+
+                div.innerHTML = htmlStr;
+
+                if (ie) {
+                    w.onload = new function () {
+                        var doc = w.document;
+                        doc.title = reportName;
+                        // It keeps checking if doc state is ready and then appendChild.
+                        // Sometimes doc.body is null for some reason, so using timeInterval to solve the problem for now.
+                        var tid = setInterval(function () {
+                            if (doc.readyState !== 'complete') return;
+                            doc.body.appendChild(div);
+                            clearInterval(tid);
+                        }, 1000);
+                    }
+                }
+                else {
+                    w.onload = function () {
+                        var doc = w.document;
+                        doc.title = reportName;
+                        doc.body.appendChild(div);
+                    };
+                }
+                w.focus();
+            }
+            bodyTag.style.cursor = "auto";
+        };
+
+        // setting the values for the new report
+        var newFilterObj = initFilterObj();
+        newFilterObj.reportCode = reportCodeLinked;
+        var filter = {};
+        if (reportCodeLinked === "AWARD_DETAIL") {
+            reportName = "Award Detail";
+            var newFilter = initFilter();
+            newFilter.filterCode = "AwardNumber";
+            newFilter.filterName = "Grant Number:";
+            newFilter.filterType = "SearchAndAdd";
+            newFilter.sortOrder = 100003;
+            newFilter.id = 19;
+
+            var reportFilterItem = initReportFilterItem();
+            reportFilterItem.id = valueId;
+            reportFilterItem.value = value;
+
+            var selectedFilterItem = initReportFilterItem();
+            selectedFilterItem.id = valueId;
+            selectedFilterItem.value = value;
+
+            newFilter.reportFilterItems.push(reportFilterItem);
+            newFilter.selectedFilterItems.push(selectedFilterItem);
+            newFilterObj.filters.push(newFilter);
+
+            for (var i = 0, m = filterObj.filters.length; i < m; i++) {
+                filter = filterObj.filters[i];
+
+                if (filter.filterCode === "AcctStandard") {
+                    newFilterObj.filters.push(filter);
+                } else if (filter.filterCode === "AwardType") {
+                    newFilterObj.filters.push(filter);
+                }else if (filter.filterCode === "MonthQuarter") {
+                    newFilterObj.filters.push(filter);
+                }else if (filter.filterCode === "ReportDateRange") {
+                    newFilterObj.filters.push(filter);
+                }else if (filter.filterCode === "ReportType") {
+                    newFilterObj.filters.push(filter);
+                }
+            }
+        }
+        console.log(newFilterObj);
+        var data = JSON.stringify(newFilterObj); // filterObj is passed from reports.svc.reportService.js
+        bodyTag.style.cursor = "wait";
+
+        xhr.send(data);
+    }
+
+    function initFilterObj() {
+        return{
+            isSummary: false,
+            isBirtReport: false,
+            isCustomBirt: false,
+            userLegacyReport: false,
+            includeCSV: false,
+            emailOnComplete: false,
+            reportCode: "",
+            filters: []
+        }
+    }
+
+    function initFilter() {
+        return{
+            id: 0,
+            filterType: "",
+            filterCode: "",
+            filterName: "",
+            sortOrder: 0,
+            isRange: false,
+            reportFilterItems: [],
+            selectedFilterItems: []
+        }
+    }
+
+    function initReportFilterItem() {
+        return {
+            id: 0,
+            value: 0,
+            isSelected: false
+        }
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+﻿<div class="modal-header">
+    <div class="row">
+        <div class="col-sm-2">
+            <h5 class="modal-title text-center">Report Run: {{ ctrl.today | date:'MM-dd-yyyy' }}</h5>
+        </div>
+        <div class="col-sm-8">
+            <h3 class="modal-title text-center">{{ctrl.profileData.companyName}}</h3>
+            <h4 class="modal-title text-center">{{ctrl.reportInfo.title}}</h4>
+            <h5 class="modal-title text-center">{{ctrl.reportInfo.reportCode}}</h5>
+            <h5 class="modal-title text-center">{{ctrl.headerData}}</h5>
+        </div>
+        <div class="col-sm-2"></div>
+    </div>
+</div>
+
+<div class="modal-body" ng-form="reportViewForm">
+    <treasure-overlay-spinner active="!ctrl.reportSvc.isInitialized.initialized">
+        <div class="container-fluid report-table">
+            <div class="row" ng-repeat="(key, value) in ctrl.groupedTables" ng-show="!ctrl.emptyTable">
+                <strong ng-show="{{key.length > 0}}">{{key}}</strong>
+                <table class="table table-condensed table-striped">
+                    <thead>
+                        <tr>
+                            <th class="active text-center" ng-repeat="column in ctrl.columnData" ng-show="!column.displayInHeader">
+                                <div ng-bind-html="column.columnHeading | trust"></div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="row in value" ng-class="row.isSummary === true ? 'is-summary' : '' ">
+                            <td ng-class="ctrl.subtotalColumns.indexOf(k.toLowerCase()) >= 0 ? 'top-border' : ''" ng-show="ctrl.columnNames.indexOf(k.toLowerCase()) >= 0" ng-repeat="(k, v) in row">
+                                <div ng-if="ctrl.decimalColumns.indexOf(k) >= 0" ng-class="ctrl.decimalColumns.indexOf(k) >= 0 ? 'text-right' : 'text-left'" ng-bind-html="v | trust:true"></div>
+                                <div ng-if="ctrl.decimalColumns.indexOf(k) < 0" ng-class="ctrl.decimalColumns.indexOf(k) >= 0 ? 'text-right' : 'text-left'" ng-bind-html="v | trust:false"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <br />
+                <br />
+            </div>
+            <div class="row" ng-show="ctrl.emptyTable">
+                <h4 class="text-center">This report has no data.</h4>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.close()">Close</button>
+</div>

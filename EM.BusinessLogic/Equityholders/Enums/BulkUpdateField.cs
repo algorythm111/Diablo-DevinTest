@@ -1,0 +1,32 @@
+﻿namespace EM.BusinessLogic.Equityholders.Enums
+{
+    public enum BulkUpdateField
+    {
+        CompensationSource,
+        Citizenship,
+        ExerciseTaxTreatment,
+        HomeCountry,
+        HostCountry,
+        ExpatriateTaxStatus,
+        Relationship,
+        HireDate,
+        TerminationDate,
+        TerminationType,
+        Status,
+        Title,
+        Department,
+        Branch,
+        Section,
+        Subsidiary,
+        AnnualSalary,
+        TaxEntityID,
+        ExperienceGroup,
+        IsBlackoutInsider,
+        IsOfficer,
+        IsSection16Insider,
+        IsNamedExecutive,
+        IsOver10PercentOwner,
+        IsDirector,
+        SuspendAwardVestUponTerm
+    }
+}

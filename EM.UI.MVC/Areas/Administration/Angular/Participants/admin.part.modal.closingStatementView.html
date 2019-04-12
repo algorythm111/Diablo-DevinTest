@@ -1,0 +1,77 @@
+﻿<div class="modal-header">
+    <div class="row">
+        <div class="col-sm-2">
+            <!--<h5 class="modal-title text-center">Report Run: {{ ctrl.today | date:'MM-dd-yyyy' }}</h5>-->
+        </div>
+        <div class="col-sm-8">
+        </div>
+        <div class="col-sm-2">
+            <h5 class="modal-title text-right">               
+                <button type="button" class="btn btn-primary" ng-click="ctrl.print()">Print</button>
+            </h5>
+        </div>
+    </div>
+</div>
+
+<div class="modal-body" ng-form="closingStatementForm" >
+    <treasure-overlay-spinner active="!ctrl.participantSvc.isInitialized.initialized">
+        <div class="container-fluid report-table" id="htmlToPrint" media="print">
+            <div class="row">
+                <div class="col-sm-2">
+                </div>
+                <div class="col-sm-8">
+                    <h3 class="modal-title text-center">{{ctrl.profileData.companyName}}</h3>
+                    <br/>
+                    <h4 ng-show="ctrl.isPreTermination" class="modal-title text-center">PRE TERMINATION Closing Statement</h4>
+                    <h4 ng-show="!ctrl.isPreTermination" class="modal-title text-center">Closing Statement</h4>
+                    <h5 ng-show="ctrl.isPreTermination" class="modal-title text-center" style="padding-top: 6px;">Termination Date Assumption : {{ ctrl.today | date:'MM-dd-yyyy' }}</h5>
+                    <!--<h5 ng-show="!ctrl.isPreTermination" class="modal-title text-center" style="padding-top: 6px;">{{ ctrl.today | date:'MM-dd-yyyy' }}</h5>-->
+                </div>
+                <div class="col-sm-2">
+                    <div class="modal-title text-center">Report Run: {{ ctrl.today | date:'MM-dd-yyyy' }}</div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    {{ctrl.headerInfo.name}} <br/>
+                    {{ctrl.headerInfo.addressLine1}} <br/>
+                    {{ctrl.headerInfo.addressLine2}} <br/>
+                    {{ctrl.headerInfo.city}}, {{ctrl.headerInfo.state}}, {{ctrl.headerInfo.zipCode}} <br/>
+                    <br/>
+                    ID:{{ctrl.headerInfo.equityholderCode}}<br/>
+                    Dept:{{ctrl.headerInfo.department}}<br/>
+                    <span ng-show="ctrl.isPreTermination">(pre-termination) Termination Date: {{ ctrl.today | date:'MM-dd-yyyy' }}</span>
+                    <span ng-show="!ctrl.isPreTermination">Termination Date: {{ctrl.headerInfo.termDate}}</span>
+                </div>
+            </div>
+            <div class="row top-buffer20" ng-repeat="(key, value) in ctrl.reportData" ng-show="!ctrl.emptyTable">
+                <strong>Exercisable Options</strong>
+                <table class="table table-condensed table-striped">
+                    <thead>
+                    <tr>
+                        <th class="active text-center" ng-repeat="column in ctrl.columnData">
+                            <div style="float: right;" ng-bind-html="column.columnHeading | trust"></div>
+                        </th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr ng-repeat="row in value" ng-class="row.isSummary === true ? 'is-summary' : '' ">
+                        <td ng-class="row.isSummary === true ? 'top-border' : ''" ng-show="ctrl.columnNames.indexOf(k.toLowerCase()) >= 0" ng-repeat="(k, v) in row">
+                            <div class="text-right">{{v}}</div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <br/>
+                <br/>
+            </div>
+            <div class="row" ng-show="ctrl.emptyTable">
+                <h4 class="text-center">This report has no data.</h4>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.close()">Close</button>
+</div>

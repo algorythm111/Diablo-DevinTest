@@ -1,0 +1,97 @@
+﻿<div>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card">
+                <div class="card-heading">
+                    AUTHORIZED SHARES
+                </div>
+                <div class="card-header" ng-form="newAuthShareForm">
+                    <div class="row ">
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    DATE
+                                </label>
+                                <date-picker-input input-name="authorizationDate" is-required="true" date-model="ctrl.authShare.authorizationDate"></date-picker-input>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    AUTHORIZED SHARES
+                                </label>
+                                <input class="form-control input-sm text-right" type="text" ng-model="ctrl.authShare.shares" required="required" min="1" max="999999999999" element-modifier="inputValModifier" format-numbers/>
+                            </div>
+                        </div>
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    COMMENT
+                                </label>
+                                <input class="form-control input-sm" element-modifier="inputValModifier" ng-maxlength="250" ng-model="ctrl.authShare.comment" type="text" />
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label class="form-label"></label>
+                                <button class="form-control input-sm btn btn-primary" ng-click="ctrl.addNew()" ng-if="ctrl.safeForReadOnly">Add New</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body" ng-form="authsharesForm">
+                    <div class="row">
+                        <div class="col-sm-2 text-center">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    DATE
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-sm-2 text-center">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    AUTHORIZED SHARES
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-sm-5 text-center">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    COMMENT
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" ng-repeat="authShare in ctrl.securitySvc.securityDetail.authorizedShares">
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label></label>
+                                <date-picker-input input-name="authorizationDate" is-required="true" date-model="authShare.authorizationDate"></date-picker-input>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label></label>
+                                <input class="form-control input-sm text-right" type="text" ng-model="authShare.shares" required="required" min="1" max="999999999999" element-modifier="inputValModifier" format-numbers/>
+                            </div>
+                        </div>
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label></label>
+                                <input class="form-control input-sm" ng-maxlength="250" ng-model="authShare.comment" type="text" />
+                            </div>
+                        </div>
+                        <div class="col-sm-1">
+                            <div class="form-group">
+                                <label></label>
+                                <button class="form-control btn btn-primary-inverse no-margin-top" ng-click="ctrl.deleteShare($index)" ng-if="ctrl.safeForReadOnly">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

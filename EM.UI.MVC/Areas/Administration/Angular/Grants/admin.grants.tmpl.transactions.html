@@ -1,0 +1,215 @@
+﻿<div ng-form="detailForm.transactionsForm">
+    <div class="row">
+        <div class="bottom-buffer col-sm-1 pull-right">
+            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <uib-accordion close-others="false">
+
+                <!-- Exercise -->
+                <uib-accordion-group ng-if="ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' ||
+                                     ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PNQ'"
+                                     class="card card-default" is-open="ctrl.exerciseSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Exercises</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.exerciseSection.open, 'glyphicon-chevron-right': !ctrl.exerciseSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body" ng-controller="adminGrantsExercisesController as ctrl">
+                        <treasure-overlay-spinner active="!ctrl.isInitialized">
+                            <!-- DEL btn -->
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteExercise()" ng-disabled="ctrl.selectedExercises.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--<grant-list options="ctrl.gridOptions"></grant-list>-->
+                            <grant-list options="ctrl.gridOptions" selectionrowheaderwidth="80" selectedrows="ctrl.selectedExercises"  onclickfunc="ctrl.onClickToDetail" enablerowselection="true" enableselectall="true"></grant-list>
+                        </treasure-overlay-spinner>
+
+                    </div>
+                </uib-accordion-group>
+
+                <div class="grant-uib-accordion-wrapper" ng-form="isoddForm">
+                    <!-- ISO Disqualifying Disposition -->
+                    <uib-accordion-group ng-if="ctrl.grantService.grant.awardType === 'ISO'" class="card card-default" is-open="ctrl.isoddSection.open">
+                        <uib-accordion-heading>
+                            <span class="card-heading  no-border no-border">ISO Disqualifying Disposition</span>
+                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.exerciseSection.open, 'glyphicon-chevron-right': !ctrl.exerciseSection.open}"></i>
+                        </uib-accordion-heading>
+                        <div class="card-body" ng-controller="adminGrantsISODDController as ctrl">
+                            <treasure-overlay-spinner active="!ctrl.isInitialized">
+
+                                <div class="row">
+
+                                    <!-- Disposition Number -->
+                                    <div class="col-sm-3">
+                                        <div class="form form-group">
+
+                                            <label class="control-label" for="dispositionNumber">DISPOSITION NUMBER</label>
+                                            <input class="form-control input-sm" id="dispositionNumber" type="number" placeholder="Auto-generated" readonly/>
+                                        </div>
+                                    </div>
+
+                                    <!-- Disposition Date -->
+                                    <div class="col-sm-3">
+                                        <div class="form form-group">
+
+                                            <label class="control-label" for="dispositionDate">DISPOSITION DATE</label>
+                                            <date-picker-input date-model="ctrl.newISODD.dispositionDate" is-required="true" input-name="dispositionDate" input-id="dispositionDate"></date-picker-input>
+                                        </div>
+                                    </div>
+
+                                    <!-- Market Price on Dispostion Date -->
+                                    <div class="col-sm-3">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="marketPriceOnDispositionDate">MARKET PRICE ON DISPOSITION DATE</label>
+                                            <input type="number" class="form-control input-sm" id="marketPriceOnDispositionDate" name="marketPriceOnDispositionDate" element-modifier="inputValModifier" ng-model="ctrl.newISODD.marketPriceOnDispositionDate" required />
+                                        </div>
+                                    </div>
+
+                                    <!-- Shares Disposed -->
+                                    <div class="col-sm-3">
+                                        <div class="form form-group">
+
+                                            <label class="control-label" for="sharesDisposed">SHARES DISPOSED</label>
+                                            <input type="number" class="form-control input-sm" id="sharesDisposed" name="sharesDisposed" element-modifier="inputValModifier" ng-model="ctrl.newISODD.sharesDisposed" required/>
+                                        </div>
+                                    </div>
+
+                                    <!-- Source -->
+                                    <div class="col-sm-3">
+                                        <div class="form form-group">
+
+                                            <label class="control-label" for="source">SOURCE</label>
+                                            <select class="form-control input-sm" id="source" name="source" element-modifier="inputValModifier"
+                                                    ng-options="item as item for item in ctrl.grantService.awardOptions.isoddSources" ng-model="ctrl.newISODD.source" required></select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Exercise Sequence # -->
+                                    <div class="col-sm-3">
+                                        <div class="form form-group">
+
+                                            <label class="control-label" for="exerciseSequenceNumber">EXERCISE SEQUENCE #</label>
+                                            <select class="form-control input-sm" id="exerciseSequenceNumber" ng-model="ctrl.newISODD.exerciseSequenceNumber" ng-options="seq for seq in ctrl.exerSeqNos"></select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Client Disposition Number -->
+                                    <div class="col-sm-3">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="clientDispositionNumber">CLIENT DISPOSITION NUMBER</label>
+                                            <input type="text" class="form-control input-sm" id="clientDispositionNumber" ng-model="ctrl.newISODD.clientDispositionNumber"/>
+                                        </div>
+                                    </div>
+
+                                    <!-- Ordinary Income -->
+                                    <div class="col-sm-3">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="ordinaryIncome">ORDINARY INCOME</label>
+                                            <input type="number" class="form-control input-sm" id="ordinaryIncome" ng-model="ctrl.newISODD.ordinaryIncome"/>
+                                        </div>
+                                    </div>
+
+                                    <!-- Transaction Amount -->
+                                    <div class="col-sm-3">
+                                        <div class="form form-group">
+
+                                            <label class="control-label" for="transactionAmount">TRANSACTION AMOUNT</label>
+                                            <input type="number" class="form-control input-sm" id="transactionAmount" ng-model="ctrl.newISODD.transactionAmount"/>
+                                        </div>
+                                    </div>
+
+                                    <!-- Add btn -->
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label></label>
+                                            <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.addNewISODD()" ng-if="ctrl.safeForReadOnly">ADD & SAVE</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- DEL btn -->
+                                    <div class="col-sm-2 col-sm-offset-5">
+                                        <div class="form form-group">
+                                            <label></label>
+                                            <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteISODDs()" ng-disabled="ctrl.selectedISODDs.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <hr />
+
+                                <grant-list options="ctrl.gridOptions" selectionrowheaderwidth="80" enablerowselection="true" 
+                                            enableselectall="true" selectedrows="ctrl.selectedISODDs" higherfixedheight="ctrl.changeGridHeight" savechanges="ctrl.saveChangedISODD"></grant-list>
+                            </treasure-overlay-spinner>
+
+                        </div>
+                    </uib-accordion-group>
+                </div>
+
+                <div ng-if="ctrl.grantService.grant.awardType !== 'ISO' && ctrl.grantService.grant.awardType !== 'NQSO' && ctrl.grantService.grant.awardType !== 'SSAR' && ctrl.grantService.grant.awardType !== 'CSAR' && ctrl.grantService.grant.awardType !== 'PNQ'">
+
+                    <!-- Taxable Events -->
+                    <uib-accordion-group class="card card-default" is-open="ctrl.taxEventSection.open">
+                        <uib-accordion-heading>
+                            <span class="card-heading  no-border no-border">Taxable Events</span>
+                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.taxEventSection.open, 'glyphicon-chevron-right': !ctrl.taxEventSection.open}"></i>
+                        </uib-accordion-heading>
+                        <div class="card-body" ng-controller="adminGrantsTaxEventsController as ctrl">
+                            <treasure-overlay-spinner active="!ctrl.isInitialized">
+                                <!-- DEL btn -->
+                                <div class="row">
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label></label>
+                                            <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteTaxableEvents()" ng-disabled="ctrl.selectedTaxableEvents.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <grant-list options="ctrl.gridOptions" selectionrowheaderwidth="80" selectedrows="ctrl.selectedTaxableEvents" enablerowselection="true" enableselectall="true" onclickfunc="ctrl.onClickToDetail"></grant-list>
+                            </treasure-overlay-spinner>
+
+                        </div>
+                    </uib-accordion-group>
+
+                    <!-- Security Transactions -->
+                    <uib-accordion-group class="card card-default" is-open="ctrl.securitySection.open">
+                        <uib-accordion-heading>
+                            <span class="card-heading  no-border no-border">Security Transactions</span>
+                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.securitySection.open, 'glyphicon-chevron-right': !ctrl.securitySection.open}"></i>
+                        </uib-accordion-heading>
+                        <div class="card-body" ng-controller="adminGrantsSecurityTransactionsController as ctrl">
+                            <treasure-overlay-spinner active="!ctrl.isInitialized">
+
+                                <grant-list options="ctrl.gridOptions"></grant-list>
+                            </treasure-overlay-spinner>
+
+                        </div>
+                    </uib-accordion-group>
+
+                    <!--Dividend Equivalents-->
+                    <uib-accordion-group class="card card-default" is-open="ctrl.dividendSection.open">
+                        <uib-accordion-heading>
+                            <span class="card-heading  no-border no-border">Dividend Equivalents</span>
+                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.dividendSection.open, 'glyphicon-chevron-right': !ctrl.dividendSection.open}"></i>
+                        </uib-accordion-heading>
+                        <div class="card-body" ng-controller="adminGrantsDividendEquivalentsController as ctrl">
+                            <treasure-overlay-spinner active="!ctrl.isInitialized">
+
+                                <grant-list options="ctrl.gridOptions" onclickfunc="ctrl.showDEUScheduleModal"></grant-list>
+                            </treasure-overlay-spinner>
+
+                        </div>
+                    </uib-accordion-group>
+                </div>
+
+            </uib-accordion>
+        </div>
+    </div>
+</div>

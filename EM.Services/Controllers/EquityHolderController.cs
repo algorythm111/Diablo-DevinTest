@@ -1,0 +1,1826 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Common;
+using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Taxes;
+using EM.DTO;
+using EM.DTO.Awards;
+using EM.DTO.Common;
+using EM.DTO.Equityholders;
+using EM.DTO.Taxes;
+using EM.Entities.Helpers;
+using EM.Entities.Results;
+using EM.Services.Attributes;
+using EM.Services.Helpers;
+using EM.Utilities.Extensions;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Net;
+using System.Net.Http;
+using System.Web.Http;
+using System.Web.Http.Description;
+using EM.BusinessLogic.Awards.Enums;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// Operates on all equity holder type objects
+    /// </summary>
+    [RoutePrefix("equityholder")]
+    public class EquityHolderController : BaseController
+    {
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly IEquityHolderRepository _equityHolderRepository;
+        private readonly IAwardRepository _awardRepository;
+        private readonly ITaxRepository _taxRepository;
+        private readonly IEquityHolderValidationRepository _eqhValidationRepository;
+
+        /// <summary>
+        /// Default ctor with DI 
+        /// </summary>
+        /// <param name="equityHolderRepository"></param>
+        /// <param name="awardRepository"></param>
+        /// <param name="taxRespository"></param>
+        /// <param name="eqhValidationRepository"></param>
+        public EquityHolderController(IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, ITaxRepository taxRespository, IEquityHolderValidationRepository eqhValidationRepository)
+        {
+            _equityHolderRepository = equityHolderRepository;
+            _awardRepository = awardRepository;
+            _taxRepository = taxRespository;
+            _eqhValidationRepository = eqhValidationRepository;
+        }
+
+
+        /// <summary>
+        /// Gets just enough data about equityholders to generate a listview.
+        /// </summary>
+        /// <param name="pageSize">Equityholders per page</param>
+        /// <param name="page">Page number</param>
+        /// <param name="asOfDate">AsOfDate</param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns>array of equityholders</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
+        [Route("~/equityholders")]
+        public HttpResponseMessage GetEquityholders(int pageSize, int page, DateTime asOfDate, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+
+            var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ??
+                                   new SortDTO { SortColumn = null, SortDescending = false };
+            // validate paging inputs
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (page < 1) page = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+            var tuple = _equityHolderRepository.GetEquityholdersWithSprocNew(SessionVars.CompanyID, pageSize, page,
+                asOfDate, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+
+            var count = tuple.Item1;
+            var equityholders = tuple.Item2;
+
+            var dtos = Mapper.Map<List<EquityHolderDTO>>(equityholders);
+
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Gets just enough data about equityholders to generate a listview.
+        /// </summary>
+        /// <param name="asOfDate">AsOfDate</param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns>array of equityholders</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
+        [Route("~/esppParticipantsForDisp")]
+        public HttpResponseMessage GetEsppParticipantsForDisposition(DateTime asOfDate, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+
+            var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ??
+                                   new SortDTO { SortColumn = null, SortDescending = false };
+            // validate paging inputs
+            //var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            //if (page < 1) page = 1;
+            //if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+            var equityholders = _equityHolderRepository.GetEsppParticipantsForDisposition(SessionVars.CompanyID, asOfDate, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+
+            //var count = tuple.Item1;
+            //var equityholders = tuple.Item2;
+
+            var dtos = Mapper.Map<List<EquityHolderDTO>>(equityholders);
+
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// equityholder option list for purcahse
+        /// </summary>
+        /// <param name="purchasePeriodId">Purcahse Period Id</param>
+        /// <returns>array of equityholders</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
+        [Route("purchaseperiods/{purchasePeriodId:int}/esppparticipantsforpurchases")]
+        public HttpResponseMessage GetEsppParticipantsForPurchases(int purchasePeriodId)
+        {
+            var equityholders = _equityHolderRepository.GetEsppParticipantsForPurchases(SessionVars.CompanyID, purchasePeriodId);
+            var dtos = Mapper.Map<List<EquityHolderDTO>>(equityholders);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Bulk update
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ResponseType(typeof(SaveResult))]
+        [Route("~/equityholders")]
+        public HttpResponseMessage BulkUpdateEquityholders(EquityHolderBulkUpdateDTO dto)
+        {
+            var bo = Mapper.Map<EquityHolderBulkUpdate>(dto);
+            var result = _equityHolderRepository.BulkUpdate(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+
+        }
+
+        /// <summary>
+        /// Gets full details regarding an equityholder except for tax info
+        /// </summary>
+        /// <param name="id">EquityholderID</param>
+        /// <param name="asOfDate">AsOfDate</param>
+        /// <returns>equityholder</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{id}")]
+        [ResponseType(typeof(EquityHolderDTO))]
+        public HttpResponseMessage GetEquityholder(int id, DateTime asOfDate)
+        {
+            var equityholder = _equityHolderRepository.FindById(id, SessionVars.CompanyID.ToInt(), asOfDate);
+            if (equityholder == null)
+                return Request.CreateResponse(HttpStatusCode.NotFound, "Equityholder not found.");
+
+            var dto = Mapper.Map<EquityHolderDTO>(equityholder);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the equity holder ID from the equity holder code
+        /// </summary>
+        /// <param name="equityholderCode">EquityholderID</param>
+        /// <returns>int</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="404">Key not found.</response>
+        [HttpGet]
+        [Route("byCode")]
+        [ResponseType(typeof(int))]
+        public HttpResponseMessage GetEquityholder([FromUri] string equityholderCode)
+        {
+            var equityholder = _equityHolderRepository.FindByEquityholderCode(SessionVars.CompanyID, equityholderCode);
+            if (equityholder.Id > 0)
+            {
+                return Request.CreateResponse(HttpStatusCode.OK, equityholder.Id);
+            }
+            return Request.CreateResponse(HttpStatusCode.NotFound);
+        }
+
+        /// <summary>
+        /// Gets the compensation history for an equityholder
+        /// </summary>
+        /// <param name="id">EquityholderID</param>
+        /// <returns>equityholder</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{id}/compensation")]
+        [ResponseType(typeof(MetaData<List<CompensationEntryDTO>>))]
+        public HttpResponseMessage GetCompensationHistory(int id)
+        {
+            var objs = _equityHolderRepository.GetCompensationHistory(id, SessionVars.CompanyID.ToInt());
+            var dto = Mapper.Map<List<CompensationEntryDTO>>(objs);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Sets the compensation amounts for an equityholder
+        /// </summary>
+        /// <param name="id">EquityholderID</param>
+        /// <param name="compEntry"></param>
+        /// <returns>equityholder</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("{id}/compensation")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage SetCompensationHistory(int id, CompensationEntryDTO compEntry)
+        {
+            var bo = Mapper.Map<CompensationEntry>(compEntry);
+            var result = _equityHolderRepository.SetCompensationEntry(SessionVars.CompanyID, bo, id);
+            if (result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+        }
+
+        /// <summary>
+        /// Gets the tax withholding history for an equityholder
+        /// </summary>
+        /// <param name="id">EquityholderID</param>
+        /// <returns>equityholder</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{id}/taxwithholding")]
+        [ResponseType(typeof(MetaData<List<TaxWithholdingDTO>>))]
+        public HttpResponseMessage GetTaxWithholdingHistory(int id)
+        {
+            var objs = _taxRepository.GetTaxWithholdings(id, SessionVars.CompanyID.ToInt());
+            var dto = Mapper.Map<List<TaxWithholdingDTO>>(objs);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Sets the tax withholding for an equityholder
+        /// </summary>
+        /// <param name="id">EquityholderID</param>
+        /// <param name="withholding"></param>
+        /// <returns>equityholder</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("{id}/taxwithholding")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage SetTaxWithholdingHistory(int id, TaxWithholdingDTO withholding)
+        {
+            var bo = Mapper.Map<TaxWithholding>(withholding);
+            var result = _taxRepository.SetTaxWithholding(SessionVars.CompanyID, bo, id, SessionVars.UserID);
+            if (result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+        }
+
+
+        /// <summary>
+        /// Deletes the taxwithholding record 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{withholdingId:int}/taxwithholding")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteTaxWithholding(int withholdingId)
+        {
+            ISaveResult result = _taxRepository.DeleteTaxWithholding(withholdingId, SessionVars.CompanyID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+
+        /// <summary>
+        /// Creates a new equityholder based on model data.
+        /// </summary>
+        /// <param name="model">Equityholder detailed data</param>
+        /// <returns>OK</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("")]
+        [ResponseType(typeof(SaveEquityHolderResult))]
+        public HttpResponseMessage CreateEquityholder(EquityHolderDTO model)
+        {
+            Log.Debug("Creating equityholder " + model);
+
+            var bo = Mapper.Map<EquityHolder>(model);
+
+            bo.EquityHolderCompanyInfo.HireDateAsOf = bo.EquityHolderCompanyInfo.HireDate.GetValueOrDefault();
+
+            if (bo.ResidentialAddress != null)
+            {
+                bo.ResidentialAddress.AddressType = AddressType.Residential;
+                bo.ResidentialAddress.AsOfDate = bo.EquityHolderCompanyInfo.HireDateAsOf;
+            }
+            if (bo.BusinessAddress != null)
+            {
+                bo.BusinessAddress.AddressType = AddressType.Work;
+                bo.BusinessAddress.AsOfDate = bo.EquityHolderCompanyInfo.HireDateAsOf;
+            }
+            var result = bo.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID); // id of 0 will trigger a create
+            var response = Request.CreateResponse(result);
+            return response;
+
+        }
+
+        /// <summary>
+        /// Updates an equityholder. You MUST include all existing data, whether unchanged or not, otherwise existing
+        /// data may get overwritten with default/null values. Most fields will
+        /// trigger a new AsOfDate entry. Ensure you persist the Id that matches up to an existing equityholder.
+        /// </summary>
+        /// <param name="model">Equityholder detailed data</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [ResponseType(typeof(SaveEquityHolderResult))]
+        [Route("{equityholderId:int}")]
+        public HttpResponseMessage UpdateEquityholder(EquityHolderDTO model)
+        {
+            var bo = Mapper.Map<EquityHolder>(model);
+            if (bo.ResidentialAddress != null) bo.ResidentialAddress.AddressType = AddressType.Residential;
+            if (bo.BusinessAddress != null) bo.BusinessAddress.AddressType = AddressType.Work;
+            var result = bo.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the count of activ e ISO's for a equityholder
+        /// </summary>
+        /// <param name="equityholderId">EquityholderID</param>
+        /// <returns>count</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/activeiso")]
+        [ResponseType(typeof(MetaData<string>))]
+        public HttpResponseMessage GetActiveISOs(int equityholderId)
+        {
+            var count = _awardRepository.GetActiveISOs(equityholderId);
+            var response = Request.CreateResponseMessage(count.ToString());
+            return response;
+        }
+
+        /// <summary>
+        /// Deletes an equityholder. NOT IMPLEMENTED YET.
+        /// </summary>
+        /// <param name="equityHolderId">EquityholderID</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [ResponseType(typeof(SaveEquityHolderResult))]
+        [Route("{equityHolderId:int}")]
+        public HttpResponseMessage DeleteEquityholder(int equityHolderId)
+        {
+            var result = _equityHolderRepository.DeleteEquityHolder(equityHolderId, SessionVars.CompanyID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+        }
+
+        /// <summary>
+        /// Gets a list of exercisable options for a given equityholder
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [ResponseType(typeof(List<IStockOption>))]
+        [Route("{equityholderId:int}/exercisableoptions")]
+        public HttpResponseMessage GetExerciseableOptions(int equityHolderId)
+        {
+            var options = _awardRepository.GetStockOptionsForEquityHolder(SessionVars.CompanyID, equityHolderId);
+
+            var awardDtos = new List<BaseAwardDTO>();
+            foreach (var item in options)
+            {
+                if (item.AwardType == AwardType.ISO)
+                {
+                    var optionDto = Mapper.Map<ISODTO>(item);
+                    awardDtos.Add(optionDto);
+                }
+                else if (item.AwardType == AwardType.NQSO ||
+                    item.AwardType == AwardType.SSAR || item.AwardType == AwardType.CSAR)
+                {
+                    var optionDto = Mapper.Map<StockOptionDTO>(item);
+                    awardDtos.Add(optionDto);
+                }
+                else if (item.AwardType == AwardType.PSSB || item.AwardType == AwardType.PSSM ||
+                    item.AwardType == AwardType.CPSUM || item.AwardType == AwardType.CPSUB ||
+                    item.AwardType == AwardType.PSUM || item.AwardType == AwardType.PSUB)
+                {
+                    var perfAwardDto = Mapper.Map<PerformanceRestrictedAwardDTO>(item);
+                    awardDtos.Add(perfAwardDto);
+                }
+                else if (item.AwardType == AwardType.PNQ)
+                {
+                    var perfOption = Mapper.Map<PerformanceStockOptionDTO>(item);
+                    awardDtos.Add(perfOption);
+                }
+                else
+                {
+                    var award = Mapper.Map<RestrictedAwardDTO>(item);
+                    awardDtos.Add(award);
+                }
+            }
+                        
+            var response = Request.CreateResponseMessage(awardDtos);
+            return response;
+
+        }
+
+        /// <summary>
+        /// Gets the possible options for equityholder details
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("options")]
+        [ResponseType(typeof(EquityHolderOptionsDTO))]
+        public HttpResponseMessage GetEquityHolderOptions()
+        {
+            var options = _equityHolderRepository.GetEquityHolderOptionsWithFuture(SessionVars.CompanyID.ToInt());
+            var dto = Mapper.Map<EquityHolderOptionsDTO>(options);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the history of compensation sources for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/compensationsources")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetCompensationSourceHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetCompensationSourcesHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of compensation sources for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/compensationsources")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateCompensationSourceHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateCompensationSourceHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the compensation source at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/compensationsources")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteCompensationSourceHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteCompensationSourceHistory(equityHolderId, SessionVars.CompanyID, asOfDate, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of compensation sources for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/citizenship")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetCitizenshipHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetCitizenshipHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of citizenship for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/citizenship")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateCitizenshipHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateCitizenshipHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the citizenship at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/citizenship")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteCitizenshipHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteCitizenshipHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of compensation sources for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/exercisetaxtreatment")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetExerciseTaxTreatmentHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetExerciseTaxTreatmentHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of exercise tax treatments for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/exercisetaxtreatment")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateExerciseTaxTreatmentHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateExerciseTaxTreatmentHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the exercise tax treatment at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/exercisetaxtreatment")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteExerciseTaxTreatmentHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteExerciseTaxTreatmentHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of compensation sources for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/homecountry")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetHomeCountryHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetHomeCountryHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of home country for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/homecountry")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateHomeCountryHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateHomeCountryHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the home country at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/homecountry")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteeHomeCountryHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteHomeCountryHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of compensation sources for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/hostcountry")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetHostCountryHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetHostCountryHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of host country for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/hostcountry")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateHostCountryHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateHostCountryHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the host country at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/hostcountry")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteHostCountryHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteHostCountryHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of compensation sources for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/expatriatetaxstatus")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetExpatriateTaxStatusHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetExpatriateTaxStatusHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of expatriate tax status for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/expatriatetaxstatus")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateExpatriateTaxStatusHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateExpatriateTaxStatusHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the expatriate tax status at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/expatriatetaxstatus")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteExpatriateTaxStatusHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteExpatriateTaxStatusHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of company relationships for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/relationship")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetRelationshipHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetRelationshipHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of relationship for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/relationship")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateRelationshipHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            var translator = new EquityHolderEnumTranslator();
+            var relationship = translator.TranslateEquityHolderRelationship(newIdentifier);
+            ISaveResult result = _equityHolderRepository.UpdateRelationshipHistory(equityHolderId, SessionVars.CompanyID, asOfDate, relationship, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the relationship at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/relationship")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteRelationshipHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteRelationshipHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of hire dates for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/hiredate")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetHireDateHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetHireDateHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of hire date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/hiredate")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateHireDateHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateHireDateHistory(equityHolderId, SessionVars.CompanyID, asOfDate, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the hire date at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/hiredate")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteHireDateHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteHireDateHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of termination dates for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/terminationdate")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetTerminationDateHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetTerminationDateHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of termination date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/terminationdate")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateTerminationDateHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateTerminationDateHistory(equityHolderId, SessionVars.CompanyID, asOfDate, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the termination date at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/terminationdate")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteTerminationDateHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteTerminationDateHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of termination types for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/terminationtype")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetTerminationTypeHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetTerminationTypeHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of termination type for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/terminationtype")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateTerminationTypeHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateTerminationTypeHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the termination type at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/terminationtype")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteTerminationTypeHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteTerminationTypeHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of company status for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/status")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetStatusHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetStatusHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of status for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/status")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateStatusHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            var translator = new EquityHolderEnumTranslator();
+            var status = translator.TranslateEquityHolderStatus(newIdentifier);
+            ISaveResult result = _equityHolderRepository.UpdateStatusHistory(equityHolderId, SessionVars.CompanyID, asOfDate, status, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the status at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/status")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteStatusHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteStatusHistory(equityHolderId, SessionVars.CompanyID, asOfDate, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of blackout insider for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/blackoutinsider")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetBlackoutInsiderHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetBlackoutInsiderHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of blackoutinsider for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/blackoutinsider")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateBlackoutInsiderHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            bool value = newIdentifier.ToUpper() == "Y";
+            ISaveResult result = _equityHolderRepository.UpdateBlackoutInsiderHistory(equityHolderId, SessionVars.CompanyID, asOfDate, value, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the blackout insider flag at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/blackoutinsider")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteBlackoutInsiderHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteBlackoutInsiderHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of officer status for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/officer")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetOfficerHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetOfficerHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of officer for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/officer")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateOfficerHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            bool value = newIdentifier.ToUpper() == "Y";
+            ISaveResult result = _equityHolderRepository.UpdateOfficerHistory(equityHolderId, SessionVars.CompanyID, asOfDate, value, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the officer flag at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/officer")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteOfficerHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteOfficerHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of section 16 status for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/section16insider")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetSection16History(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetSection16History(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of section16insider for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/section16insider")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateSection16History(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            bool value = newIdentifier.ToUpper() == "Y";
+            ISaveResult result = _equityHolderRepository.UpdateSection16History(equityHolderId, SessionVars.CompanyID, asOfDate, value, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the section 16 insider flag at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/section16insider")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteSection16History(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteSection16History(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of named executive status for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/namedexecutive")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetNamedExecutiveHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetNamedExecutiveHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of named executive for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/namedexecutive")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateNamedExecutiveHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            bool value = newIdentifier.ToUpper() == "Y";
+            ISaveResult result = _equityHolderRepository.UpdateNamedExecutiveHistory(equityHolderId, SessionVars.CompanyID, asOfDate, value, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the named executive flag at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/namedexecutive")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteNamedExecutiveHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteNamedExecutiveHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of > 10% owner status for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/over10owner")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetOver10OwnerHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetOver10OwnerHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of over 10% ownership for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/over10owner")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateOver10OwnerHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            bool value = newIdentifier.ToUpper() == "Y";
+            ISaveResult result = _equityHolderRepository.UpdateOver10OwnerHistory(equityHolderId, SessionVars.CompanyID, asOfDate, value, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the over 10% owner flag at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/over10owner")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteOver10OwnerHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteOver10OwnerHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of director status for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/director")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetDirectorHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetDirectorHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of director for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/director")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateDirectorHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            bool value = newIdentifier.ToUpper() == "Y";
+            ISaveResult result = _equityHolderRepository.UpdateDirectorHistory(equityHolderId, SessionVars.CompanyID, asOfDate, value, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the director flag at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/director")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteDirectorHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteDirectorHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of title for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/title")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetTitleHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetTitleHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of title for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/title")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateTitleHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateTitleHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the title at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/title")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteTitleHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteTitleHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of department for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/department")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetDepartmentHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetDepartmentHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of department for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/department")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateDepartmentHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateDepartmentHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the department at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/department")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteDepartmentHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteDepartmentHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of branch for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/branch")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetBranchHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetBranchHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of branch for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/branch")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateBranchHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateBranchHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the branch at an as-of-date for the given equityholder
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/branch")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteBranchHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteBranchHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of section for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/section")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetSectionHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetSectionHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of section for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/section")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateSectionHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateSectionHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the section at an as-of-date for the given equityholder
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/section")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteSectionHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteSectionHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of subsidiary for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/subsidiary")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetSubsidiaryHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetSubsidiaryHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of subsidiary for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/subsidiary")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateSubsidiaryHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateSubsidiaryHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the subsidiary at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/subsidiary")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteSubsidiaryHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteSubsidiaryHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of annual salary for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/annualsalary")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetAnnualSalaryHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetAnnualSalaryHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of annual salary for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/annualsalary")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateAnnualSalaryHistory(int equityHolderId, DateTime asOfDate, decimal salary)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateAnnualSalaryHistory(equityHolderId, SessionVars.CompanyID, asOfDate, salary, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the annual salary at an as-of-date for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/annualsalary")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteAnnualSalaryHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteAnnualSalaryHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of assigned tax entity for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/taxentitycode")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetTaxEntityCodeHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetTaxEntityCodeHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of tax entity codes for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/taxentitycode")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateTaxEntityCodeHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateTaxEntityCodeHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the citizenship at an as-of-date for the given equityholder
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/taxentitycode")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteTaxEntityCodeHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteTaxEntityCodeHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of experience group for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/experiencegroup")]
+        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        public HttpResponseMessage GetExperienceGroupHistory(int equityHolderId)
+        {
+            var items = _equityHolderRepository.GetExperienceGroupHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of experience groups for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/experiencegroup")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateExperienceGroupHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
+        {
+            ISaveResult result = _equityHolderRepository.UpdateExperienceGroupHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the experience group at an as-of-date for the given equityholder
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/experiencegroup")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteExperienceGroupHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteExperienceGroupHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+
+        /// <summary>
+        /// Gets the history of residence address for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/residenceaddress")]
+        [ResponseType(typeof(MetaData<List<AddressDTO>>))]
+        public HttpResponseMessage GetResidenceAddressHistory(int equityHolderId)
+        {
+            List<Address> items = _equityHolderRepository.GetResidenceAddressHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<AddressDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of residence address for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/residenceaddress")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateResidenceAddressHistory(int equityHolderId, [FromBody]AddressDTO address)
+        {
+            var addressBo = Mapper.Map<Address>(address);
+            ISaveResult result = _equityHolderRepository.UpdateResidenceAddressHistory(equityHolderId, SessionVars.CompanyID, addressBo, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the residenc eaddress at an as-of-date for the given equityholder
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/residenceaddress")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteResidenceAddressHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteResidenceAddressHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the history of business address for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/businessaddress")]
+        [ResponseType(typeof(MetaData<List<AddressDTO>>))]
+        public HttpResponseMessage GetBusinessAddressHistory(int equityHolderId)
+        {
+            List<Address> items = _equityHolderRepository.GetBusinessAddressHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<AddressDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates the history of business address for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/businessaddress")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateBusinessAddressHistory(int equityHolderId, [FromBody]AddressDTO address)
+        {
+            var addressBo = Mapper.Map<Address>(address);
+            ISaveResult result = _equityHolderRepository.UpdateBusinessAddressHistory(equityHolderId, SessionVars.CompanyID, addressBo, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the business address at an as-of-date for the given equityholder
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/businessaddress")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteBusinessAddressHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteBusinessAddressHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="equityholderId"></param>
+        /// <param name="asOfDate"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("report/{equityholderId}/{asOfDate}")]
+        [ResponseType(typeof(SaveResult))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetEquityholderReport(int equityholderId, string asOfDate)
+        {
+            var day = asOfDate.Split('-')[2].ToInt();
+            var month = asOfDate.Split('-')[1].ToInt();
+            var year = asOfDate.Split('-')[0].ToInt();
+            DateTime dt = new DateTime(year, month, day);
+            var equityholderReport = _equityHolderRepository.GetEquityholderReport(SessionVars.CompanyID, equityholderId, dt);
+            var response = Request.CreateResponse(equityholderReport);
+            return response;
+        }
+    }
+}

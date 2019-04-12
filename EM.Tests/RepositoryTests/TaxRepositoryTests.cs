@@ -1,0 +1,239 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Plans.Enums;
+using EM.BusinessLogic.Taxes;
+using EM.BusinessLogic.Taxes.Enums;
+using Xunit;
+
+namespace EM.Tests.RepositoryTests
+{
+    public class TaxRepositoryTests : BaseTest
+    {
+        [Fact]
+        public void GetTaxWithholdingsTest()
+        {
+            int equityHolderId = 2485865; // hank aaron
+            int companyId = 106371; // ABCC
+
+            var withholdings = TaxRepository.GetTaxWithholdings(equityHolderId, companyId);
+            Assert.NotEmpty(withholdings);
+            Assert.Equal(Database.EMS_TAX_ITEM_WITHHOLDINGS.Count(x=>x.EQUITYHOLDERID==equityHolderId && x.TAXYEAR==2012), withholdings.Count(x=>x.TaxYear == 2012));
+            Assert.Equal(Database.EMS_TAX_ITEM_WITHHOLDINGS.Count(x => x.EQUITYHOLDERID == equityHolderId && x.TAXYEAR == 2013), withholdings.Count(x => x.TaxYear == 2013));
+            Assert.Equal(Database.EMS_TAX_ITEM_WITHHOLDINGS.Count(x => x.EQUITYHOLDERID == equityHolderId && x.TAXYEAR == 2014), withholdings.Count(x => x.TaxYear == 2014));
+            Assert.Equal(Database.EMS_TAX_ITEM_WITHHOLDINGS.Count(x => x.EQUITYHOLDERID == equityHolderId && x.TAXYEAR == 2015), withholdings.Count(x => x.TaxYear == 2015));
+        }
+
+        [Fact]
+        public void GetTaxItemsTest()
+        {
+            int companyId = 106371; // ABCC
+
+            var items = TaxRepository.GetTaxItems(companyId);
+            Assert.NotEmpty(items);
+            Assert.Equal(true,items.Any(x=>x.Code == "FICMED"));
+        }
+
+        [Fact]
+        public void GetTaxEventsByAwardTest()
+        {
+            int companyId = 106371; // abcc
+            int awardId = 4650024; // award num 830
+
+            var taxEvents = TaxRepository.GetTaxEventsByAward(companyId, awardId);
+            Assert.NotEmpty(taxEvents);
+
+            var taxEvent1 = taxEvents.First(x => x.ProcessedEventDate == new DateTime(2009, 1, 15));
+            var taxEvent2 = taxEvents.First(x => x.ProcessedEventDate == new DateTime(2010, 1, 15));
+            var taxEvent3 = taxEvents.First(x => x.ProcessedEventDate == new DateTime(2011, 1, 15));
+
+            Assert.Equal(TaxEventType.VestWithRelease, taxEvent1.TaxEventType);
+            Assert.Equal(66, taxEvent1.SharesTaxed);
+            Assert.Equal(0, taxEvent1.SharesSold);
+            Assert.Equal(50, taxEvent1.FairMarketValueAtEvent);
+            Assert.Equal(TaxPaymentMethod.SellToCover, taxEvent1.TaxPaymentMethod);
+            Assert.Equal(3300, taxEvent1.TaxableGain);
+
+            Assert.Equal(TaxEventType.VestWithRelease, taxEvent2.TaxEventType);
+            Assert.Equal(67, taxEvent2.SharesTaxed);
+            Assert.Equal(0, taxEvent2.SharesSold);
+            Assert.Equal(65, taxEvent2.FairMarketValueAtEvent);
+            Assert.Equal(TaxPaymentMethod.SellToCover, taxEvent2.TaxPaymentMethod);
+            Assert.Equal(4355, taxEvent2.TaxableGain);
+
+            Assert.Equal(TaxEventType.VestWithRelease, taxEvent3.TaxEventType);
+            Assert.Equal(67, taxEvent3.SharesTaxed);
+            Assert.Equal(0, taxEvent3.SharesSold);
+            Assert.Equal(10, taxEvent3.FairMarketValueAtEvent);
+            Assert.Equal(TaxPaymentMethod.SellToCover, taxEvent3.TaxPaymentMethod);
+            Assert.Equal(670, taxEvent3.TaxableGain);
+
+        }
+
+        [Fact]
+        public void GetTaxItemTransactionTypesTest()
+        {
+            var taxItemTransactionTypes = TaxRepository.GetTaxItemTransactionTypes();
+            Assert.Equal(taxItemTransactionTypes.Count, 17); // There's currently 17 in the database and doesn't seem like there's a way through UI to change them
+        }
+
+        [Fact]
+        public void GetTaxItemDetailsTest()
+        {
+            var companyId = 106371;
+            var taxItemId = 97453; // AZ tax item name
+            var taxItem = TaxRepository.GetTaxItem(companyId, taxItemId);
+            Assert.Equal("AZ", taxItem.Name);
+            Assert.Equal("AZ", taxItem.Code);
+            Assert.Equal("United States", taxItem.Country);
+            Assert.Equal("Arizona", taxItem.StateOrProvince);
+            Assert.Equal(RoundingRule.Standard54, taxItem.RoundingRule);
+            Assert.Equal(2, taxItem.Precision);
+        }
+
+        [Fact]
+        public void CreateTaxItemTest()
+        {
+            var taxItem = new TaxItem();
+            var taxItemRate = new TaxItemRate();
+            taxItemRate.Rate = 6m;
+            taxItemRate.AnnualSalaryLimit = 10000m;
+            taxItemRate.EffectiveDate = new DateTime(2016, 1, 1);
+            ISaveResult result = null;
+            taxItem.Name = "TEST";
+            taxItem.Code = "CODE";
+            taxItem.DefaultTaxItem = false;
+            taxItem.IsFICAMedicare = false;
+            taxItem.Country = "United States";
+            taxItem.StateOrProvince = "California";
+            taxItem.District = "Contra Costa County";
+            taxItem.City = "Pleasanton";
+            taxItem.ApplyTo = TaxAddressApplication.Residence;
+            taxItem.RoundingRule = RoundingRule.Down;
+            taxItem.Precision = 3;
+            taxItem.TaxItemRates = new List<TaxItemRate>();
+            taxItem.TaxItemRates.Add(taxItemRate);
+            try
+            {
+                result = TaxRepository.SaveTaxItem(taxItem, 106371, 100);
+                var createdTaxItem = TaxRepository.GetTaxItem(106371, result.CreatedIds[0]);
+                Assert.Equal("TEST", createdTaxItem.Name);
+                Assert.Equal("CODE", createdTaxItem.Code);
+                Assert.False(createdTaxItem.DefaultTaxItem);
+                Assert.False(createdTaxItem.IsFICAMedicare);
+                Assert.Equal("United States", createdTaxItem.Country);
+                Assert.Equal("California", createdTaxItem.StateOrProvince);
+                Assert.Equal("Pleasanton", createdTaxItem.City);
+                Assert.Equal(TaxAddressApplication.Residence, createdTaxItem.ApplyTo);
+                Assert.Equal(RoundingRule.Down, createdTaxItem.RoundingRule);
+                Assert.Equal(3, createdTaxItem.Precision);
+                Assert.Equal(1, taxItem.TaxItemRates.Count);
+                Assert.True(taxItem.TaxItemRates.Any(x => x.Rate == 6m));
+                Assert.True(taxItem.TaxItemRates.Any(x => x.AnnualSalaryLimit == 10000m));
+            }
+            finally
+            {
+                if (result != null) TaxRepository.DeleteTaxItem(result.CreatedIds[0], 106371, 100);
+            }
+        }
+
+        [Fact]
+        public void DeleteTaxItemTest()
+        {
+            var taxItem = new TaxItem();
+            ISaveResult result = null;
+            ISaveResult deleteResult = null;
+            taxItem.Name = "TEST";
+            taxItem.Code = "CODE";
+            taxItem.DefaultTaxItem = false;
+            taxItem.IsFICAMedicare = false;
+            taxItem.Country = "United States";
+            taxItem.StateOrProvince = "California";
+            taxItem.City = "Pleasanton";
+            taxItem.ApplyTo = TaxAddressApplication.Residence;
+            taxItem.RoundingRule = RoundingRule.Down;
+            taxItem.Precision = 3;
+            try
+            {
+                result = TaxRepository.SaveTaxItem(taxItem, 106371, 100);
+                TaxRepository.GetTaxItem(106371, result.CreatedIds[0]);
+                deleteResult = TaxRepository.DeleteTaxItem(result.CreatedIds[0], 106371, 100);
+                Assert.Equal(1, deleteResult.RecordsChanged);
+                Assert.Equal(0, deleteResult.Errors.Count);
+                Assert.Equal(true, deleteResult.Successful);
+            }
+            finally
+            {
+                if (deleteResult == null && result != null) TaxRepository.DeleteTaxItem(result.CreatedIds[0], 106371, 100);
+            }
+        }
+
+        [Fact]
+        public void GetTaxItemTransactionsTest()
+        {
+            var transactions = TaxRepository.GetTaxItemTransactions(106371);
+            Assert.Equal(17, transactions.Count);
+            Assert.True(transactions.First(x => x.Description == "CRSU - Normal Vesting w/ Payout").TaxItems.Any(y => y.Name.Contains("FICASS")));
+            Assert.True(transactions.First(x => x.Description == "CPSU - Normal Vesting w/ Payout").TaxItems.Count == 0);
+            Assert.True(transactions.First(x => x.Description == "Deferred Release").TaxItems.Any(y => y.Name.Contains("FICMED")));
+            Assert.True(transactions.First(x => x.Description == "Dividend Payout - DIVI").TaxItems.Count == 0);
+            Assert.True(transactions.First(x => x.Description == "Dividend Payout - OI").TaxItems.Any(y => y.Name.Contains("MD State")));
+            Assert.True(transactions.First(x => x.Description == "ISO Exercise - Disqualifying Disposition").TaxItems.Any(y => y.Name.Contains("MD State")));
+            Assert.True(transactions.First(x => x.Description == "ISO Exercise - Taxed as NQSO").TaxItems.Any(y => y.Name.Contains("RI - Rhode Island")));
+            Assert.True(transactions.First(x => x.Description == "Normal Vesting w/ Release").TaxItems.Any(y => y.Name.Contains("RI - Rhode Island")));
+            Assert.True(transactions.First(x => x.Description == "PSU Performance Payment").TaxItems.Count == 0);
+            Assert.True(transactions.First(x => x.Description == "RSA, PSS, RSP 83(b) Election").TaxItems.Any(y => y.Name.Contains("FICASS")));
+            Assert.True(transactions.First(x => x.Description == "RSU/ DSU -  Retirement Eligibility Date").TaxItems.Any(y => y.Name.Contains("FICMED")));
+            Assert.True(transactions.First(x => x.Description == "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date").TaxItems.Count == 0);
+            Assert.True(transactions.First(x => x.Description == "RSU/ DSU - Vest w/Release after Retirement Eligibility Date").TaxItems.Count == 0);
+            Assert.True(transactions.First(x => x.Description == "Stock Option Exercise").TaxItems.Any(y => y.Name.Contains("FICAMED2")));
+            Assert.True(transactions.First(x => x.Description == "Stock Option Exercise - Same Day Sale").TaxItems.Any(y => y.Name.Contains("FICAMED2")));
+            Assert.True(transactions.First(x => x.Description == "Stock Option Grant").TaxItems.Count == 0);
+            Assert.True(transactions.First(x => x.Description == "Vesting w/ Deferral").TaxItems.Any(y => y.Name.Contains("FICMED")));
+        }
+
+        [Fact]
+        public void SaveTaxItemTransactionTest()
+        {
+            var taxItem = new TaxItem();
+            ISaveResult TaxItemResult = null;
+            taxItem.Name = "TEST";
+            taxItem.Code = "CODE";
+            taxItem.DefaultTaxItem = false;
+            taxItem.IsFICAMedicare = false;
+            taxItem.Country = "United States";
+            taxItem.StateOrProvince = "California";
+            taxItem.District = "Contra Costa County";
+            taxItem.City = "Pleasanton";
+            taxItem.ApplyTo = TaxAddressApplication.Residence;
+            taxItem.RoundingRule = RoundingRule.Down;
+            taxItem.Precision = 3;
+            try
+            {
+                TaxItemResult = TaxRepository.SaveTaxItem(taxItem, 106371, 100);
+                taxItem.Id = TaxItemResult.CreatedIds[0];
+                var transactions = TaxRepository.GetTaxItemTransactions(106371);
+                var VestWDeferralTransaction = transactions.First(x => x.Description == "Vesting w/ Deferral");
+                VestWDeferralTransaction.TaxItems.Add(taxItem);
+                var TransactionsResult = TaxRepository.SaveTaxItemTransactions(transactions, 106371, 100);
+                //Assert.Equal(1, result.RecordsChanged);
+                Assert.True(TransactionsResult.Successful);
+                Assert.Equal(0, TransactionsResult.Errors.Count);
+                transactions = TaxRepository.GetTaxItemTransactions(106371);
+                Assert.True(transactions.First(x => x.Description == "Vesting w/ Deferral").TaxItems.Any(y => y.Name.Contains("TEST")));
+            }
+            finally
+            {
+                if (TaxItemResult != null) TaxRepository.DeleteTaxItem(TaxItemResult.CreatedIds[0], 106371, 100);
+            }
+        }
+
+
+        public void GetTaxItemsForExerciseTest()
+        {
+            throw new NotImplementedException();
+        }
+
+    }
+}

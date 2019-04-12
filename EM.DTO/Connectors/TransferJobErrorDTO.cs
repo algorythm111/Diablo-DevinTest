@@ -1,0 +1,10 @@
+﻿namespace EM.DTO.Connectors
+{
+    public class TransferJobErrorDTO
+    {
+        public string Field { get; set; }
+        public string ErrorType { get; set; }
+        public string ErrorKey { get; set; }
+        public string Message { get; set; }
+    }
+}

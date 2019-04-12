@@ -1,0 +1,45 @@
+﻿@{
+    ViewBag.Title = "Schema properties";
+    Layout = "~/Areas/DeveloperOperations/Views/Shared/_DeveloperOperationsLayout.cshtml";
+}
+
+
+<div id="devops.schemaProperties">
+    <div ng-controller="devopsSchemaPropertiesListController as ctrl">
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar">
+                <div class="col-sm-5 pull-left" ng-cloak>
+                    <h1>
+                        <a style="color: #37474F; font-size: 1.2em;" href="@Url.Action("Index", "SchemaProperties")">Schema Properties</a>
+                    </h1>
+                </div>
+            </div>
+            <!-- customize button (disabled for rev 1) -->
+            <div class="col-sm-2 pull-right" ng-show="false">
+
+            </div>
+
+        </div>
+        <div class="row-spacer"></div>
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label" for="eventType">SCHEMA</label>
+                        <select class="form-control input-sm" ng-model="ctrl.selectedSchemaName" id="schemaName" name="schemaName" ng-change="ctrl.generateSchemaProperties()"
+                                ng-options="item.id as item.value for item in ctrl.devopsSchemaPropertiesService.schemaNames" required element-modifier="inputValModifier"></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-12" ng-if="ctrl.tableArray.length > 0">
+                <list-page name="Records"
+                           staticdata="ctrl.tableArray"
+                           columndefs="ctrl.gridOptions.columnDefs"
+                           preventrowclick="true">
+                </list-page>
+            </div>
+
+        </div>
+    </div>
+</div>

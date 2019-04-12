@@ -1,0 +1,58 @@
+﻿    <div class="container-fluid title-bar-container">
+        <div class="row title-bar">
+            <div class="col-sm-6">
+                <h1>
+                    <a class="disabled-gray" ui-sref="Transactions.SecurityTransactions">Transactions</a>
+                    <i class="fa fa-angle-right disabled-gray"></i>
+                    <span>New Security Transaction</span>
+                </h1>
+            </div>
+
+            <!-- actions -->
+            <div class="col-sm-2 pull-right">
+                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- alerts -->
+            <div class="col-sm-6 col-sm-offset-3 top-buffer">
+                <form-alert class="borderless"></form-alert>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                    <li role="presentation">
+                        <a role="tab" ng-click="ctrl.goToSelectUsers()"
+                           ui-sref="Transactions.SecurityTransactions.NewTransaction.SelectSecurityOwner"
+                           ui-sref-active="tab-title-active">Select Security Owner</a>
+                    </li>
+                    <li role="presentation" ng-class="ctrl.transactionSvc.validationContext.newSecurityTransactionFrom|| !ctrl.transactionSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                        <a role="tab" ng-click="ctrl.goToCompleteDetails()"
+                           ui-sref="Transactions.SecurityTransactions.NewTransaction.CompleteDetails"
+                           ui-sref-active="tab-title-active">Complete Details</a>
+                    </li>
+                </ul>
+
+            </div>
+        </div>
+</div><!-- End title bar -->
+
+<div class="row-spacer"></div>
+
+<div ng-form="newSecurityTransactionForm">
+    <treasure-overlay-spinner active="!ctrl.transactionSvc.isInitialized.initialized">
+        <div class="row">
+            <div class="col-sm-12" >
+
+                <div ng-show="ctrl.selectingUsers"
+                     ng-include src="'/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.newTransactionSelectUser.html'"></div>
+                <div ng-show="!ctrl.selectingUsers"
+                     ng-include src="'/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.newTransactionDetails.html'"></div>
+
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+

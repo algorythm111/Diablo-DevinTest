@@ -1,0 +1,1153 @@
+﻿using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Dividends;
+using EM.BusinessLogic.Dividends.Enums;
+using EM.BusinessLogic.Plans.Enums;
+using EM.Tests.UI.Factory;
+using EM.Tests.UI.Model.Components;
+using EM.Tests.UI.Model.Diablo;
+using EM.Tests.UI.Model.Diablo.Administration.Grants;
+using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions.Details;
+using EM.Tests.UI.Model.Diablo.Enums;
+using EM.Tests.UI.Model.Diablo.SharedPages;
+using EM.Tests.UI.Model.Extensions;
+using EM.Tests.UI.TestBase;
+using EM.Utilities.Extensions;
+using NUnit.Framework;
+using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
+using System;
+using System.Data;
+using System.Linq;
+using static EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs.DividendsAndDeusSummary;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs;
+using EM.BusinessLogic.Transactions.Enums;
+using System.Collections.Generic;
+
+namespace EM.Tests.UI.Admin.Transactions
+{
+    public class DividendsAndDeus : BaseDiabloTest
+    {
+        [Test]
+        [Priority(2)]
+        // Bug 30892:UX - Cannot process Dividend, the Process Selected menu item is disabled -- fixed?
+        public void DividendAndDeuListDeleteSelected_TC19608()
+        {
+            var identifier = StaticRandom.GetString();
+            var recordDate = new DateTime(2017, 1, 1);
+            var paymentDate = new DateTime(2017, 1, 2);
+            var declarationDate = DateTime.Today;
+            var security = TestData.SecurityName.OptionShares;
+            var rate = 0.0025m;
+            var fmv = 10m;
+
+            var preview = NewDividend.Reload()
+                .CreateCashDividend(identifier, recordDate, paymentDate, declarationDate, security, rate, fmv);
+
+            preview.Grid.FilterBy(NewDividendPreview.Column.Name, TestData.EquityHolderName.Calresien);
+            preview.Grid.SelectAll();
+            var list = NewDividendPreviewActions.ProcessSelected();
+
+            list.Grid.FilterBy(Column.DivDeIdentifier, identifier);
+            Assert.AreEqual(1, list.Grid.Count);
+
+            list.Grid.SelectWhere(identifier, Column.DivDeIdentifier);
+            DividendsAndDeusSummaryActions.DeleteSelectedAndConfirm();
+            list.Grid.FilterBy(Column.DivDeIdentifier, identifier);
+            Assert.AreEqual(0, list.Grid.Count);
+        }
+
+        [Test]
+        [Priority(2)]
+        public void DividendCashPerShareToDisplay4DecimalPlaces_TC29091()
+        {
+            var identifier = "Q3 2015";
+
+            var page = DividendsAndDeusSummary.Load();
+            page.Grid.FilterBy(Column.DivDeIdentifier, identifier);
+            var details = page.OpenFirst();
+
+            Assert.That(details.Identifier, Is.EqualTo(identifier));
+            Assume.That(details.CashPerShare, Does.Match("^\\d+\\.\\d{4}$"), "Bug 30893:UX - Dividend Cash Per Share should display 4 decimal places (regression)");
+        }
+
+        // [ActiveBug("Bug 28836:UX - IS4182 DEU/Div Add Totals to Dividend Preview and Stock Payment Amount per Unit Rounding issue")] -- fixed
+        [Test]
+        [Priority(2)]
+        public void DEUDivAddTotalsToDividendPreviewAndStockPaymentAmountPerUnitRounding_TC29287()
+        {
+            var identifier = StaticRandom.GetString();
+            var recordDate = new DateTime(2017, 1, 12);
+            var paymentDate = new DateTime(2017, 1, 12);
+            var amount = 0.25m;
+            var fmv = 10m;
+
+            var preview = NewDividend.Reload().CreateStockDeu(identifier, recordDate, paymentDate, amount, fmv);
+
+            Assert.AreEqual(identifier, preview.Identifier);
+            Assert.AreEqual("ALL", preview.StockIncentivePlan);
+            Assert.AreEqual(recordDate, preview.RecordDateAsDateTime);
+            Assert.AreEqual(paymentDate, preview.PaymentDateAsDateTime);
+            Assert.AreEqual("ALL", preview.GrantType);
+            Assert.AreEqual(DividendEquivalentType.Stock, preview.CashOrStockAsEnum);
+            Assert.AreEqual(amount, preview.CashPerShareAsDecimal);
+
+            //TODO check what's requered per the test case
+        }
+
+        [Test]
+        [Priority(2)]
+        public void DEUDivAddTotalsToDividendPreviewPerUnitRoundingIssue_TC29288()
+        {
+            var identifier = StaticRandom.GetString();
+            var recordDate = new DateTime(2017, 1, 12);
+            var paymentDate = new DateTime(2017, 1, 12);
+            var amount = 0.25m;
+            var fmv = 10m;
+
+            var preview = NewDividend.Reload().CreateStockDeu(identifier, recordDate, paymentDate, amount, fmv);
+            Assume.That(preview.CashPerShare, Is.EqualTo("0.2500"),
+                "Bug 31026:UX - DEU Cash Per Share Unit should show 4 decimal places instead of two");
+        }
+
+        [Test]
+        [Priority(1)]
+        //[Category(TestCategory.ActiveBug)]// [Ignore("Bug 29136:UX - IS4228 Cash Dividend calculation")]
+        public void CashDividendCalculationUsingMethodRate_TC29335()
+        {
+            var identifier = StaticRandom.GetString();
+            var recordDate = new DateTime(2017, 1, 1);
+            var paymentDate = new DateTime(2017, 1, 2);
+            var declarationDate = DateTime.Today;
+            var security = TestData.SecurityName.OptionShares;
+            var rate = 0.25m;
+            var fmv = 10m;
+
+            var preview = NewDividend.Reload().CreateCashDividend(identifier, recordDate, paymentDate, declarationDate, security, rate, fmv);
+
+            Assert.AreEqual(identifier, preview.Identifier);
+            Assert.AreEqual(recordDate, preview.RecordDateAsDateTime);
+            Assert.AreEqual(paymentDate, preview.PaymentDateAsDateTime);
+            Assert.AreEqual(security, preview.Security);
+            Assert.AreEqual(DividendEquivalentType.Cash, preview.CashOrStockAsEnum);
+            Assert.AreEqual(rate, preview.RateAsDecimal);
+
+            Assert.That(preview.Grid.Count, Is.GreaterThan(0));
+            for (int i = 0; i < preview.Grid.Count; i++)
+            {
+                var row = preview.Grid.GetRow(i);
+
+                var sharedHeld = decimal.Parse(row[NewDividendPreview.Column.SharesUnitsHeld]);
+                var expectedCashValue = Math.Round(sharedHeld * rate * fmv / 100m, 2, MidpointRounding.AwayFromZero);
+                var cashValue = decimal.Parse(row[NewDividendPreview.Column.CashValue]);
+                Assert.AreEqual(expectedCashValue, cashValue);
+            }
+        }
+
+        // [ActiveBug("Bug 31025:UX - Dividend preview CASH PER SHARE/UNIT field is empty")] - fixed?
+        [Priority(1)]
+        [TestCase(30478, DividendAppliesTo.Security, DividendEquivalentType.Stock, CalculationMethod.Rate, 2.5, RoundingRule.Standard54)]
+        [TestCase(30479, DividendAppliesTo.Grant, DividendEquivalentType.Stock, CalculationMethod.CashPerShare, 0.1, RoundingRule.Standard54)]
+
+        [TestCase(30480, DividendAppliesTo.Grant, DividendEquivalentType.Cash, CalculationMethod.CashPerShare, 0.25, RoundingRule.Standard54)] // fmvForPurchaseDate
+        [TestCase(30481, DividendAppliesTo.Grant, DividendEquivalentType.Cash, CalculationMethod.Rate, 0.25, RoundingRule.Standard54)] // CashPerShareAsDecimal empty
+        [TestCase(30482, DividendAppliesTo.Security, DividendEquivalentType.Stock, CalculationMethod.CashPerShare, 0.1, RoundingRule.Standard54)]
+        //[TestCase(30483, DividendAppliesTo.Security, DividendEquivalentType.Stock, CalculationMethod.CashPerShare, 0.1, RoundingRule.Standard54)] // dupe of 30482 ?
+        [TestCase(30484, DividendAppliesTo.Security, DividendEquivalentType.Cash, CalculationMethod.CashPerShare, 0.1, RoundingRule.Standard54)] // fmvForPurchaseDate
+        [TestCase(30485, DividendAppliesTo.Security, DividendEquivalentType.Cash, CalculationMethod.Rate, 0.25, RoundingRule.Standard54)] // CashPerShareAsDecimal empty
+
+        [TestCase(30494, DividendAppliesTo.Security, DividendEquivalentType.Stock, CalculationMethod.CashPerShare, 0.1, RoundingRule.Down)]
+        [TestCase(30495, DividendAppliesTo.Security, DividendEquivalentType.Stock, CalculationMethod.CashPerShare, 0.1, RoundingRule.Standard54)]
+        [TestCase(30496, DividendAppliesTo.Security, DividendEquivalentType.Stock, CalculationMethod.CashPerShare, 0.1, RoundingRule.Up)]
+
+        public void DividendCalc(int TC, DividendAppliesTo to, DividendEquivalentType payment, CalculationMethod calc, decimal rateOrCachPerShare, RoundingRule rounding)
+        {
+            var date = "12/01/2016";
+            var fmv = 25;
+
+            var page = NewDividend.Reload();
+            page.EnterIdentifier(date).EnterRecordDate(date).EnterPamentIssueDate(date);
+            page.TypeDividend.Select();
+            page.EnterDeclarationDate(date);
+
+            page.SelectDividendAppliesTo(to);
+            if (to.Equals(DividendAppliesTo.Security))
+            {
+                page.SelectSecurity(TestData.SecurityName.OptionShares);
+            }
+
+            page.SelectPaymentMethod(payment);
+            if (payment == DividendEquivalentType.Stock)
+            {
+                page.EnterTaxableCompFMV(fmv);
+                page.SelectRounding(rounding);
+            }
+
+            page.SelectCalculationMethod(calc);
+            page.EnterCashAmount(rateOrCachPerShare);
+
+            if (calc == CalculationMethod.Rate || payment == DividendEquivalentType.Stock)
+            {
+                page.CalculationPriceFmvForPurchaseDate.Select();
+                page.EnterFmvForRecordDate(fmv);
+            }
+
+            var preview = NewDividendActions.PreviewDividendDeuCreation();
+
+            var totalUnitsHeld = payment == (DividendEquivalentType.Stock) ? preview.TotalSharesOrrUnitHeldStockAsDecimal : preview.TotalSharesOrrUnitHeldCashAsDecimal;
+            var expectedTotalCashValue = rateOrCachPerShare * totalUnitsHeld;
+            if (calc == CalculationMethod.CashPerShare)
+            {
+                Assert.That(preview.CashPerShareAsDecimal, Is.EqualTo(rateOrCachPerShare), "Cash Per Share");
+                Assert.That(preview.TotalCashValueAsDecimal, Is.EqualTo(expectedTotalCashValue).Within(rateOrCachPerShare), "Total Cash Value");
+                Assume.That(preview.TotalCashValueAsDecimal, Is.EqualTo(expectedTotalCashValue).Within(0.01),
+                    "The Total Shares field doesn't show fractional shares when previewing a stock-settled DEU");
+            }
+            else
+                Assert.That(preview.RateAsDecimal, Is.EqualTo(rateOrCachPerShare), "Rate");
+
+            Assert.That(preview.Grid.Count, Is.GreaterThan(0));
+            for (int i = 0; i < preview.Grid.Count; i++)
+            {
+                var row = preview.Grid.GetRow(i);
+
+                var sharedHeld = decimal.Parse(row[NewDividendPreview.Column.SharesUnitsHeld]);
+                decimal expectedCashValue;
+                if (calc == CalculationMethod.CashPerShare)
+                    expectedCashValue = Math.Round(sharedHeld * rateOrCachPerShare, 2, MidpointRounding.AwayFromZero);
+                else
+                    expectedCashValue = Math.Round(sharedHeld * rateOrCachPerShare * fmv / 100m, 2, MidpointRounding.AwayFromZero);
+                var cashValue = decimal.Parse(row[NewDividendPreview.Column.CashValue]);
+
+                Assert.That(cashValue, Is.EqualTo(expectedCashValue).Within(calc == CalculationMethod.CashPerShare ? rateOrCachPerShare : rateOrCachPerShare * fmv / 100m), "Cash Value");
+                Assume.That(cashValue, Is.EqualTo(expectedCashValue).Within(0.01),
+                    "The Shares/Units Held field doesn't show fractional shares");
+
+                if (payment == DividendEquivalentType.Stock)
+                {
+                    var calculationPrice = decimal.Parse(row[NewDividendPreview.Column.CalculationPrice]);
+                    var expectedSharedPaid = DiabloHelper.ApplyRounding(cashValue / calculationPrice, rounding);
+                    var sharedPaid = decimal.Parse(row[NewDividendPreview.Column.SharesPaid]);
+                    Assert.That(sharedPaid, Is.EqualTo(expectedSharedPaid), "Shares Paid");
+                }
+            }
+        }
+
+        /*
+        [Theory]
+        [TestCase(30487, "RSU")]
+        public void DividendPreviewCalculations(int TC, string award)
+        {
+            var date = "12/01/2016";
+
+            var page = NewDividend.Reload();
+            page.EnterIdentifier(date).EnterRecordDate(date).EnterPamentIssueDate(date);
+            page.TypeDeu.Select();
+            page.EnterDeclarationDate(date);
+            page.SelectDeuGrantType(award);
+            page.PaymentMethodStock.Select();
+
+        }
+        */
+
+        [Test]
+        [Priority(1)]
+        public void DividendEquivalentCreationRounding_TC32857()
+        {
+            var identifier = GetNextName();
+            var date = new DateTime(2018, 4, 1);
+            var amount = 0.235978m;
+            var fmv = 20.09m;
+
+            NewDividend.Load();
+            var preview = NewDividend.CreateStockDeu(identifier, date, date, amount, fmv);
+            Assert.That(preview.CashPerShare, Is.EqualTo(amount.ToString()));
+            Assert.That(preview.Grid.GetColumn("Calculation Price"), Is.All.EqualTo(fmv.ToString()));
+        }
+
+        [Test]
+        [Priority(1)]
+        public void ColumnsInDEUPreview_TC28154()
+        {
+            var awardType = AwardType.RSU;
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, DateTime.Today.AddMonths(-6));
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = 180;
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Create a DEU
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(GetNextName());
+            NewDividend.EnterRecordDate(award.VestingStartDate.AddMonths(1));
+            NewDividend.EnterPamentIssueDate(award.VestingStartDate.AddMonths(1));
+            NewDividend.TypeDeu.Select();
+            NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
+            NewDividend.EnterAmount(0.5m);
+            NewDividend.EnterFmvForExerciseDate(5);
+            NewDividend.SelectDeuPlan(plan.PlanName);
+
+            // Open the preview page and check the grid hreaders
+            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            var headers = dividentPreviewPage.Grid.Headers;
+            Assert.That(headers, Does.Contain(NewDividendPreview.Column.Name));
+            Assert.That(headers, Does.Contain(NewDividendPreview.Column.ParticipantId));
+            Assert.That(headers, Does.Contain(NewDividendPreview.Column.GrantType));
+            Assert.That(headers, Does.Contain(NewDividendPreview.Column.GrantNumber));
+            Assert.That(headers, Does.Contain(NewDividendPreview.Column.SharesUnitsHeld));
+            Assert.That(headers, Does.Contain(NewDividendPreview.Column.CashValue));
+            Assert.That(headers, Does.Contain(NewDividendPreview.Column.DivDeShares));
+            //Assert.That(headers, Does.Contain(NewDividendPreview.Column.VestedDEShares));
+            //Assert.That(headers, Does.Contain(NewDividendPreview.Column.UnvestedDEShares));
+            //Assert.That(headers, Does.Contain(NewDividendPreview.Column.CancelledDEShares));
+        }
+
+        [Test]
+        [Priority(1)]
+        public void CashValueInDEUPreview_TC28326()
+        {
+            var awardType = AwardType.RSU;
+            var amountPerUnit = 0.25m;
+            var fmv = 25;
+            var sharesGranted = 200;
+            var expectedCashValue = sharesGranted * amountPerUnit;
+            var expectedDeShares = expectedCashValue / fmv;
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, DateTime.Today.AddMonths(-6));
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesGranted;
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Create a DEU
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(GetNextName());
+            NewDividend.EnterRecordDate(award.VestingStartDate.AddMonths(1));
+            NewDividend.EnterPamentIssueDate(award.VestingStartDate.AddMonths(1));
+            NewDividend.TypeDeu.Select();
+            NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
+            NewDividend.EnterAmount(amountPerUnit);
+            NewDividend.EnterFmvForExerciseDate(fmv);
+            NewDividend.SelectDeuPlan(plan.PlanName);
+
+            // Open the preview page and verify the cash value
+            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            Assert.That(dividentPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(award.SharesGranted));
+            Assert.That(dividentPreviewPage.TotalCashValueAsDecimal, Is.EqualTo(expectedCashValue));
+            Assert.That(dividentPreviewPage.TotalDivDeSharesOrUnitsAsDecimal, Is.EqualTo(expectedDeShares));
+        }
+
+        [Test]
+        [Priority(1)]
+        public void OpeningDividendEquivalentVestingScheduleModal_TC27539()
+        {
+            var awardType = AwardType.RSU;
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, DateTime.Today.AddMonths(-6));
+            award.AwardNumber = GetNextName();
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Create a DEU
+            var deu = new DEU
+            {
+                Identifier = GetNextName(),
+                DividendOrDividendEquivalent = DividendOrDividendEquivalent.DividendEquivalent,
+                FmvForRecordDate = 25,
+                PaymentAmountPerUnit = 0.25m,
+                RecordDate = award.VestingStartDate.AddMonths(1),
+                PaymentDate = award.VestingStartDate.AddMonths(1),
+                PaymentMethod = DividendEquivalentType.Stock,
+                StockOptionPlanId = plan.Id,
+                GrantType = AwardType.ALL,
+            };
+            deu.Transactions = ApiClient.GetDividendEquivalentPreview(deu);
+            TestTemporaryEntities.CreateDividendEquivalent(deu);
+
+            // Open transactions tab in the award detail
+            new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            var awardTransactionsPage = GrantDetailsTabBar.OpenTransactions();
+            Assert.That(awardTransactionsPage.DividendEquivalentsGrid.Count, Is.EqualTo(1));
+
+            // Click on a row in the dividend equivalent grid and wait for the dialog to appear
+            awardTransactionsPage.DividendEquivalentsGrid.ClickRow(0);
+            var modal = new DividendEquivalentVestingScheduleModal(Driver).Load();
+
+            // Check values in the dialog
+            Assert.That(modal.GrantNumber, Is.EqualTo(award.AwardNumber));
+            Assert.That(modal.RecordDate, Is.EqualTo(deu.RecordDate));
+            Assert.That(modal.Deus, Is.EqualTo(deu.Transactions.Single().SharesPaid));
+            Assert.That(modal.Segments, Has.Exactly(4).Items);
+        }
+
+        [Test]
+        [Priority(2)]
+        public void DividendEquivalentsGridInAwardProfile_TC22233()
+        {
+            var awardType = AwardType.RSU;
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, DateTime.Today.AddMonths(-6));
+            award.AwardNumber = GetNextName();
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Create a DEU
+            var deu = new DEU
+            {
+                Identifier = GetNextName(),
+                DividendOrDividendEquivalent = DividendOrDividendEquivalent.DividendEquivalent,
+                FmvForRecordDate = 7,
+                PaymentAmountPerUnit = 0.25m,
+                RecordDate = award.VestingStartDate.AddMonths(1),
+                PaymentDate = award.VestingStartDate.AddMonths(1),
+                PaymentMethod = DividendEquivalentType.Stock,
+                StockOptionPlanId = plan.Id,
+                GrantType = AwardType.ALL,
+            };
+            deu.Transactions = ApiClient.GetDividendEquivalentPreview(deu);
+            Assert.That(deu.Transactions, Has.Exactly(1).Items);
+            Assert.That(deu.Transactions.Single().SharesPaid, Is.GreaterThan(0));
+            TestTemporaryEntities.CreateDividendEquivalent(deu);
+
+            // Open transactions tab in the award detail
+            new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            var awardTransactionsPage = GrantDetailsTabBar.OpenTransactions();
+            Assert.That(awardTransactionsPage.DividendEquivalentsGrid.Count, Is.EqualTo(1));
+
+            // Verify the values in the grid
+            var row = awardTransactionsPage.DividendEquivalentsGrid.GetRow(0);
+            Assert.That(DiabloHelper.ParseDate(row["Payment Date"]), Is.EqualTo(deu.PaymentDate));
+            Assert.That(decimal.Parse(row["FMV"]), Is.EqualTo(deu.FmvForRecordDate));
+            Assert.That(decimal.Parse(row["Shares Awarded"]), Is.EqualTo(deu.Transactions.Single().SharesPaid));
+        }
+
+        [Test]
+        [Priority(1)]
+        public void EditingDividendEquivalentVestingSchedule_TC27416()
+        {
+            var awardType = AwardType.RSU;
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, DateTime.Today.AddMonths(-6));
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = 350;
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Create a DEU
+            var deu = new DEU
+            {
+                Identifier = GetNextName(),
+                DividendOrDividendEquivalent = DividendOrDividendEquivalent.DividendEquivalent,
+                FmvForRecordDate = 25,
+                PaymentAmountPerUnit = 0.25m,
+                RecordDate = award.VestingStartDate.AddMonths(1),
+                PaymentDate = award.VestingStartDate.AddMonths(1),
+                PaymentMethod = DividendEquivalentType.Stock,
+                StockOptionPlanId = plan.Id,
+                GrantType = AwardType.ALL,
+            };
+            deu.Transactions = ApiClient.GetDividendEquivalentPreview(deu);
+            TestTemporaryEntities.CreateDividendEquivalent(deu);
+
+            // Open transactions tab in the award detail
+            new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            var awardTransactionsPage = GrantDetailsTabBar.OpenTransactions();
+            Assert.That(awardTransactionsPage.DividendEquivalentsGrid.Count, Is.EqualTo(1));
+
+            // Click on a row in the dividend equivalent grid and wait for the dialog to appear
+            awardTransactionsPage.DividendEquivalentsGrid.ClickRow(0);
+            var modal = new DividendEquivalentVestingScheduleModal(Driver).Load();
+
+            // Change the Shares values
+            Assert.That(modal.Segments, Has.Exactly(4).Items);
+            var newDeuShares = new[] { modal.Segments.Sum(s => s.SharesAsDecimal), 0, 0, 0 };
+            for (int segmentIndex = 0; segmentIndex < modal.Segments.Count; ++segmentIndex)
+                modal.Segments[segmentIndex].EnterShares(newDeuShares[segmentIndex]);
+
+            // Save, reload the page, and reopen the dialog
+            Assume.That(modal.Save, Throws.Nothing, "Bug 33595:UX - Unable to modify Dividend Equivalent Vesting Schedule");
+            GrantDetailsActions.Save();
+            awardTransactionsPage.Reload();
+            awardTransactionsPage.DividendEquivalentsGrid.ClickRow(0);
+            modal = new DividendEquivalentVestingScheduleModal(Driver).Load();
+
+            // Check that the Shares column contains new values
+            var deuShares = modal.Segments.Select(s => s.SharesAsDecimal).ToList();
+            Assert.That(deuShares, Is.EqualTo(newDeuShares));
+        }
+
+        [Test]
+        [Priority(1)]
+        public void StockDeuWarning_TC33420()
+        {
+            var awardType = AwardType.PSU;
+            string deIdentifier = GetNextName();
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreatePSUM(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, DateTime.Today.AddMonths(-6));
+            award.AwardNumber = GetNextName();
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Start creating a DEU
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(deIdentifier);
+            NewDividend.EnterRecordDate(award.VestingStartDate.AddMonths(1));
+            NewDividend.EnterPamentIssueDate(award.VestingStartDate.AddMonths(1));
+            NewDividend.TypeDeu.Select();
+            NewDividend.SelectDeuPlan(plan.PlanName);
+
+            // Select Stock payment method and check that a warning appears
+            NewDividend.SelectDeuStockPaymentMethod();
+            var modal = new ConfirmDialog(Driver).Load();
+            Assert.That(modal.ModalTitle, Is.EqualTo("Warning"));
+            modal.CtrlOk();
+
+            // Select PSU award type and check that a warning appears
+            NewDividend.SelectDeuGrantType(awardType);
+            modal = new ConfirmDialog(Driver).Load();
+            Assert.That(modal.ModalTitle, Is.EqualTo("Warning"));
+            modal.CtrlOk();
+
+            // Select Cash payment method and check that a warning does not appear
+            NewDividend.SelectDeuCashPaymentMethod();
+            modal = new ConfirmDialog(Driver, 10);
+            Assert.That(modal.Load, Throws.TypeOf<LoadableComponentException>().And.InnerException.TypeOf<WebDriverTimeoutException>());
+
+            // Finish creating the DEU
+            NewDividend.EnterCashPaymentAmountPerUnit(35);
+            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            var summaryPage = dividentPreviewPage.ProcessAll();
+
+            // Find the created DEU in the list on the summary page
+            summaryPage.Grid.FilterReset(Column.DivDeIdentifier, new[] { deIdentifier });
+            Assert.That(summaryPage.Grid.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        [Priority(1)]
+        public void DontAllowToCreateDividendForCancelledAward_TC32378()
+        {
+            var awardType = AwardType.RSA;
+            var awardDate = DateTime.Today.AddYears(-3).AddMonths(-6);
+            var cancellationDate = DateTime.Today.AddDays(-10);
+            var dividendDateBeforeCancellation = DateTime.Today.AddDays(-15);
+            var dividendDateAfterCancellation = DateTime.Today.AddDays(-5);
+            var sharesPerTranche = 35;
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award with 3 out of 4 tranches vested
+            var award = AwardFactory.CreateRSA(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesPerTranche * 4;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Cancel the remaining tranche
+            new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Reload();
+            var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
+            var newCancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+            newCancellationPage.EnterCancellationDate(cancellationDate);
+            newCancellationPage.EnterEffectiveDate(cancellationDate);
+            Assert.That(newCancellationPage.Items.Select(x => x.Unvested), Is.EqualTo(new[] { 0, 0, 0, sharesPerTranche }));
+            newCancellationPage.EnterCancellationPercentage(100);
+            newCancellationPage.ApplyPercentage();
+            Assert.That(newCancellationPage.Items.Select(x => x.Cancel), Is.EqualTo(new[] { 0, 0, 0, sharesPerTranche }));
+            newCancellationPage.CancellationActions.SaveAndExit();
+            Assert.That(grantCancellationsPage.CancelledAsDecimal, Is.EqualTo(sharesPerTranche));
+            Assert.That(grantCancellationsPage.OutstandingSharesAsDecimal, Is.EqualTo(0));
+
+            // Start creating a DEU for a date after cancellation
+            NewDividend.Load();
+            NewDividend.EnterIdentifier(GetNextName());
+            NewDividend.EnterRecordDate(dividendDateAfterCancellation);
+            NewDividend.EnterPamentIssueDate(dividendDateAfterCancellation);
+            NewDividend.TypeDividend.Select();
+            NewDividend.EnterDeclarationDate(dividendDateAfterCancellation);
+            NewDividend.AppliesToGrant.Select();
+            NewDividend.SelectGrantType(awardType);
+            NewDividend.SelectPlan(TestData.PlanName.OptionPlan);
+            NewDividend.PaymentMethodCash.Select();
+            NewDividend.SelectCalculationMethod(CalculationMethod.CashPerShare);
+            NewDividend.EnterCashAmount(0.25m);
+
+            // Open preview and check that the cancelled award does not appear
+            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, new[] { award.AwardNumber });
+            Assert.That(dividentPreviewPage.Grid.IsEmpty());
+
+            // Start creating a DEU for a date before cancellation
+            NewDividend.Load();
+            NewDividend.EnterIdentifier(GetNextName());
+            NewDividend.EnterRecordDate(dividendDateBeforeCancellation);
+            NewDividend.EnterPamentIssueDate(dividendDateBeforeCancellation);
+            NewDividend.TypeDividend.Select();
+            NewDividend.EnterDeclarationDate(dividendDateBeforeCancellation);
+            NewDividend.AppliesToGrant.Select();
+            NewDividend.SelectGrantType(awardType);
+            NewDividend.SelectPlan(TestData.PlanName.OptionPlan);
+            NewDividend.PaymentMethodCash.Select();
+            NewDividend.SelectCalculationMethod(CalculationMethod.CashPerShare);
+            NewDividend.EnterCashAmount(0.25m);
+
+            // Open preview and check that the (not yet cancelled) award appears in the list
+            dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, new[] { award.AwardNumber });
+            Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        [Priority(1)]
+        public void DontAllowToCreateDeuForForfeitedAward_TC32858()
+        {
+            var awardType = AwardType.RSU;
+            var awardDate = DateTime.Today.AddYears(-1).AddMonths(-6);
+            var terminationDate = DateTime.Today.AddDays(-10);
+            var deuDate = DateTime.Today.AddDays(-5);
+            var terminationType = TerminationType.Voluntary;
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            var terminationConfiguration = plan.TerminationConfigurations.Single(c => c.AwardType == awardType).TerminationConfigurations.Single(c => c.TerminationType == terminationType);
+            terminationConfiguration.TerminationAction = TerminationAction.Forfeit;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            var participantDetailsPage = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
+
+            // Create an award with 1 out of 4 tranches vested
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Terminate the participant (the current termination action is "Forfeit")
+            participantDetailsPage.Reload().Terminate(terminationDate, TermReason.Voluntary);
+
+            // Start creating a DEU for a date after termination
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(GetNextName());
+            NewDividend.EnterRecordDate(deuDate);
+            NewDividend.EnterPamentIssueDate(deuDate);
+            NewDividend.TypeDeu.Select();
+            NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
+            NewDividend.EnterAmount(0.25m);
+            NewDividend.EnterFmvForExerciseDate(20);
+            NewDividend.SelectDeuPlan(plan.PlanName);
+
+            // Open preview and check that the award does not appear (since it's forfeited)
+            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, new[] { award.AwardNumber });
+            Assert.That(dividentPreviewPage.Grid.IsEmpty());
+
+            // Un-terminate the participant
+            var statusHistoryDialog = participantDetailsPage.Load().OpenStatusHistory();
+            statusHistoryDialog.Items.Last().Delete();
+            statusHistoryDialog.Save();
+
+            // Open award profile and change the termination action to "Continue To Vest"
+            var awardProfilePage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            awardProfilePage.SelectTerminationAction(terminationType.ToTermReason(), TerminationAction.ContinueVest);
+            awardProfilePage.Actions.Save();
+
+            // Terminate the participant again
+            participantDetailsPage.Load().Terminate(terminationDate, terminationType.ToTermReason());
+
+            // Start creating a DEU for a date after termination
+            NewDividend.Load();
+            NewDividend.EnterIdentifier(GetNextName());
+            NewDividend.EnterRecordDate(deuDate);
+            NewDividend.EnterPamentIssueDate(deuDate);
+            NewDividend.TypeDeu.Select();
+            NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
+            NewDividend.EnterAmount(0.25m);
+            NewDividend.EnterFmvForExerciseDate(20);
+            NewDividend.SelectDeuPlan(plan.PlanName);
+
+            // Open preview and check that the award appears (since it continues to vest)
+            dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, new[] { award.AwardNumber });
+            Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        [Priority(1)]
+        public void DeuPaymentMethodSelection_TC31106()
+        {
+            var awardType = AwardType.RSU;
+            var awardDate = DateTime.Today.AddYears(-1).AddMonths(-6);
+            var terminationDate = DateTime.Today.AddDays(-10);
+            var deuDate = DateTime.Today.AddDays(-5);
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.Stock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Open award detail and set Dividend Equivalent to Stock
+            var awardProfilePage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Reload();
+            awardProfilePage.SelectDeuType(DividendEquivalentType.Stock);
+
+            // Start creating a DEU paid in cash
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(GetNextName());
+            NewDividend.EnterRecordDate(deuDate);
+            NewDividend.EnterPamentIssueDate(deuDate);
+            NewDividend.TypeDeu.Select();
+            NewDividend.SelectDeuCashPaymentMethod();
+            NewDividend.EnterCashPaymentAmountPerUnit(0.25m);
+            NewDividend.SelectDeuPlan(plan.PlanName);
+
+            // Open preview and check that the award does not appear
+            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, new[] { award.AwardNumber });
+            Assert.That(dividentPreviewPage.Grid.IsEmpty());
+
+            // Start creating a DEU paid in stock
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(GetNextName());
+            NewDividend.EnterRecordDate(deuDate);
+            NewDividend.EnterPamentIssueDate(deuDate);
+            NewDividend.TypeDeu.Select();
+            NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
+            NewDividend.EnterAmount(0.25m);
+            NewDividend.EnterFmvForExerciseDate(20);
+            NewDividend.SelectDeuPlan(plan.PlanName);
+
+            // Open preview and check that the award appears in the list
+            dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, new[] { award.AwardNumber });
+            Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
+        }
+
+        [ExcludeBrowser(Browser.Firefox)]
+        [Test]
+        [Priority(1)]
+        public void ExportInDividendPreview_TC31846()
+        {
+            var awardDate = DateTime.Today.AddYears(-1).AddMonths(-6);
+            var terminationDate = DateTime.Today.AddDays(-10);
+            var deuDate = DateTime.Today.AddDays(-5);
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            foreach (DividendEquivalentConfiguration deConfiguration in plan.DividendEquivalentConfigurations)
+                deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create two awards
+            var award1 = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, DateTime.Today.AddYears(-1).AddMonths(-6));
+            award1.AwardNumber = GetNextName();
+            award1.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award1 = TestTemporaryEntities.CreateAndGetAward(award1, true);
+            var award2 = AwardFactory.CreatePSUM(equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, DateTime.Today.AddMonths(-6));
+            award2.AwardNumber = GetNextName();
+            award2.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award2 = TestTemporaryEntities.CreateAndGetAward(award2, true);
+
+            // Start creating a DEU
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(GetNextName());
+            NewDividend.EnterRecordDate(deuDate);
+            NewDividend.EnterPamentIssueDate(deuDate);
+            NewDividend.TypeDeu.Select();
+            NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
+            NewDividend.EnterAmount(0.25m);
+            NewDividend.EnterFmvForExerciseDate(20);
+            NewDividend.SelectDeuPlan(plan.PlanName);
+
+            // Open preview and check that the two awards appear in the list
+            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            var awardNumbers = dividentPreviewPage.Grid.GetColumn(NewDividendPreview.Column.GrantNumber);
+            Assert.That(awardNumbers, Has.Exactly(2).Items);
+            Assert.That(awardNumbers, Does.Contain(award1.AwardNumber));
+            Assert.That(awardNumbers, Does.Contain(award2.AwardNumber));
+
+            // Export data and verify values in the CSV file
+            dividentPreviewPage.Grid.SelectAll();
+            var exportedData = NewDividendPreviewActions.ExportSelected();
+            Assert.That(exportedData.Rows, Has.Exactly(2).Items);
+            var row1 = exportedData.Select($"[Grant Number] = '{award1.AwardNumber}'").Single();
+            var row2 = exportedData.Select($"[Grant Number] = '{award2.AwardNumber}'").Single();
+            Assert.Multiple(() =>
+            {
+                Assert.That(row1["Name"], Is.EqualTo(equityHolder.DisplayName.Trim()));
+                Assert.That(row1["Participant ID"], Is.EqualTo(equityHolder.EquityHolderCode));
+                Assert.That(row1["Stock Incentive Plan"], Is.EqualTo(plan.PlanName));
+                Assert.That(row1["Grant Type"], Is.EqualTo(award1.AwardType.GetDescription()));
+                Assert.That(DiabloHelper.ParseDate((string)row1["Grant Date"]), Is.EqualTo(award1.GrantDate));
+                Assert.That(row2["Name"], Is.EqualTo(equityHolder.DisplayName.Trim()));
+                Assert.That(row2["Participant ID"], Is.EqualTo(equityHolder.EquityHolderCode));
+                Assert.That(row2["Stock Incentive Plan"], Is.EqualTo(plan.PlanName));
+                Assert.That(row2["Grant Type"], Is.EqualTo(award2.AwardType.GetDescription()));
+                Assert.That(DiabloHelper.ParseDate((string)row2["Grant Date"]), Is.EqualTo(award2.GrantDate));
+            });
+        }
+
+        [Test]
+        [Priority(1)]
+        public void NavigatingFromDividendToAward_TC22232()
+        {
+            var awardType = AwardType.PSSM;
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreatePSSM(equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, DateTime.Today.AddMonths(-6));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Create a dividend
+            var dividend = new Dividend
+            {
+                Identifier = GetNextName(),
+                DividendOrDividendEquivalent = DividendOrDividendEquivalent.Dividend,
+                RecordDate = award.VestingStartDate.AddMonths(1),
+                PaymentDate = award.VestingStartDate.AddMonths(1),
+                DeclarationDate = award.VestingStartDate.AddMonths(1),
+                AppliesTo = DividendAppliesTo.Grant,
+                StockOptionPlanId = plan.Id,
+                PlanName = plan.PlanName,
+                RestrictedStockTypeCode = awardType.StripPerformanceAwardType(),
+                PaymentMethod = DividendEquivalentType.Cash,
+                CalculationMethod = CalculationMethod.CashPerShare,
+                PaymentAmountPerUnit = 1.25m,
+            };
+            dividend.Transactions = ApiClient.GetDividendPreview(dividend);
+            TestTemporaryEntities.CreateDividend(dividend);
+
+            // Find the dividend on the Summary page
+            DividendsAndDeusSummary.Reload();
+            DividendsAndDeusSummary.Grid.FilterReset();
+            DividendsAndDeusSummary.Grid.FilterBy("DIV/DE IDENTIFIER", dividend.Identifier);
+            Assert.That(DividendsAndDeusSummary.Grid.Count, Is.EqualTo(1));
+
+            // Open the dividend detail page
+            var dividendPage = DividendsAndDeusSummary.OpenFirst();
+            Assert.That(dividendPage.Grid.Count, Is.EqualTo(1));
+
+            // Click on the award in the list and check that the award profile page opens in a new tab
+            var newHandle = new PopupWindowFinder(Driver, TimeSpan.FromSeconds(10)).Invoke(() => dividendPage.Grid.ClickRow(0));
+            Driver.SwitchTo().Window(newHandle);
+            var awardProfilePage = new GrantDetailsProfile(Driver).Load();
+            Assert.That(awardProfilePage.GrantNumber, Is.EqualTo(award.AwardNumber));
+        }
+
+        [Test]
+        [Priority(1)]
+        public void CashDEUWhenSetToVestedOnly_TC34391()
+        {
+            var awardDate = DateTime.Today.AddYears(-1).AddMonths(-1);
+            var recordDate = DateTime.Today.AddMonths(1);
+            var paymentDate = recordDate.AddDays(15);
+            var sharesGranted = 1000;
+            var expectedUnitsHeld = "250";
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            plan.DividendEquivalentConfigurations.Single(x => x.AwardType == AwardType.RSU).DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesGranted;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            ProcessRsEventsPage.Load();
+            ProcessRsEventsPage.SelectEventType(ProcessRsEventsPage.RsEventTypes.VestWithRelease);
+            ProcessRsEventsPage.EnterGrantNumber(award.AwardNumber);
+            ProcessRsEventsPage.EnterVestStartDate("");
+            ProcessRsEventsPage.EnterVestEndDate("");
+            ProcessRsEventsPage.ViewRecords();
+            ProcessRsEventsPage.Grid.SelectRow(0);
+            ProcessRsEventsPage.Actions.ProcessSelectedAndConfirm();
+
+            NewDividend.Load();
+            NewDividend.EnterIdentifier(GetNextName());
+            NewDividend.EnterRecordDate(recordDate);
+            NewDividend.EnterPamentIssueDate(paymentDate);
+            NewDividend.TypeDeu.Select();
+            NewDividend.CalculateCashDesOnVestedOnly.Select();
+            NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
+            Assert.That(NewDividend.CalculateCashDesOnVestedOnly.Selected, Is.False);
+            NewDividend.SelectDeuCashPaymentMethod();
+            NewDividend.EnterCashPaymentAmountPerUnit(10);
+            NewDividend.CalculateCashDesOnVestedOnly.Select();
+            var preview = NewDividendActions.PreviewDividendDeuCreation();
+            preview.Grid.FilterBy(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
+            var row = preview.Grid.GetRow(0);
+            Assert.That(row[NewDividendPreview.Column.SharesUnitsHeld], Is.EqualTo(expectedUnitsHeld));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void DeuPreview_TC29287()
+        {
+            var awardType = AwardType.RSU;
+            var awardDate = DateTime.Today.AddYears(-1).AddMonths(-6);
+            var deuDate = DateTime.Today.AddDays(-5);
+            var sharesGranted = 132;
+            var expectedUnvestedShares = sharesGranted * 3 / 4; // 1 of 4 tranches will be vested on the payment date
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesGranted;
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Start creating a DEU paid in cash
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(GetNextName());
+            NewDividend.EnterRecordDate(deuDate);
+            NewDividend.EnterPamentIssueDate(deuDate);
+            NewDividend.TypeDeu.Select();
+            NewDividend.SelectDeuCashPaymentMethod();
+            NewDividend.EnterCashPaymentAmountPerUnit(0.25m);
+            NewDividend.SelectDeuPlan(plan.PlanName);
+
+            // Open preview and check the fields
+            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            Assert.That(dividentPreviewPage.TotalDivDetoBeProcesseedAsInteger, Is.EqualTo(1));
+            Assert.That(dividentPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(expectedUnvestedShares));
+        }
+
+        [Test]
+        [Priority(1)]
+        public void DeuIdentifierCharacterLimit_TC34392()
+        {
+            const int characterLimit = 25;
+
+            var awardDate = DateTime.Today.AddDays(-14);
+            var overlyLongDividendName = GetNextName();
+            overlyLongDividendName += new string('a', characterLimit + 1 - overlyLongDividendName.Length);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            foreach (var deConfiguration in plan.DividendEquivalentConfigurations)
+                deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateRSU(TestData.EquityHolderId.Aveers, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(overlyLongDividendName);
+            var truncatedDividendName = NewDividend.Identifier;
+            Assert.That(truncatedDividendName, Is.EqualTo(overlyLongDividendName.Substring(0, characterLimit)));
+
+            NewDividend.EnterRecordDate(DateTime.Today);
+            NewDividend.EnterPamentIssueDate(DateTime.Today);
+            NewDividend.TypeDeu.Select();
+            NewDividend.SelectDeuCashPaymentMethod();
+            NewDividend.EnterCashPaymentAmountPerUnit(0.35m);
+            NewDividend.SelectDeuPlan(plan.PlanName);
+            var dividentPreviewPage = NewDividend.Actions.PreviewDividendDeuCreation();
+            Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
+            dividentPreviewPage.ProcessAll();
+
+            TestTemporaryEntities.QueueDividendEquivalentDeletion(truncatedDividendName);
+
+            DividendsAndDeusSummary.Grid.FilterReset();
+            DividendsAndDeusSummary.Grid.FilterBy("DIV/DE IDENTIFIER", truncatedDividendName);
+            Assert.That(DividendsAndDeusSummary.Grid.Count, Is.EqualTo(1));
+        }
+
+        [TestCase(36584, false)]
+        [TestCase(36585, true)]
+        [Priority(2)]
+        public void NoDuplicateDividendsAreCreated(int tc, bool isCash)
+        {
+            var date = new DateTime(2018, 10, 1);
+            var dividendIdentifier = GetNextName();
+
+            var award = AwardFactory.CreateRSA(TestData.EquityHolderId.Aveers, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.FourYear25, date.AddMonths(-1));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(dividendIdentifier);
+            NewDividend.EnterRecordDate(date);
+            NewDividend.EnterPamentIssueDate(date);
+            NewDividend.TypeDividend.Select();
+            NewDividend.EnterDeclarationDate(date);
+            NewDividend.AppliesToGrant.Select();
+            if (isCash)
+            {
+                NewDividend.PaymentMethodCash.Select();
+                NewDividend.SelectCalculationMethod(CalculationMethod.CashPerShare);
+                NewDividend.EnterCashAmount(0.25m);
+            }
+            else
+            {
+                NewDividend.PaymentMethodStock.Select();
+                NewDividend.EnterTaxableCompFMV(10);
+                NewDividend.SelectRounding(RoundingRule.Standard54);
+                NewDividend.SelectCalculationMethod(CalculationMethod.CashPerShare);
+                NewDividend.EnterCashAmount(0.25m);
+                NewDividend.CalculationPriceUnderlyingSharesPurchasePrice.Select();
+            }
+
+            var dividentPreviewPage = NewDividend.Actions.PreviewDividendDeuCreation();
+            Assert.That(dividentPreviewPage.Grid.Count, Is.Positive);
+
+            var planNameAndAwardNumberList = dividentPreviewPage.Grid.GetData().AsEnumerable().Select(r => new Tuple<string, string>(r.StringField(NewDividendPreview.Column.StockIncentivePlan), r.StringField(NewDividendPreview.Column.GrantNumber)));
+            var hasDuplicates = planNameAndAwardNumberList.Count() != new HashSet<Tuple<string, string>>(planNameAndAwardNumberList).Count();
+            Assert.That(hasDuplicates, Is.False, "The award list has duplicate rows");
+
+            dividentPreviewPage.Grid.FilterBy(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
+            Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
+
+            dividentPreviewPage.Grid.SelectAllWhere(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
+            dividentPreviewPage.Actions.ProcessSelected();
+
+            TestTemporaryEntities.QueueDividendDeletion(dividendIdentifier);
+
+            DividendsAndDeusSummary.Load();
+            DividendsAndDeusSummary.Grid.FilterReset();
+            DividendsAndDeusSummary.Grid.FilterBy(Column.DivDeIdentifier, dividendIdentifier);
+            Assert.That(DividendsAndDeusSummary.Grid.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void CreatingDividend_TC37594()
+        {
+            var dividendName = GetNextName();
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateRSA(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.FourYear25, DateTime.Today.AddYears(-2));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Create a DEU
+            NewDividend.Reload();
+            var dividentPreviewPage = NewDividend.CreateCashDividend(dividendName, DateTime.Today, DateTime.Today, DateTime.Today, TestData.SecurityName.OptionShares, 2.5m, 33);
+            dividentPreviewPage.ProcessParticipant(equityHolder.LastName);
+
+            // Find the created DEU on the Summary page
+            DividendsAndDeusSummary.Load();
+            DividendsAndDeusSummary.Grid.FilterReset();
+            DividendsAndDeusSummary.Grid.FilterBy(Column.DivDeIdentifier, dividendName);
+            Assert.That(DividendsAndDeusSummary.Grid.Count, Is.EqualTo(1));
+        }
+    }
+}

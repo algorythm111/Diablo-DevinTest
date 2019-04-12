@@ -1,0 +1,11 @@
+﻿<div >
+
+    <div class="row" style="height: 500px">
+        <div class="col-sm-9" ng-if="ctrl.ready">
+            <nvd3 options="ctrl.options" data="ctrl.data"></nvd3>
+        </div>
+        <div class="col-sm-9 ericOverlay" ng-show="!ctrl.ready">
+
+        </div>
+    </div>
+</div>

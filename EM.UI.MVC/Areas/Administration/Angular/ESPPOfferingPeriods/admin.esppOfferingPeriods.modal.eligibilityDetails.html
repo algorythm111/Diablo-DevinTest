@@ -1,0 +1,295 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title" ng-if="ctrl.isCreatingNew">New Eligibility</h3>
+    <h3 class="modal-title" ng-if="!ctrl.isCreatingNew">Eligibility Details</h3>
+
+    <modal-alert class="borderless"></modal-alert>
+
+</div>
+<div class="modal-body" ng-form="eligibilityForm">
+
+    <treasure-overlay-spinner active="ctrl.isLoadingModal">
+
+        <div class="row">
+            <div class="col-sm-4">
+                You must choose an enrollment period first.
+            </div>
+        </div>
+
+        <div class="row">
+
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="enrollmentPeriodNumber">ENROLLMENT PERIOD NUMBER</label>
+                    <select class="form-control input-sm" id="enrollmentPeriodNumber" name="enrollmentPeriodNumber" element-modifier="inputValModifier" required ng-model="ctrl.eligibility.enrollmentPeriod.enrollmentNumber"
+                            ng-change="ctrl.checkEnrollmentPeriod()" ng-options="option.enrollmentNumber as option.periodRange for option in ctrl.eligibilityOptions.enrollmentPeriodOptions">
+                        <option value=""></option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label for="eligibilityDate" class="form-label">ELIGIBILITY DATE</label>
+                    <date-picker-input input-id="eligibilityDate" input-name="eligibilityDate" date-model="ctrl.eligibility.eligibilityDate"></date-picker-input>
+                </div>
+            </div>
+
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label for="status" class="form-label">ELIGIBILITY STATUS</label>
+                    <select class="form-control input-sm" id="status" name="status" element-modifier="inputValModifier" ng-model="ctrl.eligibility.eligibilityStatus" required
+                            ng-options="option as option for option in ctrl.eligibilityOptions.statusOptions"></select>
+                </div>
+            </div>
+
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label for="esppContributionGroup" class="form-label">ESPP CONTRIBUTION GROUP</label>
+                    <select class="form-control input-sm" id="esppContributionGroup" name="esppContributionGroup" required element-modifier="inputValModifier" ng-model="ctrl.eligibility.contributionGroup"
+                            ng-options="option as option for option in ctrl.eligibilityOptions.contributionGroupOptions"></select>
+                </div>
+            </div>
+
+        </div>
+
+        <hr />
+
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label class="control-label profile-label" for="participants">PARTICIPANT</label>
+                    <input type="text"
+                           id="participants"
+                           required
+                           element-modifier="inputValModifier"
+                           ng-model="ctrl.participantSearchName"
+                           placeholder="Search Participant ID or Name"
+                           uib-typeahead="eq as eqhTypeAheadLabel(eq) for eq in ctrl.offeringPeriodsSvc.getEligibilityParticipantList($viewValue, ctrl.eligibility.enrollmentPeriodId)"
+                           typeahead-loading="ctrl.loadingparticipant"
+                           typeahead-no-results="ctrl.noparticipantFound"
+                           typeahead-wait-ms="500"
+                           typeahead-min-length="1"
+                           typeahead-append-to-body="false"
+                           fixed-position-top="47"
+                           typeahead-select-on-blur="false"
+                           typeahead-on-select="ctrl.pickparticipant($item, $model, $label, $event)"
+                           typeahead-input-formatter="ctrl.participantTypeAheadFormat($model)"
+                           ng-focus="ctrl.isOnFocus = true"
+                           ng-blur="ctrl.resetToSuccessfulSearch()"
+                           class="form-control"
+                           tabindex="1"
+                           ng-disabled="!ctrl.enrollmentPeriodSelected"
+                           ng-if="ctrl.isParticipantEditable">
+                    <div ng-if="!ctrl.isParticipantEditable">
+                        {{ctrl.participantSearchName}}
+                        <i class="fa fa-pencil-square-o" aria-hidden="true" ng-click="ctrl.startEditingParticipant()"></i>
+                    </div>
+                    <div>
+                        <div ng-show="ctrl.isOnFocus && ctrl.loadingparticipant">
+                            <i class="fa fa-circle-o-notch fa-spin"></i> Searching For Participants...
+                        </div>
+                        <div ng-show="ctrl.isOnFocus && ctrl.noparticipantFound">
+                            <i class="glyphicon glyphicon-remove"></i> No Results Found
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                OR
+            </div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="Name">FIRSTNAME</label>
+                    <input type="text" class="form-control input-sm" name="FirstName" id="FirstName" element-modifier="inputValModifier" required ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.firstName" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="Name">MIDDLENAME</label>
+                    <input type="text" class="form-control input-sm" name="MiddleName" id="MiddleName" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.middleName" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="Name">LASTNAME</label>
+                    <input type="text" class="form-control input-sm" name="LastName" id="LastName" element-modifier="inputValModifier" required ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.lastName" />
+                </div>
+            </div>
+
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label for="TaxId" class="form-label">TAX ID</label>
+                    <input type="text" class="form-control input-sm" name="TaxId" id="TaxId" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.taxId" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="Name">ADDRESS1</label>
+                    <input type="text" class="form-control input-sm" name="Address1" id="Address1" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.address1" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="Name">ADDRESS2</label>
+                    <input type="text" class="form-control input-sm" name="Address2" id="Address2" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.address2" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="Name">ADDRESS3</label>
+                    <input type="text" class="form-control input-sm" name="Address3" id="Address3" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.address3" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="Name">DISTRICT / REGION</label>
+                    <select id="districtOrRegion" ng-model="ctrl.eligibility.districtOrRegion" class="form-control input-sm" ng-disabled="!ctrl.enrollmentPeriodSelected"
+                            ng-options="group.value  as group.value for group in ctrl.districtOrRegion" tabindex="1"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="city">CITY</label>
+                    <input type="text" class="form-control input-sm" name="city" id="city" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.city" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="stateOrProvince">STATE / PROVINCE</label>
+                    <select id="stateOrProvince" ng-model="ctrl.eligibility.stateOrProvince" class="form-control input-sm" ng-disabled="!ctrl.enrollmentPeriodSelected"
+                            ng-options="group.value as group.value for group in ctrl.stateOrProvince" tabindex="1"></select>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="PostalCode">ZIP CODE / POSTAL CODE</label>
+                    <input type="text" class="form-control input-sm" name="PostalCode" id="PostalCode" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.postalCode" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="Country">COUNTRY</label>
+                    <select id="countryCode" ng-model="ctrl.eligibility.countryCode" class="form-control input-sm" ng-disabled="!ctrl.enrollmentPeriodSelected"
+                            ng-options="group.value  as group.value for group in ctrl.countryCode" tabindex="1"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <div class="form form-group">
+                        <label class="control-label">PARTICIPANT ID</label>
+                        <div class="input-group">
+                            <input id="participantId" type="text" class="input-sm form-control z-index-default" isrequired="true" element-modifier="inputValModifier"
+                                   ng-model="ctrl.latestEqhCodeBuffer" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible" />
+                            <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealEqhCode()" ng-if="ctrl.showIcon">
+                                <span ng-class="{'glyphicon glyphicon-eye-open': ctrl.eqhCodeVisible, 'glyphicon glyphicon-eye-close': !ctrl.eqhCodeVisible}"
+                                      aria-hidden="true"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label for="exerciseTaxTreatment" class="form-label">EXERCISE TAX TREATMENT</label>
+                    <select class="form-control input-sm" id="exerciseTaxTreatment" name="exerciseTaxTreatment" element-modifier="inputValModifier" required ng-model="ctrl.eligibility.exerciseTaxTreatment"
+                            ng-disabled="!ctrl.enrollmentPeriodSelected" ng-options="option as option for option in ctrl.eligibilityOptions.exerciseTaxTreatmentOptions">
+                        <option value=""></option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label for="relationshiptoCompanyCode" class="form-label">RELATIONSHIP TO COMPANY</label>
+                    <select class="form-control input-sm" id="relationshiptoCompanyCode" name="relationshiptoCompanyCode" element-modifier="inputValModifier" required ng-model="ctrl.eligibility.relationshiptoCompanyCode"
+                            ng-disabled="!ctrl.enrollmentPeriodSelected" ng-options="option as option for option in ctrl.eligibilityOptions.relationshipToCompanyOptions">
+                        <option value=""></option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="emailAddress">EMAIL ADDRESS</label>
+                    <input type="text" class="form-control input-sm" name="emailAddress" id="emailAddress" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.emailAddress" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="birthDate">BIRTH DATE</label>
+                    <date-picker-input input-id="birthDate" input-name="birthDate" ng-disabled="!ctrl.enrollmentPeriodSelected" date-model="ctrl.eligibility.birthDate" is-required="true" ></date-picker-input>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="hireDate">HIRE DATE</label>
+                    <date-picker-input input-id="hireDate" input-name="hireDate" ng-disabled="!ctrl.enrollmentPeriodSelected" date-model="ctrl.eligibility.hireDate" is-required="true" ></date-picker-input>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="lineItem">LINE ITEM</label>
+                    <input type="text" class="form-control input-sm" name="lineItem" id="lineItem" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.lineItem" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="userCode1">USER CODE1</label>
+                    <input type="text" class="form-control input-sm" name="userCode1" id="userCode1" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.userCode1" />
+                </div>
+            </div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group" ng-if="ctrl.userAuthenticationFields[0].value !=null">
+                    <label class="form-label" for="authUserDefinedField1">{{ctrl.userAuthenticationFields[0].value}}</label>
+                    <input type="text" class="form-control input-sm" name="authUserDefinedField1" id="authUserDefinedField1" required element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.authUserDefinedField1" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group" ng-if="ctrl.userAuthenticationFields[1].value !=null">
+                    <label class="form-label" for="authUserDefinedField2">{{ctrl.userAuthenticationFields[1].value}}</label>
+                    <input type="text" class="form-control input-sm" name="authUserDefinedField2" id="authUserDefinedField2" required element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.authUserDefinedField2" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group" ng-if="ctrl.userAuthenticationFields[2].value !=null">
+                    <label class="form-label" for="authUserDefinedField3">{{ctrl.userAuthenticationFields[2].value}}</label>
+                    <input type="text" class="form-control input-sm" name="authUserDefinedField3" id="authUserDefinedField3" required element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.authUserDefinedField3" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group" ng-if="ctrl.userAuthenticationFields[3].value !=null">
+                    <label class="form-label" for="authUserDefinedField4">{{ctrl.userAuthenticationFields[3].value}}</label>
+                    <input type="text" class="form-control input-sm" name="authUserDefinedField4" id="authUserDefinedField4" required element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.authUserDefinedField4" />
+                </div>
+            </div>
+        </div>
+
+    </treasure-overlay-spinner>
+</div>
+
+<!-- modal footer -->
+<div class="modal-footer">
+    <div class="row">
+        <div class="col-sm-offset-8 col-sm-2 no-padding-right">
+            <button class="btn btn-primary btn-block" ng-click="ctrl.save()" ng-disabled="ctrl.isLoadingModal">SAVE</button>
+        </div>
+
+        <div class="col-sm-2">
+            <button class="btn btn-block" ng-click="ctrl.cancel()">CANCEL</button>
+        </div>
+    </div>
+</div>

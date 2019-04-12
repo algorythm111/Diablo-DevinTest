@@ -1,0 +1,117 @@
+﻿<div class="container-fluid">
+    <div class="row title-bar">
+        <div class="col-sm-3 pull-left">
+            <h1>
+                <a class="disabled-gray" ui-sref="Transactions.SecurityTransactions" ui-sref-opts="{reload: true}">Transactions</a>
+                <i class="fa fa-angle-right disabled-gray"></i>
+                <span>Repurchase Selected Shares</span>
+            </h1>
+        </div>
+        <div class="col-sm-6">
+            <form-alert class="borderless"></form-alert>
+        </div>
+        <div class="col-sm-2 pull-right">
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+</div>
+<div ng-form="repurchaseSharesForm">
+    <div class="container top-buffer">
+        <treasure-overlay-spinner active="!ctrl.transactionSvc.isInitialized.initialized">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="row left-buffer">
+                                <div class="form-group form-inline col-sm-2">
+                                    <label class="form-label" for="repurchaseDate">Enter Purchase Date</label>
+                                    <date-picker-input input-id="repurchaseDate" input-name="repurchaseDate"
+                                                       date-model="ctrl.repurchaseDate" is-required="true">
+                                    </date-picker-input>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <label class="form-label">
+                                        Name
+                                    </label>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label class="form-label">
+                                        Participant ID
+                                    </label>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label class="form-label">
+                                        Certificate Number
+                                    </label>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label class="form-label">
+                                        Existing Shares
+                                    </label>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label class="form-label">
+                                        Shares to Repurchase
+                                    </label>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label class="form-label">
+                                        Repurchase Price
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="row" ng-repeat="transaction in ctrl.selectedTransactions">
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <label class="form-label"></label>
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="transaction.registeredOwner.displayName"/>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <label class="form-label"></label>
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="transaction.registeredOwner.equityHolderCode"/>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <label class="form-label"></label>
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="transaction.certificateNumber"/>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <label class="form-label"></label>
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="transaction.sharesIssued"/>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form-group form">
+                                        <label class="form-label"></label>
+                                        <input type="text" class="form-control input-sm" ng-model="transaction.sharesToRepurchase" required="required"
+                                               format-numbers min="1" max="{{transaction.sharesIssued}}"
+                                               element-modifier="inputValModifier"/>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form-group">
+                                        <label class="form-label"></label>
+                                        <input type="text" class="form-control input-sm" ng-model="transaction.repurchasePrice" 
+                                               required="required" element-modifier="inputValModifier" format-numbers/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </treasure-overlay-spinner>
+
+    </div>
+</div>
+
+

@@ -1,0 +1,996 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\NUnit3TestAdapter.3.13.0\build\net35\NUnit3TestAdapter.props" Condition="Exists('..\packages\NUnit3TestAdapter.3.13.0\build\net35\NUnit3TestAdapter.props')" />
+  <Import Project="..\packages\NUnit.3.11.0\build\NUnit.props" Condition="Exists('..\packages\NUnit.3.11.0\build\NUnit.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectTypeGuids>{3AC096D0-A1C2-E12C-1390-A8335801FDAB};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <ProjectGuid>{A1C9B0ED-F568-42A9-96C1-F983271D67FD}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>EM.Tests.UI</RootNamespace>
+    <AssemblyName>EM.Tests.UI</AssemblyName>
+    <TargetFrameworkVersion>v4.7.1</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <CodeAnalysisRuleSet>
+    </CodeAnalysisRuleSet>
+    <LangVersion>6</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>
+    </CodeAnalysisRuleSet>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
+      <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
+    </Reference>
+    <Reference Include="ComponentSpace.SAML2, Version=2.4.0.11, Culture=neutral, PublicKeyToken=7c51d97b3a0a8ff9, processorArchitecture=MSIL" />
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="FluentValidation, Version=6.1.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\FluentValidation.6.1.0.0\lib\Net45\FluentValidation.dll</HintPath>
+    </Reference>
+    <Reference Include="ICSharpCode.SharpZipLib, Version=0.86.0.518, Culture=neutral, PublicKeyToken=1b03e6acf1164f73, processorArchitecture=MSIL">
+      <HintPath>..\packages\SharpZipLib.0.86.0\lib\20\ICSharpCode.SharpZipLib.dll</HintPath>
+    </Reference>
+    <Reference Include="log4net, Version=1.2.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
+      <HintPath>..\packages\log4net.2.0.5\lib\net45-full\log4net.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.Core">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.Core.2.2.1\lib\net45\Microsoft.AspNet.Identity.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.EntityFramework">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.EntityFramework.2.2.1\lib\net45\Microsoft.AspNet.Identity.EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.QualityTools.Testing.Fakes, Version=12.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="Microsoft.VisualStudio.QualityTools.UnitTestFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=7.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.7.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="nunit.framework, Version=3.11.0.0, Culture=neutral, PublicKeyToken=2638cd05610744eb, processorArchitecture=MSIL">
+      <HintPath>..\packages\NUnit.3.11.0\lib\net45\nunit.framework.dll</HintPath>
+    </Reference>
+    <Reference Include="Oracle.ManagedDataAccess, Version=4.122.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <HintPath>..\packages\Oracle.ManagedDataAccess.12.2.1100\lib\net40\Oracle.ManagedDataAccess.dll</HintPath>
+    </Reference>
+    <Reference Include="Oracle.ManagedDataAccess.EntityFramework, Version=6.122.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <HintPath>..\packages\Oracle.ManagedDataAccess.EntityFramework.12.2.1100\lib\net45\Oracle.ManagedDataAccess.EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationFramework" />
+    <Reference Include="SimpleInjector, Version=3.1.5.0, Culture=neutral, PublicKeyToken=984cb50dea722e99, processorArchitecture=MSIL">
+      <HintPath>..\packages\SimpleInjector.3.1.5\lib\net45\SimpleInjector.dll</HintPath>
+    </Reference>
+    <Reference Include="SimpleInjector.Extensions.ExecutionContextScoping, Version=3.1.5.0, Culture=neutral, PublicKeyToken=984cb50dea722e99, processorArchitecture=MSIL">
+      <HintPath>..\packages\SimpleInjector.Extensions.ExecutionContextScoping.3.1.5\lib\net45\SimpleInjector.Extensions.ExecutionContextScoping.dll</HintPath>
+    </Reference>
+    <Reference Include="SimpleInjector.Extensions.LifetimeScoping, Version=3.1.5.0, Culture=neutral, PublicKeyToken=984cb50dea722e99, processorArchitecture=MSIL">
+      <HintPath>..\packages\SimpleInjector.Extensions.LifetimeScoping.3.1.5\lib\net40-client\SimpleInjector.Extensions.LifetimeScoping.dll</HintPath>
+    </Reference>
+    <Reference Include="SimpleInjector.Integration.WebApi, Version=3.1.5.0, Culture=neutral, PublicKeyToken=984cb50dea722e99, processorArchitecture=MSIL">
+      <HintPath>..\packages\SimpleInjector.Integration.WebApi.3.1.5\lib\net45\SimpleInjector.Integration.WebApi.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.Linq" />
+    <Reference Include="System.Diagnostics.DiagnosticSource, Version=4.0.1.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Diagnostics.DiagnosticSource.4.3.0\lib\net46\System.Diagnostics.DiagnosticSource.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IO, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Linq, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Linq.4.1.0\lib\net463\System.Linq.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Linq.Expressions, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Linq.Expressions.4.1.0\lib\net463\System.Linq.Expressions.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Management" />
+    <Reference Include="System.Net.Http, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Net.Http.4.3.0\lib\net46\System.Net.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http.Formatting, Version=5.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.3\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http.WebRequest" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Reflection, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Reflection.4.1.0\lib\net462\System.Reflection.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.4.3.0\lib\net462\System.Runtime.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Extensions, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.Extensions.4.1.0\lib\net462\System.Runtime.Extensions.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security" />
+    <Reference Include="System.Security.Cryptography.Algorithms, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Algorithms.4.3.0\lib\net463\System.Security.Cryptography.Algorithms.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Encoding, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Encoding.4.3.0\lib\net46\System.Security.Cryptography.Encoding.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Primitives, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Primitives.4.3.0\lib\net46\System.Security.Cryptography.Primitives.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.X509Certificates, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.X509Certificates.4.3.0\lib\net461\System.Security.Cryptography.X509Certificates.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Http, Version=5.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Core.5.2.3\lib\net45\System.Web.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+    <Reference Include="WebDriver, Version=3.141.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Selenium.WebDriver.3.141.0\lib\net45\WebDriver.dll</HintPath>
+    </Reference>
+    <Reference Include="WebDriver.Support, Version=3.141.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Selenium.Support.3.141.0\lib\net45\WebDriver.Support.dll</HintPath>
+    </Reference>
+    <Reference Include="WindowsBase" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Admin\Grants\CancellationDialog.cs" />
+    <Compile Include="Admin\Grants\CreateGrantFractionalShares.cs" />
+    <Compile Include="Admin\Grants\EditAward.cs" />
+    <Compile Include="Admin\Grants\CreateAward.cs" />
+    <Compile Include="Admin\Grants\EditCpsu.cs" />
+    <Compile Include="Admin\Grants\EditGrantFractionalShares.cs" />
+    <Compile Include="Admin\Grants\EditPnq.cs" />
+    <Compile Include="Admin\Grants\EditPsub.cs" />
+    <Compile Include="Admin\Grants\EditPss.cs" />
+    <Compile Include="Admin\Grants\EditPsu.cs" />
+    <Compile Include="Admin\Grants\EditRsu.cs" />
+    <Compile Include="Admin\Grants\GrantOverrides.cs" />
+    <Compile Include="Admin\Grants\GrantSuffix.cs" />
+    <Compile Include="Admin\Grants\GrantsFilter.cs" />
+    <Compile Include="Admin\Grants\EditRsp.cs" />
+    <Compile Include="Admin\Grants\EditCrsu.cs" />
+    <Compile Include="Admin\Grants\GrantOverridesMultipleCompanies.cs" />
+    <Compile Include="Admin\Communications\DocumentLibraryList.cs" />
+    <Compile Include="Admin\Communications\DocumentLibraryCreate.cs" />
+    <Compile Include="Admin\Communications\DownloadDocument.cs" />
+    <Compile Include="Admin\Communications\NotificationCenter.cs" />
+    <Compile Include="Admin\Communications\OnlineGrantCommunicationsTests.cs" />
+    <Compile Include="Admin\Grants\AutomaticIsoSplit.cs" />
+    <Compile Include="Admin\Grants\Cancellation.cs" />
+    <Compile Include="Admin\Grants\CreateAwardDefaults.cs" />
+    <Compile Include="Admin\Grants\CreateGrant4y25.cs" />
+    <Compile Include="Admin\Grants\CreateGrantMultipleEmployees.cs" />
+    <Compile Include="Admin\Grants\CreateGrantProcessEvent.cs" />
+    <Compile Include="Admin\Grants\CreateNqso.cs" />
+    <Compile Include="Admin\Grants\GranteesFilter.cs" />
+    <Compile Include="Admin\Grants\GrantListExport.cs" />
+    <Compile Include="Admin\Grants\GrantReplace.cs" />
+    <Compile Include="Admin\Grants\GrantList.cs" />
+    <Compile Include="Admin\Grants\GrantMisc.cs" />
+    <Compile Include="Admin\Grants\NewGrantWizard.cs" />
+    <Compile Include="Admin\Grants\PriceFromGrant.cs" />
+    <Compile Include="Admin\Grants\Termination.cs" />
+    <Compile Include="Admin\Grants\TerminationActionOverrides.cs" />
+    <Compile Include="Admin\Grants\TerminationSettings.cs" />
+    <Compile Include="Admin\Grants\VestingScheduleEdit.cs" />
+    <Compile Include="Admin\Grants\VestingSchedules.cs" />
+    <Compile Include="Admin\Participants\ParticipantTerminate.cs" />
+    <Compile Include="Admin\Participants\Participant10PctShareholder.cs" />
+    <Compile Include="Admin\Participants\ParticipantBulkEdit.cs" />
+    <Compile Include="Admin\Status\BrokerExportUBS.cs" />
+    <Compile Include="Admin\Status\BrokerIntegration.cs" />
+    <Compile Include="Admin\Status\ExerciseApprovals.cs" />
+    <Compile Include="Admin\Status\StatusOrders.cs" />
+    <Compile Include="Admin\Status\UploadStatus.cs" />
+    <Compile Include="Admin\Transactions\Acceleration\Acceleration2To1.cs" />
+    <Compile Include="Admin\Transactions\Acceleration\Acceleration4To2.cs" />
+    <Compile Include="Admin\Transactions\Acceleration\AccelerationSingleTranche.cs" />
+    <Compile Include="Admin\Transactions\Acceleration\AccelerationTermination.cs" />
+    <Compile Include="Admin\Transactions\BankingCycleEventList.cs" />
+    <Compile Include="Admin\Transactions\DividendsAndDeus.cs" />
+    <Compile Include="Admin\Transactions\EquityTransactionsDelete.cs" />
+    <Compile Include="Admin\Transactions\NewOptionExercise.cs" />
+    <Compile Include="Admin\Transactions\OptionTransactions\ExerciseCsarTests.cs" />
+    <Compile Include="Admin\Transactions\OptionTransactions\ExerciseIsoTests.cs" />
+    <Compile Include="Admin\Transactions\OptionTransactions\ExerciseIsoAsNqsoTests.cs" />
+    <Compile Include="Admin\Transactions\OptionTransactions\ExercisePnqBankingTests.cs" />
+    <Compile Include="Admin\Transactions\OptionTransactions\ExerciseNqsoBankingSo.cs" />
+    <Compile Include="Admin\Transactions\OptionTransactions\ExerciseNqsoTests.cs" />
+    <Compile Include="Admin\Transactions\OptionTransactions\OptionExerciseFractionalShares.cs" />
+    <Compile Include="Admin\Transactions\OptionTransactions\OptionExerciseMisc.cs" />
+    <Compile Include="Admin\Transactions\OptionTransactions\OptionExercise.cs" />
+    <Compile Include="Admin\Transactions\OptionTransactions\ExercisePnqTests.cs" />
+    <Compile Include="Admin\Transactions\OptionTransactions\ExerciseSsarTests.cs" />
+    <Compile Include="Admin\Transactions\PerformanceBanking\CpsuPayout.cs" />
+    <Compile Include="Admin\Transactions\PnqVestingEventsList.cs" />
+    <Compile Include="Admin\Transactions\RestrictedTransactions\RetirementEligibility.cs" />
+    <Compile Include="Admin\Transactions\RestrictedTransactions\RsPortalTaxElection.cs" />
+    <Compile Include="Admin\Transactions\SecurityIssuance.cs" />
+    <Compile Include="Admin\Transactions\SecurityIssuanceFractionalShares.cs" />
+    <Compile Include="Admin\Transactions\SecurityTransactionsListTests.cs" />
+    <Compile Include="Admin\Transactions\SeedCapital\SeedCapitalIssuances.cs" />
+    <Compile Include="Admin\Transactions\Taxes\TaxItemsDeleteMultiple.cs" />
+    <Compile Include="Admin\Transactions\Taxes\TransactionsMisc.cs" />
+    <Compile Include="Admin\Transactions\TaxPayment\Blackout.cs" />
+    <Compile Include="Admin\Transactions\TaxPayment\Normal.cs" />
+    <Compile Include="Admin\Transactions\TaxPayment\TaxPaymentMethods.cs" />
+    <Compile Include="Admin\Transactions\TaxPayment\TaxPaymentMethodsNormalRelease.cs" />
+    <Compile Include="Admin\Transactions\WarrantTests.cs" />
+    <Compile Include="Api\DividendControllerTest.cs" />
+    <Compile Include="Api\AccountControllerTest.cs" />
+    <Compile Include="Api\DocumentControllerTest.cs" />
+    <Compile Include="Api\EncryptedFields.cs" />
+    <Compile Include="Api\LookupControllerTest.cs" />
+    <Compile Include="Api\CompanyControllerTest.cs" />
+    <Compile Include="Api\AccountingControllerTest.cs" />
+    <Compile Include="Api\AwardControllerTest.cs" />
+    <Compile Include="Api\EquityHolderControllerTest.cs" />
+    <Compile Include="Api\PlanControllerTest.cs" />
+    <Compile Include="Api\EsppControllerTest.cs" />
+    <Compile Include="Api\ReportControllerTest.cs" />
+    <Compile Include="Api\StaticFiles.cs" />
+    <Compile Include="Api\UserAccountControllerTest.cs" />
+    <Compile Include="Api\TransactionControllerTest.cs" />
+    <Compile Include="Api\SecuritiesControllerTest.cs" />
+    <Compile Include="Api\TaxControllerTest.cs" />
+    <Compile Include="Baml\BamlTheme.cs" />
+    <Compile Include="Espp\AllogeneTests.cs" />
+    <Compile Include="Espp\EsppMisc.cs" />
+    <Compile Include="Espp\EsppDispositions.cs" />
+    <Compile Include="Espp\EsppEligibility.cs" />
+    <Compile Include="Espp\EsppForfeiturePercentage.cs" />
+    <Compile Include="Espp\EsppPlanCreateDelete.cs" />
+    <Compile Include="Espp\EsppLookups.cs" />
+    <Compile Include="Espp\EsppPlans.cs" />
+    <Compile Include="Espp\EsppPurchases.cs" />
+    <Compile Include="Espp\EsppParticipants.cs" />
+    <Compile Include="Espp\EsppParticipantPortalConfig.cs" />
+    <Compile Include="Espp\EsppBatchReports.cs" />
+    <Compile Include="Espp\EsppReportsTmpCompany.cs" />
+    <Compile Include="Espp\EsppSecurities.cs" />
+    <Compile Include="Espp\EsppImporterTemplates.cs" />
+    <Compile Include="Espp\EsppStatus.cs" />
+    <Compile Include="Espp\EsppDateFormat.cs" />
+    <Compile Include="Espp\EsppTmpCompany.cs" />
+    <Compile Include="Espp\RoleEsppPlanAdminRO.cs" />
+    <Compile Include="Factory\SeedCapitalFactory.cs" />
+    <Compile Include="Factory\SiteFactory.cs" />
+    <Compile Include="Factory\ReportFactory.cs" />
+    <Compile Include="Flows\TaxableEventManager.cs" />
+    <Compile Include="Misc\ClipboardTests.cs" />
+    <Compile Include="Misc\CompanySpecific\Avinger.cs" />
+    <Compile Include="Misc\CompanySpecific\BannerCorporation.cs" />
+    <Compile Include="Misc\CompanySpecific\Carrizo.cs" />
+    <Compile Include="Misc\CompanySpecific\IngeniousMed.cs" />
+    <Compile Include="Misc\CompanySpecific\LciIndustries.cs" />
+    <Compile Include="Misc\CompanySpecific\McDonaldsCorporation.cs" />
+    <Compile Include="Misc\CompanySpecific\UnitedTechnologiesCorporation.cs" />
+    <Compile Include="Misc\EnvironmentSpecific.cs" />
+    <Compile Include="Misc\HelpSecured.cs" />
+    <Compile Include="Misc\LoginSequence.cs" />
+    <Compile Include="Espp\RoleEsppAccountingAnonymous.cs" />
+    <Compile Include="Espp\EsppVolatilityRates.cs" />
+    <Compile Include="Factory\AwardFactory.cs" />
+    <Compile Include="Factory\AccountingFactory.cs" />
+    <Compile Include="Factory\CompanyFactory.cs" />
+    <Compile Include="Factory\DocumentFactory.cs" />
+    <Compile Include="Factory\CommonFactory.cs" />
+    <Compile Include="Factory\EquityHolderFactory.cs" />
+    <Compile Include="Factory\EsppFactory.cs" />
+    <Compile Include="Factory\LookupFactory.cs" />
+    <Compile Include="Factory\PerformanceCycleFactory.cs" />
+    <Compile Include="Factory\PublicSecurityCode.cs" />
+    <Compile Include="Factory\SecurityFactory.cs" />
+    <Compile Include="Factory\StockExchange.cs" />
+    <Compile Include="Factory\TaxItemFactory.cs" />
+    <Compile Include="Factory\TransactionFactory.cs" />
+    <Compile Include="Factory\VestingTemplateFactory.cs" />
+    <Compile Include="Flows\ParticipantManager.cs" />
+    <Compile Include="Flows\GrantManager.cs" />
+    <Compile Include="Admin\Transactions\DividendEquivalentUnits.cs" />
+    <Compile Include="Admin\Transactions\DividendsRsa.cs" />
+    <Compile Include="Admin\Grants\OnlineGrantAcceptance.cs" />
+    <Compile Include="Admin\Transactions\TaxableEvents.cs" />
+    <Compile Include="Misc\SsoLogin.cs" />
+    <Compile Include="Misc\TemporaryCompany\AccountingModels.cs" />
+    <Compile Include="Misc\TemporaryCompany\BamlBroker.cs" />
+    <Compile Include="Misc\TemporaryCompany\HideParticipantId.cs" />
+    <Compile Include="Misc\TemporaryCompany\PeerGroupVolatilityTests.cs" />
+    <Compile Include="Misc\TemporaryCompany\SuspendedCompany.cs" />
+    <Compile Include="Portal2\Account\AccountTests.cs" />
+    <Compile Include="Portal2\Header\CsrTests.cs" />
+    <Compile Include="Portal2\Pages.cs" />
+    <Compile Include="Portal2\BasePortal2Test.cs" />
+    <Compile Include="Portal2\Contact\ContactTests.cs" />
+    <Compile Include="Portal2\Dashboard\ShowHideTests.cs" />
+    <Compile Include="Portal2\Dashboard\ActivityTests.cs" />
+    <Compile Include="Portal2\Dashboard\TasksTests.cs" />
+    <Compile Include="Portal2\Dashboard\NewsTests.cs" />
+    <Compile Include="Portal2\Documents\AccountDocumentsTests.cs" />
+    <Compile Include="Portal2\Documents\ShowHideTests.cs" />
+    <Compile Include="Portal2\Header\ShowHideTests.cs" />
+    <Compile Include="Portal2\Portfolio\PortfolioSortTests.cs" />
+    <Compile Include="Portal2\Portfolio\PortfolioListTests.cs" />
+    <Compile Include="Portal2\Portfolio\GrantExerciseTests.cs" />
+    <Compile Include="Portal2\Header\NavigationTests.cs" />
+    <Compile Include="Portal2\Espp\EsppTests.cs" />
+    <Compile Include="Portal2\Misc\LoginTests.cs" />
+    <Compile Include="Portal2\Dashboard\OverviewTests.cs" />
+    <Compile Include="Portal2\SetUpFixture.cs" />
+    <Compile Include="Portal2\Shares\SortTests.cs" />
+    <Compile Include="Portal2\Transactions\SortTests.cs" />
+    <Compile Include="Portal\AwardDetails.cs" />
+    <Compile Include="Reports\ReportsMisc.cs" />
+    <Compile Include="Reports\RunHandsFreeReport.cs" />
+    <Compile Include="Reports\ReportCriterias.cs" />
+    <Compile Include="Reports\RunWebReport2.cs" />
+    <Compile Include="Reports\RunWebReportFilters.cs" />
+    <Compile Include="Espp\EsppNavigation.cs" />
+    <Compile Include="Espp\RoleEsppReportsOnly.cs" />
+    <Compile Include="Roles\SAForUserManagement.cs" />
+    <Compile Include="Espp\RoleEsppPlanAdminAs.cs" />
+    <Compile Include="Roles\DeveloperOperations.cs" />
+    <Compile Include="SelfTest\ChromeDevToolsTest.cs" />
+    <Compile Include="SelfTest\EsppTestDataSetup.cs" />
+    <Compile Include="Settings\Plans\GrantSettings.cs" />
+    <Compile Include="Settings\Securities\SeedCapital.cs" />
+    <Compile Include="Settings\Securities\SecuritySplit.cs" />
+    <Compile Include="Settings\Utilities\TaxItemTests.cs" />
+    <Compile Include="Settings\Utilities\TaxItemCost.cs" />
+    <Compile Include="Misc\TemporaryCompany\TemporaryCompanyRoles.cs" />
+    <Compile Include="Settings\Plans\TerminationSettings.cs" />
+    <Compile Include="Settings\Utilities\ImporterTemplates.cs" />
+    <Compile Include="Settings\Utilities\VestingSchedules.cs" />
+    <Compile Include="Misc\ChangePassword.cs" />
+    <Compile Include="Misc\Dashboard.cs" />
+    <Compile Include="Misc\Help.cs" />
+    <Compile Include="Misc\LoadTime.cs" />
+    <Compile Include="Misc\LogPageAccesses.cs" />
+    <Compile Include="Misc\CompanySettings.cs" />
+    <Compile Include="Misc\TemporaryCompany\TemporaryCompanyMisc.cs" />
+    <Compile Include="Portal\CompleteExercise.cs" />
+    <Compile Include="Portal\ConfigureParticipantPortal.cs" />
+    <Compile Include="Portal\ConfirmationText.cs" />
+    <Compile Include="Portal\GrantAcceptExercise.cs" />
+    <Compile Include="Portal\Integration.cs" />
+    <Compile Include="Portal\Login.cs" />
+    <Compile Include="Portal\LoginId.cs" />
+    <Compile Include="Portal\Statements.cs" />
+    <Compile Include="Portal\TaxElection.cs" />
+    <Compile Include="Reports\LaunchReportPage.cs" />
+    <Compile Include="Reports\ReportsListFilter.cs" />
+    <Compile Include="Roles\CustomerServiceRep.cs" />
+    <Compile Include="Roles\EMTestDriveWarmUp.cs" />
+    <Compile Include="Espp\EsppSalaries.cs" />
+    <Compile Include="Espp\EsppReports.cs" />
+    <Compile Include="Espp\EsppSalaryListFilter.cs" />
+    <Compile Include="Roles\Section16Admin.cs" />
+    <Compile Include="Roles\SecurityAdmin.cs" />
+    <Compile Include="Roles\SoaRoSingleCompany.cs" />
+    <Compile Include="SelfTest\EntityBinTests.cs" />
+    <Compile Include="SelfTest\DataOperations.cs" />
+    <Compile Include="Admin\Grants\CreateGrantDetailsFields.cs" />
+    <Compile Include="Admin\Grants\PerformanceGrants.cs" />
+    <Compile Include="Admin\Grants\EditCsar.cs" />
+    <Compile Include="Admin\Grants\GrantNaming.cs" />
+    <Compile Include="Admin\Grants\EditGrant.cs" />
+    <Compile Include="Admin\Grants\EditGrantPending.cs" />
+    <Compile Include="Admin\Grants\GrantOverridesDelete.cs" />
+    <Compile Include="Admin\Grants\IRC422.cs" />
+    <Compile Include="Admin\Grants\IsoTaxesAsNqso.cs" />
+    <Compile Include="Admin\Grants\EditIso.cs" />
+    <Compile Include="Admin\Grants\EditSsar.cs" />
+    <Compile Include="Admin\Grants\EditNqso.cs" />
+    <Compile Include="Misc\MultipleCompanies.cs" />
+    <Compile Include="Misc\NavigationLogout.cs" />
+    <Compile Include="Misc\NavigationSettings.cs" />
+    <Compile Include="Misc\NavigationReports.cs" />
+    <Compile Include="Misc\NavigationAdmin.cs" />
+    <Compile Include="Admin\Participants\NamedExecutive.cs" />
+    <Compile Include="Admin\Participants\ParticipantCreate.cs" />
+    <Compile Include="Admin\Participants\ParticipantEdit.cs" />
+    <Compile Include="Admin\Participants\ParticipantDelete.cs" />
+    <Compile Include="Admin\Participants\ParticipantActionsLinks.cs" />
+    <Compile Include="Admin\Participants\BlackoutInsiders.cs" />
+    <Compile Include="Admin\Participants\ParticipantEmployment.cs" />
+    <Compile Include="Admin\Participants\ParticipantListFilter.cs" />
+    <Compile Include="Admin\Participants\ParticipantMisc.cs" />
+    <Compile Include="Admin\Transactions\RestrictedTransactions\PrioOneTransactionsSet.cs" />
+    <Compile Include="Admin\Transactions\Taxes\RecalculateTaxes.cs" />
+    <Compile Include="Settings\Accounting\AccountingSetupTests.cs" />
+    <Compile Include="Settings\Accounting\CorporateTaxEntitiesTests.cs" />
+    <Compile Include="Settings\Accounting\EstimatedForfeituresTests.cs" />
+    <Compile Include="Settings\Accounting\FiscalPeriodTests.cs" />
+    <Compile Include="Settings\Accounting\PerformanceSettingsTests.cs" />
+    <Compile Include="Settings\Accounting\ModelingTests.cs" />
+    <Compile Include="Settings\Accounting\ValuationAssumptionsTests.cs" />
+    <Compile Include="Settings\Company\ConfigureParticipantPortalTests.cs" />
+    <Compile Include="Settings\Company\CompanyBrokersTests.cs" />
+    <Compile Include="Settings\Company\EditCompanyTests.cs" />
+    <Compile Include="Settings\Plans\PlanAccounting.cs" />
+    <Compile Include="Settings\Plans\PlanFmv.cs" />
+    <Compile Include="Settings\Plans\PlanCreate.cs" />
+    <Compile Include="Settings\Plans\PlanDelete.cs" />
+    <Compile Include="Settings\Plans\PlanEdit.cs" />
+    <Compile Include="Settings\Plans\PlanEditReserveShare.cs" />
+    <Compile Include="Settings\Plans\PlanMisc.cs" />
+    <Compile Include="Settings\Plans\ReserveShareParameters.cs" />
+    <Compile Include="Settings\Plans\ReserveShareParametersRounding.cs" />
+    <Compile Include="Settings\Securities\SecurityCreate.cs" />
+    <Compile Include="Settings\Securities\SecurityEdit.cs" />
+    <Compile Include="Misc\ColumnChooser.cs" />
+    <Compile Include="Settings\Securities\SecurityMisc.cs" />
+    <Compile Include="Settings\Securities\SecurityPrices.cs" />
+    <Compile Include="Settings\Utilities\LookupTablesAltCompany.cs" />
+    <Compile Include="Settings\Utilities\LookupTablesTests.cs" />
+    <Compile Include="Settings\Utilities\LookUpTablesValues.cs" />
+    <Compile Include="Settings\Utilities\PerformanceCycleMeasurement.cs" />
+    <Compile Include="Settings\Utilities\PerformanceCycleCreate.cs" />
+    <Compile Include="Settings\Utilities\PerformanceCycleDelete.cs" />
+    <Compile Include="Settings\Utilities\PerformanceCycleEdit.cs" />
+    <Compile Include="Settings\Utilities\PerformanceCycleMisc.cs" />
+    <Compile Include="Settings\Utilities\SendNotification.cs" />
+    <Compile Include="Settings\Utilities\UserAccountsSso.cs" />
+    <Compile Include="Settings\Utilities\TaxItemCreate.cs" />
+    <Compile Include="Settings\Utilities\TaxItemMisc.cs" />
+    <Compile Include="Settings\Utilities\TaxItemDelete.cs" />
+    <Compile Include="Settings\Utilities\UserAccounts.cs" />
+    <Compile Include="Settings\Utilities\UserAccountsFilter.cs" />
+    <Compile Include="Settings\Utilities\VestingTemplateEdit.cs" />
+    <Compile Include="Settings\Utilities\VestingTemplateTests.cs" />
+    <Compile Include="TestBase\ApiRequestException.cs" />
+    <Compile Include="TestBase\AssemblySetup.cs" />
+    <Compile Include="TestBase\BaseDiabloTempCompanyTest.cs" />
+    <Compile Include="TestBase\DbSetup.cs" />
+    <Compile Include="TestBase\Browser.cs" />
+    <Compile Include="TestBase\BrowserMode.cs" />
+    <Compile Include="TestBase\BrowserModeAttribute.cs" />
+    <Compile Include="TestBase\BrowserUtils.cs" />
+    <Compile Include="TestBase\ChromeDevTools.cs" />
+    <Compile Include="TestBase\DbHelper.cs" />
+    <Compile Include="TestBase\DriverManager.cs" />
+    <Compile Include="TestBase\EMS_DOTNET_LOG.cs" />
+    <Compile Include="TestBase\EntityBin.cs" />
+    <Compile Include="TestBase\IncludeExcludeBrowserAttribute.cs" />
+    <Compile Include="TestBase\LoggableWebDriver.cs" />
+    <Compile Include="TestBase\BaseDiabloTest.cs" />
+    <Compile Include="TestBase\BaseWebDriverTest.cs" />
+    <Compile Include="Admin\Transactions\TaxPayment\RestrictedStatic.cs" />
+    <Compile Include="Admin\Transactions\NqsoSalePrice.cs" />
+    <Compile Include="SelfTest\WebApi.cs" />
+    <Compile Include="Reports\RunWebReport.cs" />
+    <Compile Include="Reports\RunCsvReport.cs" />
+    <Compile Include="Roles\AccountingAnonymousRO.cs" />
+    <Compile Include="Roles\AccountingSetupRO.cs" />
+    <Compile Include="Roles\AccountingSetup.cs" />
+    <Compile Include="Roles\BatchReportingOnlyRO.cs" />
+    <Compile Include="Espp\EsppOfferingPeriods.cs" />
+    <Compile Include="Roles\HrAdminRO.cs" />
+    <Compile Include="Roles\HrWithExercisesRO.cs" />
+    <Compile Include="Roles\ImplementationAdminRO.cs" />
+    <Compile Include="Roles\ImplementationAdmin.cs" />
+    <Compile Include="Roles\ModelingRO.cs" />
+    <Compile Include="Roles\Modeling.cs" />
+    <Compile Include="Roles\AccountingAnonymous.cs" />
+    <Compile Include="Roles\BatchReportingOnly.cs" />
+    <Compile Include="Roles\AccountingAnonymousUrls.cs" />
+    <Compile Include="Roles\ReportsOnlyROUrls.cs" />
+    <Compile Include="Roles\ReportsOnlyUrls.cs" />
+    <Compile Include="Roles\ReportsOnlyRO.cs" />
+    <Compile Include="Roles\SOAParticipantRORO.cs" />
+    <Compile Include="Roles\SOATransactionsRORO.cs" />
+    <Compile Include="Roles\SOATransactionsRO.cs" />
+    <Compile Include="Roles\SOAParticipantRO.cs" />
+    <Compile Include="Roles\EMTestDrive.cs" />
+    <Compile Include="Roles\HrWithExercises.cs" />
+    <Compile Include="Roles\HrAdmin.cs" />
+    <Compile Include="Admin\Transactions\TransactionsListAndFilter.cs" />
+    <Compile Include="Admin\Transactions\PerformanceBanking\PerfDefMultiBanking.cs" />
+    <Compile Include="Admin\Transactions\PerformanceBanking\PerfTwoMultiBanking.cs" />
+    <Compile Include="Admin\Transactions\PerformanceBanking\PsuRelease.cs" />
+    <Compile Include="Admin\Transactions\RestrictedTransactions\CrsuRelease.cs" />
+    <Compile Include="Admin\Transactions\PerformanceBanking\Cpsu.cs" />
+    <Compile Include="Admin\Transactions\PerformanceBanking\PerforBanking.cs" />
+    <Compile Include="Admin\Transactions\PerformanceBanking\PerforMultiBanking.cs" />
+    <Compile Include="Admin\Transactions\PerformanceBanking\Ps150Banking.cs" />
+    <Compile Include="Admin\Transactions\PerformanceBanking\CpsuRelease.cs" />
+    <Compile Include="Admin\Transactions\RestrictedTransactions\Rs.cs" />
+    <Compile Include="Admin\Transactions\PerformanceBanking\PssRelease.cs" />
+    <Compile Include="Admin\Transactions\RestrictedTransactions\RsuRelease.cs" />
+    <Compile Include="Factory\PlanFactory.cs" />
+    <Compile Include="Roles\StockOptionAdminRO.cs" />
+    <Compile Include="Roles\SystemAdministrator.cs" />
+    <Compile Include="TestBase\ISaveResultExtensions.cs" />
+    <Compile Include="TestBase\SsoHelper.cs" />
+    <Compile Include="TestBase\TestOutputAppender.cs" />
+    <Compile Include="TestBase\WindowManager.cs" />
+    <Compile Include="TestBase\StaticRandom.cs" />
+    <Compile Include="TestBase\TemporaryCompany.cs" />
+    <Compile Include="TestBase\WebApiClientExtensions.cs" />
+    <Compile Include="TestBase\TemporaryEntitiesExtensions.cs" />
+    <Compile Include="TestBase\TemporaryEntities.cs" />
+    <Compile Include="TestBase\TestCategory.cs" />
+    <Compile Include="TestBase\WebApiClient.cs" />
+    <Compile Include="TestBase\PriorityAttribute.cs" />
+    <Compile Include="SelfTest\Misc.cs" />
+    <None Include="App.config">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="packages.config">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="RunSettings\bamlproduction.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\bamlproduction.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\engbamldev.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\engbamldev.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\engspl1.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\engspl1.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\engspl4.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="InputFiles\document.mht">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="InputFiles\document.pdf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="InputFiles\private.pfx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="InputFiles\public.cer">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="InputFiles\Test Acceptance Document.docx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="InputFiles\document.doc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="InputFiles\document.docx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Compile Include="Admin\Grants\CreateGrantErrors.cs" />
+    <Compile Include="Admin\Transactions\GrantTransaction.cs" />
+    <Compile Include="Admin\Transactions\RestrictedStockDeferrals.cs" />
+    <Compile Include="Misc\Legacy.cs" />
+    <Compile Include="Misc\Login.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Admin\Grants\EditRsa.cs" />
+    <Compile Include="Reports\BatchReports.cs" />
+    <Compile Include="Reports\RunInteractiveReport.cs" />
+    <Compile Include="Reports\Run\RunPrioTwoReports.cs" />
+    <Compile Include="Reports\Run\SaveCriterias.cs" />
+    <Compile Include="Roles\ReportsOnly.cs" />
+    <Compile Include="Misc\InternetExplorer.cs" />
+    <Compile Include="TestBase\PortalTest.cs" />
+    <Compile Include="TestBase\TestData.cs" />
+    <Compile Include="SelfTest\PageObjects.cs" />
+    <None Include="RunSettings\engtdacldev.chrome.headless.non-parallel.runsettings">
+      <SubType>Designer</SubType>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\engtdacldev.chrome.headless.runsettings">
+      <SubType>Designer</SubType>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\localhost-engbamldev.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\localhost-engspl1.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\engtdacldev.chrome.runsettings">
+      <SubType>Designer</SubType>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\localhost-engtdacldev.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\localhost-engtdacldev.chrome.runsettings">
+      <SubType>Designer</SubType>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\localhost-engspl4.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="RunSettings\localhost-engspl4.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\localhost-qaintman.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\localhost-qaintmanbaml.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\localhost-qawebman.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\emtestdrive.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\localhost-qawebmanbaml.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qahfweekly.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qahfweekly.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qahfweekly.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\emproduction.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\engspl4.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qaintman.ie.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qaintman.edge.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qaintman.firefox.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qaintman.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qaintman.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qaintmanbaml.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qaintmanbaml.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qatdaclintman.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qatdaclintman.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qatdaclwebman.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qatdaclwebman.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qawebman.chrome.gui.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qawebman.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qawebman.ie.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qawebman.edge.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qawebman.firefox.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qawebman.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qawebman.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qaintman.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="RunSettings\qawebmanbaml.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qawebmanbaml.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\verbose.runsettings" />
+    <None Include="Utilities\Login.csv" />
+    <None Include="Utilities\RestartAgents.ps1" />
+    <None Include="Utilities\RolesList.csv" />
+    <None Include="Utilities\Kill-Chrome.ps1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
+      <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
+      <Name>EM.BusinessLogic</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
+      <Project>{13c6ae75-6fd7-4a47-9f67-c75443f4f1e5}</Project>
+      <Name>EM.DTO</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.Entities\EM.Entities.csproj">
+      <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
+      <Name>EM.Entities</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.Services.Mappings\EM.Services.Mappings.csproj">
+      <Project>{e62a90d9-5636-4475-aa05-c61fcb2f0e1d}</Project>
+      <Name>EM.Services.Mappings</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.Tests.Ui.Model\EM.Tests.UI.Model.csproj">
+      <Project>{4b22ded7-8e67-4833-994d-049124a7bedb}</Project>
+      <Name>EM.Tests.UI.Model</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
+      <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
+      <Name>EM.Utilities</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{82A7F48D-3B50-4B1E-B82E-3ADA8210C358}" />
+  </ItemGroup>
+  <ItemGroup>
+    <COMReference Include="Microsoft.Office.Core">
+      <Guid>{2DF8D04C-5BFA-101B-BDE5-00AA0044DE52}</Guid>
+      <VersionMajor>2</VersionMajor>
+      <VersionMinor>7</VersionMinor>
+      <Lcid>0</Lcid>
+      <WrapperTool>primary</WrapperTool>
+      <Isolated>False</Isolated>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </COMReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="chromedriver.exe">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\document.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\eqhcodes.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\grantcodes.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\historicalex.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\logo.exe">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\logo.gif">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\logo.jpg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\logo.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\newparts.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\newtxns.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\alex.campbell%40xero.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\American_Equity-AEL152184-AEL1065.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\ashetty%40apttus.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\Bethany.Krzywiecki%40us.mcd.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\Brittany.Degroot%40us.mcd.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\Caryn.Clements%40CrossFirstbank.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\david.wilbur%40imperva.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\emma.baumstarck%40airbnb.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\erich.schulze%40imperva.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\fs.usacs.com-USA44718-15871.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\idp.sungardas.com-14032.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\okta.com-Cro92618-F4F19285N.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\okta.com-ell22033-100030000.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\okta.com-Kin10018-210338.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\OLDNATIONAL.COM-Kqhp3Xt7eRoB.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\onelogin.com-RAYJAM_AHS-861710.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\PERSHING_MAXIM-NXMDWC-NXZ020169-xmldecl.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\PERSHING_MAXIM-NXMDWC-NXZ020169.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\QASSOISSUERFEDID-FEY_SSO1.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\QASSOLEGACY-ORAIDERS.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\RAYMOND_JAMES-29075580.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\rick.smith%40datastax.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\ssundara%40nerdwallet.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\TCF16196-168158.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\tdameritrade-glkvW8pp.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\vincenzo.iozzo%40crowdstrike.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\willy.campbell%40imperva.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\terminations.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Utilities\AssignRolesToAutom8.sql" />
+    <Content Include="Utilities\DownloadPlaylistOfFailedTests.js" />
+    <Content Include="Utilities\ExtractFieldSelectorsFromPage.js" />
+    <None Include="Utilities\clientSideScripts.js" />
+    <Content Include="InputFiles\document.htm">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\document.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\Test Acceptance Document.htm">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <None Include="Utilities\RunAllTests.qaintman.chrome.bat" />
+    <None Include="Utilities\RunAllTests.qawebman.chrome.bat" />
+    <None Include="Utilities\RunTest.bat" />
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <ProjectExtensions />
+  <PropertyGroup>
+    <PreBuildEvent>
+      %25windir%25\System32\taskkill /f /fi "pid gt 0" /im chromedriver.exe
+      %25windir%25\System32\taskkill /f /fi "pid gt 0" /im geckodriver.exe
+      %25windir%25\System32\taskkill /f /fi "pid gt 0" /im IEDriverServer.exe
+</PreBuildEvent>
+  </PropertyGroup>
+  <Target Name="KillDrivers" BeforeTargets="BeforeClean">
+    <Message Text="taskkill /f /fi &quot;pid gt 0&quot; /im chromedriver.exe" />
+    <Exec Command="taskkill /f /fi &quot;pid gt 0&quot; /im chromedriver.exe" />
+    <Message Text="taskkill /f /fi &quot;pid gt 0&quot; /im geckodriver.exe" />
+    <Exec Command="taskkill /f /fi &quot;pid gt 0&quot; /im geckodriver.exe" />
+  </Target>
+  <Target Name="RemoveObjAndBinFolders" AfterTargets="Clean">
+    <!-- bin -->
+    <RemoveDir Directories="$(TargetDir)" />
+    <!-- obj -->
+    <RemoveDir Directories="$(ProjectDir)$(BaseIntermediateOutputPath)" />
+  </Target>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+  <!--Override After Publish to support ClickOnce AfterPublish. Target replaces the untransformed config file copied to the deployment directory with the transformed one.-->
+  <Target Name="AfterPublish">
+    <PropertyGroup>
+      <DeployedConfig>$(_DeploymentApplicationDir)$(TargetName)$(TargetExt).config$(_DeploymentFileMappingExtension)</DeployedConfig>
+    </PropertyGroup>
+    <!--Publish copies the untransformed App.config to deployment directory so overwrite it-->
+    <Copy Condition="Exists('$(DeployedConfig)')" SourceFiles="$(IntermediateOutputPath)$(TargetFileName).config" DestinationFiles="$(DeployedConfig)" />
+  </Target>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\NUnit.3.11.0\build\NUnit.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\NUnit.3.11.0\build\NUnit.props'))" />
+    <Error Condition="!Exists('..\packages\Selenium.WebDriver.GeckoDriver.Win64.0.24.0\build\Selenium.WebDriver.GeckoDriver.Win64.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Selenium.WebDriver.GeckoDriver.Win64.0.24.0\build\Selenium.WebDriver.GeckoDriver.Win64.targets'))" />
+    <Error Condition="!Exists('..\packages\Selenium.WebDriver.IEDriver.3.141.5\build\Selenium.WebDriver.IEDriver.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Selenium.WebDriver.IEDriver.3.141.5\build\Selenium.WebDriver.IEDriver.targets'))" />
+    <Error Condition="!Exists('..\packages\NUnit3TestAdapter.3.13.0\build\net35\NUnit3TestAdapter.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\NUnit3TestAdapter.3.13.0\build\net35\NUnit3TestAdapter.props'))" />
+  </Target>
+  <Import Project="..\packages\Selenium.WebDriver.GeckoDriver.Win64.0.24.0\build\Selenium.WebDriver.GeckoDriver.Win64.targets" Condition="Exists('..\packages\Selenium.WebDriver.GeckoDriver.Win64.0.24.0\build\Selenium.WebDriver.GeckoDriver.Win64.targets')" />
+  <Import Project="..\packages\Selenium.WebDriver.IEDriver.3.141.5\build\Selenium.WebDriver.IEDriver.targets" Condition="Exists('..\packages\Selenium.WebDriver.IEDriver.3.141.5\build\Selenium.WebDriver.IEDriver.targets')" />
+</Project>

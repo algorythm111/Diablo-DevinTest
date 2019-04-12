@@ -1,0 +1,22 @@
+﻿
+   <div class="title-bar-container">
+        <div class="row">
+            <div class="col-sm-12">
+                <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                    <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.DIVIDENDSANDDEUS.DIVIDENDANDDEULIST') > -1">
+                        <a role="tab" ui-sref="Transactions.Dividends.Summary" ui-sref-active="tab-title-active">Summary</a>
+                    </li>
+                    <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.DIVIDENDSANDDEUS.DIVIDENDANDDEUDETAILLIST') > -1">
+                        <a role="tab" ui-sref="Transactions.Dividends.Detail" ui-sref-active="tab-title-active" >Detail</a>
+                    </li>
+                </ul>
+
+            </div>
+        </div>
+    </div><!-- End title bar -->
+    
+    <div class="row tabbedList transactionDividendsLists">
+        <div class="col-sm-12">
+            <div ui-view="main"></div>
+        </div>
+    </div>

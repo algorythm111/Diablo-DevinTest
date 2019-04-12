@@ -1,0 +1,15 @@
+﻿namespace EM.DTO.Users
+{
+    public class UserSessionUIDetailDTO
+    {
+        public string SUID { get; set; }
+        public bool IsEmployeeOnly { get; set; }
+        public bool UseLegacyParticipantPortal { get; set; }
+        public bool PasswordMustChange { get; set; }
+        public bool IsSSOEnabled { get; set; }
+        public string SociousReturnURL { get; set; }
+        public bool IsUXFlagSet { get; set; }
+        public bool HasMultipleRoles { get; set; }
+        public bool HasMultipleCompanies { get; set; }
+    }
+}

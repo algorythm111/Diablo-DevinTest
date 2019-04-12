@@ -1,0 +1,75 @@
+﻿@using System.Configuration
+@using System.Web.Optimization
+@model EM.UI.MVC.Models.Session.SessionTimeoutViewModel
+@{
+    Layout = null;
+    var environment = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ENV"]) ? ConfigurationManager.AppSettings["ENV"] : "";
+    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+    var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
+        "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
+    var isBamlEnv = companyName.ToLower() == "baml";
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    @if (isBamlEnv)
+    {
+        <meta http-equiv="X-UA-Compatible" content="IE=9; IE=10; IE=11; IE=edge">
+    }
+    <meta charset="utf-8" />
+    <title>Session Timeout</title>
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
+    
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+    @Html.Partial("_AntiClickjacking")
+    @Styles.Render("~/Content/primaryCss")
+</head>
+<body class="@(companyName.ToLower())">
+    <nav class="navbar navbar-default @colorScheme">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <div class="float-left">
+                    <a class="navbar-brand header-branding-logo" href="">
+                        <img src="~/Content/assets/@companyName.ToLower()/logo.png"/>
+                    </a>               
+                </div>
+                @if (colorScheme.ToLower().Contains("non-prod"))
+                {
+                    <div class="nav-env-label float-left"><span>@environment.ToUpper()</span></div>
+                }
+            </div>
+        </div>
+    </nav>
+    <div class="certent-main-content">
+        <div class="container-fluid title-bar-container" ng-cloak>
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8">
+                    <h1>Session Timeout</h1>
+                </div>
+            </div>
+        </div>
+        <div class="row-spacer"></div>
+        <div class="container static-header-view-container tabbedList">
+            <div class="row">
+                <div class="col-sm-12">
+                    @if (isBamlEnv || Model.IsSsoEnabled)
+                    {
+                        <div class="FormInstr">
+                            Your Session has timed out. You have been logged off.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="FormInstr">
+                            Your Session has timed out. You have been logged off. Please click here to <a href="/em/account/login" class="btn-link">Login</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

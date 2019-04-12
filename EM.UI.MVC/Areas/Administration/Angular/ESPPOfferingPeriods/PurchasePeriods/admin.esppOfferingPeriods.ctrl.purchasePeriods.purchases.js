@@ -1,0 +1,434 @@
+﻿(function () {
+
+    'use strict';
+
+    angular.module("admin.esppOfferingPeriods").controller("adminEOPPurchasePeriodsPurchasesController", ctrlFn);
+
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm", "$localStorage", "downloadFileSvc", "listpageSvc"];
+
+    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, $localStorage, downloadFileSvc, listpageSvc) {
+
+        var vm = this;
+        var profileStorage = $localStorage["userProfileLocal"];
+        vm.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
+        vm.pageName = "Purchases";
+        vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
+        vm.dataPager = getDataPager();
+        vm.spinner = { active: false };
+        vm.selectedRows = [];
+        vm.downloadFileSvc = downloadFileSvc;
+        vm.listpageSvc = listpageSvc;
+
+        //check to see if we should show or hide participant id for espp roles
+        vm.eqhCodeVisible = vm.listpageSvc.EqhCodeVisible();
+
+        vm.purchase = {};
+        vm.columnDefs = [
+            { field: "approved", displayName: "APPROVED", visible: true },
+            { field: "displayName", displayName: "PARTICIPANT NAME", visible: true },
+            { field: "equityholderCode", displayName: "PARTICIPANT ID", visible: true },
+            { field: "purchaseDate", displayName: "INITIAL ELECTION DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
+            { field: "totalContributionsCollected", displayName: "TOTAL CONTRIBUTIONS", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            { field: "transactionShares", displayName: "TRANSACTION SHARES", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "number" },
+            { field: "purchasePrice", displayName: "PURCHASE PRICE", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            { field: "grantDate", displayName: "GRANT DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
+            { field: "grantDateFairMarketValue", displayName: "GRANT DATE FMV", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            { field: "purchaseDate", displayName: "PURCHASE DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
+            { field: "purchaseDateFmv", displayName: "PURCHASE DATE FMV", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            { field: "purchaseTotal", displayName: "PURCHASE TOTAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            { field: "valueAsOfGrantDate", displayName: "VALUE AS OF GRANT DATE", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            { field: "limitResidual", displayName: "LIMIT RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            { field: "fractionResidual", displayName: "FRACTIONAL RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            { field: "carryForwardResidual", displayName: "CARRY FORWARD RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            { field: "settlementDate", displayName: "SETTLEMENT DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
+            { field: "masterPurchaseId", displayName: "MASTER PURCHASE ID", visible: true, headerCellClass: "grid-align-number-right-header", cellClass: "grid-align-right" },
+            { field: "reason", displayName: "REASON", visible: true }
+            , { field: "qualified423Plan", displayName: "QUALIFIED 423", visible: true, cellClass: "grid-align-center" }
+        ];
+
+        vm.showParticipantId = function () {
+            vm.selectedRows.forEach(function (item) {
+                item.equityholderCode = item.equityholderCodeActual;
+            });
+        }
+
+        vm.actionList = [
+            {
+                displayName: "PREVIEW PURCHASE",
+                action: goPurchaseDetails,
+                safeForReadOnly: true
+            },
+            {
+                displayName: "APPROVE/PROCESS PURCHASE",
+                action: approvePurchase,
+                disabled: true,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "DELETE SELECTED",
+                action: deleteSelected,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "DELETE ENTIRE PURCHASE",
+                action: deleteEntirePurchase,
+                safeForReadOnly: false,
+                disabled: true
+            }, 
+            {
+                displayName: "Reveal Participant ID",
+                action: vm.showParticipantId,
+                hide: vm.eqhCodeVisible,
+                disabled: true
+            },
+            {
+                displayName: "EXPORT ALL",
+                action: exportAll,
+            }
+        ];
+        vm.spinner.active = true;
+        if (vm.readOnlyUser == false)
+        {
+            var proceedPurchasePromise = vm.offeringPeriodsSvc.getCanProceedWithPurchase(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId);
+            proceedPurchasePromise.then(function (result) {
+                vm.offeringPeriodsSvc.proceedPurchasePromise = result.value;
+                if (vm.offeringPeriodsSvc.proceedPurchasePromise === "-1")
+                {
+                    uiAlertsService.clearAlerts();
+                    var alert = {};
+                    alert.message = "Please create upcoming offering period (with enrollment period) to complete the purchase";
+                    alert.type = "warning";
+                    vm.offeringPeriodsSvc.approvePurchase = false;
+                    uiAlertsService.addNewAlert(alert);
+                }
+                if (vm.offeringPeriodsSvc.proceedPurchasePromise === "-2") {
+                    uiAlertsService.clearAlerts();
+                    var alert = {};
+                    alert.message = "There is a reset of the offering period. Please create an offering period (with enrollment period) after the purchase date to complete the purchase.";
+                    alert.type = "warning";
+                    vm.offeringPeriodsSvc.approvePurchase = false;
+                    uiAlertsService.addNewAlert(alert);
+                }
+                vm.spinner.active = false;
+            });
+            proceedPurchasePromise.catch(function (errors) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(errors);
+            });
+            proceedPurchasePromise.finally(function () {
+                vm.spinner.active = false;
+            });
+        }
+        if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.approvePurchase && (vm.readOnlyUser == false)) {
+            vm.actionList.forEach(function (action) {
+                if (action.displayName === "APPROVE/PROCESS PURCHASE") {
+                    action.disabled = false;
+                }
+            });
+        }
+        vm.save = function() {
+
+        }
+
+        //export All Purchases
+        function exportAll() {
+            var promise = adminEsppOfferingPeriodsService.ExportAllPurchases(vm.offeringPeriodsSvc.selectedPurchasePeriodId);
+            promise.then(function (response) {
+                // detected octet-stream means I'm receiving a csv.
+                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
+                    var headers = response.headers;
+                    var fileName = "downloadAll.csv";
+                    var contentType = headers["content-type"];
+                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
+                    return;
+                }
+            });
+        }
+
+        function getDataPager() {
+            return function (pageSize, pageNum, asOfDate, filters, sort) {
+                var deferredValue = $q.defer();
+                if (angular.isUndefined(filters) || filters === null) {
+                    filters = {}
+                }
+                var includetemptable = 0;
+                if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.previewPurchase != null) {
+                    includetemptable = 1;
+                }
+                var promise = vm.offeringPeriodsSvc.getPurchases(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId, includetemptable, pageSize, pageNum, filters, sort);
+                promise.then(function (result) {
+                    var dataList = [];
+                    var dataresult = {};
+                    ////preview popup is closed this path is invoked and the preview result set is passed to this screen.
+                    //if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.previewPurchase != null) {
+                    //    dataList = vm.offeringPeriodsSvc.previewPurchase.data;
+                    //    dataresult = vm.offeringPeriodsSvc.previewPurchase;
+                    //    vm.offeringPeriodsSvc.previewPurchase = null;
+                    //}
+                    //// when the pageload happens this path is invoked 
+                    //else {
+                    //    dataList = result.data;
+                    //    dataresult = result;
+                    //    deferredValue.resolve(result);
+                    //}
+                    dataList = result.data;
+                    dataresult = result;
+
+                    var containsApprovedpurchase = 0;
+                    dataList.forEach(function (item) {
+                        if (item.approved == "Yes") {
+                            containsApprovedpurchase = 1;
+                        }
+                        if (item.approved == "Total") { item.isCheckboxRemoved = true; }
+                        else { item.isCheckboxRemoved = false; }
+
+                        // hide participant ID if flag is set
+                        if (!vm.eqhCodeVisible) {
+                            item.equityholderCodeActual = item.equityholderCode;
+                            item.equityholderCode = vm.listpageSvc.EqhBuffer;
+                        }
+                    });
+                    if (containsApprovedpurchase == 1)
+                    {
+                        vm.actionList.forEach(function (action) {
+                            if (action.displayName === "DELETE ENTIRE PURCHASE") {
+                                action.disabled = false;
+                            }
+                        });
+                    }
+
+                    deferredValue.resolve(dataresult);
+                });
+                return deferredValue.promise;
+            }
+        }
+
+        function approvePurchase() {
+            uiAlertsService.clearAlerts();
+            vm.purchase = vm.offeringPeriodsSvc.previewPurchase;
+            var promise = vm.offeringPeriodsSvc.createOrUpdatePurchases(vm.offeringPeriodsSvc.offeringPeriod.plan.planId,
+                vm.offeringPeriodsSvc.selectedOfferingPeriodId,
+                vm.offeringPeriodsSvc.selectedPurchasePeriodId,
+                vm.offeringPeriodsSvc.purchaseDate,
+                vm.offeringPeriodsSvc.purchasePrice,
+                0,
+                vm.offeringPeriodsSvc.settlementDate);
+            uiAlertsService.createSavingAlert();
+            promise.then(function (result) {
+                uiAlertsService.clearAlerts();
+                var alert = {};                
+                alert.message = result.messages[0];
+                alert.type = "success";
+                vm.offeringPeriodsSvc.previewPurchase = null;
+                vm.offeringPeriodsSvc.approvePurchase = false;
+                uiAlertsService.addNewAlert(alert);
+                $state.reload();
+            });
+            promise.catch(function (errors) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(errors);
+            });
+            promise.finally(function () {
+                vm.spinner.active = false;
+                vm.offeringPeriodsSvc.previewPurchase = null;
+                vm.offeringPeriodsSvc.approvePurchase = false;
+            });
+        }
+        function deleteEntirePurchase() {
+            $confirm({ text: "Are you sure you want to delete the entire purchase?\n\n Warning: Contributions entered after this purchase will be removed " },
+                { size: "sm" })
+                .then(function () {
+                    uiAlertsService.clearAlerts();
+                    vm.spinner.active = true;
+                    var promise = vm.offeringPeriodsSvc.deleteEntirePurchase(vm.offeringPeriodsSvc.selectedPurchasePeriodId);
+                    promise.then(function (result) {
+                        var alert = {};
+                        alert.message = "Entire Purchase deleted successfully";
+                        alert.type = "success";
+                        uiAlertsService.addNewAlert(alert);
+                        $state.reload();
+                    });
+                    promise.catch(function (errors) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert(errors);
+                    });
+                    promise.finally(function () {
+                        vm.spinner.active = false;
+                    });
+                });            
+        }
+
+        function goPurchaseDetails(rowEntity) {
+            uiAlertsService.clearAlerts();
+            var isCreatingNew = !angular.isDefined(rowEntity);
+
+            var uibModalInsance = $uibModal.open({
+                templateUrl: "/em/Areas/Administration/Angular/ESPPOfferingPeriods/PurchasePeriods/admin.esppOfferingPeriods.modal.purchaseDetails.html",
+                controller: "adminEOPPurchaseDetailController",
+                controllerAs: "ctrl",
+                size: "sm",
+                backdrop: 'static',
+                keyboard: false,
+                resolve: {
+                    purchase: function () {
+                        return angular.copy(rowEntity);
+                    },
+                    isCreatingNew: function () {
+                        return isCreatingNew;
+                    }
+                }
+            });
+
+            uibModalInsance.result.then(function (result) {
+                vm.offeringPeriodsSvc.previewPurchase = result;
+                if (result.data.length > 1) {
+                    if (vm.offeringPeriodsSvc.previewPurchase.data[0].approved == 'Total') {
+                        var alert = {
+                            type: 'success',
+                            message: 'Preview of the purchase has been completed successfully.'
+                        };
+                        var q = new Date();
+                        var m = q.getMonth() ;
+                        var d = q.getDate();
+                        var y = q.getFullYear();
+
+                        var date = new Date(y, m, d);
+
+                        if (vm.offeringPeriodsSvc.purchaseDate > date) {
+                            if (vm.readOnlyUser == false)
+                            {
+                                alert.message =  alert.message + '  Purchase date is in the future, cannot approve/process purchase.';
+                            }   
+                            vm.offeringPeriodsSvc.approvePurchase = false;
+                        }
+                        else {
+                            if (vm.offeringPeriodsSvc.proceedPurchasePromise === "-1") {
+                                alert.type = 'warning';
+                                alert.message = alert.message + '  Please create upcoming offering period (with enrollment period) to complete the purchase';
+                            }
+                            else if (vm.offeringPeriodsSvc.proceedPurchasePromise === "-2") {
+                                alert.type = 'warning';
+                                alert.message = alert.message + '  There will be a reset of the offering period. Please create an offering period (with enrollment period) after the purchase date to complete the purchase.';
+                            }
+                            else
+                            {
+                                if (vm.readOnlyUser == false) {
+                                    if (vm.offeringPeriodsSvc.proceedPurchasePromise === "1") {
+                                        alert.message = alert.message + '  There will be a reset of the offering period. ' ;
+                                    }
+                                    alert.message = alert.message + '  Please approve the purchase to confirm';
+                                    vm.offeringPeriodsSvc.approvePurchase = true;
+                                }
+                                else {
+                                    vm.offeringPeriodsSvc.approvePurchase = false;
+                                }
+                                
+                            }
+                        }
+
+                        uiAlertsService.addNewAlert(alert);
+                       
+                    }
+                }
+                else {
+                    var alert = {
+                        type: 'success',
+                        message: 'No new Purchases to be made.'
+                    };
+                    uiAlertsService.addNewAlert(alert);
+                }
+                $state.reload();
+            });
+        }
+
+        function deleteSelected() {
+            $confirm({ text: "Are you sure you want to delete the selected purchase(s)?\n\nWarning: Contributions entered after this purchase will be removed " },
+             { size: "sm" })
+             .then(function () {
+                 uiAlertsService.clearAlerts();
+                 vm.spinner.active = true;
+
+                 var alert = {
+                     type: 'info',
+                     message: 'Deleting ' + vm.selectedRows.length + ' purchase(s)...'
+                 }
+                 var alert2 = {
+                     type: 'danger',
+                     message: ''
+                 }
+                 uiAlertsService.addNewAlert(alert);
+                 var promises = [];
+                 var selectedDeletedRows = 0;
+                 vm.selectedRows.forEach(function (purchase) {
+                     if (purchase.approved == "Yes")
+                     {
+                         selectedDeletedRows++;
+                         promises.push(adminEsppOfferingPeriodsService.deletePurchase(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId, purchase.id));
+                     }
+                 });
+
+                 $q.all(promises)
+                     .then(function (results) {
+                         var successfulCount = 0;
+                         var SD = "";
+                         var RF = "";
+                         results.forEach(function (result) {
+                             if (result.warnings.length == 0) successfulCount++;
+                             else
+                             {
+                                 if(result.warnings[0].indexOf("SD:")>=0)
+                                 {
+                                     SD = SD + result.warnings[0].replace("SD:","") + " , ";
+                                 }
+                                 if (result.warnings[0].indexOf("RF:") >= 0) {
+                                     RF = RF + result.warnings[0].replace("RF:", "") + " , ";
+                                 }
+
+                             }
+                         });
+
+                         if (successfulCount === selectedDeletedRows) {
+                             alert.type = 'success';
+                             alert.message = 'Deleted ' + vm.selectedRows.length + ' purchase(s).';
+                         } else {
+                             alert.type = "danger";
+                             alert.message ="'Unable to delete all the selected purchase(s).";
+                             if (SD != "")
+                             {
+                                 alert.message = "Shares from this Purchase are associated with a Sales Disposition: " + SD.slice(0, -2) + ";";
+                             }
+                             if (RF != "") {
+                                 alert2.message = "Monies from this Purchase were Rolled Forward on date: " + RF.slice(0, -2) + ";";
+                             }
+                         }
+                         uiAlertsService.clearAlerts();
+                         uiAlertsService.addNewAlert(alert);
+                         if (alert2.message !== '') {
+                             uiAlertsService.addNewAlert(alert2);
+                         }
+                         vm.spinner.active = false;
+                         $state.reload();
+                     }, function (err) {
+                         uiAlertsService.clearAlerts(alert);
+                         uiAlertsService.createErrorAlert(err);
+                         vm.spinner.active = false;
+                     });
+             });
+        }
+
+
+        $scope.$watch(function () {
+            return vm.selectedRows;
+        },
+        function (newVal, oldVal) {
+            var val = _.filter(newVal,function (item) { return item.approved == "Yes" ; });
+            vm.actionList.forEach(function (action) {
+                if (action.displayName === "DELETE SELECTED") {
+                    action.disabled = val.length === 0;
+                } else if (action.displayName === "REVEAL PARTICIPANT ID") {
+                    action.disabled = vm.selectedRows.length === 0;
+                }
+            });
+        });
+    }
+})();

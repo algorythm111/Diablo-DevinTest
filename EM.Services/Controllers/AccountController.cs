@@ -1,0 +1,964 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Globalization;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Reflection;
+using System.Security.Claims;
+using System.Web.Http;
+using System.Web.Http.Description;
+using System.Xml;
+using AutoMapper;
+using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Users;
+using EM.BusinessLogic.Users.Enums;
+using EM.DTO;
+using EM.DTO.Companies;
+using EM.DTO.Users;
+using EM.Identity.Claims;
+using EM.LegacyBridge;
+using EM.Services.Attributes;
+using EM.Services.Helpers;
+using EM.Services.Security;
+using EM.Utilities.Extensions;
+using log4net;
+using Microsoft.Owin.Security;
+using Microsoft.Owin.Security.DataHandler;
+using Microsoft.Owin.Security.OAuth;
+using Newtonsoft.Json.Linq;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Log;
+using EM.Entities.Results;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// Handles authentication.
+    /// </summary>
+    [RoutePrefix("account")]
+    public class AccountController : BaseController
+    {
+        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly IUserRepository _userRepo;
+        private readonly ICompanyRepository _companyRepo;
+        private readonly ILegacyRepository _legacyRepository;
+        private readonly IPathProvider _pathProvider;
+        private readonly ISiteRepository _siteRepo;
+        private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
+
+        /// <summary>
+        /// Default ctor that requires dependencies
+        /// </summary>
+        public AccountController(IUserRepository userRepository, ICompanyRepository companyRepository, ILegacyRepository legacyRepository, IPathProvider pathProvider, ISiteRepository siteRepository, ISchemaPropertiesRepository schemaPropertiesRepository)
+        {
+            _userRepo = userRepository;
+            _companyRepo = companyRepository;
+            _legacyRepository = legacyRepository;
+            _pathProvider = pathProvider;
+            _siteRepo = siteRepository;
+            _schemaPropertiesRepository = schemaPropertiesRepository;
+        }
+
+
+        /// <summary>
+        /// Endpoint for SAML based SSO logins. SYS should be receiving the initial SAML request, and should unpack the XML and send it here for processing.
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="xml">Unpacked XML from original request to sys</param>
+        /// <param name="clientIp">IP address as reporting by the browser, not calling server side code</param>
+        /// <param name="ssoLogId"></param>
+        /// <response code="200">OK</response>
+        /// <response code="400">Error</response>
+        [Route("sso/saml")]
+        [HttpPost]
+        [AllowAnonymous]
+        [ResponseType(typeof(SSOSignInResultDTO))]
+        public HttpResponseMessage SSOSAMLLogin([FromBody]string xml, string clientIp, int ssoLogId)
+        {
+            log.Debug("SAML SSO attempt starting with xml of " + xml);
+
+            if (string.IsNullOrEmpty(xml))
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest,
+                    SSOSignInResult.NO_SAML_RESPONSE.ToString());
+
+            var messageCount = 0;
+            _userRepo.LogSsoTestDiabloMessages("2000 - Enter Diablo", ssoLogId, ref messageCount);
+
+            XmlElement parsedXml;
+            try
+            {
+                var doc = new XmlDocument();
+                doc.PreserveWhitespace = true;
+                doc.LoadXml(xml);
+                parsedXml = doc.DocumentElement;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unable to parse XML", ex);
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, SSOSignInResult.NO_SAML_RESPONSE.ToString());
+            }
+
+            _userRepo.LogSsoTestDiabloMessages("2001 - After XML Load", ssoLogId, ref messageCount);
+
+            var packagedResult = new SSOSignInResultDTO();
+            var ssoSession = new SSOSession(_userRepo, _companyRepo, _legacyRepository, _schemaPropertiesRepository);
+
+            ssoSession.SetSessionIdentifier(ssoLogId, messageCount);
+            var result = ssoSession.SAMLSignIn(parsedXml, clientIp, ssoLogId);
+            _userRepo.LogSsoTestDiabloMessages("2002 - After SSO Signin", ssoLogId, ref messageCount);
+            if (result != SSOSignInResult.SUCCESS)
+            {
+                _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: false);
+                _userRepo.LogSsoTestDiabloMessages("2003 - Not a successful signin", ssoLogId, ref messageCount);
+                packagedResult.UnauthorizedURL = ssoSession.UnauthorizedURL;
+                packagedResult.Message = result.ToString();
+                return Request.CreateResponse(HttpStatusCode.BadRequest, packagedResult);
+            }
+
+            // generate a token response + cookies
+            var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIp);
+            _userRepo.LogSsoTestDiabloMessages("2004 - After creating tokens", ssoLogId, ref messageCount);
+
+            var legacySession = new LegacySession();
+            var oldCookie = legacySession.CreateEncryptedSUIDCookie(ssoSession.SUID, Request.RequestUri.Host);
+            var oldCookieHeader = new CookieHeaderValue(oldCookie.Name,oldCookie.Value)
+            {
+                HttpOnly = true
+            };
+
+
+            packagedResult.Message = result.ToString();
+            packagedResult.TokenResponse = tokenResponse;
+
+            var response = Request.CreateResponse(HttpStatusCode.OK, packagedResult);
+            
+            response.Headers.AddCookies(new[] { oldCookieHeader });
+            log.Debug("SAML attempt complete with " + packagedResult.Message);
+            _userRepo.LogSsoTestDiabloMessages("2005 - Done", ssoLogId, ref messageCount);
+            _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: true);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Endpoint for Community SSO logins.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="401">Login sequence is needed</response>
+        [Route("sso/community")]
+        [HttpPost]
+        [AllowAnonymous]
+        [ResponseType(typeof(CommunityResponseDTO))]
+        public HttpResponseMessage SSOCommunityLogin()
+        {
+            var communityResponse = new CommunityResponseDTO();
+            communityResponse.ReturnURL = "";
+            communityResponse.Reason = SSOCommunityResponseReason.NotLoggedIn;
+            string p = _legacyRepository.ReadSessionVar(SessionVars.SUID, "RETURNURL");
+            log.Debug("Community login starting with RETURNURL of " + p);
+            if (string.IsNullOrEmpty(p)) return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
+
+            try
+            {
+                if (string.IsNullOrEmpty(SessionVars.SUID)) return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
+                var userSession = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
+                if (string.IsNullOrEmpty(userSession.SUID)) return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
+
+                // filter allowable roles
+                if (userSession.Role.Id != (int)RoleEnum.Stock_Option_Admin && userSession.ParentRole.Id != (int)RoleEnum.Stock_Option_Admin
+                    && userSession.ParentRole.Id != (int)RoleEnum.ESPP_Plan_Admin
+                    && userSession.ParentRole.Id != (int)RoleEnum.Accounting_Anonymous
+                    && userSession.ParentRole.Id != (int)RoleEnum.Batch_Reporting_Only
+                    && userSession.ParentRole.Id != (int)RoleEnum.FAS_123_Setup
+                    && userSession.ParentRole.Id != (int)RoleEnum.HR_Admin
+                    && userSession.ParentRole.Id != (int)RoleEnum.HR_with_Exercises
+                    && userSession.ParentRole.Id != (int)RoleEnum.Implementation_Admin
+                    && userSession.ParentRole.Id != (int)RoleEnum.Reports_Only)
+                {
+                    communityResponse.Reason = SSOCommunityResponseReason.OnlySOALoggedIn;
+                    return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
+                }
+
+                var community = new CommunitySession(_userRepo,_legacyRepository,userSession);
+                var inputUrl = community.InputReturnURL(p);
+                if (inputUrl == "") return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
+
+                log.Debug("Return URL receiverd from Socious: " + inputUrl);
+                community.Register();
+                var returnUrl = community.ModifiedReturnURL(inputUrl);
+                log.Debug("Modified return URL: " + returnUrl);
+
+                communityResponse.Reason = SSOCommunityResponseReason.Success;
+                communityResponse.ReturnURL = returnUrl;
+
+                var response = Request.CreateResponse(HttpStatusCode.OK, communityResponse);                
+                log.Debug("Community login done with return url of " + communityResponse.ReturnURL);
+                return response;
+            }
+            catch (Exception ex)
+            {                
+                _legacyRepository.RemoveSessionVar(SessionVars.SUID, "RETURNURL");
+                log.Warn("Login request from community with no existing session",ex);
+                return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
+            }
+        }
+
+        /// <summary>
+        /// Gets the return URL (if any) for a Community redirect. If something exists here after picking a role,
+        /// you should redirect the user to that URL.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [Route("sso/community")]
+        [HttpGet]
+        [SkipURLCheck]
+        [ResponseType(typeof (MetaData<string>))]
+        public HttpResponseMessage SSOCommunityReturnURL()
+        {
+            string url = _legacyRepository.ReadSessionVar(SessionVars.SUID, "RETURNURL");
+            _legacyRepository.RemoveSessionVar(SessionVars.SUID,"RETURNURL");
+            var response = Request.CreateResponse(HttpStatusCode.OK, url);
+            return response;
+        }
+
+        /// <summary>
+        /// Endpoint for Stock Cross SSO logins.
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="hash">Optional query string sent to sys</param>
+        /// <param name="clientIp">IP address as reporting by the browser, not calling server side code</param>
+        /// <response code="200">OK</response>
+        [Route("sso/stockcross")]
+        [HttpPost]
+        [AllowAnonymous]
+        [ResponseType(typeof(SSOSignInResult))]
+        public HttpResponseMessage SSOStockCrossLogin([FromBody] string hash, string clientIp)
+        {
+            log.Debug("StockCross SSO login started with hash of " + hash);
+            var ssoSession = new SSOSession(_userRepo, _companyRepo, _legacyRepository, _schemaPropertiesRepository);
+            var result = ssoSession.StockCrossSignIn(hash, Request.GetClientIpAddress());
+            if (result != SSOSignInResult.SUCCESS) return Request.CreateErrorResponse(HttpStatusCode.BadRequest, result.ToString());
+
+            // generate a token response + cookies
+            var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIp);
+
+            var legacySession = new LegacySession();
+            var oldCookie = legacySession.CreateEncryptedSUIDCookie(ssoSession.SUID, Request.RequestUri.Host);
+            var oldCookieHeader = new CookieHeaderValue(oldCookie.Name, oldCookie.Value)
+            {
+                HttpOnly = true
+            };
+
+            var packagedResult = new SSOSignInResultDTO();
+            packagedResult.Message = result.ToString();
+            packagedResult.TokenResponse = tokenResponse;
+
+            var response = Request.CreateResponse(HttpStatusCode.OK, packagedResult);
+
+            response.Headers.AddCookies(new CookieHeaderValue[] { oldCookieHeader });
+            log.Debug("StockCross SSO login completed with result of " + packagedResult.Message);
+            return response;
+        }
+
+        /// <summary>
+        /// Bearer token still lives, but your session is effectively dead.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [Route("logout")]
+        [HttpPost]
+        [SkipURLCheck]
+        [ResponseType(typeof(MetaData<string>))]
+        public HttpResponseMessage Logout()
+        {
+            log.Debug("Logout request received from SUID " + SessionVars.SUID + " for user ID " + SessionVars.UserID);
+
+            var ssoProvider = _userRepo.GetSSOProvider(SessionVars.SUID) ?? new SSOProvider();
+
+            _userRepo.ClearSessionEntries(SessionVars.SUID);
+            // the Bearer token is STILL VALID until it expires, but the website session table entries are torched
+            // so whenever SessionVars are loaded it will fail.
+            try
+            {
+                Authentication.SignOut(OAuthDefaults.AuthenticationType);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error during logout call from SUID of " + SessionVars.SUID,ex);
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest,
+                    $"Error during logout call from SUID of {SessionVars.SUID}");
+            }
+
+            var response = Request.CreateResponseMessage(!ssoProvider.IsSSOEnabled ? "regular logoff" : ssoProvider.SessionEndUrl);
+            return response;
+        }
+
+        /// <summary>
+        /// Resets the password for the specified login ID
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [Route("password")]
+        [HttpPost]
+        [AllowAnonymous]
+        public string ResetPassword([FromBody] string loginId)
+        {
+            log.Debug("Password reset request received from " + loginId);
+            var host = Request.RequestUri.DnsSafeHost;
+            if (host.Contains("easiadmin"))
+            {
+                host = host.Replace("easiadmin", "certent");
+            }
+            string url = Request.RequestUri.Scheme + @"://" + host + "/em/Account/ChangePassword";
+            string message = _userRepo.ResetPassword(loginId, url);
+
+
+            log.Debug("Result from password reset DB call: " + message);
+            return message;
+        }
+
+
+        /// <summary>
+        /// Resets the password for the specified login ID with a known good password
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>        
+        [Route("password")]
+        [HttpPut]
+        [AllowAnonymous]        
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage ChangePassword([FromBody] ChangePasswordDTO dto)
+        {
+            ISaveResult result;
+            if (dto.NewPassword != dto.ConfirmPassword)
+            {
+                result = new SaveResult();
+                result.Errors.Add(PasswordResetResult.PasswordNotMatch);
+                return Request.CreateResponse(result);
+            }
+            result = _userRepo.ChangePassword(dto.LoginId.ToUpper(), dto.OldPassword, dto.NewPassword);
+            if (result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+        }
+
+        /// <summary>
+        /// Get available roles to your logged in user ID
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK, here is your array of roles</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [Route("role")]
+        [HttpGet]
+        [ResponseType(typeof(MetaData<List<RoleDTO>>))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetRoles()
+        {
+            var roles = _userRepo.GetAvailableRoles(SessionVars.UserID);
+            var cleanRoles = roles.Where(role => role.Validate().IsValid).ToList();
+
+            var dtos = Mapper.Map<List<RoleDTO>>(cleanRoles);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+
+        }
+
+        /// <summary>
+        /// Select a role that will be stored in your server side session.
+        /// </summary>
+        /// <param name="roleID">RoleID</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>        
+        [Route("role")]
+        [HttpPost]
+        [ResponseType(typeof(bool))]
+        [SkipURLCheck]
+        public HttpResponseMessage ChooseRole([FromBody] int roleID)
+        {
+            log.Debug("Role assignment of " + roleID + " from user ID of " + SessionVars.UserID);
+            var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
+            if (!session.Validate().IsValid)
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
+            bool result = session.AssignRole(roleID);
+            return result ? Request.CreateResponse(HttpStatusCode.OK, true) : Request.CreateErrorResponse(HttpStatusCode.Forbidden, "You do not have access to this role.");
+        }
+
+        /// <summary>
+        /// Returns a list of companies available to your logged in user ID and chosen role. This requires you choose a role first
+        /// as that will be stored in the server side session.
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="roleID">Optional role ID to constrain output</param>
+        /// <response code="200">OK, here is your array of strings</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>        
+        [Route("company")]
+        [HttpGet]
+        [ResponseType(typeof(MetaData<Dictionary<int, string>>))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetCompanies(int roleID = 0)
+        {
+            int theRoleID = roleID;
+            if (roleID.Equals(0))
+            {
+                theRoleID = SessionVars.RoleID;
+            }
+
+            try
+            {
+                var companies = _userRepo.GetAvailableCompanies(SessionVars.UserID, theRoleID);
+                var projectedCompanies = companies.ToDictionary(company => company.Id, company => company.CompanyName);
+                var response = Request.CreateResponseMessage(projectedCompanies);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Failed to retrieve available companies for role ID of " + roleID, ex);
+                return Request.CreateResponseMessage(new Dictionary<decimal, string>());
+            }
+
+        }
+
+        /// <summary>
+        /// Returns a list of companies available to your logged in user ID and chosen role. This requires you choose a role first
+        /// as that will be stored in the server side session.
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="roleID">Optional role ID to constrain output</param>
+        /// <response code="200">OK, here is your array of strings</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>        
+        [Route("clientcompany")]
+        [HttpGet]
+        [ResponseType(typeof(MetaData<Dictionary<int, string>>))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetClientCompanies(int roleID = 0)
+        {
+            int theRoleID = roleID;
+            if (roleID.Equals(0))
+            {
+                theRoleID = SessionVars.RoleID;
+            }
+
+            try
+            {
+                var companies = _userRepo.GetAvailableCompanies(SessionVars.UserID, theRoleID);
+                var projectedCompanies = companies.ToDictionary(company => company.Id, company => company.ClientCompanyId);
+                var response = Request.CreateResponseMessage(projectedCompanies);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Failed to retrieve available companies for role ID of " + roleID, ex);
+                return Request.CreateResponseMessage(new Dictionary<decimal, string>());
+            }
+
+        }
+
+
+        /// <summary>
+        /// Choose a company that is available to your logged in user ID and role ID.
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="companyId">CompanyID</param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>       
+        [Route("company")]
+        [HttpPost]
+        [ResponseType(typeof(bool))]
+        [SkipURLCheck]
+        public HttpResponseMessage ChooseCompany([FromBody]int companyId)
+        {
+            log.Debug("Company assignment of " + companyId + " from user ID of " + SessionVars.UserID);
+            var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
+            if (!session.Validate().IsValid)
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user session");
+            var result = session.AssignCompany(companyId);
+
+            if (result == AssignCompanyResult.Success)
+            {
+                try
+                {
+                    session.MapNetSuiteSSO();
+                }
+                catch (Exception ex)
+                {
+                    log.Error("Unable to map NetSuite SSO",ex);
+                }
+
+                try
+                {
+                    var synchronizer = new FileSynchronizer("/", _pathProvider);
+                    synchronizer.SynchronizeCompanyFiles(SessionVars.CompanyID);
+                }
+                catch (Exception ex)
+                {
+                    log.Error("Unable to synchronize company files. SessionVars = " + SessionVars, ex);
+                }
+                
+
+                return Request.CreateResponse(HttpStatusCode.OK, true);
+            }
+
+            if (result == AssignCompanyResult.CompanySuspended)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, result.ToString());    
+            }
+
+            return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "You do not have access to this company.");
+        }
+
+        /// <summary>
+        /// Determine the participant's company/role and attempt to assign it. This will only work for user's that have ONLY the employee role.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>   
+        [Route("participant")]
+        [HttpPost]
+        [ResponseType(typeof(bool))]
+        [SkipURLCheck] 
+        public HttpResponseMessage ChooseParticipantCompanyRole()
+        {
+            var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
+            if (!session.Validate().IsValid)
+                //return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
+                return Request.CreateResponse(HttpStatusCode.OK, true);
+            var success = session.AssignParticipantCompanyRole();
+
+            //return !success.Equals("Success") ? Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Unable to set participant settings") : Request.CreateResponse(HttpStatusCode.OK, true);
+            return Request.CreateResponse(HttpStatusCode.OK, true);
+        }
+
+        /// <summary>
+        /// Registers a session variable to note any company configuration errors have been acknowledged. 
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>      
+        [Route("validation/errorcompanyack")]
+        [HttpPost]
+        [ResponseType(typeof(bool))]
+        [SkipURLCheck]
+        public HttpResponseMessage AcknowledgeCompanyErrors()
+        {
+            var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
+            session.AcknowledgeCompanyConfigErrors();
+            return Request.CreateResponse(HttpStatusCode.OK, true);
+        }
+
+        /// <summary>
+        /// Registers a session variable to note any ESPP configuration errors have been acknowledged. 
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>      
+        [Route("validation/erroresppack")]
+        [HttpPost]
+        [ResponseType(typeof(bool))]
+        [SkipURLCheck]
+        public HttpResponseMessage AcknowledgeESPPErrors()
+        {
+            var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
+            session.AcknowledgeESPPConfigErrors();
+            return Request.CreateResponse(HttpStatusCode.OK,true);
+        }
+
+        /// <summary>
+        /// Gets any messages that need to be read by an Advisor or Broker Ops
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response> 
+        [Route("usermessages")]
+        [HttpGet]
+        [ResponseType(typeof(MetaData<List<UserMessageDTO>>))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetUserMessages()
+        {
+            var messages = _userRepo.GetUserMessages(SessionVars.UserID, SessionVars.RoleID, SessionVars.CompanyID).ToList();
+            var dtos = Mapper.Map<List<UserMessageDTO>>(messages);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Flags a message as being read
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response> 
+        [Route("usermessages")]
+        [HttpPost]
+        [ResponseType(typeof(bool))]
+        [SkipURLCheck]
+        public HttpResponseMessage MarkUserMessageAsRead(int emailId, int userId)
+        {
+            _userRepo.MakeUserMessageAsRead(emailId,userId);
+            return Request.CreateResponse(HttpStatusCode.OK, true);
+        }
+        
+
+        /// <summary>
+        /// Gets a list of proxy companies available to your currently logged in role
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [Route("proxy/company")]
+        [HttpGet]
+        [ResponseType(typeof(MetaData<Dictionary<decimal, string>>))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetProxyCompanies()
+        {
+            var companies = _userRepo.GetAvailableProxyCompaniesBySUID(SessionVars.SUID, SessionVars.RoleID);
+            var projectedCompanies = companies.ToDictionary(company => company.Id, company => company.CompanyName);
+            var response = Request.CreateResponseMessage(projectedCompanies);
+            return response;
+        }
+
+        /// <summary>
+        /// Choose a proxy company that is available to your logged in user ID, role ID, and company ID.
+        /// </summary>
+        /// <param name="companyId">Proxy CompanyID</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>  
+        [Route("proxy/company")]
+        [HttpPost]
+        [SkipURLCheck]
+        public HttpResponseMessage ChooseProxyCompany([FromBody]int companyId)
+        {
+            log.Debug("Proxy company assignment of " + companyId + " from user ID of " + SessionVars.UserID);
+            var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
+            if (!session.Validate().IsValid)
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
+            var result = session.AssignProxyCompany(companyId);
+            var success = false;
+            if (result == AssignCompanyResult.Success)
+            {
+                success = true;
+                try
+                {
+                    var synchronizer = new FileSynchronizer("/", _pathProvider);
+                    synchronizer.SynchronizeCompanyFiles(SessionVars.CompanyID);
+                }
+                catch(Exception ex)
+                {
+                    log.Error("Unable to synchronize company files. SessionVars = " + SessionVars, ex);
+                }
+                
+            }else if (result == AssignCompanyResult.CompanySuspended)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, result.ToString());
+            }
+
+            return !success ? Request.CreateErrorResponse(HttpStatusCode.Forbidden, "You do not have access to this company.") : Request.CreateResponse(HttpStatusCode.OK);
+        }
+
+
+        /// <summary>
+        /// Choose a proxy equityholder that is available to your logged in user ID, role ID, and company ID.
+        /// </summary>
+        /// <param name="equityHolderId">Proxy EquityHolderID</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>  
+        [Route("proxy/equityholder")]
+        [HttpPost]
+        [SkipURLCheck]
+        public HttpResponseMessage ChooseProxyEquityHolder([FromBody] int equityHolderId)
+        {
+            log.Debug("Proxy equityholder assignment of " + equityHolderId + " from user ID of " + SessionVars.UserID);
+            var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
+            if (!session.Validate().IsValid)
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
+            var success = session.AssignProxyEquityHolder(equityHolderId);
+
+            return success ? Request.CreateResponse(HttpStatusCode.OK) : Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Unauthorized proxy equityholder");
+        }
+
+        /// <summary>
+        /// Retrieves a list of proxy-able equityholders in a fuzzy search
+        /// </summary>
+        /// <param name="searchTerm">Equityholder fname/lname or code</param>
+        /// <param name="limit">Maximum number to return</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response> 
+        [Route("proxy/equityholder")]
+        [HttpGet]
+        [ResponseType(typeof(MetaData<List<ProxyEquityHolderDTO>>))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetProxyEquityHolders(string searchTerm, int limit = 100)
+        {
+
+            var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
+            try
+            {
+                var equityHolders = session.GetAvailableProxyEquityHolders(searchTerm, limit);
+                var dtos = Mapper.Map<List<ProxyEquityHolderDTO>>(equityHolders);
+                var response = Request.CreateResponseMessage(dtos, equityHolders.Count);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex);
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError,"Unable to retrieve proxy equityholders");
+            }
+        }
+
+        /// <summary>
+        /// Silently sends off a refresh request that updates the timestamp in BS__EMS_WEBSITE_SESSION for your session.
+        /// </summary>
+        /// <response code="204">No Content - I succeed/fail silently.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>       
+        [Route("refresh")]
+        [HttpPost]
+        [SkipURLCheck]
+        public HttpResponseMessage RefreshOldSite()
+        {            
+            var refresher = new OracleSessionRefresher();
+            refresher.Refresh(SessionVars.SUID);
+            var response = Request.CreateResponse(HttpStatusCode.NoContent);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the current user session
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [Route("")]
+        [HttpGet]
+        [ResponseType(typeof(UserSessionDTO))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetAccount()
+        {
+            log.Debug("Getting current session info");
+            var user = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
+            if (string.IsNullOrEmpty(user.LoginId)) return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Cannot retrieve user");
+            var dto = Mapper.Map<UserSessionDTO>(user);
+            log.Debug("Session info is " + dto);
+            return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// Logs out any other active sessions with the current user's login ID
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="204">No content</response>
+        [Route("")]
+        [HttpPost]
+        [SkipURLCheck]
+        public HttpResponseMessage LogoutOtherSessions()
+        {
+            
+            //_userRepo.LogoutOtherSessions(SessionVars.SUID,SessionVars.LoginID);
+            var response = Request.CreateResponse(HttpStatusCode.NoContent);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the current user session UI specific details
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [Route("ui")]
+        [HttpGet]
+        [ResponseType(typeof(MetaData<UserSessionUIDetailDTO>))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetAccountUI()
+        {
+            log.Debug("Checking UI settings");
+            var user = _userRepo.FindUserSessionFullDetailBySUID(SessionVars.SUID);
+            if (string.IsNullOrEmpty(user.LoginId)) return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Cannot retrieve user");
+            var dto = Mapper.Map<UserSessionUIDetailDTO>(user);
+            dto.IsEmployeeOnly = _userRepo.CheckEmployeeOnlyRole(SessionVars.UserID);
+            dto.IsUXFlagSet = _userRepo.IsUXFlagSet(SessionVars.RoleID,SessionVars.CompanyID);
+            var roleCount = _userRepo.GetRoleCount(SessionVars.UserID);
+            dto.HasMultipleRoles = roleCount > 1;
+            var companies = _userRepo.GetCompanies(SessionVars.UserID);
+            dto.HasMultipleCompanies = companies.Count > 1;
+            log.Debug("Returning UI results");
+            return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        [Route("log")]
+        [HttpPost]
+        [ResponseType(typeof(ISaveResult))]
+        [SkipURLCheck]
+        public HttpResponseMessage LogLogin(LogRequestDTO request)
+        {
+            log.Debug("Saving into ems_website");
+            var response = _userRepo.LogLogin(SessionVars, request.Url, request.UserAgent, request.ReportCode);
+            return Request.CreateResponse(response);
+        }
+        
+        /// <summary>
+        /// Determines if the chosen role/company pair is enabled for the new UX. 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [Route("ux")]
+        [HttpGet]
+        [ResponseType(typeof(bool))]
+        [SkipURLCheck]
+        public HttpResponseMessage CheckForUXFlag()
+        {
+            var flag = _userRepo.IsUXFlagSet(SessionVars.SUID);
+            return Request.CreateResponse(HttpStatusCode.OK, flag);
+        }
+
+        /// <summary>
+        /// Gets the SessionVars state of the currently logging user
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [Route("profile")]
+        [HttpGet]
+        [ResponseType(typeof(UserProfileDTO))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetCurrentProfile()
+        {
+            var dto = new UserProfileDTO();
+            dto.UserId = SessionVars.UserID;
+            dto.RoleId = SessionVars.RoleID;
+            dto.ProxyCompanyId = SessionVars.ProxyCompanyID;
+            dto.ProxyEquityholderId = SessionVars.ProxyEquityHolderID;
+            dto.Suid = SessionVars.SUID;
+            dto.UserName = SessionVars.LoginID;
+            dto.BrokerId = SessionVars.BrokerID;
+            dto.RootDirectory = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
+            dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(SessionVars.CompanyID));            
+            dto.CompanyCount = _companyRepo.GetAccessCount(SessionVars.UserID);
+            dto.RoleCount = _userRepo.GetRoleCount(dto.UserId);
+            dto.UserEmail = _userRepo.GetUserEmail(dto.UserId);
+            dto.Version = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            dto.SecurityLevel = SessionVars.SecurityLevel;
+            dto.AccessibleMenus = _siteRepo.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID);
+            dto.ShowClassicExperienceSwitcher = _siteRepo.ShowClassicExperienceSwitcher(SessionVars.CompanyID, SessionVars.RoleID);
+            dto.ShowChangePasswordLink = !_userRepo.GetSSOProvider(SessionVars.SUID)?.IsSSOEnabled ?? true;
+            dto.ReadonlyMenusForRole = _siteRepo.GetReadonlyMenusForRole(SessionVars.RoleID);
+            dto.DefaultSchema = ConfigurationManager.AppSettings["DefaultSchema"];
+            dto.EnablePendo = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PENDO", "ON").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            dto.CertentEmployee = _userRepo.IsCertentEmployee(SessionVars.UserID);
+            dto.EnableSeedCapital = _schemaPropertiesRepository
+                .GetSchemaPropertyValueByName("ENABLE_SEED_CAPITAL", "ON")
+                .Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            dto.EnableTotango = _schemaPropertiesRepository
+                .GetSchemaPropertyValueByName("ENABLE_TOTANGO", "OFF")
+                .Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var role = _userRepo.GetRoleById(SessionVars.RoleID);
+            dto.RoleName = role.Name;
+            return Request.CreateResponse(HttpStatusCode.OK, dto);
+        }
+
+        /// <summary>
+        /// Gets full name for current user.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("name")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetUserName()
+        {
+            var userName = _userRepo.GetFullUserName(SessionVars.LoginID, SessionVars.CompanyID);
+            return Request.CreateResponseMessage(userName);
+        }
+
+        /// <summary>
+        /// this is to check the expiry of the session
+        /// </summary>
+        /// <returns></returns>
+        [Route("sessionexpiry")]
+        [HttpGet]
+        [ResponseType(typeof(bool))]
+        [SkipURLCheck]
+        public HttpResponseMessage IsSessionExpired()
+        {
+            var expired = _userRepo.IsSessionExpired(SessionVars.SUID);
+            return Request.CreateResponse(HttpStatusCode.OK, expired);
+        }
+
+        private IAuthenticationManager Authentication
+        {
+            get { return Request.GetOwinContext().Authentication; }
+        }
+
+        private JObject CreateTokens(string suid, string userName, string clientIp)
+        {
+            var helper = new TokenHelper(_userRepo);
+            decimal bearerTokenTTL = 86400 + helper.GetBearerTokenTimeout(suid); //86400 is 1 day
+            decimal refreshTokenBuffer = ConfigurationManager.AppSettings["RefreshTokenBuffer"].ToInt();
+            decimal refreshTokenTTL = bearerTokenTTL + refreshTokenBuffer;
+
+            string ip = Request.GetClientIpAddress();
+
+            DateTimeOffset issuedUTC = DateTime.UtcNow;
+            DateTimeOffset expiresUTC = DateTime.UtcNow.Add(TimeSpan.FromSeconds(bearerTokenTTL.ToInt()));
+            DateTimeOffset expiresUTCrefresh = expiresUTC.AddSeconds(refreshTokenTTL.ToInt());
+
+            ClaimsIdentity identity = new ClaimsIdentity(OAuthDefaults.AuthenticationType);
+            identity.AddClaim(new Claim(CustomClaimTypes.SUID, suid));
+            identity.AddClaim(new Claim(CustomClaimTypes.IP, ip));
+            identity.AddClaim(new Claim(CustomClaimTypes.ClientIP, clientIp));
+            var props = CreateProperties(userName, suid, ip, clientIp, issuedUTC.LocalDateTime, expiresUTC.LocalDateTime);
+
+            var ticket = new AuthenticationTicket(identity, props);
+            var ticketFormat = new TicketDataFormat(new MachineKeyDataProtector(new[] {"Access_Token"}));
+            var token = ticketFormat.Protect(ticket);
+
+            var refreshTokenProperties = CreateProperties(userName, suid, ip, clientIp, issuedUTC.LocalDateTime, expiresUTCrefresh.LocalDateTime);
+            var refreshTokenTicket = new AuthenticationTicket(identity, refreshTokenProperties);
+            var serializedTicket = TicketHelper.SerializeTicket(refreshTokenTicket);
+            var guid = Guid.NewGuid().ToString();
+
+            _userRepo.SaveRefreshToken(guid, serializedTicket, issuedUTC.LocalDateTime, expiresUTCrefresh.LocalDateTime);
+
+            var tokenResponse = new JObject(
+                new JProperty("userName", userName),
+                new JProperty("access_token", token),
+                new JProperty("token_type", "bearer"),
+                new JProperty("expires_in", bearerTokenTTL),
+                new JProperty("refresh_token", guid),
+                new JProperty("suid", suid),
+                new JProperty("ipaddress", ip),
+                new JProperty(".issued", issuedUTC.LocalDateTime.ToString(CultureInfo.InvariantCulture)),
+                new JProperty(".expires", expiresUTC.LocalDateTime.ToString(CultureInfo.InvariantCulture))
+                );
+
+            return tokenResponse;
+        }
+
+        private AuthenticationProperties CreateProperties(string userName, string suid, string ipAddress, string clientIpAddress, DateTime issued, DateTime expires)
+        {
+            IDictionary<string, string> data = new Dictionary<string, string>
+            {
+                { "userName", userName },
+                { "suid", suid },
+                { "ipaddress",ipAddress},
+                { "clientipaddress",clientIpAddress},
+                { ".issued",issued.ToString(CultureInfo.InvariantCulture) },
+                {".expires",expires.ToString(CultureInfo.InvariantCulture)}
+            };
+            var properties = new AuthenticationProperties(data);
+            return properties;
+        }
+
+    }
+}

@@ -1,0 +1,24 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Accounting.PerformanceFactors;
+using EM.DTO.Accounting.PerformanceFactors;
+using EM.Services.Mappings.FromDTO.Awards;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.FromDTO.Accounting
+{
+    /// <summary>
+    /// EVFPerformacneFactorDTO to EVFPerformanceFactor
+    /// </summary>
+    public class FromEVFPerformanceFactorDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper Configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<EVFPerformanceFactorDTO, EVFPerformanceFactor>()
+                .ForMember(dest => dest.AwardType, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapNullableAwardType(x.AwardType)))
+                .IgnoreAllNonExisting();
+        }
+    }
+}

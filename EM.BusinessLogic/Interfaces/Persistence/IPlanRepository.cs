@@ -1,0 +1,35 @@
+﻿using System;
+using System.Collections.Generic;
+using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Plans;
+using EM.BusinessLogic.Taxes;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
+{
+    public interface IPlanRepository
+    {
+        int PlansWithoutFMVRecords(int companyId);
+        int PlansWithoutexercisePaymentRounding(int companyId);
+        List<StockIncentivePlan> GetPlans(int companyId);
+        StockIncentivePlan GetPlan(int planId, int companyId);
+        List<GrantNamingRule> GetPlanGrantNamingRules(int planId, int companyId);
+        List<PlanProvision> GetPlanProvisions(int planId, int companyId);
+        List<FairMarketValueDefinition> GetFairMarketValueDefinitions(int planId, int companyId);
+        List<RoundingRuleDefinition> GetRoundingRuleDefinitions(int planId, int companyId);
+        List<TaxPaymentConfiguration> GetPlanTaxPaymentConfigurations(int planId, int companyId);
+        List<DividendEquivalentConfiguration> GetPlanDividendEquivalentConfigurations(int planId, int companyId);
+        List<AwardTerminationConfiguration> GetPlanTerminationConfigurations(int planId, int companyId);
+        List<ExercisePaymentShareElectionConfiguration> GetPlanExercisePaymentShareElectionConfigurations(int planId,int companyId);
+        List<ReserveSharesParameter> GetPlanReserveShareParameters(int planId, int companyId);
+        List<ReserveShares> GetPlanReserveShares(int planId, int companyId);
+        ISavePlanResult UpdatePlan(StockIncentivePlan plan, int companyId);
+        ISavePlanResult CreatePlan(StockIncentivePlan plan, int companyId);
+        ISaveResult DeletePlan(int planId, int companyId, int userId);
+        List<string> GetPlanNames(int companyId);
+        List<string> GetExercisePackages(int companyId);
+        int GetFactoredShares(DateTime grantDate, int planId, decimal sharesGranted, AwardType optionType);
+
+    }
+}

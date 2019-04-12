@@ -1,0 +1,143 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Activate Offering Period</h3>
+    
+    <modal-alert class="borderless"></modal-alert>
+</div>
+<div class="modal-body" ng-form="activateOfferingPeriodForm">
+    <uib-tabset justified="true" >
+        <uib-tab active="tab1.selected" heading="1. Select Process">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="activateProcessType">PROCESS : </label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form form-group">
+                                <select name="activateProcessType" ng-model="ctrl.opService.offeringPeriod.activateOPProcessType" 
+                                        class="form-control input-sm" required element-modifier="inputValModifier" 
+                                        ng-change="ctrl.setProcessSelected()" id="activateProcessType">
+                                    <option value="FMV">Grant Date & Grant Date FMV</option>
+                                    <option value="RO">Residual Balance Carry Forward with Grant Date & Grant Date FMV</option>
+                                    <option value="ER" ng-if="ctrl.opService.offeringPeriod.rollForwardEnrollments !== 'O'">Enrollment Roll Forward with Residual Balance Carry Forward and Grant Date & Grant Date FMV</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="col-sm-4">
+                            <div class="form form-group" ng-show="ctrl.opService.offeringPeriod.activateOPProcessType == 'RO' || ctrl.opService.offeringPeriod.activateOPProcessType == 'ER' ">
+                                <label class="control-label" for="carryForwardFromOP" ng-show="ctrl.opService.offeringPeriod.activateOPProcessType == 'RO'">
+                                    Select previous Offering Period from which Residual Balances are Carried Forward :
+                                </label>
+                                <label class="control-label" for="carryForwardFromOP" ng-show="ctrl.opService.offeringPeriod.activateOPProcessType == 'ER'">
+                                    Select previous Offering Period from which contribution elections are Rolled Forward and Residual Balances are Carried Forward :
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <select name="carryForwardFromOP" ng-model="ctrl.opService.offeringPeriod.carryForwardFromOP" 
+                                    ng-show="ctrl.opService.offeringPeriod.activateOPProcessType == 'RO' || ctrl.opService.offeringPeriod.activateOPProcessType == 'ER' "
+                                    ng-change="ctrl.setProcessSelected()" class="form-control input-sm" required element-modifier="inputValModifier" id="carryForwardFromOP"
+                                    ng-options="item.offeringPeriodID as item.offeringPeriodNumber for item in ctrl.previousOfferingPeriods"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <label class="font-size16" for="carryForwardFromOP" ng-show="ctrl.opService.offeringPeriod.activateOPProcessType == 'FMV'">
+                            This choice allows you to create Grant Dates and Grant Date FMV information for all participants Enrolled in the Offering Period.
+                        </label>
+                        <label class="font-size16" for="carryForwardFromOP" ng-show="ctrl.opService.offeringPeriod.activateOPProcessType == 'RO'">
+                            This choice allows you to create Grant Dates and Grant Date FMV information for all participants Enrolled in the Offering Period
+                            and also process the Residual Balance Carry Forward amounts from the selected previous Offering Period.
+                        </label>
+                        <label class="font-size16" for="carryForwardFromOP" ng-show="ctrl.opService.offeringPeriod.activateOPProcessType == 'ER'">
+                            This choice allows you to create Enrollments for active Enrollees from the selected previous Offering Period. In addition
+                            to rolling forward the most current election for the active Enrollees in the previous Offering Period, the processing will
+                            carry forward the Residual Balances indicated for Carry Forward and populate the Grant Dates and Grant Date FMV information
+                            for Participants Enrolled in the new Offering Period.
+                            <br /><br />
+                            Alternate processing allows you to Roll Forward contributions collected and current elections, plus also Withdraw participants
+                            from the previous Offering Period. This selection is applicable if you don't want the Roll Forward candidates to purchase shares
+                            in the previous Offering Period.
+                        </label>
+
+                    </div>
+                </div>
+            </div>
+
+        </uib-tab>
+        <uib-tab active="tab2.selected" heading="2. Preview Activation Results" disable="true" >
+            <div class="card-body">
+                <div class="row" ng-show="!ctrl.hasActivationResults">
+                    <div class="col-sm-12">
+                        <label class="font-size16" >
+                            INFO:  No Participants to Activate
+                        </label>
+                    </div>
+                </div>
+                <div class="row" ng-show="ctrl.showActivationforOpenEnrollment">
+                    <div class="col-sm-12">
+                        <label class="font-size16">
+                            Click "Save Activation Results" to complete the process
+                        </label>
+                    </div>
+                </div>
+                <div class="row" ng-show="ctrl.showActivationGrid && !ctrl.showActivationforOpenEnrollment">
+                    <div class="col-sm-12">
+                        <treasure-overlay-spinner active="ctrl.spinner">
+                            <div ui-grid="ctrl.gridActivationResults" class="activate-grid" ui-grid-pagination></div>
+                        </treasure-overlay-spinner>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body" ng-show="ctrl.opService.offeringPeriod.activateOPProcessType == 'RO' && ctrl.hasRefundResults" >
+                <div class="row">
+                    <label>
+                        There are individuals with residual amounts to carry forward who don’t have an Enrollment for the new Offering Period.  
+                        If you save the activation results, a Refund transaction will be created for these individuals in the Offering Period 
+                        from which the residuals are being pulled
+                    </label>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <treasure-overlay-spinner active="ctrl.spinner">
+                            <div ui-grid="ctrl.gridRefundResults" class="activate-grid" ui-grid-pagination></div>
+                        </treasure-overlay-spinner>
+                    </div>
+                </div>
+            </div>
+
+
+        </uib-tab>
+    </uib-tabset>
+
+    <div class="modal-footer">
+        <div class="row">
+            <div class="col-sm-4"></div>
+            <div class="col-sm-8 align-right">
+                <div class="col-sm-4 no-padding-right">
+                    <button class="btn btn-block" ng-click="ctrl.exit()">EXIT WITHOUT ACTIVATING</button>
+                </div>
+                <div class="col-sm-4 no-padding-right" ng-if="tab2.selected">
+                    <button class="btn btn-primary btn-block" ng-click="ctrl.saveActivationResults()" ng-disabled="!ctrl.hasActivationResults"
+                            ng-show="tab2.selected">SAVE ACTIVATION RESULTS</button>
+                </div>
+                <div class="col-sm-2 no-padding-right" ng-if="tab2.selected">
+                    <button class="btn btn-primary btn-block" ng-click="setActiveTab()" ng-show="tab2.selected">BACK</button>
+                </div>
+                <div class="col-sm-2 no-padding-right">
+                    <button class="btn btn-primary btn-block" ng-click="ctrl.loadPreviewResults()" ng-show="tab1.selected" 
+                            ng-disabled="ctrl.processNotSelected">NEXT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+ </div>
+

@@ -1,0 +1,61 @@
+﻿@{
+    ViewBag.Title = "Transactions";
+    Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
+}
+
+
+<div id="admin.transactions">
+    <div ng-controller="adminTransactionsHeaderCtrl as headerCtrl">
+
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar">
+                <div class="col-sm-8">
+                    <h1>
+                        <a class="disabled-gray" href="@Url.Action("Index", "Participants")">Transactions</a>
+                        <i class="fa fa-angle-right disabled-gray"></i>
+                        <span ng-if="!headerCtrl.isNewParticipant" class="ng-cloak">Exercise Details</span>
+                    </h1>
+                </div>
+
+                <!-- actions -->
+                <div class="col-sm-2 pull-right">
+                    <actions-dropdown action-list="headerCtrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3 top-buffer">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation" ng-class="headerCtrl.transactionSvc.validationContext.detailsForm || !headerCtrl.transactionSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="" role="tab" ui-sref="Details" ui-sref-active="tab-title-active" data-target="#/Details">Exercise Details</a>
+                        </li>
+                        <li role="presentation" ng-class="headerCtrl.transactionSvc.validationContext.ordersForm|| !headerCtrl.transactionSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="" role="tab" ui-sref="Order" ui-sref-active="tab-title-active" data-target="#/Order">Order Details</a>
+                        </li>
+                    </ul>
+
+                </div>
+            </div>
+        </div><!-- End title bar -->
+
+        <div class="row-spacer"></div>
+        <div class="container">
+            <treasure-overlay-spinner active="!headerCtrl.transactionSvc.isInitialized.initialized">
+                <div class="row">
+                    <div class="col-sm-12">
+
+                        <div ui-view></div>
+
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+
+    </div>
+</div>

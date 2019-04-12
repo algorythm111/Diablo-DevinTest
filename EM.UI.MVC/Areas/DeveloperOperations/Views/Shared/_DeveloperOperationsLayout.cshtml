@@ -1,0 +1,20 @@
+﻿@{
+    ViewBag.Title = string.IsNullOrEmpty(ViewBag.Title) ? "Developer Operations" : string.Format("Developer Operations - {0}", ViewBag.Title);
+    Layout = "~/Views/Shared/_MainBodyLayout.cshtml";
+}
+
+@section AddStyles {
+    @RenderSection("AddStyles", required: false)
+}
+@section AddHeadScripts {
+    @RenderSection("AddHeadScripts", required: false)
+}
+@section AddScripts {
+    @Scripts.Render("~/bundles/js/DeveloperOperations")
+    @RenderSection("AddScripts", required: false)
+}
+
+
+@*passthrough layout rendering*@
+
+@RenderBody()

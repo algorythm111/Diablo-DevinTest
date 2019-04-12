@@ -1,0 +1,1222 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{EDCDF6A3-552E-4E42-9392-D9DD082FE6E6}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>EM.BusinessLogic</RootNamespace>
+    <AssemblyName>EM.BusinessLogic</AssemblyName>
+    <TargetFrameworkVersion>v4.7.1</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
+      <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
+    </Reference>
+    <Reference Include="ComponentSpace.SAML2">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Libs\ComponentSpace.SAML2.dll</HintPath>
+    </Reference>
+    <Reference Include="FluentValidation, Version=6.1.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\FluentValidation.6.1.0.0\lib\Net45\FluentValidation.dll</HintPath>
+    </Reference>
+    <Reference Include="log4net, Version=1.2.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
+      <HintPath>..\packages\log4net.2.0.5\lib\net45-full\log4net.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=4.5.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\packages\Newtonsoft.Json.7.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="Rebex.Common">
+      <HintPath>Libs\Rebex.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="Rebex.Ftp">
+      <HintPath>Libs\Rebex.Ftp.dll</HintPath>
+    </Reference>
+    <Reference Include="Rebex.Networking">
+      <HintPath>Libs\Rebex.Networking.dll</HintPath>
+    </Reference>
+    <Reference Include="Rebex.Sftp">
+      <HintPath>Libs\Rebex.Sftp.dll</HintPath>
+    </Reference>
+    <Reference Include="RestSharp, Version=105.2.3.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\RestSharp.105.2.3\lib\net46\RestSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.EnterpriseServices" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Net.Http.WebRequest" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Accounting\Enums\PerformanceFlagType.cs" />
+    <Compile Include="Accounting\RechargeDetails\CountryRule.cs" />
+    <Compile Include="Accounting\RechargeDetails\ExerciseMarketValue.cs" />
+    <Compile Include="Accounting\RechargeDetails\LegalEntity.cs" />
+    <Compile Include="Accounting\Validations\LegalEntityValidator.cs" />
+    <Compile Include="Accounting\Validations\DividendRateValidator.cs" />
+    <Compile Include="Accounting\Validations\CountryRuleValidator.cs" />
+    <Compile Include="Accounting\Validations\ExerciseMarketValueValidator.cs" />
+    <Compile Include="Accounting\Validations\EVFPerformanceFactorValidator.cs" />
+    <Compile Include="Accounting\Validations\ExpectedLifeValidator.cs" />
+    <Compile Include="Accounting\Validations\ExpectedPerformanceFactorValidator.cs" />
+    <Compile Include="Accounting\Validations\FiscalPeriodValidator.cs" />
+    <Compile Include="Accounting\Validations\ForfeiturePercentageValidator.cs" />
+    <Compile Include="Accounting\Validations\PeerGroupCalcTickerValidator.cs" />
+    <Compile Include="Accounting\Validations\PeerGroupProfileValidator.cs" />
+    <Compile Include="Accounting\Validations\PeerGroupVolatilityValidator.cs" />
+    <Compile Include="Accounting\Validations\PerformanceFlagValidator.cs" />
+    <Compile Include="Accounting\Validations\AccountingSetupValidator.cs" />
+    <Compile Include="Accounting\AccountingOptions.cs" />
+    <Compile Include="Accounting\Validations\StatisticalVolatilityRateCalculationValuesValidator.cs" />
+    <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
+    <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
+    <Compile Include="Awards\AwardAndOption.cs" />
+    <Compile Include="Awards\AwardOptionFactory.cs" />
+    <Compile Include="Awards\AwardOptions.cs" />
+    <Compile Include="Awards\Cancellation.cs" />
+    <Compile Include="Awards\CancellationSegment.cs" />
+    <Compile Include="Awards\DeuCancellation.cs" />
+    <Compile Include="Awards\GeneralCodes.cs" />
+    <Compile Include="Awards\BrokerData.cs" />
+    <Compile Include="Awards\DividendEquivalent.cs" />
+    <Compile Include="Awards\Enums\CancellationReason.cs" />
+    <Compile Include="Awards\Enums\ElectionMethod.cs" />
+    <Compile Include="Awards\Enums\VestFrequency.cs" />
+    <Compile Include="Awards\Enums\VestGrantType.cs" />
+    <Compile Include="Awards\Helpers\AwardEnumHelper.cs" />
+    <Compile Include="Awards\IPurchaseable.cs" />
+    <Compile Include="Awards\ISupportsDEU.cs" />
+    <Compile Include="Awards\PerformanceCycleParameter.cs" />
+    <Compile Include="Awards\ProcessedBankingEvent.cs" />
+    <Compile Include="Awards\StockOptionCancellation.cs" />
+    <Compile Include="Awards\RestrictedAwardCancellation.cs" />
+    <Compile Include="Awards\BaseCancellation.cs" />
+    <Compile Include="Awards\Validation\CancellationSegmentValidator.cs" />
+    <Compile Include="Awards\Validation\CancellationValidator.cs" />
+    <Compile Include="Awards\Validation\DeuCancellationValidator.cs" />
+    <Compile Include="Awards\Validation\DividendEquivalentValidator.cs" />
+    <Compile Include="Awards\Validation\PerformanceCycleParameterValidator.cs" />
+    <Compile Include="Awards\Validation\RestrictedAwardCancellationValidator.cs" />
+    <Compile Include="Awards\Validation\StockOptionCancellationValidator.cs" />
+    <Compile Include="Awards\Validation\VestingScheduleValidator.cs" />
+    <Compile Include="Awards\Validation\VestingSegmentValidator.cs" />
+    <Compile Include="Awards\Validation\VestingTemplateSegmentValidator.cs" />
+    <Compile Include="Awards\Validation\VestingTemplateValidator.cs" />
+    <Compile Include="Awards\VestingScheduleSegment.cs" />
+    <Compile Include="Awards\VestingSchedule.cs" />
+    <Compile Include="Awards\VestingTemplate.cs" />
+    <Compile Include="Awards\VestingTemplateOption.cs" />
+    <Compile Include="Awards\VestingTemplateSegment.cs" />
+    <Compile Include="Brokers\Advisor.cs" />
+    <Compile Include="Brokers\Schedule.cs" />
+    <Compile Include="Brokers\CompanyBrokerSettings.cs" />
+    <Compile Include="CapControls\CapTableInfo.cs" />
+    <Compile Include="CapControls\CapTableUtility.cs" />
+    <Compile Include="CapControls\DownloadDataResult.cs" />
+    <Compile Include="CapControls\DownloadDataResultExtensions.cs" />
+    <Compile Include="CapControls\ITransferDataResult.cs" />
+    <Compile Include="CapControls\SharesNotSent.cs" />
+    <Compile Include="CapControls\InboundLogistics.cs" />
+    <Compile Include="CapControls\CommonOwnershipData.cs" />
+    <Compile Include="CapControls\CommonSeriesData.cs" />
+    <Compile Include="CapControls\InvestorDataObject.cs" />
+    <Compile Include="CapControls\OptionPlanExerciseData.cs" />
+    <Compile Include="CapControls\OptionPlanOwnershipData.cs" />
+    <Compile Include="CapControls\OptionPlanSeriesData.cs" />
+    <Compile Include="CapControls\PreferredConvertibleSeriesData.cs" />
+    <Compile Include="CapControls\PreferredNonConvertibleSeriesData.cs" />
+    <Compile Include="CapControls\PreferredOwnershipData.cs" />
+    <Compile Include="CapControls\TransferDataResult.cs" />
+    <Compile Include="CapControls\TransferDataResultExtensions.cs" />
+    <Compile Include="CapControls\VestingScheduleObjectData.cs" />
+    <Compile Include="CapControls\WarrantPlanExerciseData.cs" />
+    <Compile Include="CapControls\WarrantPlanOwnershipData.cs" />
+    <Compile Include="CapControls\WarrantPlanSeriesData.cs" />
+    <Compile Include="Communications\DocumentMergeFields.cs" />
+    <Compile Include="Communications\DocumentMergeInfo.cs" />
+    <Compile Include="Communications\Validation\OgcNotificationValidator.cs" />
+    <Compile Include="Companies\CompanyExtendedShallow.cs" />
+    <Compile Include="Companies\CompanyExtendedRaw.cs" />
+    <Compile Include="Companies\LabelInfo.cs" />
+    <Compile Include="Companies\PortfolioPageSettings.cs" />
+    <Compile Include="Companies\Validation\LabelInfoValidator.cs" />
+    <Compile Include="Connectors\Connector.cs" />
+    <Compile Include="Connectors\ConnectorCompanyFile.cs" />
+    <Compile Include="Connectors\ConnectorCompanyProfile.cs" />
+    <Compile Include="Connectors\ConnectorCompanyIssuerProfile.cs" />
+    <Compile Include="Connectors\ConnectorCompanyBrokerProfile.cs" />
+    <Compile Include="Connectors\ConnectorDataFilter.cs" />
+    <Compile Include="Connectors\ConnectorFile.cs" />
+    <Compile Include="Connectors\Enums\ConnectorFilterCategory.cs" />
+    <Compile Include="Connectors\Enums\ConnectorFilterType.cs" />
+    <Compile Include="Connectors\Enums\ConnectorInterfaceType.cs" />
+    <Compile Include="Connectors\Enums\ConnectorRelationshipType.cs" />
+    <Compile Include="Connectors\Enums\ConnectorType.cs" />
+    <Compile Include="Connectors\Enums\ExportType.cs" />
+    <Compile Include="Connectors\Enums\TransferStatus.cs" />
+    <Compile Include="Connectors\Enums\TransferType.cs" />
+    <Compile Include="Connectors\ConnectorCompanyProfileBase.cs" />
+    <Compile Include="Connectors\ExportFileDefinition.cs" />
+    <Compile Include="Connectors\FilterConfigurationDefinition.cs" />
+    <Compile Include="Connectors\ConnectorRelationship.cs" />
+    <Compile Include="Connectors\TransferJob.cs" />
+    <Compile Include="Connectors\TransferJobError.cs" />
+    <Compile Include="Connectors\Validation\FilterConfigurationValidator.cs" />
+    <Compile Include="Connectors\Validation\TransferJobValidator.cs" />
+    <Compile Include="Dividends\DEUVestingScheduleDetails.cs" />
+    <Compile Include="Dividends\DEVestingSegment.cs" />
+    <Compile Include="DomainServices\FileTransfer.cs" />
+    <Compile Include="Equityholders\EquityHolderDataRaw.cs" />
+    <Compile Include="Equityholders\EquityHolderDataShallow.cs" />
+    <Compile Include="Equityholders\EquityHolderBrokerData.cs" />
+    <Compile Include="Equityholders\UserCodes.cs" />
+    <Compile Include="ESPPProvider\ESPPTransferFile.cs" />
+    <Compile Include="ESPPProvider\ESPPTransferStatusEvent.cs" />
+    <Compile Include="ESPP\Enums\ESPPEligibilityExerciseTaxTreatment.cs" />
+    <Compile Include="ESPP\Enums\ESPPEligibilityRelationshiptoCompany.cs" />
+    <Compile Include="ESPP\Enums\ESPPFilterType.cs" />
+    <Compile Include="ESPP\Enums\ESPPMidCycleChange.cs" />
+    <Compile Include="ESPP\Enums\ESPPOfferingPeriodPtpWdSuspendRefund.cs" />
+    <Compile Include="ESPP\ESPPActivation.cs" />
+    <Compile Include="ESPP\ESPPActivationRefund.cs" />
+    <Compile Include="ESPP\ESPPActivationResult.cs" />
+    <Compile Include="ESPP\ESPPDataParameters.cs" />
+    <Compile Include="ESPP\ESPPData.cs" />
+    <Compile Include="ESPP\ESPPDispositionRaw.cs" />
+    <Compile Include="ESPP\ESPPDispositionShallow.cs" />
+    <Compile Include="ESPP\ESPPEligibilityOptions.cs" />
+    <Compile Include="ESPP\ESPPEligibilityRaw.cs" />
+    <Compile Include="ESPPProvider\ESPPProvider.cs" />
+    <Compile Include="ESPP\ESPPEnrollmentList.cs" />
+    <Compile Include="ESPP\ESPPPayrollElectionHistoryRaw.cs" />
+    <Compile Include="ESPP\ESPPPayrollElectionRaw.cs" />
+    <Compile Include="ESPP\ESPPPayrollElectionHistoryShallow.cs" />
+    <Compile Include="ESPP\ESPPPayrollElectionShallow.cs" />
+    <Compile Include="ESPP\ESPPEmployeeTransactionRaw.cs" />
+    <Compile Include="ESPP\ESPPEmployeeTransactionShallow.cs" />
+    <Compile Include="ESPP\ESPPEligibilityShallow.cs" />
+    <Compile Include="ESPP\ESPPEnrollmentPeriodRaw.cs" />
+    <Compile Include="ESPP\ESPPEmployeeEnrollmentRaw.cs" />
+    <Compile Include="ESPP\ESPPEmployeeEnrollmentShallow.cs" />
+    <Compile Include="ESPP\ESPPEnrollmentParticipant.cs" />
+    <Compile Include="ESPP\ESPPEquityholderPayrollDataRaw.cs" />
+    <Compile Include="ESPP\ESPPEquityholderPayrollDataShallow.cs" />
+    <Compile Include="ESPP\ESPPOfferingPeriodRaw.cs" />
+    <Compile Include="ESPP\ESPPOfferingPeriodShallow.cs" />
+    <Compile Include="ESPP\ESPPPlanRaw.cs" />
+    <Compile Include="ESPP\ESPPPlanShallow.cs" />
+    <Compile Include="ESPP\ESPPNotificationPreference.cs" />
+    <Compile Include="ESPP\ESPPPurchasePeriodRaw.cs" />
+    <Compile Include="ESPP\ESPPPurchaseRaw.cs" />
+    <Compile Include="ESPP\ESPPPurchasePeriodShallow.cs" />
+    <Compile Include="ESPP\ESPPPurchaseShallow.cs" />
+    <Compile Include="ESPP\ESPPTransactionsMoneyAmount.cs" />
+    <Compile Include="ESPP\ESPPVolatilityRateOptions.cs" />
+    <Compile Include="ESPP\Enums\ESPPEmployeeTransactionType.cs" />
+    <Compile Include="ESPP\Enums\ESPPEquityholderPayPeriod.cs" />
+    <Compile Include="ESPP\Enums\ESPPPlanFMVBasis.cs" />
+    <Compile Include="ESPP\Enums\ESPPPlanFMVClosedMarketRule.cs" />
+    <Compile Include="ESPP\Enums\ESPPPlanFMVDef.cs" />
+    <Compile Include="ESPP\Enums\ESPPPlanFMVDayRule.cs" />
+    <Compile Include="ESPP\Enums\ESPPPlanMidCycleDecrease.cs" />
+    <Compile Include="ESPP\Enums\ESPPPlanMidCycleIncrease.cs" />
+    <Compile Include="ESPP\Enums\ESPPPlanParticpantWdSuspendRefund.cs" />
+    <Compile Include="ESPP\Enums\ESPPPlanPostPurchaseResidualHandling.cs" />
+    <Compile Include="ESPP\Enums\ESPPPlanGrantDateDefinition.cs" />
+    <Compile Include="ESPP\Enums\ESPPPlanBlackScholesCalcType.cs" />
+    <Compile Include="ESPP\Enums\ElectionContributionMethod.cs" />
+    <Compile Include="ESPP\Enums\ElectionSource.cs" />
+    <Compile Include="ESPP\Enums\EnrollmentElectionType.cs" />
+    <Compile Include="ESPP\Enums\EnrollmentType.cs" />
+    <Compile Include="ESPP\Enums\ESPPOfferingPeriodStatus.cs" />
+    <Compile Include="ESPP\Enums\ESPPOfferingType.cs" />
+    <Compile Include="ESPP\Enums\ESPPPlanAccounting.cs" />
+    <Compile Include="ESPP\Enums\ESPPPurchasePriceBasis.cs" />
+    <Compile Include="ESPP\Enums\TerminationContributionTreatment.cs" />
+    <Compile Include="ESPP\ESPPDispositionPurchaseLot.cs" />
+    <Compile Include="ESPP\ESPPEnrollmentPeriod.cs" />
+    <Compile Include="ESPP\ElectionSettings.cs" />
+    <Compile Include="ESPP\ESPPEquityholderPayrollData.cs" />
+    <Compile Include="ESPP\ESPPForfeitureExpPercent.cs" />
+    <Compile Include="ESPP\ESPPForfeitureOptions.cs" />
+    <Compile Include="ESPP\ESPPLookup.cs" />
+    <Compile Include="ESPP\ESPPLookupCategories.cs" />
+    <Compile Include="ESPP\ESPPOfferingPeriodPurchaseContributions.cs" />
+    <Compile Include="ESPP\ESPPParticipantPortalConfig.cs" />
+    <Compile Include="ESPP\ESPPSimplePlan.cs" />
+    <Compile Include="ESPP\ESPPVolatilityRate.cs" />
+    <Compile Include="ESPP\TempEnrollments.cs" />
+    <Compile Include="ESPP\Validation\ESPPContributionValidator.cs" />
+    <Compile Include="ESPP\Validation\ESPPDispositionValidator.cs" />
+    <Compile Include="ESPP\Validation\ESPPElectionValidator.cs" />
+    <Compile Include="ESPP\Validation\ESPPEligibilityValidator.cs" />
+    <Compile Include="ESPP\Validation\ESPPEnrollmentPeriodsValidator.cs" />
+    <Compile Include="ESPP\ESPPPlanFMVDefinition.cs" />
+    <Compile Include="ESPP\ESPPPlanReserve.cs" />
+    <Compile Include="ESPP\Validation\ESPPEnrollmentValidator.cs" />
+    <Compile Include="ESPP\Validation\ESPPEquityholderPayrollDataValidator.cs" />
+    <Compile Include="ESPP\Validation\ESPPForfeitureExpPercentValidator.cs" />
+    <Compile Include="ESPP\Validation\ESPPOfferingPeriodValidator.cs" />
+    <Compile Include="ESPP\Validation\ESPPNotificationPreferenceValidator.cs" />
+    <Compile Include="ESPP\Validation\ESPPPlanValidator.cs" />
+    <Compile Include="ESPP\Validation\ESPPPurchasePeriodValidator.cs" />
+    <Compile Include="ESPP\Validation\ESPPPurchaseValidator.cs" />
+    <Compile Include="ESPP\Validation\ESPPVolatilityRateValidator.cs" />
+    <Compile Include="Home\DashboardMessage.cs" />
+    <Compile Include="Common\Enums\CommonDateType.cs" />
+    <Compile Include="Home\Enums\WidgetEnum.cs" />
+    <Compile Include="Communications\BoxFileUploadResponse.cs" />
+    <Compile Include="Communications\DocumentCategory.cs" />
+    <Compile Include="Communications\Enums\NotificationType.cs" />
+    <Compile Include="Communications\GrantPackage.cs" />
+    <Compile Include="Communications\GrantPackageAwardCount.cs" />
+    <Compile Include="Communications\GrantPackageCodeOption.cs" />
+    <Compile Include="Communications\Notification.cs" />
+    <Compile Include="Communications\NotificationCenterOption.cs" />
+    <Compile Include="Communications\NotificationPreference.cs" />
+    <Compile Include="Communications\OgcNotification.cs" />
+    <Compile Include="Communications\Preference.cs" />
+    <Compile Include="Communications\Validation\DocumentValidator.cs" />
+    <Compile Include="Communications\Validation\NotificationPreferenceValidator.cs" />
+    <Compile Include="Communications\Validation\NotificationValidator.cs" />
+    <Compile Include="Communications\Validation\WorkflowItemValidator.cs" />
+    <Compile Include="Communications\GrantPackageResponse.cs" />
+    <Compile Include="Communications\WorkflowItem.cs" />
+    <Compile Include="Companies\Enums\ExerciseRule.cs" />
+    <Compile Include="Companies\Enums\FileType.cs" />
+    <Compile Include="Companies\PortfolioColumnsSettings.cs" />
+    <Compile Include="Companies\Validation\CompanyBrokerSettingsValidator.cs" />
+    <Compile Include="Common\Validation\ContactInfoValidator.cs" />
+    <Compile Include="Companies\Validation\DashboardSettingsValidator.cs" />
+    <Compile Include="Companies\Validation\ExecutiveCompDisclosureInfoValidator.cs" />
+    <Compile Include="Companies\Validation\FixExerciseSettingsValidator.cs" />
+    <Compile Include="Companies\Validation\FixSettingsValidator.cs" />
+    <Compile Include="Companies\Validation\FtpProfileValidator.cs" />
+    <Compile Include="Companies\Validation\LegacyPortalOptionsValidator.cs" />
+    <Compile Include="Companies\Validation\OtherSettingsValidator.cs" />
+    <Compile Include="Companies\Validation\ParticipantPortalConfigurationValidator.cs" />
+    <Compile Include="Companies\Validation\StatementsSettingsValidator.cs" />
+    <Compile Include="Companies\Validation\TabsSettingsValidator.cs" />
+    <Compile Include="Dividends\Dividend.cs" />
+    <Compile Include="Dividends\DEU.cs" />
+    <Compile Include="Dividends\DividendTransaction.cs" />
+    <Compile Include="Dividends\Enums\CalculationMethod.cs" />
+    <Compile Include="Dividends\Enums\CalculationPrice.cs" />
+    <Compile Include="Dividends\Enums\DividendAppliesTo.cs" />
+    <Compile Include="Dividends\Enums\DividendOrDividendEquivalent.cs" />
+    <Compile Include="Communications\Document.cs" />
+    <Compile Include="Communications\DocumentLink.cs" />
+    <Compile Include="Dividends\Validations\DEUValidator.cs" />
+    <Compile Include="DomainServices\BoxIntegration.cs" />
+    <Compile Include="DomainServices\ImpersonationContext.cs" />
+    <Compile Include="DomainServices\SearchResult.cs" />
+    <Compile Include="Dividends\Validations\DividendValidator.cs" />
+    <Compile Include="Equityholders\EquityHolderBulkUpdate.cs" />
+    <Compile Include="Companies\DashboardSettings.cs" />
+    <Compile Include="Companies\FixExerciseSettings.cs" />
+    <Compile Include="Companies\FixSettings.cs" />
+    <Compile Include="Companies\CompanyOptions.cs" />
+    <Compile Include="Companies\OtherSettings.cs" />
+    <Compile Include="Companies\StatementsSettings.cs" />
+    <Compile Include="Companies\TabsSettings.cs" />
+    <Compile Include="Equityholders\CompensationEntry.cs" />
+    <Compile Include="Equityholders\Enums\BulkUpdateField.cs" />
+    <Compile Include="Equityholders\EquityholderStatement.cs" />
+    <Compile Include="Equityholders\EquityholderStatementHeader.cs" />
+    <Compile Include="Equityholders\TempEquityholder.cs" />
+    <Compile Include="FTP\Enums\ConnectionResult.cs" />
+    <Compile Include="FTP\Enums\ConnectionState.cs" />
+    <Compile Include="FTP\SFtpTester.cs" />
+    <Compile Include="Helpers\DateSearch.cs" />
+    <Compile Include="Helpers\ValidationResultExtensions.cs" />
+    <Compile Include="Home\ESPPMilestone.cs" />
+    <Compile Include="Home\ESPPUploadStatus.cs" />
+    <Compile Include="Integrations\Enums\IntegrationStatus.cs" />
+    <Compile Include="Integrations\Enums\IntegrationType.cs" />
+    <Compile Include="Connectors\IConnectorCompanyProfile.cs" />
+    <Compile Include="Integrations\IssuerIntegrationImportFilterOptions.cs" />
+    <Compile Include="Integrations\IssuerIntegrationTransferStatus.cs" />
+    <Compile Include="Integrations\IssuerIntegrationTransferStatusError.cs" />
+    <Compile Include="Integrations\Validation\IssuerIntegrationTransferStatusValidator.cs" />
+    <Compile Include="Interfaces\ICustomCodes.cs" />
+    <Compile Include="Interfaces\Persistence\IAuditTableRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ISeedCapitalRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPProviderRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPNotificationPreferenceRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ICapControlsRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ICompanyInformationRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPEmployeeTransactionRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPEnrollmentPeriodRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPPurchasePeriodRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPPurchaseRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPPayrollElectionRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPEnrollmentRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPEquityholderPayrollDataRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IConnectorRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IDocumentRepository.cs" />
+    <Compile Include="Interfaces\IFuncClass.cs" />
+    <Compile Include="Interfaces\Persistence\ICommunicationRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IDividendRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPDispositionsRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPForfeitureExpPercentRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPLookupRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPOfferingPeriodsRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPParticipantPortalConfigRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPPlansRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPEligibilityRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPTransactionsMoneyAmountRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPVolatilityRateRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IEventRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IIntegrationRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ILookupRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IMetricsRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ISchemaPropertiesRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ISearchRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ISessionInfoRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IUserManagementRepository.cs" />
+    <Compile Include="Interfaces\Results\ISaveAwardsProcessingResult.cs" />
+    <Compile Include="Interfaces\Results\ISaveBankingResetResult.cs" />
+    <Compile Include="Interfaces\Results\ISaveIsoGrantPriceResult.cs" />
+    <Compile Include="Interfaces\Results\ISavePerformanceEventsProcessingResult.cs" />
+    <Compile Include="Interfaces\Results\ISaveUserAccountResult.cs" />
+    <Compile Include="Interfaces\Results\ISaveVolatilityRateResult.cs" />
+    <Compile Include="Interfaces\Validation\IESPPValidationRepository.cs" />
+    <Compile Include="Interfaces\Validation\ILookupValidationRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ISection16Repository.cs" />
+    <Compile Include="Interfaces\Persistence\ITaxRepository.cs" />
+    <Compile Include="Interfaces\Results\IAwardCancelResult.cs" />
+    <Compile Include="Interfaces\Results\ICalculationResult.cs" />
+    <Compile Include="Interfaces\Validation\ITaxValidationRepository.cs" />
+    <Compile Include="Interfaces\Validation\ITransactionValidationRepository.cs" />
+    <Compile Include="Lookup\ExchangeRateOptions.cs" />
+    <Compile Include="Lookup\LookupCategoryValueDomain.cs" />
+    <Compile Include="Lookup\LookupCategoryDomain.cs" />
+    <Compile Include="Lookup\LookupExchangeRateChanges.cs" />
+    <Compile Include="Lookup\LookupExchangeRateChangesChangeset.cs" />
+    <Compile Include="Lookup\LookupExchangeRateDate.cs" />
+    <Compile Include="Lookup\LookupExchangeRate.cs" />
+    <Compile Include="Lookup\LookupExchangeRateDetail.cs" />
+    <Compile Include="Lookup\LookupOptions.cs" />
+    <Compile Include="Lookup\LookupState.cs" />
+    <Compile Include="Lookup\LookupValueDomain.cs" />
+    <Compile Include="Lookup\Validation\LookupCategoryValueDomainValidator.cs" />
+    <Compile Include="Lookup\Validation\LookupExchangeRateChangesValidator.cs" />
+    <Compile Include="PerformanceMonitor\BdbiDailyDetail.cs" />
+    <Compile Include="PerformanceMonitor\BdbiCacheLoads.cs" />
+    <Compile Include="PerformanceMonitor\BdbiDailyDetailForCompany.cs" />
+    <Compile Include="PerformanceMonitor\BdbiBrokerActivityDailyDetail.cs" />
+    <Compile Include="PerformanceMonitor\BdbiHrpcActivity.cs" />
+    <Compile Include="PerformanceMonitor\BdbiDailySummary.cs" />
+    <Compile Include="PerformanceMonitor\BdbiFileTransfers.cs" />
+    <Compile Include="Reports\BatchReportEntry.cs" />
+    <Compile Include="Reports\BatchReportQueueEntry.cs" />
+    <Compile Include="Reports\BatchScheduleEvent.cs" />
+    <Compile Include="Reports\CustomInteractiveReport.cs" />
+    <Compile Include="Reports\Enums\DeploymentContext.cs" />
+    <Compile Include="Reports\Enums\FtpFlag.cs" />
+    <Compile Include="Reports\Enums\Interval.cs" />
+    <Compile Include="Reports\Enums\JobStatus.cs" />
+    <Compile Include="Reports\Enums\PaperSize.cs" />
+    <Compile Include="Reports\Enums\PrintLayout.cs" />
+    <Compile Include="Reports\Enums\ReportingType.cs" />
+    <Compile Include="Reports\Enums\ReportResponseFormat.cs" />
+    <Compile Include="Reports\Enums\ReportType.cs" />
+    <Compile Include="Reports\Enums\State.cs" />
+    <Compile Include="Reports\Enums\UserFlag.cs" />
+    <Compile Include="Reports\FormReport.cs" />
+    <Compile Include="Reports\FormReportData.cs" />
+    <Compile Include="Reports\FormReportFilter.cs" />
+    <Compile Include="Reports\FormReportGraph.cs" />
+    <Compile Include="Reports\InteractiveData.cs" />
+    <Compile Include="Reports\ReportBatch.cs" />
+    <Compile Include="Reports\ReportBatchEntry.cs" />
+    <Compile Include="Reports\ReportColumnInformation.cs" />
+    <Compile Include="Reports\ReportParameter.cs" />
+    <Compile Include="Reports\ReportSubcategories.cs" />
+    <Compile Include="Reports\ReportSupport.cs" />
+    <Compile Include="Reports\ScheduleBatchOptions.cs" />
+    <Compile Include="Reports\SubmitBatch.cs" />
+    <Compile Include="Reports\SubmitBatchOptions.cs" />
+    <Compile Include="Reports\Validation\BatchReportEntryValidator.cs" />
+    <Compile Include="Reports\Validation\BatchReportScheduleValidator.cs" />
+    <Compile Include="Reports\Validation\BatchReportValidator.cs" />
+    <Compile Include="Reports\Validation\SubmitBatchValidator.cs" />
+    <Compile Include="SchemaProperties\SchemaProperty.cs" />
+    <Compile Include="Section16\Section16Event.cs" />
+    <Compile Include="Securities\BlackoutAssignment.cs" />
+    <Compile Include="Securities\Enums\DividendsAccrualFrequencyType.cs" />
+    <Compile Include="Securities\Enums\DividendsPaidUponType.cs" />
+    <Compile Include="Securities\SeedCapital.cs" />
+    <Compile Include="Securities\Enums\AccrualDaysType.cs" />
+    <Compile Include="Securities\Enums\InterestCalculationFrequencyType.cs" />
+    <Compile Include="Securities\Enums\InterestPaymentMethodType.cs" />
+    <Compile Include="Securities\Enums\FractionalPayoutMethodType.cs" />
+    <Compile Include="Securities\InterestRate.cs" />
+    <Compile Include="Securities\SeedCapitalConversion.cs" />
+    <Compile Include="Securities\SeedCapitalOptions.cs" />
+    <Compile Include="Securities\Validation\SeedCapitalConversionValidator.cs" />
+    <Compile Include="Securities\Validation\SeedCapitalValidator.cs" />
+    <Compile Include="Securities\Validation\InterestRateValidator.cs" />
+    <Compile Include="Transactions\Enums\SeedCapitalSecurityIssueStatus.cs" />
+    <Compile Include="Transactions\ExerciseAndEvent.cs" />
+    <Compile Include="Transactions\Enums\IssueStatus.cs" />
+    <Compile Include="Transactions\Enums\IssueType.cs" />
+    <Compile Include="Securities\Enums\Job Status.cs" />
+    <Compile Include="Securities\Enums\MarketPriceTransactionTypes.cs" />
+    <Compile Include="Securities\Enums\SplitType.cs" />
+    <Compile Include="Transactions\Enums\OrderType.cs" />
+    <Compile Include="Transactions\Enums\PerformanceEventType.cs" />
+    <Compile Include="Transactions\Enums\WarrantStatus.cs" />
+    <Compile Include="Transactions\FixOrder.cs" />
+    <Compile Include="Transactions\GrantTempOptionNum.cs" />
+    <Compile Include="Transactions\GrantTempPerformanceOption.cs" />
+    <Compile Include="Transactions\InterimPerformanceAward.cs" />
+    <Compile Include="Transactions\PendingExerciseApproval.cs" />
+    <Compile Include="Transactions\PerformanceAwardTempData.cs" />
+    <Compile Include="Transactions\ProcessEventsFilters.cs" />
+    <Compile Include="Transactions\ProcessInterimSelectedAward.cs" />
+    <Compile Include="Transactions\ProcessOverride.cs" />
+    <Compile Include="Transactions\ProcessInterimPerformanceAward.cs" />
+    <Compile Include="Transactions\ProcessPerfAwardFilters.cs" />
+    <Compile Include="Transactions\ProcessPerformanceAwardOptions.cs" />
+    <Compile Include="Transactions\ProcessSelectedRsAward.cs" />
+    <Compile Include="Transactions\Repurchase.cs" />
+    <Compile Include="Transactions\RestrictedStockEvent.cs" />
+    <Compile Include="Transactions\SeedCapitalSecurityTransactionWithOptions.cs" />
+    <Compile Include="Transactions\SeedCapitalSecurityTransaction.cs" />
+    <Compile Include="Transactions\SecurityTransaction.cs" />
+    <Compile Include="Securities\SecurityOptions.cs" />
+    <Compile Include="Securities\Validation\AuthorizedSharesValidator.cs" />
+    <Compile Include="Securities\Validation\BlackoutAssignmentValidator.cs" />
+    <Compile Include="Securities\Validation\BlackoutPeriodValidator.cs" />
+    <Compile Include="Securities\Validation\MarketPriceValidator.cs" />
+    <Compile Include="Transactions\SecurityTransfer.cs" />
+    <Compile Include="Transactions\Validation\RepurchaseValidator.cs" />
+    <Compile Include="Transactions\Validation\RestrictedStockEventValidator.cs" />
+    <Compile Include="Transactions\Validation\SeedCapitalSecurityTransactionValidator.cs" />
+    <Compile Include="Transactions\Validation\SecurityTransactionValidator.cs" />
+    <Compile Include="Securities\Validation\StockSplitValidator.cs" />
+    <Compile Include="Taxes\Enums\TaxAddressApplication.cs" />
+    <Compile Include="Taxes\Enums\TaxEventType.cs" />
+    <Compile Include="Taxes\Enums\TaxItemType.cs" />
+    <Compile Include="Taxes\ExerciseTaxItem.cs" />
+    <Compile Include="Taxes\TaxEntityRate.cs" />
+    <Compile Include="Taxes\TaxableEvent.cs" />
+    <Compile Include="Taxes\TaxItemTransaction.cs" />
+    <Compile Include="Taxes\TaxItem.cs" />
+    <Compile Include="Taxes\TaxItemRate.cs" />
+    <Compile Include="Taxes\TaxWithholding.cs" />
+    <Compile Include="Taxes\Validation\TaxableEventValidator.cs" />
+    <Compile Include="Taxes\Validation\TaxEntityRateValidator.cs" />
+    <Compile Include="Taxes\Validation\TaxEntityValidator.cs" />
+    <Compile Include="Accounting\Validations\VolatilityRateValidator.cs" />
+    <Compile Include="Accounting\ValuationAssumptions\AccountingSetup.cs" />
+    <Compile Include="Accounting\ValuationAssumptions\ExpectedLifeVestingSchedule.cs" />
+    <Compile Include="Awards\AwardProcessingDefault.cs" />
+    <Compile Include="Awards\BaseAward.cs" />
+    <Compile Include="Awards\CPSUB.cs" />
+    <Compile Include="Awards\CPSUM.cs" />
+    <Compile Include="Awards\CRSU.cs" />
+    <Compile Include="Awards\CSAR.cs" />
+    <Compile Include="Accounting\ValuationAssumptions\PeerGroupCalcTicker.cs" />
+    <Compile Include="Accounting\ValuationAssumptions\PeerGroupProfile.cs" />
+    <Compile Include="Accounting\ValuationAssumptions\PeerGroupTickerPrice.cs" />
+    <Compile Include="Awards\DividendEquivalentConfiguration.cs" />
+    <Compile Include="Awards\Enums\AwardSuspensionType.cs" />
+    <Compile Include="Awards\Enums\AwardType.cs" />
+    <Compile Include="Awards\Enums\DividendEquivalentType.cs" />
+    <Compile Include="Awards\Enums\DividendEquivalentVestingMethod.cs" />
+    <Compile Include="Awards\Enums\AwardPaymentMethod.cs" />
+    <Compile Include="Awards\Enums\EmployeeAwardAccountingMethod.cs" />
+    <Compile Include="Awards\Enums\GrantActionStatus.cs" />
+    <Compile Include="Awards\Enums\GrantStatus.cs" />
+    <Compile Include="Awards\Enums\PerformanceAwardType.cs" />
+    <Compile Include="Awards\Enums\PerformanceTreatmentType.cs" />
+    <Compile Include="Awards\Enums\ShareElectionMethod.cs" />
+    <Compile Include="Awards\Enums\SpecialInstructions.cs" />
+    <Compile Include="Awards\IAward.cs" />
+    <Compile Include="Awards\IPerformanceAward.cs" />
+    <Compile Include="Awards\IPerformanceRestrictedAward.cs" />
+    <Compile Include="Awards\IPerformanceStockOption.cs" />
+    <Compile Include="Awards\IRestrictedAward.cs" />
+    <Compile Include="Awards\ISO.cs" />
+    <Compile Include="Awards\IStockOption.cs" />
+    <Compile Include="Awards\NQSO.cs" />
+    <Compile Include="Awards\Overrides\AwardFairValueOverride.cs" />
+    <Compile Include="Awards\Overrides\BaseOverride.cs" />
+    <Compile Include="Awards\Overrides\ExpenseOverride.cs" />
+    <Compile Include="Awards\Overrides\OptionFairValueOverride.cs" />
+    <Compile Include="Awards\Overrides\ForfeitureRateOverride.cs" />
+    <Compile Include="Awards\Overrides\PlanProvisionOverride.cs" />
+    <Compile Include="Awards\Overrides\ServicePeriodOverride.cs" />
+    <Compile Include="Awards\PerformanceCycleSegment.cs" />
+    <Compile Include="Awards\PerformanceMetricSegment.cs" />
+    <Compile Include="Awards\PerformanceRestrictedAward.cs" />
+    <Compile Include="Awards\PerformanceStockOption.cs" />
+    <Compile Include="Awards\PNQ.cs" />
+    <Compile Include="Awards\PSSB.cs" />
+    <Compile Include="Awards\PSSM.cs" />
+    <Compile Include="Awards\PSUB.cs" />
+    <Compile Include="Awards\PSUM.cs" />
+    <Compile Include="Awards\RestrictedAward.cs" />
+    <Compile Include="Awards\RestrictedAwardFactory.cs" />
+    <Compile Include="Awards\RSA.cs" />
+    <Compile Include="Awards\RSP.cs" />
+    <Compile Include="Awards\RSU.cs" />
+    <Compile Include="Awards\SSAR.cs" />
+    <Compile Include="Awards\StockOption.cs" />
+    <Compile Include="Awards\StockOptionFactory.cs" />
+    <Compile Include="Awards\Validation\BaseAwardValidator.cs" />
+    <Compile Include="Awards\Validation\CPSUBValidator.cs" />
+    <Compile Include="Awards\Validation\CPSUMValidator.cs" />
+    <Compile Include="Awards\Validation\CRSUValidator.cs" />
+    <Compile Include="Awards\Validation\CSARValidator.cs" />
+    <Compile Include="Awards\Validation\DividendEquivalentConfigurationValidator.cs" />
+    <Compile Include="Awards\Validation\ISOValidator.cs" />
+    <Compile Include="Awards\Validation\NQSOValidator.cs" />
+    <Compile Include="Awards\Validation\PerformanceCycleSegmentValidator.cs" />
+    <Compile Include="Awards\Validation\PerformanceMetricSegmentValidator.cs" />
+    <Compile Include="Awards\Validation\PerformanceRestrictedAwardValidator.cs" />
+    <Compile Include="Awards\Validation\PerformanceStockOptionValidator.cs" />
+    <Compile Include="Awards\Validation\PNQValidator.cs" />
+    <Compile Include="Awards\Validation\PSSBValidator.cs" />
+    <Compile Include="Awards\Validation\PSSMValidator.cs" />
+    <Compile Include="Awards\Validation\PSUBValidator.cs" />
+    <Compile Include="Awards\Validation\PSUMValidator.cs" />
+    <Compile Include="Awards\Validation\RestrictedAwardValidator.cs" />
+    <Compile Include="Awards\Validation\RSAValidator.cs" />
+    <Compile Include="Awards\Validation\RSPValidator.cs" />
+    <Compile Include="Awards\Validation\RSUValidator.cs" />
+    <Compile Include="Awards\Validation\SSARValidator.cs" />
+    <Compile Include="Awards\Validation\StockOptionValidator.cs" />
+    <Compile Include="Common\DateSensitivePrimitive.cs" />
+    <Compile Include="Common\FtpProfile.cs" />
+    <Compile Include="Common\Validation\AddressValidator.cs" />
+    <Compile Include="Companies\CompanyTransactionFees.cs" />
+    <Compile Include="Companies\Enums\DateFormatEnum.cs" />
+    <Compile Include="Companies\Enums\EstimatedValueMethod.cs" />
+    <Compile Include="Companies\Enums\FeeDescription.cs" />
+    <Compile Include="Companies\Enums\FixTickerSymbol.cs" />
+    <Compile Include="Companies\Enums\MarketPrice.cs" />
+    <Compile Include="Companies\Enums\TreasuryStockAcctMethod.cs" />
+    <Compile Include="Companies\LegacyPortalOptions.cs" />
+    <Compile Include="Companies\ParticipantPortalConfiguration.cs" />
+    <Compile Include="Companies\Validation\CompanyValidator.cs" />
+    <Compile Include="DomainServices\ErrorResult.cs" />
+    <Compile Include="DomainServices\ResultErrorFactory.cs" />
+    <Compile Include="DomainServices\ServerPathProvider.cs" />
+    <Compile Include="DomainServices\Xignite.cs" />
+    <Compile Include="Equityholders\Enums\EquityHolderRelationship.cs" />
+    <Compile Include="Equityholders\Enums\EquityHolderStatus.cs" />
+    <Compile Include="Equityholders\EquityHolderOptions.cs" />
+    <Compile Include="Equityholders\ParticipantGroup.cs" />
+    <Compile Include="Accounting\Enums\APICPoolCalculationMethod.cs" />
+    <Compile Include="Accounting\Enums\DTAReversalCalculation.cs" />
+    <Compile Include="Accounting\Enums\Pre123RForfeitureMethod.cs" />
+    <Compile Include="Accounting\Enums\PreAdoptionExpenseMethod.cs" />
+    <Compile Include="Accounting\Enums\TransitionMethod.cs" />
+    <Compile Include="Equityholders\Validation\EquityHolderCompanyInfoValidator.cs" />
+    <Compile Include="Equityholders\Validation\EquityHolderInfoValidator.cs" />
+    <Compile Include="Equityholders\Validation\EquityHolderValidator.cs" />
+    <Compile Include="Taxes\Validation\TaxItemTransactionValidator.cs" />
+    <Compile Include="Transactions\InterimAward.cs" />
+    <Compile Include="Transactions\AwardTempData.cs" />
+    <Compile Include="Transactions\AwardTempRsuDeferral.cs" />
+    <Compile Include="Transactions\AwardTempSecurityIssue.cs" />
+    <Compile Include="Transactions\AwardTempTaxableEvent.cs" />
+    <Compile Include="Transactions\Enums\CommissionBasis.cs" />
+    <Compile Include="Transactions\Enums\DispositionSource.cs" />
+    <Compile Include="Transactions\Enums\ExerciseCancellationReason.cs" />
+    <Compile Include="Transactions\Enums\StockSwapMethod.cs" />
+    <Compile Include="Transactions\ExerciseSubmission.cs" />
+    <Compile Include="Transactions\ISODisqualifyingDisposition.cs" />
+    <Compile Include="Interfaces\IXignite.cs" />
+    <Compile Include="Interfaces\Persistence\IAwardRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IReportRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ITransactionRepository.cs" />
+    <Compile Include="Interfaces\Results\ISaveEquityHolderResult.cs" />
+    <Compile Include="Interfaces\Results\ISavePlanResult.cs" />
+    <Compile Include="Interfaces\Results\ISaveResult.cs" />
+    <Compile Include="Interfaces\Validation\IAccountingValidationRepository.cs" />
+    <Compile Include="Interfaces\Validation\IAwardValidationRepository.cs" />
+    <Compile Include="Interfaces\Validation\ICompanyValidationRepository.cs" />
+    <Compile Include="Interfaces\Validation\IEquityHolderValidationRepository.cs" />
+    <Compile Include="Interfaces\Validation\IPlanValidationRepository.cs" />
+    <Compile Include="Plans\Enums\ExchangeClosedRule.cs" />
+    <Compile Include="Plans\Enums\ExpenseAllocation.cs" />
+    <Compile Include="Plans\Enums\FairMarketValueCategory.cs" />
+    <Compile Include="Plans\Enums\RoundingCategory.cs" />
+    <Compile Include="Plans\FairMarketValueType.cs" />
+    <Compile Include="Plans\Enums\FMVBasis.cs" />
+    <Compile Include="Plans\Enums\PriceDay.cs" />
+    <Compile Include="Plans\Enums\GrantActionSetup.cs" />
+    <Compile Include="Plans\Enums\GrantDateMarketPriceType.cs" />
+    <Compile Include="Plans\Enums\GrantLifeModel.cs" />
+    <Compile Include="Plans\Enums\ExpenseStartType.cs" />
+    <Compile Include="Plans\Enums\PricingModel.cs" />
+    <Compile Include="Plans\Enums\ReleaseTermType.cs" />
+    <Compile Include="Plans\Enums\RoundingRule.cs" />
+    <Compile Include="Plans\Enums\RSTaxPaymentMethodTiming.cs" />
+    <Compile Include="Plans\Enums\RoundingResidualTreatment.cs" />
+    <Compile Include="Plans\Enums\StraightLineExpensingMethod.cs" />
+    <Compile Include="Plans\Enums\GrantNumberLevel.cs" />
+    <Compile Include="Plans\Enums\TerminationAction.cs" />
+    <Compile Include="Plans\Enums\TerminationExercisePeriod.cs" />
+    <Compile Include="Plans\Enums\TerminationType.cs" />
+    <Compile Include="Plans\ExercisePaymentShareElectionConfiguration.cs" />
+    <Compile Include="Plans\FairMarketValueDefinition.cs" />
+    <Compile Include="Plans\GrantNamingRule.cs" />
+    <Compile Include="Plans\PlanProvision.cs" />
+    <Compile Include="Plans\ReleaseTerm.cs" />
+    <Compile Include="Plans\ReserveShares.cs" />
+    <Compile Include="Plans\ReserveSharesParameter.cs" />
+    <Compile Include="Plans\RoundingRuleDefinition.cs" />
+    <Compile Include="Plans\AwardTerminationConfiguration.cs" />
+    <Compile Include="Plans\TaxElectionText.cs" />
+    <Compile Include="Plans\TerminationConfiguration.cs" />
+    <Compile Include="Plans\Validation\AwardTerminationConfigurationValidator.cs" />
+    <Compile Include="Plans\Validation\ExercisePaymentShareElectionConfigurationValidator.cs" />
+    <Compile Include="Plans\Validation\FairMarketValueDefinitionValidator.cs" />
+    <Compile Include="Plans\Validation\FairMarketValueTypeValidator.cs" />
+    <Compile Include="Plans\Validation\GrantNamingRuleValidator.cs" />
+    <Compile Include="Plans\Validation\PlanProvisionValidator.cs" />
+    <Compile Include="Plans\Validation\ReleaseTermValidator.cs" />
+    <Compile Include="Plans\Validation\ReserveSharesParameterValidator.cs" />
+    <Compile Include="Plans\Validation\ReserveSharesValidator.cs" />
+    <Compile Include="Plans\Validation\RoundingRuleDefinitionValidator.cs" />
+    <Compile Include="Plans\Validation\StockIncentivePlanValidator.cs" />
+    <Compile Include="Plans\Validation\TerminationConfigurationValidator.cs" />
+    <Compile Include="Reports\BatchReport.cs" />
+    <Compile Include="Reports\BatchReportJob.cs" />
+    <Compile Include="Reports\BatchReportSchedule.cs" />
+    <Compile Include="Reports\Enums\FilterType.cs" />
+    <Compile Include="Reports\ReportFrequency.cs" />
+    <Compile Include="Reports\Enums\ReportSource.cs" />
+    <Compile Include="Reports\Enums\TextBoxType.cs" />
+    <Compile Include="Reports\ReportAudience.cs" />
+    <Compile Include="Reports\ReportCriteria.cs" />
+    <Compile Include="Reports\ReportFilter.cs" />
+    <Compile Include="Reports\ReportFilterGraph.cs" />
+    <Compile Include="Reports\ReportFilterItem.cs" />
+    <Compile Include="Reports\ReportOptions.cs" />
+    <Compile Include="Reports\Validation\ReportValidator.cs" />
+    <Compile Include="Taxes\Validation\TaxItemValidator.cs" />
+    <Compile Include="Transactions\Enums\ExerciseStatus.cs" />
+    <Compile Include="Transactions\Enums\OrderCancellationReason.cs" />
+    <Compile Include="Transactions\Enums\OrderStatus.cs" />
+    <Compile Include="Transactions\Enums\OrderActionType.cs" />
+    <Compile Include="Transactions\Enums\TransactionType.cs" />
+    <Compile Include="Transactions\OptionExercise.cs" />
+    <Compile Include="Transactions\Order.cs" />
+    <Compile Include="Transactions\ProcessInterimAward.cs" />
+    <Compile Include="Transactions\ProcessAwardOptions.cs" />
+    <Compile Include="Transactions\Validation\ExerciseSubmissionValidator.cs" />
+    <Compile Include="Transactions\Validation\OptionExerciseValidator.cs" />
+    <Compile Include="Transactions\Validation\OrderValidator.cs" />
+    <Compile Include="Transactions\Validation\SecurityTransferValidator.cs" />
+    <Compile Include="Transactions\Validation\WarrantValidator.cs" />
+    <Compile Include="Transactions\Warrant.cs" />
+    <Compile Include="Users\Enums\UserAccountStatus.cs" />
+    <Compile Include="Users\Enums\UserAccountsYesNo.cs" />
+    <Compile Include="Users\FederationMap.cs" />
+    <Compile Include="Users\SimpleUserAccount.cs" />
+    <Compile Include="Users\User.cs" />
+    <Compile Include="Users\UserAccountOptions.cs" />
+    <Compile Include="Users\UserAccountNotification.cs" />
+    <Compile Include="Users\Validation\UserAccountNotificationValidator.cs" />
+    <Compile Include="Users\Validation\UserAccountValidator.cs" />
+    <Compile Include="Users\Validation\UserValidator.cs" />
+    <Compile Include="Vendors\Vendor.cs" />
+    <Compile Include="Web References\xGlobalHistoricalV2\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Web References\xiGlobalHistoricalV3\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Workflow\Enums\ImportErrorType.cs" />
+    <Compile Include="Workflow\Enums\JobPriority.cs" />
+    <Compile Include="Reports\Enums\ScheduleFrequency.cs" />
+    <Compile Include="Reports\Report.cs" />
+    <Compile Include="Securities\AuthorizedShares.cs" />
+    <Compile Include="Securities\BlackoutPeriod.cs" />
+    <Compile Include="Securities\Enums\GeneralBasis.cs" />
+    <Compile Include="Securities\Enums\SecurityType.cs" />
+    <Compile Include="Securities\MarketPrice.cs" />
+    <Compile Include="Securities\StockExchange.cs" />
+    <Compile Include="Securities\StockSplit.cs" />
+    <Compile Include="Securities\Validation\SecurityValidator.cs" />
+    <Compile Include="Taxes\Enums\TaxPaymentMethod.cs" />
+    <Compile Include="Taxes\TaxPaymentConfiguration.cs" />
+    <Compile Include="Taxes\Validation\TaxPaymentConfigurationValidator.cs" />
+    <Compile Include="Users\Enums\LegacySecurityLevel.cs" />
+    <Compile Include="Users\Enums\AssignCompanyResult.cs" />
+    <Compile Include="Users\Enums\PasswordResetResult.cs" />
+    <Compile Include="Users\Enums\SSOCommunityResponseReason.cs" />
+    <Compile Include="Users\Enums\SSOEncryptionMethodType.cs" />
+    <Compile Include="Users\Enums\SSOFederationMapFieldType.cs" />
+    <Compile Include="Users\Enums\SSOImplementationType.cs" />
+    <Compile Include="Users\Enums\SSOLocationType.cs" />
+    <Compile Include="Users\Enums\SSOLoginType.cs" />
+    <Compile Include="Users\Enums\SSOSignInResult.cs" />
+    <Compile Include="Equityholders\EquityHolderCompanyInfo.cs" />
+    <Compile Include="Equityholders\EquityHolderInfo.cs" />
+    <Compile Include="Helpers\AES.cs" />
+    <Compile Include="Helpers\Blowfish.cs" />
+    <Compile Include="Interfaces\BaseEntity.cs" />
+    <Compile Include="Common\ContactInfo.cs" />
+    <Compile Include="Companies\ExecutiveCompDisclosureInfo.cs" />
+    <Compile Include="ESPP\Enums\ESPPElectionStatus.cs" />
+    <Compile Include="ESPP\Enums\ESPPContributionType.cs" />
+    <Compile Include="ESPP\Enums\ESPPDispositionType.cs" />
+    <Compile Include="ESPP\Enums\ESPPEligibilityStatus.cs" />
+    <Compile Include="ESPP\Enums\ESPPEnrollmentStatus.cs" />
+    <Compile Include="ESPP\Enums\ESPPPayrollElection.cs" />
+    <Compile Include="Enums\FiscalPeriodFrequency.cs" />
+    <Compile Include="Enums\ParticipantTaxLocation.cs" />
+    <Compile Include="Enums\VolatilityCalculationFrequency.cs" />
+    <Compile Include="Accounting\PerformanceFactors\ExpectedPerformanceFactor.cs" />
+    <Compile Include="Taxes\TaxEntity.cs" />
+    <Compile Include="Brokers\Broker.cs" />
+    <Compile Include="Common\Address.cs" />
+    <Compile Include="Companies\Company.cs" />
+    <Compile Include="Enums\AddressType.cs" />
+    <Compile Include="Enums\RoleEnum.cs" />
+    <Compile Include="Equityholders\EquityHolder.cs" />
+    <Compile Include="ESPP\ESPPContribution.cs" />
+    <Compile Include="ESPP\ESPPElection.cs" />
+    <Compile Include="ESPP\ESPPEnrollment.cs" />
+    <Compile Include="ESPP\ESPPDisposition.cs" />
+    <Compile Include="ESPP\ESPPEligibility.cs" />
+    <Compile Include="ESPP\ESPPPlan.cs" />
+    <Compile Include="ESPP\ESPPOfferingPeriod.cs" />
+    <Compile Include="ESPP\ESPPPurchase.cs" />
+    <Compile Include="ESPP\ESPPPurchasePeriod.cs" />
+    <Compile Include="Interfaces\IPathProvider.cs" />
+    <Compile Include="Interfaces\IValidatable.cs" />
+    <Compile Include="Interfaces\Persistence\IBrokerRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ICompanyRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IEquityHolderRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IESPPRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IAccountingRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ILegacyRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IPlanRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ISecuritiesRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ISiteRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IUserRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IWorkflowRepository.cs" />
+    <Compile Include="Menus\MenuSearchResult.cs" />
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+    <Compile Include="Accounting\ValuationAssumptions\DividendRate.cs" />
+    <Compile Include="Accounting\PerformanceFactors\EVFPerformanceFactor.cs" />
+    <Compile Include="Accounting\ValuationAssumptions\ExpectedLife.cs" />
+    <Compile Include="Accounting\ValuationAssumptions\FiscalPeriod.cs" />
+    <Compile Include="Accounting\ValuationAssumptions\ForfeiturePercentage.cs" />
+    <Compile Include="Accounting\ValuationAssumptions\PeerGroupVolatility.cs" />
+    <Compile Include="Accounting\PerformanceFactors\PerformanceFlag.cs" />
+    <Compile Include="Menus\MenuItem.cs" />
+    <Compile Include="NetSuite\HeadsetCrypto.cs" />
+    <Compile Include="NetSuite\NetSuiteCrypto.cs" />
+    <Compile Include="Plans\StockIncentivePlan.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Securities\Security.cs" />
+    <Compile Include="Users\CommunitySession.cs" />
+    <Compile Include="Users\NetSuiteMapping.cs" />
+    <Compile Include="Users\Role.cs" />
+    <Compile Include="Users\RouteSecurity.cs" />
+    <Compile Include="Users\SessionValues.cs" />
+    <Compile Include="Users\SiteSessionConfig.cs" />
+    <Compile Include="Users\SSOCertificate.cs" />
+    <Compile Include="Users\SSOUserCompanyRelations.cs" />
+    <Compile Include="Users\SSOProvider.cs" />
+    <Compile Include="Users\SSOSession.cs" />
+    <Compile Include="Users\UserAccount.cs" />
+    <Compile Include="Users\UserMessage.cs" />
+    <Compile Include="Users\UserSession.cs" />
+    <Compile Include="Accounting\ValuationAssumptions\VolatilityRate.cs" />
+    <Compile Include="Users\Validation\CommunitySessionValidator.cs" />
+    <Compile Include="Users\Validation\RoleValidator.cs" />
+    <Compile Include="Users\Validation\SSOCertificateValidator.cs" />
+    <Compile Include="Users\Validation\SSOSessionValidator.cs" />
+    <Compile Include="Users\Validation\UserSessionValidator.cs" />
+    <Compile Include="Web References\com.netsuite.webservices\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
+    <Compile Include="Workflow\Enums\JobStatus.cs" />
+    <Compile Include="Workflow\ImportData.cs" />
+    <Compile Include="Workflow\ImportDataRow.cs" />
+    <Compile Include="Workflow\ImportError.cs" />
+    <Compile Include="Workflow\ImportRunLog.cs" />
+    <Compile Include="Workflow\Validation\ImportRunLogValidator.cs" />
+    <Compile Include="Workflow\WorkflowEmail.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadata Include="Service References\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="EM.BusinessLogic.nuspec">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Include="packages.config">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Properties\DataSources\EM.BusinessLogic.CapControls.ReturnObject.datasource" />
+    <None Include="Properties\DataSources\EM.BusinessLogic.InboundLogistics.ReturnObject.datasource" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\accounting.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\accountingTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\AsyncResult.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\AsyncStatusResult.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\bank.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\common.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\commonTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\communication.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\communicationTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\core.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\coreTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\customers.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\customerTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\customization.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\customizationTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\employees.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\employees0.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\employeeTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\faults.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\faultTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\fileCabinet.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\fileCabinetTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\general.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\GetAllResult.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\GetCustomizationResult.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\GetDeletedResult.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\GetItemAvailabilityResult.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\getSelectValueResult.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\inventory.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\inventoryTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\messages.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\netsuite.wsdl" />
+    <None Include="Web References\com.netsuite.webservices\purchases.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\ReadResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\relationships.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\relationshipTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\sales.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\saleTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\scheduling.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\schedulingTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\SearchResult.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\SessionResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\support.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\supportTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\website.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\websiteTypes.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Web References\com.netsuite.webservices\WriteResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\CorporateActionHistory.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\DividendHistory.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\DividendTotal.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\EndOfDayQuote.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\EndOfDayQuotes.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\ExchangeList.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\GlobalHistoricalQuote.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\GlobalHistoricalQuotes.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\GlobalHistoricalQuotesExtended.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\GlobalHistoricalStatistics.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\GlobalTop.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\SplitHistory.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\SplitRatio.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\SymbolList.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xGlobalHistoricalV2\xGlobalHistorical.wsdl" />
+    <None Include="Web References\xiGlobalHistoricalV3\AdjustmentFactors1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiGlobalHistoricalV3\CashDividendHistory1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiGlobalHistoricalV3\ChartBarsSet1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiGlobalHistoricalV3\ExchangeDividendsList1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiGlobalHistoricalV3\ExchangeList1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiGlobalHistoricalV3\ExchangeSplitsList1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiGlobalHistoricalV3\GlobalHistoricalQuote1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiGlobalHistoricalV3\GlobalHistoricalQuotes1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiGlobalHistoricalV3\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\xiGlobalHistoricalV3\SecurityCoverageList1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiGlobalHistoricalV3\SplitHistory1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiGlobalHistoricalV3\SymbolChangeList1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiGlobalHistoricalV3\SymbolList1.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiGlobalHistoricalV3\xGlobalHistorical.wsdl" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
+      <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
+      <Name>EM.Utilities</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <WebReferences Include="Web References\" />
+  </ItemGroup>
+  <ItemGroup>
+    <WebReferenceUrl Include="https://www.xignite.com/xGlobalHistorical.asmx%3fwsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\xGlobalHistoricalV2\</RelPath>
+      <UpdateFromURL>https://www.xignite.com/xGlobalHistorical.asmx%3fwsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>EM_BusinessLogic_xGlobalHistoricalV2_XigniteGlobalHistorical</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="https://globalhistorical.xignite.com/v3/xGlobalHistorical.asmx%3fwsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\xiGlobalHistoricalV3\</RelPath>
+      <UpdateFromURL>https://globalhistorical.xignite.com/v3/xGlobalHistorical.asmx%3fwsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>EM_BusinessLogic_xiGlobalHistorical_XigniteGlobalHistorical</CachedSettingsPropName>
+    </WebReferenceUrl>
+    <WebReferenceUrl Include="https://webservices.na3.netsuite.com/wsdl/v2_5_0/netsuite.wsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\com.netsuite.webservices\</RelPath>
+      <UpdateFromURL>https://webservices.na3.netsuite.com/wsdl/v2_5_0/netsuite.wsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>EM_BusinessLogic_com_netsuite_webservices_NetSuiteService</CachedSettingsPropName>
+    </WebReferenceUrl>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Libs\Rebex.Common.dll" />
+    <Content Include="Libs\Rebex.Ftp.dll" />
+    <Content Include="Libs\Rebex.Networking.dll" />
+    <Content Include="Libs\Rebex.Sftp.dll" />
+    <Content Include="Libs\Syncfusion.Compression.Base.dll" />
+    <Content Include="Libs\Syncfusion.Core.dll" />
+    <Content Include="Libs\Syncfusion.DocIO.Base.dll" />
+    <Content Include="Libs\Syncfusion.DocToPDFConverter.Base.dll" />
+    <Content Include="Libs\Syncfusion.HtmlConverter.Base.dll" />
+    <Content Include="Libs\Syncfusion.OfficeChart.Base.dll" />
+    <Content Include="Libs\Syncfusion.Pdf.Base.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Libs\ComponentSpace.SAML2.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

@@ -1,0 +1,311 @@
+@using System.Data
+@using EM.Utilities.Helpers
+@model EM.DTO.Reports.ReportResultDTO
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+    <style type="text/css">
+        .report-table {
+            font-size: 10px;
+        }
+
+        .printable {
+            display: none;
+        }
+
+        @@media print {
+            .printable {
+                display: block;
+            }
+
+            .non-printable {
+                display: none;
+            }
+
+            .page-break-after {
+                page-break-after: always;
+            }
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td,
+        body .report-table table.table-condensed > tbody > tr > th,
+        body .report-table table.table-condensed > thead > tr > td,
+        body .report-table table.table-condensed > thead > tr > th {
+            padding: 3px;
+        }
+
+        .table-striped > tbody > tr:nth-of-type(odd) {
+            background-color: #eee;
+        }
+
+        body .report-table table tbody tr.is-summary {
+            background-color: white;
+            font-weight: bold;
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td {
+            border-top: none;
+            font-size: 11px;
+            width: 33%;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td.top-border {
+            border-top: 1px solid black;
+        }
+
+        body .report-table table.table-condensed > thead > tr > th {
+            background-color: #ccc;
+            color: black;
+            border-top: 1px solid black !important;
+            border-bottom: 1px solid black;
+            vertical-align: middle;
+            font-size: 11px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td {
+            border-top: 1px solid black;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
+            border: none;
+        }
+
+        /* General CSS*/
+        .align-right {
+            text-align: right;
+        }
+
+        .border-bottom-single-black {
+            border-bottom: 1px solid black;
+        }
+
+        .border-bottom-double-black {
+            
+            border-bottom-style: double;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="modal-header">
+        <div class="container-fluid">
+            @{
+                var reportHeader = "<div class='row'><div class='col-sm-2'><h6 class='modal-title text-left'>Report Run: ";
+                reportHeader += DateTime.Now.ToString("MM/dd/yyyy") + "</h6></div><div class='col-sm-8'><h3 class='modal-title text-center'>";
+                reportHeader += Model.Report.CompanyName + "</h3><h4 class='modal-title text-center'>Capitalization Summary - Available Common Shares</h4> <h5 class='modal-title text-center'> As-Of-Date = " + Model.Report.ReportToDate + "</h5>";
+                reportHeader += "<h5 class='modal-title text-center'>" + Model.SelectedParameters.Substring(0, Model.SelectedParameters.Length - 1) + "</h5>";
+                reportHeader += "</div><div class='col-sm-2'><h6 class='modal-title text-right'>Report Nbr: " + Model.Report.ReportCode + "</h6></div></div>";
+                <div class="non-printable">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <a href="#" onclick="window.close()">
+                                <span class="glyphicon glyphicon-remove">Close</span>
+                            </a>&nbsp; - &nbsp;
+                            <a href="#" onclick="window.print()">
+                                <span class="glyphicon glyphicon-print">Print</span>
+                            </a>
+                        </div>
+                    </div>
+                    @Html.Raw(reportHeader)
+                </div>
+            }
+        </div>
+    </div>
+    <div class="modal-body">
+        <div class="container-fluid report-table">
+            @if (Model.Messages.Count > 1)
+            {
+                <div class="printable">
+                    @Html.Raw(reportHeader)
+                </div>
+                <div class="row">
+                    <h4 class="text-center">This report has not been migrated to Diablo. </h4>
+                </div>
+            }
+            else if (Model.DataSetFromJSON.Tables.Count < 1)
+            {
+                <div class="printable">
+                    @Html.Raw(reportHeader)
+                </div>
+                <div class="row">
+                    <h4 class="text-center">This report has no data.</h4>
+                </div>
+            }
+            else
+            {
+                var tables = Model.DataSetFromJSON.Tables;
+                var seriesRow = tables["Series"].Rows.Cast<DataRow>().ToList();
+                var cntSeriesRow = seriesRow.Count;
+                foreach (DataRow dr in tables["Capitalization Summary"].Rows)
+                {
+                    <div class="printable">
+                        @Html.Raw(reportHeader)
+                    </div>
+                    var commonAuthorized = Convert.ToDecimal(dr["cs_auth"]);
+                    var commonOutstanding = Convert.ToDecimal(dr["cs_os"]);
+                    var commonRepurchased = Convert.ToDecimal(dr["cs_rp"]);
+                    var convertiblePref = Convert.ToDecimal(dr["cp_os"]);
+                    var warrantsToCommon = Convert.ToDecimal(dr["wc_os"]);
+                    var warrantsToPref = Convert.ToDecimal(dr["wp_os"]);
+                    var convDebtToCommon = Convert.ToDecimal(dr["cdc_os"]);
+                    var convDebtToPref = Convert.ToDecimal(dr["cdp_os"]);
+                    var optionsOutstanding = Convert.ToDecimal(dr["o_os"]);
+                    var optionsGranted = Convert.ToDecimal(dr["o_grt"]);
+                    var planReserves = Convert.ToDecimal(dr["pl_res"]);
+                    var optionsForfeited = Convert.ToDecimal(dr["o_sf"]);
+                    var totalConvertible = convertiblePref + warrantsToCommon + warrantsToPref + convDebtToCommon + convDebtToPref;
+                    var availCommonPreConv =  commonAuthorized - commonOutstanding + commonRepurchased;
+                    var availPreOptions = availCommonPreConv - convertiblePref - warrantsToCommon - warrantsToPref - convDebtToCommon - convDebtToPref;
+                    var availPrePlanReserves = availPreOptions - optionsOutstanding;
+                    var netPlanReserves = planReserves - optionsGranted + optionsForfeited;
+                    var netCommonAvail = availPrePlanReserves - netPlanReserves;
+
+                    var negativeCommonRepurchased = commonRepurchased * -1;
+                    var negativeOptionsGranted = optionsGranted*-1;
+            <!--div class="row page-break-after">-->
+            <div class="row">
+                <table class="table table-condensed table-striped">
+                    <thead>
+                    <tr><th>Common Stock</th><th></th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    @{
+                        if (cntSeriesRow >1)
+                        {
+                            foreach(var row in seriesRow)
+                            { 
+                                <tr>
+                                    <td>Authorized @(ReportHelper.GetField<string>(row, "series"))</td>
+                                    <td class="align-right">@(ReportHelper.GetDisplay(row, "cs_auth", ReportHelper.DisplayType.Integer,"#,##0"))</td>
+                                    <td></td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td>Authorized</td>
+                                <td class="align-right">@commonAuthorized.ToString("#,##0")</td>
+                                <td></td>
+                            </tr>
+                        }
+                    }
+
+                    <tr>
+                        <td>Issued</td>
+                        <td class="align-right">@commonOutstanding.ToString("#,##0")</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>Repurchased</td>
+                        <td class="align-right">@negativeCommonRepurchased.ToString("#,##0;(#,##0)")</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>Available Before Conversions</td>
+                        <td></td>
+                        <td class="align-right">@availCommonPreConv.ToString("#,##0")</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <table class="table table-condensed table-striped">
+                    <thead>
+                    <tr><th>Convertible Securities - Common Equivalents</th><th></th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Convertible Preferred</td>
+                            <td class="align-right">@convertiblePref.ToString("#,##0")</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Warrants - Shares of Common</td>
+                            <td class="align-right">@warrantsToCommon.ToString("#,##0")</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Warrants - Shares of Convertible Preferred</td>
+                            <td class="align-right">@warrantsToPref.ToString("#,##0")</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Convertible Debt - Shares of Common</td>
+                            <td class="align-right">@convDebtToCommon.ToString("#,##0")</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Convertible Debt - Shares of Convertible Preferred</td>
+                            <td class="border-bottom-single-black align-right">@convDebtToPref.ToString("#,##0")</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Total Convertible</td>
+                            <td class="align-right">@totalConvertible.ToString("#,##0")</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Available Before Outstanding Options</td>
+                            <td></td>
+                            <td class="align-right">@availPreOptions.ToString("#,##0")</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table class="table table-condensed table-striped">
+                    <thead>
+                    <tr><th>Outstanding Options</th><th></th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Options Outstanding as of Report Date </td>
+                            <td class="align-right">@optionsOutstanding.ToString("#,##0")</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Available Before Plan Reserves</td>
+                            <td></td>
+                            <td class="align-right">@availPrePlanReserves.ToString("#,##0")</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table class="table table-condensed table-striped">
+                    <thead>
+                    <tr><th>Stock Option Plan Reserves</th><th></th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Total Reserves as of Report Date</td>
+                            <td class="align-right">@planReserves.ToString("#,##0")</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Less Options Granted</td>
+                            <td class="align-right">@negativeOptionsGranted.ToString("#,##0;(#,##0)")</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Plus Options Forfeited</td>
+                            <td class="border-bottom-single-black align-right">@optionsForfeited.ToString("#,##0")</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Plan Reserve Balance</td>
+                            <td class="align-right">@netPlanReserves.ToString("#,##0")</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Net Common Shares Available</td>
+                            <td></td>
+                            <td class="border-bottom-double-black align-right">@netCommonAvail.ToString("#,##0")</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <br />
+                <br />
+            </div>
+                }
+            }
+        </div>
+    </div>
+</body>
+</html>

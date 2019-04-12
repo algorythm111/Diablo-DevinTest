@@ -1,0 +1,46 @@
+﻿using System.Linq;
+using EM.BusinessLogic.Common.Validation;
+using EM.BusinessLogic.Interfaces.Validation;
+using FluentValidation;
+using System;
+
+namespace EM.BusinessLogic.Equityholders.Validation
+{
+    public class EquityHolderValidator : AbstractValidator<EquityHolder>
+    {
+        public EquityHolderValidator(IEquityHolderValidationRepository repo)
+        {
+            RuleFor(x => x.FirstName).NotEmpty().When(x => string.IsNullOrEmpty(x.OwnerName));
+            RuleFor(x => x.LastName).NotEmpty().When(x => string.IsNullOrEmpty(x.OwnerName));
+
+            //RuleFor(x => x.GetUniqueAsOfDates().Min(y=>y.Date))
+            //    .GreaterThanOrEqualTo(x => x.EquityHolderCompanyInfo.HireDate.Value.Date)
+            //    .When(x=>x.GetUniqueAsOfDates().Count > 1)
+            //    .WithMessage("Hire date must be less or equal to the lowest 'As Of' date");
+            RuleFor(x => x.EquityHolderCode).NotEmpty();
+            RuleFor(x => x)
+                .Must(x => IsUniqueEquityholderCode(repo, x.EquityHolderCode, x.CompanyId, x.Id))
+                .WithMessage("Participant ID must be unique per participant.");
+            RuleFor(x => x).Must(x => IsUniqueTaxId(repo, x.TaxID,x.CompanyId,x.Id)).WithMessage("Tax ID's must be unique per participant");
+
+            RuleFor(x => x.EquityHolderCompanyInfo).SetValidator(new EquityHolderCompanyInfoValidator());
+            RuleFor(x => x.EquityHolderInfo).SetValidator(new EquityHolderInfoValidator());
+            RuleFor(x => x.ResidentialAddress).SetValidator(new AddressValidator());
+            RuleFor(x => x.BusinessAddress).SetValidator(new AddressValidator());
+        }
+
+
+        private bool IsUniqueTaxId(IEquityHolderValidationRepository repo, string taxId, int companyId, int equityHolderId)
+        {
+            if (string.IsNullOrEmpty(taxId) || taxId == "000-00-0000") return true;
+            return repo.IsUniqueTaxId(taxId, companyId, equityHolderId);
+
+        }
+
+        private bool IsUniqueEquityholderCode(IEquityHolderValidationRepository repo, string equityholderCode,
+            int companyId, int equityHolderId)
+        {
+            return repo.IsUniqueEquityholderCode(equityholderCode, companyId, equityHolderId);
+        }
+    }
+}

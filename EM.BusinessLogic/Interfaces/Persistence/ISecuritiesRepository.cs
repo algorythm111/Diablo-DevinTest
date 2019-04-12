@@ -1,0 +1,32 @@
+﻿using System;
+using System.Collections.Generic;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Securities.Enums;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
+{
+    public interface ISecuritiesRepository
+    {
+        int SecuritiesWithoutDefaultMarketPrices(int companyId);
+        List<Security> GetSecurityList(int companyId);
+        Security GetSecurity(int securityId, int companyId);
+        ISaveResult SaveSecurity(Security security, int userId, int roleId, int equityHolderId);
+        ISaveResult DeleteSecurity(int securityId, int companyId);
+        List<MarketPrice> GetMarketPrices(int securityId, int companyId, int pageSize = 1000, int page = 1, Dictionary<string, List<string>> filters = null, string sortColumn = "PriceDate", bool sortDescending = false);
+        MarketPrice GetMarketPrice(int securityId, int companyId, DateTime asOfDate);
+        List<BlackoutPeriod> GetBlackoutPeriods(int securityId);
+        List<StockSplit> GetStockSplits(int securityId);
+        List<AuthorizedShares> GetAuthorizedShares(int securityId);
+        SecurityOptions GetSecurityOptions(int companyId);
+        ISaveResult SaveMarketPrice(int companyId, MarketPrice price);
+        BlackoutPeriod GetBlackoutPeriodDetails(int securityId, int periodId);
+        ISaveResult SaveBlackoutPeriod(BlackoutPeriod period, int securityId, int userId);
+        ISaveResult DeleteBlackoutPeriod(int securityId, int periodId);
+        ISaveResult DeleteMarketPrice(int companyId, int securityId, DateTime priceDate);
+        ISaveResult SaveStockSplits(List<StockSplit> splits, int securityId, int userId);
+        decimal GetMarketPrice(DateTime asOfDate, int stockOptionPlanId, string priceType);
+        decimal GetMarketPriceForESPP(DateTime asOfDate, int esppPlanId, string priceType);
+        int CountMarketPrices(int securityId, int sessionVarsCompanyId, Dictionary<string, List<string>> filters = null);
+    }
+}

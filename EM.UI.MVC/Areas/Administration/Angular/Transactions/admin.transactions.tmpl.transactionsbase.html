@@ -1,0 +1,65 @@
+﻿<div class="ui-view-container">
+    <div ui-view="main">
+
+        <div ng-controller="adminTransactionsHeaderCtrl as ctrl">
+            <div class="container-fluid title-bar-container">
+                <div class="row title-bar static-first-row">
+                    <div class="col-sm-2 pull-left">
+                        <h1>
+                            <a class="disabled-gray">Transactions</a>
+                        </h1>
+                    </div>
+                </div>
+                <!-- alerts -->
+                <div class="row static-third-row">
+                    <!-- alerts -->
+                    <div class="col-sm-6 col-sm-offset-3">
+                        <form-alert class="borderless"></form-alert>
+                    </div>
+                </div>
+
+                <div class="row static-second-row">
+                    <div class="col-sm-12">
+
+                        <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                            <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.TRANSACTIONLIST') > -1">
+                                <a role="tab" ui-sref="Transactions.EquityTransactions" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Equity Transactions</a>
+                            </li>
+                            <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.SECURITYTRANSACTIONS') > -1">
+                                <a role="tab" ui-sref="Transactions.SecurityTransactions" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Security Transactions</a>
+                            </li>
+                            <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.SEEDCAPITAL') > -1 && headerCtrl.HasSeedCapital === true">
+                                <a role="tab" ui-sref="Transactions.SeedCapital" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Seed Capital</a>
+                            </li>
+                            <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.WARRANTLIST') > -1">
+                                <a role="tab" ui-sref="Transactions.Warrants.List" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">
+                                    Warrants
+                                </a>
+                            </li>
+                            <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.DIVIDENDSANDDEUS') > -1">
+                                <a role="tab" ui-sref="Transactions.Dividends" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Dividends and DEUs</a>
+                            </li>
+                            <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.BANKINGCYCLEEVENTS') > -1">
+                                <a role="tab" ui-sref="Transactions.BankingCycleEvents" ui-sref-opts="{reload: true}" ui-sref-active="tab-title-active">Banking Cycle Events</a>
+                            </li>
+                            <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.PNQVESTINGEVENTS') > -1">
+                                <a role="tab" ui-sref="Transactions.PNQVestingEvents" ui-sref-opts="{reload: true}" ui-sref-active="tab-title-active">PNQ Vesting Events</a>
+                            </li>
+                            <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.CAPCONTROLS') > -1 && headerCtrl.IsCapTableAnalyticsCompany === true">
+                                <a role="tab" ui-sref="Transactions.CapControls" ui-sref-opts="{reload: true}" ui-sref-active="tab-title-active">Cap Table Analytics</a>
+                            </li>
+                        </ul>
+
+                    </div>
+                </div>
+            </div><!-- End title bar -->
+
+        </div>
+        <div class="row-spacer"></div>
+        <div class="static-header-view-container">
+            <div ui-view="innerview"></div>
+        </div>
+
+
+    </div>
+</div>

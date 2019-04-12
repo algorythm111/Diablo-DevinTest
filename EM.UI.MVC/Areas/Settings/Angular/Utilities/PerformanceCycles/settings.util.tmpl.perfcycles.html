@@ -1,0 +1,12 @@
+﻿<div class="tabbedList" ui-view="main">
+    <list-page name="{{::ctrl.pageName}}"
+               actionlist="ctrl.actionList"
+               columndefs="ctrl.columnDefs"
+               selectedrows="selectedSchedules.rows"
+               spinnerstatus="ctrl.spinnerStatus"
+               onclickfunc="ctrl.clickToScheduleDetail"
+               datasourcePromise="ctrl.datasourcePromise"
+               refreshafterdelfn="ctrl.setRefreshAfterDelFn(theDirFn)"
+               enablecheckboxremoved="true">
+    </list-page>
+</div>

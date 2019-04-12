@@ -1,0 +1,78 @@
+﻿using System;
+using System.Web;
+
+namespace EM.LegacyBridge
+{
+    public class LegacySession : IDisposable
+    {
+        /// <summary>
+        /// Returns a cookie represented as a string that represents your TripleDES SUID cookie
+        /// </summary>
+        /// <returns>string that is really a cookie</returns>
+        public HttpCookie CreateEncryptedSUIDCookie(string suid, string host)
+        {
+            string key = "SUID";
+            string value = suid;
+         
+            key = TripleDES.Encrypt(key);
+            value = TripleDES.Encrypt(value);
+
+            key = HttpUtility.UrlEncode(key);
+            value = HttpUtility.UrlEncode(value);
+
+            var cookie = new HttpCookie(key, value)
+            {
+                HttpOnly = false
+            };
+
+            if (!host.Equals("localhost") && !host.Equals("127.0.0.1")) cookie.Secure = true;
+      
+            return cookie;
+        }
+
+        public static string ReadEncryptedSUIDCookie(HttpRequestBase request)
+        {
+            string key = "SUID";
+
+            key = TripleDES.Encrypt(key);
+            key = HttpUtility.UrlEncode(key);
+            HttpCookie httpCookie = null;
+            if (request != null) if (key != null) httpCookie = request.Cookies[key];
+            if (httpCookie != null)
+            {
+                string value = httpCookie.Value;
+                value = HttpUtility.UrlDecode(value);
+                value = TripleDES.Decrypt(value);
+                return value;
+            }
+            return "";
+        }
+
+
+        public static string ReadEncryptedSUIDCookie(string cookieValue)
+        {
+            string value = cookieValue;
+            value = HttpUtility.UrlDecode(value);
+            value = TripleDES.Decrypt(value);
+            return value;
+        }
+
+   
+
+        private bool disposed;
+        private void Dispose(bool disposing)
+        {
+            if (!disposed)
+            {
+                disposed = true;
+                Dispose();
+            }
+        }
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        } 
+    }
+}

@@ -1,0 +1,24 @@
+﻿.dropdown  li > a:hover{
+    background-color: #eeeeee;
+}
+
+.dropdown  li {
+    width: 100%;
+    a {
+        width: 100%;
+    }
+}
+
+.actions-dropdown-menu a {
+    cursor: pointer;
+}
+
+button[class~='btn-lg'] + ul[class~='actions-dropdown-menu'] {
+    top: 35px;
+}
+
+[uib-typeahead-popup].dropdown-menu{
+    overflow: scroll;
+    max-height: 420px;
+    max-width: 420px;
+}

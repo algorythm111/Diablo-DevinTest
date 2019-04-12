@@ -1,0 +1,2875 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Web.Http;
+using System.Web.Http.Description;
+using AutoMapper;
+using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Transactions;
+using EM.DTO;
+using EM.DTO.Awards;
+using EM.DTO.Common;
+using EM.DTO.Taxes;
+using EM.DTO.Transactions;
+using EM.Entities.Helpers;
+using EM.Entities.Results;
+using EM.Services.Attributes;
+using EM.Services.Helpers;
+using FluentValidation.Results;
+using Newtonsoft.Json;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// 
+    /// </summary>
+    [RoutePrefix("award")]
+    public class AwardController : BaseController
+    {
+        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly IAwardRepository _awardRepository;
+        private readonly IAwardValidationRepository _validationRepository;
+        private readonly ITransactionRepository _transactionRepository;
+        private readonly ITaxRepository _taxRepository;
+        private readonly IPlanRepository _planRepository;
+
+        /// <summary>
+        /// Default ctor for dependency injection
+        /// </summary>
+        /// <param name="awardRepository"></param>
+        /// <param name="validationRepo"></param>
+        /// <param name="transactionRepository"></param>
+        /// <param name="taxRepository"></param>
+        /// <param name="planRepository"></param>
+        public AwardController(IAwardRepository awardRepository, IAwardValidationRepository validationRepo, ITransactionRepository transactionRepository, ITaxRepository taxRepository, IPlanRepository planRepository)
+        {
+            _awardRepository = awardRepository;
+            _validationRepository = validationRepo;
+            _transactionRepository = transactionRepository;
+            _taxRepository = taxRepository;
+            _planRepository = planRepository;
+        }
+
+        /// <summary>
+        /// Gets every flavor of awards
+        /// for paging we replace pagenum with grantsloaded and awardsloaded
+        /// since we're "combining" the two tables for awards and grants we need to look at all the data when sorting. 
+        /// that's a big performance hit for companies with huge amounts of data.
+        /// instead of bringing all data and doing the "normal" paging and skipping pageSize*pageNum amount of data 
+        /// we keep track of how many grants and how many awards are being loaded with each request and only skip
+        /// awardLoaded from awardsTabel and grantLoaded from grants table.
+        /// now we can just bring the sorted top pageSize data from each table combine and sort the combined data and return top pageSize
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("~/awards")]
+        [ResponseType(typeof(MetaData<List<BaseAwardDTO>>))]
+        public HttpResponseMessage GetAllAwards(int pageSize, int grantsLoaded, int awardsLoaded, DateTime? asOfDate, [FromUri]string filters = "", [FromUri]string sort = null, [FromUri]bool loadAll = false)
+        {
+            var dataAsOfDate = asOfDate ?? DateTime.Now.Date;
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                          new Dictionary<string, List<string>>();
+
+            var optionsCount = _awardRepository.CountAllOptions(SessionVars.CompanyID, deserializedFilters);
+            var rsCount = _awardRepository.CountAllRestrictedAwards(SessionVars.CompanyID, deserializedFilters);
+            var totalCount = optionsCount + rsCount;
+            var awardsAndOptions = _awardRepository.AwardAndOptionsList(SessionVars.CompanyID, pageSize, grantsLoaded, awardsLoaded,
+                deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending,loadAll);
+            var awardDtos = new List<BaseAwardDTO>();
+            foreach (var awardsAndOption in awardsAndOptions)
+            {
+                if (awardsAndOption.AwardType == AwardType.ISO)
+                {
+                    var optionDto = Mapper.Map<ISODTO>(awardsAndOption);
+                    awardDtos.Add(optionDto);
+                }
+                else if (awardsAndOption.AwardType == AwardType.NQSO ||
+                    awardsAndOption.AwardType == AwardType.SSAR || awardsAndOption.AwardType == AwardType.CSAR)
+                {
+                    var optionDto = Mapper.Map<StockOptionDTO>(awardsAndOption);
+                    awardDtos.Add(optionDto);
+                }
+                else if (awardsAndOption.AwardType == AwardType.PSSB || awardsAndOption.AwardType == AwardType.PSSM || 
+                    awardsAndOption.AwardType == AwardType.CPSUM || awardsAndOption.AwardType == AwardType.CPSUB ||
+                    awardsAndOption.AwardType == AwardType.PSUM || awardsAndOption.AwardType == AwardType.PSUB)
+                {
+                    var perfAwardDto = Mapper.Map<PerformanceRestrictedAwardDTO>(awardsAndOption);
+                    awardDtos.Add(perfAwardDto);
+                }
+                else if (awardsAndOption.AwardType == AwardType.PNQ)
+                {
+                    var perfOption = Mapper.Map<PerformanceStockOptionDTO>(awardsAndOption);
+                    awardDtos.Add(perfOption);
+                }
+                else
+                {
+                    var award = Mapper.Map<RestrictedAwardDTO>(awardsAndOption);
+                    awardDtos.Add(award);
+                }
+
+            }
+
+            var response = Request.CreateResponseMessage(awardDtos, totalCount);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets all non-performance stock options
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("options")]
+        [ResponseType(typeof(MetaData<List<StockOptionDTO>>))]
+        public HttpResponseMessage GetOptions(int pageSize, int page, [FromUri]string filters = "", [FromUri]SortDTO sort = null, bool useFilterCount = false)
+        {
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                          new Dictionary<string, List<string>>();
+
+            var awards = _awardRepository.GetStockOptions(SessionVars.CompanyID, pageSize, page, deserializedFilters);
+            var count = _awardRepository.CountOptions(SessionVars.CompanyID, deserializedFilters, useFilterCount);
+            var dtos = Mapper.Map<List<StockOptionDTO>>(awards);
+         
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets an individual option
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("options/{id}")]
+        [ResponseType(typeof(StockOptionDTO))]
+        public HttpResponseMessage GetOption(int id)
+        {
+            var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
+            if (award == null) return GetPerformanceOption(id);
+            if (!award.VestingSchedules.Any())
+            {
+                var verifiedSchedule = _awardRepository.VerifyAndUpdateVestingSchedule(id, SessionVars.UserID, VestGrantType.StockOptions);
+                if (verifiedSchedule)
+                {
+                    award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
+                    if (award == null) return GetPerformanceOption(id);
+                }
+            }
+            HttpResponseMessage response;
+            switch (award.AwardType)
+            {
+                case AwardType.ISO:
+                    response = Request.CreateResponse(Mapper.Map<ISODTO>(award));
+                    break;
+                case AwardType.NQSO:
+                    response = Request.CreateResponse(Mapper.Map<NQSODTO>(award));
+                    break;
+                case AwardType.SSAR:
+                    response = Request.CreateResponse(Mapper.Map<SSARDTO>(award));
+                    break;
+                case AwardType.CSAR:
+                    response = Request.CreateResponse(Mapper.Map<CSARDTO>(award));
+                    break;
+                default:
+                    response = Request.CreateResponse(Mapper.Map<StockOptionDTO>(award));
+                    break;
+            }
+            return response;
+        }
+
+        /// <summary>
+        /// Gets all the exercises associated with a particular stock option grant
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("options/{id}/exercises")]
+        [ResponseType(typeof(MetaData<List<OptionExerciseDTO>>))]
+        public HttpResponseMessage GetExercisesForOption(int id)
+        {
+            var exercises = _transactionRepository.GetExercisesForGrant(SessionVars.CompanyID, id);
+            var dtos = Mapper.Map<List<OptionExerciseDTO>>(exercises);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Gets all the disqualifying dispositions for an iso
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("options/{id}/isodd")]
+        [ResponseType(typeof(MetaData<List<ISODisqualifyingDispositionDTO>>))]
+        public HttpResponseMessage GetISODisqualifyingDispositions(int id)
+        {
+            var isodds = _awardRepository.GetISODisqualifyingDispositions(SessionVars.CompanyID, id);
+            var dtos = Mapper.Map<List<ISODisqualifyingDispositionDTO>>(isodds);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Adds a new ISO disqualifying disposition for an ISO
+        /// </summary>
+        /// <param name="id">ID of the ISO</param>
+        /// <param name="isodd">ISODD to create</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("options/{id}/isodd")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateISODisqualifyingDispositions(int id, ISODisqualifyingDispositionDTO isodd)
+        {
+            var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
+            if (award.AwardType != AwardType.ISO)
+            {
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Only ISO awards may have ISO disqualfiying dispositions");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var bo = Mapper.Map<ISODisqualifyingDisposition>(isodd);
+            var result = ((ISO)award).AddDisqualifyingDisposition(bo, SessionVars.CompanyID, SessionVars.UserID, _awardRepository);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Updates an existing ISO disqualifying disposition for an ISO
+        /// </summary>
+        /// <param name="id">ID of the ISO</param>
+        /// <param name="isodd">ISODD to create</param>
+        /// <param name="isoddid">ID of the ISODD</param>
+        /// <returns></returns> 
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("options/{id}/isodd/{isoddid}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateISODisqualifyingDispositions(int id, int isoddid, ISODisqualifyingDispositionDTO isodd)
+        {
+            var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
+            if (award.AwardType != AwardType.ISO)
+            {
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Only ISO awards may have ISO disqualfiying dispositions");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var bo = Mapper.Map<ISODisqualifyingDisposition>(isodd);
+            var result = ((ISO)award).UpdateDisqualifyingDisposition(isoddid, bo, SessionVars.CompanyID, SessionVars.UserID, _awardRepository);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Deletes an existing ISO disqualifying disposition for an ISO
+        /// </summary>
+        /// <param name="id">ID of the ISO</param>
+        /// <param name="isoddid">ID of the ISODD</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("options/{id}/isodd/{isoddid}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteISODisqualifyingDispositions(int id, int isoddid)
+        {
+            var result = _awardRepository.DeleteISODisqualifyingDisposition(isoddid);
+            return ProcessResponse(result);
+        }
+
+
+        /// <summary>
+        /// Splits an ISO into NQSO's and ISO's if required for IRS 422 rules
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("options/{id}/iso422adjust")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        public HttpResponseMessage AdjustISO422(int id)
+        {
+            var msg = _awardRepository.ManualISO422Adjustment(id, SessionVars.CompanyID, SessionVars.UserID);
+            var returnObj = new PrimitiveDTO() { Value = msg };
+            return Request.CreateResponse(returnObj);
+        }
+
+        /// <summary>
+        /// Activates a pending option grant to include performance
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("options/{id}/activate")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage ActivatePendingOption(int id)
+        {
+            var result = _awardRepository.ActivatePendingGrant(id, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Activates all pending option grants to include performance
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("options/activate")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage ActivateAllPendingOptions()
+        {
+            var result = _awardRepository.ActivateAllPendingGrant(SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponse(result);
+        }
+        /// <summary>
+        /// Get shares execisable for an award
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{awardId:int}/sharesExercisable")]
+        [ResponseType(typeof(decimal))]
+        public HttpResponseMessage GetExerciseableShares(int awardId, DateTime asOfDate)
+        {
+            var exerciseableShares = _awardRepository.GetExerciseableShares(awardId, asOfDate);
+            var dto = new PrimitiveDTO() { Value = exerciseableShares };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Updates an existing ISO stock option. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("options/iso/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateStockOptionISO(int id, ISODTO model)
+        {
+            var bo = Mapper.Map<ISO>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a new ISO stock option
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <param name="alsoValidateIRC422"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("options/iso")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateStockOptionISO(List<ISODTO> models, bool isValidateOnly = false, bool isCancelReplace = false, bool alsoValidateIRC422 = false)
+        {
+            var boList = Mapper.Map<List<ISO>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                if (alsoValidateIRC422 == false)
+                {
+                    // we want to set GrantIdModified only if we are not doing IRC 422 validation; Otherwise, it will link to an empty grant and causes errors
+                    boList[0].GrantIdModified = grantIdModified;
+                }
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForOptions(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+
+                    // IRC 422 validation needed to be done first
+                    if (alsoValidateIRC422)
+                    {
+                        var IRC422SaveResult = _validationRepository.Validate422ISOForNewISO(
+                            SessionVars.CompanyID, SessionVars.UserID, bo);
+                        if (IRC422SaveResult.Successful)
+                        {
+                            bo.Id = 0; // reset it to 0 since it was changed in the 422 validation
+                            var validationResult = bo.Validate(_validationRepository);
+                            if (!validationResult.IsValid)
+                            {
+                                masterResult.Errors.Add(validationResult.Errors.Any()
+                                    ? validationResult.Errors[0].ToString()
+                                    : "");
+                                masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            }
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(IRC422SaveResult.Errors.Any() ? IRC422SaveResult.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                        }
+                    }
+                    else
+                    {
+                        var validationResult = bo.Validate(_validationRepository);
+                        if (!validationResult.IsValid)
+                        {
+                            masterResult.Errors.Add(validationResult.Errors.Any()
+                                ? validationResult.Errors[0].ToString()
+                                : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                        }
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+
+        /// <summary>
+        /// This api call will fetch the correct grant price for each iso dtos passed depending on grant date, planid and equityholder id
+        /// and sets the new grant price
+        /// </summary>
+        /// <param name="models"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("iso/setgrantprice")]
+        [ResponseType(typeof(ISaveIsoGrantPriceResult))]
+        public HttpResponseMessage SetIsoGrantPrice(List<ISODTO> models)
+        {
+            var saveResult = new SaveIsoGrantPriceResult();
+            var grantPrices = new Dictionary<int, decimal>();
+            var marketPrice = -1m;
+
+            var first = models.First();
+            marketPrice = _awardRepository.GetMarketPrice(first.PlanId, first.GrantDate);
+            if (marketPrice < 0)
+            {
+                saveResult.Errors.Add($"Market price does not exists for the grant date {first.GrantDate:d}. Please add market price before you can continue");
+                return ProcessResponse(saveResult);
+            }
+
+            models.Where(a => a.EquityHolder.EquityHolderCompanyInfo.Relationship.Equals("Employee"))
+                .ToList()
+                .ForEach(model =>
+                {
+                    var bo = Mapper.Map<ISO>(model);
+                    bo.SetGrantPrice(_awardRepository, marketPrice);
+                    grantPrices.Add(bo.EquityHolder.Id, bo.GrantPrice);
+                });
+
+            saveResult.GrantPrices = grantPrices;
+            return ProcessResponse(saveResult);
+        }
+
+
+
+        /// <summary>
+        /// Updates an existing NQSO stock option. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("options/nqso/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateStockOptionNQSO(int id, NQSODTO model)
+        {
+            var bo = Mapper.Map<NQSO>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a new NQSO stock option
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("options/nqso")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateStockOptionNQSO(List<NQSODTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<NQSO>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForOptions(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Updates an existing SSAR stock option. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("options/ssar/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateStockOptionSSAR(int id, SSARDTO model)
+        {
+            var bo = Mapper.Map<SSAR>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a new SSAR stock option
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("options/ssar")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateStockOptionSSAR(List<SSARDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<SSAR>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForOptions(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Updates an existing CSAR stock option. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("options/csar/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateStockOptionCSAR(int id, CSARDTO model)
+        {
+            var bo = Mapper.Map<CSAR>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a new CSAR stock option
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("options/csar")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateStockOptionCSAR(List<CSARDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<CSAR>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForOptions(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Deletes an existing stock option. 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("options/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteStockOption(int id)
+        {
+            var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
+            var result = award.Delete(_awardRepository, SessionVars.CompanyID, SessionVars.UserID);
+            
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets cancellation details for a cancelled option
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("options/{id}/cancel")]
+        [ResponseType(typeof(MetaData<List<StockOptionCancellation>>))]
+        public HttpResponseMessage GetOptionCancellationDetail(int id)
+        {
+            try
+            {
+                var cancelDetails = _awardRepository.GetStockOptionCancellationDetails(SessionVars.CompanyID, id);
+                var response = Request.CreateResponseMessage(cancelDetails);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error retrieveing cancellation records for grant ID " + id, ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing cancellation records");
+            }
+
+        }
+
+        /// <summary>
+        /// Cancels an existing stock option. 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="cancelDate"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("options/{id}/cancel")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CancelStockOption(int id, [FromBody]DateTime cancelDate)
+        {
+            var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
+            var result = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, cancelDate);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Cancels an existing stock option. 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="dto"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("options/{id}/cancel")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CancelStockOption(int id, CancellationDTO dto)
+        {
+            var bo = Mapper.Map<Cancellation>(dto);
+            var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
+            var result = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, bo);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Gets all performance stock options
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("perfoptions")]
+        [ResponseType(typeof(MetaData<PerformanceStockOptionDTO>))]
+        public HttpResponseMessage GetPerformanceOptions(int pageSize, int page, [FromUri]string filters = "", [FromUri]SortDTO sort = null, bool useFilterCount = false)
+        {
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                          new Dictionary<string, List<string>>();
+
+            var awards = _awardRepository.GetPerformanceStockOptions(SessionVars.CompanyID, pageSize, page, deserializedFilters);
+            var count = _awardRepository.CountPerformanceOptions(SessionVars.CompanyID, deserializedFilters, useFilterCount);
+            var dtos = Mapper.Map<List<PerformanceStockOptionDTO>>(awards);
+            
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets an individual performance option
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("perfoptions/{id}")]
+        [ResponseType(typeof(PerformanceStockOptionDTO))]
+        public HttpResponseMessage GetPerformanceOption(int id)
+        { 
+            var award = _awardRepository.GetPerformanceStockOption(SessionVars.CompanyID, id);
+            if (!award.VestingSchedules.Any())
+            {
+                var verifiedSchedule = _awardRepository.VerifyAndUpdateVestingSchedule(id, SessionVars.UserID, VestGrantType.PerformanceStockOptions);
+                if (verifiedSchedule)
+                {
+                    award = _awardRepository.GetPerformanceStockOption(SessionVars.CompanyID, id);
+                }
+            }
+            HttpResponseMessage response;
+            switch (award.AwardType)
+            {
+                case AwardType.PNQ:
+                    response = Request.CreateResponse(Mapper.Map<PNQDTO>(award));
+                    break;
+                default:
+                    response = Request.CreateResponse(Mapper.Map<PerformanceStockOptionDTO>(award));
+                    break;
+            }
+            return response;
+        }
+
+        /// <summary>
+        /// Updates an existing performance stock option. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("perfoptions/pnq/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdatePerformanceStockOptionPNQ(int id, PNQDTO model)
+        {
+            var bo = Mapper.Map<PNQ>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a new performance stock option
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("perfoptions/pnq")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreatePerformanceStockOptionPNQ(List<PNQDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<PNQ>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForOptions(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Deletes an existing performance stock option. 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("perfoptions/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeletePerformanceStockOption(int id)
+        {
+            var result = _awardRepository.DeletePerformanceStockOption(SessionVars.CompanyID, id);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets cancellation details for a cancelled performance option
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("perfoptions/{id}/cancel")]
+        [ResponseType(typeof(MetaData<List<StockOptionCancellation>>))]
+        public HttpResponseMessage GetPerformanceOptionCancellationDetail(int id)
+        {
+            try
+            {
+                var cancelDetails = _awardRepository.GetStockOptionCancellationDetails(SessionVars.CompanyID, id);
+                var response = Request.CreateResponseMessage(cancelDetails);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error retrieveing cancellation records for grant ID " + id, ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing cancellation records");
+            }
+        }
+
+        /// <summary>
+        /// Cancels an existing performance stock option. 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="cancelDate"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("perfoptions/{id}/cancel")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CancelPerformanceStockOption(int id, [FromBody]DateTime cancelDate)
+        {
+            var award = _awardRepository.GetPerformanceStockOption(SessionVars.CompanyID, id);
+            var result = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, cancelDate);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Cancels an existing performance stock option. 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="dto"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("perfoptions/{id}/cancel")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CancelPerformanceStockOption(int id, CancellationDTO dto)
+        {
+            var bo = Mapper.Map<Cancellation>(dto);
+            var award = _awardRepository.GetPerformanceStockOption(SessionVars.CompanyID, id);
+            var result = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, bo);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Gets all non-performance restricted stock 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rs")]
+        [ResponseType(typeof(MetaData<RestrictedAwardDTO>))]
+        public HttpResponseMessage GetRestrictedAwards(int pageSize, int page, [FromUri]string filters = "", [FromUri]SortDTO sort = null, bool useFilterCount = false)
+        {
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                          new Dictionary<string, List<string>>();
+
+            var awards = _awardRepository.GetRestrictedAwards(SessionVars.CompanyID, pageSize, page, deserializedFilters);
+            var count = _awardRepository.CountRestrictedAwards(SessionVars.CompanyID, deserializedFilters, useFilterCount);
+            var dtos = Mapper.Map<List<RestrictedAwardDTO>>(awards);
+           
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Activates a pending restricted award to include performance
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("rs/{id}/activate")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage ActivatePendingRS(int id)
+        {
+            var result = _awardRepository.ActivatePendingRS(id, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Activates all pending restricted awards to include performance
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("rs/activate")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage ActivateAllPendingRS()
+        {
+            var result = _awardRepository.ActivateAllPendingRS(SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Gets an individual restricted award
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rs/{id}")]
+        [ResponseType(typeof(RestrictedAwardDTO))]
+        public HttpResponseMessage GetRestrictedAward(int id)
+        {
+            var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
+            HttpResponseMessage response;
+            switch (award.AwardType)
+            {
+                case AwardType.RSU:
+                    response = Request.CreateResponse(Mapper.Map<RSUDTO>(award));
+                    break;
+                case AwardType.RSP:
+                    response = Request.CreateResponse(Mapper.Map<RSPDTO>(award));
+                    break;
+                case AwardType.RSA:
+                    response = Request.CreateResponse(Mapper.Map<RSADTO>(award));
+                    break;
+                case AwardType.CRSU:
+                    response = Request.CreateResponse(Mapper.Map<CRSUDTO>(award));
+                    break;
+                default:
+                    response = Request.CreateResponse(Mapper.Map<RestrictedAwardDTO>(award));
+                    break;
+            }
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the DEU's for a restricted award
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rs/{id}/deu")]
+        [ResponseType(typeof(MetaData<List<DividendEquivalentDTO>>))]
+        public HttpResponseMessage GetDividendEquivalents(int id)
+        {
+            var deus = _awardRepository.GetDividendEquivalents(SessionVars.CompanyID, id);
+            var dtos = Mapper.Map<List<DividendEquivalentDTO>>(deus);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Gets security transactions for a given award
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rs/{id}/securitytransactions")]
+        [ResponseType(typeof(MetaData<List<SecurityTransactionDTO>>))]
+        public HttpResponseMessage GetSecurityTransactions(int id)
+        {
+            var issues = _transactionRepository.GetSecurityTransactionsByAward(SessionVars.CompanyID, id);
+            var dtos = Mapper.Map<List<SecurityTransactionDTO>>(issues);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Gets the taxable event for a given award
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rs/{id}/taxevent")]
+        [ResponseType(typeof(MetaData<List<TaxableEventDTO>>))]
+        public HttpResponseMessage GetTaxableEvents(int id)
+        {
+            var taxEvents = _taxRepository.GetTaxEventsByAward(SessionVars.CompanyID, id);
+            var dtos = Mapper.Map<List<TaxableEventDTO>>(taxEvents);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Updates an existing RSU restricted award. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("rs/rsu/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateRestrictedAwardRSU(int id, RSUDTO model)
+        {
+            var bo = Mapper.Map<RSU>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a RSU restricted award
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("rs/rsu")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateRestrictedAwardRSU(List<RSUDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<RSU>>(models);
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForRS(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Updates an existing RSA restricted award. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("rs/rsa/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateRestrictedAwardRSA(int id, RSADTO model)
+        {
+            var bo = Mapper.Map<RSA>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a RSA restricted award
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("rs/rsa")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateRestrictedAwardRSA(List<RSADTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<RSA>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForRS(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Updates an existing RSP restricted award. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("rs/rsp/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateRestrictedAwardRSP(int id, RSPDTO model)
+        {
+            var bo = Mapper.Map<RSP>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a RSP restricted award
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("rs/rsp")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateRestrictedAwardRSP(List<RSPDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<RSP>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForRS(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Updates an existing CRSU restricted award. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("rs/crsu/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateRestrictedAwardCRSU(int id, CRSUDTO model)
+        {
+            var bo = Mapper.Map<CRSU>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a CRSU restricted award
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("rs/crsu")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateRestrictedAwardCRSU(List<CRSUDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<CRSU>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForRS(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+
+        /// <summary>
+        /// Deletes an existing restricted award.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("rs/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteRestrictedAward(int id)
+        {
+            var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
+            var result = award.Delete(_awardRepository, SessionVars.CompanyID, id);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets cancellation details for a cancelled restricted awared
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("rs/{id}/cancel")]
+        [ResponseType(typeof(MetaData<List<StockOptionCancellation>>))]
+        public HttpResponseMessage GetRestrictedAwardCancellationDetail(int id)
+        {
+            try
+            {
+                var cancelDetails = _awardRepository.GetRestrictedAwardCancellationDetails(SessionVars.CompanyID, id);
+                var response = Request.CreateResponseMessage(cancelDetails);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error retrieveing cancellation records for RS ID " + id, ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing cancellation records");
+            }
+        }
+
+        /// <summary>
+        /// Cancels an existing restricted award. 
+        /// </summary>
+        /// <param name="id">Award ID</param>
+        /// <param name="cancelDate">Date of cancellation</param>
+        /// <param name="shares"># of shares to cancel</param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("rs/{id}/cancel/{shares}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CancelRestrictedAwarwd(int id, [FromBody]DateTime cancelDate, decimal shares)
+        {
+            var award = _awardRepository.GetRestrictedAwardForCancellation(SessionVars.CompanyID, id, cancelDate);
+            var result = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, cancelDate, shares);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Cancels an existing restricted award. 
+        /// </summary>
+        /// <param name="id">Award ID</param>
+        /// <param name="dto">Cancellation details</param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("rs/{id}/cancel")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CancelRestrictedAward(int id, CancellationDTO dto)
+        {
+            var bo = Mapper.Map<Cancellation>(dto);
+            var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
+            var result = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets all performance restricted stock 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("perfrs")]
+        [ResponseType(typeof(MetaData<PerformanceRestrictedAwardDTO>))]
+        public HttpResponseMessage GetPerformanceAwards(int pageSize, int page, [FromUri]string filters = "", [FromUri]SortDTO sort = null, bool useFilterCount = false)
+        {
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                          new Dictionary<string, List<string>>();            
+
+            var awards = _awardRepository.GetPerformanceRestrictedAwards(SessionVars.CompanyID, pageSize, page, deserializedFilters, sort?.SortColumn, sort?.SortDescending ?? false);
+            var count = _awardRepository.CountPerformanceRestrictedAwards(SessionVars.CompanyID, deserializedFilters, useFilterCount);
+            var dtos = Mapper.Map<List<PerformanceRestrictedAwardDTO>>(awards);
+            
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets awards outstanding share for a specific grant on a specific date
+        /// </summary>
+        /// <param name="awardId"></param>
+        /// <param name="asOfDate"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("outstanding/awards/{awardId}")]
+        [ResponseType(typeof(string))]
+        public HttpResponseMessage GetAwardSharesOutstanding(int awardId, DateTime asOfDate)
+        {
+            decimal sharesOutstanding = _awardRepository.GetAwardSharesOutstandingOnDate(SessionVars.CompanyID, awardId, asOfDate);
+            var dto = new PrimitiveDTO { Value = sharesOutstanding };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+        /// <summary>
+        /// Gets outstanding share for a specific grant on a specific date
+        /// </summary>
+        /// <param name="awardId"></param>
+        /// <param name="asOfDate"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("outstanding/options/{awardId}")]
+        [ResponseType(typeof(string))]
+        public HttpResponseMessage GetOptionsSharesOutstanding(int awardId, DateTime asOfDate)
+        {
+            decimal sharesOutstanding = _awardRepository.GetOptionsSharesOutstandingOnDate(SessionVars.CompanyID, awardId, asOfDate);
+            var dto = new PrimitiveDTO { Value = sharesOutstanding };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets an individual performance restricted award
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("perfrs/{id}")]
+        [ResponseType(typeof(PerformanceRestrictedAwardDTO))]
+        public HttpResponseMessage GetPerformanceAward(int id)
+        {
+            var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, id);
+            HttpResponseMessage response;
+            switch (award.AwardType)
+            {
+                case AwardType.CPSUB:
+                    response = Request.CreateResponse(Mapper.Map<CPSUBDTO>(award));
+                    break;
+                case AwardType.CPSUM:
+                    response = Request.CreateResponse(Mapper.Map<CPSUMDTO>(award));
+                    break;
+                case AwardType.PSSB:
+                    response = Request.CreateResponse(Mapper.Map<PSSBDTO>(award));
+                    break;
+                case AwardType.PSSM:
+                    response = Request.CreateResponse(Mapper.Map<PSSMDTO>(award));
+                    break;
+                case AwardType.PSUB:
+                    response = Request.CreateResponse(Mapper.Map<PSUBDTO>(award));
+                    break;
+                case AwardType.PSUM:
+                    response = Request.CreateResponse(Mapper.Map<PSUMDTO>(award));
+                    break;
+                default:
+                    response = Request.CreateResponse(Mapper.Map<PerformanceRestrictedAwardDTO>(award));
+                    break;
+            }
+            return response;
+        }
+
+
+        /// <summary>
+        /// Updates an existing CPSUB performance restricted award. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("perfrs/cpsub/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdatePerformanceRestrictedAwardCPSUB(int id, CPSUBDTO model)
+        {
+            var bo = Mapper.Map<CPSUB>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a CPSUB performance restricted award
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("perfrs/cpsub")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreatePerformanceRestrictedAwardCPSUB(List<CPSUBDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<CPSUB>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForRS(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Updates an existing CPSUM performance restricted award. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("perfrs/cpsum/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdatePerformanceRestrictedAwardCPSUM(int id, CPSUMDTO model)
+        {
+            var bo = Mapper.Map<CPSUM>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a CPSUM performance restricted award
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("perfrs/cpsum")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreatePerformanceRestrictedAwardCPSUM(List<CPSUMDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<CPSUM>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForRS(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Updates an existing PSSB performance restricted award. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("perfrs/pssb/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdatePerformanceRestrictedAwardPSSB(int id, PSSBDTO model)
+        {
+            var bo = Mapper.Map<PSSB>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a PSSB performance restricted award
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("perfrs/pssb")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreatePerformanceRestrictedAwardPSSB(List<PSSBDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<PSSB>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForRS(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Updates an existing PSSM performance restricted award. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("perfrs/pssm/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdatePerformanceRestrictedAwardPSSM(int id, PSSMDTO model)
+        {
+            var bo = Mapper.Map<PSSM>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a PSSM performance restricted award
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("perfrs/pssm")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreatePerformanceRestrictedAwardPSSM(List<PSSMDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<PSSM>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForRS(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Updates an existing PSUB performance restricted award. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("perfrs/psub/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdatePerformanceRestrictedAwardPSUB(int id, PSUBDTO model)
+        {
+            var bo = Mapper.Map<PSUB>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a PSUB performance restricted award
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("perfrs/psub")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreatePerformanceRestrictedAwardPSUB(List<PSUBDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<PSUB>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForRS(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Updates an existing PSUM performance restricted award. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("perfrs/psum/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdatePerformanceRestrictedAwardPSUM(int id, PSUMDTO model)
+        {
+            var bo = Mapper.Map<PSUM>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Creates a PSUM performance restricted award
+        /// </summary>
+        /// <param name="models"></param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("perfrs/psum")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreatePerformanceRestrictedAwardPSUM(List<PSUMDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<PSUM>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForRS(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Deletes an existing performance restricted award.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("perfrs/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeletePerformanceRestrictedAward(int id)
+        {
+            var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, id);
+            var result = award.Delete(_awardRepository, SessionVars.CompanyID, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets cancellation details for a cancelled performance restricted awared
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("perfrs/{id}/cancel")]
+        [ResponseType(typeof(MetaData<List<StockOptionCancellation>>))]
+        public HttpResponseMessage GetPerformanceRestrictedAwardCancellationDetail(int id)
+        {
+            try
+            {
+                var cancelDetails = _awardRepository.GetRestrictedAwardCancellationDetails(SessionVars.CompanyID, id);
+                var response = Request.CreateResponseMessage(cancelDetails);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error retrieveing cancellation records for RS ID " + id, ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing cancellation records");
+            }
+        }
+
+        /// <summary>
+        /// Cancels an existing performance restricted award. 
+        /// </summary>
+        /// <param name="id">Award ID</param>
+        /// <param name="cancelDate">Date of Cancel</param>
+        /// <param name="shares"># of shares to cancel</param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("perfrs/{id}/cancel/{shares}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CancelPerformanceRestrictedAward(int id, [FromBody]DateTime cancelDate, decimal shares)
+        {
+            var award = _awardRepository.GetPerformanceRestrictedAwardForCancellation(SessionVars.CompanyID, id, cancelDate);
+            var result = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, cancelDate, shares);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Cancels an existing performance restricted award. 
+        /// </summary>
+        /// <param name="id">Award ID</param>
+        /// <param name="dto">Cancellation details</param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("perfrs/{id}/cancel")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CancelPerformanceRestrictedAward(int id, CancellationDTO dto)
+        {
+            var bo = Mapper.Map<Cancellation>(dto);
+            var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, id);
+            var result = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+
+        }
+
+        /// <summary>
+        /// Gets award options
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("awardoptions")]
+        [ResponseType(typeof(AwardOptionsDTO))]
+        public HttpResponseMessage GetAwardOptions()
+        {
+            var options = _awardRepository.GetAwardOptions(SessionVars.CompanyID);
+            var dtos = Mapper.Map<AwardOptionsDTO>(options);
+            return Request.CreateResponse(dtos);
+        }
+
+
+        /// <summary>
+        /// Gets a count of options that are expiring within a given time range
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("options/count/expiring")]
+        [ResponseType(typeof(MetaData<string>))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetExpiringOptionsCount(DateTime? startDate = null, DateTime? endDate = null)
+        {
+            DateTime searchStart = startDate ?? DateTime.MinValue;
+            DateTime searchEnd = endDate ?? DateTime.Now;
+            var count = _awardRepository.GetExpiringOptionsCount(SessionVars.CompanyID, searchStart, searchEnd);
+            return Request.CreateResponseMessage(count.ToString());
+        }
+
+        /// <summary>
+        /// Gets a count of RS awards that are vesting within a given time range
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("rs/count/vesting")]
+        [ResponseType(typeof(MetaData<string>))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetVestingAwardsCount(DateTime? startDate = null, DateTime? endDate = null)
+        {
+            DateTime searchStart = startDate ?? DateTime.MinValue;
+            DateTime searchEnd = endDate ?? DateTime.Now;
+            var count = _awardRepository.GetVestingAwardsCount(SessionVars.CompanyID, searchStart, searchEnd);
+            return Request.CreateResponseMessage(count.ToString());
+        }
+
+        /// <summary>
+        /// get a list of performance cycle parameters
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("perfcycles")]
+        [ResponseType(typeof(MetaData<List<PerformanceCycleParameterDTO>>))]
+        public HttpResponseMessage GetPerformanceCycleParameters()
+        {
+            var perfcycles = _awardRepository.GetPerformanceCycleParameters(SessionVars.CompanyID);
+            var dto = Mapper.Map<List<PerformanceCycleParameterDTO>>(perfcycles);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// create a new performance cycle paramter
+        /// </summary>
+        /// <param name="perfcycleDTO">perfcycleDTO to create</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("perfcycles")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreatePerformanceCycleParameter(PerformanceCycleParameterDTO perfcycleDTO)
+        {
+            PerformanceCycleParameter perfcycle;
+            try
+            {
+                perfcycle = Mapper.Map<PerformanceCycleParameter>(perfcycleDTO);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Ubale to map performance cycle parameter DTO", ex);
+                var errResult = new SaveResult();
+                errResult.AddError("Error during saving due to invalid fields");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = perfcycle.Save(_awardRepository, _validationRepository, SessionVars.CompanyID, SessionVars.UserID);
+            return !result.Successful ? CreateErrorResponse(result.Errors.ToList()) : Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+
+        /// <summary>
+        /// Update a new performance cycle paramter
+        /// </summary>
+        /// <param name="perfcycleDTO">perfcycleDTO to update</param>
+        /// <param name="id">Id of the perfcycle </param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("perfcycles/{id}/detail")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdatePerformanceCycleParameter(PerformanceCycleParameterDTO perfcycleDTO, int id)
+        {
+            PerformanceCycleParameter perfcycle;
+            try
+            {
+                perfcycle = Mapper.Map<PerformanceCycleParameter>(perfcycleDTO);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Ubale to map performance cycle parameter DTO", ex);
+                var errResult = new SaveResult();
+                errResult.AddError("Error during saving due to invalid fields");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = perfcycle.Save(_awardRepository, _validationRepository, SessionVars.CompanyID, SessionVars.UserID);
+            return !result.Successful ? CreateErrorResponse(result.Errors.ToList()) : Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// delete a performance cycle parameter
+        /// </summary>
+        /// <param name="id">id of the performance cycle paramter deleted</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpDelete]
+        [Route("perfcycles/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeletePerformanceCycleParameter(int id)
+        {
+            var result = _awardRepository.DeletePerformanceCycleParameter(SessionVars.CompanyID, id);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// get a performance cycle parameter
+        /// </summary>
+        /// <param name="id">id of the performance cycle paramter</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("perfcycles/{id}")]
+        [ResponseType(typeof(PerformanceCycleParameterDTO))]
+        public HttpResponseMessage GetPerformanceCycleParameter(int id)
+        {
+            var perfcycle = _awardRepository.GetPerformanceCycleParameter(SessionVars.CompanyID, id);
+            var dto = Mapper.Map<PerformanceCycleParameterDTO>(perfcycle);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// get a list of stock option plans for performance cycle parameter
+        /// </summary>
+        /// <returns>
+        /// directionary as key-value pairs
+        /// </returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("perfcycles/plans")]
+        [ResponseType(typeof(Dictionary<int, string>))]
+        public HttpResponseMessage GetStockOptionPlansForCycle()
+        {
+            var plans = _awardRepository.GetStockOptionPlansForCycle(SessionVars.CompanyID);
+            var response = Request.CreateResponse(plans);
+            return response;
+        }
+
+        /// <summary>
+        /// Modify Vesting Schedule
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("vestingschedules/modify")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage ModifyVestingSchedule(VestingScheduleDTO dto)
+        {
+            VestingSchedule vestingSchedule;
+            try
+            {
+                vestingSchedule = Mapper.Map<VestingSchedule>(dto);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while mapping DTO to Vesting Schedule Domain", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error while mapping DTO to Vesting Schedule Domain.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            var result = vestingSchedule.ModifyVestingSchedule(_awardRepository, SessionVars.CompanyID, SessionVars.UserID);
+            if (result.Successful && vestingSchedule.GrantType == VestGrantType.StockOptions)
+            {
+                var msg = _awardRepository.ISO422AutoAdjustment(vestingSchedule.AwardId, SessionVars.CompanyID,
+                    SessionVars.UserID);
+                if (msg.ToUpper() == "ISO" || msg.ToUpper() == "NQSO")
+                {
+                    result.Warnings.Add("IRC 422(d) non - compliance detected.");
+                }
+            }
+
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Add new Vesting Schedule
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("vestingschedules/add")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateNewVestingSchedule(VestingScheduleDTO dto)
+        {
+            VestingSchedule vestingSchedule;
+            try
+            {
+                vestingSchedule = Mapper.Map<VestingSchedule>(dto);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while mapping DTO to Vesting Schedule Domain", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error while mapping DTO to Vesting Schedule Domain.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            var result = vestingSchedule.CreateNewVestingSchedule(_awardRepository, _validationRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
+            if (result.Successful && vestingSchedule.GrantType == VestGrantType.StockOptions)
+            {
+                var msg = _awardRepository.ISO422AutoAdjustment(vestingSchedule.AwardId, SessionVars.CompanyID,
+                    SessionVars.UserID);
+                if (msg.ToUpper() == "ISO" || msg.ToUpper() == "NQSO")
+                {
+                    result.Warnings.Add("IRC 422(d) non - compliance detected.");
+                }
+            }
+            return ProcessResponse(result);
+        }
+
+
+        /// <summary>
+        /// Deletes a vesting schddule
+        /// </summary>
+        /// <param name="id">ID of the ISO</param>
+        /// <param name="asOf">Vesting schedule ASOF date</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("vestingschedules/{id}/vestingschedule")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteVestingSchedule(int id, DateTime asOf)
+        {
+            var result = _awardRepository.DeleteVestingSchedule(id, asOf, SessionVars.UserID);
+            return ProcessResponse(result);
+        }
+
+
+        /// <summary>
+        /// Gets a list of available vesting templates for this company
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("vestingtemplates")]
+        [ResponseType(typeof(MetaData<List<VestingTemplateDTO>>))]
+        public HttpResponseMessage GetVestingTemplates()
+        {
+            var templates = _awardRepository.GetVestingTemplates(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<VestingTemplateDTO>>(templates);
+            return Request.CreateResponseMessage(dtos);
+
+        }
+
+        /// <summary>
+        /// Delete a Vesting Template
+        /// </summary>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("vestingtemplates/{vestingtemplatId}/vestingtemplate")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteVestingTemplate(int vestingtemplatId)
+        {
+            var result = _awardRepository.DeleteVestingTemplate(vestingtemplatId, SessionVars.CompanyID);
+            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        }
+
+
+        /// <summary>
+        /// Gets options for vesting templates
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("vestingtemplates/options")]
+        [ResponseType(typeof(VestingTemplateOptionDTO))]
+        public HttpResponseMessage GetVestingTemplateOptions()
+        {
+            var option = _awardRepository.GetVestingTemplateOptions();
+            var dtos = Mapper.Map<VestingTemplateOptionDTO>(option);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+
+        /// <summary>
+        /// Get vesting template by vesting temaplate id
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("vestingtemplates/detail/{vestingTemplateId:int}")]
+        [ResponseType(typeof(VestingTemplateDTO))]
+        public HttpResponseMessage GetVestingTemplateDetail(int vestingTemplateId)
+        {
+            var template = _awardRepository.GetVestingTemplateDetail(SessionVars.CompanyID, vestingTemplateId);
+            var dtos = Mapper.Map<VestingTemplateDTO>(template);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Save Vesting template
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("vestingtemplates/save")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage SaveVestingTemplateChanges(VestingTemplateDTO dto, bool recalculate)
+        {
+            VestingTemplate vestingTemplate;
+            try
+            {
+                vestingTemplate = Mapper.Map<VestingTemplate>(dto);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while mapping DTO to Vesting Template Domain", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error while mapping DTO to Vesting Template Domain.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = vestingTemplate.Save(_awardRepository, _validationRepository, SessionVars.CompanyID,
+                SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID, recalculate);
+
+            return ProcessResponse(result);
+        }
+
+
+        /// <summary>
+        /// get share balance for awards based on cancellation date
+        /// </summary>
+        /// <param name="cancellationDate"></param>
+        /// <param name="awardId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("cancellation/availablesharestocancel")]
+        [ResponseType(typeof(decimal))]
+        public HttpResponseMessage GetAvailableSharesToCancelForAwards(DateTime? cancellationDate, int awardId)
+        {
+            var availableShares = cancellationDate.HasValue
+                ? _awardRepository.GetAvailableSharesToCancelForAwards(awardId, cancellationDate.GetValueOrDefault())
+                : 0;
+            var dto = new PrimitiveDTO {Value = availableShares};
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+
+
+        #region reset banking event for performance banking records
+
+        /// <summary>
+        /// Get processed banking events for the selected company
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("bankingevents")]
+        [ResponseType(typeof(List<ProcessedBankingEventDTO>))]
+        public HttpResponseMessage GetProcessedBankingEvents()
+        {
+            var bankingEvents = _awardRepository.GetProcessedBankingCycles(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<ProcessedBankingEventDTO>>(bankingEvents);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Reset performance banking event
+        /// </summary>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("bankingevents/reset")]
+        [ResponseType(typeof(SaveBankingResetResult))]
+        public HttpResponseMessage ResetPerformanceBankingEvent(List<ProcessedBankingEventDTO> dtos)
+        {
+            List<ProcessedBankingEvent> processedEvents;
+            try
+            {
+                processedEvents = Mapper.Map<List<ProcessedBankingEvent>>(dtos);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while mapping DTO to Banking Event Domain.", ex);
+                var errResult = new SaveBankingResetResult();
+                errResult.Errors.Add("Error while mapping DTO to Banking Event Domain.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = _awardRepository.ResetPerformanceBankingEvent(SessionVars.CompanyID, SessionVars.UserID, processedEvents);
+            return ProcessResponse(result);
+        }
+        #endregion reset banking event for performance banking records
+
+        #region pnq vesting events
+        /// <summary>
+        /// this function returns pnq vesting events
+        /// </summary>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("pnqvestingevents")]
+        [ResponseType(typeof(MetaData<PerformanceStockOptionDTO>))]
+        public HttpResponseMessage GetPnqVestedEvents(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        {
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var pnqEvents = _awardRepository.GetPerformanceStockOptionVestedEvents(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var count = _awardRepository.CountPerformanceStockOptionVestedEvents(SessionVars.CompanyID, deserializedFilters);
+
+            var dtos = Mapper.Map<List<PerformanceStockOptionDTO>>(pnqEvents);
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+        /// <summary>
+        /// Reset performance banking event
+        /// </summary>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("pnqvestingevents/reset")]
+        [ResponseType(typeof(SaveBankingResetResult))]
+        public HttpResponseMessage ResetPnqVestedEvent(List<int> pnqIds)
+        {
+            var result = _awardRepository.ResetPnqVestedEvents(SessionVars.CompanyID, SessionVars.UserID, pnqIds);
+            return ProcessResponse(result);
+        }
+
+
+        #endregion pnq vesting events
+
+        private HttpResponseMessage ProcessResponse(ISaveResult result)
+        {
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        private ISaveResult CheckEnoughSharesForOptions<T>(List<T> grantDTOs) where T : IStockOption
+        {
+            ISaveResult masterResult = new SaveResult();
+            var reserveShares = _validationRepository.GetReserveShares(grantDTOs[0].PlanId, grantDTOs[0].GrantDate);
+
+            foreach (var model in grantDTOs)
+            {
+                var bo = Mapper.Map<T>(model);
+                var factoredShares = _planRepository.GetFactoredShares(bo.GrantDate, bo.PlanId, bo.SharesGranted, bo.AwardType);
+                reserveShares = factoredShares == 0? reserveShares - bo.SharesGranted : reserveShares - factoredShares;
+            }
+
+            if (reserveShares < 0)
+            {
+                foreach (var model in grantDTOs)
+                {
+                    masterResult.Errors.Add("Insufficient reserve shares");
+                    masterResult.CreatedIds.Add(model.EquityHolder.Id);
+                }
+
+            }
+            return masterResult;
+        }
+
+        private ISaveResult CheckEnoughSharesForRS<T>(List<T> grantDTOs) where T : IRestrictedAward
+        {
+            ISaveResult masterResult = new SaveResult();
+            var reserveShares = _validationRepository.GetReserveShares(grantDTOs[0].PlanId, grantDTOs[0].GrantDate);
+
+            foreach (var model in grantDTOs)
+            {
+                var bo = Mapper.Map<T>(model);
+                var factoredShares = _planRepository.GetFactoredShares(bo.GrantDate, bo.PlanId, bo.SharesGranted, bo.AwardType);
+                reserveShares = factoredShares == 0 ? reserveShares - bo.SharesGranted : reserveShares - factoredShares;
+            }
+
+            if (reserveShares < 0)
+            {
+                foreach (var model in grantDTOs)
+                {
+                    masterResult.Errors.Add("Insufficient reserve shares");
+                    masterResult.CreatedIds.Add(model.EquityHolder.Id);
+                }
+
+            }
+            return masterResult;
+        }
+
+        private ISaveResult CheckIfOriginalGrantCancelled(int awardId, string awardType)
+        {
+            ISaveResult masterResult = new SaveResult();
+            var grantCancelled = _validationRepository.ValidateIfOriginalGrantCancelled(awardId, awardType);
+            if (grantCancelled)
+            {
+                masterResult.Errors.Add("Cancelled grant cannot be modified");
+                masterResult.CreatedIds.Add(awardId);
+            }
+            return masterResult;
+        }
+    }
+}

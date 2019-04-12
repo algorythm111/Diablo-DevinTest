@@ -1,0 +1,43 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">{{ctrl.modalPageName}}</h3>
+</div>
+<div class="row">
+    <!-- alerts -->
+    <div class="col-sm-10 col-sm-offset-1 top-buffer">
+        <modal-alert class="borderless"></modal-alert>
+    </div>
+</div>
+<div class="modal-body" ng-form="emvForm">
+    <treasure-overlay-spinner active="!ctrl.initialized">
+        <div class="row">
+            <div class="col-sm-10 col-sm-offset-1">
+                <div class="form form-group">
+                    <label class="control-label" for="country">COUNTRY</label>
+                    <select type="text" class="form-control input-sm" ng-model="ctrl.emv.countryCode" id="country" name="country"  
+                            ng-options="k.toUpperCase() as v for (k, v) in ctrl.lists.countries" required element-modifier="inputValModifier"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-6 col-sm-offset-1">
+                <div class="form form-group">
+                    <label class="control-label" for="effectiveDate">EFFECTIVE DATE</label>
+                    <date-picker-input input-id="effectiveDate" input-name="effectiveDate" is-required="true" date-model="ctrl.emv.effectiveDate"></date-picker-input>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-6 col-sm-offset-1">
+                <div class="form form-group">
+                    <label class="control-label" for="marketValue">VALUE</label>
+                    <input type="number" class="form-control input-sm" id="marketValue" name="marketValue" ng-model="ctrl.emv.marketValue" required element-modifier="inputValModifier"/>
+                </div>
+            </div>
+        </div>
+        
+    </treasure-overlay-spinner>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.save()">Save</button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>

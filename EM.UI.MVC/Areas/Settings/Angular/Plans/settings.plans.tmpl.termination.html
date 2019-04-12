@@ -1,0 +1,90 @@
+﻿<div ng-form="termForm">
+    <div class="row">
+        <div class="col-sm-12">
+
+            <!-- Termination Settings -->
+            <div class="card card-default">
+                <div class="card-heading">Termination Settings</div>
+                <div class="card-body">
+
+                    <div ng-repeat="termConfig in ctrl.planService.planTerminationConfigs track by termConfig.awardType">
+                        <h4>{{::termConfig.awardType}}</h4>
+
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <label>TERMINATION</label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label>ACTION</label>
+                            </div>
+                            <div class="col-sm-4" ng-if="['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'].indexOf(termConfig.awardType) > -1">
+                                <label>EXERCISE PERIOD</label>
+                            </div>
+                            <div class="col-sm-1">
+                            </div>
+                        </div>
+
+                        <div ng-repeat="config in termConfig.terminationConfigurations track by $index">
+
+                            <div class="row bottom-buffer">
+                                <div class="col-sm-2">
+                                    <label>{{config.terminationType}}</label>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <select class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationType}}Action" ng-model="config.terminationAction" ng-change="prorateContinueVestAlert(config.terminationAction)">
+                                            <option value="Forfeit">Forfeit</option>
+                                            <option value="Accelerate">Accelerate</option>
+                                            <option value="Continue Vest">Continue Vest</option>
+                                            <option ng-show="{{termConfig.awardType == 'PSU'}}" value="Prorate with Continue Vest">Prorate with Continue Vest</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div ng-if="['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'].indexOf(termConfig.awardType) > -1">
+                                    <div class="col-sm-1 no-padding-right">
+                                        <input type="number" class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationType}}PeriodNumber" ng-model="config.terminationExercisePeriodUnits"
+                                               name="{{termConfig.awardType}}{{config.terminationType}}PeriodNumber" min="0">
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <select class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationType}}PeriodType" ng-model="config.terminationExercisePeriod">
+                                            <option value="Days">Days</option>
+                                            <option value="Months">Months</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <hr />
+                    </div>
+
+                    <div class="row">
+
+                        <div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="planDetail.terminationShouldAccelerateVesting" ng-model="ctrl.planService.planDetail.terminationShouldAccelerateVesting">
+                                        <label class="control-label" for="planDetail.terminationShouldAccelerateVesting">Accelerate vesting calendar year + </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3">
+                                <div class="input-group input-group-sm">
+                                    <div class="form form-group">
+                                        <span class="input-group-addon">add</span>
+                                        <input type="number" class="form-control input-sm z-index-default" id="accelerateVestingCalendarYears" ng-model="ctrl.planService.planDetail.terminationAccelerationYears"
+                                               ng-required="ctrl.planService.planDetail.terminationShouldAccelerateVesting" min="1" />
+                                        <span class="input-group-addon">years</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

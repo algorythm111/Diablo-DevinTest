@@ -1,0 +1,19 @@
+﻿using System;
+
+namespace EM.DTO.Transactions
+{
+    public class ProcessEventsFiltersDTO
+    {
+        public string TaxEventTypeCode { get; set; }
+        public bool IsUnsuspended { get; set; }
+        public string GrantNumber { get; set; }
+        public DateTime? VestDateStart { get; set; }
+        public DateTime? VestDateEnd { get; set; }
+        public DateTime? GrantDateStart { get; set; }
+        public DateTime? GrantDateEnd { get; set; }
+        public DateTime? DeferredReleaseDateStart { get; set; }
+        public DateTime? DeferredReleaseDateEnd { get; set; }
+        public DateTime? RetirementEligibilityDateStart { get; set; }
+        public DateTime? RetirementEligibilityDateEnd { get; set; }
+    }
+}

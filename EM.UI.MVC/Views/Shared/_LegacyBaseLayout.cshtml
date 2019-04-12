@@ -1,0 +1,28 @@
+﻿@using System.Web.Optimization
+@* THIS CODE IS IN PRODUCTION - DO NOT MODIFY!!!
+    There is an alternate login sequence with a new UI that will be released Summer 2016 *@
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    <link rel="icon" href="@Url.Content("~/content/favicon.ico")" />
+        @*
+            @Styles.Render("~/Content/primaryCss")
+        @Styles.Render("~/Content/headerCss")
+        *@
+    @Html.Partial("_AntiClickjacking")
+    @Styles.Render("~/Content/legacyCss")
+
+    @RenderSection("AddHeadScripts", required: false)
+    @RenderSection("AddStyles", required: false)
+</head>
+<body>
+
+    @RenderBody()
+
+    @RenderSection("AddScripts", required: false)
+</body>
+</html>

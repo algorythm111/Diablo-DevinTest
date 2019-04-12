@@ -1,0 +1,238 @@
+﻿<div ui-view="mainCancellation">
+    <div ng-form="detailForm.cancellationsForm">
+        <div class="row">
+            <div class="bottom-buffer col-sm-1 col-sm-offset-10">
+                <button ng-if="ctrl.safeForReadOnly" class="btn btn-primary pull-right" ng-click="ctrl.createNewCancellation()">New Cancellation</button>
+            </div>
+            <div class="bottom-buffer col-sm-1">
+                <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12">
+
+                <uib-accordion close-others="false">
+
+                    <uib-accordion-group class="card card-default" is-open="ctrl.infoSection.open">
+
+                        <uib-accordion-heading>
+                            <span class="card-heading  no-border no-border">Grant Info</span>
+                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.infoSection.open, 'glyphicon-chevron-right': !ctrl.infoSection.open}"></i>
+                        </uib-accordion-heading>
+
+                        <div class="card-body">
+                            <div class="row">
+                                <!-- Participant Id -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="participantId">PARTICIPANT ID</label>
+                                        <input type="text" id="participantId" class="form-control input-sm" name="participantId" readonly
+                                               ng-value="ctrl.grantService.grant.equityHolder.equityHolderCode" />
+                                    </div>
+                                </div>
+
+                                <!-- Participant Name -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="participantName">PARTICIPANT NAME</label>
+                                        <input type="text" id="participantName" class="form-control input-sm" name="participantName" readonly
+                                               ng-value="ctrl.grantService.grant.equityHolder.displayName" />
+                                    </div>
+                                </div>
+
+                                <!-- Grant Number -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="grantNumber">GRANT NUMBER</label>
+                                        <input type="text" id="grantNumber" class="form-control input-sm" name="grantNumber" readonly
+                                               ng-value="ctrl.grantService.grant.grantNumberWithPrefixAndSuffix" />
+                                    </div>
+                                </div>
+
+                                <!-- Grant Type -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="grantType">GRANT TYPE</label>
+                                        <input type="text" id="grantType" class="form-control input-sm" name="grantType" readonly
+                                               ng-value="ctrl.grantService.grant.awardType" />
+                                    </div>
+                                </div>
+
+                                <!-- Grant Date -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="grantDate">GRANT DATE</label>
+                                        <input type="text" id="grantDate" class="form-control input-sm" name="terminationDate" readonly
+                                               ng-value="ctrl.grantService.grant.grantDate | date: 'MM/dd/yyyy'" />
+                                        <!--<date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" is-readonly="true"></date-picker-input>-->
+                                    </div>
+                                </div>
+
+                                <!-- Participant Status -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="participantStatus">PARTICIPANT STATUS</label>
+                                        <input type="text" id="participantStatus" class="form-control input-sm" name="participantStatus" readonly
+                                               ng-value="ctrl.grantService.grant.equityHolder.equityHolderCompanyInfo.status" />
+                                    </div>
+                                </div>
+
+
+                                <!-- Termination Date -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="terminationDate">TERMINATION DATE</label>
+                                        <input type="text" id="terminationDate" class="form-control input-sm" name="terminationDate" readonly
+                                               ng-value="ctrl.grantService.grant.equityHolder.equityHolderCompanyInfo.terminationDate | date: 'MM/dd/yyyy'" />
+                                        <!--<date-picker-input input-id="terminationDate" input-name="terminationDate"
+                                                           date-model="ctrl.grantService.grant.equityHolder.equityHolderCompanyInfo.terminationDate" is-readonly="true"></date-picker-input>-->
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="granted">SHARES GRANTED</label>
+                                        <input type="text" id="granted" class="form-control input-sm  text-right" name="granted" readonly
+                                               ng-value="ctrl.grantService.grant.sharesGranted | number" />
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="vestedAndEarned">VESTED AND EARNED</label>
+                                        <input type="text" id="vestedAndEarned" class="form-control input-sm" name="vestedAndEarned" readonly
+                                               ng-value="ctrl.grantService.grant.sharesVested" />
+                                    </div>
+                                </div>
+
+
+
+                                <!-- Cancelled -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="cancelled">CANCELLED</label>
+                                        <input type="text" id="cancelled" class="form-control input-sm  text-right" name="cancelled" readonly
+                                               ng-value="ctrl.grantService.grant.cancelledShares | number" />
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="shareBalance">OUTSTANDING</label>
+                                        <input type="text" id="shareBalance" class="form-control input-sm  text-right" name="shareBalance" readonly
+                                               ng-value="ctrl.grantService.grant.shareBalance | number" />
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </uib-accordion-group>
+
+
+                    <uib-accordion-group class="card card-default" is-open="ctrl.detailSection.open">
+
+                        <uib-accordion-heading>
+                            <span class="card-heading  no-border no-border">Cancellation Detail</span>
+                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.detailSection.open, 'glyphicon-chevron-right': !ctrl.detailSection.open}"></i>
+                        </uib-accordion-heading>
+
+                        <div class="card-body">
+
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="col-sm-1 no-padding-left">
+                                        <label class="form-label">VEST DATE</label>
+                                    </div>
+                                    <div class="col-sm-1" ng-if="ctrl.baseType() ==='option'">
+                                        <label class="form-label">TRANSACTION NUMBER</label>
+                                    </div>
+                                    <div class="col-sm-2" ng-if="ctrl.baseType() ==='option'">
+                                        <label class="form-label">CLIENT SEQ. NUMBER</label>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <label class="form-label">CANCELLATION DATE</label>
+                                    </div>
+                                    <div class="col-sm-1 no-padding-right no-padding-left" ng-class="{'col-sm-2': ctrl.baseType() !== 'option'}">
+                                        <label class="form-label">SHARES CANCELLED</label>
+                                    </div>
+                                    <div class="col-sm-2" ng-if="ctrl.baseType() !== 'option'">
+                                        <label class="form-label">DE SHARES CANCELLED</label>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <label class="form-label">REASON</label>
+                                    </div>
+                                    <div class="col-sm-1 no-padding-left no-padding-right" ng-if="ctrl.baseType() ==='option'">
+                                        <label class="form-label">SYSTEM ENTRY DATE</label>
+                                    </div>
+                                    <div class="col-sm-2 no-padding-right">
+                                        <label class="form-label">EFFECTIVE DATE</label>
+                                    </div>
+                                    <div class="col-sm-1">
+                                        <label></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" ng-repeat="cancellation in ctrl.grantService.grant.cancellations">
+                                <div class="col-sm-12">
+                                    <div class="col-sm-1 no-padding-right no-padding-left">
+                                        <div class="form form-group">
+                                            <input type="text" class="form-control input-sm" ng-value="cancellation.vestDateForCancelledShares | date: 'MM/dd/yyyy'" disabled />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-1" ng-if="ctrl.baseType() ==='option'">
+                                        <div class="form form-group">
+                                            <input type="number" class="form-control input-sm" ng-value="cancellation.transanctionNumber" disabled="disabled" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2" ng-if="ctrl.baseType() ==='option'">
+                                        <div class="form form-group">
+                                            <input type="text" class="form-control input-sm" ng-model="cancellation.clientSequenceNumber" maxlength="30" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <input type="text" class="form-control input-sm" ng-value="cancellation.cancellationDate | date: 'MM/dd/yyyy'" disabled />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-1  no-padding-left" ng-class="{'col-sm-2': ctrl.baseType() !== 'option'}">
+                                        <div class="form form-group">
+                                            <input type="text" class="form-control input-sm  text-right" ng-value="cancellation.sharesCancelled | number" disabled />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2" ng-if="ctrl.baseType() !== 'option'">
+                                        <div class="form form-group">
+                                            <input type="text" class="form-control input-sm text-right" ng-value="cancellation.deUsCancelled | formatNumberLocale:ctrl.precision " disabled />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <input type="text" class="form-control input-sm" ng-value="cancellation.cancellationReason" disabled />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-1 no-padding-left no-padding-right" ng-if="ctrl.baseType() ==='option'">
+                                        <div class="form form-group">
+                                            <input type="text" class="form-control input-sm" ng-value="cancellation.systemEntryDate | date: 'MM/dd/yyyy'" disabled />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2 no-padding-right">
+                                        <div class="form form-group">
+                                            <date-picker-input input-name="effectiveDate" date-model="cancellation.effectiveDate"></date-picker-input>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-1" ng-if="ctrl.baseType() !== 'option'">
+                                        <div class="form form-group">
+                                            <button type="button" class="btn btn-primary" ng-disabled="cancellation.isEventTrue" ng-click="ctrl.deleteCancellation($index)">DELETE</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </uib-accordion-group>
+
+                </uib-accordion>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,77 @@
+﻿<!-- begin: Settings/Areas/Company/configpptportal.partials/settings.company.tmpl.dashboardPieChartSection.html -->
+<div class="card-body">
+    <div class="row form-form-group">
+        <table class="table table-condensed table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>Default Label</th>
+                    <th>Alternative Label</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="form form-group">
+                    <td>Vested Exercisable</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_vested_exercisable" /></td>
+                    <td>The sum of vested, non-performance based stock option shares that have not been exercised.</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Unvested Exercisable</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_unvested_exercisable" /></td>
+                    <td>The sum of unvested, non-performance based stock option shares where early exercise is permitted</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Unvested Options</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_unvested" /></td>
+                    <td>The sum of unvested, non-performance based stock option shares where early exercise is not permitted</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Exercise Pending</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_exercise_pending" /></td>
+                    <td>Exercise that are in the Pending or Elected Status</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Unvested Awards</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_unvested" /></td>
+                    <td>The sum of unvested, non-performance based restricted stock units or restricted stock awards</td>
+                </tr>
+                <tr>
+                    <td>Releaseable Awards</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_releaseable" /></td>
+                    <td>The sum of non-performance awards, that have vested but have not been released</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Awards Deferred Vested</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_deferred_vested" /></td>
+                    <td>Awards that are of type RSA</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Earnable Perf Awards</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_earnable_perf" /></td>
+                    <td>The sum of performance awards that have not been earned, vested, or released</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Earnable Perf Grants</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_earnable_perf" /></td>
+                    <td>The sum of performance stock options that have not been earned or not vested</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Perf Grants Exercisable</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_perf_exercisable" /></td>
+                    <td>The sum of performance stock options that have been earned and vested</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Restricted Share Awards</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.shares_owned_rsa" /></td>
+                    <td>Awards that are of type RSA</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Shares Owned</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.shares_owned" /></td>
+                    <td>The sum of all shares issued, may include restricted shares from RSAs that have not vested</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- end: Settings/Areas/Company/configpptportal.partials/settings.company.tmpl.dashboardPieChartSection.html -->

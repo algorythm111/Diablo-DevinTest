@@ -1,0 +1,475 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using EM.Entities.Securities;
+using EM.Entities.Users;
+
+namespace EM.Entities.Companies
+{
+    [Table("EMS_COMPANY_EXTENDED")]
+    public partial class EMS_COMPANY_EXTENDED
+    {
+        [Key]
+        public decimal COMPANYID { get; set; }
+
+        [StringLength(8)]
+        public string DTC { get; set; }
+
+        [StringLength(9)]
+        public string CUSIP { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string PASSWORDMUSTCHANGE { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string PASSWORDCANNOTCHANGE { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string PASSWORDNEVEREXPIRES { get; set; }
+
+        public decimal PASSWORDVALIDFORDAYS { get; set; }
+
+        public decimal? TRANSFERAPPROVALUSERID { get; set; }
+
+        [StringLength(4000)]
+        public string EMPEXERCISEMESSAGE { get; set; }
+
+        [StringLength(1)]
+        public string TAXPRICECODE { get; set; }
+
+        public DateTime? LASTMODDATETIME { get; set; }
+
+        public decimal? LASTMODUSERID { get; set; }
+
+        [StringLength(50)]
+        public string DISPLAYLINE1 { get; set; }
+
+        [StringLength(50)]
+        public string DISPLAYLINE2 { get; set; }
+
+        [StringLength(250)]
+        public string DISPLAYLINE3 { get; set; }
+
+        public decimal? PPTPORTALMARKETPRICESECURITYID { get; set; }
+
+        [StringLength(1)]
+        public string SHOWESPPWIZARD { get; set; }
+
+        [StringLength(4000)]
+        public string ESPP_INITIAL_ENR_ELECTION_MSG { get; set; }
+
+        [StringLength(4000)]
+        public string ESPP_CHANGE_ELECTION_MSG { get; set; }
+
+        [StringLength(4000)]
+        public string ESPP_DECLINE_ELECTION_MSG { get; set; }
+
+        [StringLength(1)]
+        public string ZEROMARKETPRICE { get; set; }
+
+        [StringLength(1)]
+        public string PPTPORTALSHOWSECURITIESLIST { get; set; }
+
+        [StringLength(1)]
+        public string EXECCOMPDISCLOSUREGAINPRICE { get; set; }
+
+        [StringLength(1)]
+        public string EXECCOMPDISCLOSUREBASIS { get; set; }
+
+        [StringLength(1)]
+        public string EXECCOMPDISCLOSUREPRICEDAY { get; set; }
+
+        [StringLength(1)]
+        public string EXECCOMPDISCLOSUREEXCLOSED { get; set; }
+
+        [StringLength(1)]
+        public string SHOWRSTAXELECTIONWIZARD { get; set; }
+
+        [StringLength(20)]
+        public string VANITYURLPREFIX { get; set; }
+
+        public decimal PPTPORTALCHOICE { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string ALLOWPPTSALEPRICEENTRY { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string PPTPORTALSECURITYPRICECHOICE { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string PPTPORTSHOWSALESASNAONEXERCISE { get; set; }
+
+        [StringLength(1)]
+        public string USETEFORDTAREVERSALS { get; set; }
+
+        public DateTime? LASTCAPANALYTICSRUNTIME { get; set; }
+
+        public decimal? LASTCAPANALYTICSUSERID { get; set; }
+
+        [StringLength(1)]
+        public string ISDISPVALUE { get; set; }
+
+        [StringLength(1)]
+        public string ISDISPPORTSTM { get; set; }
+
+        [StringLength(1)]
+        public string PPT_SHOWSHAREISSUES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_PORTFOLIOSTATEMENT { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_HOLDINGSTATEMENT { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_RSUSTATEMENT { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_EXERCISESTATEMENT { get; set; }
+
+        public DateTime PPT_ACTIVITYSTARTDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_TAX_3921 { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_TAX_3922 { get; set; }
+
+        [StringLength(1)]
+        public string PPT_CHART_EST_VALUE_METHOD { get; set; }
+
+        [StringLength(1)]
+        public string PPT_SHOWTRANSACTIONS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_SHOWPORTFOLIO { get; set; }
+
+        [StringLength(1)]
+        public string PPT_SHOWDASHBOARD { get; set; }
+
+        [StringLength(1)]
+        public string PPT_SHOWDOCUMENTS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_GRANT_DETAILS_SHOW_FMV { get; set; }
+
+        [StringLength(1)]
+        public string PPT_CHART_SHOW_FMV { get; set; }
+
+        [StringLength(1)]
+        public string PPT_REPORT_ENABLE_DATE_RANGE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_DASH_SHOW_CHART { get; set; }
+
+        [StringLength(1)]
+        public string PPT_DASH_SHOW_ACTIVITY { get; set; }
+
+        [StringLength(1)]
+        public string PPT_DASH_SHOW_NEWS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_DASH_SHOW_ACTIONS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_LGCY_HDR_SHOW_FMV { get; set; }
+
+        [StringLength(1)]
+        public string PPT_LGCY_GRID_HDR_SHOW_FMV { get; set; }
+
+        [StringLength(1)]
+        public string PPT_LGCY_HDR_SHOW_COMPANY_NAME { get; set; }
+
+        [StringLength(1)]
+        public string PPT_LGCY_GRID_SHOW_PLAN_COL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_ENABLE_BROKER_INFO { get; set; }
+
+        [StringLength(1)]
+        public string PPT_ENBL_EXER { get; set; }
+
+        [StringLength(1)]
+        public string PPT_ENBL_CASHDIV { get; set; }
+
+        [StringLength(1)]
+        public string PPT_ENBL_EXER_MULTIGRANT { get; set; }
+
+        [StringLength(1)]
+        public string PPT_ENBL_EXER_FIXORDERS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_ENBL_EXER_MULTI_PENDING { get; set; }
+
+        [StringLength(4000)]
+        public string PPT_LABELS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_DASH_CHART_MODELER { get; set; }
+
+        [StringLength(1)]
+        public string PPT_GRNTDET_TERMDET { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RSTAX_ELECT_WIZ { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PRT_ESPP { get; set; }
+
+        [StringLength(1)]
+        public string PPT_ENABLE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EXERCISE_ABILITY { get; set; }
+
+        [StringLength(1)]
+        public string PPT_SHOWESPP { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOGRANTNUM { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOGRANTDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOGRANTTYPE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOGRANTPRICE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOPLAN { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOGRANTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOVESTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOEXERCISED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOCANCELLED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOEXERCISABLE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOUNVESTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOCURRMKTSHARE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOVESTEDVAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOUNVESTEDVAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOEXERCISABLEVAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOEXERCISEPEND { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RAGRANTNUM { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RAGRANTDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RAGRANTTYPE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RAVALATGRANT { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RAPLAN { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RAGRANTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RAVESTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RARELEASED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RACANCELLED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RAUNVESTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RACURRMKTSHARE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RAVESTEDVAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RAUNVESTEDVAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RARELEASABLE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RADEFERREDVESTED { get; set; }
+
+        public string SPLASHSCREENMESSAGE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PAGRANTNUM { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PAGRANTDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PAGRANTTYPE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PAVALATGRANT { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PAPLAN { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PAGRANTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PAVESTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PARELEASED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PACANCELLED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PAUNVESTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PACURRMKTSHARE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PAVESTEDVAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PAUNVESTEDVAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PARELEASABLE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PADEFERREDVESTED { get; set; }
+
+        //// convertible debt
+        //[StringLength(1)]
+        //public string PPT_PC_CD_ID { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_CD_ISSUEDATE { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_CD_PRINCIPAL { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_CD_INTERESTRATE { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_CD_INTERESTACCRUED { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_CD_CONVERSIONPRICE { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_CD_DISCOUNTPERCENT { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_CD_DISCOUNTPRICE { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_CD_ESTCONVERSIONSHRS { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_CD_CONVERSIONSECURITY { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_CD_CONVERTED { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_CD_CONVERSIONDATE { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_CD_MATURITYDATE { get; set; }
+        //// safe
+        //[StringLength(1)]
+        //public string PPT_PC_SF_ID { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_SF_ISSUEDATE { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_SF_PRINCIPAL { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_SF_CONVERSIONPRICE { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_SF_DISCOUNTPERCENT { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_SF_DISCOUNTPRICE { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_SF_ESTCONVERSIONSHRS { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_SF_CONVERSIONSECURITY { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_SF_CONVERTED { get; set; }
+        //[StringLength(1)]
+        //public string PPT_PC_SF_CONVERSIONDATE { get; set; }
+
+        [StringLength(250)]
+        public string PPT_TAB_DASHBOARD { get; set; }
+
+        [StringLength(250)]
+        public string PPT_TAB_PORTFOLIO { get; set; }
+
+        [StringLength(250)]
+        public string PPT_TAB_TRANSACTIONS { get; set; }
+
+        [StringLength(250)]
+        public string PPT_TAB_SHARESOWNED { get; set; }
+
+        [StringLength(250)]
+        public string PPT_TAB_ESPP { get; set; }
+
+        [StringLength(250)]
+        public string PPT_TAB_DOCUMENTS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PRT_SHOWCANCELEDGRANTS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PRT_SHOWREPRICEDGRANTS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_ESSPPARTSUMMARY { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_OPTIONSAREXERCISE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_OPTOUTSTANDINTHEMONEY { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_RELEASESUMMARY { get; set; }
+
+        [StringLength(10)]
+        public string EMDEFAULTREPORTTYPE { get; set; }
+        
+        [StringLength(10)]
+        public string ESPPDEFAULTREPORTTYPE { get; set; }
+
+        [StringLength(1)]
+        public string HIDEINTERACTIVE { get; set; }
+
+        public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
+
+        public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
+
+        public virtual BS__EMS_USER BS__EMS_USER { get; set; }
+
+    }
+}

@@ -1,0 +1,93 @@
+﻿@{
+    ViewBag.Title = "Launch Form Report";
+    Layout = "~/Areas/Reports/Views/Shared/_ReportLayout.cshtml";
+}
+<div id="reports">
+    <div ng-controller="formReportLauncherController as ctrl">
+        <div class="container-fluid title-bar-container" ng-cloak>
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-6">
+                    <h1>
+                        <a class="disabled-gray" href="@Url.Action("Index", "Reports")">Reports</a>
+                        <i class="fa fa-angle-right disabled-gray"></i>
+                        <span ng-hide="ctrl.reportService.isInitialized.initialized">Loading...</span>
+                        <span class="ng-cloak">{{ctrl.reportService.formFilterObj.formReportName}}</span>
+                    </h1>
+                </div>
+
+                <div class="col-sm-offset-2 col-sm-2 align-right">
+                    <i class="fa fa-eye fa-2x report-icon-quicklook" aria-hidden="true" ng-click="ctrl.quickLook()"><a href="#"></a></i>
+                    <span class="quicklook-text" ng-click="ctrl.quickLook()">Quick Look</span>
+                </div>
+                <div class="col-sm-2 align-right">
+
+                    <button class="btn btn-primary report-form-btn" ng-click="ctrl.reportService.runFormReport()">VIEW FORM</button>
+
+                </div>
+
+            </div>
+        </div>
+    <div class="container static-second-row report-text-down-7" ng-cloak>
+        <div class="row">
+            <div class="col-sm-6 col-sm-offset-3">
+                <form-alert class="borderless"></form-alert>
+            </div>
+        </div>
+    </div>
+
+        <div class="row-spacer"></div>
+
+        <div class="container ng-cloak static-tabless-header-view-container" ng-form="launchReportForm">
+            <treasure-overlay-spinner active="!ctrl.reportService.isInitialized.initialized">
+
+                <div class="row">
+                    <div class="col-sm-12">
+
+                        <!-- Run Report Section -->
+                        <div class="card card-default">
+
+                            <div class="card-heading">Run Form Report</div>
+
+                            <div class="card-body">
+
+                                <div class="row">
+                                    <div class="col-sm-4">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="form">FORM</label>
+                                            <select name="form" ng-model="ctrl.reportService.formFilterObj.formId" class="form-control input-sm"
+                                                    id="form" element-modifier="inputValModifier"
+                                                    ng-options="form.id * 1 as form.value for form in ctrl.reportService.formFilterObj.reportFilterItems"></select>
+
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-4">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="exerciseDateRange">EXERCISE DATE RANGE</label>
+                                            <date-range from-id="exerciseFromDate" from-name="exerciseFromDate" from-date="ctrl.reportService.formFilterObj.exerciseFromDate"
+                                                        to-id="exerciseToDate" to-name="exerciseToDate" to-date="ctrl.reportService.formFilterObj.exerciseToDate">
+                                            </date-range>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-4">
+                                        <div class="form form-group">
+
+                                            <label class="control-label" for="participantName">SPECIFIC PARTICIPANTS</label>
+                                            <search-and-add item-list="ctrl.reportService.formFilterObj.participants" preselected-items="ctrl.reportService.formFilterObj.selectedParticipants" grid-header="NAME (PARTICIPANT ID)"
+                                                            input-id="participantName" input-name="participantName" modal-name="Participant Name"></search-and-add>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+    </div>
+</div>

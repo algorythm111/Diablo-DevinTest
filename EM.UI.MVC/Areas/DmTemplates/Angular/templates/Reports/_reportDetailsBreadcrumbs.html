@@ -1,0 +1,10 @@
+﻿<div class="ct-panel-top">
+    <div class="pull-left">
+        <span><a class="ct-breadcrumb" ui-sref="listProjects">{{ state.companyService.currentCompany.Name }}</a></span>
+    </div>
+    <div>
+        &nbsp;&nbsp;<i class="fa fa-chevron-right ct-breadcrumb-separator"></i>&nbsp;&nbsp;
+        <ct-loading promise="state.getProjectPromise"></ct-loading>
+        <span class="ct-breadcrumb-current" ng-bind="state.project.Name"></span>
+    </div>
+</div>

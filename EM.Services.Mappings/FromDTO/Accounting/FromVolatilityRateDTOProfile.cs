@@ -1,0 +1,21 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Accounting.ValuationAssumptions;
+using EM.DTO.Accounting.ValuationAssumptions;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.FromDTO.Accounting
+{
+    /// <summary>
+    /// VolatilityRateDTO to VolatilityRate
+    /// </summary>
+    public class FromVolatilityRateDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<VolatilityRateDTO, VolatilityRate>().IgnoreAllNonExisting();
+        }
+    }
+}

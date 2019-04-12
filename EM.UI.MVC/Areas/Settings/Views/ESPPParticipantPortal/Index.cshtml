@@ -1,0 +1,93 @@
+﻿
+@{
+    ViewBag.Title = "Participant Portal";
+    Layout = "~/Areas/Settings/Views/Shared/_EsppSettingsLayout.cshtml";
+}
+<div id="settings.esppparticipantportal">
+    <div ng-controller="settingsEsppParticipantPortalController as ctrl">
+
+        <div class="container-fluid title-bar-container" ng-form="ParticipantPortalForm">
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8">
+                    <h1>
+                        <span class="ng-cloak">ESPP ParticipantPortal Configuration</span>
+                    </h1>
+                </div>
+
+                <!-- actions -->
+                <div class="col-sm-2 pull-right text-right">
+                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+            <div class="row static-third-row">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+            <div >
+                <div class="card-body" style="padding-top: 150px" >
+                    <div class="row">
+                        <div class="col-sm-9">
+                            <div class="form form-group" align="left">
+                                <input type="checkbox" id="showPpWizard" ng-model="ctrl.participantportal.showEsppWizard">
+                                &nbsp;Show ESPP Elections Wizard
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form form-group" align="left">
+                                <u>Initial Enrollment Election</u> confirmation text:
+                                <br /><br />
+                                “Offering Acceptance” text to present to employee when Enrollment Election is submitted.
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form form-group">
+                                <textarea rows="6" class="form-control" ng-model="ctrl.participantportal.esppInitialEnrElecMsg" ng-maxlength="5000"></textarea>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form form-group" align="left">
+                                <u>Change Election</u> confirmation text:
+                                <br /><br />
+                                Text to present when a mid-cycle election change is presented. Mid-cycle election changes include payroll deduction changes, lump sum elections and cease participation elections.
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form form-group">
+                                <textarea rows="6" class="form-control" ng-model="ctrl.participantportal.esppChangeElectionMsg" ng-maxlength="5000"></textarea>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form form-group" align="left">
+                                <u>Decline Enrollment</u> confirmation text:
+                                <br /><br />
+                                Text to present when an Employee is presented with the opportunity to enroll in an open Offering Period and declines to enroll.
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form form-group">
+                                <textarea rows="6" class="form-control" ng-model="ctrl.participantportal.esppDeclineElectionMsg" ng-maxlength="5000"></textarea>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+

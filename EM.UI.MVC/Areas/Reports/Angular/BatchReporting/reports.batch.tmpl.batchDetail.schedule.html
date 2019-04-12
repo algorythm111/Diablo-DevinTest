@@ -1,0 +1,147 @@
+﻿<!-- begin Reports/BatchReporting/reports.batch.tmpl.reportBatchDetail.schedule.html -->
+<div class="card-body">
+    <div class="container-fluid">
+        <treasure-overlay-spinner active="!ctrl.scheduleInitialized">
+            <div class="row">
+                <div class="col-sm-12">
+                    <span ng-show="ctrl.isNewSchedule || ctrl.schedule.scheduleName.length == 0">Enter the schedule name and duration, and select frequency, report date, and notification.  Click Save to save the schedule.</span>
+                    <span ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Suspended'">Batch is currently suspended.  Click Resume Batch to resume this schedule.</span>
+                    <span ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Active'">Batch is currently active.  Click Suspend Batch to suspend this schedule.</span>
+                </div>
+            </div>
+
+            <div class="row row-spacer">
+                <div class="col-sm-6">
+                    <div class="form form-group">
+                        <label class="control-label" for="scheduleName">SCHEDULE NAME</label>
+                        <input type="text" class="form-control input-sm" name="" id="scheduleName" element-modifier="inputValModifier"
+                               ng-model="ctrl.schedule.scheduleName" />
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="form form-group">
+                        <label class="control-label" for="scheduleDuration">SCHEDULE DURATION</label>
+                        <date-range from-id="scheduleDuration-From" from-name="scheduleDuration-From" from-date="ctrl.schedule.event.sRunTime"
+                                    to-id="scheduleDuration-To" to-name="scheduleDuration-To" to-date="ctrl.schedule.event.fRunTime">
+                        </date-range>
+                    </div>
+                </div>
+            </div>
+            <div class="row row-spacer">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label">SCHEDULE FREQUENCY</label>
+                        <div class="radio radio-primary" ng-repeat="(key, value) in ctrl.options.frequencies">
+                            <input type="radio" name="scheduleFrequency" id="scheduleFrequency" element-modifier="inputValModifier"
+                                   value="{{key}}"
+                                   ng-model="ctrl.schedule.event.frequencyType"
+                                   ng-required="ctrl.schedule.scheduleName.length != 0" />
+                            <label class="control-label" for="scheduleFrequency">{{value}}</label>
+                        </div>
+                    </div>
+                    <div class="form form-group report-multiselect-group" ng-show="ctrl.schedule.event.frequencyType == 4">
+                        <label class="control-label">Days of the Week</label>
+                        <multiselect class="multiselect" ng-model="ctrl.schedule.event.weekDays"
+                                     options="day for day in ctrl.options.weekDays" show-all="true"
+                                     header="Select..." selected-header="options selected" multiple="true" complex-models="true"
+                                     enable-filter="false"
+                                     ng-required="ctrl.schedule.scheduleName.length != 0 && ctrl.schedule.event.frequencyType == 4">
+                        </multiselect>
+                    </div>
+                    <div class="form form-group" ng-show="ctrl.schedule.event.frequencyType == 5 || ctrl.schedule.event.frequencyType == 6">
+                        <label class="control-label">Day of the Month</label>
+                        <select name="reportDatePeriodType" id="monthDay" class="input-sm form-control" element-modifier="inputValModifier"
+                                ng-model="ctrl.schedule.event.dayOfMonth"
+                                ng-options="key*1 as value for (key, value) in ctrl.options.monthsDays"
+                                ng-required="ctrl.schedule.scheduleName.length != 0 && (ctrl.schedule.event.frequencyType == 5 || ctrl.schedule.event.frequencyType == 6)"></select>
+                    </div>
+                    <div class="form form-group" ng-show="ctrl.schedule.event.frequencyType == 7 || ctrl.schedule.event.frequencyType == 8">
+                        <label class="control-label">Time of Quarter</label>
+                        <select name="reportDatePeriodType" id="quarter" class="input-sm form-control" element-modifier="inputValModifier"
+                                ng-model="ctrl.schedule.event.dayOfQuarter"
+                                ng-options="key*1 as value for (key, value) in ctrl.options.quarterTime"
+                                ng-required="ctrl.schedule.scheduleName.length != 0 && (ctrl.schedule.event.frequencyType == 7 || ctrl.schedule.event.frequencyType == 8)"></select>
+                    </div>
+                </div>
+
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label">REPORT DATES</label>
+                        <div class="radio radio-primary radio-select">
+                            <input type="radio" name="periodSelection" id="reportDatePeriods" element-modifier="inputValModifier"
+                                   value="Period"
+                                   ng-model="ctrl.schedule.periodSelection"
+                                   ng-required="ctrl.schedule.scheduleName.length != 0" />
+                            <label class="control-label" for="reportDatePeriods">Specific Period</label>
+                        </div>
+                        <div class="" ng-show="ctrl.schedule.periodSelection === 'Period'">
+                            <select name="reportDatePeriodType" id="reportDatePeriodType" class="input-sm form-control" element-modifier="inputValModifier"
+                                    ng-model="ctrl.schedule.periodType"
+                                    ng-options="key*1 as value for (key,value) in ctrl.options.periodTypes"></select>
+                        </div>
+                        <div class="radio radio-primary">
+                            <input type="radio" name="periodSelection" id="reportDateDays" element-modifier="inputValModifier"
+                                   value="Days"
+                                   ng-model="ctrl.schedule.periodSelection" />
+                            <label class="control-label" for="reportDateDays">Days prior to run: </label>
+                            <input ng-show="ctrl.schedule.periodSelection === 'Days'" type="text" class="form-control input-sm inline-input" ng-model="ctrl.schedule.periodCounter" />
+                        </div>
+
+                        <div class="radio radio-primary">
+                            <input type="radio" name="periodSelection" id="reportDateWeeks" element-modifier="inputValModifier"
+                                   value="Weeks"
+                                   ng-model="ctrl.schedule.periodSelection" />
+                            <label class="control-label" for="reportDateWeeks">Weeks prior to run: </label>
+                            <input ng-show="ctrl.schedule.periodSelection === 'Weeks'" type="text" class="form-control input-sm inline-input" ng-model="ctrl.schedule.periodCounter" />
+                        </div>
+
+                        <div class="radio radio-primary">
+                            <input type="radio" name="periodSelection" id="reportDateMonths" element-modifier="inputValModifier"
+                                   value="Months"
+                                   ng-model="ctrl.schedule.periodSelection" />
+                            <label class="control-label" for="reportDateMonths">Months prior to run: </label>
+                            <input ng-show="ctrl.schedule.periodSelection === 'Months'" type="text" class="form-control input-sm inline-input" ng-model="ctrl.schedule.periodCounter" />
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label">NOTIFY ON COMPLETION</label>
+                        <div class="radio radio-primary">
+                            <input type="radio" name="notifyOnComplete" id="notifyOnComplete" element-modifier="inputValModifier"
+                                   ng-value="true"
+                                   ng-model="ctrl.schedule.notifyMe" />
+                            <label class="control-label" for="notifyOnComplete">YES</label>
+                        </div>
+
+                        <div class="radio radio-primary">
+                            <input type="radio" name="notifyOnComplete" id="notifyMe" element-modifier="inputValModifier"
+                                   ng-value="false"
+                                   ng-model="ctrl.schedule.notifyMe" />
+                            <label class="control-label" for="notifyOnComplete">NO</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label" for="emailForNotification">EMAIL FOR NOTIFICATION</label>
+                        <input type="text" class="form-control input-sm" name="" id="emailForNotification" element-modifier="inputValModifier"
+                               ng-disabled="!ctrl.schedule.notifyMe"
+                               ng-model="ctrl.schedule.emailAddress" />
+                    </div>
+                </div>
+
+            </div>
+            <div class="row row-spacer">
+                <button class="btn btn-primary" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Active'" type="button" ng-click="ctrl.suspendSchedule()">SUSPEND BATCH</button>
+                <button class="btn btn-primary" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Suspended'" type="button" ng-click="ctrl.resumeSchedule()">RESUME BATCH</button>
+                <!--<button class="btn btn-primary" type="button" ng-click="ctrl.scheduleBatch()">Schedule Batch</button>-->
+                <!--<button class="btn btn-primary" type="button" ng-click="ctrl.saveSchedule()">Save Schedule</button>-->
+            </div>
+        </treasure-overlay-spinner>
+    </div>
+</div>
+<!-- end Reports/BatchReporting/reports.batch.tmpl.reportBatchDetail.main.html -->

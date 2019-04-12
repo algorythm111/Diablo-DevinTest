@@ -1,0 +1,522 @@
+@using System.Data
+@using EM.Utilities.Helpers
+
+@model EM.DTO.Reports.ReportResultDTO
+
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+    <style type="text/css">
+        .report-table {
+            font-size: 10px;
+        }
+
+        .printable {
+            display: none;
+        }
+
+        @@media print {
+            .printable {
+                display: block;
+            }
+
+            .non-printable {
+                display: none;
+            }
+
+            .page-break-after {
+                page-break-after: always;
+            }
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td,
+        body .report-table table.table-condensed > tbody > tr > th,
+        body .report-table table.table-condensed > thead > tr > td,
+        body .report-table table.table-condensed > thead > tr > th {
+            padding: 3px;
+        }
+
+        .table-striped > tbody > tr:nth-of-type(odd) {
+            background-color: #eee;
+        }
+
+        body .report-table table tbody tr.is-summary {
+            background-color: white;
+            font-weight: bold;
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td {
+            border-top: none;
+            font-size: 11px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td.top-border {
+            border-top: 1px solid black;
+        }
+
+        body .report-table table.table-condensed > thead > tr > th {
+            background-color: #ccc;
+            color: black;
+            border-top: 1px solid black !important;
+            border-bottom: 1px solid black;
+            vertical-align: middle;
+            font-size: 11px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td {
+            border-top: 1px solid black;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
+            border: none;
+        }
+
+        td {
+            width: 100px;
+        }
+
+        body .header1 {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        body .header2 {
+            background-color: #ccc;
+            border-top: 1px solid black !important;
+            color: black;
+            border-bottom: 1px solid black;
+            font-size: 15px;
+        }
+
+        body .header3 {
+            border-bottom: 1px solid black;
+            font-size: 13px;
+        }
+
+        @@media print {
+            body .report-table table.table-condensed > tbody > tr > td {
+                font-size: 8px;
+            }
+
+            body .report-table table.table-condensed > thead > tr > th {
+                font-size: 8px;
+            }
+
+            body h6 {
+                font-size: 9px;
+            }
+
+            body h5 {
+                font-size: 10px;
+            }
+
+            body h4 {
+                font-size: 11px;
+            }
+        }
+
+    </style>
+
+    @functions{
+        static T GetField<T>(DataRow row, string columnName)
+        {
+            var columnIndex = row.Table.Columns.IndexOf(columnName);
+            var item = row.ItemArray[columnIndex];
+            return (T)Convert.ChangeType(item, typeof(T));
+        }
+
+        static string GetDisplay(DataRow row, string columnName, string formatType)
+        {
+            if (formatType == "date")
+            {
+                return GetField<DateTime>(row, columnName).ToString("MM/dd/yyyy");
+            }
+            if (formatType == "currency")
+            {
+                return GetField<decimal>(row, columnName).ToString("C");
+            }
+            return "";
+        }
+    }
+</head>
+<body>
+<div class="modal-body">
+<div class="container-fluid report-table">
+@if (Model.Messages.Count > 1)
+{
+    <div class="modal-header">
+        <div class="container-fluid">
+            @{
+                var reportHeader = "<div class='row'><div class='col-sm-2'><h6 class='modal-title text-left'>Report Run: ";
+                reportHeader += DateTime.Now.ToString("MM/dd/yyyy") + "</h6></div><div class='col-sm-8'><h3 class='modal-title text-center'>";
+                reportHeader += Model.Report.CompanyName + "</h5><h4 class='modal-title text-center'>Restricted-Based Award Transaction Statement</h4> <h5 class='modal-title text-center'> As-Of-Date = " + Model.Report.ReportToDate + "</h5>";
+                reportHeader += "</div><div class='col-sm-2'><h6 class='modal-title text-right'>Report Nbr: " + Model.Report.ReportCode + "</h6></div></div>";
+                <div class="non-printable">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <a href="#" onclick="window.close()">
+                                <span class="glyphicon glyphicon-remove">Close</span>
+                            </a>&nbsp; - &nbsp;
+                            <a href="#" onclick="window.print()">
+                                <span class="glyphicon glyphicon-print">Print</span>
+                            </a>
+                        </div>
+                    </div>
+                    @Html.Raw(reportHeader)
+                </div>
+            }
+        </div>
+    </div>
+    <div class="printable">
+        @Html.Raw(reportHeader)
+    </div>
+    <div class="row">
+        <h4 class="text-center">This report has not been migrated to Diablo. </h4>
+    </div>
+}
+else if ((Model.DataSetFromJSON.Tables.Count < 1) || (Model.DataSetFromJSON.Tables["GET_RS_TAXABLE_EVENTS"].Rows.Count < 1))
+{
+        <div class="modal-header">
+            <div class="container-fluid">
+                @{
+                    var reportHeader = "<div class='row'><div class='col-sm-2'><h6 class='modal-title text-left'>Report Run: ";
+                    reportHeader += DateTime.Now.ToString("MM/dd/yyyy") + "</h6></div><div class='col-sm-8'><h3 class='modal-title text-center'>";
+                    reportHeader += Model.Report.CompanyName + "</h5><h4 class='modal-title text-center'>Restricted-Based Award Transaction Statement</h4> <h5 class='modal-title text-center'> As-Of-Date = " + Model.Report.ReportToDate + "</h5>";
+                    reportHeader += "</div><div class='col-sm-2'><h6 class='modal-title text-right'>Report Nbr: " + Model.Report.ReportCode + "</h6></div></div>";
+                    <div class="non-printable">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <a href="#" onclick="window.close()">
+                                    <span class="glyphicon glyphicon-remove">Close</span>
+                                </a>&nbsp; - &nbsp;
+                                <a href="#" onclick="window.print()">
+                                    <span class="glyphicon glyphicon-print">Print</span>
+                                </a>
+                            </div>
+                        </div>
+                        @Html.Raw(reportHeader)
+                    </div>
+                }
+            </div>
+        </div>
+    <div class="printable">
+        @Html.Raw(reportHeader)
+    </div>
+    <div class="row">
+        <h4 class="text-center">This report has no data.</h4>
+    </div>
+}
+else
+{
+    // Each datatable represents a single participant in this model
+    //const string lineAbove = "border - top: 1px solid black";
+    var tables = Model.DataSetFromJSON.Tables;
+    var currencySymbol = Model.Report.CurrencySymbol;
+    bool firstPage = true;
+
+    foreach (DataRow taxableEvent in tables["GET_RS_TAXABLE_EVENTS"].Rows)
+    {
+        if (firstPage)
+        {
+            firstPage = false;
+        }
+        else
+        {
+            <div style="page-break-after: always"></div>
+        }
+
+        var equityHolderId = GetField<decimal>(taxableEvent, "equityHolderId");
+        var rsTaxableEventId = GetField<decimal>(taxableEvent, "rsTaxableEventId");
+        var headerInfo = tables["GET_HEADER_INFO"].Rows.Cast<DataRow>().First(row => GetField<decimal>(row, "equityHolderId") == equityHolderId);
+
+        <div class="modal-header">
+            <div class="container-fluid">
+                @{
+
+                    var reportHeader = "<div class='row'><div class='col-sm-3'><h6 class='modal-title text-left'>Report Run: ";
+                    reportHeader += DateTime.Now.ToString("MM/dd/yyyy") + "</h6></div><div class='col-sm-6'><h5 class='modal-title text-center'>";
+                    reportHeader += Model.Report.CompanyName + "</h5><h6 class='modal-title text-center'>";
+                    reportHeader += GetField<string>(headerInfo, "clientcompanyid") + "</h6><h6 class='modal-title text-center'>";
+                    reportHeader += GetField<string>(headerInfo, "addressline1") + " " + GetField<string>(headerInfo, "addressline2") + "</h6><h6 class='modal-title text-center'>";
+                    reportHeader += GetField<string>(headerInfo, "city") + ", " + GetField<string>(headerInfo, "state") + " " + GetField<string>(headerInfo, "zipcode") + "</h6><h6 class='modal-title text-center'>";
+                    reportHeader += GetField<string>(headerInfo, "country") + "</h6><h4 class='modal-title text-center'>";
+                    reportHeader += "Restricted-Based Award Transaction Statement</h4><h5 class='modal-title text-center'>As-Of-Date = ";
+                    reportHeader += Model.Report.ReportToDate + "</h5></div><div class='col-sm-3'><h6 class='modal-title text-right'>Report Nbr: ";
+                    reportHeader += Model.Report.ReportCode + "</h6><h6 class='modal-title text-right'>Company Phone: ";
+                    reportHeader += GetField<string>(headerInfo, "phone") + "</h6><h6 class='modal-title text-right'>Company Fax: ";
+                    reportHeader += GetField<string>(headerInfo, "fax") + "</h6></div></div>";
+                    <div class="non-printable">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <a href="#" onclick="window.close()">
+                                    <span class="glyphicon glyphicon-remove">Close</span>
+                                </a>&nbsp; - &nbsp;
+                                <a href="#" onclick="window.print()">
+                                    <span class="glyphicon glyphicon-print">Print</span>
+                                </a>
+                            </div>
+                        </div>
+                        @Html.Raw(reportHeader)
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="printable">
+            @Html.Raw(reportHeader)
+        </div>
+
+        // Make some magic happen
+        <table class="table table-condensed">
+            <tr><td>@(GetField<string>(headerInfo, "equityHolderName"))</td></tr>
+            <tr><td>@(GetField<string>(headerInfo, "equityHolderCode"))</td></tr>
+            <tr><td>@(GetField<string>(headerInfo, "addr"))</td></tr>
+        </table>
+
+        var participantInfo = tables["GET_PARTICIPANT_INFO"].Rows.Cast<DataRow>().First(row => GetField<decimal>(row, "equityHolderId") == equityHolderId);
+        <table class="table table-condensed table-striped">
+            <thead>
+            <tr>
+                <th>Subsidiary</th>
+                <th>Section</th>
+                <th>Branch/Location</th>
+                <th>Department</th>
+                <th>Work Location</th>
+                <th>Home Country</th>
+                <th>Host Country</th>
+            </tr>
+            </thead>
+
+            <tr>
+                <td>@(GetField<string>(participantInfo, "Subsidiary"))</td>
+                <td>@(GetField<string>(participantInfo, "Section"))</td>
+                <td>@(GetField<string>(participantInfo, "Branch"))</td>
+                <td>@(GetField<string>(participantInfo, "Department"))</td>
+                <td>@(GetField<string>(participantInfo, "WorkLocation"))</td>
+                <td>@(GetField<string>(participantInfo, "HomeCountry"))</td>
+                <td>@(GetField<string>(participantInfo, "HostCountry"))</td>
+            </tr>
+        </table>
+
+        var rsAwardInfo = tables["GET_RS_AWARD_INFO"].Rows.Cast<DataRow>().Where(row => GetField<decimal>(row, "rsTaxableEventId") == rsTaxableEventId).ToList();
+        IEnumerable<DataRow> uniqueRsAwardInfo = rsAwardInfo.AsEnumerable().GroupBy(row => new
+        {
+            stockOptionPlanName = row.Field<string>("stockOptionPlanName"),
+            awardNumber = row.Field<string>("awardNumber"),
+            awardLabels = row.Field<string>("awardLabels"),
+            restrictedStockTypeCode = row.Field<string>("restrictedStockTypeCode"),
+            awardDate = row.Field<DateTime>("awardDate"),
+            purchasePrice = row.Field<double>("purchasePrice"),
+            targetQtyGranted = row.Field<string>("targetQtyGranted"),
+            increQtyEarned = row.Field<string>("increQtyEarned"),
+            perfCancelledQty = row.Field<string>("perfCancelledQty"),
+            totalEarnedPerfQty = row.Field<string>("totalEarnedPerfQty"),
+        }).Select(g => g.First());
+
+        foreach (var row in uniqueRsAwardInfo)
+        {
+            <table class="table table-condensed table-striped">
+                <thead>
+                    <tr>
+                        <th>Plan Name</th>
+                        <th>Grant Number</th>
+                        <th>Award Label</th>
+                        <th>Grant Type</th>
+                        <th>Grant Date</th>
+                        <th>Employee Purchase Price per Share</th>
+                        <th>Target Quantity Granted</th>
+                        <th>Incremental Quantity Earned</th>
+                        <th>Performance Cancelled Quantity</th>
+                        <th>Total Earned Performance Quantity</th>
+                    </tr>
+                </thead>
+
+                <tr>
+                    <td>@(GetField<string>(row, "stockOptionPlanName"))</td>
+                    <td>@(GetField<string>(row, "awardNumber"))</td>
+                    <td>@(GetField<string>(row, "awardLabels"))</td>
+                    <td>@(GetField<string>(row, "restrictedStockTypeCode"))</td>
+                    <td>@(ReportHelper.GetDisplay(row, "awardDate", ReportHelper.DisplayType.Date))</td>
+                    <td>@(ReportHelper.GetDisplay(row, "purchasePrice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                    <td>@(GetField<string>(row, "targetQtyGranted"))</td>
+                    <td>@(GetField<string>(row, "increQtyEarned"))</td>
+                    <td>@(GetField<string>(row, "perfCancelledQty"))</td>
+                    <td>@(GetField<string>(row, "totalEarnedPerfQty"))</td>
+                </tr>
+            </table>
+        }
+
+var rsTransactionInfo = tables["GET_RS_TRANSACTION_INFO"].Rows.Cast<DataRow>().Where(row => GetField<decimal>(row, "rsTaxableEventId") == rsTaxableEventId).ToList();
+        foreach (var row in rsTransactionInfo)
+        {
+            <table class="table table-condensed table-striped">
+                <thead>
+                    <tr><th>Transaction and Taxation Information:</th></tr>
+                    <tr>
+                        <th>Vesting/Release/Taxable Transaction</th>
+                        <th>Event Date</th>
+                        <th>Event Type</th>
+                        <th>Event Shares</th>
+                        <th>Total Grant Price</th>
+                        <th>Taxable Gain FMV</th>
+                        <th>Ordinary Income</th>
+                    </tr>
+                </thead>
+                <tr>
+                    <td/>
+                    <td>@(ReportHelper.GetDisplay(row, "eventDate", ReportHelper.DisplayType.Date))</td>
+                    <td>@(GetField<string>(row, "eventType"))</td>
+                    <td>@(ReportHelper.GetDisplay(row, "eventShares", ReportHelper.DisplayType.Integer))</td>
+                    <td>@(ReportHelper.GetDisplay(row, "aggGrantCost", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                    <td>@(ReportHelper.GetDisplay(row, "taxableGainFMV", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                    <td>@(ReportHelper.GetDisplay(row, "ordinaryIncome", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                </tr>
+            </table>
+        }
+
+        var rsTaxDetails = tables["GET_RS_TAX_DETAILS"].Rows.Cast<DataRow>().Where(row => GetField<decimal>(row, "rsTaxableEventId") == rsTaxableEventId).ToList();
+        decimal totalTaxes = 0;
+        <table class="table table-condensed table-striped">
+            <thead>
+                <tr><th>Tax Details:</th></tr>
+                <tr>
+                    <th>&nbsp;</th>
+                    <th>Tax Type</th>
+                    <th>Withholding %</th>
+                    <th>Additional Tax Amount</th>
+                    <th>Tax Withholding Amount</th>
+                    <th />
+                    <th>Capped</th>
+                </tr>
+            </thead>
+            @foreach (var row in rsTaxDetails)
+            {
+                var isChecked = GetField<string>(row, "annualLimitReached") == "Y" ? "checked" : "unchecked";
+                <tr>
+                    <td>&nbsp;</td>
+                    <td>@(GetField<string>(row, "itemName"))</td>
+                    <td>@(GetField<string>(row, "withholdingPercent"))</td>
+                    <td>@(ReportHelper.GetDisplay(row, "additionalTax", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                    <td>@(ReportHelper.GetDisplay(row, "taxWithholdingAmount", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                    <td/>
+                    <td><input name='capped' type=checkbox disabled @isChecked/></td>
+                </tr>
+                totalTaxes += Math.Round(GetField<decimal>(row, "taxWithholdingAmount"), 2);
+            }
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                @if (totalTaxes > 0)
+                {
+                    <td>$@totalTaxes.ToString("#,##0.00") Total Taxes</td>
+                }
+                <td></td>
+                <td>&nbsp;</td>
+            </tr>
+        </table>
+
+        var rsSettlement = tables["GET_RS_SETTLEMENT"].Rows.Cast<DataRow>().First(row => GetField<decimal>(row, "rsTaxableEventId") == rsTaxableEventId);
+        <table class="table table-condensed table-striped">
+            <thead>
+                <tr><th>Settlement</th></tr>
+                <tr><th>Amount Owed to Company</th></tr>
+                <tr>
+                    <th>Tax Payment Due</th>
+                    <th>Grant Price Payment Due</th>
+                </tr>
+            </thead>
+            <tr>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "totalPaymentDue", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "grantPricePaymentDue", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "totalAmtOwed", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>Total Amount Owed</td>
+            </tr>
+
+            <thead><tr><th>Payments to Company</th></tr></thead>
+            <thead>
+                <tr>
+                    <th />
+                    <th>Cash Payment Amount</th>
+                    <th>Cash Payment Type</th>
+                    <th>Share Payment Amount</th>
+                    <th>Share Payment Type</th>
+                    <th>Share Payment FMV</th>
+                    <th>Value of Shares</th>
+                    <th>Fractional Share Residual Paid</th>
+                    <th>Total Payment to Company</th>
+                </tr>
+            </thead>
+
+            <tr>
+                <td>Taxes</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "cashPaymentAmt", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>@(GetField<string>(rsSettlement, "cashPaymentType"))</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "sharePaymentAmt", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>@(GetField<string>(rsSettlement, "sharePaymentType"))</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "sharePaymentFMV", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "valueOfShares", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "residualToComp", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "totalPaymentToComp", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+            </tr>
+
+            <thead>
+                <tr>
+                    <th>Distribution to Participant</th>
+                </tr>
+                
+                <tr>
+                    <th />
+                    <th>Amount Distributed</th>
+                    <th>Value per Share</th>
+                    <th>Underlying Shares</th>
+                </tr>
+            </thead>
+
+            <tr>
+                <td>Cash Distribution</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "CashDistAmt", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "CashDistValue", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "CashDistShares", ReportHelper.DisplayType.Integer))</td>
+
+            </tr>
+
+            <tr>
+                <td>Cash Sale Proceeds</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "CashSaleAmt", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "CashSaleValue", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "CashSaleShares", ReportHelper.DisplayType.Integer))</td>
+
+            </tr>
+
+            <tr>
+                <td>Fractional Share Residual Distributed</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "residualToPart", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                <td>N/A</td>
+                <td>N/A</td>
+            </tr>
+
+            <tr>
+                <td>Total Cash:</td>
+                <td>@(ReportHelper.GetDisplay(rsSettlement, "CashSaleAmt", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+
+                <td />
+                <td />
+            </tr>
+
+            <tr>
+                <td>Released Share Balance:</td>
+                <td>@(GetField<string>(rsSettlement, "ShareBalance"))</td>
+
+                <td />
+                <td />
+            </tr>
+        </table>
+<!--        <div class="page-break-after"></div>-->
+    }
+}
+</div>
+</div>
+</body>
+</html>

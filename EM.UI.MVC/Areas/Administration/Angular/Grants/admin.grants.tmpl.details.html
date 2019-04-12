@@ -1,0 +1,295 @@
+﻿<div class="card card-default" ng-form="newGrantDetailsForm">
+    <treasure-overlay-spinner active="ctrl.grantService.isLoadingDetails">
+
+        <div class="card-heading">
+            Basic Grant Info
+            <!--<button class="btn" ng-click="ctrl.show()">show</button>-->
+        </div>
+
+        <div class="card-body">
+
+
+            <div class="row">
+
+                <!-- Grant Type -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="grantType">GRANT TYPE</label>
+                        <select class="form-control input-sm" id="grantType" name="grantType" element-modifier="inputValModifier" required ng-change="ctrl.resettingFields()"
+                                ng-model="ctrl.grantService.grant.awardType" ng-options="item for item in ctrl.grantService.awardOptions.grantTypes"></select>
+                    </div>
+                </div>
+
+                <!-- Stock Incentive Plan -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="stockIncentivePlan">STOCK INCENTIVE PLAN</label>
+                        <select id="stockIncentivePlan" class="form-control input-sm" name="stockIncentivePlan" element-modifier="inputValModifier" required ng-change="ctrl.loadDefaultGrantAction()"
+                                ng-model="ctrl.grantService.grant.planId" ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.plans">
+                            <option value=""></option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Grant Date -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="grantDate">GRANT DATE</label>
+                        <date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" is-required="true" date-change="ctrl.resettingDates()"></date-picker-input>
+                    </div>
+                </div>
+
+                <!-- Vesting Template -->
+                <div class="col-sm-4" ng-if="!ctrl.grantService.grant.awardType || ctrl.grantService.grant.awardType !== 'PNQ' &&
+                 (!ctrl.grantService.grant.performanceAwardType || ctrl.grantService.grant.performanceAwardType === 'Multiplier')">
+                    <div class="form form-group">
+                        <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
+                        <select id="vestingTemplate" class="form-control input-sm" name="vestingTemplate" element-modifier="inputValModifier" required ng-change="ctrl.performanceCycleSelector()"
+                                ng-model="ctrl.grantService.grant.vestingTemplateId" ng-options="item.id as item.scheduleName for item in ctrl.grantService.awardOptions.vestingTemplates">
+                            <option value=""></option>
+                        </select>
+                    </div>
+                </div>
+
+                <!--VESTING Template-->
+                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.performanceAwardType === 'Banking'">
+                    <div class="form form-group">
+                        <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
+                        <select name="vestingTemplate" ng-model="ctrl.grantService.grant.vestingTemplateId" class="form-control input-sm" required element-modifier="inputValModifier"
+                                ng-options="item.id * 1 as item.scheduleName for item in ctrl.grantService.awardOptions.singleSegmentVestingTemplates | orderBy: 'value'" id="vestingTemplate">
+                            <option value=""></option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Vesting Date -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="vestingDate">VESTING START DATE</label>
+                        <date-picker-input input-id="vestingDate" input-name="vestingDate" date-model="ctrl.grantService.grant.vestingStartDate" is-required="true"></date-picker-input>
+                    </div>
+                </div>
+
+                <!-- Accounting Create Date -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="accountingCreateDate">ACCOUNTING CREATE DATE</label>
+                        <date-picker-input input-id="accountingCreateDate" input-name="accountingCreateDate" date-model="ctrl.grantService.grant.accountingCreateDate" is-required="true"></date-picker-input>
+                    </div>
+                </div>
+            </div>
+
+            <hr />
+
+            <p ng-show="ctrl.grantService.grant.awardType">{{ctrl.grantService.grant.awardType}} Grant Details</p>
+
+            <div class="row ">
+
+                <div ng-if="ctrl.grantService.grant.awardType === 'RSA' || ctrl.grantService.grant.awardType === 'RSP' || ctrl.grantService.grant.awardType === 'RSU' || ctrl.grantService.grant.awardType === 'CRSU' ||
+                             ctrl.grantService.grant.awardType === 'PSS' || ctrl.grantService.grant.awardType === 'PSU' || ctrl.grantService.grant.awardType === 'CPSU'">
+
+                    <!-- Market Price at Award -->
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="marketPriceAtAward">MARKET PRICE AT GRANT</label>
+                            <div class="input-group grants-input">
+                                <input type="number" class="form-control input-sm text-right" id="marketPriceAtAward" name="marketPriceAtAward"
+                                       ng-model="ctrl.grantService.grant.marketPriceAtAward" element-modifier="inputValModifier" required />
+                                <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.loadedMarketPrice()">
+                                    <span class="glyphicon glyphicon-import" title="Load Market Price"></span>
+                                </span>
+                                <span ng-if="ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn">
+                                    <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Shares/Units awarded -->
+                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType">
+                    <div class="form form-group">
+                        <label class="control-label" for="sharesGranted">SHARES GRANTED</label>
+                        <input type="number" class="form-control input-sm text-right" id="sharesGranted" name="sharesGranted" ng-model="ctrl.grantService.grant.sharesGranted" element-modifier="inputValModifier" required />
+                    </div>
+                </div>
+
+                <!-- Purchase Price -->
+                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'RSP'">
+                    <div class="form form-group">
+                        <label class="control-label" for="purchasePrice">PURCHASE PRICE</label>
+                        <input type="number" class="form-control input-sm text-right" id="purchasePrice" name="purchasePrice" ng-model="ctrl.grantService.grant.purchasePrice" element-modifier="inputValModifier" required />
+                    </div>
+                </div>
+
+
+                <div ng-if="ctrl.grantService.grant.awardType === 'RSU' || ctrl.grantService.grant.awardType === 'PSU'">
+
+                    <!-- Release Date After Deferral -->
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label">RELEASE DATE AFTER DEFERRAL</label>
+                            <date-picker-input input-id="rdad" input-name="rdad" date-model="ctrl.grantService.grant.releaseDateAfterDeferral"></date-picker-input>
+                        </div>
+                    </div>
+
+                    <!-- Release at Termination-->
+                    <div class="col-sm-4">
+                        <label class="control-label"></label>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="releaseAtTermination" name="releaseAtTermination" ng-model="ctrl.grantService.grant.releaseAtTermination" element-modifier="inputValModifier" />
+                            <label for="releaseAtTermination">RELEASE AT TERMINATION</label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Grant Price -->
+                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR'">
+                    <div class="form form-group">
+                        <label class="control-label" for="grantPrice">GRANT PRICE</label>
+                        <div class="input-group grants-input">
+                            <input type="number" class="form-control input-sm text-right" id="grantPrice" name="grantPrice"
+                                   ng-model="ctrl.grantService.grant.grantPrice" element-modifier="inputValModifier" required />
+                            <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.loadedMarketPrice()">
+                                <span class="glyphicon glyphicon-import" title="Load Market Price"></span>
+                            </span>
+                            <span ng-if="ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn">
+                                <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'PSS' || ctrl.grantService.grant.awardType === 'PSU' || ctrl.grantService.grant.awardType === 'CPSU'">
+
+                    <!-- Performance Treatment Types -->
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="performanceTreatmentType">PERFORMANCE TREATMENT TYPE</label>
+                            <select id="performanceTreatmentType" class="form-control input-sm" name="performanceTreatmentType" element-modifier="inputValModifier" required
+                                    ng-model="ctrl.grantService.grant.performanceTreatmentType"
+                                    ng-options="item as item + ' based' for item in ctrl.grantService.awardOptions.performanceTreatmentTypes"></select>
+                        </div>
+                    </div>
+
+                    <!-- Performance Award Types -->
+                    <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType !== 'PNQ'">
+                        <div class="form form-group">
+                            <label class="control-label" for="performanceAwardType">PERFORMANCE AWARD TYPE</label>
+                            <select id="performanceAwardType" class="form-control input-sm" name="performanceAwardType" element-modifier="inputValModifier" required
+                                    ng-model="ctrl.grantService.grant.performanceAwardType" ng-change="ctrl.performanceCycleSelector()"
+                                    ng-options="item as item for item in ctrl.grantService.awardOptions.performanceAwardTypes"></select>
+                        </div>
+                    </div>
+
+                    <!-- Performance Cycle For Multiplier-->
+                    <div class="col-sm-4" ng-if="ctrl.grantService.grant.performanceAwardType === 'Multiplier'">
+                        <div class="form form-group">
+                            <label class="control-label" for="performanceCycleForMultiplier">PERFORMANCE CYCLE</label>
+                            <select id="performanceCycleForMultiplier" class="form-control input-sm" name="performanceCycleForMultiplier" element-modifier="inputValModifier" required
+                                    ng-model="ctrl.grantService.grant.performanceScheduleId" ng-disabled="ctrl.grantService.grant.awardType !== 'PNQ' && (ctrl.performanceCycleSelector() || ctrl.isPerformanceCycleDisabled)"
+                                    ng-options="item.id as item.scheduleName for item in ctrl.grantService.awardOptions.vestingTemplates">
+                                <option value=""></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Performance Cycle For Banking -->
+                    <div class="col-sm-4" ng-if="ctrl.grantService.grant.performanceAwardType === 'Banking' || !ctrl.grantService.grant.performanceAwardType">
+                        <div class="form form-group">
+                            <label class="control-label" for="performanceCycleForBanking">PERFORMANCE CYCLE</label>
+                            <select id="performanceCycleForBanking" class="form-control input-sm" name="performanceCycleForBanking" element-modifier="inputValModifier" required
+                                    ng-model="ctrl.grantService.grant.performanceScheduleId" ng-disabled="ctrl.grantService.grant.awardType !== 'PNQ' && (ctrl.performanceCycleSelector() || ctrl.isPerformanceCycleDisabled)"
+                                    ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.performanceSchedules | filter : ctrl.filterForSelectedPlan()">
+                                <option value=""></option>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div ng-if="ctrl.grantService.grant.performanceAwardType === 'Multiplier' &&  (ctrl.grantService.grant.awardType === 'PSS' || ctrl.grantService.grant.awardType === 'PSU' || ctrl.grantService.grant.awardType === 'CPSU')">
+
+                    <!-- Metric Name -->
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="metricName">METRIC NAME</label>
+                            <input type="text" id="metricName" class="form-control input-sm" name="metricName" element-modifier="inputValModifier" required
+                                   ng-model="ctrl.grantService.grant.metricName" />
+                        </div>
+                    </div>
+
+                    <!-- Minimum Perf Factor(%) -->
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="minimumPerformanceFactor">MINIMUM PERF. FACTOR (%)</label>
+                            <input type="number" id="minimumPerformanceFactor" class="form-control input-sm" name="minimumPerformanceFactor" element-modifier="inputValModifier" required
+                                   ng-model="ctrl.grantService.grant.minimumPerformanceFactor" />
+                        </div>
+                    </div>
+
+                    <!-- Maximum Perf Factor (%) -->
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="maximumPerformanceFactor">MAXIMUM PERF. FACTOR (%)</label>
+                            <input type="number" id="maximumPerformanceFactor" class="form-control input-sm" name="maximumPerformanceFactor" element-modifier="inputValModifier" required
+                                   ng-model="ctrl.grantService.grant.maximumPerformanceFactor" />
+                        </div>
+
+                    </div>
+                </div>
+
+
+
+            </div>
+
+            <hr ng-show="ctrl.grantService.grant.awardType" />
+
+            <div class="row" ng-show="ctrl.grantService.grant.awardType">
+                <!-- Grant Package Code -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="grantPackageCode">GRANT PACKAGE CODE</label>
+                        <select class="form-control input-sm" id="grantPackageCode" name="grantPackageCode" element-modifier="inputValModifier"
+                                ng-model="ctrl.grantService.grant.grantPackageCode" ng-options="item.value as item.value for item in ctrl.grantService.awardOptions.grantPackageCodes">
+                            <option value="">None</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Grant Action Setup -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="grantActionSetup">GRANT ACTION SETUP</label>
+                        <select class="form-control input-sm" id="grantActionSetup" name="grantActionSetup"
+                                ng-model="ctrl.grantService.grant.grantActionSetup" ng-options="item for item in ctrl.grantService.awardOptions.grantActionSetup"></select>
+                    </div>
+                </div>
+
+                <!-- Special Instructions -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="specialInstructions">SPECIAL INSTRUCTIONS</label>
+                        <select class="form-control input-sm" id="specialInstructions" name="speicalInstructions"
+                                ng-model="ctrl.grantService.grant.specialInstructions" ng-options="item for item in ctrl.grantService.awardOptions.specialInstructions"></select>
+                    </div>
+                </div>
+
+                <!-- Award Labels -->
+                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType">
+                    <div class="form form-group grants-multiselect">
+                        <label class="control-label" for="awardLabels">AWARD LABELS</label>
+                        <multiselect id="awardLabels" name="awardLabels" class="multiselect" ng-model="ctrl.grantService.grant.awardLabels"
+                                     options="item for item in ctrl.grantService.awardOptions.awardLabels"
+                                     selected-header="options selected" multiple="true"
+                                     enable-filter="true" filter-placeholder="Filter..">
+                        </multiselect>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </treasure-overlay-spinner>
+</div>

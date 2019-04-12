@@ -1,0 +1,102 @@
+﻿<!-- begin Reports/BatchReporting/reports.batch.tmpl.reportBatchDetail.main.html -->
+<div class="card-body">
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="companyName">COMPANY NAME</label>
+                <input disabled type="text" class="form-control input-sm" name="" id="companyName" element-modifier="inputValModifier"
+                       ng-model="ctrl.batchReportSvc.batchReport.companyName" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-6">
+            <div class="form form-group">
+                <label class="control-label" for="batchName">BATCH NAME</label>
+                <input type="text" class="form-control input-sm" name="" id="batchName" element-modifier="inputValModifier"
+                       ng-model="ctrl.batchReportSvc.batchReport.batchName" required />
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="form form-group">
+                <label class="control-label" for="destinationFolder">DESTINATION FOLDER</label>
+                <input disabled type="text" class="form-control input-sm" name="" id="destinationFolder" element-modifier="inputValModifier"
+                       ng-model="ctrl.batchReportSvc.batchReport.destinationFolder" required />
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="appendJobNumberInName"
+                           ng-model="ctrl.batchReportSvc.batchReport.appendJobNumberInName" />
+                    <label class="control-label" for="appendJobNumberInName"> APPEND JOB# IN NAME </label>
+                </div>
+            </div>
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="prefixClientCompanyIdInName"
+                           ng-model="ctrl.batchReportSvc.batchReport.prefixClientCompanyIdInName" />
+                    <label class="control-label" for="prefixClientCompanyIdInName"> PREFIX CLIENT CO. ID IN NAME </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="includeFiscalPeriodInName"
+                           ng-model="ctrl.batchReportSvc.batchReport.includeFiscalPeriodInName" />
+                    <label class="control-label" for="includeFiscalPeriodInName"> INCLUDE FISCAL PERIOD IN NAME</label>
+                </div>
+            </div>
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="includePlanFasParamReport"
+                           ng-model="ctrl.batchReportSvc.batchReport.includePlanFasParamReport" />
+                    <label class="control-label" for="includePlanFasParamReport"> INCLUDE PLAN FAS PARAMETER IN REPORT </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="includeDateInName"
+                           ng-model="ctrl.batchReportSvc.batchReport.includeDateInName" />
+                    <label class="control-label" for="includeDateInName"> INCLUDE DATE IN NAME </label>
+                </div>
+            </div>
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="ftpReport"
+                           ng-model="ctrl.batchReportSvc.batchReport.ftpReport" />
+                    <label class="control-label" for="ftpReport"> FTP THE REPORTS </label>
+                </div>
+            </div>
+        </div>
+        <div ng-show="ctrl.batchReportSvc.batchReport.ftpReport">
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="ftpUserName">FTP USERNAME</label>
+                    <input type="text" class="form-control input-sm" name="ftpUserName" id="ftpUserName" element-modifier="inputValModifier"
+                           ng-model="ctrl.batchReportSvc.batchReport.ftpProfile.username" />
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="ftpDomain">FTP DOMAIN</label>
+                    <input type="text" class="form-control input-sm" name="ftpDomain" id="ftpDomain" element-modifier="inputValModifier" placeholder="ex:ftp://domain.com/dir"
+                           ng-model="ctrl.batchReportSvc.batchReport.ftpProfile.ftpDomain" />
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="ftpPassword">FTP PASSWORD</label>
+                    <input type="password" class="form-control input-sm" name="ftpPassword" id="ftpPassword" element-modifier="inputValModifier"
+                           ng-model="ctrl.batchReportSvc.batchReport.ftpProfile.password" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end Reports/BatchReporting/reports.batch.tmpl.reportBatchDetail.main.html -->

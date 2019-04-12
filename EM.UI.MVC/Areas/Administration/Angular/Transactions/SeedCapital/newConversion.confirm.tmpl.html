@@ -1,0 +1,114 @@
+﻿<div ng-form="conversionConfirmForm">
+  <treasure-overlay-spinner active="confirm.service.isLoadingData">
+    <div class="row">
+      <div class="col-lg-offset-1 col-lg-10">
+        <div class="card">
+          <div class="card-heading">Confirm Conversion Details</div>
+          <div class="card-body">
+            <div class="row" ng-show="confirm.service.model.issuanceDetails.length > 0">
+              <div class="col-md-12 hidden-xs hidden-sm">
+                <div class="col-md-1 md-col-negmargin-leftright">
+                  <div class="md-text-center">
+                    <div class="form-group">
+                      <label class="form-label">SELECT</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group"><label class="form-label">NAME</label></div>
+                </div>
+                <div class="col-md-1 md-col-negmargin-leftright">
+                  <div class="form-group"><label class="form-label">SEED CAPITAL ID</label></div>
+                </div>
+                <div class="col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group"><label class="form-label">PRINCIPAL</label></div>
+                </div>
+                <div class="col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group"><label class="form-label">CONVERSION INTEREST</label></div>
+                </div>
+                <div class="col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group"><label class="form-label">TOTAL CONVERSION AMOUNT</label></div>
+                </div>
+                <div class="col-md-1 md-col-negmargin-leftright">
+                  <div class="form-group"><label class="form-label">DISCOUNT PURCHASE PRICE</label></div>
+                </div>
+                <div class="col-md-1 md-col-negmargin-leftright">
+                  <div class="form-group"><label class="form-label">CONVERSION SHARES</label></div>
+                </div>
+              </div>
+
+              <div class="col-sm-12" ng-repeat="issuance in confirm.service.model.issuanceDetails track by issuance.id">
+
+                <div class="col-xs-6 col-md-1 md-col-negmargin-leftright">
+                  <div class="md-text-center">
+                    <div class="form-group">
+                      <div class="checkbox checkbox-primary">
+                        <input class="form-control input-sm" id="isSelected_{{::$index}}" name="isSelected-{{::$index}}"
+                               ng-model="issuance.isSelected" role="checkbox" type="checkbox" />
+                        <label class="form-label" for="isSelected_{{::$index}}">
+                          <span class="control-label visible-xs visible-sm">SELECT</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="visible-xs visible-sm control-label" for="equityHolderName_{{::$index}}">NAME</label>
+                    <input class="form-control input-sm" disabled id="equityHolderName_{{::$index}}" ng-value="issuance.equityHolderName" type="text" />
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-1 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="visible-xs visible-sm control-label" for="debtIdNumber_{{::$index}}">SEED CAPITAL ID</label>
+                    <input class="form-control input-sm" disabled id="debtIdNumber_{{::$index}}" ng-value="issuance.debtIdNumber" type="text" />
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="visible-xs visible-sm control-label" for="principal_{{::$index}}">PRINCIPAL</label>
+                    <input class="form-control input-sm text-right" disabled id="principal_{{::$index}}" ng-value="issuance.principal | customCurrency:2" type="text" />
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="visible-xs visible-sm control-label" for="conversionInterest_{{::$index}}">CONVERSION INTEREST</label>
+                    <input class="form-control input-sm text-right" id="conversionInterest_{{::$index}}" ng-change="confirm.onConversionInterestChange(issuance)"
+                           ng-model="issuance.conversionInterest" type="number" />
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="visible-xs visible-sm control-label" for="totalConversionAmount_{{::$index}}">TOTAL CONVERSION AMOUNT</label>
+                    <input class="form-control input-sm text-right" disabled id="totalConversionAmount_{{::$index}}" ng-value="issuance.totalConversionAmount() | customCurrency:2" type="text" />
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-1 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="visible-xs visible-sm control-label" for="discountPurchasePrice_{{::$index}}">DISCOUNT PURCHASE PRICE</label>
+                    <input class="form-control input-sm text-right" disabled id="discountPurchasePrice_{{::$index}}" ng-value="issuance.discountPurchasePrice() | customCurrency:2" type="text" />
+
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-1 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="visible-xs visible-sm control-label" for="conversionShares_{{::$index}}">CONVERSION SHARES</label>
+                    <input class="form-control input-sm text-right" disabled id="conversionShares_{{::$index}}" ng-value="issuance.conversionShares() | number" type="text" />
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </treasure-overlay-spinner>
+</div>

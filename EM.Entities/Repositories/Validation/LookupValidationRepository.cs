@@ -1,0 +1,63 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Lookup;
+using EM.Utilities.Extensions;
+
+namespace EM.Entities.Repositories.Validation
+{
+    /// <summary>
+    /// Used for accessing "user" things, such as security level.
+    /// </summary>
+    public class LookupValidationRepository : SessionInfoRepository, ILookupValidationRepository
+    {
+        public LookupValidationRepository(IOracleContext dbContext) : base(dbContext)
+        {
+        }
+
+        /// <summary>
+        /// look value cannot be same for same category
+        /// </summary>
+        /// <param name="lookupValueId"></param>
+        /// <param name="value"></param>
+        /// <param name="lookupCategoryId"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        public bool IsNotDuplicate(int? lookupValueId, string value, int lookupCategoryId, int companyId)
+        {
+            var entity = lookupValueId.HasValue
+                ? context.BS__LOOKUP_VALUES.FirstOrDefault(
+                    x => x.COMPANYID == companyId && x.VALUE.Equals(value.Trim()) && x.LOOKUPCATEGORYID == lookupCategoryId && x.LOOKUPID != lookupValueId)
+                : context.BS__LOOKUP_VALUES.FirstOrDefault(x => x.COMPANYID == companyId && x.VALUE.Equals(value.Trim()) && x.LOOKUPCATEGORYID == lookupCategoryId);
+
+
+            return entity == null;
+        }
+
+        /// <summary>
+        /// check whether the exchange rate change set has duplicates
+        /// </summary>
+        /// <param name="state"></param>
+        /// <param name="exchangeRates"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        public bool IsNotDuplicateExchangeRate(string state, List<LookupExchangeRateChangesChangeset> exchangeRates, int companyId)
+        {
+            if (state.Equals("edit")) return true;
+
+            var dates = exchangeRates.First();
+
+            if (dates == null) return true;
+
+            var sunday = dates.AsOf.StartOfWeek(DayOfWeek.Sunday);
+            var saturday = dates.AsOf.EndOfWeek(DayOfWeek.Saturday);
+
+            var entities =
+                context.EMS_CURRENCY_EXCHANGE_RATES.Where(
+                    a => a.COMPANYID == companyId && a.ASOFDATE >= sunday && a.ASOFDATE <= saturday).ToList();
+
+            return !entities.Any();
+        }
+    }
+}

@@ -1,0 +1,365 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Cancel/Replace Grant Modification</h3>
+</div>
+<div class="modal-body" ng-form="createReplaceForm">
+
+        <div class="row">
+            <h4 class="left-buffer">Original Grant Detail</h4>
+        </div>
+        <div class="row">
+            <div class="col-sm-2">
+                <label class="form-label">Participant ID</label>
+            </div>
+
+            <div class="col-sm-2">
+                <label class="form-label">Name</label>
+            </div>
+
+            <div class="col-sm-1">
+                <label class="form-label">Grant Number</label>
+            </div>
+
+            <div class="col-sm-1">
+                <label class="form-label">Grant Type</label>
+            </div>
+
+            <div class="col-sm-2">
+                <label class="form-label">Grant Date</label>
+            </div>
+
+            <div class="col-sm-2">
+                <label class="form-label">Shares Outstanding</label>
+            </div>
+
+            <div class="col-sm-2">
+                <label class="form-label">Vested and Outstanding</label>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <input type="text" class="form-control input-sm" disabled="disabled" ng-value="ctrl.grantSvc.grant.equityHolder.equityHolderCode" />
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <input type="text" class="form-control input-sm" disabled="disabled" ng-value="ctrl.grantSvc.grant.equityHolder.displayName" />
+                </div>
+            </div>
+            <div class="col-sm-1">
+                <div class="form-group">
+                    <input type="text" class="form-control input-sm" disabled="disabled" ng-value="ctrl.grantSvc.grant.awardNumber" />
+                </div>
+            </div>
+            <div class="col-sm-1">
+                <div class="form-group">
+                    <input type="text" class="form-control input-sm" disabled="disabled" ng-value="ctrl.grantSvc.grant.awardType" />
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <input type="text" class="form-control input-sm" disabled="disabled" ng-value="ctrl.grantSvc.grant.grantDate | date: 'MM/dd/yyyy'" />
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <input type="text" class="form-control input-sm" disabled="disabled" ng-value="ctrl.grantSvc.grant.shareBalance" />
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <input type="text" class="form-control input-sm" disabled="disabled" ng-value="ctrl.grantSvc.grant.sharesVested" />
+                </div>
+            </div>
+        </div>
+
+        <hr/>
+
+        <div class="row">
+            <!-- alerts -->
+            <div class="col-sm-10 col-sm-offset-1 top-buffer">
+                <modal-alert class="borderless"></modal-alert>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group col-sm-4 col-sm-offset-8 align-right">
+                <div class="input-group">
+                    <button ng-disabled="ctrl.aNewGrantCreated" class="btn btn-primary" ng-click="ctrl.save()">SAVE</button>
+                    <button ng-disabled="ctrl.aNewGrantCreated" class="btn btn-primary left-buffer" ng-click="ctrl.saveAndExit()">SAVE AND EXIT</button>
+                    <button class="btn left-buffer" ng-click="ctrl.exit()">EXIT WITHOUT SAVING</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label" for="newGrantType">NEW GRANT TYPE</label>
+                    <select class="form-control input-sm" id="newGrantType" name="newGrantType" element-modifier="inputValModifier" ng-model="ctrl.newGrant.awardType" required="required"
+                            ng-options="option for option in ctrl.grantSvc.awardOptions.grantTypes" ng-change="ctrl.newGrant.newGrantUseBankingModel = null"></select>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="grantDate" class="form-label">MODIFICATION (NEW GRANT) DATE</label>
+                    <date-picker-input input-name="grantDate" input-id="grantDate" date-model="ctrl.newGrant.grantDate" is-required="true" date-change="ctrl.newGrantDateChanged()" restrict-year-format="true"></date-picker-input>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="useOriginalVestingSchedule" element-modifier="inputValModifier" ng-change="ctrl.updateVestingStartDate()"
+                           ng-model="ctrl.newGrant.useOriginalVestingSchedule" ng-disabled="ctrl.grantSvc.grant.sharesVested !== 0" />
+                    <label class="form-label" for="useOriginalVestingSchedule">USE ORIGINAL VESTING SCHEDULE</label>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label" for="newVestingScheduleDate">NEW VESTING SCHEDULE START DATE</label>
+                    <date-picker-input input-name="newVestingScheduleDate" input-id="newVestingScheduleDate"
+                                       date-model="ctrl.newGrant.vestingStartDate" is-required="true"></date-picker-input>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label" for="plan">PLAN</label>
+                    <select class="form-control input-sm" id="plan" name="plan" element-modifier="inputValModifier" ng-model="ctrl.newGrant.planId" ng-change="ctrl.loadDefaultGrantAction()"
+                            required ng-options="option.id as option.value for option in ctrl.grantSvc.awardOptions.plans"></select>
+                </div>
+            </div>
+
+            <div class="col-sm-4" ng-if="!ctrl.newGrant.awardType || ctrl.newGrant.awardType !== 'PNQ' &&
+                 (!ctrl.newGrant.newGrantUseBankingModel)">
+                <div class="form form-group">
+                    <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
+                    <select id="vestingTemplate" class="form-control input-sm" name="vestingTemplate" element-modifier="inputValModifier" ng-required="!ctrl.newGrant.useOriginalVestingSchedule"
+                            ng-model="ctrl.newGrant.vestingTemplateId" ng-options="item.id as item.scheduleName for item in ctrl.grantSvc.awardOptions.nonBankingVestingTemplates" ng-disabled="ctrl.newGrant.useOriginalVestingSchedule">
+                        <option value=""></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-sm-4" ng-if="ctrl.newGrant.awardType === 'PNQ' || ctrl.newGrant.newGrantUseBankingModel">
+                <div class="form form-group">
+                    <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
+                    <select name="vestingTemplate" ng-model="ctrl.newGrant.vestingTemplateId" class="form-control input-sm" ng-required="!ctrl.newGrant.useOriginalVestingSchedule" element-modifier="inputValModifier"
+                            ng-disabled="ctrl.newGrant.useOriginalVestingSchedule"
+                            ng-options="item.id * 1 as item.scheduleName for item in ctrl.grantSvc.awardOptions.singleSegmentVestingTemplates | orderBy: 'value'" id="vestingTemplate">
+                        <option value=""></option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" ng-if="['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'].indexOf(ctrl.newGrant.awardType) >= 0">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label">
+                        EXPIRATION DATE
+                    </label>
+                    <date-picker-input input-name="expirationDate" input-id="expirationDate" date-model="ctrl.newGrant.optionExpirationDate" is-required="true"></date-picker-input>
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-if="['RSP', 'PSS'].indexOf(ctrl.newGrant.awardType) >= 0">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label">
+                        PURCHASE PRICE
+                    </label>
+                    <input type="text" class="form-control input-sm" id="purchasePrice" required ng-model="ctrl.newGrant.purchasePrice" format-numbers />
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-if="['PSU', 'RSU'].indexOf(ctrl.newGrant.awardType) >= 0">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label">
+                        RELEASE DATE AFTER DEFERRAL
+                    </label>
+                    <date-picker-input input-name="releaseDateAfterDeferral" input-id="releaseDateAfterDeferral"
+                                       date-model="ctrl.newGrant.releaseDateAfterDeferral"></date-picker-input>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="releaseAtTermination" ng-model="ctrl.newGrant.releaseAtTermination"/>
+                        <label class="form-label" for="releaseAtTermination">Release at Termination</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" ng-if="['PNQ'].indexOf(ctrl.newGrant.awardType) > -1">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label">
+                        PERFORMANCE CYCLE PARAMETERS
+                    </label>
+                    <select class="form-control input-sm" ng-model="ctrl.newGrant.performanceScheduleId" id="performanceCycleParameter"
+                            ng-options="item.id * 1 as item.value for item in ctrl.grantSvc.awardOptions.cancelReplacePerformanceSchedules | orderBy: 'value'"></select>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="performanceTreatmentType">PERFORMANCE TREATMENT TYPE</label>
+                    <select id="performanceTreatmentType" class="form-control input-sm" name="performanceTreatmentType" element-modifier="inputValModifier" required
+                            ng-model="ctrl.newGrant.performanceTreatmentType"
+                            ng-options="item as item + ' based' for item in ctrl.grantSvc.awardOptions.performanceTreatmentTypes"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" ng-if="['PSS', 'CPSU', 'PSU'].indexOf(ctrl.newGrant.awardType) >= 0">
+
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="performanceTreatmentType">PERFORMANCE TREATMENT TYPE</label>
+                    <select id="performanceTreatmentType" class="form-control input-sm" name="performanceTreatmentType" element-modifier="inputValModifier" required
+                            ng-model="ctrl.newGrant.performanceTreatmentType"
+                            ng-options="item as item + ' based' for item in ctrl.grantSvc.awardOptions.performanceTreatmentTypes"></select>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="newGrantUseBankingModel" ng-disabled="ctrl.newGrant.userOriginalVestingSchedule"
+                           ng-model="ctrl.newGrant.newGrantUseBankingModel"/>
+                    <label for="newGrantUseBankingModel">Use Banking Model</label>
+                </div>
+            </div>
+
+            <div class="col-sm-4" ng-if="ctrl.newGrant.newGrantUseBankingModel">
+                <div class="form-group">
+                    <label class="form-label">
+                        PERFORMANCE CYCLE PARAMETERS
+                    </label>
+                    <select class="form-control input-sm" ng-model="ctrl.newGrant.performanceScheduleId" id="performanceCycleParameter"
+                            ng-options="item.id * 1 as item.value for item in ctrl.grantSvc.awardOptions.cancelReplacePerformanceSchedules | orderBy: 'value'"></select>
+                </div>
+            </div>
+
+            <div class="col-sm-4" ng-if="!ctrl.newGrant.newGrantUseBankingModel">
+                <div class="form form-group">
+                    <label class="control-label" for="metricName">METRIC NAME</label>
+                    <input type="text" id="metricName" class="form-control input-sm" name="metricName" element-modifier="inputValModifier" required
+                           ng-model="ctrl.newGrant.metricName" />
+                </div>
+            </div>
+
+            <div class="col-sm-4" ng-if="!ctrl.newGrant.newGrantUseBankingModel">
+                <div class="form-group">
+                    <label class="form-label">
+                        PERFORMANCE FACTOR (%):
+                    </label>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    MIN
+                                </label>
+                                <input type="number" element-modifier="inputValModifier" required class="form-control input-sm" ng-model="ctrl.newGrant.minimumPerformanceFactor"/>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    MAX
+                                </label>
+                                <input type="number" element-modifier="inputValModifier" required class="form-control input-sm" ng-model="ctrl.newGrant.maximumPerformanceFactor"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+<hr/>
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label" for="newSharesGranted">NEW SHARES GRANTED</label>
+                    <input type="number" class="form-control input-sm text-right" id="newSharesGranted" name="newSharesGranted" element-modifier="inputValModifier"
+                           required="required" ng-model="ctrl.newGrant.sharesGranted" step="0.0001" min="0.0001" />
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label" for="newGrantPrice">NEW GRANT PRICE/FMV AT GRANT</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control input-sm text-right" id="newGrantPrice" name="newGrantPrice" element-modifier="inputValModifier" ng-model="ctrl.newGrant.grantPrice" required step="0.000001" min="0.000001" />
+                        <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.getPrice()">
+                            <span class="glyphicon glyphicon-import" title="Load Market Price"></span>
+                        </span>
+                        <span ng-if="ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn">
+                            <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="accountingCreateDate" class="form-label">ACCOUNTING CREATE DATE</label>
+                    <date-picker-input input-name="accountingCreateDate" input-id="accountingCreateDate" date-model="ctrl.newGrant.accountingCreateDate"
+                                       is-required="true"></date-picker-input>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label" for="grantActionSetup">GRANT ACTION SETUP</label>
+                    <select class="form-control input-sm" id="grantActionSetup" ng-model="ctrl.newGrant.grantActionSetup"
+                            ng-options="option for option in ctrl.grantSvc.awardOptions.grantActionSetup"></select>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label" for="grantPackageCode">GRANT PACKAGE CODE</label>
+                    <select class="form-control input-sm" id="grantPackageCode" ng-model="ctrl.newGrant.grantPackageCode" element-modifier="inputValModifier"
+                            ng-options="option.value as option.value for option in ctrl.grantSvc.awardOptions.grantPackageCodes">
+                        <option value="">None</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label" for="specialInstructions">SPECIAL INSTRUCTIONS</label>
+                    <select class="form-control input-sm" id="specialInstructions" ng-model="ctrl.newGrant.specialInstructions"
+                            ng-options="option for option in ctrl.grantSvc.awardOptions.specialInstructions"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form form-group grants-multiselect">
+                    <label class="control-label" for="awardLabels">AWARD LABELS</label>
+                    <multiselect id="awardLabels" name="awardLabels" class="multiselect" ng-model="ctrl.newGrant.awardLabels"
+                                 options="item for item in ctrl.grantSvc.awardOptions.awardLabels"
+                                 selected-header="options selected" multiple="true"
+                                 enable-filter="true" filter-placeholder="Filter..">
+                    </multiselect>
+                </div>
+            </div>
+        </div>
+</div>

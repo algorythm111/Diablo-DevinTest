@@ -1,0 +1,23 @@
+﻿@{
+    ViewBag.Title = "Enrollments";
+    Layout = "~/Areas/Administration/Views/Shared/_EsppLayout.cshtml";
+}
+<div id="admin.esppEnrollments">
+    <div ng-controller="adminEsppEnrollmentsController as ctrl">
+
+        @*Directive controls list page*@
+        <list-page name="{{ctrl.pageName}}"
+                   datapager="ctrl.dataPager"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   selectedrows="selectedEsppEnrollments"
+                   spinnerstatus="ctrl.spinnerStatus"
+                   detailrelativeurl="ctrl.detailRelativeUrl"
+                   pagesource="ctrl.pageSource"                  
+                   enableserverfiltering="'true'"
+                   serverfilterpromise="ctrl.serverFilters">
+        </list-page>
+
+    </div>
+</div>
+

@@ -1,0 +1,96 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title" ng-if="ctrl.isCreatingNew">New Contribution</h3>
+    <h3 class="modal-title" ng-if="!ctrl.isCreatingNew">Contribution Details</h3>
+
+    <modal-alert class="borderless"></modal-alert>
+
+</div>
+<div class="modal-body" ng-form="contributionForm">
+
+    <treasure-overlay-spinner active="ctrl.isLoadingModal">
+
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="form-group">
+                    <label class="control-label profile-label" for="participants">PARTICIPANT</label>
+                    <input type="text"
+                           id="participants"
+                           required
+                           element-modifier="inputValModifier"
+                           ng-model="ctrl.participantSearchName"
+                           placeholder="Search Participant ID or Name"
+                           uib-typeahead="eq.id as eqhTypeAheadLabel(eq) for eq in ctrl.offeringPeriodsSvc.getContributionParticipantList($viewValue,ctrl.offeringPeriodsSvc.selectedOfferingPeriodId,ctrl.offeringPeriodsSvc.selectedPurchasePeriodId)"
+                           typeahead-loading="ctrl.loadingparticipant"
+                           typeahead-no-results="ctrl.noparticipantFound"
+                           typeahead-wait-ms="500"
+                           typeahead-min-length="1"
+                           typeahead-append-to-body="false"
+                           fixed-position-top="47"
+                           typeahead-select-on-blur="false"
+                           typeahead-on-select="ctrl.pickparticipant($item, $model, $label, $event)"
+                           typeahead-input-formatter="ctrl.participantTypeAheadFormat($model)"
+                           ng-focus="ctrl.isOnFocus = true"
+                           ng-blur="ctrl.resetToSuccessfulSearch()"
+                           class="form-control"
+                           tabindex="1"
+                           autofocus
+                           ng-if="ctrl.isParticipantEditable">
+                    <div ng-if="!ctrl.isParticipantEditable">
+                        {{ctrl.participantSearchName}}
+                        <i class="fa fa-pencil-square-o" aria-hidden="true" ng-click="ctrl.startEditingParticipant()"></i>
+                    </div>
+                    <div>
+                        <div ng-show="ctrl.isOnFocus && ctrl.loadingparticipant">
+                            <i class="fa fa-circle-o-notch fa-spin"></i> Searching For Participants...
+                        </div>
+                        <div ng-show="ctrl.isOnFocus && ctrl.noparticipantFound">
+                            <i class="glyphicon glyphicon-remove"></i> No Results Found
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row">
+
+            <div class="col-sm-12">
+                <div class="form-group">
+                    <label for="contributionDate" class="form-label">CONTRIBUTION DATE</label>
+                    <date-picker-input input-name="contributionDate" input-id="contributionDate" date-model="ctrl.contribution.contributionDate" is-required="true" date-change="ctrl.newGrantDateChanged()"></date-picker-input>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+
+            <div class="col-sm-12">
+                <div class="form-group">
+                    <label class="form-label" for="contributionType">CONTRIBUTION TYPE</label>
+                    <select class="form-control input-sm" id="contributionType" name="contributionType" element-modifier="inputValModifier" ng-model="ctrl.contribution.esppContributionType" required
+                            ng-options="option for option in ['Payroll','Lump Sum']"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+
+            <div class="col-sm-12">
+                <div class="form-group">
+                    <label class="form-label" for="amount">AMOUNT</label>
+                    <input type="number" class="form-control input-sm" id="amount" required ng-model="ctrl.contribution.amount"  min="0" value="0.00" step=".01" 
+                           ng-pattern="/^[0-9]+(\.[0-9]{1,2})?$/" custom-error="Input can only have maximum 2 decimals" />
+                </div>
+            </div>
+        </div>
+
+    </treasure-overlay-spinner>
+
+</div>
+
+<!-- modal footer -->
+<div class="modal-footer">
+        <button class="btn btn-primary" ng-click="ctrl.save()" ng-if="!ctrl.readOnlyUser" ng-disabled="ctrl.isLoadingModal">SAVE</button>
+
+        <button class="btn pull-right" ng-click="ctrl.cancel()">CANCEL</button>
+</div>

@@ -1,0 +1,327 @@
+﻿@using EM.UI.MVC.Helpers
+@using System.Configuration
+@model EM.UI.MVC.Models.Menus.NavigationViewModel
+
+@{
+    var environment = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ENV"]) ? ConfigurationManager.AppSettings["ENV"] : "";
+    var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ? 
+        "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
+    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+    var isEmProd = string.IsNullOrEmpty(environment);
+}
+
+<nav class="navbar navbar-default @colorScheme" ng-app="nav">
+    <div class="container-fluid" ng-controller="navController as ctrl">
+        @* header *@
+        <div class="navbar-header">
+            <div class="float-left">
+                <a class="navbar-brand header-branding-logo" href="">
+                    <img src="~/Content/assets/@companyName.ToLower()/logo.png"/>
+                </a>
+            </div>
+            @if (colorScheme.ToLower().Contains("non-prod"))
+            {
+                <div class="nav-env-label float-left"><span>@environment.ToUpper()</span></div>
+            }
+            <button ng-cloak type="button" class="navbar-toggle float-left top-buffer5" data-toggle="collapse" data-target=".navbar-collapse">
+                @foreach (var item in Model.NavigationLinks)
+            {
+                    <span class="icon-bar"></span>
+                }
+            </button>
+        </div>
+
+        @* actual nav items. *@
+
+        <div class="navbar-collapse collapse responsive-nav">
+
+            @* Dynamic menu items *@
+            <ul class="nav navbar-nav">
+               @foreach (var item in Model.NavigationLinks.Where(x => x.IsVisible))
+                {
+                    if (item.SubLinks.Count > 0)
+                    {
+                        <li class="dropdown">
+                            @if (Request.Url.ToString().Contains(item.Caption))
+                            {
+                                <a href="" class="navbar-item dropdown-toggle certent-navbar-active" role="button" data-toggle="dropdown">@item.Caption<span class="caret"></span></a>
+                            }
+                            else
+                            {
+                                <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">@item.Caption<span class="caret"></span></a>
+                            }
+                            <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow">
+                                @foreach (var childItem in item.SubLinks.Where(x => x.IsVisible))
+                                {
+                                    if (childItem.IsExternal)
+                                    {
+                                        <li><a href="@childItem.ExternalURL" target="_blank">@childItem.Caption</a></li>
+                                    }
+                                    else
+                                    {
+                                        if (Request.Url.ToString().ToUpper().Contains("/" + childItem.Caption.ToUpper() + "/"))
+                                        {
+                                            <li>
+                                                <a href='@string.Format("/em/{0}/{1}/{2}{3}", childItem.Area, childItem.Controller, childItem.Action, NgRouteHelper.AddNgLanding(childItem.Controller, Model.RoleId, Model.RoleName))'>@childItem.Caption</a>
+                                            </li>
+                                        }
+                                        else
+                                        {
+                                            <li>@Html.ActionLink(childItem.Caption, childItem.Action, childItem.Controller, new { Area = childItem.Area }, null)</li>
+                                        }
+                                    }
+                                }
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        if (item.IsVisible)
+                        {
+                            if (Request.Url.ToString().Contains(item.Caption))
+                            {
+                                <li>@Html.ActionLink(item.Caption, item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item certent-navbar-active" })</li>
+                            }
+                            else
+                            {
+                                <li>@Html.ActionLink(item.Caption, item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item" })</li>
+                            }
+                        }
+                    }
+
+                }
+            </ul>
+
+        </div>
+
+
+        @* Fixed menu items on the right *@
+        <ul class="nav navbar-nav nav-pills fixed-menu-items hidden-xs" ng-cloak>
+
+            <li ng-show="!ctrl.isSmallWindow">
+                <div class="search-box search-box-dropdown input-group" id="searchBox">
+                    <input type="text"
+                           ng-model="ctrl.searchText"
+                           placeholder=""
+                           uib-typeahead="result.displayValue as result.displayValue for result in ctrl.search($viewValue)"
+                           typeahead-loading="ctrl.searchSvc.isLoading"
+                           typeahead-no-results="ctrl.searchSvc.noResultsFound"
+                           typeahead-wait-ms="500"
+                           typeahead-min-length="2"
+                           typeahead-append-to-body="true"
+                           typeahead-select-on-blur="false"
+                           typeahead-on-select="ctrl.pickSearchResult($item, $model, $label, $event)"
+                           class="form-control"
+                           tabindex="1"
+                           typeahead-focus-first="false">
+                    @if (isEmProd)
+                    {
+                        <div class="input-group-addon search-box-input-btn">
+                            <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
+                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@companyName.ToLower()/icon-search.svg" alt="search" class="search-icon"
+                                 onmouseover="this.src = '/em/Content/assets/@companyName.ToLower()/icon-search-on.svg'" onmouseout="this.src = '/em/Content/assets/@companyName.ToLower()/icon-search.svg'" />
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="input-group-addon search-box-input-btn">
+                            <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
+                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@companyName.ToLower()/icon-search-on.svg" alt="search" class="search-icon" />
+                        </div>
+                    }
+
+                </div>
+
+            </li>
+
+            <li ng-show="ctrl.isSmallWindow">
+
+                @if (isEmProd)
+                {
+                    <div class="nav-search-icon-no-input" ng-if="!ctrl.shouldShowInputBox">
+                        <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
+                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@companyName.ToLower()/icon-search.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()"
+                             onmouseover="this.src = '/em/Content/assets/@companyName.ToLower()/icon-search-on.svg'" onmouseout="this.src = '/em/Content/assets/@companyName.ToLower()/icon-search.svg'" />
+
+                    </div>
+                }
+                else
+                {
+                    <div class="nav-search-icon-no-input" ng-if="!ctrl.shouldShowInputBox">
+                        <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
+                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@companyName.ToLower()/icon-search-on.svg" ng-click="ctrl.clearSearchText()" alt="search" class="search-icon" />
+                    </div>
+                }
+
+                    <div class="search-box search-box-dropdown input-group" id="searchBox" ng-if="ctrl.shouldShowInputBox">
+                        <input type="text"
+                               ng-model="ctrl.searchText"
+                               placeholder=""
+                               uib-typeahead="result.displayValue as result.displayValue for result in ctrl.searchSvc.search($viewValue)"
+                               typeahead-loading="ctrl.searchSvc.isLoading"
+                               typeahead-no-results="ctrl.searchSvc.noResultsFound"
+                               typeahead-wait-ms="500"
+                               typeahead-min-length="2"
+                               typeahead-append-to-body="true"
+                               typeahead-select-on-blur="false"
+                               typeahead-on-select="ctrl.pickSearchResult($item, $model, $label, $event)"
+                               class="form-control"
+                               tabindex="1"
+                               typeahead-focus-first="false">
+
+                    @if (isEmProd)
+                    {
+                        <div class="input-group-addon search-box-input-btn">
+                            <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
+                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@companyName.ToLower()/icon-search.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()"
+                                 onmouseover="this.src = '/em/Content/assets/@companyName.ToLower()/icon-search-on.svg'" onmouseout="this.src = '/em/Content/assets/@companyName.ToLower()/icon-search.svg'" />
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="input-group-addon search-box-input-btn">
+                            <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
+                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@companyName.ToLower()/icon-search-on.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()" />
+                        </div>
+                    }
+
+                    </div>
+
+            </li>
+
+            @* Notifications *@
+            <li class="dropdown">
+                <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
+                    @if (isEmProd)
+                    {
+                        <img ng-if="ctrl.pendingApprovals &gt; 0" src="/em/Content/assets/certent/icon-alert-copy.svg" alt="alert-on" />
+                        <img ng-if="ctrl.pendingApprovals === 0" src="/em/Content/assets/certent/icon-alert.svg" alt="alert-normal"
+                             onmouseover="this.src='/em/Content/assets/certent/icon-alert-hover.svg'" onmouseout="this.src='/em/Content/assets/@companyName.ToLower()/icon-alert.svg'" />
+                    }
+                    else
+                    {
+                        <img ng-if="ctrl.pendingApprovals &gt; 0" src="/em/Content/assets/certent/icon-alert-copy-white.svg" alt="alert-on" />
+                        <img ng-if="ctrl.pendingApprovals === 0" src="/em/Content/assets/certent/icon-alert-hover.svg" alt="alert-normal" />
+                    }
+                </a>
+                <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" ng-if="ctrl.pendingApprovals > 0">
+                    <li>
+                        <a href="/em/Administration/Status/Index">
+                            <span class="icon">You have exercises requiring approval</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            @* Help *@
+            <li class="dropdown">
+                <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
+                    @if (isEmProd)
+                    {
+                        <img src="/em/Content/assets/certent/icon-help.svg" alt="help"
+                             onmouseover="this.src='/em/Content/assets/certent/icon-help-on.svg' " onmouseout="this.src ='/em/Content/assets/@companyName.ToLower()/icon-help.svg'" />
+                    }
+                    else
+                    {
+                        <img src="/em/Content/assets/certent/icon-help-on.svg" alt="help" />
+                    }
+                </a>
+                <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" aria-labelledby="simple-dropdown">
+                    <li ng-if="[250].indexOf(ctrl.profileState.storage.roleId) <= -1">
+                        <a ng-click="ctrl.currentContextHelp();" rel="noopener">
+                            <span class="icon">Help</span>
+                        </a>
+                    </li>
+                    @if (companyName.ToLower() != "baml")
+                    {
+                        <li>
+                            <a ng-click="ctrl.showHelp('@Url.Action("Netsuite", "Header")')">
+                                <span class="icon">Support</span>
+                            </a>
+                        </li>
+                    }
+                    <li ng-if="false">
+                        <a href="">
+                            <span class="icon">Training</span>
+                        </a>
+                    </li>
+                    <li ng-if="false">
+                        <a href="">
+                            <span class="icon">Community</span>
+                        </a>
+                    </li>
+                    @*<li> comment it out for now for screenshot and video
+                        <a href="" ng-click="ctrl.showTour()">
+                            <span class="icon">Quick Tour</span>
+                        </a>
+                    </li>*@
+                    <li ng-if="false">
+                        <a href="">
+                            <span class="icon">Contact Us</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            @* Account *@
+            <li class="dropdown">
+                <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
+                    @if (isEmProd)
+                    {
+                        <img src="/em/Content/assets/certent/icon-user.svg" alt="user"
+                             onmouseover="this.src = '/em/Content/assets/certent/icon-user-on.svg'" onmouseout="this.src = '/em/Content/assets/@companyName.ToLower()/icon-user.svg'" />
+                    }
+                    else
+                    {
+                        <img src="/em/Content/assets/certent/icon-user-on.svg" alt="user" />
+                    }
+                </a>
+                <ul class="dropdown-menu pull-right dropdown-menu-custom panel panel-default dropdown-menu-custom-rightarrow" aria-labelledby="simple-dropdown">
+                    <li ng-if="false">
+                        <a href="">
+                            <span class="icon">Notification Settings</span>
+                        </a>
+                    </li>
+                    <li ng-if="ctrl.multiples.hasMultipleRoles || ctrl.multiples.hasMultipleCompanies" ng-cloak>
+                        <a href="@Url.Action("SignInProfile", "Account", new {area = ""})">
+                            <span class="icon">Switch Profile</span>
+                        </a>
+                    </li>
+                    <li ng-if="false" ng-cloak>
+                        <a href="@Url.Action("SignInProfile", "Account", new {area = ""})#/companySelection">
+                            <span class="icon">Switch Company</span>
+                        </a>
+                    </li>
+                    <li ng-if="ctrl.showChangePasswordLink">
+                        <a ng-click="ctrl.showChangePassword()">
+                            <span class="icon">Change Password</span>
+                        </a>
+                    </li>
+                    <li ng-if="ctrl.showClassicExperienceSwitcher">
+                        <a ng-click="ctrl.goToLegacy()">
+                            <span class="icon">Classic Experience</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a ng-click="ctrl.logout()">
+                            <span class="icon">Logout</span>
+                        </a>
+
+                    </li>
+                </ul>
+
+            </li>
+
+            <li ng-cloak>
+                <div class="navbar-company-name">
+                    <p>{{::ctrl.companyName}}</p>
+
+
+                </div>
+            </li>
+
+        </ul>
+    </div>
+</nav>

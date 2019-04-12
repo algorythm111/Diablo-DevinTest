@@ -1,0 +1,21 @@
+﻿using System;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Interfaces.Validation;
+using FluentValidation;
+
+namespace EM.BusinessLogic.Awards.Validation
+{
+    public class StockOptionValidator<T> : BaseAwardValidator<T> where T : StockOption
+    {
+        public StockOptionValidator(IAwardValidationRepository repo) : base(repo)
+        {
+            RuleFor(x => x.SharesGranted).GreaterThan(0).When(x => x.Id == 0);
+            RuleFor(x => x.SharesGranted).LessThanOrEqualTo(999999999999);
+            RuleFor(x => x.OptionExpirationDate).NotEmpty().When(x => x.Id == 0 && x.GrantIdModified > 0); // specific for cancel/replace
+            RuleFor(x => x.GrantPrice).NotEmpty().WithMessage("Grant price must be greater than zero");
+            RuleFor(x => x.GrantPrice).LessThanOrEqualTo(999999);
+
+        }
+        
+    }
+}

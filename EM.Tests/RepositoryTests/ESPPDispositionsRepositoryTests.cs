@@ -1,0 +1,113 @@
+﻿using System;
+using System.Linq;
+using EM.Entities.Repositories;
+using EM.Tests.DataGeneration;
+using Xunit;
+using EM.BusinessLogic.ESPP;
+using System.Collections.Generic;
+
+namespace EM.Tests.RepositoryTests
+{
+    public class ESPPDispositionsRepositoryTests : BaseTest
+    {
+        [Fact]
+        public void GetEsppDispositionsListforSeqNumber()
+        {
+            int companyid = 106371;
+
+            var esppDispositions = EsppDispositionsRepository.GetEsppDispositions(companyid);
+
+            Assert.Equal(true, esppDispositions.Any(x => x.DispositionSequenceNumber == 2858));
+            Assert.Equal(true, esppDispositions.Any(x => x.DispositionSequenceNumber == 80452));
+            Assert.Equal(false, esppDispositions.Any(x => x.DispositionSequenceNumber == 1234));
+
+        }
+
+        
+        [Fact]
+        public void GetEsppDisposition()
+        {
+            int companyId = 106371;
+            int dispositionId = 4180;
+            var esppDisposition = EsppDispositionsRepository.GetEsppDisposition(companyId, dispositionId);
+
+            Assert.True(esppDisposition.DispositionSequenceNumber == 2858);
+            Assert.True(esppDisposition.Shares == 100);
+        }
+
+        [Fact]
+        public void GetPurchaseLots1()
+        {
+            int companyId = 106371;
+            int eqhId = 542067;
+            DateTime dispositionDt = DateTime.Now;
+            int dispositionId = 4180;
+
+            var lots = EsppDispositionsRepository.GetPurchaseLots(companyId, eqhId, dispositionDt, dispositionId);
+
+            Assert.Equal(2, lots.Count);
+        }
+
+        [Fact]
+        public void GetPurchaseLots2()
+        {
+            int companyId = 106371;
+            int eqhId = 542067;
+            DateTime dispositionDt = DateTime.Now;
+            int dispositionId = 70807;
+
+            var lots = EsppDispositionsRepository.GetPurchaseLots(companyId, eqhId, dispositionDt, dispositionId);
+
+            Assert.Equal(0, lots.Count);
+        }
+
+        [Fact]
+        public void SaveDisposition()
+        {
+            int companyId = 106371;
+            int dispositionId = 4180;
+            int userId = 1;
+            var esppDisposition = EsppDispositionsRepository.GetEsppDisposition(companyId, dispositionId);
+
+            esppDisposition.Shares = 120;
+
+            foreach (var lot in esppDisposition.DispositionPurchaseLots)
+            {
+                lot.LotShares = 60;
+            }
+
+            var result = EsppDispositionsRepository.SaveEsppDisposition(userId, esppDisposition);
+
+        }
+
+        [Fact]
+        public void GetEsppDispositionsByEquityHolderIdTest()
+        {
+            int companyid = 117012;
+            int equityHolderId = 3115735;
+            ESPPDisposition esppDisposition = null;
+            ESPPDispositionPurchaseLot purchaseLot = null;
+            var esppDispositions = EsppDispositionsRepository.GetEsppDispositionsByEquityHolderId(companyid, equityHolderId);
+            if (esppDispositions != null)
+            {
+                esppDisposition = esppDispositions.FirstOrDefault(x => x.DispositionId == 56205);
+                if (esppDisposition != null)
+                {
+                    purchaseLot = esppDisposition.DispositionPurchaseLots.FirstOrDefault(x => x.Id == esppDisposition.DispositionPurchaseLots.Max(y => y.Id));
+                }
+            }
+            Assert.NotNull(esppDispositions);
+            Assert.True(esppDispositions.Count > 0);
+            Assert.NotNull(esppDisposition);
+            Assert.NotNull(purchaseLot);
+        }
+
+        //TODO :  create the delete test
+        public void DeleteEsppDisposition()
+        {
+            //var generator = new ESPPGenerator(EsppDispositionsRepository);
+            //TODO:  create a disposition first and then test the delete on it. 
+            //EsppDispositionsRepository.DeleteEsppDisposition(dispositionId);
+        }
+    }
+}

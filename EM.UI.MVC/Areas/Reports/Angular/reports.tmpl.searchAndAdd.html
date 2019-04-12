@@ -1,0 +1,14 @@
+﻿<div class="input-group report-searchAndAdd" ng-click="vm.openModal()">
+
+    <input type="text" 
+           class="form-control 
+           input-sm" 
+           onkedown="return false" 
+           id="{{::vm.inputId}}" 
+           name="{{::vm.inputName}}" 
+           value="{{vm.selectedItemNumber}} items selected"  />
+
+    <span class="input-group-addon report-searchAndAdd-btn">
+        <span class="fa fa-search-plus" aria-hidden="true"></span>
+    </span>
+</div>

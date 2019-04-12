@@ -1,0 +1,33 @@
+﻿@using System.Web.Optimization
+@{
+    Layout = "~/Views/Shared/_LegacyLayoutDynamicMenu.cshtml";
+}
+
+@* THIS CODE IS IN PRODUCTION - DO NOT MODIFY!!!
+    There is an alternate login sequence with a new UI that will be released Summer 2016 *@
+
+<!-- #region Section Redefinitions -->
+@section AddStyles {
+    @RenderSection("AddStyles", required: false)
+}
+@section AddHeadScripts {
+    @* Angular reference in the HEAD to avoid
+        issues with angular elements not rendering nicely before Angular is loaded*@
+    @Scripts.Render("~/bundles/angular")
+    @RenderSection("AddHeadScripts", required: false)
+}
+@section AddScripts {
+    @Scripts.Render("~/bundles/angularLibraries")
+    @RenderSection("AddScripts", required: false)
+}
+
+<!-- #endregion Section Redefinitions -->
+<!-- #region BODY -->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            @RenderBody()
+        </div>
+    </div>
+</div>
+<!-- #endregion BODY -->

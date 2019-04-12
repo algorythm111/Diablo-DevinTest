@@ -1,0 +1,29 @@
+﻿@using System.Configuration
+@using System.Web.Optimization
+@{
+    Layout = "~/Views/Shared/_BaseLayout.cshtml";
+}
+
+@section AddStyles {
+    @Html.Partial("_AntiClickjacking")
+    @RenderSection("AddStyles", required: false)
+}
+@section AddHeadScripts {
+    @Scripts.Render("~/bundles/angular")
+    @RenderSection("AddHeadScripts", required: false)
+}
+@section AddScripts {
+    @Scripts.Render("~/bundles/angularLibraries")
+    @Scripts.Render("~/bundles/bootstrap") @* Needed until we replace the navbar with angularized version *@
+    @Scripts.Render("~/bundles/app")
+    @Scripts.Render("~/bundles/js/contivio")
+    @Scripts.Render("~/bundles/js/pendo")
+    @Scripts.Render("~/bundles/js/totango") 
+    @RenderSection("AddScripts", required: false)
+}
+
+
+
+@{Html.RenderAction("Navigation", "Header", new { Area = "" });}
+@RenderBody()
+

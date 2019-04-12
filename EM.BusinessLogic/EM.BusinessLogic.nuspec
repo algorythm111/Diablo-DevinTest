@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package>
+  <metadata>
+    <id>EM.BusinessLogic</id>
+    <version>1.0.0.0</version>
+    <title>EM BusinessLogic</title>
+    <authors>Certent Inc.</authors>
+    <owners>Certent Inc.</owners>
+    <licenseUrl>http://www.certent.com/</licenseUrl>
+    <projectUrl>http://www.certent.com/</projectUrl>
+    <iconUrl>https://packages.disclosurenet.com:442/CertentPackage.png</iconUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>EM BusinessLogic</description>
+    <releaseNotes>Package that contains EM Business Logic.</releaseNotes>
+    <copyright>Copyright 2019</copyright>
+    <tags>EM BusinessLogic</tags>
+  </metadata>
+  <files>
+    <file src="EM.BusinessLogic.dll" target="lib\net45\EM.BusinessLogic.dll" />
+    <file src="EM.BusinessLogic.pdb" target="lib\net45\EM.BusinessLogic.pdb" />
+  </files>
+</package>

@@ -1,0 +1,50 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using EM.Entities.Companies;
+using EM.Entities.Lookups;
+
+namespace EM.Entities.ESPP
+{
+    [Table("ESPP_FORFEITURE_EXP_PERCENTAGE")]
+    public partial class ESPP_FORFEITURE_EXP_PERCENTAGE
+    {
+        [Key]
+        public decimal FORFEITUREEXPPCTID { get; set; }
+
+        public DateTime ASOFDATE { get; set; }
+
+        public decimal? COMPANYID { get; set; }
+
+        public decimal? EXPERIENCEGROUPID { get; set; }
+
+        public decimal? PPMONTHS { get; set; }
+
+        public decimal? STATISTICALFORFEITUREPCT { get; set; }
+
+        public decimal? FORFEITUREPCT { get; set; }
+
+        public DateTime? LASTMODDATETIME { get; set; }
+
+        public decimal? LASTMODUSERID { get; set; }
+
+        [StringLength(1)]
+        public string ALLEXPERIENCEGROUPS { get; set; }
+
+        [StringLength(1)]
+        public string ALLPPMONTHS { get; set; }
+
+        public DateTime? BEGINDATE { get; set; }
+
+        public decimal? SAMPLEYEARS { get; set; }
+
+        public decimal? AWARDID { get; set; }
+
+        [StringLength(5)]
+        public string AWARDTYPE { get; set; }
+
+        public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
+
+        public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
+    }
+}

@@ -1,0 +1,49 @@
+﻿<!-- bulk edit header -->
+<div class="modal-header">
+    <h3 class="modal-title">Send Notification to Not Accepted</h3>
+</div>
+
+<!-- bulk edit body -->
+<div class="modal-body" ng-form="emailForm">
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="fromAddress">FROM EMAIL ADDRESS</label>
+                <input class="form-control input-sm" type="email" id="fromAddress" name="fromAddress" required element-modifier="inputValModifier" ng-model="ctrl.ogcNotification.fromEmailAddress"/>
+            </div>
+        </div>
+    </div>
+
+    <br/>
+
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="subject">SUBJECT</label>
+                <input class="form-control input-sm" type="text" maxlength="200" id="subject" name="subject" required element-modifier="inputValModifier" ng-model="ctrl.ogcNotification.subject" />
+            </div>
+        </div>
+    </div>
+
+    <br/>
+
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <label class="control-label" for="emailText">ENTER EMAIL TEXT</label>
+                <textarea rows="8" class="form-control input-sm" name="emailText" id="emailText"
+                          ng-model="ctrl.ogcNotification.emailBody"></textarea>
+                <p class="input-sm pull-right" ng-style="ctrl.ogcNotification.emailBody.length > 1000 && {'color': 'red'}">{{ctrl.ogcNotification.emailBody.length}}/1000 chars.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- bulk edit footer -->
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.sendEmail()"
+            ng-disabled="emailForm.$error.required || ctrl.ogcNotification.emailBody.length > 1000">
+        Send
+    </button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>

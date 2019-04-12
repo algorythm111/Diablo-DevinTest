@@ -1,0 +1,201 @@
+﻿(function() {
+
+    angular
+   .module('settings.util')
+   .config(routeConfig);
+
+    routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
+    function routeConfig($stateProvider, $urlRouterProvider) {
+
+        // default route
+        //ESPP role only has Importer template tab
+        if (userProfile.roleId === 23 || userProfile.roleId === 30741) {
+            $urlRouterProvider.when('', 'ImporterTemplates');
+        }
+        else {
+            $urlRouterProvider.when('', 'UserAccounts');
+        }
+
+        currentContext.set("SETTINGS.UTILITIES");
+        $stateProvider.state('UserAccounts', {
+            url: '/UserAccounts',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/settings.util.tmpl.useraccounts.html',
+            controller: 'settingsUserAccountDetailsListController as ctrl',
+            onEnter: function () {
+                var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf("SETTINGS.UTILITIES.USERACCOUNTS") >= 0) {
+                    currentContext.set('SETTINGS.UTILITIES.USERACCOUNTS');
+                } /// we have to do this for em test drive role.
+            }
+        });
+
+        $stateProvider.state('LookupTables', {
+            url: '/LookupTables',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/Lookups/settings.util.tmpl.lookuptables.html',
+            controller: 'settingsLookupCategoryListController as ctrl',
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.LOOKUPTABLES');
+            }
+        });
+
+        $stateProvider.state('LookupTables.Details',
+        {
+            url: '/Details/:id',
+            views : {
+                "main@LookupTables": {
+                        templateUrl:
+                            '/EM/Areas/Settings/Angular/Utilities/Lookups/settings.util.tmpl.lookkupdetails.html',
+                        controller: 'settingsLookupDetailsController as ctrl'
+                    }
+            }
+        });
+
+        $stateProvider.state('LookupTables.ExchangeRates',
+        {
+            url: '/Rates',
+            views : {
+                "main@LookupTables": {
+                        templateUrl:
+                            '/EM/Areas/Settings/Angular/Utilities/Lookups/settings.util.tmpl.lookup.exchange.rates.html',
+                        controller: 'settingsLookupExchangeRatesController as ctrl'
+                    }
+            }
+        });
+
+        $stateProvider.state('LookupTables.ExchangeRates.Details',
+        {
+            url: '/Details',
+            params : { state: 'new', date: null },
+            views: {
+                "main@LookupTables": {
+                    templateUrl:
+                        '/EM/Areas/Settings/Angular/Utilities/Lookups/settings.util.tmpl.lookup.exchange.ratesdetails.html',
+                    controller: 'settingsLookupExchangeRatesDetailsController as ctrl'
+                }
+            }
+        });
+
+        $stateProvider.state('TaxItems', {
+            url: '/TaxItems',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/Taxitems/settings.util.taxitems.tmpl.taxitems.html',
+            controller: 'utilTaxItemsListController as ctrl',
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.TAXITEMS');
+            }
+        });
+
+        $stateProvider.state('TaxItems.Details',
+        {
+            url: '/Details/:id',
+            views: {
+                "main@TaxItems": {
+                    templateUrl: '/EM/Areas/Settings/Angular/Utilities/Taxitems/settings.util.taxitems.tmpl.taxitemsdetail.html',
+                    controller: 'settingsUtilTaxItemDetailController as ctrl'
+
+                }
+            }
+        });
+
+        $stateProvider.state('TaxItems.Transactions',
+        {
+            url: '/Transactions',
+            views: {
+                "main@TaxItems": {
+                    templateUrl:
+                        '/EM/Areas/Settings/Angular/Utilities/Taxitems/settings.util.taxitems.tmpl.taxitemtransactions.html',
+                    controller: 'settingsUtilTaxItemTransactionsController as ctrl'
+                }
+            }
+        });
+
+        $stateProvider.state('VestingTemplates', {
+            url: '/VestingSchedules',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.tmpl.vestingtemplates.html',
+            controller: 'settingsVestingTemplateListController as ctrl',
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.VESTINGSCHEDULES');
+            }
+        });
+
+
+        $stateProvider.state('VestingTemplates.Details',
+        {
+            url: '/Details/:id',
+            views: {
+                "main@VestingTemplates": {
+                    templateUrl:
+                        '/EM/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.tmpl.vestingtemplatedetails.html',
+                    controller: 'settingsVestingTemplateDetailsController as ctrl'
+                }
+            }
+        });
+
+
+        $stateProvider.state('PerformanceCycles', {
+            url: '/PerformanceCycles',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/PerformanceCycles/settings.util.tmpl.perfcycles.html',
+            controller: 'settingsPerformanceCycleController as ctrl',
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.PERFORMANCECYCLES');
+            }
+        });
+
+        $stateProvider.state('PerformanceCycles.Details',
+        {
+            url: '/Details/:id',
+            views: {
+                "main@PerformanceCycles": {
+                    templateUrl:
+                        '/EM/Areas/Settings/Angular/Utilities/PerformanceCycles/settings.util.tmpl.perfcycleDetail.html',
+                    controller: 'settingsPerfcycleDetailController as ctrl'
+                }
+            }
+        });
+
+        $stateProvider.state('PerformanceCycles.newPerfcycle',
+        {
+            url: '/NewPerfcycle',
+            views: {
+                "main@PerformanceCycles": {
+                    templateUrl:
+                        '/EM/Areas/Settings/Angular/Utilities/PerformanceCycles/settings.util.tmpl.newPerfcycle.html',
+                    controller: 'settingsNewPerformanceCycleController as ctrl'
+                }
+            }
+        });
+
+        $stateProvider.state('Dividends', {
+            url: '/Dividends',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/Dividends/settings.util.tmpl.dividends.html',
+            controller: 'settingsUtilitiesDividendsListController as ctrl',
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.DIVIDENDS');
+            }
+        });
+
+        $stateProvider.state("Dividends.NewDividend",
+        {
+            url: "/NewDividend",
+            views: {
+                "main@Dividends": {
+                    templateUrl:
+                        "/EM/Areas/Settings/Angular/Utilities/Dividends/settings.util.tmpl.createDividend.html",
+                    controller: "settingsUtilitiesCreateDividend as ctrl"
+                }
+            }
+        });
+
+        $stateProvider.state("ImporterTemplates",
+        {
+            url: "/ImporterTemplates",
+            templateUrl:
+                "/EM/Areas/Settings/Angular/Utilities/ImporterTemplates/settings.util.importertemplates.tmpl.list.html",
+            controller: "settingsUtilitiesImporterTemplatesListController as ctrl",
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.IMPORTERTEMPLATES');
+            }
+        });
+ 
+    }
+
+})();

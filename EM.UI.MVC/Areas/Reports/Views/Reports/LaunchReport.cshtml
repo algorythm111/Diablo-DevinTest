@@ -1,0 +1,319 @@
+﻿@{
+    ViewBag.Title = "Launch Report";
+    Layout = "~/Areas/Reports/Views/Shared/_ReportLayout.cshtml";
+}
+@*<script type="text/javascript">
+    console.log('ActuateUrL','@ConfigurationManager.AppSettings["ActuateJSApiURL"]');
+</script>*@
+@*<script src='@ConfigurationManager.AppSettings["ActuateJSApiURL"]'></script>*@
+<div id="reports">
+    <div ng-controller="launchReportController as ctrl">
+    <div class="container-fluid title-bar-container" ng-cloak>
+        <div class="row title-bar static-first-row">
+            <div class="col-sm-6">
+                <h1>
+                    <a class="disabled-gray" href="@Url.Action("Index", "Reports")">Reports</a>
+                    <i class="fa fa-angle-right disabled-gray"></i>
+                    <span ng-hide="ctrl.reportService.isInitialized.initialized">Loading...</span>
+                    <span class="ng-cloak">{{ctrl.reportService.report.name}}</span>
+                    <i ng-class="{'fa fa-star fa-icon-favorite': ctrl.reportService.report.isFavorite, 'fa fa-star-o': !ctrl.reportService.report.isFavorite}" ng-click="ctrl.favoriteClick()" ng-show="ctrl.reportService.isInitialized.initialized"></i>
+                </h1>
+            </div>
+
+            <div class="col-sm-offset-2 col-sm-2 align-right">
+                <i class="fa fa-eye fa-2x report-icon-quicklook" aria-hidden="true" ng-click="ctrl.quickLook()"><a href="#"></a></i>
+                <span class="quicklook-text" ng-click="ctrl.quickLook()">Quick Look</span>
+            </div>
+
+            <div class="col-sm-2">
+                    
+                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg">
+                    </actions-dropdown>
+
+                <div class="hidden" class="btn-group" ng-class='{open: open}'>
+                    <button class="btn btn-primary">ACTIONS</button>
+                    <button class="btn btn-primary dropdown-toggle" data-toggle="dropdown" ng-click='open=!open'>
+                        <span class="caret"></span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a href="#" ng-click="ctrl.runStandard()">RUN STANDARD REPORT</a></li>
+                        <li><a href="#" ng-click="ctrl.runInteractive()">RUN INTERACTIVE REPORT</a></li>
+                        <li><a href="#" ng-click="ctrl.runHandsFree()">RUN HANDS-FREE</a></li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="container static-second-row report-text-down-7" ng-cloak>
+        <div class="row">
+            <div class="col-sm-6 col-sm-offset-3">
+                <form-alert class="borderless"></form-alert>
+            </div>
+        </div>
+    </div>
+
+        <div class="row-spacer"></div>
+
+        <div class="container ng-cloak static-tabless-header-view-container" ng-form="launchReportForm">
+            <treasure-overlay-spinner active="!ctrl.reportService.isInitialized.initialized">
+              
+                <div class="row">
+                    <div class="col-sm-12">
+                        
+                        <!-- Run Report Section -->
+                        <div class="card card-default">
+
+                            <div class="card-heading">Run Report</div>
+
+                            <div class="card-body">
+
+                                <div class="row">
+                                    @*<div ng-if="ctrl.reportService.options.fiscalPeriods.length > 0" class="col-sm-12">
+                                        <div class="row">
+                                            <div class="col-sm-8 col-sm-offset-4">
+                                                <label class="control-label">Fiscal Periods</label>
+                                            </div>
+                                            <div class="col-sm-2 col-sm-offset-4">
+                                                <div class="form form-group">
+                                                    <label class="control-label">From:</label>
+                                                    <select name="fiscalPeriods" ng-model="ctrl.reportService.fromFiscalPeriodSelected" class="form-control input-sm"
+                                                            id="fiscalPeriods" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateReportDatesWithFiscalPeriods()"
+                                                            ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-2">
+                                                <div class="form form-group">
+                                                    <label class="control-label">To:</label>
+                                                    <select name="fiscalPeriods2" ng-model="ctrl.reportService.toFiscalPeriodSelected" class="form-control input-sm"
+                                                            id="fiscalPeriods2" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateToReportDateWithFiscalPeriod()"
+                                                            ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>*@
+                                    <div ng-repeat="(i,filter) in ctrl.reportService.reportFilterObj.filters track by filter.filterName">
+                                        <div ng-if="$index === 1 && ctrl.reportService.options.fiscalPeriods.length > 0">
+                                            <div class="col-sm-4">
+                                                <div class="form form-group">
+                                                    <label class="control-label">FISCAL PERIODS:</label>
+                                                    <div class="row">
+
+                                                        <div class="col-sm-1 report-fiscal-periods-from">From:</div>
+                                                        <div class="col-sm-5">
+                                                            <select name="fiscalPeriods" ng-model="ctrl.reportService.fromFiscalPeriodSelected" class="form-control input-sm"
+                                                                    id="fiscalPeriods" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateReportDatesWithFiscalPeriods()"
+                                                                    ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>                                                        </div>
+                                                        <div class="col-sm-1 report-fiscal-periods-to">To:</div>
+                                                        <div class="col-sm-5 pull-left">
+                                                            <select name="fiscalPeriods2" ng-model="ctrl.reportService.toFiscalPeriodSelected" class="form-control input-sm"
+                                                                    id="fiscalPeriods2" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateToReportDateWithFiscalPeriod()"
+                                                                    ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div ng-if="filter.filterType === 'CheckboxDropDown'">
+                                            <div class="col-sm-4">
+                                                <div class="form form-group report-multiselect-group">
+                                                    <label class="control-label">{{filter.filterName | uppercase}}</label>
+                                                    <multiselect class="multiselect" ng-model="filter.selectedFilterItems"
+                                                                 options="p.id as p.value for p in filter.reportFilterItems" show-all="filter.reportFilterItems[0].isSelected !== true"
+                                                                 header="-- All --" selected-header="options selected" multiple="true" complex-models="true"
+                                                                 enable-filter="true" filter-placeholder="Filter..">
+                                                    </multiselect>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div ng-if="filter.filterType === 'SearchAndAdd'">
+                                            <div class="col-sm-4">
+                                                <div class="form form-group">
+
+                                                    <label class="control-label" for="{{::filter.filterName}}">{{::filter.filterName | uppercase}}</label>
+                                                    <search-and-add item-list="filter.reportFilterItems" preselected-items="filter.selectedFilterItems" grid-header="{{::filter.gridHeader}}"
+                                                                    input-id="{{::filter.filterName}}" input-name="{{::filter.filterName}}" modal-name="{{::filter.filterName}}"></search-and-add>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div ng-if="filter.filterType === 'Text'">
+                                            <div class="col-sm-4">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="{{filter.filterName}}txt">{{filter.filterName | uppercase}}</label>
+                                                    <input type="text" class="form-control input-sm" name="{{filter.filterName}}txt" id="{{filter.filterName}}txt"
+                                                           element-modifier="inputValModifier" ng-model="filter.selectedFilterItems"/>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div ng-if="filter.filterType === 'DateRange' && filter.filterCode !== 'ReportDateRange'">
+                                            <div class="col-sm-4">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="{{filter.filterName}}">{{filter.filterName | uppercase}}</label>
+                                                    <date-range from-id="{{filter.filterType}}From-{{filter.filterCode}}" from-name="{{filter.filterType}}From-{{filter.filterCode}}" from-date="filter.reportFilterItems[0].value" is-required="filter.filterName === 'Report Date Range:'"
+                                                                to-id="{{filter.filterType}}To-{{filter.filterCode}}" to-name="{{filter.filterType}}To-{{filter.filterCode}}" to-date="filter.reportFilterItems[1].value">
+                                                    </date-range>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div ng-if="filter.filterType === 'DateRange' && filter.filterCode === 'ReportDateRange'">
+                                            <div class="col-sm-offset-4 col-sm-8">
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form form-group">
+                                                            <label class="control-label" for="{{filter.filterName}}">{{filter.filterName | uppercase}}</label>
+                                                            <date-range from-id="{{filter.filterType}}From-{{filter.filterCode}}" from-name="{{filter.filterType}}From-{{filter.filterCode}}" from-date="filter.reportFilterItems[0].value" is-required="filter.filterName === 'Report Date Range:'"
+                                                                        to-id="{{filter.filterType}}To-{{filter.filterCode}}" to-name="{{filter.filterType}}To-{{filter.filterCode}}" to-date="filter.reportFilterItems[1].value">
+                                                            </date-range>
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div ng-if="filter.filterType === 'Checkbox'">
+                                            <div class="col-sm-4">
+                                                <!-- TODO: needs model wiring -->
+                                                <div class="checkbox checkbox-primary">
+                                                    <input type="checkbox" id="{{filter.filterName}}cb" ng-model="filter.selectedFilterItems">
+                                                    <label class="control-label" for="{{filter.filterName}}cb">{{filter.filterName}}</label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div ng-if="filter.filterType === 'RadioList'">
+                                            <div class="col-sm-4">
+                                                <div class="form form-group report-multiselect-group">
+                                                    <label class="control-label">{{filter.filterName | uppercase}}</label>
+                                                    <multiselect class="multiselect" ng-model="filter.selectedFilterItems"
+                                                                 options="p.id as p.value for p in filter.reportFilterItems"
+                                                                 enable-filter="true" selected-header="options selected" multiple="false" complex-models="true">
+                                                    </multiselect>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div ng-if="filter.filterType === 'DropDown'">
+                                            <div class="col-sm-4">
+                                                <filter-dropdown filter-name="{{filter.filterName}}"
+                                                                 model="filter.selectedFilterItems"
+                                                                 options="filter.reportFilterItems"
+                                                                 select-change="ctrl.dropDownSelectChange(filter.filterName, filter.selectedFilterItems)">
+                                                            
+                                                </filter-dropdown>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-2 pull-right">
+                                        <label></label>
+                                        <div class="form form-group">
+                                            <div class="checkbox checkbox-primary">
+                                                <input type="checkbox" name="isSummary" id="isSummary" element-modifier="inputValModifier"
+                                                       ng-model="ctrl.reportService.reportFilterObj.isSummary" />
+                                                <label class="control-label" for="isSummary"> RUN AS SUMMARY ONLY </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Save Report Parameters -->
+                        <div class="card card-default">
+                            <div class="card-heading">Save Report Parameters</div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-sm-4">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="criteriaid">CRITERIA</label>
+                                            <select name="criteria" ng-model="ctrl.reportService.selectedCriteria" class="form-control input-sm"
+                                                    id="criteriaid" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateFiltersWithCriteria()"
+                                                    ng-options="item.name as item.name for item in ctrl.reportService.criterias track by item.name"></select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="criteriaName">CRITERIA NAME</label>
+                                            <input type="text" id="criteriaName" name="criteriaName" ng-model="ctrl.reportService.criteriaName" class="form-control input-sm" maxlength="50" element-modifier="inputValModifier" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form form-group">
+                                            <label for="saveCriteriaBtn"></label>
+                                            <button class="form-control input-sm btn btn-primary" id="saveCriteriaBtn" ng-if ="!ctrl.readOnlyUser" ng-click="ctrl.saveCriteria()">SAVE REPORT PARAMETERS</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Categorize Report Section -->
+                        <div class="card card-default">
+                            <div class="card-heading">Add Report Attributes</div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <div class="checkbox checkbox-primary">
+                                                <input type="checkbox" id="isFavorite" ng-checked="ctrl.reportService.report.isFavorite" ng-click="ctrl.favoriteClick()">
+                                                <label class="control-label" for="isFavorite">FAVORITE</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form form-group">
+                                            <label class="control-label no-margin-bottom">FREQUENCY</label>
+                                            <multiselect ng-if="ctrl.reportService.optionsLoaded" class="multiselect" ng-model="ctrl.reportService.report.frequencies"
+                                                         options="p.id as p.frequency for p in ctrl.reportService.options.frequencies" show-all="true"
+                                                         header="Select Frequencies" selected-header="options selected" multiple="true" complex-models="true"
+                                                         enable-filter="true" filter-placeholder="Filter..">
+                                            </multiselect>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form form-group">
+                                            <label class="control-label no-margin-bottom">AUDIENCE</label>
+                                            <multiselect ng-if="ctrl.reportService.optionsLoaded" class="multiselect" ng-model="ctrl.reportService.report.audiences"
+                                                         options="p.id as p.audience for p in ctrl.reportService.options.audiences" show-all="true"
+                                                         header="Select Audiences" selected-header="options selected" multiple="true" complex-models="true"
+                                                         enable-filter="true" filter-placeholder="Filter..">
+                                            </multiselect>
+                                        </div>
+                                    </div>
+                                    @*Hidden for now until implementation*@
+                                    @*<div class="col-sm-4">
+                                            <div class="form form-group">
+                                                <label class="control-label" for="type">TYPE</label>
+                                                <select name="type" ng-model="ctrl.reportService.report.category" class="form-control input-sm"
+                                                        element-modifier="inputValModifier" id="type"
+                                                        ng-options="item.value as item.value for item in ctrl.reportService.options.types | orderBy:'value'"></select>
+                                            </div>
+                                        </div>*@
+                                    <div class="col-sm-2" ng-cloak>
+                                        <div class="form form-group">
+                                            <label></label>
+                                            <button type="button" class="form-control input-sm btn btn-primary" ng-if ="!ctrl.readOnlyUser"
+                                                    ng-click="ctrl.saveCategorization()" ng-hide="ctrl.criteriaSaved">
+                                                {{ctrl.catSaveState}}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+    </div>
+</div>
+
+

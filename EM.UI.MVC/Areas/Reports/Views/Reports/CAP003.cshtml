@@ -1,0 +1,178 @@
+﻿@using System.Data
+@using EM.Utilities.Helpers
+@model EM.DTO.Reports.ReportResultDTO
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+    <style type="text/css">
+        .report-table {
+            font-size: 10px;
+        }
+
+        .printable {
+            display: none;
+        }
+
+        @@media print {
+            .printable {
+                display: block;
+            }
+
+            .non-printable {
+                display: none;
+            }
+
+            .page-break-after {
+                page-break-after: always;
+            }
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td,
+        body .report-table table.table-condensed > tbody > tr > th,
+        body .report-table table.table-condensed > thead > tr > td,
+        body .report-table table.table-condensed > thead > tr > th {
+            padding: 3px;
+        }
+
+        .table-striped > tbody > tr:nth-of-type(odd) {
+            background-color: #eee;
+        }
+
+        body .report-table table tbody tr.is-summary {
+            background-color: white;
+            font-weight: bold;
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td {
+            border-top: none;
+            font-size: 11px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td.top-border {
+            border-top: 1px solid black;
+        }
+
+        body .report-table table.table-condensed > thead > tr > th {
+            background-color: #ccc;
+            color: black;
+            border-top: 1px solid black !important;
+            border-bottom: 1px solid black;
+            vertical-align: middle;
+            font-size: 11px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td {
+            border-top: 1px solid black;
+        }
+
+            body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
+                border: none;
+            }
+    </style>
+</head>
+<body>
+    <div class="modal-header">
+        <div class="container-fluid">
+            @{
+                var reportHeader = "<div class='row'><div class='col-sm-2'><h6 class='modal-title text-left'>Report Run: ";
+                reportHeader += DateTime.Now.ToString("MM/dd/yyyy") + "</h6></div><div class='col-sm-8'><h3 class='modal-title text-center'>";
+                reportHeader += Model.Report.CompanyName + "</h3><h4 class='modal-title text-center'>Stock Ledger</h4> <h5 class='modal-title text-center'> As-Of-Date = " + Model.Report.ReportToDate +"</h5>";
+                reportHeader += "<h5 class='modal-title text-center'>" + Model.SelectedParameters.Substring(0, Model.SelectedParameters.Length - 1) + "</h5>";
+                reportHeader += "</div><div class='col-sm-2'><h6 class='modal-title text-right'>Report Nbr: " + Model.Report.ReportCode + "</h6></div></div>";
+                <div class="non-printable">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <a href="#" onclick="window.close()">
+                                <span class="glyphicon glyphicon-remove">Close</span>
+                            </a>&nbsp; - &nbsp;
+                            <a href="#" onclick="window.print()">
+                                <span class="glyphicon glyphicon-print">Print</span>
+                            </a>
+                        </div>
+                    </div>
+                    @Html.Raw(reportHeader)
+                </div>
+            }
+        </div>
+    </div>
+    <div class="modal-body">
+        <div class="container-fluid report-table">
+    @if (Model.Messages.Count > 1)
+            {
+        <div class="printable">
+            @Html.Raw(reportHeader)
+        </div>
+        <div class="row">
+            <h4 class="text-center">This report has not been migrated to Diablo. </h4>
+        </div>
+    }
+    else if (Model.DataSetFromJSON.Tables.Count < 1)
+    {
+        <div class="printable">
+            @Html.Raw(reportHeader)
+        </div>
+        <div class="row">
+            <h4 class="text-center">This report has no data.</h4>
+        </div>
+    }
+    else
+    {
+        var count = 0;
+        var pageBreak = 36;
+        var columnNames = new List<string>  {"Certificate<br>Number", "Date<br>Issued", "ID", "Registered<br>Name", "Shares<br>Issued", "Status",
+                                                    "Activity<br>Date", "Number of<br>Shares", "Registered<br>Name", "Certificate<br>Number" };
+        var column = new Dictionary<string, string> { { "origcert", "center" }, { "OrigIssueDate", "right" }, { "ID", "center" }, { "OrigRegisteredName", "center" }, { "OrigShares", "right" }, { "Status", "center" }, { "CancellationDate", "right" }, { "NewShares", "right" }, { "NewRegisterredName", "center" }, { "NewCert", "center" } };
+
+        var header = columnNames.Aggregate("<thead><tr>", (current, col) => current + ("<th class='active text-center'>" + col + "</th>"));
+        header = header + "</tr></thead>";
+
+        var flushTable = "</tbody></table><br /><br /></div><div class='row page-break-after'></div><div class='printable'>" + reportHeader+"</div><div><table class='table table-condensed table-striped'>" + header + "<tbody>";
+
+        foreach (DataTable dt in Model.DataSetFromJSON.Tables)
+        {
+            <div class="printable">
+                @Html.Raw(reportHeader)
+            </div>
+            //<div class="row page-break-after">
+            <div>
+                <table class="table table-condensed table-striped">
+                    @Html.Raw(header)
+                    <tbody>
+                    @foreach (DataRow dr in dt.Rows)
+                    {
+                        <tr>
+                            @foreach (var col in column)
+                            {
+                                if (col.Key == "OrigShares")
+                                {
+                                    <td style="text-align: @(col.Value)">
+                                        @(ReportHelper.GetDisplay(dr[col.Key].ToString(), ReportHelper.DisplayType.Integer))
+                                    </td>                                   
+                                }
+                                else
+                                {
+                                    <td style="text-align: @(col.Value)">
+                                        @Html.Raw(dr[col.Key])
+                                    </td>   
+                                }
+                            }
+                        </tr>
+                        count++;
+                        if (count == pageBreak)
+                        {
+                            @Html.Raw(flushTable);
+                            count = 0;
+                        }
+                    }
+                    </tbody>
+                </table>
+                <br />
+                <br />
+            </div>
+        }
+    }
+        </div>
+    </div>
+</body>
+</html>

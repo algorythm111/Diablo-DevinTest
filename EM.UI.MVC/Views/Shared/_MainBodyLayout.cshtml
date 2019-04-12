@@ -1,0 +1,18 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_HeaderLayout.cshtml";
+}
+
+@section AddStyles {
+    @RenderSection("AddStyles", required: false)
+}
+@section AddHeadScripts {
+    @RenderSection("AddHeadScripts", required: false)
+}
+@section AddScripts {
+    @RenderSection("AddScripts", required: false)
+}
+
+<div class="certent-main-content">
+    @RenderBody()
+</div>

@@ -1,0 +1,24 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.ESPP;
+using EM.DTO.ESPP;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.FromDTO.ESPP
+{
+    /// <summary>
+    /// ESPPOfferingPeriodPurchaseContributionsDTO to ESPPOfferingPeriodPurchaseContributions
+    /// </summary>
+    public class FromESPPOfferingPeriodPurchaseContributionsDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper Configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<ESPPOfferingPeriodPurchaseContributionsDTO, ESPPOfferingPeriodPurchaseContributions>().
+                ForMember(dest => dest.TerminationContributionTreatment,
+                    src =>
+                        src.ResolveUsing(x => ReverseESPPEnumMapping.MapTerminationContributionTreatment(x.TerminationContributionTreatment)));
+        }
+    }
+}

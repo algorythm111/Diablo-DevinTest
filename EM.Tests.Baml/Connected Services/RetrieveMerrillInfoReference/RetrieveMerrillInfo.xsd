@@ -1,0 +1,548 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://em.certent.com/partner/soap/baml" elementFormDefault="qualified" targetNamespace="http://em.certent.com/partner/soap/baml" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="AwardConfirmationRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AwardId" type="xs:int" />
+        <xs:element minOccurs="0" name="Channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="CompanyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ElectionOption" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ElectionValue" type="xs:decimal" />
+        <xs:element minOccurs="0" name="LumpSumPayment" type="xs:boolean" />
+        <xs:element minOccurs="0" name="ParticipantId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AwardConfirmationResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AmountInLocalCurrency" type="xs:decimal" />
+        <xs:element minOccurs="0" name="AwardCurrencyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="AwardCurrencyPrecision" type="xs:int" />
+        <xs:element minOccurs="0" name="AwardID" type="xs:int" />
+        <xs:element minOccurs="0" name="ElectionOption" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ElectionPercentage" type="xs:decimal" />
+        <xs:element minOccurs="0" name="ElectionShares" type="xs:decimal" />
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="LumpSumElection" type="xs:boolean" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SharesPrecision" type="xs:int" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TransactionID" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AwardEstimationRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AwardId" type="xs:int" />
+        <xs:element minOccurs="0" name="Channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="CompanyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ElectionOption" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ElectionValue" type="xs:decimal" />
+        <xs:element minOccurs="0" name="LumpSumPayment" type="xs:boolean" />
+        <xs:element minOccurs="0" name="ParticipantId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AwardEstimationResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AmountInLocalCurrency" type="xs:decimal" />
+        <xs:element minOccurs="0" name="AwardCurrencyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="AwardCurrencyPrecision" type="xs:int" />
+        <xs:element minOccurs="0" name="AwardID" type="xs:int" />
+        <xs:element minOccurs="0" name="ElectionOption" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ElectionPercentage" type="xs:decimal" />
+        <xs:element minOccurs="0" name="ElectionShares" type="xs:decimal" />
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="LumpSumElection" type="xs:boolean" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SharesPrecision" type="xs:int" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AwardInstructionRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AwardId" type="xs:int" />
+        <xs:element minOccurs="0" name="Channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="CompanyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ParticipantId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AwardInstructionResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AllowMoneyElection" type="xs:boolean" />
+        <xs:element minOccurs="0" name="AllowPercentageElection" type="xs:boolean" />
+        <xs:element minOccurs="0" name="AmountInLocalCurrency" type="xs:decimal" />
+        <xs:element minOccurs="0" name="AnnualSalary" type="xs:decimal" />
+        <xs:element minOccurs="0" name="AwardCurrencyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="AwardCurrencyPrecision" type="xs:int" />
+        <xs:element minOccurs="0" name="AwardDate" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="AwardID" type="xs:int" />
+        <xs:element minOccurs="0" name="AwardPrice" type="xs:decimal" />
+        <xs:element minOccurs="0" name="Description" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ElectionOption" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ElectionPercentage" type="xs:decimal" />
+        <xs:element minOccurs="0" name="ElectionShares" type="xs:decimal" />
+        <xs:element minOccurs="0" name="EnrolmentEndDate" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="LumpSumChoice" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="LumpSumElection" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="MaxAmount" type="xs:decimal" />
+        <xs:element minOccurs="0" name="MaxPercentage" type="xs:decimal" />
+        <xs:element minOccurs="0" name="MaxShares" type="xs:decimal" />
+        <xs:element minOccurs="0" name="MinAmount" type="xs:decimal" />
+        <xs:element minOccurs="0" name="MinPercentage" type="xs:decimal" />
+        <xs:element minOccurs="0" name="MinShares" type="xs:decimal" />
+        <xs:element minOccurs="0" name="MultipleAmount" type="xs:decimal" />
+        <xs:element minOccurs="0" name="MultiplePercent" type="xs:decimal" />
+        <xs:element minOccurs="0" name="MultipleShares" type="xs:decimal" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SharesPrecision" type="xs:int" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CancelEnrolmentRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AwardId" type="xs:int" />
+        <xs:element minOccurs="0" name="CancelationChoice" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="Channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="CompanyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ParticipantId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CancelEnrolmentResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AwardID" type="xs:int" />
+        <xs:element minOccurs="0" name="CancelChoice" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TransactionID" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CancelEnrolmentDetailsRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AwardId" type="xs:int" />
+        <xs:element minOccurs="0" name="Channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="CompanyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ParticipantId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CancelEnrolmentDetailsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AwardID" type="xs:int" />
+        <xs:element minOccurs="0" name="CancelChoice" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetClassCodeInfoRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="Channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="CompanyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ParticipantId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetClassCodeInfoResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="ClassInfo" nillable="true" type="tns:ArrayOfClassItem" />
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="ArrayOfClassItem">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="ClassItem" nillable="true" type="tns:ClassItem" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfClassItem" nillable="true" type="tns:ArrayOfClassItem" />
+  <xs:complexType name="ClassItem">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="COBDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="CUSIP" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ClassCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ClassDescription" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Price" type="xs:decimal" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ClassItem" nillable="true" type="tns:ClassItem" />
+  <xs:element name="GetHolderAccountRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="Channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="CompanyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ParticipantId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetHolderAccountResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="Awards" nillable="true" type="tns:ArrayOfAward" />
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SOLTRNInd" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="ArrayOfAward">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="Award" nillable="true" type="tns:Award" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfAward" nillable="true" type="tns:ArrayOfAward" />
+  <xs:complexType name="Award">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AmountInLocalCurrency" type="xs:decimal" />
+      <xs:element minOccurs="0" name="AwardID" type="xs:int" />
+      <xs:element minOccurs="0" name="AwardType" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DaysFromStart" type="xs:int" />
+      <xs:element minOccurs="0" name="ElectionPercentage" type="xs:decimal" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="Award" nillable="true" type="tns:Award" />
+  <xs:element name="GetOfferingsDetailsRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="Channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="CompanyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ParticipantId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetOfferingsDetailsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="OfferingsAwards" nillable="true" type="tns:ArrayOfOfferingsAward" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="ArrayOfOfferingsAward">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="OfferingsAward" nillable="true" type="tns:OfferingsAward" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfOfferingsAward" nillable="true" type="tns:ArrayOfOfferingsAward" />
+  <xs:complexType name="OfferingsAward">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AmountinLocalCurrency" type="xs:decimal" />
+      <xs:element minOccurs="0" name="AwardID" type="xs:int" />
+      <xs:element minOccurs="0" name="AwardPrice" type="xs:decimal" />
+      <xs:element minOccurs="0" name="AwardType" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ContributionsToDate" type="xs:decimal" />
+      <xs:element minOccurs="0" name="DaysFromStart" type="xs:int" />
+      <xs:element minOccurs="0" name="Description" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ElectionOption" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ElectionPercentage" type="xs:decimal" />
+      <xs:element minOccurs="0" name="EnrolmentEndDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="EnrolmentStartDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="LocalCurrencyCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="LocalCurrencyPrecision" type="xs:int" />
+      <xs:element minOccurs="0" name="LumpSumElection" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ParticipationStatusID" type="xs:int" />
+      <xs:element minOccurs="0" name="PayOffAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="SuspendChoice" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="OfferingsAward" nillable="true" type="tns:OfferingsAward" />
+  <xs:element name="GetPurchaseActivityRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="Channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ClassCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="CompanyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="DateFrom" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="DateTo" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="LastItem" type="xs:int" />
+        <xs:element minOccurs="0" name="MaxNoOfItems" type="xs:int" />
+        <xs:element minOccurs="0" name="ParticipantId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="TransactionType" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetPurchaseActivityResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="MoreItems" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="PurchaseActivityAwards" nillable="true" type="tns:ArrayOfPurchaseActivityAward" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="ArrayOfPurchaseActivityAward">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="PurchaseActivityAward" nillable="true" type="tns:PurchaseActivityAward" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfPurchaseActivityAward" nillable="true" type="tns:ArrayOfPurchaseActivityAward" />
+  <xs:complexType name="PurchaseActivityAward">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ActivityStatus" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="CertRunNo" type="xs:short" />
+      <xs:element minOccurs="0" name="CertTranNo" type="xs:int" />
+      <xs:element minOccurs="0" name="ClassCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ClassCodeDescription" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Currency" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Date" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="FMV" type="xs:decimal" />
+      <xs:element minOccurs="0" name="FinalPrice" type="xs:decimal" />
+      <xs:element minOccurs="0" name="GrantDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="GrantFMV" type="xs:decimal" />
+      <xs:element minOccurs="0" name="NumberOfUnits" type="xs:decimal" />
+      <xs:element minOccurs="0" name="ResidueAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="SharePrice" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Shares" type="xs:decimal" />
+      <xs:element minOccurs="0" name="TradeDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="TransactionType" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TransactionTypeIndicator" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TypeOfUnits" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="PurchaseActivityAward" nillable="true" type="tns:PurchaseActivityAward" />
+  <xs:element name="RetrieveSolicitationDetailsRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="Channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="CompanyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ParticipantId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RetrieveSolicitationDetailsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="Lots" nillable="true" type="tns:ArrayOfLot" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="ArrayOfLot">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="Lot" nillable="true" type="tns:Lot" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfLot" nillable="true" type="tns:ArrayOfLot" />
+  <xs:complexType name="Lot">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="COYDDCodes" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="CRTTRKCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="CRTTRKCount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="CertficateID" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ClassCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DisposedDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="PurchaseDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="QDIndicator" type="xs:boolean" />
+      <xs:element minOccurs="0" name="RegisterCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ResponseCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ResponseDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="SOLTRNCount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SalePrice" type="xs:decimal" />
+      <xs:element minOccurs="0" name="SurrenderDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="TaxBenefit" type="xs:decimal" />
+      <xs:element minOccurs="0" name="TaxBenefitPerShare" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Units" type="xs:decimal" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="Lot" nillable="true" type="tns:Lot" />
+  <xs:element name="SuspendResumeEnrolmentRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AwardId" type="xs:int" />
+        <xs:element minOccurs="0" name="Channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="CompanyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ParticipantId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestType" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SuspendResumeEnrolmentResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AwardID" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TransactionID" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SuspendResumeEnrolmentDetailsRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AwardId" type="xs:int" />
+        <xs:element minOccurs="0" name="Channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="CompanyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ParticipantId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SuspendResumeEnrolmentDetailsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="AwardID" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SuspendChoice" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="TestRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="errorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="requestId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="TestResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="ResponseMessage" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="UpdateSolicitationDetailsRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="ActionCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="Channel" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="CompanyCode" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="Lots" nillable="true" type="tns:ArrayOfUpdateLot" />
+        <xs:element minOccurs="0" name="ParticipantId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="ArrayOfUpdateLot">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="UpdateLot" nillable="true" type="tns:UpdateLot" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfUpdateLot" nillable="true" type="tns:ArrayOfUpdateLot" />
+  <xs:complexType name="UpdateLot">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="CRTTRKCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="CRTTRKCount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="CertficateID" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ClassCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="RegisterCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SOLTRNCount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SolicitationUnits" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Transactions" nillable="true" type="tns:ArrayOfTransaction" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="UpdateLot" nillable="true" type="tns:UpdateLot" />
+  <xs:complexType name="ArrayOfTransaction">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="Transaction" nillable="true" type="tns:Transaction" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfTransaction" nillable="true" type="tns:ArrayOfTransaction" />
+  <xs:complexType name="Transaction">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="DisposedDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="DisposedUnits" type="xs:decimal" />
+      <xs:element minOccurs="0" name="ResponseCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SalePrice" type="xs:decimal" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="Transaction" nillable="true" type="tns:Transaction" />
+  <xs:element name="UpdateSolicitationDetailsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="ErrorCode" type="xs:int" />
+        <xs:element minOccurs="0" name="ErrorDescription" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="SystemError" type="xs:boolean" />
+        <xs:element minOccurs="0" name="TimeEnd" type="xs:dateTime" />
+        <xs:element minOccurs="0" name="TimeStart" type="xs:dateTime" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

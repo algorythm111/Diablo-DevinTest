@@ -1,0 +1,19 @@
+﻿@{
+    ViewBag.Title = "Audit Table";
+    Layout = "~/Areas/DeveloperOperations/Views/Shared/_DeveloperOperationsLayout.cshtml";
+}
+
+<div id="devops.auditTable">
+    <div ng-controller="devopsAuditTableListController as ctrl">
+
+        @* Directive controls list page *@
+        <list-page name="{{ctrl.pageName}}"
+                    datapager="ctrl.dataPager"
+                    actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   onclickfunc="ctrl.goToDetails">
+        </list-page>
+
+
+    </div>
+</div>

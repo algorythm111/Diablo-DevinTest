@@ -1,0 +1,53 @@
+﻿#ct-tour {
+
+    padding-top: 5px;
+    padding-bottom: 5px;
+    min-width: 200px;
+    max-width: 400px;
+
+    .ct-quick-tour-title {
+        font-size: 20px;
+        color: #000;
+    }
+
+    .ct-tour-step-body {
+        padding: 0 15px 5px 15px;
+
+        .ct-tour-step-contents {
+            padding-top: 15px;
+            padding-bottom: 20px;
+            text-align: left;
+        }
+
+        .ct-tour-step-title {
+            font-size: 18px;
+            padding-bottom: 10px;
+        }
+    }
+}
+
+.tour-modal-body {
+    padding:40px 80px 80px 80px;
+    text-align:center;
+}
+
+.tour-welcome-header {
+    margin-bottom: 30px;
+}
+
+.tour-summary-text {
+    margin-bottom: 20px;
+}
+
+#mtt-btn-submit {
+    margin-right: 10px;
+}
+
+.cancel-panel {
+    padding:20px;
+}
+
+
+.tour-backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}

@@ -1,0 +1,418 @@
+﻿@{
+    ViewBag.Title = "Dispositions";
+    Layout = "~/Areas/Administration/Views/Shared/_EsppLayout.cshtml";
+}
+
+<div id="admin.esppDispositions">
+    <div ng-controller="adminEsppDispositionsDetailController as ctrl" ng-cloak>
+
+        <div class="container-fluid title-bar-container" ng-form="dispositionDetailForm">
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8">
+                    <h1>
+                        <a class="disabled-gray" href="@Url.Action("Index", "EsppDispositions")">ESPP Dispositions</a>
+                        <i class="fa fa-angle-right disabled-gray"></i>
+                        <span ng-if="ctrl.isNewDisposition" class="ng-cloak">New ESPP Disposition</span>
+                        <span ng-if="!ctrl.isNewDisposition" class="ng-cloak">Disposition Details</span>
+                    </h1>
+                </div>
+
+                <!-- actions -->
+                <div class="col-sm-2 pull-right text-right">
+                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"  disabled-btn-class="ctrl.disabledBtnClass"></actions-dropdown>
+                </div>
+            </div>
+
+
+        <div class="row-spacer"></div>
+           
+
+        <treasure-overlay-spinner>
+
+            <div class="row" style="padding-top: 100px;" ng-show="ctrl.isNewDisposition">
+                <div class="col-sm-3 ">
+                    <div class="form-group">
+                        <label class="control-label profile-label" for="participants">SELECT PARTICIPANT:</label>
+                        <input type="text"
+                               id="participants"
+                               ng-model="ctrl.participantSearchName"
+                               placeholder="Search Participant IDs or Names"
+                               uib-typeahead="eq.id as eqhTypeAheadLabel(eq) for eq in ctrl.esppDispositionService.getparticipantList($viewValue)"
+                               typeahead-loading="ctrl.loadingparticipant"
+                               typeahead-no-results="ctrl.noparticipantFound"
+                               typeahead-min-length="1"
+                               typeahead-append-to-body="true"
+                               typeahead-select-on-blur="false"
+                               typeahead-on-select="ctrl.pickparticipant($item, $model, $label, $event)"
+                               typeahead-input-formatter="ctrl.participantTypeAheadFormat($model)"
+                               ng-focus="ctrl.isOnFocus = true"
+                               ng-blur="ctrl.resetToSuccessfulSearch()"
+                               class="form-control"
+                               tabindex="1"
+                               typeahead-wait-ms="500"
+                               autofocus
+                               ng-if="ctrl.isParticipantEditable">
+
+                        <div ng-if="!ctrl.isParticipantEditable">
+                            {{ctrl.participantSearchName}}
+                            <i class="fa fa-pencil-square-o" aria-hidden="true" ng-click="ctrl.startEditingParticipant()"></i>
+                        </div>
+                        <div>
+                            <div ng-show="ctrl.isOnFocus && ctrl.loadingparticipant">
+                                <i class="fa fa-circle-o-notch fa-spin"></i> Searching For Participants...
+                            </div>
+                            <div ng-show="ctrl.isOnFocus && ctrl.noparticipantFound">
+                                <i class="glyphicon glyphicon-remove"></i> No Results Found
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </treasure-overlay-spinner>
+            
+        <div class="row-spacer"></div>
+        <div class="row-spacer"></div>
+       
+        <div class="container-fluid" ng-class="{'static-header-view-container': !ctrl.isNewDisposition}">
+       
+            <div class="row static-second-row-tall">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+
+            <div class="row" ng-if="!ctrl.isNewDisposition || ctrl.isParticipantSelected">
+            <div class="card">
+            <div class="card-body">
+            <div class="row">
+                <div class="bottom-buffer col-sm-1 pull-right">
+                    <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+                </div>
+            </div>
+
+        <div class="row">
+        <div class="col-sm-12">
+        <uib-accordion close-others="false">
+
+            <!-- Disposition Detail-->
+            <uib-accordion-group class="card card-default" is-open="ctrl.dispositionDetail.open">
+
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Disposition Information</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.dispositionDetail.open, 'glyphicon-chevron-right': !ctrl.dispositionDetail.open}"></i>
+                </uib-accordion-heading>
+
+                <div class="card-body">
+
+                    <div class="row">
+
+                        <!-- Participant Id -->
+                        <div class="form-group col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label">PARTICIPANT ID</label>
+                                <div class="input-group">
+                                    <input id="participantId" type="text" class="input-sm form-control z-index-default"
+                                           ng-model="ctrl.esppDispositionService.latestEqhCodeBuffer" ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible" />
+                                    <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealEqhCode()" ng-if="ctrl.showIcon">
+                                        <span ng-class="{'glyphicon glyphicon-eye-open': ctrl.eqhCodeVisible, 'glyphicon glyphicon-eye-close': !ctrl.eqhCodeVisible}"
+                                              aria-hidden="true"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Participant Name -->
+                        <div class="form-group col-sm-3">
+                            <label for="participantName" class="form-label">PARTICIPANT NAME</label>
+                            <input type="text" name="participantName" id="participantName" class="form-control input-sm" readonly
+                                   ng-value="ctrl.esppDispositionService.esppDispositionDetail.equityHolder.displayName"/>
+                        </div>
+
+
+                        <div class="form-group col-sm-3">
+                            <label for="dispSequenceNo" class="form-label">DISPOSITION SEQUENCE NUMBER</label>
+                            <input type="text" name="dispSequenceNo" id="dispSequenceNo" class="form-control input-sm" readonly
+                                   ng-value="ctrl.esppDispositionService.esppDispositionDetail.dispositionSequenceNumber"/>
+                        </div>
+
+
+                        <div class="form-group col-sm-3">
+                            <label for="dispositionNumber" class="form-label">DISPOSITION NUMBER</label>
+                            <input type="text" name="dispositionNumber" id="dispositionNumber" class="form-control input-sm" required
+                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionNumber" element-modifier="inputValModifier"/>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group col-sm-3">
+                            <label for="dispositionType" class="form-label">DISPOSITION TYPE</label>
+                            <select class="form-control input-sm" id="dispositionType" ng-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionType">
+                                <option value="Certification">Certification</option>
+                                <option value="Gift - Not to Spouse">Gift - Not to Spouse</option>
+                                <option value="Other Disposition">Other Disposition</option>
+                                <option value="Other Qualifying Disposition">Other Qualifying Disposition</option>
+                                <option value="Other Transfer">Other Transfer</option>
+                                <option value="QDRO Transfer">QDRO Transfer</option>
+                                <option value="Sale">Sale</option>
+                                <option value="Transfer to Estate">Transfer to Estate</option>
+                                <option value="Transfer to Non-ESPP Account">Transfer to Non-ESPP Account</option>
+                                <option value="Transfer to Other Broker">Transfer to Other Broker</option>
+                                <option value="Transfer to Spouse">Transfer to Spouse</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group col-sm-3">
+                            <label for="dispositionDate" class="form-label">DISPOSITION DATE</label>
+                            <date-picker-input input-id="dispositionDate" input-name="dispositionDate" 
+                                               date-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionDate" is-required="true" 
+                                               is-disabled="!ctrl.isNewDisposition" date-change="ctrl.validateDispositionDt()"></date-picker-input>
+                        </div>
+
+
+                        <div class="form-group col-sm-3">
+                            <label for="shares" class="form-label">NUMBER OF SHARES</label>
+                            <input type="number" name="shares" id="shares" class="form-control input-sm" required
+                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.shares" element-modifier="inputValModifier"/>
+                        </div>
+
+
+                        <div class="form-group col-sm-3">
+                            <label for="participantAccountNumber" class="form-label">DISPOSITION PRICE ($)</label>
+                            <input type="text" name="dispositionPrice" id="dispositionPrice" class="form-control input-sm text-right" required ng-disabled="!ctrl.isNewDisposition"
+                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionPrice" ng-change="ctrl.calculateOICGandTotals()"  element-modifier="inputValModifier"
+                                   format-numbers/>
+                        </div>
+
+
+                    </div>
+                </div>
+
+            </uib-accordion-group>
+        </uib-accordion>
+
+        <uib-accordion close-others="false">
+            <!-- Transactions Detail-->
+            <uib-accordion-group class="card card-default" is-open="ctrl.transactionDetail.open">
+
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Transaction Details</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.transactionDetail.open, 'glyphicon-chevron-right': !ctrl.transactionDetail.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body">
+
+                    <div class="row">
+
+                        <div class="form-group col-sm-3">
+                            <label for="brokerFee" class="form-label">BROKER FEE ($)</label>
+                            <input type="text" name="brokerFee" id="brokerFee" class="form-control input-sm text-right"
+                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.brokerFees" ng-change="ctrl.updateTotalFees()" format-numbers/>
+                        </div>
+
+
+                        <div class="form-group col-sm-3">
+                            <label for="commission" class="form-label">COMMISSION ($)</label>
+                            <input type="text" ng-change="ctrl.updateTotalFees()" name="commission" id="commission" class="form-control input-sm text-right"
+                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.commission" format-numbers/>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group col-sm-3">
+                            <label for="secFee" class="form-label">SEC FEE ($)</label>
+                            <input type="text" name="secFee" id="secFee" class="form-control input-sm text-right"
+                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.secFee" ng-change="ctrl.updateTotalFees()" format-numbers/>
+                        </div>
+
+
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group col-sm-3">
+                            <label for="shippingFee" class="form-label">SHIPPING & HANDLING FEE ($)</label>
+                            <input type="text" name="shippingFee" id="shippingFee" class="form-control input-sm text-right"
+                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.shippingAndHandling" ng-change="ctrl.updateTotalFees()" format-numbers/>
+                        </div>
+
+                        <div class="form-group col-sm-3">
+                            <label for="transactionFee" class="form-label">TRANSACTION FEE ($)</label>
+                            <input type="text" name="transactionFee" id="transactionFee" class="form-control input-sm text-right"
+                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.transactionFees" ng-change="ctrl.updateTotalFees()" format-numbers/>
+                        </div>
+
+
+                        <div class="form-group col-sm-3">
+                            <label for="totalFees" class="form-label">TOTAL FEES ($)</label>
+                            <input type="text" name="totalFees" id="totalFees" class="form-control input-sm text-right" readonly
+                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.totalFees" format-numbers/>
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group col-sm-3">
+                            <label for="feesPaid" class="form-label">FEES PAID</label>
+                            <select class="form-control input-sm" id="feesPaid" ng-model="ctrl.esppDispositionService.esppDispositionDetail.feesPaid">
+                                <option value="Y">Yes</option>
+                                <option value="N">No</option>
+                            </select>
+                        </div>
+
+                   
+
+                    </div>
+                </div>
+            </uib-accordion-group>
+        </uib-accordion>
+  
+        
+        <uib-accordion close-others="false">
+            <!-- Disposition Lots-->
+            <uib-accordion-group class="card card-default" is-open="ctrl.dispositionLots.open">
+
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Disposition Lots</span> <span class="card-heading  no-border no-border" ng-if="ctrl.isNewDisposition">(enter dispostion date to show lots)</span>
+                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.dispositionLots.open, 'glyphicon-chevron-right': !ctrl.dispositionLots.open}"></i>
+                </uib-accordion-heading>
+                <div class="row">
+                    <div class="col-sm-1">
+                        <label class="form-label" style="text-align: center; display: block">Purchase date</label>
+                    </div>
+                    <div class="col-sm-1">
+                        <label class="form-label" style="text-align: center; display: block">Grant Date FMV</label>
+                    </div>
+                    <div class="col-sm-1">
+                        <label class="form-label" style="text-align: center; display: block">Purchase Date FMV</label>
+                    </div>
+                    <div class="col-sm-1">
+                        <label class="form-label" style="text-align: center; display: block">Purchase Price</label>
+                    </div>
+                    <div class="col-sm-1">
+                        <label class="form-label" style="text-align: center; display: block">Tax Treatment</label>
+                    </div>
+                    <div class="col-sm-1">
+                        <label class="form-label" style="text-align: center; display: block">Purchased Shares</label>
+                    </div>
+                    <div class="col-sm-1">
+                        <label class="form-label" style="text-align: center; display: block">Shares Available to Dispose</label>
+                    </div>
+                    <div class="col-sm-1">
+                        <label class="form-label" style="text-align: center; display: block">Shares Disposed</label>
+                    </div>
+                    <div class="col-sm-1">
+                        <label class="form-label" style="text-align: center; display: block">Tax Price</label>
+                    </div>
+                    <div class="col-sm-1">
+                        <label class="form-label" style="text-align: center; display: block">Ordinary Income</label>
+                    </div>
+                    <div class="col-sm-1">
+                        <label class="form-label" style="text-align: center; display: block">Capital Gain/Loss</label>
+                    </div>
+                </div>
+                <div class="row espp-disposition-colWrapper" ng-repeat="purchaseLot in ctrl.esppDispositionService.esppDispositionDetail.dispositionPurchaseLots">
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label" style="text-align: center; display: block">{{::purchaseLot.purchaseDate | datetimeformat}}</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label padding-right20">{{::purchaseLot.grantDateFMV | currency}}</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label padding-right20">{{::purchaseLot.purchaseDateFMV | currency}}</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label padding-right20">{{::purchaseLot.purchasePrice | currency : '$' : 4}}</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label text-centerblock">{{::purchaseLot.taxTreatment}}</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label padding-right20">{{::purchaseLot.purchasedShares | customNumberFilter}}</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label padding-right20 ">{{purchaseLot.sharesAvailableToSell}}</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <input type="number" name="lotShares" id="lotShares" class="form-control input-sm padding-right20"
+                                   ng-model="purchaseLot.lotShares" ng-disabled="purchaseLot.isSharesSoldDisabled" ng-change="ctrl.recalculateOICGandTotals(purchaseLot.purchaseLotId)"
+                                   min="0" max="{{purchaseLot.initialSharesAvailableToSell}}"/>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label padding-right20">{{purchaseLot.taxPrice | currency : '$' : 4}}</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label padding-right20">{{purchaseLot.ordinaryIncome | currency : '$' : 4}}</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label padding-right20">{{purchaseLot.capitalGain | currency : '$' : 4}}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row  espp-disposition-colWrapper">
+                    <div class="col-sm-1">
+                    </div>
+                    <div class="col-sm-1">
+                    </div>
+                    <div class="col-sm-1">
+                    </div>
+                    <div class="col-sm-1">
+                    </div>
+                    <div class="col-sm-1">
+                    </div>
+                    <div class="col-sm-1">
+                    </div>
+                    <div class="col-sm-1">
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label padding-right20">{{ctrl.esppDispositionService.esppDispositionDetail.totalLotShares}} </label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label padding-right20">{{ctrl.esppDispositionService.esppDispositionDetail.totalOrdinaryIncome | currency : '$' : 4}}</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label padding-right20">{{ctrl.esppDispositionService.esppDispositionDetail.totalCapitalGain | currency : '$' : 4}}</label>
+                        </div>
+                    </div>
+                </div>
+
+
+            </uib-accordion-group>
+        </uib-accordion>
+        </div>
+        </div>
+        </div>
+        </div>
+        </div>
+
+        </div>
+    </div>
+</div>
+

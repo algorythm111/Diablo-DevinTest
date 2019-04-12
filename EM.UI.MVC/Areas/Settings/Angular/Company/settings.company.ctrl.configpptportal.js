@@ -1,0 +1,143 @@
+﻿(function() {
+    'use strict';
+
+    angular.module('settings.company').controller('settingsCompanyConfigPPTPortalController', controllerFn);
+    
+    controllerFn.$inject = ["companySvc", "$scope", "validationService", "uiAlertsService", "$uibModal"];
+
+    function controllerFn(companySvc, $scope, validationService, uiAlertsService, $uibModal) {
+        var me = this;
+
+        me.alertsSvc = uiAlertsService;
+        me.valSvc = validationService;
+        me.companySvc = companySvc;
+        me.companySvc.validationContext.activeForm = "ConfigureParticipantPortal";
+
+        me.imgSelected = null;
+        me.allowedTypes = ["png","jpg","gif"];
+
+        me.companyLogoAndMessagingSection = {};
+        me.companyLogoAndMessagingSection.open = true;
+        me.otherSection = {};
+        me.otherSection.open = true;
+        me.dashboardSettingsSection = {};
+        me.dashboardSettingsSection.open = true;
+        me.dashboardPieChartSection = {};
+        me.dashboardPieChartSection.open = true;
+        me.portfolioPageSettings = {};
+        me.portfolioPageSettings.open = true;
+        me.portfolioColumnsSection = {};        
+        me.portfolioColumnsSection.open = true;
+        me.dashboardPortfolioDetailSection = {};
+        me.dashboardPortfolioDetailSection.open = true;
+
+        me.toggleAllText = "Collapse All";
+        me.toggleAll = function() {
+            if (me.toggleAllText == "Collapse All") {
+                me.companyLogoAndMessagingSection.open = false;
+                me.otherSection.open = false;
+                me.dashboardSettingsSection.open = false;
+                me.dashboardPieChartSection.open = false;
+                me.portfolioPageSettings.open = false;
+                me.portfolioColumnsSection.open = false;
+                me.dashboardPortfolioDetailSection.open = false;
+                me.toggleAllText = "Expand All";
+            } else {
+                me.companyLogoAndMessagingSection.open = true;
+                me.otherSection.open = true;
+                me.dashboardSettingsSection.open = true;
+                me.dashboardPieChartSection.open = true;
+                me.portfolioPageSettings.open = true;
+                me.portfolioColumnsSection.open = true;
+                me.dashboardPortfolioDetailSection.open = true;
+                me.toggleAllText = "Collapse All";
+            }
+        }
+
+        me.viewImageAsModal = function () {
+            var imgData = me.companySvc.company.participantPortalConfiguration.companyLogoImg;
+            var imgName = me.companySvc.company.participantPortalConfiguration.companyLogoName;
+            $uibModal.open({
+                templateUrl: "companyLogoImg.html",
+                controller: "companyLogoControl",
+                controllerAs: "elControl",
+                size: "sm",
+                resolve: {
+                    dataString: function() {
+                        return imgData;
+                    },
+                    imgName: function() {
+                        return imgName;
+                    }
+                }
+            });
+        };
+
+        me.uploadImg = function () {
+            me.alertsSvc.clearAlerts();
+            if (me.imgSelected === null) {
+                me.alertsSvc.addNew("error", null, "No image selected");
+                return;
+            }
+            me.alertsSvc.addNew("saving", null, "Uploading logo");
+            me.companySvc.isInitialized.initialized = false;
+            var promise = me.companySvc.uploadLogo(me.imgSelected);
+            promise.then(function(response) {
+                me.alertsSvc.clearAlerts();
+                if (response.successful) {
+                    me.alertsSvc.addNew("success", "Logo uploaded");
+                    me.companySvc.isInitialized.initialized = true;
+                } else {
+                    me.alertsSvc.addNew("error", null, "Error uploading logo");
+                    me.companySvc.isInitialized.initialized = true;
+                }
+            });
+        };
+
+        me.deleteImg = function () {
+            me.alertsSvc.clearAlerts();
+            me.alertsSvc.addNew("saving", null, "Deleting logo.");
+            me.companySvc.isInitialized.initialized = false;
+
+            var promise = me.companySvc.deleteLogo();
+            promise.then(function (response) {
+                me.alertsSvc.clearAlerts();
+                if (response.successful) {
+                    me.alertsSvc.addNew("success", "Company logo deleted successfully.");
+                    me.companySvc.isInitialized.initialized = true;
+                }
+                else {
+                    me.alertsSvc.addNew("error", null, "Error deleting logo");
+                    me.companySvc.isInitialized.initialized = true;
+                }
+            });
+        };
+
+        // validation
+        $scope.$watch('configpptPortalForm.$valid',
+            function(value) {
+                if (!angular.isUndefined(value)) {
+                    me.companySvc.validationContext.configpptPortalForm = value;
+
+                    //Force the field validation
+                    if (me.companySvc.validationContext.persistTabErrors) {
+                        me.valSvc.setFormDirty($scope.configpptPortalForm);
+                    }
+                }
+            });
+
+        $scope.$on("manualValidation",
+            function(event, data) {
+                me.valSvc.setFormDirty($scope.configpptPortalForm);
+            });
+    }
+
+
+    angular.module('settings.company').controller('companyLogoControl', imgCtrlFn);
+    imgCtrlFn.$inject = ["$uibModalInstance", "dataString", "imgName"];
+    function imgCtrlFn($uibModalInstance, dataString, imgName) {
+        var me = this;
+        me.dataString = dataString;
+        me.imgName = imgName;
+    }
+})();

@@ -1,0 +1,122 @@
+﻿<div ng-form="fmvForm">
+    <div class="row">
+        <div class="col-sm-12">
+
+            <!-- Fair Market Value Settings -->
+            <div class="card card-default">
+                <div class="card-heading">Fair Market Value Settings</div>
+                <div class="card-body">
+
+                    <h4>OPTIONS/SAR</h4>
+
+
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <label>CALCULATION/PRICE</label>
+                        </div>
+                        <div class="col-sm-3">
+                            <label>BASIS</label>
+                        </div>
+                        <div class="col-sm-3">
+                            <label>PRICE DAY</label>
+                        </div>
+                        <div class="col-sm-3">
+                            <label>EXCHANGE CLOSED RULE</label>
+                        </div>
+                    </div>
+                    <div ng-repeat="fmv in ctrl.planService.planFMVDefinitions | filter: {fairMarketValueType: {fairMarketValueCategory: 'Options'}}">
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-3">
+                                <label>{{fmv.fairMarketValueType.valueType}}</label>
+                            </div>
+                            <div class="col-sm-3">
+                                <select class="form-control input-sm" ng-model="fmv.basis" required>
+                                    <option value="Average">Average</option>
+                                    <option value="Close">Close</option>
+                                    <option value="Special">Special</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <select class="form-control input-sm" ng-model="fmv.priceDay" required>
+                                    <option value="Prior Day">Prior Day</option>
+                                    <option value="Transaction Day">Transaction Day</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <select class="form-control input-sm" ng-model="fmv.exchangeClosedRule" required>
+                                    <option value="First Business Day Prior">First Business Day Prior</option>
+                                    <option value="Next Business Day After">Next Business Day After</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <h4>RESTRICTED AWARD</h4>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <label>CALCULATION/PRICE</label>
+                        </div>
+                        <div class="col-sm-3">
+                            <label>BASIS</label>
+                        </div>
+                        <div class="col-sm-3">
+                            <label>PRICE DAY</label>
+                        </div>
+                        <div class="col-sm-3">
+                            <label>EXCHANGE CLOSED RULE</label>
+                        </div>
+                    </div>
+                    <div ng-repeat="fmv in ctrl.planService.planFMVDefinitions | filter: {fairMarketValueType: {fairMarketValueCategory: 'Restricted Stock'}}">
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-3">
+                                <label>{{fmv.fairMarketValueType.valueType}}</label>
+                            </div>
+                            <div class="col-sm-3">
+                                <select class="form-control input-sm" ng-model="fmv.basis" required>
+                                    <option value="Average">Average</option>
+                                    <option value="Close">Close</option>
+                                    <option value="Special">Special</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <select class="form-control input-sm" ng-model="fmv.priceDay" required>
+                                    <option value="Prior Day">Prior Day</option>
+                                    <option value="Transaction Day">Transaction Day</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <select class="form-control input-sm" ng-model="fmv.exchangeClosedRule" required>
+                                    <option value="First Business Day Prior">First Business Day Prior</option>
+                                    <option value="Next Business Day After">Next Business Day After</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div>
+                                <label>FOR NQSO EXERCISES USE SALE PRICE TO CALCULATE TAXABLE COMPENSATION IF THE</label>
+                            </div>
+                            <div class="checkbox checkbox-primary">
+                                <input type="checkbox" id="planDetail.useSalePriceToCalcTaxablecompForSellAll" ng-model="ctrl.planService.planDetail.useSalePriceToCalcTaxableCompForSellAll">
+                                <label class="control-label" for="planDetail.useSalePriceToCalcTaxablecompForSellAll">Share Election is "Sell All"</label>
+                            </div>
+                            <div class="checkbox checkbox-primary">
+                                <input type="checkbox" id="planDetail.useSalePriceToCalcTaxablecompForSellToCover" ng-model="ctrl.planService.planDetail.useSalePriceToCalcTaxableCompForSellToCover">
+                                <label class="control-label" for="planDetail.useSalePriceToCalcTaxablecompForSellToCover">Grant Price and/or Tax Payment is "Sell to Cover"</label>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

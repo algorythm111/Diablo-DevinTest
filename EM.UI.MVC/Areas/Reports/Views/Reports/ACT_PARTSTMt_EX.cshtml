@@ -1,0 +1,592 @@
+﻿@using System.Data
+@using EM.Utilities.Helpers
+@model EM.DTO.Reports.ReportResultDTO
+
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+    <style type="text/css">
+        .report-table {
+            font-size: 10px;
+        }
+
+        .printable {
+            display: none;
+        }
+
+        @@media print {
+            .printable {
+                display: block;
+            }
+
+            .non-printable {
+                display: none;
+            }
+
+            .page-break-after {
+                page-break-after: always;
+            }
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td,
+        body .report-table table.table-condensed > tbody > tr > th,
+        body .report-table table.table-condensed > thead > tr > td,
+        body .report-table table.table-condensed > thead > tr > th {
+            padding: 1px;
+        }
+
+        .table-striped > tbody > tr:nth-of-type(odd) {
+            background-color: white;
+        }
+
+        body .report-table table tbody tr.is-summary {
+            background-color: white;
+            font-weight: bold;
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td {
+            border-top: none;
+            font-size: 11px;
+            text-align:center;
+        }
+        body .report-table table.table-condensed > tbody > tr > th {
+            border-bottom: 1px solid black;
+            font-size: 11px;
+            text-align:center;
+        }
+        body .report-table table.table-condensed > tbody > tr.is-summary > td.top-border {
+            border-top: 1px solid black;
+        }
+
+        body .report-table table.table-condensed > thead > tr > th {
+            background-color: #ccc;
+            color: black;
+            border-top: 1px solid black !important;
+            border-bottom: 1px solid black;
+            vertical-align: middle;
+            font-size: 11px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td {
+            border-top: 1px solid black;
+        }
+
+            body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
+                border: none;
+            }
+
+        td {
+            width: 100px;
+        }
+
+        body .header1 {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        body .header2 {
+            background-color: #ccc;
+            border-top: 1px solid black !important;
+            color: black;
+            border-bottom: 1px solid black;
+            font-size: 15px;
+        }
+
+        body .header3 {
+            border-bottom: 1px solid black;
+            font-size: 13px;
+        }
+        body .header4{
+            background-color: #ccc;
+            color: black;
+            border-top: 1px solid black !important;
+            border-bottom: 1px solid black;
+            vertical-align: middle;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="modal-header">
+            <div class="container-fluid">
+                @{
+                    var reportHeader = "<div class='row'><table border='0' width='100%'><tr class='modal-title'>";
+                    reportHeader += "<td width='33%' align='left'>Report Run: "+ DateTime.Now.ToString("MM/dd/yyyy") + " </td>";
+                    reportHeader += "<td width='34%' align='center'>" + Model.Report.CompanyName + "</td>";
+                    reportHeader += "<td width='33%' align='right'>Report Nbr: " + Model.Report.ReportCode + " </td>";
+                    reportHeader += "</tr></table></div>";
+                    <div class="non-printable">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <a href="#" onclick="window.close()">
+                                    <span class="glyphicon glyphicon-remove">Close</span>
+                                </a>&nbsp; - &nbsp;
+                                <a href="#" onclick="window.print()">
+                                    <span class="glyphicon glyphicon-print">Print</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="modal-body">
+            <div class="container-fluid report-table" >
+                @if (Model.Messages.Count > 1)
+                {
+                    <div class="printable">
+                        @Html.Raw(reportHeader)
+                    </div>
+                    <div class="row">
+                        <h4 class="text-center">This report has not been migrated to Diablo. </h4>
+                    </div>
+                }
+                else if (Model.DataSetFromJSON.Tables.Count < 1)
+                {
+                    <div class="printable">
+                        @Html.Raw(reportHeader)
+                    </div>
+                    <div class="row">
+                        <h4 class="text-center">This report has no data.</h4>
+                    </div>
+                }
+                else
+                {
+
+                    // Each datatable represents a single participant in this model
+                    const string lineAbove = "border - top: 1px solid black";
+                    var tables = Model.DataSetFromJSON.Tables;
+                    var currencySymbol = Model.Report.CurrencySymbol;
+                    bool firstPage = true;
+                    foreach (DataRow exercises in tables["GET_EXERCISES"].Rows)
+                    {
+                        if (firstPage)
+                        {
+                            firstPage = false;
+                        }
+                        else
+                        {
+                            <div style="page-break-after: always"></div>
+                        }
+                        // Start with the Header information
+                        var fromDate = Convert.ToDateTime(Model.Report.ReportFromDate);
+                        var toDate = Convert.ToDateTime(Model.Report.ReportToDate);
+                        var equityHolderId = ReportHelper.GetField<decimal>(exercises, "equityHolderId");
+                        var exerciseId = ReportHelper.GetField<decimal>(exercises, "exerciseId");
+                        var HeaderRow = tables["GET_HEADER_INFO"].Rows.Cast<DataRow>().FirstOrDefault(headerRow => ReportHelper.GetField<decimal>(headerRow, "equityHolderId") == equityHolderId);
+                        if (HeaderRow == null)
+                        {
+                            continue;
+                        }
+                        <div class='row'>
+                            <table border="0" width="100%" >
+                                <tr class='modal-title'>
+
+                                    <td width='33%' align='left'>Report Run:  @DateTime.Now.ToString("MM/dd/yyyy")</td>
+                                    <td width='34%' align='center'>@Model.Report.CompanyName </td>
+                                    <td width='33%' align='right'>Report Nbr:@Model.Report.ReportCode</td>
+                                </tr>
+                                    <tr >
+                                        <td width="33%"></td>
+                                        <td width="34%" class='text-center'>Employer ID: @(ReportHelper.GetField<string>(HeaderRow, "taxid"))</td>
+                                        <td width="33%" class='text-right'>Company Phone: @(ReportHelper.GetField<string>(HeaderRow, "phone"))</td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td align="center">@(ReportHelper.GetField<string>(HeaderRow, "addressline1"))</td>
+                                        <td class='text-right'>Company Fax: @(ReportHelper.GetField<string>(HeaderRow, "fax"))</td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td align="center">@(ReportHelper.GetField<string>(HeaderRow, "addressline2"))</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr class='modal-title'>
+                                        <td></td>
+                                        <td class='text-center'>@(ReportHelper.GetField<string>(HeaderRow, "city")) @(ReportHelper.GetField<string>(HeaderRow, "state")) @(ReportHelper.GetField<string>(HeaderRow, "zipcode"))</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td align="center">@(ReportHelper.GetField<string>(HeaderRow, "country"))</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <th></th>
+                                        <th class="text-center"><h6><b>Exercise Statement</b></h6></th>
+                                        <th></th>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td align="center">@Model.Report.ReportFromDate -  @Model.Report.ReportToDate</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td align="left" colspan="3">@(ReportHelper.GetField<string>(HeaderRow, "EQUITYHOLDERNAME"))</td>
+                                    </tr>
+                                    <tr>
+                                        <td align="left" colspan="3">@(ReportHelper.GetField<string>(HeaderRow, "equityholdercode"))</td>
+                                    </tr>
+                                    <tr>
+                                        <td align="left" colspan="3">@(ReportHelper.GetField<string>(HeaderRow, "addr"))</td>
+                                    </tr>
+                            </table>
+                            </div>
+                        // Participant Info
+                        var Participantinfo = tables["GET_PARTICIPANT_INFO"].Rows.Cast<DataRow>().FirstOrDefault(row => ReportHelper.GetField<decimal>(row, "equityHolderId") == equityHolderId);
+                        <div class="row">
+                            <table width="100%" border="0" class="table-condensed">
+                                <thead>
+                                    <tr>
+                                        <th colspan="7">Participant Information:</th>
+                                    </tr>
+                                </thead>
+                                <tr >
+                                    <th>Subsidiary</th>
+                                    <th>Section</th>
+                                    <th>Branch/Location</th>
+                                    <th>Department</th>
+                                    <th>Work Location</th>
+                                    <th>Home Country</th>
+                                    <th>Host Country</th>
+                                </tr>
+                                <tr>
+                                    <td>@(ReportHelper.GetField<string>(Participantinfo, "Subsidiary"))</td>
+                                    <td>@(ReportHelper.GetField<string>(Participantinfo, "Section"))</td>
+                                    <td>@(ReportHelper.GetField<string>(Participantinfo, "Branch"))</td>
+                                    <td>@(ReportHelper.GetField<string>(Participantinfo, "Department"))</td>
+                                    <td>@(ReportHelper.GetField<string>(Participantinfo, "WorkLocation"))</td>
+                                    <td>@(ReportHelper.GetField<string>(Participantinfo, "HomeCountry"))</td>
+                                    <td>@(ReportHelper.GetField<string>(Participantinfo, "HostCountry"))</td>
+                                </tr>
+                            </table>
+                        </div>
+                        // Option info
+                        decimal aggregategrantcost = 0;
+                        string OptionType = "";
+                        var Optioninfo = tables["GET_OPT_GRANT_INFO"].Rows.Cast<DataRow>().FirstOrDefault(row => ReportHelper.GetField<decimal>(row, "exerciseId") == exerciseId);
+                        OptionType = ReportHelper.GetField<string>(Optioninfo, "optiontypecode");
+                        <div  class="row">
+                            <table  width="100%" border="0" class="table-condensed">
+                                <thead>
+                                    <tr>
+                                        <th colspan="7">Grant Information</th>
+                                    </tr>
+                                </thead>
+                                    <tr>
+                                        <th>Plan Name</th>
+                                        <th>Grant Number</th>
+                                        <th>Award Label</th>
+                                        <th>Grant Type</th>
+                                        <th>Grant Date</th>
+                                        <th>Grant Price per Share</th>
+                                        <th>Granted Shares</th>
+                                    </tr>
+                                <tr>
+                                    <td>@(ReportHelper.GetField<string>(Optioninfo, "stockoptionplanname"))</td>
+                                    <td>@(ReportHelper.GetField<string>(Optioninfo, "grantnumber"))</td>
+                                    <td>@(ReportHelper.GetField<string>(Optioninfo, "awardlabels"))</td>
+                                    <td>@(ReportHelper.GetField<string>(Optioninfo, "optiontypecode"))</td>
+                                    <td>@(ReportHelper.GetDisplay(Optioninfo, "grantdate", ReportHelper.DisplayType.Date))</td>
+                                    <td>@(ReportHelper.GetDisplay(Optioninfo, "grantprice", ReportHelper.DisplayType.Currency, currencySymbol + "#,##0.000000"))</td>
+                                    <td>@(ReportHelper.GetDisplay(Optioninfo, "sharesgranted", ReportHelper.DisplayType.Integer, "#,##0"))</td>
+                                </tr>
+                        </table>
+                    </div>
+                        //Transaction Info
+                        var TransactionInfo = tables["GET_EX_TRANSACTION_INFO"].Rows.Cast<DataRow>().FirstOrDefault(row => ReportHelper.GetField<decimal>(row, "exerciseId") == exerciseId);
+                        aggregategrantcost = ReportHelper.GetField<decimal>(TransactionInfo, "aggregategrantcost");
+                    <div class="row">
+                        <table width="100%" border="0" class="table-condensed">
+                            <thead>
+                                <tr>
+                                    <th colspan="8">Transaction Information</th>
+                                </tr>
+                            </thead>
+                                <tr>
+                                    <th>Exercise Date</th>
+                                    <th>Exercise Sequence No.</th>
+                                    <th>Exercise Type</th>
+                                    <th>Exercised Shares</th>
+                                    <th>Total Grant Price</th>
+                                    <th>FMV for Exercise Date</th>
+                                    <th>Taxable Gain FMV</th>
+                                    <th>Ordinary Income</th>
+                                </tr>
+                            <tr>
+                                <td>@(ReportHelper.GetDisplay(TransactionInfo, "exercisedate", ReportHelper.DisplayType.Date))</td>
+                                <td>@(ReportHelper.GetField<string>(TransactionInfo, "exercisesequenceno"))</td>
+                                <td>@(ReportHelper.GetField<string>(TransactionInfo, "exercisetype"))</td>
+                                <td class="text-right">@(ReportHelper.GetField<decimal>(TransactionInfo, "sharesexercised"))</td>
+                                <td>@(ReportHelper.GetDisplay(TransactionInfo, "aggregategrantcost", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(TransactionInfo, "exercisedateFMV", ReportHelper.DisplayType.Currency, currencySymbol + "#,##0.000000"))</td>
+                                <td>@(ReportHelper.GetDisplay(TransactionInfo, "taxablegainFMV", ReportHelper.DisplayType.Currency, currencySymbol + "#,##0.000000"))</td>
+                                <td>@(ReportHelper.GetDisplay(TransactionInfo, "taxablegain", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                            </tr>
+                        </table>
+                    </div>
+                        //Tax Info
+                    <div class="row">
+                        <table width="100%" border="0" >
+                        @{
+                            var TaxInfo = tables["GET_EX_TAX_DETAILS"].Rows.Cast<DataRow>().Where(row => ReportHelper.GetField<decimal>(row, "exerciseId") == exerciseId).ToList();
+                            decimal totaltaxes = 0;
+                            decimal totaltaxesnoadditional = 0;
+                            if (TaxInfo.Any())
+                            {
+                                <thead>
+                                    <tr>
+                                        <th colspan="7"><u><b>Tax Details:</b></u></th>
+                                    </tr>
+                                </thead>
+                                <tr>
+                                    <td style="border-bottom:1px solid black"></td>
+                                    <td style="border-bottom:1px solid black" align="center">Tax Type</td>
+                                    <td style="border-bottom:1px solid black" align="center">Withholding %</td>
+                                    <td style="border-bottom:1px solid black" align="center">Additional Tax Amount</td>
+                                    <td style="border-bottom:1px solid black" align="center">Tax Withholding Amount</td>
+                                    <td style="border-bottom:1px solid black" align="center"></td>
+                                    <td style="border-bottom:1px solid black" align="center">Capped</td>
+                                </tr>
+                                foreach (var row in TaxInfo)
+                                {
+                                    totaltaxes = ReportHelper.GetField<decimal>(row, "totaltaxes");
+                                    totaltaxesnoadditional = ReportHelper.GetField<decimal>(row, "totaltaxesnoadditional");
+                                    string annuallimit = ReportHelper.GetField<string>(row, "annuallimitreached");
+                                <tr>
+                                    <td></td>
+                                    <td  align="center">@(ReportHelper.GetField<string>(row, "itemname"))</td>
+                                    <td  align="right">@(ReportHelper.GetField<string>(row, "withholdingpercent"))</td>
+                                    <td  align="right">@(ReportHelper.GetDisplay(row, "additionaltax", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td align="right">@(ReportHelper.GetDisplay(row, "taxwithholdingamount", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td></td>
+                                        @if (annuallimit == "Y")
+                                        {
+                                            <td width="15%" align="center"><input name="capped" type="checkbox" checked disabled /> </td>
+                                        }
+                                        else
+                                        {
+                                            <td width="15%" align="center"><input name="capped" type="checkbox" disabled /> </td>
+                                        }
+                                </tr>
+                                }
+
+                                <tr style="@lineAbove">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td align="right">@(ReportHelper.GetDisplay(totaltaxes, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td align="left">  &nbsp;&nbsp;Total Taxes</td>
+                                    <td></td>
+                                </tr>                                
+                            }
+                         }
+                        </table>
+                    </div>
+                            //settlement info
+                    <div class="row">
+                        <table width="100%" border="0" >
+                            @{
+                                var SettlementInfo = tables["GET_EX_SETTLEMENT"].Rows.Cast<DataRow>().FirstOrDefault(row => ReportHelper.GetField<decimal>(row, "exerciseId") == exerciseId);
+                                var total = totaltaxesnoadditional + aggregategrantcost;
+                                var totalcashpayment = ReportHelper.GetField<decimal>(SettlementInfo, "GR_CashPayment") + ReportHelper.GetField<decimal>(SettlementInfo, "TAX_CashPayment");
+                                var grandtotal = ReportHelper.GetField<decimal>(SettlementInfo, "GR_CashPayment") + ReportHelper.GetField<decimal>(SettlementInfo, "TAX_CashPayment")+ ReportHelper.GetField<decimal>(SettlementInfo, "TotalShareValue") + ReportHelper.GetField<decimal>(SettlementInfo, "TotalResidual");
+                                var distribtotal = ReportHelper.GetField<decimal>(SettlementInfo, "ExerciseBalance") + ReportHelper.GetField<decimal>(SettlementInfo, "SwapSurLeftOver");
+                                var totalcash = ReportHelper.GetField<decimal>(SettlementInfo, "CSARSettle") + ReportHelper.GetField<decimal>(SettlementInfo, "NetProceeds") + ReportHelper.GetField<decimal>(SettlementInfo, "CashFromAccount") + ReportHelper.GetField<decimal>(SettlementInfo, "TotalResidualPaid");
+
+                               <tr>
+                                    <td class="header4" colspan="9"><b>Settlement:</b></td>
+                                </tr>
+                                <tr> 
+                                    <td style="width:11%"></td>
+                                    <td style="width:89%" class='text-left' colspan="8"><b><u>Amount Owed to Company:</u></b> </td>
+                                </tr>
+                                <tr>
+                                    <td style="width:11%"></td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center">Grant Price Payment</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center">Total Tax Owed</td>
+                                    <td style="width:67%" colspan="6"></td>
+                                </tr>
+                                <tr >
+                                    <td style="width:11%"></td>
+                                    @if (OptionType == "CSAR" || OptionType == "SSAR")
+                                    {
+                                    <td style="width:11%">N/A</td>
+                                    }
+                                    else
+                                    {
+                                        <td style="width:11%" align="right">@ReportHelper.GetDisplay(aggregategrantcost, ReportHelper.DisplayType.Currency, currencySymbol)</td>
+                                    }
+                                    <td style="width:11%" align="right">@ReportHelper.GetDisplay(totaltaxesnoadditional,ReportHelper.DisplayType.Currency, currencySymbol)</td>
+                                    <td style="width:11%" align="right">@ReportHelper.GetDisplay(total,ReportHelper.DisplayType.Currency, currencySymbol)</td>
+                                    <td style="width:56%" colspan = "5" align="left">&nbsp; &nbsp;Amount Owed</td>
+                                </tr>
+                                <tr>
+                                    <td style="width:11%"></td>
+                                    <td style="width:89%" colspan="8"><b><u>Payments to Company:</u></b></td>
+                                </tr>
+                                <tr>
+                                    <td style="width:11%"></td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center">Cash Payment<br>Amount</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Cash Payment<br>Type</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Share Payment<br>Amount</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Share Payment<br>Type</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Share Payment<br>FMV</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Value of Shares</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Fractional Share<br>Residual Paid</td>
+                                    <td style="width:12%; border-bottom:1px solid black" align="center" >Total Payment<br>to Company</td>
+                                </tr>
+                                <tr>
+                                    <td width="11%" align="right">Grant Price</td>
+                                    @if (OptionType == "CSAR" || OptionType == "SSAR")
+                                    {
+                                    <td width="11%" align="right">N/A</td>
+                                    <td width="11%" align="right"></td>
+                                    }
+                                    else
+                                    {
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "GR_CashPayment", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="center">@(ReportHelper.GetField<string>(SettlementInfo, "GR_CashPaymentType"))</td>
+                                    }
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "GR_SharePayment", ReportHelper.DisplayType.Decimal,"#,##0.0000"))</td>
+                                    <td width="11%" align="center">@(ReportHelper.GetField<string>(SettlementInfo, "GR_SharePaymentType"))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "GR_SharePaymentFMV", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right">--</td>
+                                    <td width="11%" align="right">--</td>
+                                    <td width="12%" align="right">--</td>
+                                </tr>
+                                <tr>
+                                    <td width="11%" align="right">Taxes</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TAX_CashPayment", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="center">@(ReportHelper.GetField<string>(SettlementInfo, "TAX_CashPaymentType"))</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TAX_SharePayment", ReportHelper.DisplayType.Decimal, "#,##0.0000"))</td>
+                                    <td width="11%" align="center">@(ReportHelper.GetField<string>(SettlementInfo, "TAX_SharePaymentType"))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TAX_SharePaymentFMV", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="right">--</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="right">--</td>
+                                    <td style="width:12%; border-bottom:1px solid black" align="right">--</td>
+                                </tr>
+                                <tr>
+                                    <td width="11%" align="right">Total</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(totalcashpayment, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="center"></td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "SharePaymentTotal", ReportHelper.DisplayType.Integer))</td>
+                                    <td width="11%" align="right"></td>
+                                    <td width="11%" align="center"></td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TotalShareValue", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TotalResidual", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(grandtotal, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                </tr>
+                                <tr>
+                                    <td width="11%" align="right"></td>
+                                    <td width="89%" colspan="8" align="left"><b><u>Other Payments:</u></b></td>
+                                </tr>
+                                <tr>
+                                    <td width="11%" align="right"></td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center">Broker Fees</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center">Commission</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center">SEC Fee</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center">Transaction Fees</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="right">Shipping & Handling Fee</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="right">Other Fees</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="right">Total Transaction Cost</td>
+                                    <td width="12%" align="left"></td>
+                                </tr>
+                                <tr>
+                                    <td width="11%" align="right"></td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "BrokerFees", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "Commission", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "SecFee", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TransactionFees", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "ShippingAndHandlingFees", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "OtherFees", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "OtherPayments", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="12%" align="left"></td>
+                                </tr>
+                                <tr>
+                                    <td width="11%" align="right"></td>
+                                    <td width="89%" colspan="8" align="left"><b><u>Distribution to Participant:</u></b></td>
+                                </tr>
+                                <tr>
+                                    <td width="11%" align="left"></td>
+                                    <td width="11%" align="left"><u>Cash Distribution</u></td>
+                                    <td width="11%" align="left"></td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Amount Distributed</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Value per Share</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Underlying Shares</td>
+                                    <td width="34%" align="center" colspan="3"></td>
+                                </tr>
+                                <tr>
+                                    <td width="33%" align="right" colspan="3">Cash Distribution:</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "CSARSettle", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "SARFMV", ReportHelper.DisplayType.Decimal,"$#,##0.000000"))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "SharesExercised", ReportHelper.DisplayType.Integer))</td>
+                                    <td width="34%" align="right" colspan="3"></td>
+                                </tr>
+                                <tr>
+                                    <td width="33%" align="right" colspan="3">Cash Proceeds-Exercised Shares Sold:</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "NetProceeds", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TradePrice", ReportHelper.DisplayType.Decimal, "$#,##0.000000"))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "ExSharesSold", ReportHelper.DisplayType.Integer))</td>
+                                    <td width="34%" align="right" colspan="3"></td>
+                                </tr>
+                                <tr>
+                                    <td width="33%" align="right" colspan="3">Cash Proceeds-Other Shares Sold:</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "CashFromAccount", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "OtherSharesPrice", ReportHelper.DisplayType.Decimal, "$#,##0.000000"))</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "OtherSharesSold", ReportHelper.DisplayType.Integer))</td>
+                                    <td width="34%" align="right" colspan="3"></td>
+                                </tr>
+                                <tr>
+                                    <td width="33%" align="right" colspan="3">Fractional Share Residual Distributed:</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TotalResidualPaid", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right">N/A</td>
+                                    <td width="11%" align="right">N/A</td>
+                                    <td width="34%" align="right" colspan="3"></td>
+                                </tr>
+                                <tr>
+                                    <td width="33%" align="right" colspan="3">Total Cash:</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(totalcash, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td width="11%" align="right"> </td>
+                                    <td width="11%" align="right"> </td>
+                                    <td width="34%" align="right" colspan="3"></td>
+                                </tr>                                
+                                <tr>
+                                    <td width="11%" align="right"></td>
+                                    <td width="89%" colspan="8" align="left"><b><u>Share Distribution:</u></b></td>
+                                </tr>
+                                <tr>
+                                    <td width="33%" align="right" colspan="3">Exercise Balance:</td>
+                                    <td width="11%"align="right">@(ReportHelper.GetDisplay(SettlementInfo, "ExerciseBalance", ReportHelper.DisplayType.Integer))</td>
+                                    <td width="11%" align="right"></td>
+                                    <td width="11%" align="right"></td>
+                                    <td width="34%" align="right" colspan="3"></td>
+                                </tr>
+                                <tr>
+                                    <td width="33%" align="right" colspan="3">Swap Surrender Left-Over:</td>
+                                    <td style="width:11%; border-bottom:1px solid black" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "SwapSurLeftOver", ReportHelper.DisplayType.Integer))</td>
+                                    <td width="11%" align="right"></td>
+                                    <td width="11%" align="right"></td>
+                                    <td width="34%" align="right" colspan="3"></td>
+                                </tr>
+                                <tr>
+                                    <td width="33%" align="right" colspan="3">Total Shares Distributed:</td>
+                                    <td width="11%" align="right">@(ReportHelper.GetDisplay(distribtotal, ReportHelper.DisplayType.Integer))</td>
+                                    <td width="11%" align="right"></td>
+                                    <td width="11%" align="right"></td>
+                                    <td width="34%" align="right" colspan="3"></td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+<!--                    <div style="page-break-after: always"></div>-->
+                    }
+                }
+              </div>
+        </div>
+</body>
+</html>
+
+

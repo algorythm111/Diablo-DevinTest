@@ -1,0 +1,176 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">{{ctrl.modalPageName}}</h3>
+</div>
+<div class="row">
+    <!-- alerts -->
+    <div class="col-sm-10 col-sm-offset-1 top-buffer">
+        <modal-alert class="borderless"></modal-alert>
+    </div>
+</div>
+<div class="modal-body" ng-form="esppConfigForm">
+    <treasure-overlay-spinner active="!ctrl.initialized">
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label">FILE IDENTIFIER</label>
+                    <input type="text" class="form-control input-sm" id="fileID" name="fileID"
+                           ng-model="ctrl.filterConfig.fileID" element-modifier="inputValModifier" maxlength="255" required />
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form form-group">
+                    <label class="control-label">TYPE</label>
+                    <select type="text" class="form-control input-sm" id="type" name="type"
+                            ng-model="ctrl.filterConfig.type"
+                            ng-change="ctrl.onFilterTypeChange()"
+                            ng-options="item.id as item.label for item in ctrl.lists.typeList"
+                            element-modifier="inputValModifier" required></select>
+                </div>
+            </div>
+            <div class="col-sm-5">
+                <div class="form form-group">
+                    <label class="control-label">FILE NAME</label>
+                    <input type="text" class="form-control input-sm" id="fileName" name="fileName"
+                           ng-model="ctrl.filterConfig.fileName" element-modifier="inputValModifier" maxlength="255" required />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form form-group">
+                    <label class="control-label">FILTER</label>
+                    <multiselect id="filter"
+                                 name="filter"
+                                 class="multiselect"
+                                 ng-model="ctrl.filterConfig.filter"
+                                 ng-change="ctrl.checkFilter()"
+                                 options="item.label for item in ctrl.lists.filterList"
+                                 complex-models="true"
+                                 enable-filter="false"
+                                 show-all="false"
+                                 multiple="true"
+                                 element-modifier="inputValModifier" required>
+                    </multiselect>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form form-group">
+                    <label class="control-label" for="siteID">SITE ID</label>
+                    <multiselect id="siteID"
+                                 name="siteID"
+                                 class="multiselect"
+                                 ng-model="ctrl.filterConfig.siteID"
+                                 options="item.label for item in ctrl.lists.siteIDList"
+                                 complex-models="true"
+                                 enable-filter="false"
+                                 show-all="true"
+                                 multiple="true"
+                                 element-modifier="inputValModifier"
+                                 ng-disabled ="ctrl.lists.siteIDList.length === 0">
+                    </multiselect>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form form-group">
+                    <label class="control-label">FILE FORMAT</label>
+                    <select type="text" class="form-control input-sm" id="format" name="format" element-modifier="inputValModifier" required
+                            ng-model="ctrl.filterConfig.format"
+                            ng-disabled="ctrl.lists.formatList.length === 1"
+                            ng-options="item.id as item.label for item in ctrl.lists.formatList"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form form-group">
+                    <label></label>
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="headerFooter" name="headerFooter"
+                               ng-model="ctrl.filterConfig.headerFooter" />
+                        <label class="control-label" for="headerFooter">Include Header / Footer</label>
+                    </div>
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="useDateRangeLookback" name="useDateRangeLookback"
+                               ng-model="ctrl.filterConfig.useDateRangeLookback" />
+                        <label class="control-label" for="useDateRangeLookback">Use Date Range Lookback</label>
+                    </div>
+                </div>
+            </div>
+            <div ng-if="ctrl.filterConfig.useDateRangeLookback">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label" for="lookBackDate">LOOKBACK DATE</label>
+                        <date-picker-input element-modifier="inputValModifier" input-id="lookBackDate" input-name="lookBackDate" is-required="true"
+                                           date-model="ctrl.filterConfig.lookBackDate"></date-picker-input>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="lookBackTime">LOOKBACK TIME</label>
+                        <div class="time-picker-button">
+                            <md-time-picker disable-autovalidate-message ng-model="ctrl.filterConfig.lookBackTime" message="{ hour: 'Hour is required', minute: 'Minute is required'}" mandatory="true"></md-time-picker>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="row-spacer"></div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form form-group">
+                    <label class="control-label">SCHEDULE </label>
+                    <select type="text" class="form-control input-sm" id="scheduleType" name="scheduleType" element-modifier="inputValModifier" required
+                            ng-model="ctrl.filterConfig.scheduleType"
+                            ng-change="ctrl.onScheduleTypeChange()"
+                            ng-options="item.id as item.label for item in ctrl.lists.scheduleTypeList"></select>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form form-group">
+                    <label class="control-label">{{ctrl.dayLabel}}</label>
+                    <select type="text" class="form-control input-sm" id="scheduleDay" name="scheduleDay" element-modifier="inputValModifier"
+                            ng-model="ctrl.filterConfig.scheduleDay"
+                            ng-disabled="ctrl.filterConfig.scheduleType === 'Enrollment Window Close'"
+                            ng-required="ctrl.filterConfig.scheduleType === 'Daily' || ctrl.filterConfig.scheduleType === 'Weekly' || ctrl.filterConfig.scheduleType === 'Monthly' || ctrl.filterConfig.scheduleType === 'Bi-weekly' || ctrl.filterConfig.scheduleType === 'Prior to Purchase Date'"
+                            ng-options="item.id as item.label for item in ctrl.lists.scheduleDayList"></select>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form form-group">
+                    <label class="control-label" for="startDate">START DATE</label>
+                    <date-picker-input element-modifier="inputValModifier" input-id="startDate" input-name="startDate" is-required="true"
+                                       date-model="ctrl.filterConfig.startDate"></date-picker-input>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="startTime">START TIME</label>
+                    <div class="time-picker-button">
+                        <md-time-picker disable-autovalidate-message ng-model="ctrl.filterConfig.startTime" message="{ hour: 'Hour is required', minute: 'Minute is required'}" mandatory="true"></md-time-picker>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4" ng-show="false">
+                <div class="form form-group">
+                    <label class="control-label">HOLIDAY PROCESSING</label>
+                    <select type="text" class="form-control input-sm" id="holidayProcessing" name="holidayProcessing" element-modifier="inputValModifier" required
+                            ng-model="ctrl.filterConfig.holidayProcessing"
+                            ng-options="item.id as item.label for item in ctrl.lists.holidayProcessingList"></select>
+                </div>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.save()">
+        Save
+    </button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">
+        Cancel
+    </button>
+</div>

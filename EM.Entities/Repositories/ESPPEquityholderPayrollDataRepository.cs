@@ -1,0 +1,747 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.ESPP;
+using EM.BusinessLogic.ESPP.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.ESPP;
+using EM.Entities.Equityholders;
+using EM.Entities.Helpers;
+using EM.Entities.Results;
+using EM.Utilities.Extensions;
+using LinqKit;
+using System.Linq.Expressions;
+using Oracle.ManagedDataAccess.Client;
+using System.Data;
+using EM.BusinessLogic.Reports;
+using EM.BusinessLogic.Reports.Enums;
+using System.Text;
+
+namespace EM.Entities.Repositories
+{
+    public class ESPPEquityholderPayrollDataRepository : SessionInfoRepository, IESPPEquityholderPayrollDataRepository
+
+    {
+ 
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+
+        public ESPPEquityholderPayrollDataRepository(IOracleContext dbContext) : base(dbContext)
+        {
+        }
+        public ISaveResult DeleteEsppEquityholderPayrollData( int payrollDataId)
+        {
+            var result = new SaveResult();
+            var payrolldata = context.ESPP_EQUITYHOLDER_PAYROLL_DATA.FirstOrDefault(x =>x.PAYROLLDATAID == payrollDataId );
+            if (payrolldata == null)
+            {
+                result.Errors.Add("Could not find the Payroll Data to delete.");
+                return result;
+            }
+            try
+            {
+                context.ESPP_EQUITYHOLDER_PAYROLL_DATA.Remove(payrolldata);
+                context.SaveChanges();
+            }
+            catch ( Exception ex)
+            {
+                Log.Error("There was an error deleting ESPP Payroll Data for PayrollDataId "+ payrollDataId , ex);
+                result.Errors.Add("There was an error deleting ESPP Payroll Data");
+                return result;
+            }
+            return result;
+        }
+
+        public List<ESPPEquityholderPayrollData> GetEsppEquityholderPayrollDataList(int companyId)
+        {
+            var predicate = PredicateBuilder.True<ESPP_EQUITYHOLDER_PAYROLL_DATA>();
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId);
+            return QueryPayrollData(predicate);
+        }
+
+        public ESPPEquityholderPayrollData GetEsppEquityholderPayrollData(int payrollDataId)
+        {
+            var predicate = PredicateBuilder.True<ESPP_EQUITYHOLDER_PAYROLL_DATA>();
+            predicate = predicate.And(x => x.PAYROLLDATAID == payrollDataId);
+            return QueryPayrollData(predicate).FirstOrDefault();
+        }
+
+        public List<ESPPEquityholderPayrollDataShallow> GetEsppEquityholderPayrollData(int companyId, int equityHolderId)
+        {
+            var begin = DateTime.Now;
+            if (companyId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(companyId), "Argument must be greater than zero.");
+            }
+            if (equityHolderId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(equityHolderId), "Argument must be greater than zero.");
+            }
+            var entities = context.Database.SqlQuery<ESPPEquityholderPayrollDataRaw>(
+                @"begin pkg_espp_equityholderpayrldata.sp_get_by_equityholder(in_companyid => :COMPANYID, in_equityholderid => :EQUITYHOLDERID, out_recordset => :RECORDSET); end;",
+                new object[] {
+                    new OracleParameter("COMPANYID", companyId),
+                    new OracleParameter("EQUITYHOLDERID", equityHolderId),
+                    new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
+            var equityHolderPayrollData = new List<ESPPEquityholderPayrollDataShallow>();
+            ESPPEquityholderPayrollDataShallow equityHolderPayrollDatum;
+            var translator = new ESPPEnumTranslator();
+            foreach (var entity in entities)
+            {
+                equityHolderPayrollDatum = new ESPPEquityholderPayrollDataShallow();
+                equityHolderPayrollDatum.AnnualSalary = entity.ANNUALSALARY;
+                equityHolderPayrollDatum.AsOfDate = entity.ASOFDATE;
+                equityHolderPayrollDatum.EquityholderId = entity.EQUITYHOLDERID.ToInt();
+                equityHolderPayrollDatum.Id = entity.PAYROLLDATAID.ToInt();
+                equityHolderPayrollDatum.PayPeriodFrequency = translator.TranslatePayPeriodFrequency(entity.PAYPERIODFREQUENCY);
+                equityHolderPayrollData.Add(equityHolderPayrollDatum);
+            }
+            if (Log.IsDebugEnabled) Log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds, Record Count: {2}",
+                System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, equityHolderPayrollData.Count);
+            return equityHolderPayrollData;
+        }
+
+        public ESPPEquityholderPayrollData GetEsppEquityholderPayrollDataByEquityHolderId(int companyId, int equityHolderId)
+        {
+            var predicate = PredicateBuilder.True<ESPP_EQUITYHOLDER_PAYROLL_DATA>();
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId);
+            predicate = predicate.And(x => x.EQUITYHOLDERID == equityHolderId);
+            return QueryPayrollData(predicate).OrderByDescending(x => x.AsOfDate).FirstOrDefault();
+        }
+
+        public ISaveResult SaveEsppEquityholderPayrollData( int userId, ESPPEquityholderPayrollData payrollData)
+        {
+            return PersistPayrollData(userId, payrollData, payrollData.PayrollDataId ==0 );
+        }
+
+        private ISaveResult PersistPayrollData(int userId, ESPPEquityholderPayrollData payrolldata, bool createnew)
+        {
+            var result = new SaveResult();
+            var translator = new ESPPEnumTranslator();
+            using (var trans = context.Database.BeginTransaction())
+            {
+                if (!createnew)
+                {
+                    Entities.ESPP.ESPP_EQUITYHOLDER_PAYROLL_DATA entity1 = context.ESPP_EQUITYHOLDER_PAYROLL_DATA.FirstOrDefault(x => x.PAYROLLDATAID == payrolldata.PayrollDataId);
+                    if (entity1 == null)
+                    {
+                        result.Errors.Add("Unable to find the ESPP Payroll Data to udpate");
+                        return result;
+                    }
+                    else
+                    {
+                        context.ESPP_EQUITYHOLDER_PAYROLL_DATA.Remove(entity1);
+                    }
+
+                }
+                Entities.ESPP.ESPP_EQUITYHOLDER_PAYROLL_DATA entity  =new ESPP_EQUITYHOLDER_PAYROLL_DATA();
+                context.ESPP_EQUITYHOLDER_PAYROLL_DATA.Add(entity);
+                if (createnew)
+                {
+                    var key = context.Database.SqlQuery<int>("select seq_espp_payroll_data.nextval from dual").FirstOrDefault();
+                    entity.PAYROLLDATAID = key;
+                }
+                else
+                {
+                    entity.PAYROLLDATAID = payrolldata.PayrollDataId;
+                }
+                entity.PAYPERIODFREQUENCY = translator.TranslatePayPeriodFrequency(payrolldata.PayPeriodFrequency);
+                entity.EQUITYHOLDERID = payrolldata.EquityholderId;
+                entity.ASOFDATE = payrolldata.AsOfDate;
+                entity.ANNUALSALARY = payrolldata.AnnualSalary;
+                entity.LASTMODUSERID = userId;
+                entity.LASTMODDATETIME = DateTime.Now;
+                try
+                {
+                    result.RecordsChanged = context.SaveChanges();
+                    trans.Commit();
+                    result.CreatedIds = new List<int> { entity.PAYROLLDATAID.ToInt() };
+                }
+                catch (Exception ex)
+                {
+                    trans.Rollback();
+                    result.Errors.Add("Database error while saving ESPP Salaries");
+                    Log.Error("There was an  error while saving ESPP Salaries", ex);
+                    return result;
+                }
+                
+                return result;
+            }
+        }
+
+        private List<ESPPEquityholderPayrollData> QueryPayrollData(Expression<Func<ESPP_EQUITYHOLDER_PAYROLL_DATA, bool>> predicate)
+        {
+            var payrollDatas = new List<ESPPEquityholderPayrollData>();
+            var translator = new ESPPEnumTranslator();
+
+            var entities = context.ESPP_EQUITYHOLDER_PAYROLL_DATA.AsExpandable().Where(predicate).Select(x => new
+            {
+                equityholderid = x.EQUITYHOLDERID,
+                annualsalary = x.ANNUALSALARY,
+                asofdate = x.ASOFDATE,
+                payperiodfrequency = x.PAYPERIODFREQUENCY,
+                firstname = x.EMS_EQUITYHOLDER.FIRSTNAME,
+                lastname = x.EMS_EQUITYHOLDER.LASTNAME,
+                ownername = x.EMS_EQUITYHOLDER.OWNERNAME,
+                equityholdercode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                department = "",
+                payrolldataid = x.PAYROLLDATAID
+            });
+            foreach (var entity in entities)
+            {
+                var pd = new ESPPEquityholderPayrollData();
+                pd.EquityholderId = entity.equityholderid;
+                pd.AsOfDate = entity.asofdate;
+                pd.AnnualSalary = entity.annualsalary;
+                pd.PayPeriodFrequency = translator.TranslatePayPeriodFrequency(entity.payperiodfrequency);
+                pd.EquityHolder = new EquityHolder { FirstName = entity.firstname, LastName = entity.lastname, EquityHolderId = entity.equityholderid.ToInt(), OwnerName = entity.ownername };
+                pd.Department = entity.department;
+                pd.Name = entity.lastname + ", " + entity.firstname;
+                pd.EquityholderCode = entity.equityholdercode;
+                pd.PayrollDataId = entity.payrolldataid;
+                pd.Id = entity.payrolldataid.ToInt();
+                pd.HdnAsOfDate = pd.AsOfDate;
+                pd.HdnEquityholderId = pd.EquityholderId;
+                payrollDatas.Add(pd);
+            }
+
+            return payrollDatas;
+        }
+        private Expression<Func<ESPP_EQUITYHOLDER_PAYROLL_DATA, bool>> BuildFilterPredicate(Dictionary<string, List<string>> filters)
+        {
+            var predicate = PredicateBuilder.True<ESPP_EQUITYHOLDER_PAYROLL_DATA>();
+            if (filters != null)
+            {
+                if (filters.ContainsKey("name"))
+                {
+                    var searchItem = filters["name"].FirstOrDefault();
+                    predicate =
+                        predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
+                }
+                
+                if (filters.ContainsKey("equityholderCode"))
+                {
+                    var searchItem = filters["equityholderCode"].FirstOrDefault();
+                    predicate =predicate.And(x => x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem.ToLower()));
+                }
+                if (filters.ContainsKey("asOfDate") && filters["asOfDate"].Count == 2)
+                {
+                    if (filters["asOfDate"][0] != "" && filters["asOfDate"][0] != null)
+                    {
+                        var startDate = filters["asOfDate"][0].ToDateTime();
+                        predicate = predicate.And(x => x.ASOFDATE >= startDate);
+                    }
+                    if(filters["asOfDate"][1] != "" && filters["asOfDate"][1] != null)
+                    { 
+                        var endDate = filters["asOfDate"][1].ToDateTime();
+                        predicate = predicate.And(x =>  x.ASOFDATE <= endDate);
+                    }
+                }
+                if (filters.ContainsKey("annualSalary") )
+                {
+                    var searchItem = filters["annualSalary"].FirstOrDefault().ToDecimal();
+                    predicate = predicate.And(x => x.ANNUALSALARY == searchItem);
+
+                }
+                if (filters.ContainsKey("payPeriodFrequency") && filters["payPeriodFrequency"].Count > 0)
+                {
+                    var searchItems = filters["payPeriodFrequency"].ToList();
+                    var translator = new ESPPEnumTranslator();
+                    var codes = new List<string>();
+                    foreach (var item in searchItems)
+                    {
+                        var code = translator.TranslatePayPeriodFrequency(item.GetValueFromDescription<ESPPEquityholderPayPeriod>());
+                        codes.Add(code);
+                    }
+                    predicate = predicate.And(x => codes.Contains(x.PAYPERIODFREQUENCY));
+
+                }
+                
+            }
+            return predicate;
+        }
+
+        private Expression<Func<EMS_EQUITYHOLDER, bool>> BuildFilterPredicateForEQH(string searchTerm)
+        {
+
+            var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
+
+
+                predicate =
+                    predicate.And(
+                        x =>
+                            x.EQUITYHOLDERCODE.ToLower().Contains(searchTerm.ToLower()) ||
+                            x.FIRSTNAME.ToLower().Contains(searchTerm.ToLower()) ||
+                            x.MIDDLENAME.ToLower().Contains(searchTerm.ToLower()) ||
+                            x.LASTNAME.ToLower().Contains(searchTerm.ToLower()) ||
+                            x.OWNERNAME.ToLower().Contains(searchTerm.ToLower()));
+
+            return predicate;
+        }
+
+        public int CountPayrollData( int companyId, Dictionary<string, List<string>> filters = null)
+        {
+            var predicate = PredicateBuilder.True<ESPP_EQUITYHOLDER_PAYROLL_DATA>();
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId);
+            if (filters != null)
+            {
+                var filterPredicate = BuildFilterPredicate(filters);
+                predicate = predicate.And(filterPredicate);
+            }
+
+            var count = context.ESPP_EQUITYHOLDER_PAYROLL_DATA.AsExpandable().Where(predicate).Count();
+            return count;
+
+        }
+        /// <summary>
+        /// Get Equityholders with procedure
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sortColumn"></param>
+        /// <param name="sortDescending"></param>
+        /// <returns></returns>
+        public List<ESPPEquityholderPayrollData> GetPayrollDataWithPaging(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
+        {
+            var payrollDatas = new List<ESPPEquityholderPayrollData>();
+            var translator = new ESPPEnumTranslator();
+
+            var predicate = PredicateBuilder.True<ESPP_EQUITYHOLDER_PAYROLL_DATA>();
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId);
+            if (filters != null)
+            {
+                var filterPredicate = BuildFilterPredicate(filters);
+                predicate = predicate.And(filterPredicate);
+            }
+
+
+            var entities = context.ESPP_EQUITYHOLDER_PAYROLL_DATA.AsExpandable().Where(predicate)
+                .Select(x => new
+                {
+                    AnnualSalary = x.ANNUALSALARY,
+                    AsOfDate = x.ASOFDATE,
+                    PayPeriodFrequency = x.PAYPERIODFREQUENCY,
+                    FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
+                    LastName = x.EMS_EQUITYHOLDER.LASTNAME ,
+                    EquityholderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    PayrollDataId = x.PAYROLLDATAID
+
+                }).Sort(GetSort(sortColumn), sortDescending);
+
+            var materialized = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+            foreach (var entity in materialized)
+            {
+                var pd = new ESPPEquityholderPayrollData();
+                pd.Name = entity.LastName +", "+entity.FirstName;
+                pd.EquityholderCode = entity.EquityholderCode;
+                pd.AsOfDate = entity.AsOfDate;
+                pd.AnnualSalary = entity.AnnualSalary;
+                pd.PayPeriodFrequency = translator.TranslatePayPeriodFrequency(entity.PayPeriodFrequency);
+                pd.PayrollDataId = entity.PayrollDataId;
+                pd.Id = entity.PayrollDataId.ToInt();
+                payrollDatas.Add(pd);
+            }
+            
+            return payrollDatas;
+        }
+        private string GetSort(string sortCol)
+        {
+            if (sortCol == "name") return "LastName";
+            if (sortCol == "equityholderCode") return "EquityholderCode";
+            if (sortCol == "asOfDate") return "AsOfDate";
+            if (sortCol == "annualSalary") return "AnnualSalary";
+            if (sortCol == "payPeriodFrequency") return "PayPeriodFrequency";
+            return "LastName";
+        }
+
+
+
+        public List<EquityHolder> GetEquityholderList(int companyId, string searchTerm)
+        {
+            var eqhlist = new List<EquityHolder>();
+            var predicate = PredicateBuilder.True<EM.Entities.Equityholders.EMS_EQUITYHOLDER>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+
+
+            if (searchTerm != "")
+            {
+                var filterPredicate = BuildFilterPredicateForEQH(searchTerm);
+                predicate = predicate.And(filterPredicate);
+            }
+
+            var entities = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate).Select(x => new
+            {
+                EQUITYHOLDERID = x.EQUITYHOLDERID, EQUITYHOLDERCODE = x.EQUITYHOLDERCODE,
+                FIRSTNAME= x.FIRSTNAME,
+                LASTNAME=x.LASTNAME,
+                OWNERNAME = x.OWNERNAME
+            });
+
+            foreach (var entity in entities)
+            {
+                var eqh = new EquityHolder();
+                eqh.EquityHolderId = entity.EQUITYHOLDERID.ToInt();
+                eqh.Id = eqh.EquityHolderId;
+                eqh.EquityHolderCode = entity.EQUITYHOLDERCODE;
+                eqh.FirstName = entity.FIRSTNAME.ConvertNullOrEmptyTo("");
+                eqh.LastName = entity.LASTNAME.ConvertNullOrEmptyTo("");
+                eqh.OwnerName = entity.OWNERNAME.ConvertNullOrEmptyTo("");
+
+                eqhlist.Add(eqh);
+            }
+            var result =  eqhlist.OrderBy(x=>x.LastName);
+            return result.ToList();
+        }
+        /// <summary>
+        /// build filter predicate for SP
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="asOfDate"></param>
+        /// <param name="companyId"></param>
+        private void BuildFilterPredicateForProc(Dictionary<string, List<string>> filters)
+        {
+            var filterGraph = new ReportFilterGraph
+            {
+                Filters = new List<ReportFilter>()
+            };
+            if (filters != null)
+            {
+                foreach (var i in filters)
+                {
+                    var searchItem = i.Value.FirstOrDefault();
+                    var searchitem1 = searchItem.ToDecimal();
+                    switch (i.Key)
+                    {
+                        case "equityholderCode":
+                            filterGraph.Filters.Add(new ReportFilter
+                            {
+                                FilterName = "EQUITYHOLDERCODE",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems =  new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                            });
+                            break;
+                        case "name":
+                            filterGraph.Filters.Add(new ReportFilter
+                            {
+                                FilterName = "NAME",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+
+                            });
+                            break;
+                        case "department":
+                            filterGraph.Filters.Add(new ReportFilter
+                            {
+                                FilterName = "DEPARTMENT",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+
+                            });
+                            break;
+                        case "asOfDate":
+                            {
+                                ReportFilter r = new ReportFilter { FilterName = "ASOFDATE", FilterType = FilterType.DateRange };
+                                if (filters["asOfDate"][0] != null && filters["asOfDate"][0] != "")
+                                    r.ReportFilterItems.Add(new ReportFilterItem { Id = string.Empty, Value = filters["asOfDate"][0].ToDateTime().ToString("d") });
+                                else
+                                    r.ReportFilterItems.Add(new ReportFilterItem { Id = string.Empty, Value = null });
+                                if (filters["asOfDate"][1] != null && filters["asOfDate"][1] != "")
+                                    r.ReportFilterItems.Add(new ReportFilterItem { Id = string.Empty, Value = filters["asOfDate"][1].ToDateTime().ToString("d") });
+                                filterGraph.Filters.Add(r);
+                            }
+                            break;
+                        case "annualSalary":
+                            if (Decimal.ToInt64(searchItem.ToDecimal()) == searchItem.ToDecimal())
+                            {
+                                filterGraph.Filters.Add(new ReportFilter
+                                {
+                                    FilterName = "ANNUALSALARY",
+                                    FilterType = FilterType.Text,
+                                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = Decimal.ToInt64(searchItem.ToDecimal()).ToString() } }
+
+                                });
+                            }
+                            else
+                            { 
+                                filterGraph.Filters.Add(new ReportFilter
+                                {
+                                    FilterName = "ANNUALSALARY",
+                                    FilterType = FilterType.Text,
+                                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem.ToDecimal().ToString() } }
+
+                                });
+                            }
+                            break;
+                        case "payFrequency":
+                            if (filters["payFrequency"].Count > 0)
+                            {
+                                var searchItems = filters["payFrequency"].ToList();
+                                List<string> acceptableItems = filters["payFrequency"].ToList();
+                                acceptableItems.ForEach(si =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = "PAYFREQUENCY",
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = si } }
+                                    });
+                                });
+                            }
+                            break;
+                    }
+                }
+
+            }
+            SaveReportParameters(filterGraph);
+        }
+        /// <summary>
+        /// save report parameters
+        /// </summary>
+        /// <param name="filterGraph"></param>
+        /// <param name="trucateTempTables"></param>
+        private void SaveReportParameters(ReportFilterGraph filterGraph, bool trucateTempTables = true)
+        {
+            //open a transaction
+            using (var trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    //truncate temporary tables
+                    if (trucateTempTables) TruncateTemporaryTables();
+
+                    if (filterGraph.Filters.Any())
+                    {
+                        // get report Parameters
+                        var reportParameters = GetReportParameters(filterGraph);
+
+                        //iterate through repot parameters list and insert int the filter tables (global temporary tables)
+                        foreach (var reportParameter in reportParameters)
+                        {
+                            InsertXmlParams(reportParameter.ParamCode, reportParameter.ParamId,
+                                reportParameter.ParamValue, reportParameter.ParamFromDate,
+                                reportParameter.ParamToDate);
+                        }
+                    }
+
+                    trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Unable to Save Filters within a transaction", ex);
+                    trans.Rollback();
+                }
+            }
+        }
+        /// <summary>
+        /// insert data into the xml parameter table
+        /// </summary>
+        /// <param name="code"></param>
+        /// <param name="id"></param>
+        /// <param name="value"></param>
+        /// <param name="fromDate"></param>
+        /// <param name="toDate"></param>
+        private void InsertXmlParams(string code, float? id, string value, DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            //sql
+            var sql = new StringBuilder();
+            sql.AppendLine(
+                "insert into EMS_REPORT_XML_Params(PARAMCODE, PARAMID, PARAMVALUE, PARAMFROMDATE, PARAMTODATE) ");
+            sql.AppendLine("Values(:PARAMCODE, :PARAMID, :PARAMVALUE, :PARAMFROMDATE, :PARAMTODATE)");
+
+            //parameters
+            var paramCode = new OracleParameter("PARAMCODE", OracleDbType.Varchar2, ParameterDirection.Input)
+            {
+                Value = code
+            };
+            var paramId = new OracleParameter("PARAMID", OracleDbType.Decimal, ParameterDirection.Input) { Value = id };
+            var paramValue = new OracleParameter("PARAMVALUE", OracleDbType.Varchar2, ParameterDirection.Input)
+            {
+                Value = !string.IsNullOrEmpty(value) ? value : null
+            };
+            var paramFromDate = new OracleParameter("PARAMFROMDATE", OracleDbType.Date, ParameterDirection.Input)
+            {
+                Value = fromDate
+            };
+            var paramToDate = new OracleParameter("PARAMTODATE", OracleDbType.Date, ParameterDirection.Input)
+            {
+                Value = toDate
+            };
+
+            //execute
+            context.Database.ExecuteSqlCommand(sql.ToString(), paramCode, paramId, paramValue, paramFromDate, paramToDate);
+        }
+        /// <summary>
+        /// get report parameters
+        /// </summary>
+        /// <param name="filterGraph"></param>
+        /// <returns></returns>
+        private List<ReportParameter> GetReportParameters(ReportFilterGraph filterGraph)
+        {
+
+            // reportParameters
+            var reportParameters = new List<ReportParameter>();
+
+            //iterate through each filter and create a list of report parameters  for filters
+            foreach (var filter in filterGraph.Filters.Where(a => a.ReportFilterItems.Any()))
+            {
+                switch (filter.FilterType)
+                {
+                    case FilterType.Text:
+                        reportParameters.AddRange(
+                            filter.ReportFilterItems.Select(
+                                filterReportFilterItem =>
+                                        new ReportParameter(filter.FilterName, filterReportFilterItem.Value)));
+                        break;
+                    case FilterType.DateRange:
+
+                        var fromDate = filter.ReportFilterItems.Count >= 1
+                            ? filter.ReportFilterItems.ElementAt(0).Value.ToDateTime()
+                            : new DateTime(1900, 1, 1);
+                        var toDate = filter.ReportFilterItems.Count > 1
+                            ? (DateTime?)filter.ReportFilterItems.ElementAt(1).Value.ToDateTime()
+                            : null;
+
+                        reportParameters.Add(new ReportParameter(filter.FilterName, null, null, fromDate, toDate));
+
+                        break;
+                    case FilterType.DropDown:
+                    case FilterType.Checkbox:
+                    case FilterType.CheckboxDropDown:
+                    case FilterType.RadioList:
+                    case FilterType.SearchAndAdd:
+                        filter.ReportFilterItems.ForEach(
+                            x =>
+                                reportParameters.Add(x.Id.IsNumeric()
+                                    ? new ReportParameter(filter.FilterName, x.Value,
+                                        Convert.ToInt32(x.Id))
+                                    : new ReportParameter(filter.FilterName, x.Id)));
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException();
+                }
+            }
+
+            return reportParameters;
+        }
+
+        /// <summary>
+        /// truncate temporary tables
+        /// </summary>
+        private void TruncateTemporaryTables()
+        {
+            context.Database.Truncate("EMS_REPORT_XML_Params");
+        }
+        private string ParseEqhSortColumn(string sortCol)
+        {
+            // translate JS column defs to EF anon projection sort keys
+            switch (sortCol)
+            {
+                case "name": return "NAME";
+                case "equityholderCode": return "EQUITYHOLDERCODE";
+                case "asOfDate": return "ASOFDATE";
+                case "annualSalary": return "ANNUALSALARY";
+                case "payPeriodFrequency": return "PAYFREQUENCY";
+                default: return "DISPLAYNAME";
+            }
+        }
+
+        /// <summary>
+        /// Get Equityholders with procedure
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="asOfDate"></param>
+        /// <param name="filters"></param>
+        /// <param name="sortColumn"></param>
+        /// <param name="sortDescending"></param>
+        /// <returns></returns>
+        public Tuple<int, List<ESPPEquityholderPayrollData>> GetPayrolldataWithSprocNew(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
+        {
+            var count = 0;
+            var payrolldata = new List<ESPPEquityholderPayrollData>();
+
+            using (var ctx = context.Database.Connection)
+            {
+                ctx.Open();
+                BuildFilterPredicateForProc(filters);
+                count = GetPayrolldataCountUsingProc(companyId);
+
+                var sort = ParseEqhSortColumn(sortColumn);
+                payrolldata = GetPayrolldataUsingProc(companyId, page, pageSize, sort, sortDescending);
+            }
+
+            var tuple = Tuple.Create(count, payrolldata);
+            return tuple;
+        }
+    
+
+        private int GetPayrolldataCountUsingProc(int companyId)
+        {
+
+            var p1 = new OracleParameter("incompanyid", companyId);
+            var p2 = new OracleParameter("outcount", OracleDbType.Int32, ParameterDirection.Output);
+            var parameters = new object[] { p1, p2 };
+
+
+            var sql = @"BEGIN 
+                                pkg_espp_offeringperiods.sp_espp_get_payrolldata_count(incompanyid => :incompanyid,
+                                                 outcount => :outcount);
+                            END;";
+
+            var result = 0;
+
+            try
+            {
+                context.Database.ExecuteSqlCommand(sql, parameters);
+                result = p2.Value.ToInt();
+
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Unable to get the total number of enrollments", ex);
+            }
+
+
+            return result;
+
+        }
+        private List<ESPPEquityholderPayrollData> GetPayrolldataUsingProc(int companyId, int page, int pageSize, string sort, bool sortDescending, int? equityholderId = null)
+        {
+            var p1 = new OracleParameter("incompanyid", companyId);
+            var p3 = new OracleParameter("insortcol", sort);
+            var p4 = new OracleParameter("insortdir", sortDescending ? "desc" : "asc");
+            var p5 = new OracleParameter("inpage", page);
+            var p6 = new OracleParameter("inpagesize", pageSize);
+            var p7 = new OracleParameter("or_cur", OracleDbType.RefCursor, ParameterDirection.Output);
+            var parameters = new object[] { p1, p3, p4, p5, p6, p7 };
+
+            var sql = @"BEGIN 
+                            pkg_espp_offeringperiods.sp_espp_get_payrolldata_list(incompanyid => :incompanyid,
+                                             insortcol => :insortcol,
+                                             insortdir => :insortdir,
+                                             inpage => :inpage,
+                                             inpagesize => :inpagesize,
+                                             or_cur => :or_cur);
+                        END;";
+
+            var result = new List<ESPPEquityholderPayrollData>();
+
+            try
+            {
+                result = context.Database.SqlQuery<ESPPEquityholderPayrollData>(sql, parameters).ToList();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("error", ex);
+            }
+
+            return result;
+        }
+
+    }
+}

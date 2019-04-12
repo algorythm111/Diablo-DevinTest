@@ -1,0 +1,24 @@
+﻿@*
+    Framebreaker script prevents any page where this partial view is rendered from being framed.
+    For more info see: https://www.owasp.org/index.php/Clickjacking
+    For this fix specifically see:
+    https://www.owasp.org/index.php/Clickjacking_Defense_Cheat_Sheet#Best-for-now_Legacy_Browser_Frame_Breaking_Script
+*@
+<style id="antiClickJacking">
+    /*
+     * THE STYLE ELEMENT SHOULD BE REMOVED ENTIRELY IF CLICKJACKING SCRIPT BELOW EXECUTES SUCCESSFULLY
+     */
+    body {
+        display: none !important;
+    }
+</style>
+<script>
+    (function () {
+        if (self === top) {
+            var acj = document.getElementById("antiClickJacking");
+            acj.parentNode.removeChild(acj);
+        } else {
+            top.location = self.location;
+        }
+    })();
+</script>

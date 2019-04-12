@@ -1,0 +1,74 @@
+﻿<!--<script type="text/javascript" language="javascript" src="/sys/submit.js"></script>
+<script type="text/javascript" language="javascript" src="/sys/easi.validate.js"></script>-->
+<!--<script type="text/javascript" language="javascript" src="http://engihub1.easiadmin.local:8700/iportal/jsapi"></script>-->
+
+<!--<div class="modal-header">
+    <h3 class="modal-title text-center">{{ctrl.profileData.companyName}}</h3>
+</div>-->
+<div id="interactive-modal">
+    <div class="modal-body" ng-form="interactiveReportViewForm">
+        
+        <div id="errors" ng-show="ctrl.alerts.length > 0">
+            <div class="row">
+                <div class="col-sm-6 col-sm-offset-3 top-buffer">
+                    <div ng-repeat="alert in ctrl.alerts" role="alert" class="ng-cloak">
+                        <div class="alert alert-{{alert.type}}">
+                            <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
+                            <i class="fa fa-{{ctrl.alerts.getIconClass(alert.type)}}" aria-hidden="true"></i> {{alert.message}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="actuate-container" style="border-width: 1px; border-style: solid;"></div>
+
+    </div>
+
+    <div class="modal-footer">
+        <div class="hidden">
+            <input type="hidden" id="hdnUserId" value="{{ctrl.userId}}" />
+            <input type="hidden" id="hdnCompanyId" value="{{ctrl.companyId}}" />
+            <input type="hidden" id="hdnEnv" value="{{ctrl.env}}" />
+            <input type="hidden" id="fname" value="{{ctrl.fname}}" />
+            <input type="hidden" id="rname" value="{{ctrl.rname}}" />
+            <input type="hidden" id="hdnError" value="{{ctrl.error}}" />
+        </div>
+        <div ng-if="ctrl.canSave" ng-show="ctrl.runned" class="top">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form form-group text-left">
+                        <label for="reportUserCode">Report Code</label>
+                        <input type="text" class="form-control" id="reportUserCode" disabled ng-model="ctrl.reportUserCode" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form form-group text-left">
+                        <label for="reportTitle">Report Title</label>
+                        <input type="text" class="form-control" id="reportTitle" ng-model="ctrl.reportTitle" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form form-group text-left">
+                        <label for="category">Category</label>
+                        <input type="text" class="form-control" id="reportCategory" disabled ng-model="ctrl.reportCategory" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form form-group text-left">
+                        <label for="reportSubcategory">Report Subcategory</label>
+                        <select name="pc_state" id="pc_state" class="input-sm form-control" element-modifier="inputValModifier"
+                                ng-model="ctrl.reportSubcategory"
+                                ng-init="ctrl.reportSubcategory = ctrl.reportSubcategory || '' "
+                                ng-options="item.id as item.name for item in ctrl.reportSvc.options.subcategories | orderBy: 'value'"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-offset-10 col-sm-2">
+                    <button class="btn btn-primary" type="button" ng-click="ctrl.saveReport()" id="btnSaveAs">Save as</button>
+                    <button class="btn btn-primary" type="button" ng-click="ctrl.close()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

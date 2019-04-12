@@ -1,0 +1,1328 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Securities.Enums;
+using EM.Entities.Enums;
+using EM.Entities.Functions;
+using EM.Entities.Helpers;
+using EM.Entities.Results;
+using EM.Entities.Securities;
+using EM.Utilities.Extensions;
+using LinqKit;
+using Oracle.ManagedDataAccess.Client;
+
+namespace EM.Entities.Repositories
+{
+    public class SecuritiesRepository : SessionInfoRepository, ISecuritiesRepository
+
+    {
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static IXignite _xignite;
+        public SecuritiesRepository(IOracleContext databaseContext, IXignite xignite)
+            : base(databaseContext)
+        {
+            _xignite = xignite;
+        }
+
+
+        public int SecuritiesWithoutDefaultMarketPrices(int companyId)
+        {
+            var securities =
+                context.BS__EMS_SECURITIES
+                    .Count(x => x.COMPANYID == companyId && x.DEFAULTMARKETPRICECOLUMN == null);
+            return securities;
+        }
+
+        public List<Security> GetSecurityList(int companyId)
+        {
+            var securities = QuerySecurities(companyId, null);
+            return securities;
+        }
+
+        public Security GetSecurity(int securityId, int companyId)
+        {
+            var security = QuerySecurities(companyId, securityId).FirstOrDefault();
+            return security;
+        }
+
+        public ISaveResult SaveSecurity(Security security, int userId, int roleId, int equityHolderId)
+        {
+            string tickerName = null;
+            string marketName = null;
+            ISaveResult result;
+            int employeeRepId;
+            int companyRepId;
+            switch (roleId)
+            {
+                case 2:
+                    employeeRepId = equityHolderId;
+                    companyRepId = security.CompanyId;
+                    break;
+                case 4:
+                    employeeRepId = userId;
+                    companyRepId = 0;
+                    break;
+                case 22:
+                    employeeRepId = userId;
+                    companyRepId = 0;
+                    break;
+                default:
+                    employeeRepId = 0;
+                    companyRepId = 0;
+                    break;
+            }
+            var xignite = new
+            {
+                xigniteInfo =
+                    context.EMS_APP_DEPLOYMENTS.Where(
+                        x => x.KEYNAME == "XIGNITEUSERNAME" || x.KEYNAME == "XIGNITEPASSWORD")
+                        .Select(x => new
+                        {
+                            keyName = x.KEYNAME,
+                            keyValue = x.KEYVALUE
+                        }).ToList()
+            };
+
+            var xigniteUserName = xignite.xigniteInfo.Where(x => x.keyName == "XIGNITEUSERNAME").Select(x => x.keyValue).FirstOrDefault();
+            var xignitePassword = xignite.xigniteInfo.Where(x => x.keyName == "XIGNITEPASSWORD").Select(x => x.keyValue).FirstOrDefault();
+
+            if (!string.IsNullOrEmpty(security.TickerSymbol) && !_xignite.IsTickerSymbolValid(xigniteUserName, xignitePassword, security.TickerSymbol, security.StockExchange.XIExchangeId, ref tickerName, ref marketName))
+            {
+                result = new SaveResult();
+                result.Errors.Add("Ticker symbol is not valid.");
+                return result;
+            }
+
+            if (!string.IsNullOrEmpty(security.ISIN) && string.IsNullOrEmpty(security.TickerSymbol))
+            {
+                result = new SaveResult();
+                result.Errors.Add("Ticker symbol is required when ISIN is present.");
+                return result;
+            }
+
+            if (!string.IsNullOrEmpty(security.ISIN) && !_xignite.IsISINValid(xigniteUserName, xignitePassword, security.ISIN, security.StockExchange.XIExchangeId, ref tickerName, ref marketName))
+            {
+                result = new SaveResult();
+                result.Errors.Add("ISIN is not valid.");
+                return result;
+            }
+
+            if (!string.IsNullOrEmpty(security.TickerSymbol) && !string.IsNullOrEmpty(security.ISIN) && !_xignite.IsTickerISINComboValid(xigniteUserName, xignitePassword, security.TickerSymbol, security.ISIN, security.StockExchange.XIExchangeId, ref tickerName, ref marketName))
+            {
+                result = new SaveResult();
+                result.Errors.Add("Ticker symbol and ISIN do not identify the same security.");
+                return result;
+            }
+
+            var entity = context.BS__EMS_SECURITIES.FirstOrDefault(x => x.SECURITYID == security.Id);
+            result = PersistSecurity(security, userId, roleId, employeeRepId, companyRepId, entity == null);
+            return result;
+        }
+
+        public ISaveResult DeleteSecurity(int securityId, int companyId)
+        {
+            var result = new SaveResult();
+            var entity = context.BS__EMS_SECURITIES.FirstOrDefault(x => x.SECURITYID == securityId && x.COMPANYID == companyId);
+            if (entity == null)
+            {
+                result.Errors.Add("Could not find the security to delete.");
+                return result;
+            }
+            try
+            {
+                context.BS__EMS_SECURITIES.Remove(entity);
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error deleting the security", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error deleting the security");
+                return errResult;
+            }
+            return result;
+        }
+
+        private Expression<Func<BS__EMS_SECURITY_MARKET_PRICE, bool>> BuildFilterPredicate(Dictionary<string, List<string>> filters)
+        {
+            var predicate = PredicateBuilder.True<BS__EMS_SECURITY_MARKET_PRICE>();
+
+            if (filters.ContainsKey("pricedate") && filters["pricedate"].Count == 2)
+            {
+                var startDate = filters["pricedate"][0].ToDateTime();
+                var endDate = filters["pricedate"][1].ToDateTime();
+
+                predicate = predicate.And(x => x.PRICEDATE >= startDate && x.PRICEDATE <= endDate);
+            }
+            if (filters.ContainsKey("highprice") && filters["highprice"].Count > 0)
+            {
+                decimal price;
+                if(decimal.TryParse(filters["highprice"].FirstOrDefault(), out price))
+                    predicate = predicate.And(x => x.HIGHPRICE == price);
+
+            }
+            if (filters.ContainsKey("lowprice") && filters["lowprice"].Count > 0)
+            {
+                decimal price;
+                if (decimal.TryParse(filters["lowprice"].FirstOrDefault(), out price))
+                    predicate = predicate.And(x => x.LOWPRICE == price);
+            }
+            //HOW SHOULD THIS WORK?
+            if (filters.ContainsKey("averageprice") && filters["averageprice"].Count > 0)
+            {
+                decimal price;
+                if (decimal.TryParse(filters["averageprice"].FirstOrDefault(), out price))
+                    predicate = predicate.And(x => x.HIGHPRICE == price);
+
+            }
+            if (filters.ContainsKey("closeprice") && filters["closeprice"].Count > 0)
+            {
+                decimal price;
+                if (decimal.TryParse(filters["closeprice"].FirstOrDefault(), out price))
+                    predicate = predicate.And(x => x.CLOSEPRICE == price);
+            }
+            if (filters.ContainsKey("defaultprice") && filters["defaultprice"].Count > 0)
+            {
+                decimal price;
+                if (decimal.TryParse(filters["defaultprice"].FirstOrDefault(), out price))
+                    predicate = predicate.And(x => x.MARKETPRICE == price);
+            }
+            return predicate;
+        }
+
+        public int CountMarketPrices(int securityId, int sessionVarsCompanyId, Dictionary<string, List<string>> filters = null)
+        {
+            var predicate = PredicateBuilder.True<BS__EMS_SECURITY_MARKET_PRICE>();
+            predicate = predicate.And(x => x.SECURITYID == securityId);
+            if (filters != null)
+            {
+                var filterPredicate = BuildFilterPredicate(filters);
+                predicate = predicate.And(filterPredicate);
+            }
+
+            var count = context.BS__EMS_SECURITY_MARKET_PRICES.AsExpandable().Where(predicate).Count();
+            return count;
+
+        }
+
+        public List<MarketPrice> GetMarketPrices(int securityId, int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "PriceDate", bool sortDescending = false)
+        {
+            var predicate = PredicateBuilder.True<BS__EMS_SECURITY_MARKET_PRICE>();
+            predicate = predicate.And(x => x.SECURITYID == securityId).And(x => x.BS__EMS_SECURITIES.BS__EMS_COMPANY.COMPANYID == companyId);
+            if (filters != null)
+            {
+                var filterPredicate = BuildFilterPredicate(filters);
+                predicate = predicate.And(filterPredicate);
+            }
+
+            var entities = context.BS__EMS_SECURITY_MARKET_PRICES.AsExpandable().Where(predicate)
+                .Select(x => new
+                {
+                    PriceDate = x.PRICEDATE,
+                    DefaultPrice = x.MARKETPRICE,
+                    HighPrice = x.HIGHPRICE,
+                    LowPrice = x.LOWPRICE,
+                    ClosePrice = x.CLOSEPRICE,
+                    SpecialPrice = x.SPECIALPRICE
+
+                }).Sort(GetPriceSort(sortColumn), sortDescending);
+
+            var materialized = entities.Skip(pageSize*(page - 1)).Take(pageSize).ToList();
+            var prices = new List<MarketPrice>();
+            foreach (var entity in materialized)
+            {
+                var price = new MarketPrice();
+                price.PriceDate = entity.PriceDate;
+                price.DefaultPrice = entity.DefaultPrice ?? 0;
+                price.HighPrice = entity.HighPrice ?? 0;
+                price.LowPrice = entity.LowPrice ?? 0;
+                price.ClosePrice = entity.ClosePrice ?? 0;
+                price.SpecialPrice = entity.SpecialPrice ?? 0;
+                prices.Add(price);
+            }
+            return prices;
+        }
+
+        private string GetPriceSort(string sortCol)
+        {
+            if (sortCol == "highPrice") return "HighPrice";
+            if (sortCol == "lowPrice") return "LowPrice";
+            if (sortCol == "closePrice") return "ClosePrice";
+            if (sortCol == "defaultPrice") return "DefaultPrice";
+            return "PriceDate";
+        }
+
+        public MarketPrice GetMarketPrice(int securityId, int companyId, DateTime asOfDate)
+        {
+            var entity =
+                context.BS__EMS_SECURITY_MARKET_PRICES.Where(
+                    x =>
+                        x.SECURITYID == securityId && x.BS__EMS_SECURITIES.COMPANYID == companyId &&
+                        DbFunctions.TruncateTime(x.PRICEDATE) == DbFunctions.TruncateTime(asOfDate))
+                    .Select(x => new
+                    {
+                        PriceDate = x.PRICEDATE,
+                        DefaultPrice = x.MARKETPRICE,
+                        HighPrice = x.HIGHPRICE,
+                        LowPrice = x.LOWPRICE,
+                        ClosePrice = x.CLOSEPRICE,
+                        SpecialPrice = x.SPECIALPRICE
+
+                    }).FirstOrDefault();
+            var price = new MarketPrice();
+            if (entity != null)
+            {
+                price.PriceDate = entity.PriceDate;
+                price.DefaultPrice = entity.DefaultPrice ?? 0;
+                price.HighPrice = entity.HighPrice ?? 0;
+                price.LowPrice = entity.LowPrice ?? 0;
+                price.ClosePrice = entity.ClosePrice ?? 0;
+                price.SpecialPrice = entity.SpecialPrice ?? 0;
+            }
+            return price;
+        }
+
+        public decimal GetMarketPrice(DateTime asOfDate, int stockOptionPlanId, string priceType)
+        {
+            decimal marketPrice = 0;
+            var translator = new SecurityEnumTranslator();
+            var priceTransactionType = translator.TranslateMarketPriceTransactionType(priceType);
+            var marketPriceTransType = translator.TranslateMarketPriceTransactionType(priceTransactionType);
+            var parameters = new[]
+            {
+                new OracleParameter("InAsofDate", OracleDbType.Date).Value = asOfDate.Date,
+                new OracleParameter("InStockOptionPlanId", OracleDbType.Decimal).Value = stockOptionPlanId,
+                new OracleParameter("InFMVType", OracleDbType.Varchar2).Value = marketPriceTransType,
+                new OracleParameter("Inforespp", OracleDbType.Decimal).Value = 0
+            };
+
+            try
+            {
+                marketPrice =
+                    context.Database.SqlQuery<decimal>(
+                        "select pkg_ems_securities.f_get_market_price(InAsofDate => :InAsofDate, InStockOptionPlanId => :InStockOptionPlanId, " +
+                        " InFMVType => :InFMVType, Inforespp => :Inforespp)FROM DUAL", parameters).FirstOrDefault();
+
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error Getting Market Price", ex);
+            }
+            return marketPrice;
+        }
+
+        public decimal GetMarketPriceForESPP(DateTime asOfDate, int esppPlanId, string priceType)
+        {
+            decimal marketPrice = 0;
+            var translator = new SecurityEnumTranslator();
+            var priceTransactionType = translator.TranslateMarketPriceTransactionType(priceType);
+            var marketPriceTransType = translator.TranslateMarketPriceTransactionType(priceTransactionType);
+            var parameters = new[]
+            {
+                new OracleParameter("InAsofDate", OracleDbType.Date).Value = asOfDate.Date,
+                new OracleParameter("InStockOptionPlanId", OracleDbType.Decimal).Value = esppPlanId,
+                new OracleParameter("InFMVType", OracleDbType.Varchar2).Value = marketPriceTransType,
+                new OracleParameter("Inforespp", OracleDbType.Decimal).Value = 1
+            };
+
+            try
+            {
+                marketPrice =
+                    context.Database.SqlQuery<decimal>(
+                        "select pkg_ems_securities.f_get_market_price(InAsofDate => :InAsofDate, InStockOptionPlanId => :InStockOptionPlanId, " +
+                        " InFMVType => :InFMVType, Inforespp => :Inforespp)FROM DUAL", parameters).FirstOrDefault();
+
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error Getting Market Price", ex);
+            }
+            return marketPrice;
+        }
+
+        #region Get Security Helper methods
+        public List<BlackoutPeriod> GetBlackoutPeriods(int securityId)
+        {
+            var entities = context.EMS_BLACKOUT_PERIODS.Where(x => x.SECURITYID == securityId).Select(x => new
+            {
+                blackoutPeriodId = x.BLACKOUTPERIODID,
+                blackoutPeriodName = x.BLACKOUTPERIODNAME,
+                IgnoreTerminationNonSection16Insiders = x.IGNORENONSECT16EXEMPS,
+                beginDate = x.BEGINDATE,
+                endDate = x.ENDDATE
+            });
+            var periods = new List<BlackoutPeriod>();
+            foreach (var entity in entities)
+            {
+                var period = new BlackoutPeriod();
+                period.Id = entity.blackoutPeriodId.ToInt();
+                period.Name = entity.blackoutPeriodName;
+                period.BlackoutStart = entity.beginDate;
+                period.BlackoutEnd = entity.endDate;
+                period.IgnoreTerminationNonSection16Insiders = 
+                    entity.IgnoreTerminationNonSection16Insiders?.ToUpper() == "Y";
+                period.BlackoutAssignment = GetBlackoutAssignment(entity.blackoutPeriodId.ToInt());
+                periods.Add(period);
+            }
+            return periods;
+        }
+
+        public BlackoutPeriod GetBlackoutPeriodDetails(int securityId, int periodId)
+        {
+            var entity =
+                context.EMS_BLACKOUT_PERIODS.FirstOrDefault(x =>
+                    x.SECURITYID == securityId && x.BLACKOUTPERIODID == periodId);
+
+            var period = new BlackoutPeriod();
+            period.Id = entity.BLACKOUTPERIODID.ToInt();
+            period.Name = entity.BLACKOUTPERIODNAME;
+            period.BlackoutStart = entity.BEGINDATE;
+            period.BlackoutEnd = entity.ENDDATE;
+            period.IgnoreTerminationNonSection16Insiders = entity.IGNORENONSECT16EXEMPS?.ToUpper() == "Y";
+            period.BlackoutAssignment = GetBlackoutAssignment(entity.BLACKOUTPERIODID.ToInt());
+            period.BlackoutMethods = GetBlackoutMethods(entity.BLACKOUTPERIODID.ToInt());
+            period.ParticipantGroups = GetParticipantGroups(entity.BLACKOUTPERIODID.ToInt());
+
+            return period;
+        }
+
+        public List<StockSplit> GetStockSplits(int securityId)
+        {
+            var stockSplitsList = new List<StockSplit>();
+            var translator = new PlanEnumTranslator();
+            var entities = context.BS__EMS_SECURITY_SPLITS.Where(x => x.SECURITYID == securityId).Select(x => new
+            {
+                securitySplitId = x.SECURITYSPLITID,
+                recordDate = x.RECORDDATE,
+                splitDate = x.SPLITDATE,
+                numerator = x.NUMERATOR,
+                denominator = x.DENOMINATOR,
+                postSplitShares = x.POSTSPLITSHARES,
+                preSplitShares = x.PRESPLITSHARES,
+                clientSignOff = x.CLIENTSIGNOFF,
+                processingBeginDate = x.PROCESSINGBEGINDATE,
+                processingEndDate = x.PROCESSINGENDDATE,
+                ApprovalDate = x.SOAAPPROVALDATETIME,
+                ApprovalUserId = x.SOAAPPROVALUSERID,
+                PayableDate = x.PAYABLEDATE,
+                DeclarationDate = x.DECLARATIONDATE,
+                ExDate = x.EXDATE,
+                PriceRoundingPrecision = x.PRICEROUNDINGPRECISION,
+                FractionalShareRounding = x.SHAREROUNDING,
+                StockPriceRounding = x.PRICEROUNDING
+            }).ToList();
+
+            foreach (var entity in entities)
+            {
+                var split = new StockSplit
+                {
+                    Id = entity.securitySplitId.ToInt(),
+                    SplitRecordDate = entity.recordDate ?? entity.splitDate,
+                    Numerator = entity.recordDate == null ? entity.numerator : entity.postSplitShares,
+                    Denominator = entity.recordDate == null ? entity.denominator : entity.preSplitShares,
+                    ConversionFactorPreSplit = entity.preSplitShares,
+                    ConversionFactorPostSplit = entity.postSplitShares,
+                    ApprovedForProcessing = entity.clientSignOff == "Y",
+                    ProcessingBeginDate = entity.processingBeginDate,
+                    ProcessingEndDate = entity.processingEndDate,
+                    SplitType = entity.postSplitShares > entity.preSplitShares ? SplitType.Forward : SplitType.Reverse,
+                    PriceRoundingPrecision = entity.PriceRoundingPrecision.ToInt(),
+                    StockPriceRounding = translator.TranslateRoundingRule(entity.StockPriceRounding),
+                    FractionalShareRounding = translator.TranslateRoundingRule(entity.FractionalShareRounding)
+                };
+                if (entity.ExDate != null)
+                {
+                    split.ExDate = entity.ExDate.Value;
+                }
+                if (entity.DeclarationDate != null)
+                {
+                    split.DeclarationDate = entity.DeclarationDate.Value;
+                }
+                if (entity.PayableDate != null)
+                {
+                    split.PayableDate = entity.PayableDate.Value;
+                }
+                stockSplitsList.Add(split);
+            }
+            return stockSplitsList;
+        }
+
+        public List<AuthorizedShares> GetAuthorizedShares(int securityId)
+        {
+            var authorizedShares = new List<AuthorizedShares>();
+            var entities = context.BS__EMS_SECURITIES_AUTH_SHARES.Where(x => x.SECURITYID == securityId).Select(x => new
+            {
+                securityId = x.SECURITYID,
+                authorizationDate = x.AUTHORIZATIONDATE,
+                sharesAuthorized = x.AUTHORIZEDSHARES,
+                comments = x.COMMENTS
+            }).ToList();
+
+            foreach (var entity in entities)
+            {
+                var authShare = new AuthorizedShares();
+                authShare.SecurityId = entity.securityId.ToInt();
+                authShare.AuthorizationDate = entity.authorizationDate;
+                authShare.Comment = entity.comments;
+                authShare.Shares = entity.sharesAuthorized;
+                authorizedShares.Add(authShare);
+            }
+            return authorizedShares;
+        }
+
+        private BlackoutAssignment GetBlackoutAssignment(int blackoutPeriodId)
+        {
+            var assignment = new BlackoutAssignment();
+            var entity = context.EMS_BLACKOUT_PERIODS.FirstOrDefault(x => x.BLACKOUTPERIODID == blackoutPeriodId);
+            if (entity != null)
+            {
+
+                assignment.NamedExecutives = entity.NAMEDEXECUTIVES?.ToUpper() == "Y";
+                assignment.AllEquityHolders = entity.ALLEQUITYHOLDERS?.ToUpper() == "Y";
+                assignment.Officers = entity.OFFICERS?.ToUpper() == "Y";
+                assignment.Insiders = entity.INSIDERS?.ToUpper() == "Y";
+                assignment.Section16Insiders = entity.SECTION16INSIDERS?.ToUpper() == "Y";
+                assignment.Directors = entity.DIRECTORS?.ToUpper() == "Y";
+                assignment.TenPercentShareholders = entity.TENPERCENTSHAREHOLDERS?.ToUpper() == "Y";
+            }
+            return assignment;
+        }
+
+        private List<AwardPaymentMethod> GetBlackoutMethods(int blackoutPeriodId)
+        {
+            var methods = new List<AwardPaymentMethod>();
+            var translator = new AwardEnumTranslator();
+            var entities =
+                context.EMS_BLACKOUT_PERIOD_ELECTIONS.Where(x => x.BLACKOUTPERIODID == blackoutPeriodId).Select(x => new
+                {
+                    election = x.ELECTION
+                }).ToList();
+            foreach (var entity in entities)
+            {
+                var method = translator.TranslateAwardPaymentMethod(entity.election);
+                methods.Add(method);
+            }
+
+            return methods;
+        }
+
+        private List<ParticipantGroup> GetParticipantGroups(int blackoutPeriodId)
+        {
+            var participantGroup = new List<ParticipantGroup>();
+            // Departments
+            participantGroup.AddRange(GetSingleParticipantGroup(blackoutPeriodId, LookupCategory.Department));
+            // Titles
+            participantGroup.AddRange(GetSingleParticipantGroup(blackoutPeriodId, LookupCategory.JobTitle));
+            // Branch
+            participantGroup.AddRange(GetSingleParticipantGroup(blackoutPeriodId, LookupCategory.Branch));
+            // Section
+            participantGroup.AddRange(GetSingleParticipantGroup(blackoutPeriodId, LookupCategory.Section));
+            // Experience Group
+            participantGroup.AddRange(GetSingleParticipantGroup(blackoutPeriodId, LookupCategory.ExperienceGroup));
+            return participantGroup;
+        }
+
+        private List<ParticipantGroup> GetSingleParticipantGroup(int blackoutPeriodId, LookupCategory category)
+        {
+            var participantGroup = new List<ParticipantGroup>();
+            var entities =
+                context.EMS_BLACKOUT_PERIOD_CATEGORIES.Where(
+                    x => x.BLACKOUTPERIODID == blackoutPeriodId && x.BS__LOOKUP_VALUE.LOOKUPCATEGORYID == (int)category).ToList();
+            foreach (var entity in entities)
+            {
+                var group = new ParticipantGroup();
+                group.GroupName = entity.BS__LOOKUP_VALUE.VALUE;
+                group.LookUpId = entity.LOOKUPID.ToInt();
+                participantGroup.Add(group);
+            }
+            return participantGroup;
+        }
+        #endregion
+
+        public SecurityOptions GetSecurityOptions(int companyId)
+        {
+            var securityOptions = new SecurityOptions();
+            securityOptions.ConversionSecurities = GetConversionSecurities(companyId);
+            securityOptions.SecurityTypes = GetSecurityTypes();
+            securityOptions.StockExchanges = GetExchanges(companyId);
+            securityOptions.Departments = GetLookupTableOptions(companyId, LookupCategory.Department);
+            securityOptions.Titles = GetLookupTableOptions(companyId, LookupCategory.JobTitle);
+            securityOptions.Branches = GetLookupTableOptions(companyId, LookupCategory.Branch);
+            securityOptions.Sections = GetLookupTableOptions(companyId, LookupCategory.Section);
+            securityOptions.ExperienceGroups = GetLookupTableOptions(companyId, LookupCategory.ExperienceGroup);
+            return securityOptions;
+        }
+
+        public ISaveResult SaveMarketPrice(int companyId, MarketPrice marketPrice)
+        {
+            // THIS METHOD IS NOT RESPONSIBLE FOR PERSISTING MARKET PRICES WHEN WE'RE CREATING A NEW SECURITY.
+            // We only handle prices for existing securities here because we can have thousands of prices and we don't want to update all of them.
+            // Handling of prices under a new security is handled by the private function 'SaveMarketPrices'
+            var result = new SaveResult();
+            var entity =
+                context.BS__EMS_SECURITY_MARKET_PRICES.FirstOrDefault(
+                    x =>
+                        x.SECURITYID == marketPrice.SecurityId && x.PRICEDATE == marketPrice.PriceDate.Date &&
+                        x.BS__EMS_SECURITIES.COMPANYID == companyId);
+            if (entity == null)
+            {
+                entity = new BS__EMS_SECURITY_MARKET_PRICE
+                {
+                    SECURITYID = marketPrice.SecurityId,
+                };
+                context.BS__EMS_SECURITY_MARKET_PRICES.Add(entity);
+            }
+            entity.PRICEDATE = marketPrice.PriceDate.Date;
+            entity.HIGHPRICE = marketPrice.HighPrice;
+            entity.LOWPRICE = marketPrice.LowPrice;
+            entity.CLOSEPRICE = marketPrice.ClosePrice;
+            entity.SPECIALPRICE = marketPrice.SpecialPrice;
+            try
+            {
+                result.RecordsChanged += context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while writing market price to database.", ex);
+                result.Errors.Add("Error while trying to save Market Price");
+                return result;
+            }
+            return result;
+        }
+
+        public ISaveResult DeleteMarketPrice(int companyId, int securityId, DateTime priceDate)
+        {
+            var result = new SaveResult();
+            var entity =
+                context.BS__EMS_SECURITY_MARKET_PRICES.FirstOrDefault(
+                    x =>
+                        x.SECURITYID == securityId && x.PRICEDATE == priceDate.Date &&
+                        x.BS__EMS_SECURITIES.COMPANYID == companyId);
+            if (entity == null)
+            {
+                result.Errors.Add("Could not find the Market Price to delete");
+                return result;
+            }
+            try
+            {
+                context.BS__EMS_SECURITY_MARKET_PRICES.Remove(entity);
+                result.RecordsChanged += context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Database error while trying to delete market price", ex);
+                result.Errors.Add("Error trying to delete Market Price");
+                return result;
+            }
+            return result;
+        }
+
+        #region Get Options Helper Methods
+        private Dictionary<string, string> GetSecurityTypes()
+        {
+            var securityTypes = new Dictionary<string, string>();
+            var entities = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.SecurityType);
+
+            foreach (var entity in entities)
+            {
+                securityTypes.Add(entity.VALUE, entity.VALUE);
+            }
+            return securityTypes;
+        }
+        private Dictionary<int, string> GetConversionSecurities(int companyId)
+        {
+            var conversionSecurities = new Dictionary<int, string>();
+
+            var entities = context.BS__EMS_SECURITIES.Where(x => x.COMPANYID == companyId);
+
+            foreach (var entity in entities.ToList())
+            {
+                var securityName = entity.SECURITYNAME;
+                if (!string.IsNullOrEmpty(entity.SERIES))
+                {
+                    securityName = securityName + " - " + entity.SERIES;
+                }
+                conversionSecurities.Add(entity.SECURITYID.ToInt(), securityName);
+            }
+            return conversionSecurities;
+        }
+
+        private Dictionary<string, string> GetExchanges(int companyId)
+        {
+            var exchanges = new Dictionary<string, string>();
+            var exchangeEntitiesInner =
+                context.BS__LOOKUP_VALUES.Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == 16)
+                    .Select(x => x.VALUE)
+                    .Concat(context.BS__EMS_SECURITIES.Where(y => y.COMPANYID == companyId).Select(y => y.XIEXCHANGEID)).ToList();
+            var exchangeEntities = context.EMS_STOCK_EXCHANGES.Where(x => exchangeEntitiesInner.Contains(x.XIEXCHANGEID)).Select(x => new
+            {
+                id = x.XIEXCHANGEID,
+                value = x.NAME
+            });
+            foreach (var entity in exchangeEntities.ToList())
+            {
+                exchanges.Add(entity.id, entity.value);
+            }
+            return exchanges;
+        }
+
+        private Dictionary<int, string> GetLookupTableOptions(int companyId, LookupCategory category)
+        {
+            var options = new Dictionary<int, string>();
+            var categoryId = (int)category;
+            var entities =
+                context.BS__LOOKUP_VALUES.Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == categoryId);
+            foreach (var entity in entities.ToList())
+            {
+                options.Add(entity.LOOKUPID.ToInt(), entity.VALUE);
+            }
+            return options;
+        }
+        #endregion
+
+
+        #region Query Securities
+        private List<Security> QuerySecurities(int companyId, int? securityId)
+        {
+            var predicate = PredicateBuilder.True<BS__EMS_SECURITIES>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            if (securityId.HasValue) predicate = predicate.And(x => x.SECURITYID == securityId.Value);
+
+            // Oracle 11 does not support cross apply and does not allow doing calculations in select statement.
+            // Therefore a second predicate is needed as workaround, please refer to NegativeTreasureShares and PositiveTreasureShares.
+            var predicateForShares = PredicateBuilder.True<BS__EMS_SECURITY_ISSUE>();
+            predicateForShares = predicateForShares.And(x => x.COMPANYID == companyId);
+            if (securityId.HasValue) predicateForShares = predicateForShares.And(x => x.SECURITYID == securityId.Value);
+
+            var issueTypeCodes = new [] {"S", "N"};
+            var entities = context.BS__EMS_SECURITIES.AsExpandable().Where(predicate).Select(x => new
+            {
+                SecurityId = x.SECURITYID,
+                SecurityName = x.SECURITYNAME,
+                Series = x.SERIES,
+                TickerSymbol = x.TICKERSYMBOL,
+                NextCertificateNumber = x.NEXTCERTIFICATENUMBER,
+                DateCreated = x.DATECREATED,
+                OriginalPrice = x.ORIGINALPRICE,
+                CertificatePrefix = x.CERTIFICATEPREFIX,
+                VotingRights = x.VOTINGRIGHTS == "Y",
+                ClientSecurityId = x.CLIENTSECURITYID,
+                IncludeInBrokerInterface = x.INCLUDEINBROKERINTERFACE == "Y",
+                ISIN = x.ISIN,
+                ConversionPrice = x.CONVERSIONPRICE,
+                ConversionShares = x.CONVERSIONRATIO,
+                ConversionSecurityId = x.CONVERSIONSECURITYID,
+                ExtraConvCost = x.ADDITIONALCONVERSIONCOST,
+                ParValue = x.PARVALUE,
+                PrincipalSum = x.PRINCIPALSUM,
+                InterestRate = x.INTERESTRATE,
+                TermMonths = x.DEBTTERMMONTHS,
+                GenerateStockLink = x.ISDISPGENCERT == "Y",
+                XiExchangeId = x.XIEXCHANGEID,
+                StockExchange = context.EMS_STOCK_EXCHANGES.Where(y => y.XIEXCHANGEID == x.XIEXCHANGEID).Select(y => y.NAME).FirstOrDefault(),
+                SecurityType = context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPCATEGORYID == 11 && y.LOOKUPID == x.SECURITYTYPELOOKUPID).Select(y => y.VALUE).FirstOrDefault(),
+                GeneralBasis = x.DEFAULTMARKETPRICECOLUMN,
+                SequenceNumber = x.SEQUENCENUM,
+                CurrentDividendRate = OracleFunctions.F_EMS_DIVIDEND_RATE(x.SECURITYID, DateTime.Now) * 100,
+                CurrentDividendAmount = OracleFunctions.F_EMS_DIVIDEND_PER_SHARE(x.SECURITYID, DateTime.Now),
+                OutstandingShares = OracleFunctions.F_BS__EMS_GET_OUTSTND_SHARES(x.SECURITYID, DateTime.Now),
+                CurrentAuthorizedShares = OracleFunctions.F_BS__EMS_GET_AUTHSHRS(x.SECURITYID, DateTime.Now),
+                NegativeTreasureShares = (from si in context.BS__EMS_SECURITY_ISSUES.AsExpandable().Where(predicateForShares)
+                                          where si.TREASURYSHARES != null
+                                          && issueTypeCodes.Contains(si.ISSUETYPECODE) && si.CANCELLATIONREFERENCEID == null
+                                          select si.TREASURYSHARES * (-1)).Sum(),
+                PositiveTreasureShares = (from si in context.BS__EMS_SECURITY_ISSUES.AsExpandable().Where(predicateForShares)
+                                          where si.TREASURYSHARES != null
+                                          && si.ISSUETYPECODE == "P"
+                                          select si.TREASURYSHARES).Sum(),
+                IssueTypeCode = (from si in context.BS__EMS_SECURITY_ISSUES
+                                 where si.SECURITYID == x.SECURITYID
+                                 && (si.ISSUETYPECODE == "P" || issueTypeCodes.Contains(si.ISSUETYPECODE) && si.CANCELLATIONREFERENCEID == null)
+                                 select si.ISSUETYPECODE).FirstOrDefault(),
+                ClosedDate = x.CLOSEDDATE,
+                DividendsPaidConvertible = x.DIVIDENDSPAIDCONVERTIBLE,
+                DividendsPaidNonConvertible = x.DIVIDENDSPAIDNONCONVERTIBLE,
+                Seniority = x.SENIORITY,
+                DividendCompounding = x.DIVIDENDCOMPOUNDING,
+                Participation = x.PARTICIPATION,
+                DividendsAccrualFrequency = x.DIVIDENDCOMPOUNDINGFREQUENCY,
+                LiquidationPrefMultiple = x.LIQUIDATIONPREFMULTIPLIER,
+                DividendYield = x.DIVIDENDYIELD,
+                ParticipationCapMultiple = x.PARTICIPATIONCAPMULTIPLE,
+                PreMoneyValuation = x.PREMONEYVALUATION,
+                PostMoneyValuation = x.POSTMONEYVALUATION
+
+            }).OrderBy(x => x.SequenceNumber).ToList();
+
+            var translator = new SecurityEnumTranslator();
+            var securities = new List<Security>();
+            foreach (var entity in entities)
+            {
+                var security = new Security();
+
+                security.TreasuryShares = entity.NegativeTreasureShares.ToDecimal() + entity.PositiveTreasureShares.ToDecimal();
+                security.CurrentDividendRate = entity.CurrentDividendRate;
+                security.CurrentDividendAmount = entity.CurrentDividendAmount;
+                security.TotalOutstandingShares = entity.OutstandingShares;
+                security.CurrentAuthorizedShares = entity.CurrentAuthorizedShares;
+
+                security.Id = entity.SecurityId.ToInt();
+                security.SecurityName = entity.SecurityName;
+                security.SecurityType = string.IsNullOrEmpty(entity.SecurityType) ? (SecurityType?)null : translator.TranslateSecurityType(entity.SecurityType);
+                security.Series = entity.Series ?? "";
+                security.TickerSymbol = entity.TickerSymbol ?? "";
+                security.ISIN = entity.ISIN ?? "";
+                security.StockExchange = new StockExchange { XIExchangeId = entity.XiExchangeId, Name = entity.StockExchange };
+                security.NextCertificateNumber = entity.NextCertificateNumber.ToInt();
+                security.DateCreated = entity.DateCreated ?? new DateTime();
+                security.OriginalPrice = entity.OriginalPrice ?? 0;
+                security.CertificatePrefix = entity.CertificatePrefix ?? "";
+                security.VotingRights = entity.VotingRights;
+                security.ClientSecurityId = entity.ClientSecurityId ?? "";
+                security.IncludeInBrokerInterface = entity.IncludeInBrokerInterface;
+                security.ConversionPrice = entity.ConversionPrice ?? 0;
+                security.ConversionSecurityId = (int?)entity.ConversionSecurityId;
+                security.ConversionShares = entity.ConversionShares ?? 0;
+                security.AdditionalConversionCostPerShare = entity.ExtraConvCost ?? 0;
+                security.ParValue = entity.ParValue ?? 0;
+                security.PrinicipalSum = entity.PrincipalSum ?? 0;
+                security.InterestRate = entity.InterestRate ?? 0;
+                security.TermMonths = entity.TermMonths?.ToInt() ?? 0;
+                security.GeneratedStockCertLink = entity.GenerateStockLink;
+                security.GeneralBasis = translator.TranslateGeneralBasis(entity.GeneralBasis ?? "C");
+                security.SequenceNumber = entity.SequenceNumber?.ToInt() ?? 0;
+                security.ClosedDate = entity.ClosedDate;
+                security.DividendsPaidConvertible = entity.DividendsPaidConvertible.ToDividendsPaidUponType();
+                security.DividendsPaidNonConvertible = entity.DividendsPaidNonConvertible;
+                security.Seniority = entity.Seniority.ToInt();
+                security.DividendCompounding = entity.DividendCompounding;
+                security.Participation = entity.Participation;
+                security.DividendsAccrualFrequency = entity.DividendsAccrualFrequency.ToDividendsAccrualFrequencyType();
+                security.LiquidationPrefMultiple = entity.LiquidationPrefMultiple.ToInt();
+                security.DividendYield = entity.DividendYield;
+                security.ParticipationCapMultiple = entity.ParticipationCapMultiple;
+                security.PreMoneyValuation = entity.PreMoneyValuation;
+                security.PostMoneyValuation = entity.PostMoneyValuation;
+
+                // Get related values if we're getting the details of a single security
+                if (securityId.HasValue)
+                {
+                    security.AuthorizedShares = GetAuthorizedShares(securityId.Value);
+                    security.BlackoutPeriods = GetBlackoutPeriods(securityId.Value);
+                    security.StockSplits = GetStockSplits(securityId.Value);
+                }
+
+                securities.Add(security);
+            }
+
+            return securities;
+        }
+
+        #endregion
+
+        #region Save Security
+        private ISaveResult PersistSecurity(Security security, int userId, int roleId, int empSRepId, int companyFirmId, bool createNew)
+        {
+            var result = new SaveResult();
+            BS__EMS_SECURITIES entity;
+            var translator = new SecurityEnumTranslator();
+            using (var trans = context.Database.BeginTransaction())
+            {
+
+
+                if (createNew)
+                {
+                    entity = new BS__EMS_SECURITIES();
+                    var key =
+                        context.Database.SqlQuery<long>("SELECT SEQ_BS__EMS_SECURITIES.NextVal FROM DUAL")
+                            .FirstOrDefault();
+                    entity.SECURITYID = key;
+                    entity.COMPANYID = security.CompanyId;
+                    entity.DATECREATED = DateTime.Now.Date;
+                    security.Id = key.ToInt();
+                    result.CreatedIds.Add(key.ToInt());
+                    context.BS__EMS_SECURITIES.Add(entity);
+                }
+                else
+                {
+                    entity =
+                        context.BS__EMS_SECURITIES.FirstOrDefault(
+                            x => x.SECURITYID == security.Id && x.COMPANYID == security.CompanyId);
+                }
+                if (entity != null)
+                {
+                    entity.SECURITYNAME = security.SecurityName;
+                    entity.TICKERSYMBOL = security.TickerSymbol;
+                    entity.ISIN = security.ISIN;
+                    entity.XIEXCHANGEID = security.StockExchange.XIExchangeId;
+                    entity.INCLUDEINBROKERINTERFACE = security.IncludeInBrokerInterface ? "Y" : "N";
+                    entity.SECURITYTYPELOOKUPID = security.SecurityType.HasValue
+                        ? (decimal?) translator.TranslateSecurityType(security.SecurityType)
+                        : null;
+                    entity.SERIES = security.Series;
+                    entity.CONVERSIONRATIO = security.ConversionShares;
+                    entity.CONVERSIONPRICE = security.ConversionPrice;
+                    entity.PARVALUE = security.ParValue;
+                    entity.VOTINGRIGHTS = security.VotingRights ? "Y" : "N";
+                    entity.CERTIFICATEPREFIX = security.CertificatePrefix;
+                    entity.NEXTCERTIFICATENUMBER = security.NextCertificateNumber;
+                    entity.ISDISPGENCERT = security.GeneratedStockCertLink ? "Y" : "N";
+                    entity.ORIGINALPRICE = security.OriginalPrice;
+                    entity.INTERESTRATE = security.InterestRate;
+                    entity.CLIENTSECURITYID = security.ClientSecurityId;
+                    entity.CONVERSIONSECURITYID = security.ConversionSecurityId;
+                    entity.ADDITIONALCONVERSIONCOST = security.AdditionalConversionCostPerShare;
+                    entity.PRINCIPALSUM = security.PrinicipalSum;
+                    entity.DEBTTERMMONTHS = security.TermMonths;
+                    entity.OUTSTANDINGPUBLICSHARES = 0;
+                    entity.DEFAULTMARKETPRICECOLUMN = translator.TranslateGeneralBasis(security.GeneralBasis);
+                    entity.CLOSEDDATE = security.ClosedDate;
+                    entity.SENIORITY = security.Seniority;
+                    entity.LIQUIDATIONPREFMULTIPLIER = security.LiquidationPrefMultiple;
+                    entity.PARTICIPATION = security.Participation;
+                    entity.PARTICIPATIONCAPMULTIPLE = security.ParticipationCapMultiple;
+                    entity.PREMONEYVALUATION = security.PreMoneyValuation;
+                    entity.POSTMONEYVALUATION = security.PostMoneyValuation;
+                    entity.DIVIDENDSPAIDNONCONVERTIBLE = security.DividendsPaidNonConvertible;
+                    entity.DIVIDENDCOMPOUNDING = security.DividendCompounding;
+                    entity.DIVIDENDYIELD = security.DividendYield;
+                    entity.LASTMODDATETIME = DateTime.Now;
+                    entity.LASTMODUSERID = userId;
+                    entity.LASTMODROLEID = roleId;
+                    entity.LASTMODEMPSALESREPID = empSRepId;
+                    entity.LASTMODCOMPANYFIRMID = companyFirmId;
+                    entity.DATECREATED = security.DateCreated;
+
+                    SetSecurityDividendPropertyValues(security, entity);
+                }
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                }
+
+
+                catch (Exception ex)
+                {
+                    Log.Error("Database error saving Security", ex);
+                    var errResult = new SaveResult();
+                    errResult.Errors.Add("Error while saving Security");
+                    trans.Rollback();
+                    return result;
+                }
+                try
+                {
+                    if (createNew)
+                    {
+                        SaveMarketPrices(security.MarketPrices, security.Id, userId, roleId, empSRepId, companyFirmId);
+                        var errorResult = SaveStockSplits(security.StockSplits, security.Id, userId); // update stock splits
+                        if (!errorResult.Successful)
+                        {
+                            result.Errors.Add(errorResult.Errors[0]);
+                            trans.Rollback();
+                            return errorResult;
+                        }
+                    }
+                    SaveAuthorizedShares(security.AuthorizedShares, security.Id, userId, roleId, empSRepId, companyFirmId);
+                    result.RecordsChanged += context.SaveChanges();
+                }
+                catch (DuplicateNameException ex)
+                {
+                    result.Errors.Add(ex.Message);
+                    trans.Rollback();
+                    return result;
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Database error while saving security related records.", ex);
+                    var errResult = new SaveResult();
+                    errResult.Errors.Add("Error while saving security." + ex.Message);
+                    trans.Rollback();
+                    return errResult;
+                }
+                trans.Commit();
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Helper method used to fix Cap Table Analytics transfer feature problems with string case when
+        /// <see cref="Security.DividendsAccrualFrequency"/> and <see cref="Security.DividendsPaidConvertible"/>
+        /// properties are certain values.
+        /// </summary>
+        /// <param name="security">The <see cref="Security"/> business object containing data to be stored.</param>
+        /// <param name="entity">The <see cref="BS__EMS_SECURITIES"/> entity instance that will be written to the
+        /// underlying data store.</param>
+        /// <remarks>This method checks the affected property values and converts them to their appropriate case as needed.
+        /// <para>If the value of the <see cref="Security.DividendsAccrualFrequency"/> property is
+        /// <see cref="DividendsAccrualFrequencyType.Annually"/> AND the value of the
+        /// <see cref="Security.DividendsPaidConvertible"/> property is <see cref="DividendsPaidUponType.Both"/> then those
+        /// property values ONLY are stored in the database in pascal case ('Annually' and 'Both'). Otherwise, the values
+        /// are stored in all lower-case.</para><para>Hotfix 18.4.2.</para></remarks>
+        private static void SetSecurityDividendPropertyValues(Security security, BS__EMS_SECURITIES entity)
+        {
+            var usePascalCase = security.DividendsAccrualFrequency == DividendsAccrualFrequencyType.Annually &&
+                                security.DividendsPaidConvertible == DividendsPaidUponType.Both;
+            
+            entity.DIVIDENDCOMPOUNDINGFREQUENCY = security.DividendsAccrualFrequency.ToDbString(usePascalCase);
+            entity.DIVIDENDSPAIDCONVERTIBLE = security.DividendsPaidConvertible.ToDbString(usePascalCase);
+        }
+
+        #endregion
+
+        public ISaveResult SaveStockSplits(List<StockSplit> splits, int securityId, int userId)
+        {
+            var result = new SaveResult();
+            var translator = new PlanEnumTranslator();
+            var securitySplitIds = new List<decimal>();
+            foreach (var split in splits)
+            {
+                BS__EMS_SECURITY_SPLIT entity;
+                if (split.Id == 0)
+                {
+
+                    if (PreviousUnprocessedSplits(securityId, split.SplitRecordDate.Date))
+                    {
+                        var errResult = new SaveResult();
+                        errResult.Errors.Add("You cannot create a split while there are previous unprocessed splits.");
+                        return errResult;
+                    }
+
+                    if (UnfinishedSplitsInProgress(securityId))
+                    {
+                        var errResult = new SaveResult();
+                        errResult.Errors.Add("You cannot create a split while there are unfinished splits in progress.");
+                        return errResult;
+                    }
+
+                    if (PendingOrdersExits(securityId))
+                    {
+                        var errResult = new SaveResult();
+                        errResult.Errors.Add("You cannot create a split while there are pending orders.");
+                        return errResult;
+                    }
+
+                    entity = new BS__EMS_SECURITY_SPLIT();
+                    var key = context.Database.SqlQuery<int>("SELECT SEQ_BS__EMS_SECURITY_SPLIT.NEXTVAL FROM DUAL").FirstOrDefault();
+                    entity.SECURITYSPLITID = key;
+                    entity.SECURITYID = securityId;
+                    context.BS__EMS_SECURITY_SPLITS.Add(entity);
+                }
+                else
+                {
+                    entity =
+                        context.BS__EMS_SECURITY_SPLITS.FirstOrDefault(
+                            x => x.SECURITYSPLITID == split.Id && x.SECURITYID == securityId);
+
+                }
+                if (entity != null)
+                {
+                    securitySplitIds.Add(entity.SECURITYSPLITID);
+                    result.CreatedIds.Add(entity.SECURITYSPLITID.ToInt());
+                    if (ShouldUpdateStockSplit(entity, split))
+                    {
+                        entity.SPLITDATE = new DateTime(1900, 1, 1); // This was in the legacy code.
+                        entity.RECORDDATE = split.SplitRecordDate.Date;
+                        entity.POSTSPLITSHARES = split.ConversionFactorPostSplit;
+                        entity.PRESPLITSHARES = split.ConversionFactorPreSplit;
+                        entity.SHAREROUNDING = translator.TranslateRoundingRule(split.FractionalShareRounding, "BS__EMS_SECURITY_SPLIT").ToLower();
+                        entity.CLIENTSIGNOFF = split.ApprovedForProcessing ? "Y" : "N";
+                        entity.PRICEROUNDING = translator.TranslateRoundingRule(split.StockPriceRounding, "BS__EMS_SECURITY_SPLIT").ToLower();
+                        entity.PRICEROUNDINGPRECISION = split.PriceRoundingPrecision;
+                        entity.DECLARATIONDATE = split.DeclarationDate.Date;
+                        entity.PRESERVEFAIRVALUE = "Y"; // Default Value
+                        entity.PRESERVEINTRINSICVALUE = "Y"; // Default Value
+                        entity.PROCESSED = "N"; // Default values
+                        entity.PAYABLEDATE = split.PayableDate.Date;
+                        entity.EXDATE = split.ExDate.Date;
+                        if (split.ApprovedForProcessing)
+                        {
+                            entity.SOAAPPROVALDATETIME = DateTime.Now;
+                            entity.SOAAPPROVALUSERID = userId;
+                        }
+                        else
+                        {
+                            entity.SOAAPPROVALDATETIME = null;
+                            entity.SOAAPPROVALUSERID = null;
+                        }
+                        entity.LASTMODUSERID = userId;
+                        entity.LASTMODDATETIME = DateTime.Now;
+                    }
+                }
+            }
+            context.BS__EMS_SECURITY_SPLITS.RemoveRange(
+                context.BS__EMS_SECURITY_SPLITS.Where(
+                    x => x.SECURITYID == securityId && !securitySplitIds.Contains(x.SECURITYSPLITID)));
+            try
+            {
+                result.RecordsChanged += context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Database error saving stock splits", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error while saving stock splits");
+                return result;
+            }
+            return result;
+        }
+
+        public ISaveResult SaveBlackoutPeriod(BlackoutPeriod period, int securityId, int userId)
+        {
+            var result = new SaveResult();
+
+            EMS_BLACKOUT_PERIOD entity;
+            var translator = new AwardEnumTranslator();
+            using (var trans = context.Database.BeginTransaction())
+            {
+
+                if (period.Id == 0)
+                {
+                    entity = new EMS_BLACKOUT_PERIOD();
+                    var key =
+                        context.Database.SqlQuery<int>("SELECT SEQ_EMS_BLACKOUT_PERIOD.NEXTVAL FROM DUAL")
+                            .FirstOrDefault();
+                    context.EMS_BLACKOUT_PERIODS.Add(entity);
+                    entity.BLACKOUTPERIODID = key;
+                    entity.SECURITYID = securityId;
+                    entity.LASTMODUSERID = userId;
+                    entity.LASTMODDATETIME = DateTime.Now;
+                }
+                else
+                {
+                    var categories = context.EMS_BLACKOUT_PERIOD_CATEGORIES.Where(x => x.BLACKOUTPERIODID == period.Id);
+                    context.EMS_BLACKOUT_PERIOD_CATEGORIES.RemoveRange(categories);
+                    var elections = context.EMS_BLACKOUT_PERIOD_ELECTIONS.Where(x => x.BLACKOUTPERIODID == period.Id);
+                    context.EMS_BLACKOUT_PERIOD_ELECTIONS.RemoveRange(elections);
+                    entity =
+                        context.EMS_BLACKOUT_PERIODS.FirstOrDefault(
+                            x => x.BLACKOUTPERIODID == period.Id && x.SECURITYID == securityId);
+                }
+
+                if (entity != null)
+                {
+                    if (entity.BLACKOUTPERIODNAME != period.Name ||
+                        entity.IGNORENONSECT16EXEMPS != (period.IgnoreTerminationNonSection16Insiders ? "Y" : "N") ||
+                        entity.BEGINDATE != period.BlackoutStart.Date ||
+                        entity.ENDDATE != period.BlackoutEnd.Date ||
+                        entity.ALLEQUITYHOLDERS != (period.BlackoutAssignment.AllEquityHolders ? "Y" : "N") ||
+                        entity.NAMEDEXECUTIVES != (period.BlackoutAssignment.NamedExecutives ? "Y" : "N") ||
+                        entity.OFFICERS != (period.BlackoutAssignment.Officers ? "Y" : "N") ||
+                        entity.INSIDERS != (period.BlackoutAssignment.Insiders ? "Y" : "N") ||
+                        entity.SECTION16INSIDERS != (period.BlackoutAssignment.Section16Insiders ? "Y" : "N") ||
+                        entity.DIRECTORS != (period.BlackoutAssignment.Directors ? "Y" : "N") ||
+                        entity.TENPERCENTSHAREHOLDERS != (period.BlackoutAssignment.TenPercentShareholders ? "Y" : "N")
+                    )
+                    {
+                        entity.LASTMODUSERID = userId;
+                        entity.LASTMODDATETIME = DateTime.Now;
+                    }
+
+                    entity.BLACKOUTPERIODNAME = period.Name;
+                    entity.IGNORENONSECT16EXEMPS = period.IgnoreTerminationNonSection16Insiders ? "Y" : "N";
+                    entity.BEGINDATE = period.BlackoutStart.Date;
+                    entity.ENDDATE = period.BlackoutEnd.Date;
+                    entity.ALLEQUITYHOLDERS = period.BlackoutAssignment.AllEquityHolders ? "Y" : "N";
+                    entity.NAMEDEXECUTIVES = period.BlackoutAssignment.NamedExecutives ? "Y" : "N";
+                    entity.OFFICERS = period.BlackoutAssignment.Officers ? "Y" : "N";
+                    entity.INSIDERS = period.BlackoutAssignment.Insiders ? "Y" : "N";
+                    entity.SECTION16INSIDERS = period.BlackoutAssignment.Section16Insiders ? "Y" : "N";
+                    entity.DIRECTORS = period.BlackoutAssignment.Directors ? "Y" : "N";
+                    entity.TENPERCENTSHAREHOLDERS = period.BlackoutAssignment.TenPercentShareholders ? "Y" : "N";
+
+                    foreach (var method in period.BlackoutMethods)
+                    {
+                        var periodElection = new EMS_BLACKOUT_PERIOD_ELECTION();
+                        periodElection.BLACKOUTPERIODID = entity.BLACKOUTPERIODID;
+                        periodElection.ELECTION = translator.TranslateAwardPaymentMethod(method);
+                        periodElection.LASTMODDATETIME = DateTime.Now;
+                        periodElection.LASTMODUSERID = userId;
+                        context.EMS_BLACKOUT_PERIOD_ELECTIONS.Add(periodElection);
+                    }
+
+                    if (!period.BlackoutAssignment.AllEquityHolders)
+                    {
+                        foreach (var group in period.ParticipantGroups)
+                        {
+                            var partGroup = new EMS_BLACKOUT_PERIOD_CATEGORIES();
+                            partGroup.BLACKOUTPERIODID = entity.BLACKOUTPERIODID;
+                            partGroup.LOOKUPID = group.LookUpId;
+                            partGroup.LASTMODUSERID = userId;
+                            partGroup.LASTMODDATETIME = DateTime.Now;
+                            context.EMS_BLACKOUT_PERIOD_CATEGORIES.Add(partGroup);
+                        }
+                    }
+                }
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    if (period.Id == 0 && entity != null)
+                    {
+                        result.CreatedIds.Add(entity.BLACKOUTPERIODID.ToInt());
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Database error saving blackout periods", ex);
+                    var errResult = new SaveResult();
+                    trans.Rollback();
+                    errResult.Errors.Add("Error while saving blackout periods");
+                    return errResult;
+                }
+                trans.Commit();
+            }
+
+            return result;
+        }
+
+        public ISaveResult DeleteBlackoutPeriod(int securityId, int periodId)
+        {
+            var result = new SaveResult();
+
+            var categories = context.EMS_BLACKOUT_PERIOD_CATEGORIES.Where(x => x.BLACKOUTPERIODID == periodId);
+            var elections = context.EMS_BLACKOUT_PERIOD_ELECTIONS.Where(x => x.BLACKOUTPERIODID == periodId);
+            var entity = context.EMS_BLACKOUT_PERIODS.FirstOrDefault(x => x.SECURITYID == securityId && x.BLACKOUTPERIODID == periodId);
+            if (entity == null)
+            {
+                result.Errors.Add("Could not find the security to delete.");
+                return result;
+            }
+            try
+            {
+                context.EMS_BLACKOUT_PERIOD_CATEGORIES.RemoveRange(categories);
+                context.EMS_BLACKOUT_PERIOD_ELECTIONS.RemoveRange(elections);
+                context.EMS_BLACKOUT_PERIODS.Remove(entity);
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Database error deleting blackout periods", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error while deleting blackout periods");
+                return errResult;
+            }
+
+            return result;
+        }
+
+        private bool ShouldUpdateStockSplit(BS__EMS_SECURITY_SPLIT oldSplit, StockSplit split)
+        {
+            var translator = new PlanEnumTranslator();
+            var clientSignOff = split.ApprovedForProcessing ? "Y" : "N";
+            return (oldSplit.RECORDDATE != split.SplitRecordDate.Date ||
+                    oldSplit.POSTSPLITSHARES != split.ConversionFactorPostSplit ||
+                    oldSplit.PRESPLITSHARES != split.ConversionFactorPreSplit ||
+                    oldSplit.SHAREROUNDING !=
+                    translator.TranslateRoundingRule(split.FractionalShareRounding, "BS__EMS_SECURITY_SPLIT").ToLower() ||
+                    oldSplit.CLIENTSIGNOFF != clientSignOff ||
+                    oldSplit.PRICEROUNDING !=
+                    translator.TranslateRoundingRule(split.StockPriceRounding, "BS__EMS_SECURITY_SPLIT").ToLower() ||
+                    oldSplit.PRICEROUNDINGPRECISION != split.PriceRoundingPrecision ||
+                    oldSplit.DECLARATIONDATE != split.DeclarationDate.Date ||
+                    oldSplit.PAYABLEDATE != split.PayableDate.Date ||
+                    oldSplit.EXDATE != split.ExDate.Date);
+        }
+
+        #region Save Security Auxillary Methods
+        private void SaveMarketPrices(List<MarketPrice> marketPrices, int securityId, int userId, int roleId, int empSRepId, int companyFirmId)
+        {
+            // THIS METHOD SHOULD ONLY BE HANDLING CREATING OF PRICES WHILE WE'RE CREATING A NEW SECURITY!!!!
+            // LOOK FOR METHOD "ISaveResult SaveMarketPrice" TO UPDATE MARKET PRICE WHEN UPDATING MARKET PRICES.
+            // TODO: Handle MSSB association
+            var priceDates = new List<DateTime>();
+            foreach (var price in marketPrices)
+            {
+                var entity =
+                    context.BS__EMS_SECURITY_MARKET_PRICES.FirstOrDefault(
+                        x => x.PRICEDATE == price.PriceDate.Date && x.SECURITYID == securityId);
+                if (entity == null)
+                {
+                    entity = new BS__EMS_SECURITY_MARKET_PRICE();
+                    entity.SECURITYID = securityId;
+                    context.BS__EMS_SECURITY_MARKET_PRICES.Add(entity);
+                }
+                entity.PRICEDATE = price.PriceDate.Date;
+                entity.HIGHPRICE = price.HighPrice;
+                entity.LOWPRICE = price.LowPrice;
+                entity.CLOSEPRICE = price.ClosePrice;
+                entity.SPECIALPRICE = price.SpecialPrice;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODROLEID = roleId;
+                entity.LASTMODUSERID = userId;
+                entity.LASTMODEMPSALESREPID = empSRepId;
+                entity.LASTMODCOMPANYFIRMID = companyFirmId;
+                priceDates.Add(entity.PRICEDATE.Date);
+            }
+            context.BS__EMS_SECURITY_MARKET_PRICES.RemoveRange(
+                context.BS__EMS_SECURITY_MARKET_PRICES.Where(
+                    x => x.SECURITYID == securityId && !priceDates.Contains(x.PRICEDATE)));
+        }
+
+        private void SaveAuthorizedShares(List<AuthorizedShares> authorizedShares, int securityId, int userId, int roleId, int empSRepId, int companyFirmId)
+        {
+            var authDates = new List<DateTime>();
+            foreach (var share in authorizedShares)
+            {
+                var entity =
+                    context.BS__EMS_SECURITIES_AUTH_SHARES.FirstOrDefault(
+                        x => x.AUTHORIZATIONDATE == share.AuthorizationDate.Date && x.SECURITYID == securityId);
+                if (entity == null)
+                {
+                    entity = new BS__EMS_SECURITIES_AUTH_SHARES();
+                    entity.SECURITYID = securityId;
+                    context.BS__EMS_SECURITIES_AUTH_SHARES.Add(entity);
+                }
+                entity.AUTHORIZATIONDATE = share.AuthorizationDate.Date;
+                entity.AUTHORIZEDSHARES = share.Shares;
+                entity.COMMENTS = share.Comment;
+                entity.LASTMODROLEID = roleId;
+                entity.LASTMODCOMPANYFIRMID = companyFirmId;
+                entity.LASTMODEMPSALESREPID = empSRepId;
+                entity.LASTMODUSERID = userId;
+                authDates.Add(entity.AUTHORIZATIONDATE);
+            }
+            context.BS__EMS_SECURITIES_AUTH_SHARES.RemoveRange(
+                context.BS__EMS_SECURITIES_AUTH_SHARES.Where(
+                    x => x.SECURITYID == securityId && !authDates.Contains(x.AUTHORIZATIONDATE)));
+        }
+
+        private bool PreviousUnprocessedSplits(int securityId, DateTime recordDate)
+        {
+            var entities =
+                context.BS__EMS_SECURITY_SPLITS.Where(
+                    x =>
+                        x.SECURITYID == securityId
+                        && x.RECORDDATE.HasValue
+                            ? x.RECORDDATE == recordDate.Date
+                            : x.SPLITDATE == recordDate.Date
+                        && x.JOBSTATUS == "X");
+            return entities.ToList().Count > 0;
+        }
+        private bool UnfinishedSplitsInProgress(int securityId)
+        {
+            var entities =
+                context.BS__EMS_SECURITY_SPLITS.Where(
+                    x =>
+                        x.SECURITYID == securityId
+                        && x.JOBSTATUS != "C");
+            return entities.ToList().Count > 0;
+        }
+        private bool PendingOrdersExits(int securityId)
+        {
+            var entities = context.EMS_ORDERS.Where(x => x.SECURITYID == securityId).ToList();
+            return entities.Count > 0;
+        }
+
+        #endregion
+    }
+}
+

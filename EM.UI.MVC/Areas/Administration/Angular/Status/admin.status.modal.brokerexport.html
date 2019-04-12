@@ -1,0 +1,102 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Export Now</h3>
+</div>
+<div class="modal-body" ng-form="brokerExportForm">
+
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <label class="control-label" for="retirementDate">AS OF DATE</label>
+                <date-picker-input input-id="asOfDate" input-name="asOfDate" is-required="true"
+                                   date-model="ctrl.asOfDate"></date-picker-input>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <div class="radio radio-primary">
+                    <input type="radio" id="ToBroker" name="ToBroker" ng-model="ctrl.exportType" value="K">
+                    <label class="control-label" for="ToBroker">Send Extract To Broker</label>
+                </div>
+                <div class="radio radio-primary">
+                    <input type="radio" id="ToIssuer" name="ToIssuer" ng-model="ctrl.exportType" value="E">
+                    <label class="control-label" for="ToIssuer">Send Extract To Issuer</label>
+                </div>
+                <div class="radio radio-primary">
+                    <input type="radio" id="ToBrokerAndIssuer" name="ToBrokerAndIssuer" ng-model="ctrl.exportType" value="B">
+                    <label class="control-label" for="ToBrokerAndIssuer">Send Extract To Both</label>
+                </div>
+                <div class="checkbox checkbox-primary" ng-show="!ctrl.enableBamlExports">
+                    <input type="checkbox" id="includePrevious" ng-model="ctrl.includePrevious">
+                    <label class="control-label" for="includePrevious">Include previously sent records</label>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="row" ng-if="ctrl.enableLookahead">
+        <div class="col-sm-12">
+            <p>Release Export Duration</p>
+            <div class="radio radio-primary">
+                <input type="radio" id="defaultDates" name="defaultDates" ng-model="ctrl.useDates" value="defaultDates">
+                <label class="control-label" for="defaultDates">Default from {{ctrl.defaultStart | date : 'MM/dd/yyyy'}} to {{ctrl.defaultEnd | date : 'MM/dd/yyyy'}}</label>
+            </div>
+            <div class="radio radio-primary">
+                <input type="radio" id="specificDates" name="specificDates" ng-model="ctrl.useDates" value="specificDates">
+                <label class="control-label" for="specificDates">Specific Dates:</label>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <p>
+                    <label class="control-label" for="specificStart">From:</label>
+                </p>
+                <date-picker-input input-id="specificStart" input-name="specificStart" is-required="ctrl.useDates == 'specificDates'" is-disabled="ctrl.useDates != 'specificDates'"
+                                   date-model="ctrl.specificStart"></date-picker-input>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <p>
+                    <label class="control-label" for="specificEnd">To:</label>
+                </p>
+                <date-picker-input input-id="specificEnd" input-name="specificEnd" is-required="ctrl.useDates == 'specificDates'" is-disabled="ctrl.useDates != 'specificDates'"
+                                   date-model="ctrl.specificEnd"></date-picker-input>
+            </div>
+        </div>
+    </div>
+    <div class="row" ng-if="ctrl.esppExportFiles.length">
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <div class="form-inline">
+                    <label class="control-label" for="exportfiles">Export Files</label>
+                    <span style="padding-left: 20px;"></span>
+                    <div class="checkbox checkbox-primary inline-input">
+                        <input type="checkbox" id="allFiles" ng-model="ctrl.exportAllFiles" ng-change="ctrl.allFilesChecked()">
+                        <label class="control-label" for="allFiles">All Files</label>
+                    </div>
+                </div>
+                <div>
+                    <select id="exportfiles" multiple ng-model="ctrl.selectedExportFileIds" ng-attr-size="{{ctrl.selectSize()}}" ng-change="ctrl.fileSelected()"
+                        ng-options="item.id as item.name for item in ctrl.esppExportFiles"></select>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row" ng-show="ctrl.esppExportFileActiveCount">
+        <div class="col-sm-12">
+            <div class="highlight">
+                Import/Export {{ctrl.esppExportFileActiveCount}} Operations Currently Pending
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()">
+        Submit
+    </button>
+    <button class="btn btn-primary" type="button" ng-click="ctrl.cancel()">
+        Cancel
+    </button>
+</div>

@@ -1,0 +1,74 @@
+﻿using System;
+using System.Collections.Generic;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Reports;
+using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.Reports.Enums;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
+{
+    public interface IReportRepository
+    {
+        // Jobs (Queue)
+        List<BatchReportQueueEntry> GetBatchQueue(int companyId, int roleId);
+        List<BatchReportJob> GetAllBatchJobs(int company);
+        List<BatchReportJob> GetBatchReportJobs(int companyId, DateTime startDate, DateTime endDate);
+        //BatchReportJob GetBatchReportJobById(int batchReportJobId);
+        ISaveResult SaveBatchReportJob(int companyId, BatchReportQueueEntry batchReportJob);
+        ISaveResult DeleteBatchReportJob(int batchReportJobId, int userId);
+
+        //Batch Report
+        List<BatchReport> GetAllBatchReports(int companyId, int roleId);
+        BatchReport GetBatchReportById(int companyId, int batchReportId);
+        ISaveResult PersistBatchReport(BatchReport batchReport);
+        ISaveResult DeleteBatchReport(int batchReportId, int userId);
+        List<Report> QueryReportsSimple(int companyId, int roleId, int userId);
+
+        // Batch Report Entry
+        BatchReportEntry GetBatchReportEntryDetails(int companyId, int batchReportEntryId);
+        ISaveResult SaveBatchReportEntry(int companyId, int roleId, int userId, BatchReportEntry batchReport);
+        ISaveResult AddBatchReportEntry(int batchReportId, string reportCode, bool includeCSV);
+        ISaveResult DeleteBatchReportEntry(int batchReportId, string reportCode);
+
+        //Schedule && Submit
+        SubmitBatchOptions GetOptions(int companyId, int reportBatchId);
+        ScheduleBatchOptions GetScheduleOptions(int companyId, int reportBatchId);
+        ISaveResult SubmitBatch(SubmitBatch settings, int roleId, int userId, int companyId);
+        BatchReportSchedule GetBatchReportSchedule(int companyId, int batchReportId);
+        ISaveResult SaveBatchReportSchedule(int companyId, int userId, int roleId, int batchReportId, BatchReportSchedule batchReportSchedule);
+        ISaveResult UpdateScheduleState(int batchReportId, int scheduleId, int state);
+
+        Document DownloadFile(int companyId, int jobId, int fileType);
+        ISaveResult DeleteFile(int companyId, int jobId, int fileType);
+
+        // Standard && Interactive Reports
+        Report GetReport(int companyId, int roleId, int userId, string reportCode);
+        List<Report> GetAllAvailableReports(int companyId, int roleId, int userId);
+        List<Report> GetFavoriteReports(int companyId, int roleId, int userId);
+        List<Report> GetRecentReports(int companyId, int roleId, int userId);
+        ReportFilterGraph GetFilters(int companyId, string reportCode, int roleId, int userId);
+        FormReportFilter GetFormReportFilters(int companyId, int roleId, string reportCode);
+
+        List<ReportFilterItem> SearchFilterItems(int companyId, string filter, string value);
+        Dictionary<string, string> LoadFilterItemsFromSQLWithSearch(string filterName, int companyId, string searchValue);
+        Dictionary<string, string> LoadFiltersFromSQL(string sql, int companyId, string reportCode = "");
+        Dictionary<string, string> LoadFiltersFromFunction(string functionName, string reportCode, int companyId, int roleId);
+        ReportOptions GetCategorizationOptions(int companyId);
+        ReportCriteria GetReportCriteriaByName(int companyId, string criteriaName);
+        List<ReportCriteria> GetReportCriteria(int companyId, string reportCode);
+        ISaveResult UpdateFavoriteReport(int companyId, int roleId, int userId, string reportCode, bool isFavorite);
+        ISaveResult SaveReportCriteria(int companyId, string reportCode, string criteriaName, ReportFilterGraph filterGraph, bool useCamelcase = false);
+        ISaveResult UpdateCategorizationOptions(int companyId, string reportCode, ReportOptions options);
+        ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId);
+
+        //// Run Reports
+        //ISaveResult RunReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph);
+
+        ISaveResult RunStandardReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, string responseFormat);
+        ISaveResult RunInteractiveReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph);
+        ISaveResult RunHandsFreeReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph);
+
+        ISaveResult RunFormReport(int sessionId, int roleId, int userId, int companyId, FormReportFilter formReportFilter);
+
+    }
+}

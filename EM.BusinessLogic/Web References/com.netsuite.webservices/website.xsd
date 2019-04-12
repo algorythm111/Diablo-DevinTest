@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xsd:schema xmlns:listSite="urn:website_2_5.lists.webservices.netsuite.com" xmlns:platformCoreTyp="urn:types.core_2_5.platform.webservices.netsuite.com" xmlns:platformCommonTyp="urn:types.common.platform.webservices.netsuite.com" xmlns:listSiteTyp="urn:types.website_2_5.lists.webservices.netsuite.com" xmlns:platformCommon="urn:common_2_5.platform.webservices.netsuite.com" xmlns:platformCore="urn:core_2_5.platform.webservices.netsuite.com" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="urn:website_2_5.lists.webservices.netsuite.com" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/platform/v2_5_0/core.xsd" namespace="urn:core_2_5.platform.webservices.netsuite.com" />
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/platform/v2_5_0/common.xsd" namespace="urn:common_2_5.platform.webservices.netsuite.com" />
+  <xsd:import schemaLocation="https://webservices.na3.netsuite.com/xsd/lists/v2_5_0/websiteTypes.xsd" namespace="urn:types.website_2_5.lists.webservices.netsuite.com" />
+  <xsd:element name="SiteCategory" type="listSite:SiteCategory" />
+  <xsd:complexType name="SiteCategory">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:Record">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="itemId" type="xsd:string" />
+          <xsd:element minOccurs="0" name="parentCategory" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="categoryListLayout" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="itemListLayout" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="relatedItemsListLayout" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="isOnline" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="isInactive" type="xsd:boolean" />
+          <xsd:element minOccurs="0" name="description" type="xsd:string" />
+          <xsd:element minOccurs="0" name="storeDetailedDescription" type="xsd:string" />
+          <xsd:element minOccurs="0" name="storeDisplayThumbnail" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="storeDisplayImage" type="platformCore:RecordRef" />
+          <xsd:element minOccurs="0" name="pageTitle" type="xsd:string" />
+          <xsd:element minOccurs="0" name="metaTagHtml" type="xsd:string" />
+          <xsd:element minOccurs="0" name="searchKeywords" type="xsd:string" />
+          <xsd:element minOccurs="0" name="presentationItemList" type="listSite:SiteCategoryPresentationItemList" />
+        </xsd:sequence>
+        <xsd:attribute name="internalId" type="xsd:string" />
+        <xsd:attribute name="externalId" type="xsd:string" />
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="SiteCategoryPresentationItem">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="item" type="platformCore:RecordRef" />
+      <xsd:element minOccurs="0" name="itemType" type="listSiteTyp:SiteCategoryPresentationItemItemType" />
+      <xsd:element minOccurs="0" name="description" type="xsd:string" />
+      <xsd:element minOccurs="0" name="onlinePrice" type="xsd:double" />
+      <xsd:element minOccurs="0" name="basePrice" type="xsd:double" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="SiteCategoryPresentationItemList">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="presentationItem" type="listSite:SiteCategoryPresentationItem" />
+    </xsd:sequence>
+    <xsd:attribute default="true" name="replaceAll" type="xsd:boolean" />
+  </xsd:complexType>
+  <xsd:element name="siteCategorySearch" type="listSite:SiteCategorySearch" />
+  <xsd:complexType name="SiteCategorySearch">
+    <xsd:complexContent mixed="false">
+      <xsd:extension base="platformCore:SearchRecord">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" name="basic" type="platformCommon:SiteCategorySearchBasic" />
+          <xsd:element minOccurs="0" name="shopperJoin" type="platformCommon:CustomerSearchBasic" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+</xsd:schema>

@@ -1,0 +1,45 @@
+
+.title-bar {
+	margin-top: $navbar-height;
+	background-color: white;
+	padding-top: 3rem;
+	padding-bottom:3rem;
+	border-bottom-style: solid;
+	border-bottom-width:1px;
+	border-bottom-color: $certent-card;
+	margin-bottom:2rem;
+}
+
+.row_spacer,.row-spacer{
+	margin-top:2rem;
+}
+
+.row-spacer-sm{
+	margin-top:1rem;
+}
+
+
+.list-row{
+	padding:.25rem;
+}
+.list-row:nth-of-type(even), .ole-table tr:nth-of-type(even){
+	background-color: #F0F0F0;
+}
+
+
+// overriding Bootstrap's bottom
+.alert{
+	margin-bottom: 0px;
+}
+
+// Overriding bootstrap's non-hover decision... for Sean, I'm agnostic. @media so it doesn't interfere with the collapsed version
+    @media (min-width:$grid-float-breakpoint){
+    .dropdown:hover .dropdown-menu {
+	    display: block;
+    }
+}
+
+a { cursor: pointer; }
+
+// JQuery Specific CSS for the searchbar
+.ui-helper-hidden-accessible { display:none; }

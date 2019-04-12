@@ -1,0 +1,9 @@
+﻿<div ng-if="ctrl.templateSvc.utilitiesMainService.isInitialized.intialized" class="tabbedList"  ui-view="main">
+    <list-page name="{{ctrl.pageName}}"
+               datasourcepromise="ctrl.datasourcePromise"
+               selectedrows="selectedTemplates.rows"
+               actionlist="ctrl.actionList"
+               columndefs="ctrl.columnDefs"
+               onclickfunc="ctrl.viewDetail">
+    </list-page>
+</div>

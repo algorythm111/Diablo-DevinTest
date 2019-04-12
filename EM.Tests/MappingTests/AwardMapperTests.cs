@@ -1,0 +1,531 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using AutoMapper;
+using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Common.Enums;
+using EM.BusinessLogic.Transactions.Enums;
+using EM.DTO.Awards;
+using EM.Entities.Helpers;
+using EM.Tests.Fixtures;
+using EM.Utilities.Extensions;
+using Xunit;
+
+namespace EM.Tests.MappingTests
+{
+    public class AwardMapperTests 
+    {
+        public AwardMapperTests()
+        {
+            AutomapperFixture.Initialize();
+        }
+
+        [Fact]
+        public void AwardInheritenceMappingTest()
+        {
+            var iso = new ISO();
+            iso.AwardNumber = "somenum";
+            iso.TaxAsNQSO = true;
+            iso.GrantDate = DateTime.Now;
+
+            var option = Mapper.Map<ISODTO>(iso);
+
+            var isodto = Mapper.Map<ISO>(option);
+
+            Assert.Equal(iso.AwardNumber, isodto.AwardNumber);
+            Assert.Equal(iso.TaxAsNQSO, isodto.TaxAsNQSO);
+
+        }
+
+        [Fact]
+        public void VestingScheduleToDTOMappingTest()
+        {
+            var schedule = new VestingSchedule
+            {
+                Id = 1,
+                VestingStart = DateTime.Now.Date,
+                IsOriginal = true,
+                IsGAAPModified = false,
+                IsISONonComplicance = false,
+                IsAwardLocked = false,
+                IsPerformanceStockOptionsLocked = false,
+                GrantType = VestGrantType.StockOptions,
+            };
+
+            schedule.VestingSegments.AddRange(new[]
+            {
+                new VestingScheduleSegment
+                {
+                    SegmentNumber = 1,
+                    VestFrequency = VestFrequency.OnceAtEnd,
+                    Shares = 100,
+                    VestDate = DateTime.Now,
+                    DatePerformanceFactorApplied = null,
+                    Processed = true
+                },
+                new VestingScheduleSegment
+                {
+                    SegmentNumber = 2,
+                    VestFrequency = VestFrequency.OnceAtEnd,
+                    Shares = 150,
+                    VestDate = DateTime.Now,
+                    DatePerformanceFactorApplied = null,
+                    Processed = false
+                },
+            });
+
+            var dto = Mapper.Map<VestingScheduleDTO>(schedule);
+            Assert.Equal(schedule.Id, dto.Id);
+            Assert.Equal(schedule.VestingStart, dto.VestingStart);
+            Assert.Equal(schedule.Shares, dto.Shares);
+            Assert.Equal(250, dto.Shares);
+            Assert.Equal(schedule.IsOriginal, dto.IsOriginal);
+            Assert.Equal(schedule.IsGAAPModified, dto.IsGAAPModified);
+            Assert.Equal(schedule.IsISONonComplicance, dto.IsISONonComplicance);
+            Assert.Equal(schedule.IsAwardLocked, dto.IsAwardLocked);
+            Assert.Equal(schedule.IsPerformanceStockOptionsLocked, dto.IsPerformanceStockOptionsLocked);
+            Assert.Equal(schedule.LockAll, dto.LockAll);
+            Assert.Equal(false, dto.LockAll);
+            Assert.Equal(schedule.GrantType.GetDescription(), dto.GrantType);
+        }
+
+        [Fact]
+        public void VestingScheduleToDTOMappingLockAllIsTrueBecauseAwardIsLockedTest()
+        {
+            var schedule = new VestingSchedule
+            {
+                Id = 1,
+                VestingStart = DateTime.Now.Date,
+                IsOriginal = true,
+                IsGAAPModified = false,
+                IsISONonComplicance = false,
+                IsAwardLocked = true,
+                IsPerformanceStockOptionsLocked = false,
+                GrantType = VestGrantType.StockOptions,
+            };
+
+            schedule.VestingSegments.AddRange(new[]
+            {
+                new VestingScheduleSegment
+                {
+                    SegmentNumber = 1,
+                    VestFrequency = VestFrequency.OnceAtEnd,
+                    Shares = 100,
+                    VestDate = DateTime.Now,
+                    DatePerformanceFactorApplied = null,
+                    Processed = true
+                },
+                new VestingScheduleSegment
+                {
+                    SegmentNumber = 2,
+                    VestFrequency = VestFrequency.OnceAtEnd,
+                    Shares = 150,
+                    VestDate = DateTime.Now,
+                    DatePerformanceFactorApplied = null,
+                    Processed = false
+                },
+            });
+
+            var dto = Mapper.Map<VestingScheduleDTO>(schedule);
+            Assert.Equal(schedule.Id, dto.Id);
+            Assert.Equal(schedule.VestingStart, dto.VestingStart);
+            Assert.Equal(schedule.Shares, dto.Shares);
+            Assert.Equal(250, dto.Shares);
+            Assert.Equal(schedule.IsOriginal, dto.IsOriginal);
+            Assert.Equal(schedule.IsGAAPModified, dto.IsGAAPModified);
+            Assert.Equal(schedule.IsISONonComplicance, dto.IsISONonComplicance);
+            Assert.Equal(schedule.IsAwardLocked, dto.IsAwardLocked);
+            Assert.Equal(schedule.IsPerformanceStockOptionsLocked, dto.IsPerformanceStockOptionsLocked);
+            Assert.Equal(schedule.LockAll, dto.LockAll);
+            Assert.Equal(true, dto.LockAll);
+            Assert.Equal(schedule.GrantType.GetDescription(), dto.GrantType);
+        }
+
+        [Fact]
+        public void VestingScheduleToDTOMappingLockAllIsTrueBecauseAllProcessIsTrueTest()
+        {
+            var schedule = new VestingSchedule
+            {
+                Id = 1,
+                VestingStart = DateTime.Now.Date,
+                IsOriginal = true,
+                IsGAAPModified = false,
+                IsISONonComplicance = false,
+                IsAwardLocked = false,
+                IsPerformanceStockOptionsLocked = false,
+                GrantType = VestGrantType.StockOptions,
+            };
+
+            schedule.VestingSegments.AddRange(new[]
+            {
+                new VestingScheduleSegment
+                {
+                    SegmentNumber = 1,
+                    VestFrequency = VestFrequency.OnceAtEnd,
+                    Shares = 100,
+                    VestDate = DateTime.Now,
+                    DatePerformanceFactorApplied = null,
+                    Processed = true
+                },
+                new VestingScheduleSegment
+                {
+                    SegmentNumber = 2,
+                    VestFrequency = VestFrequency.OnceAtEnd,
+                    Shares = 150,
+                    VestDate = DateTime.Now,
+                    DatePerformanceFactorApplied = null,
+                    Processed = true
+                },
+            });
+
+            var dto = Mapper.Map<VestingScheduleDTO>(schedule);
+            Assert.Equal(schedule.Id, dto.Id);
+            Assert.Equal(schedule.VestingStart, dto.VestingStart);
+            Assert.Equal(schedule.Shares, dto.Shares);
+            Assert.Equal(250, dto.Shares);
+            Assert.Equal(schedule.IsOriginal, dto.IsOriginal);
+            Assert.Equal(schedule.IsGAAPModified, dto.IsGAAPModified);
+            Assert.Equal(schedule.IsISONonComplicance, dto.IsISONonComplicance);
+            Assert.Equal(schedule.IsAwardLocked, dto.IsAwardLocked);
+            Assert.Equal(schedule.IsPerformanceStockOptionsLocked, dto.IsPerformanceStockOptionsLocked);
+            Assert.Equal(schedule.LockAll, dto.LockAll);
+            Assert.Equal(true, dto.LockAll);
+            Assert.Equal(schedule.GrantType.GetDescription(), dto.GrantType);
+        }
+
+        [Fact]
+        public void VestingScheduleFromDTOMappingTest()
+        {
+            var schedule = new VestingScheduleDTO
+            {
+                Id = 1,
+                VestingStart = DateTime.Now.Date,
+                IsOriginal = true,
+                IsGAAPModified = false,
+                IsISONonComplicance = false,
+                IsAwardLocked = false,
+                IsPerformanceStockOptionsLocked = false,
+                GrantType = "StockOptions",
+            };
+
+            schedule.VestingSegments.AddRange(new[]
+            {
+                new VestingScheduleSegmentDTO
+                {
+                    SegmentNumber = 1,
+                    VestFrequency = "Once at End",
+                    Shares = 100,
+                    VestDate = DateTime.Now,
+                    DatePerformanceFactorApplied = null,
+                    Processed = true
+                },
+                new VestingScheduleSegmentDTO
+                {
+                    SegmentNumber = 2,
+                    VestFrequency = "Once at End",
+                    Shares = 150,
+                    VestDate = DateTime.Now,
+                    DatePerformanceFactorApplied = null,
+                    Processed = false
+                },
+            });
+
+            var bo = Mapper.Map<VestingSchedule>(schedule);
+            Assert.Equal(schedule.Id, bo.Id);
+            Assert.Equal(schedule.VestingStart, bo.VestingStart);
+            Assert.Equal(schedule.VestingSegments.Sum(a=>a.Shares), bo.Shares);
+            Assert.Equal(250, bo.Shares);
+            Assert.Equal(schedule.IsOriginal, bo.IsOriginal);
+            Assert.Equal(schedule.IsGAAPModified, bo.IsGAAPModified);
+            Assert.Equal(schedule.IsISONonComplicance, bo.IsISONonComplicance);
+            Assert.Equal(schedule.IsAwardLocked, bo.IsAwardLocked);
+            Assert.Equal(schedule.IsPerformanceStockOptionsLocked, bo.IsPerformanceStockOptionsLocked);
+            Assert.Equal(schedule.LockAll, bo.LockAll);
+            Assert.Equal(false, bo.LockAll);
+            Assert.Equal(VestGrantType.StockOptions, bo.GrantType);
+        }
+
+        [Fact]
+        public void VestingScheduleFromDTOMappingLockAllIsTrueBecauseAwardIsLockedTest()
+        {
+            var schedule = new VestingScheduleDTO
+            {
+                Id = 1,
+                VestingStart = DateTime.Now.Date,
+                IsOriginal = true,
+                IsGAAPModified = false,
+                IsISONonComplicance = false,
+                IsAwardLocked = true,
+                IsPerformanceStockOptionsLocked = false,
+                GrantType = "StockOptions",
+            };
+
+            schedule.VestingSegments.AddRange(new[]
+            {
+                new VestingScheduleSegmentDTO
+                {
+                    SegmentNumber = 1,
+                    VestFrequency = "Once at End",
+                    Shares = 100,
+                    VestDate = DateTime.Now,
+                    DatePerformanceFactorApplied = null,
+                    Processed = true
+                },
+                new VestingScheduleSegmentDTO
+                {
+                    SegmentNumber = 2,
+                    VestFrequency = "Once at End",
+                    Shares = 150,
+                    VestDate = DateTime.Now,
+                    DatePerformanceFactorApplied = null,
+                    Processed = false
+                },
+            });
+
+            var bo = Mapper.Map<VestingSchedule>(schedule);
+            Assert.Equal(schedule.Id, bo.Id);
+            Assert.Equal(schedule.VestingStart, bo.VestingStart);
+            Assert.Equal(schedule.VestingSegments.Sum(a=>a.Shares), bo.Shares);
+            Assert.Equal(250, bo.Shares);
+            Assert.Equal(schedule.IsOriginal, bo.IsOriginal);
+            Assert.Equal(schedule.IsGAAPModified, bo.IsGAAPModified);
+            Assert.Equal(schedule.IsISONonComplicance, bo.IsISONonComplicance);
+            Assert.Equal(schedule.IsAwardLocked, bo.IsAwardLocked);
+            Assert.Equal(true, bo.IsAwardLocked);
+            Assert.Equal(schedule.IsPerformanceStockOptionsLocked, bo.IsPerformanceStockOptionsLocked);
+            Assert.Equal(true, bo.LockAll);
+            Assert.Equal(VestGrantType.StockOptions, bo.GrantType);
+        }
+
+        [Fact]
+        public void VestingScheduleFromDTOMappingLockAllIsTrueBecauseAllProcessIsTrueTest()
+        {
+            var schedule = new VestingScheduleDTO
+            {
+                Id = 1,
+                VestingStart = DateTime.Now.Date,
+                IsOriginal = true,
+                IsGAAPModified = false,
+                IsISONonComplicance = false,
+                IsAwardLocked = false,
+                IsPerformanceStockOptionsLocked = false,
+                GrantType = "PerformanceRestrictedAwards",
+            };
+
+            schedule.VestingSegments.AddRange(new[]
+            {
+                new VestingScheduleSegmentDTO
+                {
+                    SegmentNumber = 1,
+                    VestFrequency = "Once at End",
+                    Shares = 100,
+                    VestDate = DateTime.Now,
+                    DatePerformanceFactorApplied = null,
+                    Processed = true
+                },
+                new VestingScheduleSegmentDTO
+                {
+                    SegmentNumber = 2,
+                    VestFrequency = "Once at End",
+                    Shares = 150,
+                    VestDate = DateTime.Now,
+                    DatePerformanceFactorApplied = null,
+                    Processed = true
+                },
+            });
+
+            var bo = Mapper.Map<VestingSchedule>(schedule);
+            Assert.Equal(schedule.Id, bo.Id);
+            Assert.Equal(schedule.VestingStart, bo.VestingStart);
+            Assert.Equal(schedule.VestingSegments.Sum(a=>a.Shares), bo.Shares);
+            Assert.Equal(250, bo.Shares);
+            Assert.Equal(schedule.IsOriginal, bo.IsOriginal);
+            Assert.Equal(schedule.IsGAAPModified, bo.IsGAAPModified);
+            Assert.Equal(schedule.IsISONonComplicance, bo.IsISONonComplicance);
+            Assert.Equal(schedule.IsAwardLocked, bo.IsAwardLocked);
+            Assert.Equal(schedule.IsPerformanceStockOptionsLocked, bo.IsPerformanceStockOptionsLocked);
+            Assert.Equal(schedule.VestingSegments.Count == schedule.VestingSegments.Count(a=>a.Processed), bo.LockAll);
+            Assert.Equal(true, bo.LockAll);
+            Assert.Equal(VestGrantType.PerformanceRestrictedAwards, bo.GrantType);
+        }
+
+        [Fact]
+        public void VestingSegmentToDTOMappingTest()
+        {
+            var segment = new VestingScheduleSegment
+            {
+                SegmentNumber = 1,
+                VestFrequency = VestFrequency.OnceAtEnd,
+                Shares = 100,
+                VestDate = DateTime.Now,
+                DatePerformanceFactorApplied = null,
+                Processed = false
+            };
+
+
+            var dto = Mapper.Map<VestingScheduleSegmentDTO>(segment);
+
+            Assert.Equal(segment.SegmentNumber, dto.SegmentNumber);
+            Assert.Equal(segment.Shares, dto.Shares);
+            Assert.Equal(segment.VestFrequency.GetDescription(), dto.VestFrequency);
+            Assert.Null(dto.DatePerformanceFactorApplied);
+            Assert.False(dto.Processed);
+
+        }
+
+        [Fact]
+        public void VestingSegmentFromDTOMappingTest()
+        {
+            var scheduleSegmentDTO = new VestingScheduleSegmentDTO
+            {
+                SegmentNumber = 1,
+                VestFrequency = "Once at End",
+                Shares = 100,
+                VestDate = DateTime.Now,
+                DatePerformanceFactorApplied = null,
+                Processed = true
+            };
+
+
+            var bo = Mapper.Map<VestingScheduleSegment>(scheduleSegmentDTO);
+
+            Assert.Equal(scheduleSegmentDTO.SegmentNumber, bo.SegmentNumber);
+            Assert.Equal(scheduleSegmentDTO.Shares, bo.Shares);
+            Assert.Equal(VestFrequency.OnceAtEnd, bo.VestFrequency);
+            Assert.Equal(scheduleSegmentDTO.VestDate, bo.VestDate);
+            Assert.Null(bo.DatePerformanceFactorApplied);
+            Assert.True(bo.Processed);
+
+        }
+
+        [Fact]
+        public void VestingTemplateSegmentDTOMapping()
+        {
+
+            var bo = new VestingTemplateSegment
+            {
+                SegmentNumber = 1,
+                PeriodicUnitType = CommonDateType.Days,
+                PeriodicUnits = 12,
+                VestFrequency = VestFrequency.OnceAtEnd,
+                VestingPercent = 100
+            };
+
+            var dto = Mapper.Map<VestingTemplateSegmentDTO>(bo);
+            Assert.NotNull(dto);
+            Assert.Equal(bo.SegmentNumber, dto.SegmentNumber);
+            Assert.Equal("days", dto.PeriodicUnitType);
+            Assert.Equal(bo.PeriodicUnits, dto.PeriodicUnits);
+            Assert.Equal("Once at End", dto.VestFrequency);
+            Assert.Equal(bo.VestingPercent, dto.VestingPercent);
+
+            bo = new VestingTemplateSegment
+            {
+                SegmentNumber = 1,
+                PeriodicUnitType = CommonDateType.Months,
+                PeriodicUnits = 12,
+                VestFrequency = VestFrequency.Periodically,
+                VestingPercent = 100
+            };
+
+            dto = Mapper.Map<VestingTemplateSegmentDTO>(bo);
+            Assert.NotNull(dto);
+            Assert.Equal(bo.SegmentNumber, dto.SegmentNumber);
+            Assert.Equal("months", dto.PeriodicUnitType);
+            Assert.Equal(bo.PeriodicUnits, dto.PeriodicUnits);
+            Assert.Equal("Periodically", dto.VestFrequency);
+            Assert.Equal(bo.VestingPercent, dto.VestingPercent);
+
+        }
+
+        [Fact]
+        public void VestingTemplateSegmenFromDTOMapping()
+        {
+
+            var dto = new VestingTemplateSegmentDTO
+            {
+                SegmentNumber = 1,
+                PeriodicUnitType = "Days",
+                PeriodicUnits = 12,
+                VestFrequency = "Once at End",
+                VestingPercent = 100
+            };
+
+            var bo = Mapper.Map<VestingTemplateSegment>(dto);
+
+            Assert.NotNull(bo);
+            Assert.Equal(dto.SegmentNumber, bo.SegmentNumber);
+            Assert.Equal(CommonDateType.Days, bo.PeriodicUnitType);
+            Assert.Equal(bo.PeriodicUnits, bo.PeriodicUnits);
+            Assert.Equal(VestFrequency.OnceAtEnd, bo.VestFrequency);
+            Assert.Equal(bo.VestingPercent, bo.VestingPercent);
+
+
+            dto = new VestingTemplateSegmentDTO
+            {
+                SegmentNumber = 1,
+                PeriodicUnitType = "Quarters",
+                PeriodicUnits = 12,
+                VestFrequency = "Periodically",
+                VestingPercent = 100
+            };
+
+            bo = Mapper.Map<VestingTemplateSegment>(dto);
+
+            Assert.NotNull(bo);
+            Assert.Equal(dto.SegmentNumber, bo.SegmentNumber);
+            Assert.Equal(CommonDateType.Quarters, bo.PeriodicUnitType);
+            Assert.Equal(bo.PeriodicUnits, bo.PeriodicUnits);
+            Assert.Equal(VestFrequency.Periodically, bo.VestFrequency);
+            Assert.Equal(bo.VestingPercent, bo.VestingPercent);
+
+        }
+
+        [Fact]
+        public void AwardProcessingDefaultsToMappingTest()
+        {
+            var bo = new AwardProcessingDefault()
+            {
+                TaxEvent = TransactionType.FullRSTax,
+                TaxPaymentMethod = AwardPaymentMethod.Loan,
+                ElectionMethod = ElectionMethod.HoldAll,
+                ShareElection = ShareElectionMethod.HoldAll
+            };
+
+            var dto = Mapper.Map<AwardProcessingDefaultDTO>(bo);
+
+            Assert.NotNull(dto);
+            Assert.Equal("Normal Vesting w/ Release", dto.TaxEvent);
+            Assert.Equal("Hold All", dto.ElectionMethod);
+            Assert.Equal("Loan", dto.TaxPaymentMethod);
+            Assert.Equal("Hold All", dto.ShareElection);
+        }
+
+
+        [Fact]
+        public void AwardProcessingDefaultsFromMappingTest()
+        {
+            var dto = new AwardProcessingDefaultDTO()
+            {
+                TaxEvent = "Normal Vesting w/ Release",
+                ElectionMethod = "Hold All",
+                TaxPaymentMethod = "Loan",
+                ShareElection = "Hold All"
+            };
+
+            var bo = Mapper.Map<AwardProcessingDefault>(dto);
+
+            Assert.NotNull(dto);
+            Assert.Equal(TransactionType.FullRSTax, bo.TaxEvent);
+            Assert.Equal(ElectionMethod.HoldAll, bo.ElectionMethod);
+            Assert.Equal(AwardPaymentMethod.Loan, bo.TaxPaymentMethod);
+            Assert.Equal(ShareElectionMethod.HoldAll, bo.ShareElection);
+        }
+
+
+    }
+
+}

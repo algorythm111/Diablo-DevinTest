@@ -1,0 +1,251 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Net;
+using System.Reflection;
+using System.Web.Mvc;
+using EM.DTO;
+using EM.DTO.Reports;
+using EM.DTO.Users;
+using EM.LegacyBridge;
+using EM.UI.MVC.Controllers;
+using EM.UI.MVC.Helpers;
+using EM.UI.MVC.Models.Common;
+using EM.Utilities.Extensions;
+using log4net;
+using Newtonsoft.Json;
+
+namespace EM.UI.MVC.Areas.Reports.Controllers
+{
+    [RouteArea("Reports")]
+    [RoutePrefix("")]
+    public class ReportsController : BaseController
+    {
+        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private string _apiPath;
+        private string _bearerToken;
+        private static readonly List<string> VbReports = new List<string>{"ACCT006","ACCT007","ACCT009","ACCT019","CAP001","CAP002","CAP003","ACT007"
+,"ACCT010","ACCT002","ACT_PARTSTMT_RS","ACT_PARTSTMT_COMP_EMP","ACT_PARTSTMT_RS_EMP","ACT009","CE-CAPITALIZATION-OLD","USER10003174","USER10004668"
+,"ACT_PARTSTMT_EX_EMP","ACT_PARTSTMT_COMP","OPT_GRT_TIMING","PART_SUMMARY","ACT_PARTSTMT_EX","ACT_PARTSTMT_EX_EMP","LEG001"};
+
+    [Route("Index")]
+        public ActionResult Index()
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var request = new List<KeyValuePair<string, string>>
+            {
+                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                    new KeyValuePair<string, string>("ReportCode", null)
+                };
+            api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            return View();
+        }
+
+        [Route("Favorites")]
+        public ActionResult Favorites()
+        {
+            return View();
+        }
+
+        [Route("Recents")]
+        public ActionResult Recents()
+        {
+            return View();
+        }
+
+        [Route("LaunchReport/{reportCode}")]
+        public ActionResult LaunchReport(string reportCode)
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var request = new List<KeyValuePair<string, string>>
+            {
+                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                    new KeyValuePair<string, string>("ReportCode", null)
+                };
+            api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            return View();
+        }
+
+        [Route("LaunchFormReport/{formReportCode}")]
+        public ActionResult LaunchFormReport(string formReportCde)
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var request = new List<KeyValuePair<string, string>>
+            {
+                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                    new KeyValuePair<string, string>("ReportCode", null)
+                };
+            api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            return View();
+        }
+
+        [Route("form")]
+        public ActionResult FormReport(FormReportFilterDTO filterGraph)
+        {
+            var dto = new ReportResultDTO();
+            _apiPath = HttpContext.GetAPIPath();
+            _bearerToken = HttpContext.GetBearerToken();
+
+            try
+            {
+                var api = new API(_apiPath, _bearerToken);
+                var resource = "reports/form";
+
+                Log.Debug("Querying WebApi for resource reports/standard");
+                dto = api.SharpPost<ReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error getting the dto " + ex);
+            }
+            return View(dto);
+        }
+
+        [Route("standard")]
+        public ActionResult StandardReport(ReportFilterGraphDTO filterGraph)
+        {
+            var dto = new ReportResultDTO();
+            _apiPath = HttpContext.GetAPIPath();
+            _bearerToken = HttpContext.GetBearerToken();
+            
+            try
+            {
+                var api = new API(_apiPath, _bearerToken);
+                var resource = "reports/standard";
+                
+                Log.Debug("Querying WebApi for resource reports/standard");
+                dto = api.SharpPost<ReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error getting the dto "+ex);
+            }
+            if (dto!=null) { 
+                dto.DataSetFromJSON = !string.IsNullOrEmpty(dto.ReportData) ? JsonConvert.DeserializeObject<DataSet>(dto.ReportData) : new DataSet();
+            }
+
+            return VbReports.Contains(filterGraph.ReportCode.ToUpper()) ?
+                    View($"{dto.Report.ReportCode}", dto) 
+                    : View(dto);
+        }
+
+        [Route("interactive")]
+        public ActionResult InteractiveReport(ReportFilterGraphDTO filterGraph)
+        {
+            var dto = new ReportResultDTO();
+            _apiPath = HttpContext.GetAPIPath();
+            _bearerToken = HttpContext.GetBearerToken();
+
+            try
+            {
+                var api = new API(_apiPath, _bearerToken);
+                var resource = "reports/interactive";
+
+                Log.Debug("Querying WebApi for resource reports/interactive");
+                dto = api.SharpPost<ReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
+                var request = new List<KeyValuePair<string, string>>
+                {
+                        new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                        new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                        new KeyValuePair<string, string>("ReportCode", null)
+                    };
+                api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error getting the dto "+ ex);
+            }
+            
+            return View(dto);
+        }
+
+        [Route("loader")]
+        public ActionResult Loader()
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+
+            var urlReferrer = HttpContext?.Request.UrlReferrer?.ToString();
+            var lastIndexOf = urlReferrer != null && urlReferrer.ToLower().Contains("/em/reports/launchreport/")
+                ? urlReferrer.LastIndexOf("/", StringComparison.OrdinalIgnoreCase) + 1
+                : -1;
+
+            var reportCode = lastIndexOf > 0 ? urlReferrer?.Substring(lastIndexOf) : null;
+
+            var request = new List<KeyValuePair<string, string>>
+            {
+                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                    new KeyValuePair<string, string>("ReportCode", reportCode)
+                };
+            api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            ViewBag.ActuateJSApiURL = System.Configuration.ConfigurationManager.AppSettings["ActuateJSApiURL"];
+            return View();
+        }
+
+        [Route("launcher")]
+        public ActionResult Launcher()
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+
+            var urlReferrer = HttpContext?.Request.UrlReferrer?.ToString();
+            var lastIndexOf = urlReferrer != null && urlReferrer.ToLower().Contains("/em/reports/launchreport/")
+                ? urlReferrer.LastIndexOf("/", StringComparison.OrdinalIgnoreCase) + 1
+                : -1;
+             
+            var reportCode = lastIndexOf > 0 ? urlReferrer?.Substring(lastIndexOf) : null;
+
+            var request = new List<KeyValuePair<string, string>>
+            {
+                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                    new KeyValuePair<string, string>("ReportCode", reportCode)
+                };
+            api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            return View();
+        }
+
+        [Route("formlauncher")]
+        public ActionResult FormLauncher()
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var request = new List<KeyValuePair<string, string>>
+            {
+                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                    new KeyValuePair<string, string>("ReportCode", null)
+                };
+            api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            return View();
+        }
+
+        [Route("ReportsBuilder")]
+        public ActionResult ReportsBuilder()
+        {
+            var suid = LegacySession.ReadEncryptedSUIDCookie(Request);
+
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            HttpStatusCode code = new HttpStatusCode();
+
+            var userProfile = api.GetData<UserProfileDTO>("account/profile", null, out code);
+            var companyId = userProfile.Company.Id;
+            var roles = api.GetData<MetaData<List<RoleDTO>>>("account/role", null, out code);
+            var roleId = roles.Data.Find(x => x.Name == "Report Builder").Id.ToString();
+            var request = new List<KeyValuePair<string, string>>
+            {
+                new KeyValuePair<string, string>("roleID", roleId)
+            };
+            var roleChanged = api.SharpPost<bool>("account/role", JsonConvert.SerializeObject(roleId));
+            //var roleChanged = api.PostData<bool>("account/role", null, request, out code);
+
+            var changeCompany = api.SharpPost<bool>("account/company", JsonConvert.SerializeObject(companyId));
+
+            var host = Request.Url.DnsSafeHost;
+            var protocol = Request.Url.Scheme;
+            var redirectUrl = Request.Url.Scheme + "://" + host + "/sys/reports/ems_report_builder.aspx?suid=" + UserSession.SUID;
+            return new RedirectResult(redirectUrl, false);
+        }
+    }
+}

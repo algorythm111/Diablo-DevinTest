@@ -1,0 +1,125 @@
+﻿<div ng-form="conversionDetailsForm">
+  <treasure-overlay-spinner active="details.service.isLoadingData">
+    <div class="row">
+      <div class="col-lg-offset-1 col-lg-10">
+        <div class="card">
+          <div class="card-heading">Event Details</div>
+          <div class="card-body">
+
+            <div class="row" ng-show="details.service.model.issuanceDetails.length > 0">
+
+              <div class="col-md-12 hidden-xs hidden-sm">
+                <div class="col-md-1 md-col-negmargin-leftright">
+                  <div class="md-text-center">
+                    <div class="form-group">
+                      <label class="form-label">SELECT</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group"><label class="form-label">NAME</label></div>
+                </div>
+                <div class="col-md-1 md-col-negmargin-leftright">
+                  <div class="form-group"><label class="form-label">SEED CAPITAL ID</label></div>
+                </div>
+                <div class="col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="form-label">CONVERSION DATE</label>
+                  </div>
+                </div>
+                <div class="col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="form-label">APPROVAL DATE</label>
+                  </div>
+                </div>
+                <div class="col-md-1 md-col-negmargin-leftright">
+                  <div class="form-group"><label class="form-label">PRICE PER SHARE</label></div>
+                </div>
+                <div class="col-md-1 md-col-negmargin-leftright">
+                  <div class="form-group"><label class="form-label">ADDITIONAL CONVERSION COST</label></div>
+                </div>
+                <div class="col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group"><label class="form-label">CONVERSION SECURITY</label></div>
+                </div>
+              </div>
+
+              <div class="col-sm-12" ng-repeat="issuance in details.service.model.issuanceDetails track by issuance.id">
+
+                <div class="col-xs-6 col-md-1 md-col-negmargin-leftright">
+                  <div class="md-text-center">
+                    <div class="form-group">
+                      <div class="checkbox checkbox-primary">
+                        <input class="form-control input-sm" id="isSelected_{{::$index}}" name="isSelected-{{::$index}}"
+                               ng-model="issuance.isSelected" role="checkbox" type="checkbox"/>
+                        <label class="control-label" for="isSelected_{{::$index}}">
+                          <span class="visible-xs visible-sm">SELECT</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="control-label visible-xs visible-sm" for="name_{{::$index}}">NAME</label>
+                    <input class="form-control input-sm" disabled id="name_{{::$index}}" ng-value="issuance.equityHolderName" type="text" />
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-1 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="control-label visible-xs visible-sm" for="debtid_{{::$index}}">SEED CAPITAL ID</label>
+                    <input class="form-control input-sm" disabled id="debtid_{{::$index}}" ng-value="issuance.debtIdNumber" type="text" />
+                  </div>
+                </div>
+
+                <div class="col-md-2 col-xs-6 md-col-negmargin-leftright">
+
+                  <div class="form-group">
+                    <label class="control-label visible-xs visible-sm">CONVERSION DATE</label>
+                    <date-picker-input custom-class="new-conversion-date-picker" date-change="details.onConversionDateChange(issuance, $index)"
+                                       date-model="issuance.conversionDate" input-name="conversionDate-{{::$index}}" is-required="true"
+                                       validation-max="issuance.debtMaturityDate | date : 'MM/dd/yyyy'" validation-min="issuance.interestStartDate | date : 'MM/dd/yyyy'"></date-picker-input>
+                    <i class="hidden-xs hidden-sm fa fa-info-circle fa-info-circle-red has-error" ng-show="issuance.conversionDate < issuance.interestStartDate"
+                       title="The conversion date must be greater than the interest start date '{{issuance.interestStartDate | date : 'MM/dd/yyyy'}}'"></i>
+                    <i class="hidden-xs hidden-sm fa fa-info-circle fa-info-circle-red has-error" ng-show="issuance.conversionDate > issuance.debtMaturityDate"
+                       title="The conversion date must be less than the debt maturity date '{{issuance.debtMaturityDate | date : 'MM/dd/yyyy'}}'"></i>
+                    </div>
+                </div>
+
+                <div class="col-md-2 col-xs-6 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="control-label visible-xs visible-sm">APPROVAL DATE</label>
+                    <date-picker-input input-name="approvalDate-{{::$index}}" date-model="issuance.approvalDate" is-required="false"></date-picker-input>
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-1 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="control-label visible-xs visible-sm" for="pricePerShare_{{::$index}}">PRICE PER SHARE</label>
+                    <input class="form-control input-sm text-right" disabled id="pricePerShare_{{::$index}}" ng-value="issuance.pricePerShare | customCurrency:2" type="text" />
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-1 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="control-label visible-xs visible-sm" for="additionalConversionCost_{{::$index}}">ADDITIONAL CONVERSION COST</label>
+                    <input class="form-control input-sm text-right" disabled id="additionalConversionCost_{{::$index}}" ng-value="issuance.additionalConversionCost | customCurrency:2" type="text" />
+                  </div>
+                </div>
+
+                <div class="col-xs-6 col-md-2 md-col-negmargin-leftright">
+                  <div class="form-group">
+                    <label class="control-label visible-xs visible-sm" for="conversionSecurity_{{::$index}}">CONVERSION SECURITY</label>
+                    <input class="form-control input-sm" disabled id="conversionSecurity_{{::$index}}" ng-value="issuance.conversionSecurityName" type="text" />
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </treasure-overlay-spinner>
+</div>

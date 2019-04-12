@@ -1,0 +1,11 @@
+﻿using System.Collections.Generic;
+
+namespace EM.DTO.Companies
+{
+    public class PortfolioPageSettingsDTO
+    {
+        public bool ShowAllCanceledGrants { get; set; }
+        public bool ShowAllRepricedGrants { get; set; }
+
+    }
+}

@@ -1,0 +1,32 @@
+﻿@model EM.UI.MVC.Areas.SessionProfile.Models.SessionProfileViewModel
+
+
+@{
+    ViewBag.Title = "Login";
+    Layout = "~/Views/Shared/_LegacyLayoutStaticMenuAngular.cshtml";
+}
+
+@section AddStyles{
+    @Styles.Render("~/SessionProfile/css")
+}
+
+@section AddScripts {
+    @Scripts.Render("~/bundles/app")
+    @Scripts.Render("~/bundles/js/SessionProfile/")
+}
+
+
+@foreach (var css in Model.CustomCSS)
+{
+    <link rel="stylesheet" type="text/css" href="@css" />
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div ng-app="sessionProfile">
+                <div ui-view></div>
+            </div>
+        </div>
+    </div>
+</div>

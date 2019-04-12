@@ -1,0 +1,26 @@
+﻿using System;
+using EM.DTO.Equityholders;
+
+namespace EM.DTO.Transactions
+{
+    public class ExerciseAndEventDTO
+    {
+        public int Id { get; set; }
+        public decimal? SequenceNumber { get; set; }
+        public EquityHolderDTO EquityHolder { get; set; }
+        public string GrantNumber { get; set; }
+        public DateTime? GrantDate { get; set; }
+        public string AwardType { get; set; }
+        public string AwardTypeString { get; set; }
+        public decimal? GrantPrice { get; set; }
+        public decimal? SharesGranted { get; set; }
+        public decimal? SharesDistributed { get; set; }
+        public string TransactionType { get; set; } // To get the string value from DB 
+        public string ExerciseStatus { get; set; } // To get the string value from DB 
+        public string TransactionTypeString { get; set; } // To get the string value from DB 
+        public DateTime? EventDate { get; set; }
+        public decimal? EventShares { get; set; }
+        public bool IsEvent { get; set; }
+        public decimal GrantId { get; set; }
+    }
+}

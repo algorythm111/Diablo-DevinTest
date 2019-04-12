@@ -1,0 +1,100 @@
+﻿using System;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Taxes.Enums;
+
+namespace EM.Entities.Helpers
+{
+    public class TaxEnumTranslator
+    {
+        public TaxPaymentMethod TranslateTaxPaymentMethod(string code)
+        {
+            if (string.IsNullOrEmpty(code) || code.ToUpper().Trim() == "" || code.ToUpper().Trim() == "X" || code.ToUpper().Trim() == "NONE") return TaxPaymentMethod.Undefined;
+            if (code.ToUpper().Trim() == "CASH") return TaxPaymentMethod.CashCheck;
+            if (code.ToUpper().Trim() == "ACCOUNT") return TaxPaymentMethod.FromAccount;
+            if (code.ToUpper().Trim() == "LOAN") return TaxPaymentMethod.Loan;
+            if (code.ToUpper().Trim() == "PAYROLL") return TaxPaymentMethod.PayrollWithholding;
+            if (code.ToUpper().Trim() == "PROCEEDS") return TaxPaymentMethod.FromSaleProceeds;
+            if (code.ToUpper().Trim() == "STC") return TaxPaymentMethod.SellToCover;
+            if (code.ToUpper().Trim() == "STOCKSWAP") return TaxPaymentMethod.StockSwap;
+            if (code.ToUpper().Trim() == "WHTC") return TaxPaymentMethod.WithholdToCover;
+            if (code.ToUpper().Trim() == "SA") return TaxPaymentMethod.SellAll;
+            throw new ArgumentException("Cannot translate " + code + " to a TaxPaymentMethod enum");
+        }
+
+        public string TranslateTaxPaymentMethod(TaxPaymentMethod code)
+        {
+            if (code == TaxPaymentMethod.CashCheck) return "CASH";
+            if (code == TaxPaymentMethod.FromAccount) return "ACCOUNT";
+            if (code == TaxPaymentMethod.Loan) return "LOAN";
+            if (code == TaxPaymentMethod.PayrollWithholding) return "PAYROLL";
+            if (code == TaxPaymentMethod.SellToCover) return "STC";
+            if (code == TaxPaymentMethod.StockSwap) return "STOCKSWAP";
+            if (code == TaxPaymentMethod.WithholdToCover) return "WHTC";
+            if (code == TaxPaymentMethod.SellAll) return "SA";
+            if (code == TaxPaymentMethod.FromSaleProceeds) return "PROCEEDS";
+            if (code == TaxPaymentMethod.Undefined) return "";
+
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public TaxEventType TranslateRSTaxEventType(string code)
+        {
+            if (code.ToUpper().Trim() == "NV") return TaxEventType.VestWithRelease;
+            if (code.ToUpper().Trim() == "DV") return TaxEventType.VestWithDeferral;
+            if (code.ToUpper().Trim() == "CRSUPAYOUT") return TaxEventType.CRSUPayoutWithRelease;
+            if (code.ToUpper().Trim() == "CPSUPAYOUT") return TaxEventType.CPSUPayoutWithRelease;
+            if (code.ToUpper().Trim() == "DR") return TaxEventType.DeferredRelease;
+            if (code.ToUpper().Trim() == "83B") return TaxEventType._83b;
+            if (code.ToUpper().Trim() == "RSUREDATE") return TaxEventType.RSURetirementEligibilityDate;
+            if (code.ToUpper().Trim() == "RSUREVESTWREL") return TaxEventType.RSUVestWithReleaseAfterRetirementEligibility;
+            if (code.ToUpper().Trim() == "RSUREVESTWDEF") return TaxEventType.RSUVestWithDeferralAfterRetirementEligibility;
+            throw new ArgumentException("Cannot translate " + code + " to a TaxEventType enum");
+        }
+
+        public string TranslateRSTaxEventType(TaxEventType code)
+        {
+            if (code == TaxEventType.VestWithRelease) return "NV";
+            if (code == TaxEventType.VestWithDeferral) return "DV";
+            if (code == TaxEventType.CRSUPayoutWithRelease) return "CRSUPayout";
+            if (code == TaxEventType.CPSUPayoutWithRelease) return "CPSUPayout";
+            if (code == TaxEventType.DeferredRelease) return "DR";
+            if (code == TaxEventType._83b) return "83b";
+            if (code == TaxEventType.RSURetirementEligibilityDate) return "RSUREDate";
+            if (code == TaxEventType.RSUVestWithReleaseAfterRetirementEligibility) return "RSUREVestWRel";
+            if (code == TaxEventType.RSUVestWithDeferralAfterRetirementEligibility) return "RSUREVestWDef";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public TaxItemType TranslateTaxItemType(string code)
+        {
+            if (code.ToUpper().Trim() == "R") return  TaxItemType.Rate;
+            if (code.ToUpper().Trim() == "A") return TaxItemType.Amount;
+            throw new ArgumentException("Cannot translate " + code + " to a TaxItemType enum");
+        }
+
+        public string TranslateTaxItemType(TaxItemType code)
+        {
+            if (code == TaxItemType.Rate) return "R";
+            if (code == TaxItemType.Amount) return "A";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public TaxAddressApplication TranslateTaxAddressApplication(string code)
+        {
+            if (code.ToUpper().Trim() == "RESI") return TaxAddressApplication.Residence;
+            if (code.ToUpper().Trim() == "HOME") return TaxAddressApplication.Home;
+            if (code.ToUpper().Trim() == "WORK") return TaxAddressApplication.Work;
+            if (code.ToUpper().Trim() == "HOST") return TaxAddressApplication.Host;
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public string TranslateTaxAddressApplication(TaxAddressApplication code)
+        {
+            if (code == TaxAddressApplication.Residence) return "RESI";
+            if (code == TaxAddressApplication.Work) return "WORK";
+            if (code == TaxAddressApplication.Home) return "HOME";
+            if (code == TaxAddressApplication.Host) return "HOST";
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+    }
+}

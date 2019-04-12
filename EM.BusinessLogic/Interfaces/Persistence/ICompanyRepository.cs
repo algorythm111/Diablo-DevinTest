@@ -1,0 +1,32 @@
+﻿using System.Net;
+using EM.BusinessLogic.Common;
+using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.Interfaces.Results;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
+{
+    public interface ICompanyRepository
+    {
+        Company GetCompanyById(int companyId);
+        Company GetBasicCompanyById(int companyId);
+        int GetCompanyIdByURL(string vanityUrl);
+        Company GetCompanyByClientCompanyID(string clientCompanyId);
+        CompanyExtendedShallow GetCompanyExtendedById(int companyId);
+        string GetCompanyStatus(int companyId);
+        string GetCompanyName(int companyId);
+
+        Address GetCompanyAddress(int companyId);
+
+        ISaveResult Create(Company company);
+        ISaveResult Update(Company company);
+
+        ISaveResult Delete(int companyId);
+        CompanyOptions GetCompanyOptions(int companyId, bool hasSeedCapitalSetup);
+        bool IsPublicCompany(int companyId);
+        int GetAccessCount(int userId);
+
+        ISaveResult UploadLogo(int companyId, int userId, string fileName, byte[] imageAsByteArray);
+        ISaveResult DeleteLogo(int companyID, int userID);
+        bool IsSeedCapitalEnabled(int companyId, bool hasSeedCapitalSetup);
+    }
+}

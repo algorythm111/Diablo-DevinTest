@@ -1,0 +1,21 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Accounting.ValuationAssumptions;
+using EM.DTO.Accounting.ValuationAssumptions;
+using EM.Services.Mappings.FromDTO.Awards;
+
+namespace EM.Services.Mappings.ToDTO.Accounting
+{
+    /// <summary>
+    /// PeerGroupCalcTicker to PeerGroupCalcTickerDTO
+    /// </summary>
+    public class ToPeerGroupCalcTickerDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<PeerGroupCalcTicker, PeerGroupCalcTickerDTO>();
+        }
+    }
+}

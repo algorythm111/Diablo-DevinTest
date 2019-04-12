@@ -1,0 +1,40 @@
+﻿<treasure-overlay-spinner active="ctrl.spinnerActive">
+    <div class="modal-body" ng-form="helpForm">
+        <img src="/em/Content/assets/certent/trans-background.png" class="help-img" alt="Certent Logo" />
+
+        <div class="col-md-12 help-modal">
+            <h1>
+                Welcome to Certent Support
+            </h1>
+        </div>
+
+        <div class="col-md-12 help-modal">
+            <h2 class="help-modal">
+                Click <a href="{{ctrl.helpURL}}" target="_blank" rel="noopener">HERE</a> to open a support case
+            </h2>
+        </div>
+
+        <div class="col-md-12 help-modal">
+            <h2>
+                Call <a href="tel:18009213274">+1-800-921-3274</a> to speak with a Customer Support Representative
+            </h2>
+        </div>
+
+        <div class="col-md-12 help-modal" ng-if="ctrl.chatEnabled">
+            <h2>
+                Click <a href="" ng-click="ctrl.caseNumberModal()">HERE</a> to start a chat session with a Customer Support Representative
+            </h2>
+        </div>
+
+        <div class="col-md-12 help-modal">
+            <h2 class="color-red">
+                {{ctrl.errorMessage}}
+            </h2>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-primary" type="button" ng-click="ctrl.ok()">
+            Close
+        </button>
+    </div>
+</treasure-overlay-spinner>

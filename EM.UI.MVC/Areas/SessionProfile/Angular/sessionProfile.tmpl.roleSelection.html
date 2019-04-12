@@ -1,0 +1,43 @@
+﻿<treasure-overlay-spinner active='ctrl.profile.spinner.role.active'>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="FormHdr">Role</div>
+            <div>Please select a role for this session and click "Continue"</div>
+            <div>
+                <form class="form-inline ProfileForm">
+                    <div class="form-group">
+                        <label for="roleChoice" class="FormLbl">Role:</label>
+                        <select id="roleChoice"
+                                name="roleChoice"
+                                class="form-control"
+                                required
+                                ng-model="ctrl.profile.roleChoice"
+                                ng-options="item.id as item.name for item in ctrl.profile.roleList | orderBy:'name'"
+                                tabindex="1"
+                                autofocus
+                                >
+                            <option value="">-- Roles --</option>
+                        </select>
+                    </div>
+
+                    <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+
+                    <button class="FormSubmitLink btn-link"
+                       ng-click="(ctrl.profile.roleChoice == null || ctrl.profile.roleChoice == '') || ctrl.profile.selectRole()"
+                       uib-tooltip="Role choice invalid! Please choose a role from the dropdown"
+                       tooltip-placement="right"
+                       tooltip-trigger="mouseenter"
+                       tooltip-enable="(ctrl.profile.roleChoice == null || ctrl.profile.roleChoice == '')"
+                       tabindex="2"
+                       href=""
+                       >
+                        Continue
+                    </button>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</treasure-overlay-spinner>
+
+<uib-alert ng-repeat="alert in ctrl.alerts" type="{{alert.type}}" close="ctrl.closeAlert($index)">{{alert.msg}}</uib-alert>

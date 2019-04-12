@@ -1,0 +1,25 @@
+﻿@model EM.UI.MVC.Areas.Settings.Models.PlanIndexViewModel
+
+@{
+    ViewBag.Title = "Plans";
+    Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
+}
+<div id="settings.plans">
+    <div ng-controller="settingsPlanListController as ctrl">
+        
+        @* Directive controls list page *@
+        <list-page
+            name="{{ctrl.pageName}}"
+            datasourcepromise="ctrl.datasourcePromise"
+            actionlist="ctrl.actionList"
+            columndefs="ctrl.columnDefs"
+            selectedrows="ctrl.selectedPlans"
+            spinnerstatus="ctrl.spinnerStatus"
+            usegridalert="'true'"
+            refreshafterdelfn="ctrl.setRefreshAfterDelFn(theDirFn)"
+            detailrelativeurl="ctrl.detailRelativeUrl">
+        </list-page>
+
+
+    </div>
+</div>

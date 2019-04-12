@@ -1,0 +1,65 @@
+﻿<div ng-form="transferForm">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card card-default">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form form-group">
+                                Below is the list of all ESPP providers with whom Certent has a relationship.
+                                Expand entries to view details and status of files from the transfer queue.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label for="companyList">Company</label>
+                                <select class="form-control input-sm" id="companyList" ng-model="ctrl.selectedCompany"
+                                        ng-options="c.COMPANYNAME for c in ctrl.companyList"></select>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form form-group">
+                                <label for="dateSelector">Date Selector</label>
+                                <select class="form-control input-sm" id="dateSelector" ng-model="ctrl.dateSelector" ng-change="ctrl.selector(ctrl.dateSelector)"
+                                        ng-options="selector for selector in ctrl.dateSelectors"></select>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form form-group">
+                                <label for="startDate">Start Date</label>
+                                <date-picker-input input-id="startDate" input-name="startDate"
+                                                   is-readonly="ctrl.dateSelector != 'Date Range'" is-required="ctrl.dateSelector == 'Date Range'"
+                                                   date-model="ctrl.startDate"></date-picker-input>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form form-group">
+                                <label for="endDate">End Date</label>
+                                <date-picker-input input-id="endDate" input-name="endDate"
+                                                   is-readonly="ctrl.dateSelector != 'Date Range'" is-required="ctrl.dateSelector == 'Date Range'"
+                                                   date-model="ctrl.endDate"></date-picker-input>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form form-group">
+                                <button id="refresh" class="btn btn-primary btn-lg" style="margin-top: 18px;" type="button" ng-click="ctrl.refresh()">Retrieve Data</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <treasure-overlay-spinner active="ctrl.spinnerActive">
+                <div class="card card-default">
+                    <div class="card-heading">Provider</div>
+                    <div class="card-body">
+                        <div>
+                            <div id="grid1" ui-grid="gridOptions" ui-grid-grouping ui-grid-selection ui-grid-resize-columns ui-grid-auto-resize class="grid" style="height: 58vh"></div>
+                        </div>
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+    </div>
+</div>

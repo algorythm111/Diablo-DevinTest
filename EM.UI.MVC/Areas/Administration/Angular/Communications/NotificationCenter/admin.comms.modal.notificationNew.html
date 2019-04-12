@@ -1,0 +1,171 @@
+﻿<!-- header -->
+<div class="modal-header">
+    <h3 class="modal-title">{{ctrl.modalHeader}}</h3>
+
+    <div ng-repeat="alert in ctrl.alerts" role="alert" class="ng-cloak">
+        <div class="alert alert-{{alert.type}}">
+            <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
+            <i class="fa fa-{{ctrl.getIconClass(alert.type)}}" aria-hidden="true"></i> {{alert.message}}
+        </div>
+    </div>
+</div>
+
+<!-- body -->
+<div class="modal-body" ng-form="notificationDetailForm">
+    <treasure-overlay-spinner active="ctrl.isLoading">
+
+        <div class="row">
+
+            <!-- Notification Event -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="notificationEvent">NOTIFICATION EVENT</label>
+                    <select class="form-control input-sm" ng-model="ctrl.notificationDTO.workflowItem.id" id="notificationEvent" name="notificationEvent" ng-change="ctrl.shouldShowDaysInput()"
+                            ng-options="item.id as item.codeDescription for item in ctrl.notificationEvents" required element-modifier="inputValModifier"></select>
+                </div>
+            </div>
+
+            <!-- Days before event to notify -->
+            <div class="col-sm-3" ng-if="ctrl.notificationDTO.workflowItem.itemCodeTypeId === 2 || ctrl.showDaysInput">
+                <div class="form form-group">
+                    <label class="control-label" for="daysBeforeEventToNotify">DAYS BEFORE EVENT TO NOTIFY</label>
+                    <input class="form-control input-sm" type="number" id="daysBeforeEventToNotify" name="daysBeforeEventToNotify"
+                           required ng-model="ctrl.notificationDTO.daysBeforeEvent" />
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- From Address -->
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="fromAddress">FROM ADDRESS</label>
+                    <input class="form-control input-sm" type="email" id="fromAddress" name="fromAddress" ng-model="ctrl.notificationDTO.fromAddress" required element-modifier="inputValModifier" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Subject -->
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="subject">SUBJECT</label>
+                    <input class="form-control input-sm" type="text" id="subject" name="subject" ng-model="ctrl.notificationDTO.subject" required element-modifier="inputValModifier" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Message -->
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="form form-group">
+                    <label class="control-label" for="message">MESSAGE (2000 characters)</label>
+                    <textarea rows="8" class="form-control input-sm" name="message" id="message" required element-modifier="inputValModifier"
+                              ng-model="ctrl.notificationDTO.message"></textarea>
+                    <p class="input-sm pull-right" ng-style="ctrl.notificationDTO.message.length > 2000 && {'color': 'red'}">{{ctrl.notificationDTO.message.length}}/2000 Characters.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Send notification to -->
+        <div class="row">
+
+            <div ng-if="ctrl.isValidSendNotification" class="col-sm-12">
+                <label class="control-label">SEND NOTIFICATION TO</label>
+            </div>
+
+            <div ng-if="!ctrl.isValidSendNotification" class="col-sm-12">
+                <div class="form form-group has-error">
+                    <label class="control-label label-invalid">
+                        SEND NOTIFICATION TO
+                        <i class="fa fa-info-circle fa-info-circle-red has-error error-msg" data-toggle="tooltip" title="This field is required"></i>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Participant -->
+            <div class="col-sm-12">
+                <div class="form form-group">
+                    <div class="radio radio-primary">
+                        <input type="radio" name="sendNotificationTo" id="participant"
+                               value="2"
+                               ng-model="ctrl.notificationDTO.roleSelection" />
+                        <label class="control-label" for="participant">Participant</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Role -->
+            <div class="col-sm-12">
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <div class="radio radio-primary">
+                                <input type="radio" name="sendNotificationTo" id="SendToRole"
+                                       value="roleSelected"
+                                       ng-model="ctrl.notificationDTO.roleSelection" />
+                                <label class="control-label" for="SendToRole">Role</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-5" ng-if="ctrl.notificationDTO.roleSelection == 'roleSelected'">
+                        <div class="form form-group">
+                            <label class="control-label" for="roleSelection"></label>
+                            <select class="form-control input-sm" ng-model="ctrl.notificationDTO.roleId" id="roleSelection" name="roleSelection"
+                                    ng-options="item.id as item.value for item in ctrl.notificationRoles | orderBy: 'value'"
+                                    required
+                                    element-modifier="inputValModifier">
+                                <option value=""></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Specific Email -->
+            <div class="col-sm-12">
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <div class="radio radio-primary">
+                                <input type="radio" name="sendNotificationTo" id="specificEmail"
+                                       value="0"
+                                       ng-model="ctrl.notificationDTO.roleSelection" />
+                                <label class="control-label" for="specificEmail">Specific Email</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-5" ng-if="ctrl.notificationDTO.roleSelection == '0'">
+                        <div class="form form-group">
+                            <label class="control-label" for="specificEmailList"></label>
+                            <textarea rows="8" class="form-control input-sm" id="specificEmailList" name="specificEmailList" required element-modifier="inputValModifier"
+                                      ng-model="ctrl.notificationDTO.notificationEmailAddress"></textarea>
+                            <p class="input-sm pull-right">
+                                Separate multiple email addresses with semi-colons.<span ng-style="ctrl.notificationDTO.notificationEmailAddress.length > 250 && {'color': 'red'}"> {{ctrl.notificationDTO.notificationEmailAddress.length}}/250 Characters.</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+
+
+
+        </div>
+
+
+    </treasure-overlay-spinner>
+</div>
+
+<!-- footer -->
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.saveOrUpdate()" ng-if="ctrl.safeForReadOnly">
+        Save
+    </button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>

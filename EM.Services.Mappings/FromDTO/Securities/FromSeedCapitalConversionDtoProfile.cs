@@ -1,0 +1,23 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Securities;
+using EM.DTO.Securities;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.FromDTO.Securities
+{
+    /// <summary>
+    /// Automapper configuration that maps <see cref="SeedCapitalConversionDto"/> instances to
+    /// <see cref="SeedCapitalConversion"/> instances.
+    /// </summary>
+    /// <inheritdoc cref="Profile"/>
+    /// <seealso cref="Profile"/>
+    public sealed class FromSeedCapitalConversionDtoProfile : Profile
+    {
+        /// <inheritdoc cref="Profile.Configure"/>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<SeedCapitalConversionDto, SeedCapitalConversion>()
+                .IgnoreAllNonExisting();
+        }
+    }
+}

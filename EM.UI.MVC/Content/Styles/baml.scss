@@ -1,0 +1,294 @@
+﻿@import "sass_vars.scss";
+$baml-header-blue: #0052C2;
+$baml-header-blue-dark: #000A23;
+$baml-secondary-blue: #0052C2;
+$baml-buttons-grey: #857363;
+$baml-red: rgb(255, 25, 50);
+$baml-header-non-prod: #c31403;
+$baml-header-dark-non-prod: #3E1010;
+
+@mixin navbar-base {
+    & .navbar-brand {
+        margin: -5px 0 0 0 !important;
+    }
+
+    & .header-branding-logo {
+        & img {
+            width: 200px;
+            height: 81px;
+        }
+    }
+
+    & .certent-navbar-active {
+        border-bottom-color: white !important;
+    }
+
+    & .nav-env-label {
+        margin-right: 15px;
+
+        > span {
+            position: relative;
+            top: 38px;
+            font-weight: bold;
+            color: black;
+            font-size: 12px;
+        }
+    }
+
+    & .form-control {
+        box-shadow: inset 0 0 0;
+    }
+
+    & .navbar-company-name {
+        color: white;
+    }
+
+    & .search-box-input-btn > i {
+        color: white;
+    }
+}
+
+.baml .navbar-prod {
+    @include navbar-base;
+    background-color: $baml-header-blue;
+    border-color: $baml-header-blue;
+    border-left: none;
+    border-right: none;
+
+    & .navbar-nav > li > a {
+        color: white;
+
+        &:hover {
+            color: white;
+            background-color: $baml-header-blue;
+        }
+
+        &:focus {
+            color: white;
+            background-color: $baml-header-blue;
+        }
+    }
+
+    & .search-box > input, & .search-box-input-btn {
+        background-color: #F9F7F4 !important; // this is to overwrite interactive report actuate css
+        color: $certent-text;
+
+        .search-box-input-btn {
+            fill: $baml-header-blue !important;
+        }
+    }
+}
+
+.baml .navbar-non-prod {
+    @include navbar-base;
+    background-color: $baml-header-non-prod;
+    border-color: $baml-header-non-prod;
+    border-left: none;
+    border-right: none;
+
+    & .navbar-nav > li > a {
+        color: white;
+
+        &:hover {
+            color: white;
+            background-color: $baml-header-dark-non-prod;
+        }
+
+        &:focus {
+            color: white;
+            background-color: $baml-header-dark-non-prod;
+        }
+    }
+
+    & .search-box > input, & .search-box-input-btn {
+        background-color: #F9F7F4 !important; // this is to overwrite interactive report actuate css
+        color: $certent-text;
+
+        .search-box-input-btn {
+            fill: $baml-header-non-prod !important;
+        }
+    }
+
+    & .nav-env-label {
+        margin-left: -30px;
+        margin-top: 5px;
+    }
+
+    & .responsive-nav {
+        background-color: $baml-header-non-prod;
+        border-color: $baml-header-non-prod;
+
+        & > .navbar-nav {
+            & .dropdown-menu {
+
+                & li {
+                    > a {
+                        color: #455A64;
+                        background-color: #fff;
+                    }
+
+                    > a:hover {
+                        color: black !important;
+                        background-color: #fff;
+                    }
+
+                    > a:active {
+                        background-color: #fff;
+                    }
+
+                    > a:focus {
+                        color: black !important;
+                        background-color: #fff !important;
+                    }
+                }
+            }
+        }
+
+        & .certent-navbar-active {
+            border-bottom: none;
+        }
+    }
+}
+    .baml button.btn-primary {
+        background-color: $baml-buttons-grey !important;
+        border-color: $baml-buttons-grey !important;
+    }
+
+    .baml button.btn-primary-inverse {
+        background-color: $baml-buttons-grey !important;
+        border-color: $baml-buttons-grey !important;
+        color: white;
+    }
+
+    .baml i {
+        color: $baml-header-blue;
+    }
+
+    .baml a {
+        color: $baml-header-blue;
+    }
+
+    .baml .selected-item {
+        color: $baml-header-blue;
+    }
+
+    .baml .highlight {
+        color: $baml-header-blue;
+    }
+
+    .baml .certent-underline {
+        border-bottom-color: $baml-header-blue !important;
+    }
+
+    .baml .tab-title-active {
+        border-bottom-color: $baml-header-blue !important;
+    }
+
+    .baml .date-picker thead {
+        background-color: $baml-header-blue;
+    }
+
+
+    .baml .date-picker thead .btn-default {
+        background-color: $baml-header-blue;
+    }
+
+    .baml .date-picker button.btn-default.active {
+        background-color: $baml-header-blue;
+    }
+
+    .baml .date-picker i {
+        color: white;
+    }
+
+
+    .baml .master-detail .master .master-item.selected-item {
+        background-color: $baml-header-blue !important;
+        color: white !important;
+    }
+
+    .baml input[type="radio"]:checked + label {
+        &::before {
+            border-color: $baml-header-blue;
+        }
+
+        &::after {
+            background-color: $baml-header-blue;
+        }
+    }
+
+    .baml .checkbox-primary input[type="checkbox"]:checked + label::before, .checkbox-primary input[type="radio"]:checked + label::before {
+        background-color: $baml-header-blue;
+        border-color: $baml-header-blue;
+    }
+
+    .baml .ui-grid-all-selected {
+        background-color: $baml-header-blue !important;
+    }
+
+
+    .baml .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
+        background-color: $baml-header-blue !important;
+    }
+
+    .baml .dropdown-menu > .active > a:hover, .baml .dropdown-menu > .active > a:focus, .baml .dropdown-menu > .active > a {
+        background-color: $baml-header-blue !important;
+    }
+
+    .baml .panel-title i {
+        color: $certent-text;
+    }
+
+    .baml .ui-grid-cell-contents a.btn {
+        color: $baml-buttons-grey !important;
+    }
+
+    .baml i.report-icon-not-favorite {
+        color: $baml-header-blue;
+    }
+
+    .baml .sortable i {
+        color: $certent-text;
+    }
+
+    .baml .treasure-overlay-spinner-active .treasure-overlay-spinner, .treasure-overlay-spinner-active .treasure-overlay-spinner:after {
+        border-bottom-color: $baml-header-blue;
+        border-left-color: $baml-header-blue;
+        border-right-color: $baml-header-blue;
+    }
+
+    .baml .list-group-item.active, .baml .list-group-item.active:hover, .baml .list-group-item.active:focus {
+        background-color: $baml-header-blue;
+        border-color: $baml-header-blue;
+    }
+
+    .baml #dashboardAnnouncementsImg {
+        display: none;
+    }
+
+    .baml #dashboardAnnouncementsImg-baml {
+        display: block;
+        width: 128px;
+        height: 128px;
+        margin: 37px 0 0 0;
+        border: 0;
+    }
+
+    .baml .login-center {
+        border: solid 5px #012169;
+        background-color: white;
+        height: 400px;
+        width: 425px;
+        padding: 0 45px 45px 45px;
+    }
+
+    .baml .login-form-logo {
+        display: block;
+        width: 300px;
+        //height:92px;
+        margin: 10px 50px 0px 20px;
+    }
+
+    .baml .md-click-catcher {
+        z-index: 1200;
+    }

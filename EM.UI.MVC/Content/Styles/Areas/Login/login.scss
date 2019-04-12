@@ -1,0 +1,188 @@
+@import '../../sass_vars.scss';
+
+.login-page-wrapper {
+    display: block;
+    height: 100%;
+    min-height: 100%;
+    text-align: center;
+}
+
+.login-page {
+    background: url(../../../assets/certent/certent_login_bkgrnd.jpg) no-repeat center;
+    background-size: cover;
+    height: 100%;
+    min-height: 100%;
+}
+
+.login-page a {
+    color: white !important;
+}
+
+.login-btn {
+    color: $certent-btn-primary;
+    background-color: white;
+}
+
+.login-btn-link {
+    color: #53828B;
+    font-size: 10pt !important;
+    margin-top: 20px;
+    padding-left: 0px;
+    padding-top: 0px;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+}
+
+%login-form-field {
+    height: 35px;
+    width: 335px;
+    background-color: #F5F6FA !important;
+}
+
+%login-btn-class {
+    height: 35px;
+    background-color: #465A65;
+    font-weight: 600;
+    color: white;
+    width: 335px !important;
+    font-size: 14px;
+
+    &:hover {
+        opacity: 0.8;
+    }
+}
+
+.login-form {
+    margin-top: 31.5vh; //
+    .form-group {
+        margin-bottom: 12px;
+    }
+
+    input[type=text], input[type=password] {
+        @extend %login-form-field;
+        font-size: 14px;
+    }
+
+    select {
+        @extend %login-form-field;
+        font-size: 14px;
+
+        option {
+            color: black;
+        }
+
+        option:first-child {
+            color: #B6C0C1;
+        }
+
+        &[disabled], &:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        &:invalid {
+            color: #B6C0C1 !important;
+        }
+    }
+
+    .login-btn {
+        @extend %login-btn-class;
+    }
+
+    ::-webkit-input-placeholder { /* WebKit, Blink, Edge */
+        color: #B6C0C1;
+    }
+
+    :-moz-placeholder { /* Mozilla Firefox 4 to 18 */
+        color: #B6C0C1;
+        opacity: 1;
+    }
+
+    ::-moz-placeholder { /* Mozilla Firefox 19+ */
+        color: #B6C0C1;
+        opacity: 1;
+    }
+
+    :-ms-input-placeholder { /* Internet Explorer 10-11 */
+        color: #B6C0C1;
+    }
+}
+
+
+.login-form-logo {
+    display: block;
+    width: 225px;
+    //height:92px;
+    margin: 25px 50px 25px 55px;
+}
+
+.login-error {
+    /*color: #465A65 !important;*/
+    color: #53828B;
+    font-size: 12pt !important;
+    margin-top: 20px;
+    padding-left: 0px;
+    padding-top: 0px;
+}
+
+.profile-label {
+    color: #B6C0C1;
+}
+
+.white-text {
+    color: white;
+}
+
+.dropdown-menu {
+    background-color: #F5F6FA !important;
+}
+
+
+.login-center {
+    border: solid 5px #e97024;
+    background-color: white;
+    height: 400px;
+    width: 425px;
+    padding: 0 45px 45px 45px;
+}
+
+.login-center-profile {
+    border: solid 5px #e97024;
+    background-color: white;
+    height: 420px;
+    width: 425px;
+    padding: 0 45px 45px 45px;
+}
+
+
+.login-content-text {
+    font-size: 13px;
+    margin-top: 5px;
+    margin-bottom: 20px;
+    color: #B6C0C1;
+}
+
+.treasure-overlay-spinner-container {
+    width: 335px;
+}
+
+#rolesBox {
+    margin-top: 20px;
+}
+
+#changePasswordBox{
+    margin-top:20px;
+}
+
+
+.login-btn-continue-to-login {
+    @extend %login-btn-class;
+}

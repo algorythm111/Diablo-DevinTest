@@ -1,0 +1,48 @@
+﻿<div class="container" ng-form="adminForm">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card card-default card-section panel panel-default panel-group" is-open="ctrl.batchDetail.open">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="card-heading no-border">Batch Details</span>
+                        <div class="pull-right">
+                            <button class="btn btn-primary" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Active'" type="button" ng-click="ctrl.suspendSchedule()">SUSPEND BATCH</button>
+                            <button class="btn btn-primary" ng-show="!ctrl.isNewSchedule && ctrl.schedule.state == 'Suspended'" type="button" ng-click="ctrl.resumeSchedule()">RESUME BATCH</button>
+                            <button class="btn btn-primary" ng-click="ctrl.saveBatchReport()">SAVE</button>
+                        </div>
+                    </h4>
+                </div>
+                <div class="panel-collapse">
+                    <div class="panel-body">
+                        <ng-include src="'../../Areas/Reports/Angular/BatchReporting/reports.batch.tmpl.batchDetail.main.html'"></ng-include>
+                    </div>
+                </div>
+            </div>
+
+            <div ng-if="ctrl.batchReportId != 0">
+                <uib-accordion close-others="false">
+                    <uib-accordion-group class="card card-default card-section" is-open="ctrl.batchReports.open">
+                        <uib-accordion-heading>
+                            <span class="card-heading no-border">Selected Reports</span>
+                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.batchReports.open, 'glyphicon-chevron-right': !ctrl.batchReports.open}"></i>
+                        </uib-accordion-heading>
+                        <ng-include src="'../../Areas/Reports/Angular/BatchReporting/reports.batch.tmpl.batchDetail.reports.html'"></ng-include>
+                    </uib-accordion-group>
+                </uib-accordion>
+            </div>
+
+            <div ng-if="ctrl.batchReportId != 0">
+                <!--<div ng-if="ctrl.batchReportId != 0" ng-controller="batchScheduleCtrl as ctrl2" ng-init="ctrl2.init(ctrl.batchReportId)">-->
+                <uib-accordion close-others="false">
+                    <uib-accordion-group class="card card-section" is-open="ctrl.batchSchedule.open">
+                        <uib-accordion-heading>
+                            <span class="card-heading no-border">Batch Schedule</span>
+                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.batchSchedule.open, 'glyphicon-chevron-right': !ctrl.batchSchedule.open}"></i>
+                        </uib-accordion-heading>
+                        <ng-include src="'/em/Areas/Reports/Angular/BatchReporting/reports.batch.tmpl.batchDetail.schedule.html'"></ng-include>
+                    </uib-accordion-group>
+                </uib-accordion>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,9 @@
+﻿namespace EM.DTO.Reports
+{
+    public class ReportFilterItemDTO
+    {
+        public string Id { get; set; }
+        public string Value { get; set; }
+        public bool IsSelected { get; set; }
+    }
+}

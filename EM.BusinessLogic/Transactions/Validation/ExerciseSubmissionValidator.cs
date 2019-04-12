@@ -1,0 +1,75 @@
+﻿using System;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Taxes.Enums;
+using EM.BusinessLogic.Transactions.Enums;
+using FluentValidation;
+
+namespace EM.BusinessLogic.Transactions.Validation
+{
+    public class ExerciseSubmissionValidator : AbstractValidator<ExerciseSubmission>
+    {
+        // see the "code" in option_exercise_process.aspx.vb starting at line 611
+        public ExerciseSubmissionValidator(ITransactionValidationRepository valRepo)
+        {
+            RuleFor(x => x.SharesToExercise).GreaterThanOrEqualTo(0);
+            RuleFor(x => x.SalePrice).GreaterThanOrEqualTo(0);
+            RuleFor(x => x.FMVforSharePayment).GreaterThanOrEqualTo(0);
+            RuleFor(x => x.FMVforExerciseDate).GreaterThanOrEqualTo(0);
+            RuleFor(x => x.LimitPrice).GreaterThanOrEqualTo(0);
+            RuleFor(x => x.SurrenderedShares).GreaterThanOrEqualTo(0);
+            RuleFor(x => x).Must(x => GrantNotExpired(valRepo, x)).WithMessage("Exercise is not allowed because this grant expired prior to the Exercise Date.");
+            RuleFor(x => x).Must(x => ExercisableSharesNotExceeded(valRepo, x)).WithMessage("Exercisable shares exceeded");
+            RuleFor(x => x).Must(x => LimitPriceAboveGrantPrice(valRepo,x)).WithMessage("Limit Price less than Grant Price");
+            RuleFor(x => x).Must(x => EquityHolderNotInBlackout(valRepo, x)).WithMessage("Currently in Black Out");
+            
+            RuleFor(x => x.AwardPaymentMethod).Must(x =>
+                    x == AwardPaymentMethod.SellToCover || x == AwardPaymentMethod.WithholdToCover ||
+                    x == AwardPaymentMethod.StockSwap)
+                .When(
+                    x => //only validate the AwardPaymentMethod when it is NOT SSAR or CSAR because they don't require it.
+                        !x.IsSar && x.ShareElectionMethod == ShareElectionMethod.SellRemaining)
+                .WithMessage(
+                    "If Share Election is Sell Remaining, Grant Price Payment Methods must be either STC, WHTC, or STOCKSWAP");
+        }
+
+        private bool GrantNotExpired(ITransactionValidationRepository valRepo, ExerciseSubmission exer)
+        {
+            return valRepo.IsGrantExpired(exer.AwardId, exer.ExerciseDate ?? DateTime.Now.Date) == false;
+        }
+
+        private bool ExercisableSharesNotExceeded(ITransactionValidationRepository valRepo, ExerciseSubmission exer)
+        {
+            return valRepo.MaxSharesForExercise(exer.AwardId,exer.EquityHolderId,exer.CompanyId, exer.ExerciseDate ?? DateTime.Now.Date) >= exer.SharesToExercise;
+        }
+
+        private bool LimitPriceAboveGrantPrice(ITransactionValidationRepository valRepo, ExerciseSubmission exer)
+        {
+            if (exer.AwardPaymentMethod == AwardPaymentMethod.SellAll &&
+                (exer.OrderActionType == OrderActionType.DayLimit || exer.OrderActionType == OrderActionType.GoodTillCancelled))
+            {
+                var grantPrice = valRepo.GetGrantPriceForExercise(exer.AwardId);
+                if (exer.LimitPrice < grantPrice) return false;
+            }
+            return true;
+        }
+
+        private bool EquityHolderNotInBlackout(ITransactionValidationRepository valRepo, ExerciseSubmission exer)
+        {
+            bool isBlackout =
+                valRepo.EquityHolderInBlackout(exer.AwardId, exer.EquityHolderId, exer.ExerciseDate ?? DateTime.Now.Date,
+                    exer.AwardPaymentMethod, exer.TaxPaymentMethod, exer.ShareElectionMethod);
+
+            if (isBlackout &&
+                (exer.AwardPaymentMethod != AwardPaymentMethod.Undefined ||
+                 exer.TaxPaymentMethod != TaxPaymentMethod.Undefined ||
+                 exer.ShareElectionMethod == ShareElectionMethod.SellAll))
+            {
+                return false;
+            }
+            return true;
+        }
+
+    }
+}
+

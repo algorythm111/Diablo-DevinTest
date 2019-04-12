@@ -1,0 +1,84 @@
+﻿@import "_bootstrapvariables.scss";
+@import "sass_vars.scss";
+
+.multiselect {
+    display: block;
+    height: 40px;
+}
+
+.multiselect > .btn-group {
+    min-width: 180px;
+    display: block;
+}
+
+.multiselect .btn {
+    width: 100%;
+    background-color: #FFF;
+    color: #555555;
+    font-weight:normal;
+    height: 40px;
+    padding-left: 15px;
+    padding-top: 10px;
+    padding-bottom: 11px;
+    border-radius: 2px;
+}
+
+.multiselect .btn.has-error {
+    border: 1px solid $certent-primary !important;
+    color: $certent-btn-primary-pressed;
+}
+
+.multiselect .dropdown-menu {
+    max-height: 300px;
+    min-width: 100px;
+    overflow-y: auto;
+    /*width: 100%;*/
+    width: auto;
+    box-sizing: border-box;
+    padding: 2px;
+}
+
+.multiselect .dropdown-menu .filter > input {
+    width: 99%;
+}
+
+.multiselect .dropdown-menu .filter .glyphicon {
+    cursor: pointer;
+    pointer-events: all;
+}
+
+.multiselect > .btn-group > button {
+    padding-right: 20px;
+}
+
+.multiselect > .btn-group > button > .caret {
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 4px solid black;
+    right: 5px;
+    top: 45%;
+    position: absolute;
+}
+
+.multiselect .dropdown-menu > li > a {
+    padding: 3px 10px;
+    cursor: pointer;
+}
+
+.multiselect .dropdown-menu > li > a i {
+    margin-right: 4px;
+}
+
+.glyphicon-none:before {
+    content: "\e013";
+    color: transparent !important;
+}
+
+.multiselect > .btn-group-adjusted {
+    min-width: 92px;
+    display: block;
+}
+
+.ui-grid-filter-container .multiselect > .btn-group-adjusted > button {
+    padding-left: 8px;
+}

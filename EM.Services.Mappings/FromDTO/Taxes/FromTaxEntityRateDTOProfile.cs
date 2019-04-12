@@ -1,0 +1,21 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Taxes;
+using EM.DTO.Taxes;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.FromDTO.Taxes
+{
+    /// <summary>
+    /// TaxEntityRateDTO to TaxEntityRate
+    /// </summary>
+    public class FromTaxEntityRateDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<TaxEntityRateDTO, TaxEntityRate>().IgnoreAllNonExisting();
+        }
+    }
+}

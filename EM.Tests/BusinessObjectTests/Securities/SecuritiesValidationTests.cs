@@ -1,0 +1,124 @@
+﻿using System;
+using System.Collections.Generic;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Plans.Enums;
+using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Securities.Enums;
+using Xunit;
+
+namespace EM.Tests.BusinessObjectTests.Securities
+{
+    public class SecuritiesValidationTests : BaseTest
+    {
+
+        [Fact]
+        public void ValidateSecurityPassTest()
+        {
+            // setup
+            var security = new Security();
+            security.Id = 5;
+            security.SecurityType = SecurityType.ConvertibleDebt;
+            security.ConversionSecurityId = 5;
+            security.PrinicipalSum = 4m;
+            security.InterestRate = 4m;
+            security.TermMonths = 4;
+            security.OriginalPrice = 100;
+            security.GeneralBasis = GeneralBasis.Average;
+            security.TickerSymbol = "TEST";
+
+            var share = new AuthorizedShares();
+            share.AuthorizationDate = DateTime.MaxValue;
+            share.SecurityId = 5;
+            share.Shares = 2;
+            security.AuthorizedShares.Add(share);
+
+            // test
+            var validation = security.Validate();
+
+            // assert
+            Assert.Equal(true, validation.IsValid);
+            Assert.Equal(0, validation.Errors.Count);
+        }
+
+        [Fact]
+        public void ValidateSecurityFailTest()
+        {
+            // setup
+            var security = new Security();
+            security.Id = 0;
+            security.SecurityType = SecurityType.ConvertibleDebt;
+
+            var share = new AuthorizedShares();
+            share.SecurityId = 0;
+            security.AuthorizedShares.Add(share);
+
+            // test
+            var validation = security.Validate();
+
+            // assert
+            Assert.Equal(false, validation.IsValid);
+            Assert.Equal(9, validation.Errors.Count);
+        }
+
+        [Fact]
+        public void ValidateBlackoutPeriodPassTest()
+        {
+            var period = new BlackoutPeriod();
+            var methods = new List<AwardPaymentMethod>();
+            methods.Add(AwardPaymentMethod.CashCheck);
+            period.Id = 5;
+            period.BlackoutStart = DateTime.MaxValue;
+            period.BlackoutEnd = DateTime.MaxValue;
+            period.Name = "Test";
+            period.BlackoutAssignment = new BlackoutAssignment();
+            period.BlackoutMethods = methods;
+            var validation = period.Validate();
+
+            Assert.Equal(true, validation.IsValid);
+            Assert.Equal(0, validation.Errors.Count);
+        }
+
+        [Fact]
+        public void ValidateBlackoutPeriodFailTest()
+        {
+            var period = new BlackoutPeriod();
+            period.Id = 0;
+            var validation = period.Validate();
+            
+            Assert.Equal(false, validation.IsValid);
+            Assert.Equal(5, validation.Errors.Count);
+        }
+
+        [Fact]
+        public void ValidateStockSplitPassTest()
+        {
+            var split = new StockSplit();
+            split.SplitRecordDate = DateTime.MaxValue;
+            split.DeclarationDate = DateTime.MaxValue;
+            split.PayableDate = DateTime.MaxValue;
+            split.ExDate = DateTime.MaxValue;
+            split.FractionalShareRounding = RoundingRule.Down;
+            split.StockPriceRounding = RoundingRule.Down;
+            split.ConversionFactorPostSplit = 2m;
+            split.ConversionFactorPreSplit = 1m;
+
+            var validation = split.Validate();
+
+            Assert.Equal(true, validation.IsValid);
+            Assert.Equal(0, validation.Errors.Count);
+        }
+
+        [Fact]
+        public void ValidateStockSplitFailTest()
+        {
+            var split = new StockSplit();
+            split.ConversionFactorPostSplit = 1m;
+            split.ConversionFactorPreSplit = 1m;
+
+            var validation = split.Validate();
+            Assert.Equal(false, validation.IsValid);
+            Assert.Equal(5, validation.Errors.Count);
+        }
+    }
+}
+

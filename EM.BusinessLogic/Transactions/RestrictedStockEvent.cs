@@ -1,0 +1,78 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Taxes;
+using EM.BusinessLogic.Taxes.Enums;
+using EM.BusinessLogic.Transactions.Enums;
+using EM.BusinessLogic.Transactions.Validation;
+using FluentValidation.Results;
+
+namespace EM.BusinessLogic.Transactions
+{
+    public class RestrictedStockEvent : BaseEntity
+    {
+        public int EquityholderId { get; set; }
+        public int AwardId { get; set; }
+        public DateTime? EventDate { get; set; }
+        public TransactionType TransactionType { get; set; }
+        public DateTime? ProcessedEventDate { get; set; }
+        public DateTime? ScheduledDate { get; set; }
+        public decimal EventShares { get; set; }
+        public decimal DividendEquivalentShares { get; set; }
+        public TaxPaymentMethod TaxPaymentMethod { get; set; }
+        public ShareElectionMethod ShareElectionMethod { get; set; }
+        public decimal FMVonEventDate { get; set; }
+        public decimal OrdinaryIncome { get; set; }
+        public decimal SalePrice { get; set; }
+        public decimal SharesSold { get; set; }
+        public decimal FeesAndCommissions { get; set; }
+        public decimal CashDistributed { get; set; }
+        public decimal SharesWithheldForTaxes { get; set; }
+        public decimal SharesWithheldFmvOverride { get; set; }
+        public List<ExerciseTaxItem> TaxItems { get; set; }
+        public EquityHolder EquityHolder { get; set; }
+        public IRestrictedAward RestrictedAward { get; set; }
+
+        public RestrictedStockEvent()
+        {
+            TaxItems = new List<ExerciseTaxItem>();
+            EquityHolder = new EquityHolder();
+            RestrictedAward = new RSA();
+        }
+
+        public ValidationResult Validate(ITransactionValidationRepository valRepo)
+        {
+            var validator = new RestrictedStockEventValidator(valRepo);
+            var result = validator.Validate(this);
+            IsValid = result.IsValid;
+            return result;
+        }
+
+        public ISaveResult Update(ITransactionRepository repo, ITransactionValidationRepository valRepo, int companyId)
+        {
+            var errFac = new ResultErrorFactory();
+            if (IsValid)
+            {
+                return repo.UpdateRestrictedStockEvent(companyId, this);
+            }
+
+            var result = Validate(valRepo);
+            if (result.IsValid)
+            {
+                var saveResult = Update(repo, valRepo, companyId);
+                return saveResult;
+            }
+            return errFac.GetErrorResult(result);
+        }
+    }
+}

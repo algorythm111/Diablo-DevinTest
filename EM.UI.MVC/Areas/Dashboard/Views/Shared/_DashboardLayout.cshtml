@@ -1,0 +1,20 @@
+﻿@{
+    ViewBag.Title = string.IsNullOrEmpty(ViewBag.Title) ? "Dashboard" : string.Format("Dashboard - {0}", ViewBag.Title);
+    Layout = "~/Views/Shared/_MainBodyLayout.cshtml";
+}
+
+@section AddStyles {
+    @Styles.Render("~/Dashboard/css")
+    @RenderSection("AddStyles", required: false)
+}
+@section AddHeadScripts {
+    @RenderSection("AddHeadScripts", required: false)
+}
+@section AddScripts {
+    @Scripts.Render("~/bundles/js/Dashboard/")
+    @RenderSection("AddScripts", required: false)
+}
+
+@*passthrough layout rendering*@
+
+@RenderBody()

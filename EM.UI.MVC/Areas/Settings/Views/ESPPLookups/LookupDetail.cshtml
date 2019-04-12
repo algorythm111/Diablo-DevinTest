@@ -1,0 +1,76 @@
+﻿
+@{
+    ViewBag.Title = "Lookup";
+    Layout = "~/Areas/Settings/Views/Shared/_EsppSettingsLayout.cshtml";
+}
+
+<div id="settings.espplookups">
+    <div ng-controller="settingsEsppLookupDetailsController as ctrl">
+        
+
+        <div class="container" ng-form="lookupDetailForm">
+            <div class="row title-bar">
+                <div class="col-sm-4 pull-left">
+                    <h1>
+                        <a class="disabled-gray" href="@Url.Action("Index", "EsppLookups")">LOOKUPS</a> <i class="fa fa-angle-right disabled-gray"></i>
+                        <span ng-if="ctrl.settingsEsppLookupsService.isNewLookup" class="ng-cloak">New Lookup</span>
+                        <span ng-if="!ctrl.settingsEsppLookupsService.isNewLookup" class="ng-cloak">{{ctrl.settingsEsppLookupsService.lookupDetail.value}}</span>
+                    </h1>
+                </div>
+                <div class="col-sm-2 pull-right text-right">
+                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+            <div class="row">
+                <!-- alerts -->
+                <div class="col-sm-4">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+            <div class="card card-default" >
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="lookupcategory">
+                                    LOOKUP CATEGORY
+                                </label>
+                                <select id="lookupcategory" name="lookupcategory" class="form-control input-sm"
+                                        ng-model="ctrl.settingsEsppLookupsService.lookupDetail.categorySelection"
+                                        ng-options="type.id*1 as type.category for type in ctrl.settingsEsppLookupsService.lookupCategories | orderBy : 'value'"
+                                        ng-disabled="!ctrl.settingsEsppLookupsService.isNewLookup"
+                                        ng-change="ctrl.onChangeOfCategory()"
+                                        element-modifier="inputValModifier" required></select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="lookupValue">
+                                    LOOKUP VALUE
+                                </label>
+                                <input type="text" class="form-control input-sm"
+                                       ng-model="ctrl.settingsEsppLookupsService.lookupDetail.value"
+                                       id="lookupValue" name="lookupValue" required element-modifier="inputValModifier" />
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-sm-offset-2" >
+                            <div class="form form-group">
+                                <label class="control-label" for="lookupdescription">
+                                    LOOKUP DESCRIPTION
+                                </label>
+                                <input type="text" class="form-control input-sm"
+                                       ng-model="ctrl.settingsEsppLookupsService.lookupDetail.description"
+                                       id="lookupdescription" name="lookupdescription"
+                                       element-modifier="inputValModifier" />
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

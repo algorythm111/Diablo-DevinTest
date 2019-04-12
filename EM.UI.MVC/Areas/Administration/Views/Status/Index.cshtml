@@ -1,0 +1,73 @@
+﻿@{
+    ViewBag.Title = "Status";
+    Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="admin.status">
+    <div ng-controller="statusHeaderController as headerCtrl">
+
+        <div class="container-fluid title-bar-container">
+            <div class="row">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3 top-buffer">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+            <div class="row title-bar">
+                <div class="col-sm-4 pull-left">
+                    <h1>
+                        <a style="color: gray">Status</a>
+                    </h1>
+                </div>
+
+            </div>
+
+            <div class="row">
+                <div class="col-sm-12">
+
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.STATUS.EXERCISEAPPROVALS') > -1">
+                            <a href="#" role="tab" ui-sref="ExerciseApprovals" ui-sref-active="tab-title-active">Exercise Approvals</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.STATUS.UPLOADSTATUS') > -1">
+                            <a href="#" role="tab" ui-sref="UploadStatus" ui-sref-active="tab-title-active">Upload Status</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.STATUS.SECTION16EVENTLOG') > -1">
+                            <a href="#" role="tab" ui-sref="Section16EventLog" ui-sref-active="tab-title-active">Section 16 Event Log</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.STATUS.BROKERINTERFACE') > 0 && headerCtrl.connectorTypes.indexOf('Broker') > -1">
+                            <a href="#" role="tab" ui-sref="BrokerInterface" ui-sref-active="tab-title-active">Broker Integration</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.STATUS.ESPPINTEGRATIONS') > 0 && headerCtrl.connectorTypes.indexOf('Broker') > -1 && headerCtrl.connectorInterfaceType.indexOf('Boomi') > -1">
+                            <a href="#" role="tab" ui-sref="ESPPIntegrations" ui-sref-active="tab-title-active">ESPP Integration</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.STATUS.INTEGRATIONS') > 0 && headerCtrl.connectorTypes.indexOf('Issuer') > -1">
+                            <a href="#" role="tab" ui-sref="Integrations" ui-sref-active="tab-title-active">Issuer Integration</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.STATUS.HRPCINTEGRATIONS') > 0 && headerCtrl.legacyHRPC == true ">
+                            <a href="#" role="tab" ui-sref="HRPCIntegrations" ui-sref-active="tab-title-active">HRPC Integration (Import)</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.STATUS.ORDERS') > -1">
+                            <a href="#" role="tab" ui-sref="Orders" ui-sref-active="tab-title-active">Orders</a>
+                        </li>
+                    </ul>
+
+                </div>
+            </div>
+        </div><!-- End title bar -->
+
+        <div class="row-spacer"></div>
+        <div class="container-fluid container-fluid-padded">
+
+            <div class="row">
+                <div class="col-sm-12">
+
+                    <div ui-view></div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>

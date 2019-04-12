@@ -1,0 +1,44 @@
+﻿
+<treasure-overlay-spinner active='ctrl.profile.spinner.proxyCompany.active'>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="FormHdr">Proxy Company</div>
+            <div class="FormInstr">
+                Please select a Proxy Company for this session and click "Continue".
+            </div>
+            <div>
+                <form class="form-inline ProfileForm">
+                    <div class="form-group">
+                        <label for="proxyCompanyChoice" class="FormLbl">Proxy Company:</label>
+                        <!-- ng-options="item.id as item.value for item in ctrl.profile.proxyCompanyList | orderBy:'value'" -->
+                        <select class="form-control"
+                                id="proxyCompanyChoice" name="proxyCompanyChoice"
+                                ng-model="ctrl.profile.proxyCompanyChoice"
+                                ng-disabled="ctrl.profile.proxyCompanyList==null"
+                                tabindex="1"
+                                autofocus
+                                required
+                                >
+                            <option simplefastoptionloader data="ctrl.profile.proxyCompanyList" defaultvalue="-- Proxy Companies --" currentchoice="{{ctrl.profile.proxyCompanyChoice}}"></option>
+                        </select>
+                    </div>
+
+                    <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+                    <button class="FormSubmitLink btn-link"
+                       ng-click="(ctrl.profile.proxyCompanyChoice == null || ctrl.profile.proxyCompanyChoice=='') || ctrl.profile.selectProxyCompany()"
+                       uib-tooltip="Invalid Proxy Company! Please choose a proxy company from the dropdown"
+                       tooltip-placement="right"
+                       tooltip-trigger="mouseenter"
+                       tooltip-enable="(ctrl.profile.proxyCompanyChoice == null || ctrl.profile.proxyCompanyChoice=='')"
+                       tabindex="2"                            
+                       href=""
+                       >
+                        Continue
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</treasure-overlay-spinner>
+
+<uib-alert ng-repeat="alert in ctrl.alerts" type="{{alert.type}}" close="ctrl.closeAlert($index)">{{alert.msg}}</uib-alert>

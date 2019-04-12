@@ -1,0 +1,23 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Awards;
+using EM.DTO.Awards;
+
+namespace EM.Services.Mappings.FromDTO.Awards
+{
+    /// <summary>
+    /// CPSUBDTO to CPSUB
+    /// </summary>
+    public class FromCPSUBDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<CPSUBDTO, CPSUB>()
+                .ForMember(dest => dest.DividendEquivalentType, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapDividendEquivalentType(x.DividendEquivalentType)))
+                .ForMember(dest => dest.AwardType, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapAwardType(x.AwardType)))
+                .IncludeBase<PerformanceRestrictedAwardDTO, PerformanceRestrictedAward>();
+        }
+    }
+}

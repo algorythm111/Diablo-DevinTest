@@ -1,0 +1,221 @@
+﻿<div class="modal-header">
+    <h1>Split Details</h1>
+
+    <div class="row">
+        <!-- alerts -->
+        <div class="col-sm-10 col-sm-offset-1 top-buffer">
+            <modal-alert class="borderless"></modal-alert>
+        </div>
+    </div>
+
+</div>
+<div class="modal-body" ng-form="requestSplitForm">
+    <!--<div class="row">
+        <div class="col-sm-8 col-sm-offset-2 top-buffer">
+            <div ng-repeat="alert in ctrl.alerts" role="alert" class="ng-cloak">
+                <div class="alert alert-{{alert.type}}">
+                    <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
+                    <i class="fa fa-{{ctrl.getIconClass(alert.type)}}" aria-hidden="true"></i> {{alert.message}}
+                </div>
+            </div>
+        </div>
+    </div>-->
+    <treasure-overlay-spinner active="ctrl.isLoading">
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label">SPLIT RECORD DATE</label>
+                    <date-picker-input input-name="recordSplitDate" is-required="true" date-model="ctrl.split.splitRecordDate" is-readonly="ctrl.isViewOnly"></date-picker-input>
+                </div>
+            </div>
+        </div>
+        <div class="row bottom-buffer">
+            <div class="col-sm-5 form-group">
+                <div class="form-inline">
+                    <label class="form-label">CONVERSION FACTOR (POST-SPLIT : PRE-SPLIT)</label>
+                    <input type="number" class="form-control input-sm" required="required" ng-model="ctrl.split.conversionFactorPostSplit"
+                           min="{{ctrl.split.conversionFactorPreSplit == 1 ? 1.000001 : 0.000001}}" element-modifier="inputValModifier" ng-disabled="ctrl.isViewOnly"/>
+                    -
+                    <input type="number" class="form-control input-sm" required="required" ng-model="ctrl.split.conversionFactorPreSplit"
+                           min="{{ctrl.split.conversionFactorPostSplit == 1 ? 1.000001 : 0.000001}}" element-modifier="inputValModifier" ng-disabled="ctrl.isViewOnly"/>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4 bottom-buffer-lg">
+                Processing Rules
+            </div>
+            <div class="col-sm-4 col-sm-offset-1 bottom-buffer-lg">
+                Information Dates
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label">
+                        FRACTIONAL SHARES ROUNDING
+                    </label>
+                    <div class="radio radio-primary">
+                        <input type="radio" ng-model="ctrl.split.fractionalShareRounding" name="fractionalShareRounding" id="fractionalShareRoundingDown"
+                               value="Down" required="required" element-modifier="inputValModifier" ng-disabled="ctrl.isViewOnly"/>
+                        <label for="fractionalShareRoundingDown">
+                            Down
+                        </label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" ng-model="ctrl.split.fractionalShareRounding" name="fractionalShareRounding" id="fractionalShareRoundingStandard54"
+                               value="Standard 5/4" required="required" element-modifier="inputValModifier" ng-disabled="ctrl.isViewOnly"/>
+                        <label for="fractionalShareRoundingStandard54">
+                            Standard 5/4
+                        </label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" ng-model="ctrl.split.fractionalShareRounding" name="fractionalShareRounding" id="fractionalShareRoundingUp"
+                               value="Up" required="required" element-modifier="inputValModifier" ng-disabled="ctrl.isViewOnly"/>
+                        <label for="fractionalShareRoundingUp">
+                            Up
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4 col-sm-offset-1">
+                <div class="form-group">
+                    <label class="form-label">
+                        DECLARATION DATE
+                    </label>
+                    <date-picker-input input-name="declarationDate" is-required="true" date-model="ctrl.split.declarationDate" is-readonly="ctrl.isViewOnly"></date-picker-input>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label">
+                        STOCK PRICE ROUNDING
+                    </label>
+                    <div class="radio radio-primary">
+                        <input type="radio" ng-model="ctrl.split.stockPriceRounding" name="stockPriceRounding" id="stockPriceRoundingDown"
+                               value="Down" required="required" element-modifier="inputValModifier" ng-disabled="ctrl.isViewOnly"/>
+                        <label for="stockPriceRoundingDown">
+                            Down
+                        </label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" ng-model="ctrl.split.stockPriceRounding" name="stockPriceRounding" id="stockPriceRoundingStandard54"
+                               value="Standard 5/4" required="required" element-modifier="inputValModifier" ng-disabled="ctrl.isViewOnly"/>
+                        <label for="stockPriceRoundingStandard54">
+                            Standard 5/4
+                        </label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" ng-model="ctrl.split.stockPriceRounding" name="stockPriceRounding" id="stockPriceRoundingUp"
+                               value="Up" required="required" element-modifier="inputValModifier" ng-disabled="ctrl.isViewOnly" />
+                        <label for="stockPriceRoundingUp">
+                            Up
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4 col-sm-offset-1">
+                <div class="form-group">
+                    <label class="form-label">
+                        PAYABLE DATE
+                    </label>
+                    <date-picker-input input-name="payableDate" is-required="true" date-model="ctrl.split.payableDate" is-readonly="ctrl.isViewOnly"></date-picker-input>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label col-sm-12 no-padding-left">
+                        PRICE ROUNDING PRECISION
+                    </label>
+                    <select class="input-sm" ng-model="ctrl.split.priceRoundingPrecision" ng-options="num for num in [0,1,2,3,4,5,6]" required="required" element-modifier="inputValModifier" ng-disabled="ctrl.isViewOnly"></select>
+                </div>
+            </div>
+            <div class="col-sm-4 col-sm-offset-1">
+                <div class="form-group">
+                    <label class="form-label">
+                        EX DATE
+                    </label>
+                    <date-picker-input input-name="exDate" is-required="true" date-model="ctrl.split.exDate" is-readonly="ctrl.isViewOnly"></date-picker-input>
+                </div>
+            </div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-sm-12 ">
+                Processing Approval
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="form-group">
+                    <label class="form-label top-buffer15">
+                        APPROVE PROCESSING
+                    </label>
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="approvedForProcessing" ng-model="ctrl.split.approvedForProcessing" ng-disabled="ctrl.isViewOnly"/>
+                        <label class="form-label" for="approvedForProcessing">
+                            By checking this box I'm authorizing Certent to split-adjust my data according to the parameters set above.
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group  col-sm-3">
+                <label class="form-label">
+                    APPROVAL DATE TIME
+                </label>
+                <input type="text" value="{{ctrl.split.approvalDateTime | date: 'MM/dd/yyyy hh:mm:ss'}}" class="form-control input-sm" readonly />
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-sm-3">
+                <label class="form-label">
+                    USER APPROVING
+                </label>
+                <input type="text" value="{{ctrl.split.userApproving}}" class="form-control input-sm col-sm-3" readonly />
+            </div>
+        </div>
+        <div class="row bottom-buffer">
+            <div class="col-sm-12">
+                Processing Information
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-sm-3">
+                <label class="form-label">
+                    PROCESSING START DATE-TIME
+                </label>
+                <input type="text" class="form-control input-sm" ng-value="ctrl.split.processingBeginDate != null ? (ctrl.split.processingBeginDate | date: 'MM/dd/yyyy hh:mm:ss') : ''" readonly />
+            </div>
+
+            <div class="form-group col-sm-3">
+                <label class="form-label">
+                    PROCESSING END DATE-TIME
+                </label>
+                <input type="text" class="form-control input-sm col-sm-3" ng-value="ctrl.split.processingEndDate != null ? (ctrl.split.processingEndDate | date: 'MM/dd/yyyy hh:mm:ss') : ''" readonly />
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-sm-3">
+                <label class="form-label">
+                    JOB STATUS
+                </label>
+                <input type="text" class="form-control input-sm col-sm-3" value="{{ctrl.split.jobStatus}}" readonly/>
+            </div>
+        </div>        
+    </treasure-overlay-spinner>
+
+</div>
+<div class="modal-footer">
+    <button ng-if="!ctrl.isViewOnly && ctrl.safeForReadOnly" type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()">
+        Save
+    </button>
+    <button type="button" class="btn" ng-click="ctrl.cancel()">
+        Cancel
+    </button>
+</div>

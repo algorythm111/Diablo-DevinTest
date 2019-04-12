@@ -1,0 +1,34 @@
+﻿using System;
+using System.Collections.Generic;
+using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Dividends;
+using EM.BusinessLogic.Interfaces.Results;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
+{
+    public interface IDividendRepository
+    {
+        List<Dividend> GetDividendsList(int CompanyId);
+        List<DEU> GetDividendEquivalentsList(int CompanyId);
+        List<DividendTransaction> CreateDividendPreview(Dividend dividend, int companyId);
+        List<DividendTransaction> CreateDividendEquivalentPreview(DEU dividend, int companyId);
+        ISaveResult CreateDividend(Dividend dividend, int companyId, int userId);
+        ISaveResult CreateDividendEquivalent(DEU dividend, int companyId, int userId);
+        Dividend GetDividendDetails(int dividendId, int companyId);
+        DEU GetDividendEquivalentDetails(int dividendId, int companyId);
+        ISaveResult DeleteDividend(int dividendId, int userId);
+        ISaveResult DeleteDividendEquivalent(int dividendEquivId, int userId);
+        ISaveResult SaveDividendEquivalent(DEU dividend);
+        List<DividendTransaction> GetDivTransactions(int companyId, int pageSize, int page);
+        List<DividendTransaction> GetDivEquivTransactions(int companyId, int pageSize, int page);
+        int GetDividendTransactionsCount(int companyId);
+        int GetDividendEquivalentTransactionsCount(int companyId);
+        DEUVestingScheduleDetails GetDeuVestingScheduleDetails(int divEquivId, int companyId);
+        List<DEVestingSegment> GetDEVestingSegments(int divEquivId, DateTime asOfDate);
+        ISaveResult UpdateDEVestingSegments(int divEquivId, DateTime asOfDate, List<DEVestingSegment> deVestingSegments);
+        ISaveResult DeleteDividendEquivalentTransaction(int dividendEquivId);
+        ISaveResult DeleteDividendTransaction(int divTransactionId);
+
+        List<DeuCancellation> GetDeuDetailsForCancellations(int awardId, DateTime asOfDate);
+    }
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package>
+  <metadata>
+    <id>EM.Entities</id>
+    <version>1.0.0.0</version>
+    <title>EM Entities</title>
+    <authors>Certent Inc.</authors>
+    <owners>Certent Inc.</owners>
+    <licenseUrl>http://www.certent.com/</licenseUrl>
+    <projectUrl>http://www.certent.com/</projectUrl>
+    <iconUrl>https://packages.disclosurenet.com:442/CertentPackage.png</iconUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>EM Entities</description>
+    <releaseNotes>Package that contains EM Entities.</releaseNotes>
+    <copyright>Copyright 2019</copyright>
+    <tags>EM Entities</tags>
+  </metadata>
+  <files>
+    <file src="EM.Entities.dll" target="lib\net45\EM.Entities.dll" />
+    <file src="EM.Entities.pdb" target="lib\net45\EM.Entities.pdb" />
+  </files>
+</package>

@@ -1,0 +1,107 @@
+﻿<div ng-form="splitsForm">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card">
+                <div class="card-heading">
+                    Security Splits
+                    <div class="row">
+                        <div class="col-sm-2 col-sm-offset-10">
+                            <button class="btn btn-primary pull-right" ng-click="ctrl.requestNewSplit()" ng-if="ctrl.safeForReadOnly">Request New</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-2">
+                            <label class="form-label">
+                                Record (Split) Date
+                            </label>
+                        </div>
+                        <div class="col-sm-2">
+                            <label class="form-label">
+                                Conversion Ratio
+                            </label>
+                        </div>
+                        <div class="col-sm-1">
+                            <label class="form-label">
+                                Split Type
+                            </label>
+                        </div>
+                        <div class="col-sm-1">
+                            <label class="form-label">
+                                Approved For Processing
+                            </label>
+                        </div>
+                        <div class="col-sm-2">
+                            <label class="form-label">
+                                Processing Start
+                            </label>
+                        </div>
+                        <div class="col-sm-2">
+                            <label class="form-label">
+                                Processing End
+                            </label>
+                        </div>
+                    </div>
+                    <div class="row" ng-repeat="split in ctrl.securitySvc.securityDetail.stockSplits track by $index">
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <date-picker-input input-name="authorizationDate" is-required="true" date-model="split.splitRecordDate" is-readonly="true"></date-picker-input>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="col-sm-6 no-padding">
+                                <div class="form-group">
+                                    <input type="number" class="form-control input-sm" ng-model="split.conversionFactorPostSplit" element-modifier="inputValModifier" 
+                                           min="{{split.conversionFactorPreSplit == 1 ? 1.000001 : 0.000001}}" required="required" readonly />(post-split)
+                                </div>
+                            </div>
+                            <div class="col-sm-6 no-padding">
+                                <div class="form-group">
+                                    <input type="number" class="form-control input-sm" ng-model="split.conversionFactorPreSplit" required="required" element-modifier="inputValModifier" readonly
+                                           min="{{split.conversionFactorPostSplit == 1 ? 1.000001 : 0.000001}}"/>(pre-split)
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-1">
+                            <div class="form-group">
+                                <input type="text" class="form-control input-sm" ng-model="split.splitType" readonly />
+                            </div>
+                        </div>
+                        <div class="col-sm-1">
+                            <div class="form-group">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" class="checkbox" ng-model="split.approvedForProcessing" id="approvedForProcessing{{$index}}" disabled/>
+                                    <label for="approvedForProcessing{{$index}}"></label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <input type="text" class="form-control input-sm" ng-value="split.processingBeginDate | date: 'MM/dd/yyyy hh:mm:ss'" readonly/>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <input type="text" class="form-control input-sm" ng-value="split.processingEndDate | date: 'MM/dd/yyyy hh:mm:ss'" readonly />
+                            </div>
+                        </div>
+                        <div class="col-sm-1">
+                            <button class="btn btn-primary btn-block" ng-click="ctrl.editSplit(split, $index)">
+                                {{split.processingEndDate ? 'View' : 'Edit'}}
+                            </button>
+                        </div>
+                        <div class="col-sm-1">
+                            <button class="btn btn-primary btn-block" ng-click="ctrl.deleteSplit($index)" ng-if="ctrl.safeForReadOnly" ng-disabled="split.processingEndDate">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

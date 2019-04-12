@@ -1,0 +1,95 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Export ESPP Files</h3>
+</div>
+<div class="modal-body" ng-form="brokerDeliverEsppFilesForm">
+
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <label class="control-label" for="filetype">ESPP FILE TYPE</label>
+                <select name="filetype" id="filetype" class="form-control input-sm" element-modifier="inputValModifier" required
+                        ng-model="ctrl.esppOptions.fileType" ng-options="ft.connectorFileId as ft.description for ft in ctrl.esppOptions.connectorFiles"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <label class="control-label" for="planid">PLAN</label>
+                <select name="planid" id="planid" class="form-control input-sm" element-modifier="inputValModifier"
+                        ng-model="ctrl.esppOptions.esppPlanId"
+                        ng-change="ctrl.updateOfferingPeriods()">
+                    <option ng-repeat="pln in ctrl.esppOptions.esppPlans" value="{{pln.planId}}">{{pln.planName}}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <label class="control-label" for="offeringperiod">OFFERING PERIOD</label>
+                <select name="offeringperiod" id="offeringperiod" class="form-control input-sm" element-modifier="inputValModifier"
+                        ng-model="ctrl.esppOptions.offeringPeriodId"
+                        ng-change="ctrl.updatePurchasePeriods()">
+                    <option ng-repeat="op in ctrl.esppOptions.offeringPeriods" value="{{op.offeringPeriodId}}">{{op.offeringPeriodNumber + ' - ' + op.beginDate + ' - ' + op.endDate}}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <label class="control-label" for="purchaseperiod">PURCHASE PERIOD</label>
+                <select name="purchaseperiod" id="purchaseperiod" class="form-control input-sm" element-modifier="inputValModifier"
+                        ng-model="ctrl.esppOptions.purchasePeriodId"
+                        ng-change="ctrl.updateMasterPurchases()">
+                    <option ng-repeat="pp in ctrl.esppOptions.purchasePeriods" value="{{pp.purchasePeriodId}}">{{pp.purchasePeriodNum + ' - ' + pp.beginDate + ' - ' + pp.endDate}}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="row" ng-show="ctrl.enableBamlExports">
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <label class="control-label" for="masterpurchase">MASTER PURCHASE</label>
+                <select name="masterpurchase" id="masterpurchase" class="form-control input-sm" element-modifier="inputValModifier"
+                        ng-model="ctrl.esppOptions.masterPurchaseId">
+                    <option ng-repeat="mp in ctrl.esppOptions.masterPurchases" value="{{mp.masterPurchaseId}}">{{mp.purchaseDate + ' - ' + mp.masterPurchaseId}}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-12">
+        <div class="form form-group">
+            <p>Deliver Files To:</p>
+            <div class="radio radio-primary">
+                <input type="radio" id="broker" name="broker" ng-model="ctrl.deliverTo" value="K">
+                <label class="control-label" for="broker">Broker</label>
+            </div>
+            <div class="radio radio-primary">
+                <input type="radio" id="issuer" name="issuer" ng-model="ctrl.deliverTo" value="E">
+                <label class="control-label" for="issuer">Issuer</label>
+            </div>
+            <div class="radio radio-primary">
+                <input type="radio" id="both" name="both" ng-model="ctrl.deliverTo" value="B">
+                <label class="control-label" for="both">Both Broker and Issuer</label>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-12" ng-show="!ctrl.enableBamlExports">
+        <div class="form form-group">
+            <div class="checkbox checkbox-primary">
+                <input type="checkbox" id="includePrevious" ng-model="ctrl.includePrevious">
+                <label class="control-label" for="includePrevious">Include previously sent records</label>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-if="ctrl.loadcomplete && ctrl.esppOptions.offeringPeriodId && ctrl.esppOptions.purchasePeriodId && (ctrl.esppOptions.masterPurchaseId || !ctrl.enableBamlExports)" ng-click="ctrl.ok()">
+        Submit
+    </button>
+    <button class="btn btn-primary" type="button" ng-click="ctrl.cancel()">
+        Cancel
+    </button>
+</div>

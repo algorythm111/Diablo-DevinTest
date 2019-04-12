@@ -1,0 +1,83 @@
+﻿(function() {
+
+    angular
+   .module("admin.comms")
+   .config(routeConfig);
+
+    routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
+    function routeConfig($stateProvider, $urlRouterProvider) {
+
+        // default route
+        $urlRouterProvider.when("", "DocumentLibrary");
+
+        // OGC routing
+        $stateProvider.state("OnlineGrantCommunications", {
+            url: "/OGC",
+            templateUrl: "/EM/Areas/Administration/Angular/Communications/OnlineGrantCommunications/admin.comms.tmpl.ogcMain.html",
+            controller: "ogcMainController as ctrl",
+            onEnter: function () {
+                currentContext.set('ADMINISTRATION.COMMUNICATIONS.ONLINEGRANTCOMMUNICATIONS');
+            }
+        });
+
+        // Notification routing
+        $stateProvider.state("NotificationCenter", {
+            url: "/NotificationCenter",
+            templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.notificationMain.html",
+            onEnter: function () {
+                currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER');
+            }
+        });
+
+        $stateProvider.state("NotificationCenter.Dashboard", {
+            url: "/Dashboard",
+            views: {
+                "main@NotificationCenter": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.dashboard.html",
+                    controller: "notificationDashboardController as ctrl"
+                }
+            },
+            onEnter: function () {
+                currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER');
+            }
+        });
+
+        $stateProvider.state("NotificationCenter.CustomNotifications", {
+            url: "/CustomNotifications",
+            views: {
+                "main@NotificationCenter" : {
+                    templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.customNotifications.html",
+                    controller: "customNotificationsController as ctrl"
+                }
+            }
+        });
+
+        // Document Library routing
+        $stateProvider.state("DocumentLibrary", {
+            url: "/DocumentLibrary",
+            templateUrl: "/EM/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.tmpl.docList.html",
+            controller: "docLibraryCtrl as ctrl",
+            onEnter: function () {
+                currentContext.set('ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY');
+            }
+        });
+
+        $stateProvider.state("DocumentLibrary.Details", {
+            url: "/Details/:id",
+            views: {
+                "docLibMain@DocumentLibrary": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.tmpl.docDetails.html",
+                    controller: "docDetailCtrl as ctrl",
+                    resolve: {
+                        documentId: ["$stateParams", function ($stateParams) {
+                            return $stateParams.id;
+                        }]
+                    }
+                }
+            }
+        });
+
+
+    }
+
+})();

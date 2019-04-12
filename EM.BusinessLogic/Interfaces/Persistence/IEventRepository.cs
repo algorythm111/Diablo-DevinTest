@@ -1,0 +1,26 @@
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Transactions;
+using EM.BusinessLogic.Transactions.Enums;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
+{
+    public interface IEventRepository
+    {
+        //ProcessInterimAward GetRestrictedAwards(int companyId, string taxEventTypeCode, string processingType);
+        ProcessInterimAward GetRestrictedAwards(int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters);
+
+        ISaveAwardsProcessingResult ProcessRestrictedAwards(int companyId, int userId, ProcessInterimSelectedAward processAward);
+
+        ProcessAwardOptions GetRestictedAwardOptions(int companyId);
+        ISaveResult DeleteTaxableEvents(int companyId, int userId, int taxableEventId);
+
+        ProcessInterimPerformanceAward GetPerformanceAwards(int companyId, int userId, ProcessPerfAwardFilters perfAwardFilters);
+
+        ISavePerformanceEventsProcessingResult ProcessPerformanceEvents(ProcessInterimPerformanceAward processAward,
+            PerformanceEventType performanceEventType, PerformanceAwardType? performanceAwardType, int companyId,
+            int userId, decimal? performanceFactor = 100);
+
+        ProcessPerformanceAwardOptions GetPerformanceAwardOptions(int companyId);
+    }
+}

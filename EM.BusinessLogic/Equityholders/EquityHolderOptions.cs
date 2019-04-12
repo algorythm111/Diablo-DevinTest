@@ -1,0 +1,55 @@
+﻿using System.Collections.Generic;
+using EM.BusinessLogic.Taxes;
+
+namespace EM.BusinessLogic.Equityholders
+{
+    public class EquityHolderOptions
+    {
+        public EquityHolderOptions()
+        {
+            Citizenship = new Dictionary<int, string>();
+            ExpatriateTaxStatuses = new Dictionary<int, string>();
+            CompensationSources = new Dictionary<int, string>();
+            ExerciseTaxTreatments = new Dictionary<int, string>();
+            HomeCountries = new Dictionary<int, string>();
+            HostCountries = new Dictionary<int, string>();
+            Titles = new Dictionary<int, string>();
+            TerminationTypes = new Dictionary<int, string>();
+            Departments = new Dictionary<int, string>();
+            Branches = new Dictionary<int, string>();
+            Sections = new Dictionary<int, string>();
+            Subsidiaries = new Dictionary<int, string>();
+            TaxEntities = new Dictionary<int, string>();
+            ExperienceGroups = new Dictionary<int, string>();
+            Relationships = new Dictionary<string, string>();
+            SecurityHolderCategories = new Dictionary<int, string>();
+            Statuses = new Dictionary<string, string>();
+            AddressStates = new Dictionary<int, string>();
+            AddressDistricts = new Dictionary<int, string>();
+            AddressCountries = new Dictionary<int, string>();
+            UserCodes = new Dictionary<int, string>();
+        }
+
+        public Dictionary<int, string> Citizenship { get; set; }
+        public Dictionary<int, string> ExpatriateTaxStatuses { get; set; }
+        public Dictionary<int, string> CompensationSources { get; set; }
+        public Dictionary<int, string> ExerciseTaxTreatments { get; set; }
+        public Dictionary<int, string> HomeCountries { get; set; }
+        public Dictionary<int, string> HostCountries { get; set; }
+        public Dictionary<int, string> Titles { get; set; }
+        public Dictionary<int, string> TerminationTypes { get; set; }
+        public Dictionary<int, string> Departments { get; set; }
+        public Dictionary<int, string> Branches { get; set; }
+        public Dictionary<int, string> Sections { get; set; }
+        public Dictionary<int, string> Subsidiaries { get; set; }
+        public Dictionary<int, string> TaxEntities { get; set; }
+        public Dictionary<int, string> ExperienceGroups { get; set; }
+        public Dictionary<string, string> Relationships { get; set; }
+        public Dictionary<int, string> SecurityHolderCategories { get; set; }
+        public Dictionary<string, string> Statuses { get; set; }
+        public Dictionary<int, string> AddressStates { get; set; }
+        public Dictionary<int, string> AddressDistricts { get; set; }
+        public Dictionary<int, string> AddressCountries { get; set; }
+        public Dictionary<int, string> UserCodes { get; set; }
+    }
+}

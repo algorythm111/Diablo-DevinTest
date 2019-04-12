@@ -1,0 +1,37 @@
+﻿
+        <div class="row">
+            <div class="col-sm-4 col-sm-offset-8">
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+
+                            <label class="control-label" for="startDate">START DATE</label>
+                            <date-picker-input date-model="ctrl.startDate" input-name="startDate" input-id="startDate"></date-picker-input>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="endDate">END DATE</label>
+                            <date-picker-input date-model="ctrl.endDate" input-name="endDate" input-id="endDate"></date-picker-input>
+                        </div>
+                    </div>
+                    <div class="col-sm-3 align-center">
+                        <div class="form-group">
+                            <label class=""></label>
+                            <button class="btn btn-primary form-control" ng-click="ctrl.getData()" ng-disabled="ctrl.inProgress">SUBMIT</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <list-page 
+                    actionlist="ctrl.actionList"
+                    columndefs="ctrl.columnDefs"
+                    datapager="ctrl.dataPager"
+                    callingDataPager="ctrl.setCallingDataPagerFn(theDirFn)"
+                    preventrowclick="true">
+                </list-page>
+            </div>
+        </div>

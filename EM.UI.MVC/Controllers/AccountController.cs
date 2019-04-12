@@ -1,0 +1,358 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Net;
+using System.Net.Http;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Mvc;
+using EM.DTO.Users;
+using EM.UI.MVC.Attributes;
+using EM.UI.MVC.Enums;
+using EM.UI.MVC.Exceptions;
+using EM.UI.MVC.Helpers;
+using EM.UI.MVC.Models.Login;
+using EM.UI.MVC.Models.Session;
+using EM.Utilities.Extensions;
+using log4net;
+
+namespace EM.UI.MVC.Controllers
+{
+    public class AccountController : BaseController
+    {
+        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<ViewResult> Login(string community, CancellationToken cancelToken)
+        {
+            log.Debug("Intializing login sequence");
+            CancellationToken disconnectedToken = Response.ClientDisconnectedToken;
+            var sourceToken = CancellationTokenSource.CreateLinkedTokenSource(cancelToken, disconnectedToken);
+            if (sourceToken.IsCancellationRequested) return View("legacyLogin");
+
+            // nuke all cookies on login page. you will be forced to login.
+            Response.ClearCookies(Request);
+
+            // invalidate any cached user sessions since we're changing something
+            var bearerCookie = HttpContext.RetrieveEncryptedCookie(CookieTypes.Access);
+            if (bearerCookie != null)
+            {
+                var bearerToken = bearerCookie.ReadEncryptedCookieValue(CookieValues.AccessToken);
+                UserCache.InvalidateUserSessionCache(bearerToken);
+            }
+
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+
+            // we need to see if we should use the "sys" look or the "new" look for the login sequence. 
+            // after the login, the database will handle if the UX is turned on/off for a role/company
+            var useNewLook = await ShouldUseNewLook();
+            if (useNewLook)
+            {
+                return View("SignIn", new LoginUserViewModel());
+            }
+
+            log.Debug("Loading login page");
+            LoginUserViewModel model = new LoginUserViewModel();
+            
+            var cssHelper = new CustomCSSHelper(api);
+            var helper = new VersionHelper(api);
+            var cssTask = cssHelper.GetCustomCSSAsync(sourceToken.Token).ConfigureAwait(false);
+            var versionTask = helper.GetVersionInfoAsync(sourceToken.Token).ConfigureAwait(false);
+            model.CustomCSS = await cssTask ?? new List<string>();
+            string backendVersion = await versionTask ?? "";
+            if (!string.IsNullOrEmpty(community)) model.CommunityReturnURL = community;
+
+            // get front end version from web.config
+            var feVersion = ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"];
+            if (string.IsNullOrEmpty(feVersion)) feVersion = "";
+            string displayVersion = string.Format("FE: {0}", feVersion) + " " + backendVersion;
+            model.VersionInfo = displayVersion;
+
+            log.Debug("Login page has loaded");
+            return View("legacyLogin", model);
+
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        [MultipleButton(Name="LoginSubmit",Argument = "Login")]
+        public async Task<ActionResult> Login(LoginUserViewModel model, string returnUrl, CancellationToken cancelToken)
+        {
+            log.Debug("Starting POST of login attempt");
+            CancellationToken disconnectedToken = Response.ClientDisconnectedToken;
+            var sourceToken = CancellationTokenSource.CreateLinkedTokenSource(cancelToken, disconnectedToken);
+            if (sourceToken.IsCancellationRequested) return RedirectToAction("Login", "Account", new { Area = "" });
+            
+            // nuke cookies before logging in
+            log.Debug("Clearing cookies");
+            Response.ClearCookies(Request);
+            var useNewLook = await ShouldUseNewLook();
+
+            if (string.IsNullOrEmpty(model.UserName) || string.IsNullOrEmpty(model.Password))
+            {
+                model.ErrorMessage = "Username and password are required.";
+                if (useNewLook)
+                {
+                    return View("SignIn", model);
+                }
+                return View("legacyLogin", model);
+            }
+
+            // invalidate any cached user sessions since we're changing something
+            log.Debug("Reading existing cookies for old bearer token");
+            var bearerCookie = HttpContext.RetrieveEncryptedCookie(CookieTypes.Access);
+            string bearerToken = "";
+            if (bearerCookie != null)
+            {
+                bearerToken = bearerCookie.ReadEncryptedCookieValue(CookieValues.AccessToken);
+                UserCache.InvalidateUserSessionCache(bearerToken);
+            }
+            log.Debug("Existing bearer token (if any) is " + bearerToken);
+
+            log.Debug("Submitting login attempt");
+            try
+            {
+                RequestNewAccessToken(model.UserName.Trim(), model.Password, model.CommunityReturnURL);
+            }
+            catch (TokenRequestException tre)
+            {
+                log.Debug("Login failed",tre);
+                if (tre.ExceptionType == TokenExceptionType.PasswordMustChange)
+                {
+                    var resetModel = new ChangePasswordViewModel();
+                    resetModel.LoginId = model.UserName.Trim().ToUpper();
+                    resetModel.CurrentPassword = model.Password;
+                    resetModel.NotificationMessage = "The password has expired and must be changed.";
+                    return View("ChangePassword", resetModel);
+                }
+
+                model.ErrorMessage = tre.Message;
+                if (useNewLook)
+                {
+                    return View("SignIn", model);
+                }
+                return View("legacyLogin", model);
+            }
+
+            // load up our UI data
+            log.Debug("Getting UI info after submitting login");
+            var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken());
+            var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui", cancelToken: sourceToken.Token).ConfigureAwait(false);
+            if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
+
+            // are we sso?
+            if (ui.Data.IsSSOEnabled)
+            {
+                log.Warn("SSO user attempted to login in the non-SSO way");
+                model.ErrorMessage = "Please contact your equity compensation administrator for instructions regarding how to access this site.";
+                if (useNewLook)
+                {
+                    return View("SignIn", model);
+                }
+                return View("legacyLogin", model);
+            }
+
+            // must our password change?
+            if (ui.Data.PasswordMustChange)
+            {
+                log.Debug("User password must change for " + UserSession.LoginId);
+                var resetModel = new ChangePasswordViewModel();
+                resetModel.LoginId = UserSession.LoginId;
+                resetModel.CurrentPassword = model.Password;
+                resetModel.NotificationMessage = "The password has expired and must be changed.";
+                return View("ChangePassword", resetModel);
+            }
+    
+            // figure out where we're going
+            var redirectHelper = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var redirectLocation = redirectHelper.DetermineRedirect(ui.Data.IsEmployeeOnly,ui.Data.UseLegacyParticipantPortal,Request,ui.Data.IsSSOEnabled,ui.Data.HasMultipleRoles,ui.Data.HasMultipleCompanies, ui.Data.IsUXFlagSet);
+            log.Debug("Login complete, redirecting...");
+            return redirectLocation;
+        }
+
+        [HttpGet]
+        public async Task<ActionResult> Logout()
+        {
+            var result = string.Empty;
+            try
+            {
+                log.Debug("Logout request received from " + UserSession.LoginId);
+                if(string.IsNullOrEmpty(UserSession.SUID)) return RedirectToAction("Login", "Account", new { Area = "" });
+                result = await LogoutResults();
+                Response.ClearCookies(Request);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unable to process logout.",ex);
+            }
+            if(!string.IsNullOrEmpty(result) && result.Equals("regular logoff")) return RedirectToAction("Login", "Account", new { Area = "" });
+            if (!string.IsNullOrEmpty(result)) return new RedirectResult(result);
+            return View("LoggedOff");
+           
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [MultipleButton(Name = "LoginSubmit", Argument = "Change")]
+        public ActionResult ChangePassword(LoginUserViewModel loginModel)
+        {
+            var model = new ChangePasswordViewModel();
+
+            if (loginModel != null)
+            {
+                model.LoginId = loginModel.UserName;
+                model.CurrentPassword = loginModel.Password;
+            }
+
+            return View("ChangePassword", model);
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public ActionResult ChangePassword()
+        {
+            var model = new ChangePasswordViewModel();
+            return View("ChangePassword", model);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        public ActionResult ChangePasswordSubmit(ChangePasswordViewModel model)
+        {
+
+            if (model.LoginId == null || model.CurrentPassword == null || model.NewPassword == null ||
+                model.NewPasswordConfirmation == null)
+            {
+                model.NotificationMessage = "Please complete all fields.";
+                return View("ChangePassword", model);
+            }
+
+            HttpStatusCode code;
+            var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken());
+            var parameters = new List<KeyValuePair<string, string>>();
+            parameters.Add(new KeyValuePair<string, string>("loginId",model.LoginId));
+            parameters.Add(new KeyValuePair<string, string>("currentPassword", model.CurrentPassword ?? ""));
+            parameters.Add(new KeyValuePair<string, string>("newPassword", model.NewPassword ?? ""));
+            parameters.Add(new KeyValuePair<string, string>("newPasswordConfirmation", model.NewPasswordConfirmation ?? ""));
+            string message = api.PutData<string>("account/password", parameters, null, out code);
+
+            var newModel = new ChangePasswordViewModel();
+            newModel.NotificationMessage = message;
+
+            newModel.ShowReturnToLogin = message == "Password successfully changed";
+
+            return View("ChangePassword", newModel);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [MultipleButton(Name = "LoginSubmit", Argument = "Forgot")]
+        public async Task<ViewResult> ForgotPassword(LoginUserViewModel model)
+        {
+            LoginUserViewModel newModel = new LoginUserViewModel();
+            var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken());
+            var helper = new VersionHelper(api);
+
+            var backendVersion = await helper.GetVersionInfoAsync();
+            var useNewLook = await ShouldUseNewLook();
+            // get front end version from web.config
+            var feVersion = ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"];
+            if (string.IsNullOrEmpty(feVersion)) feVersion = "";
+            string displayVersion = string.Format("FE: {0}", feVersion) + " " + backendVersion;
+            model.VersionInfo = displayVersion;
+
+            if (string.IsNullOrEmpty(model.UserName))
+            {
+                newModel.ErrorMessage = "Please enter your login ID";
+                if (useNewLook)
+                {
+                    return View("SignIn", model);
+                }
+                return View("legacyLogin", newModel);
+            }
+
+            try
+            {
+                HttpStatusCode code;
+                var parameters = new List<KeyValuePair<string, string>>();
+                parameters.Add(new KeyValuePair<string, string>("", model.UserName));
+                string message = api.CallMethod<string>("account/password", HttpMethod.Post, out code, parameters);
+                newModel.ErrorMessage = message;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error during password forgot action",ex);
+                newModel.ErrorMessage =
+                    "Unable to reset the password. Please contact your administrator for assistance.";
+            }
+
+            if (useNewLook)
+            {
+                return View("SignIn", newModel);
+            }
+
+            return View("legacyLogin", newModel);
+
+        }
+
+        [HttpGet]
+        public ActionResult SignInProfile()
+        {
+            return View("SignInProfile");
+        }
+
+        [HttpGet]
+        public async Task<ActionResult> SignInEmProfile()
+        {
+            log.Debug("Starting POST of login and selecting profile");
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui").ConfigureAwait(false);
+            if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
+            // figure out where we're going
+            var redirectHelper = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var redirectLocation = redirectHelper.DetermineEmRedirect(ui.Data.IsEmployeeOnly, ui.Data.UseLegacyParticipantPortal, Request, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles, ui.Data.HasMultipleCompanies, ui.Data.IsUXFlagSet);
+            log.Debug("profile selection complete ...");
+            return redirectLocation;
+        }
+
+
+        [HttpGet]
+        public ActionResult SessionTimeout()
+        {
+            var isSsoEnabled = UserSession.IsSsoEnabled;
+            return View("SessionTimeout", new SessionTimeoutViewModel { IsSsoEnabled = isSsoEnabled });
+        }
+
+
+        [HttpGet]
+        public ActionResult LoggedOff()
+        {
+            return View("LoggedOff");
+        }
+
+        private async Task<bool> ShouldUseNewLook()
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var useNewLookResponse = await api.GetDataAsync<string>("home/login");
+            if (useNewLookResponse.StatusCode != HttpStatusCode.OK || useNewLookResponse.Data == null)
+            {
+                // if we fail here, something is critically wrong. display the error page so the monitors will trigger
+                throw new ApplicationException("API offline");
+            }
+            if (useNewLookResponse.Data.ToUpper() == "Y") return true;
+            return false;
+        }
+
+        private async Task<string> LogoutResults()
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+
+            var url = await api.PostDataAsync<string>("account/logout");
+            if (url.StatusCode != HttpStatusCode.OK || url.Data == null) return string.Empty;
+            return url.Data;
+        }
+    }
+}

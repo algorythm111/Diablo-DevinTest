@@ -1,0 +1,26 @@
+﻿<!-- send notification header -->
+<div class="modal-header">
+    <h3 class="modal-title">Market Price Zero</h3>
+</div>
+
+<div class="modal-body">
+    <div class="card card-default" ng-form="rsMarketPriceZeroConfirmForm">
+        <div class="card-header grant-card-header-message">
+            {{ctrl.data.marketpriceZeroMessage}}
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div ng-repeat="marketZeroPriceDate in ctrl.marketPriceZeroDates | orderBy:marketZeroPriceDate">
+                    <div class="clearfix" ng-if="$index % 3 == 0"></div>
+                    <div class="col-sm-4">
+                        {{marketZeroPriceDate | date:'MM/dd/yyyy'}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()">OK</button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>

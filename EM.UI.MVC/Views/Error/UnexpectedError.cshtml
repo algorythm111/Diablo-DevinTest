@@ -1,0 +1,41 @@
+﻿@model EM.UI.MVC.Models.UnexpectedErrorViewModel
+
+@{
+    ViewBag.Title = "Unexpected Error";
+    Layout = "~/Views/Shared/_LegacyLayoutStaticMenu.cshtml";
+}
+
+<h2>Unexpected Error</h2>
+<b>An unexpected error has occurred. Press the Back button on your browser to continue.</b>
+
+@if (Model != null && Model.DebugEnabled)
+{
+    <p>
+        <form class="form-horizontal">
+            <div class="form-group">
+                @Html.LabelFor(x => x.Action, new { @class = "col-sm-1" })
+                <div class="col-sm-10">
+                    @Html.DisplayTextFor(x => x.Action)
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(x => x.Controller, new { @class = "col-sm-1" })
+                <div class="col-sm-10">
+                    @Html.DisplayTextFor(x => x.Controller)
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(x => x.Message, new { @class = "col-sm-1" })
+                <div class="col-sm-10">
+                    @Html.DisplayTextFor(x => x.Message)
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(x => x.StackTrace, new { @class = "col-sm-1" })
+                <div class="col-sm-10">
+                    @Html.DisplayTextFor(x => x.StackTrace)
+                </div>
+            </div>
+        </form>
+    </p>
+}

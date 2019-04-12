@@ -1,0 +1,76 @@
+﻿<div class="container" ng-form="newSecurityTransaction">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card">
+                <div class="card-heading">
+                    Stock Issue Details
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="securityIssued">SECURITY ISSUED</label>
+                                <select type="text" class="form-control input-sm" id="securityIssued"
+                                        ng-model="ctrl.newTransaction.security"
+                                        ng-options="security as security.displaySecurityName for security in ctrl.securities"
+                                        ng-change="ctrl.updateCertificateNumberFromSecurity()"
+                                        required="required"></select>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="certificatePrefix">CERTIFICATE PREFIX</label>
+                                <input type="text" class="form-control input-sm" id="certificatePrefix"
+                                       ng-model="ctrl.certificatePrefix" readonly />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="certificateNumber">CERTIFICATE NUMBER</label>
+                                <input type="number" step="1" class="form-control input-sm" id="certificateNumber"
+                                       ng-model="ctrl.newTransaction.certificateNumber" required="required" element-modifier="inputValModifier" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="issueDate">ISSUE DATE</label>
+                                <date-picker-input input-id="issueDate" input-name="issueDate" is-required="true" date-model="ctrl.newTransaction.issueDate"></date-picker-input>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="sharePrice">SHARE PRICE</label>
+                                <input type="text" class="form-control input-sm" id="sharePrice" ng-model="ctrl.newTransaction.sharePrice"
+                                       required="required" element-modifier="inputValModifier" format-numbers/>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="sharesIssued">SHARES ISSUED</label>
+                                <input type="text" class="form-control input-sm" id="sharesIssued" ng-model="ctrl.newTransaction.sharesIssued" 
+                                       required="required" element-modifier="inputValModifier" format-numbers/>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="issueType">ISSUE TYPE</label>
+                                <input type="text" class="form-control input-sm" id="issueType" ng-model="ctrl.newTransaction.issueType"
+                                       element-modifier="inputValModifier" disabled="disabled"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="comment">COMMENT</label>
+                                <input type="text" class="form-control input-sm" id="comment" ng-model="ctrl.newTransaction.comment" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

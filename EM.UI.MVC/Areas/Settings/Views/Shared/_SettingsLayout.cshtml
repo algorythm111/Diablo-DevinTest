@@ -1,0 +1,21 @@
+﻿@{
+    ViewBag.Title = string.IsNullOrEmpty(ViewBag.Title) ? "Settings" : string.Format("Settings - {0}", ViewBag.Title);
+    Layout = "~/Views/Shared/_MainBodyLayout.cshtml";
+}
+
+@section AddStyles {
+    @RenderSection("AddStyles", required: false)
+}
+@section AddHeadScripts {
+    @Styles.Render("~/Settings/css")
+    @RenderSection("AddHeadScripts", required: false)
+}
+@section AddScripts {
+    @Scripts.Render("~/bundles/js/Settings/")
+    @RenderSection("AddScripts", required: false)
+}
+
+
+@*passthrough layout rendering*@
+
+@RenderBody()

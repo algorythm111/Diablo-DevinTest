@@ -1,0 +1,22 @@
+﻿@import "Styles/_icons.scss";
+
+@import "DmStyles/styles/_ct-bootstrap-variables.scss";
+
+/*@import "_bootstrap.scss";*/
+@import "node_modules/bootstrap-sass/assets/stylesheets/_bootstrap.scss";
+
+@import "DmStyles/styles/_ct-colors";
+@import "DmStyles/styles/_ct-buttons";
+@import "DmStyles/styles/_ct-popovers";
+@import "DmStyles/styles/_ct-breadcrumbs";
+@import "DmStyles/styles/_ct-login";
+@import "DmStyles/styles/_ct-main-nav";
+@import "DmStyles/styles/_ct-projects";
+@import "DmStyles/styles/_ct-reports";
+@import "DmStyles/styles/_ct-debug";
+@import "DmStyles/styles/_ct-validation";
+@import "DmStyles/styles/_ct-file-upload";
+@import "DmStyles/styles/_ct-radiobuttons";
+@import "DmStyles/styles/_ct-checkboxes";
+@import "DmStyles/styles/ct-main"; // main after all the other CT's
+

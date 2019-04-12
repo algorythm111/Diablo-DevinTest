@@ -1,0 +1,113 @@
+﻿<div id="administration.capcontrols">
+    <div>
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8 pull-left">
+                    <h1>
+                        <!-- TODO: Make disabled gray classes-->
+                        <a class="disabled-gray">Transactions</a>
+                    </h1>
+                </div>
+            </div>
+            <!-- alerts -->
+            <div class="row static-third-row">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+        </div>
+        <div class="title-bar">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-sm-4 pull-left">
+                        <div>
+                            <!-- page name that will appear to the left of the records shown-->
+                            <h1>Cap Table Analytics</h1>
+                        </div>
+                    </div>
+                    <div class="col-sm-4 pull-right">
+                        <!-- actions -->
+                        <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container row-spacer"></div>
+        <treasure-overlay-spinner active="!ctrl.initialized">
+            <div class="row">
+                <div class="col-sm-12">
+
+                    <div ng-form="capControlsForm">
+                        <div class="row">
+                            <div class="col-sm-12">
+
+                                <div class="card card-body">
+                                    <div class="row">
+                                        <div class="col-sm-2">
+                                            <div class="form form-group">
+                                                <label for="lastDateDataTransfer">DATE/TIME OF LAST DATA TRANSFER</label>
+                                                <input id="lastDateDataTransfer" ng-model="ctrl.lastTransferDate" class="form-control input-sm" type="text" element-modifier="inputValModifier" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-2">
+                                            <div class="form form-group">
+                                                <label for="lastLogin">LAST LOGIN ID</label>
+                                                <input id="lastLogin" ng-model="ctrl.lastTransferLogin" class="form-control input-sm" type="text" element-modifier="inputValModifier" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <!-- DOWNLOAD DATASETS -->
+                                        <div class="col-sm-2">
+                                            <div class="form form-group">
+                                                <label class="control-label" for="datasetList">DOWNLOAD DATASETS</label>
+                                                <select name="datasetList" id="datasetList" class="form-control input-sm"
+                                                        ng-change="ctrl.generateDownloadGrid()"
+                                                        ng-model="ctrl.datasetSelect"
+                                                        ng-options="item.label for item in ctrl.datasetList track by item.id"></select>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-1">
+                                            <div class="form form-group">
+                                                <label></label>
+                                                <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.download()" ng-disabled="">DOWNLOAD</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="transferErrors" class="col-sm-12 container" ng-if="ctrl.transferErrorsVisible === true">
+                            <div class="detail-body">
+                                <div class="detail-item">
+                                    <div ui-grid="ctrl.errorGridOptions" class="admin-grid"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="transferSharesNotSent" class="col-sm-12 container" ng-if="ctrl.transferSharesNotSentVisible === true">
+                            <div class="detail-body">
+                                <div class="detail-item">
+                                    <div ui-grid="ctrl.sharesNotSentGridOptions" class="admin-grid"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- list-page for download data sets -->
+                        <div class="row" ng-if="ctrl.gridOptions.data.length > 0">
+                            <div class="col-sm-12">
+                                <list-page name="Records for {{ctrl.datasetSelect.label}}"
+                                           staticdata="ctrl.gridOptions.data"
+                                           columndefs="ctrl.gridOptions.columnDefs"
+                                           preventrowclick="true"
+                                           actionlist="ctrl.downloadActionList"
+                                           totalavailablerows="ctrl.downloadGridData.length"
+                                           selectedrows="ctrl.selectedRecords">
+                                </list-page>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </treasure-overlay-spinner>
+    </div>
+</div>

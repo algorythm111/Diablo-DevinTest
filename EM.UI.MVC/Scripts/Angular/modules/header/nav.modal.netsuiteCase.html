@@ -1,0 +1,18 @@
+﻿
+<div class="modal-body" ng-form="netsuiteForm">
+    <div class="col-md-12 help-modal chat-netsuite-modal">
+        <h1>
+            Enter your existing case number or leave blank for a new case or if number is unknown.
+        </h1>
+    </div>
+    <div class="col-md-12 help-modal chat-netsuite-modal">
+        <label class="control-label" for="netsuiteCaseId">SC</label>
+        <input type="text" class="form-control input-sm" id="netsuiteCaseId" ng-model="ctrl.netsuiteCaseId"
+               element-modifier="inputValModifier" maxlength="6"/>
+    </div>
+</div>
+<div class="modal-footer chat-netsuite-modal">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()">
+        BEGIN CHAT
+    </button>
+</div>

@@ -1,0 +1,50 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">New Cancellation</h3>
+    <div class="row">
+        <modal-alert class="borderless"></modal-alert>
+    </div>
+</div>
+
+<div class="card" ng-form="createNewCancellation">
+    <!--<div class="card-header">New Cancellation</div>-->
+    <div class="card-body">
+        <!--<div class="row">
+            <modal-alert class="borderless"></modal-alert>
+        </div>-->
+        <div class="row">
+            <div class="col-sm-offset-1 col-sm-9">
+                <div class="form-group">
+                    <label>CANCELLATION DATE</label>
+                    <date-picker-input input-id="newCancellationDate" input-name="cancellationDate" date-model="ctrl.cancellation.cancellationDate" date-change="ctrl.getSharesForCancellation()" is-required="true"></date-picker-input>
+
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-offset-1 col-sm-9">
+                <div class="form form-group">
+                    <label class="control-label" for="newCancellation.sharesAvailableToCancel">SHARES AVAILABLE TO CANCEL</label>
+                    <input type="number" id="newCancellation.sharesAvailableToCancel" name="sharesAvailableToCancel" class="form-control input-sm" readonly ng-model="ctrl.cancellation.availableSharesToCancel" />
+                    <i class="fa fa-spin fa-refresh" aria-hidden="true" ng-show="ctrl.loadingShareBalance"></i>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-offset-1 col-sm-9">
+
+                <div class="form-group">
+                    <label>SHARES TO CANCEL</label>
+                    <input type="number" id="newCancellation.sharesCancelled" name="sharesToCancel" class="form-control input-sm" ng-model="ctrl.cancellation.sharesCancelled" ng-disabled="ctrl.baseType === 'option'"
+                           ng-required="ctrl.baseType !== 'option'" element-modifier="inputValModifier" min="1" max="{{ctrl.cancellation.availableSharesToCancel}}" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.saveAndClose()">
+        SAVE
+    </button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">CANCEL</button>
+</div>

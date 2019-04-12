@@ -1,0 +1,246 @@
+﻿<div class="card">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-sm-4">
+                <a ui-sref="TaxItems" ui-sref-opts="{ reload: true }" class="disabled-gray">Dividends</a>
+                <i class="fa fa-angle-right disabled-gray"></i> Add New Record Date Paymetn Parameters
+            </div>
+            <div class="col-sm-8">
+                <actions-dropdown action-list="ctrl.actionsList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+            </div>
+
+        </div>
+    </div>
+    <div class="card-heading">
+        Dividend/DEU Dates
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="identifier">IDENTIFIER</label>
+                    <input type="text" class="form-control input-sm" id="identifier" ng-model="ctrl.dividend.dividendEquivalentIdentifier" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="recordDate">RECORD DATE</label>
+                    <date-picker-input input-id="recordDate" input-name="recordDate" is-required="true" date-model="ctrl.dividend.recordDate"></date-picker-input>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="paymentDate">PAYMENT/ISSUE DATE</label>
+                    <date-picker-input input-id="paymentDate" input-name="paymentDate" is-required="true" date-model="ctrl.dividend.paymentDate"></date-picker-input>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label">TYPE</label>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="DividendEquivalent" name="dividendType" value="DividendEquivalent" ng-model="ctrl.dividend.dividendType" />
+                        <label for="DividendEquivalent">DEU</label>
+                    </div>
+
+                    <div class="radio radio-primary">
+                        <input type="radio" id="Dividend" name="dividendType" value="Dividend" ng-model="ctrl.dividend.dividendType" />
+                        <label for="Dividend">Dividend</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="declarationDate">DECLARATION DATE</label>
+                    <date-picker-input input-id="declarationDate" input-name="declarationDate" is-required="true" date-model="ctrl.dividend.declarationDate"></date-picker-input>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label">APPLIES TO</label>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="appliesToSecurity" name="appliesToSecurity" value="Security" ng-model="ctrl.dividend.appliesTo" />
+                        <label for="appliesToSecurity">A Security</label>
+                    </div>
+
+                    <div class="radio radio-primary">
+                        <input type="radio" id="appliesToGrant" name="appliesToGrant" value="Grant" ng-model="ctrl.dividend.appliesTo" />
+                        <label for="appliesToGrant">Specific Grant</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <label class="form-label" for="security">SELECT SECURITY</label>
+                <select class="form-control input-sm" name="security" id="security"
+                        ng-model="ctrl.dividend.security"
+                        ng-options="security.id as security.securityName for security in ctrl.securities"></select>
+            </div>
+            <div class="col-sm-3">
+                <label class="form-label" for="plan">SELECT PLAN</label>
+                <select class="form-control input-sm" name="plan" id="plan"
+                        ng-model="ctrl.dividend.plan"
+                        ng-options="plan as plan.planName for plan in ctrl.plans"></select>
+            </div>
+            <div class="col-sm-3">
+                <label class="form-label" for="grant">SELECT GRANT</label>
+                <select class="form-control input-sm" name="grant" id="grant"
+                        ng-model="ctrl.dividend.grant"
+                        ng-options="grant as grant.grantNumber for grant in ctrl.availableGrants"></select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label">PAYMENT METHOD</label>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="stockPaymentMethod" name="stockPaymentMethod" value="Stock" ng-model="ctrl.dividend.paymentMethod" />
+                        <label for="stockPaymentMethod" class="form-label">STOCK</label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="cashPaymentMethod" name="cashPaymentMethod" value="Cash" ng-model="ctrl.dividend.paymentMethod" />
+                        <label for="cashPaymentMethod" class="form-label">CASH</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="taxableCompFMV">TAXABLE COMP FMV</label>
+                    <input type="text" class="form-control input-sm" id="taxableCompFMV" ng-model="ctrl.dividend.taxableCompFMV" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label">PAYMENT METHOD</label>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="roundDown" name="roundDown" value="Down" ng-model="ctrl.dividend.roundingRule" />
+                        <label for="roundDown" class="form-label">Down</label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="roundStandard54" name="roundStandard54" value="Standard54" ng-model="ctrl.dividend.roundingRule" />
+                        <label for="roundStandard54" class="form-label">Standard 5/4</label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="roundUp" name="roundUp" value="Up" ng-model="ctrl.dividend.roundingRule" />
+                        <label for="roundUp" class="form-label">Up</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label">CALCULATION METHOD</label>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="cashPerShareCalcMethod" name="cashPerShareCalcMethod" value="Cash Per Share" ng-model="ctrl.dividend.calculationMethod" />
+                        <label for="cashPerShareCalcMethod" class="form-label">Cash per Share</label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="rateCalcMethod" name="rateCalcMethod" value="Rate" ng-model="ctrl.dividend.calculationMethod" />
+                        <label for="rateCalcMethod" class="form-label">Rate</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="cashAmount">CASH AMOUNT</label>
+                    <input type="text" class="form-control input-sm" id="cashAmount" ng-model="ctrl.dividend.cashAmount" />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="cashAmount">RATE</label>
+                    <input type="text" class="form-control input-sm" id="rate" ng-model="ctrl.dividend.rate" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label">CALCULATION PRICE</label>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="underlyingSharesPurchasePrice" name="underlyingSharesPurchasePrice" value="Underlying Shares Purchase Price"
+                               ng-model="ctrl.dividend.calculationPrice" />
+                        <label for="underlyingSharesPurchasePrice" class="form-label">Underlying SharesPurchase Price</label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="fmvForPurchaseDate" name="fmvForPurchaseDate" value="FMV For Purchase Date" ng-model="ctrl.dividend.calculationPrice" />
+                        <label for="fmvForPurchaseDate" class="form-label">FMV for Purchase Date</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="fmvForExerciseDate">FMV FOR EXERCISE DATE</label>
+                    <input type="text" class="form-control input-sm" id="fmvForExerciseDate" ng-model="ctrl.dividend.fmvForExerciseDate" format-numbers />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label></label>
+                    <button type="button" class="btn btn-primary" ng-click="ctrl.getFmvForExerciseDate()">Get Price</button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <label class="form-label" for="deuPlan">SELECT PLAN</label>
+                <select class="form-control input-sm" name="deuPlan" id="deuPlan"
+                        ng-model="ctrl.dividend.deuPlan"
+                        ng-options="plan as plan.planName for plan in ctrl.plans"></select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <label class="form-label" for="deuGrantType">SELECT GRANT TYPE</label>
+                <select class="form-control input-sm" name="deuGrantType" id="deuGrantType"
+                        ng-model="ctrl.dividend.deuGrantType"
+                        ng-options="grantType for grantType in ctrl.grantTypes"></select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <label class="form-label" for="awardLabel">AWARD LABELS</label>
+                <select class="form-control input-sm" name="awardLabel" id="awardLabel"
+                        ng-model="ctrl.dividend.awardLabel"
+                        ng-options="awardLabel for plan in ctrl.awardLabels"></select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="grantBeginDate">GRANT BEGIN DATE</label>
+                    <date-picker-input input-id="grantBeginDate" input-name="grantBeginDate" is-required="true" date-model="ctrl.dividend.grantBeginDate"></date-picker-input>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label class="form-label" for="grantEndDate">GRANT END DATE</label>
+                    <date-picker-input input-id="grantEndDate" input-name="grantEndDate" is-required="true" date-model="ctrl.dividend.grantEndDate"></date-picker-input>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="checkbox checkbox-primary">
+                <input type="checkbox" ng-model="ctrl.dividend.calculateCashDesOnVestedOnly" id="calculateCashDesOnVestedOnly" />
+                <label for="calculateCashDesOnVestedOnly"></label>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <label class="form-label" for="cashPaymentAmountPerUnit">CASH PAYMENT AMOUNT PER UNIT</label>
+                    <input type="text" class="form-control input-sm" id="cashPaymentAmountPerUnit" ng-model="ctrl.dividend.cashPaymentAmountPerUnit" format-numbers />
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <label class="form-label" for="stockPaymentAmountPerUnit">STOCK PAYMENT AMOUNT PER UNIT</label>
+                    <input type="text" class="form-control input-sm" id="stockPaymentAmountPerUnit" ng-model="ctrl.dividend.stockPaymentAmountPerUnit" format-numbers />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
