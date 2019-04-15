@@ -74,12 +74,12 @@ namespace EM.Tests.UI.Admin.Transactions
         {
             var details1 = new GrantDetailsProfile(Driver, psum.AwardType, psum.Id, SecuredPage).Load();
             details1.SelectForCauseTerminationAction(TerminationAction.Accelerate.GetDescription());
-            Assert.AreEqual(expectedVestedBalance, details1.OutstandingSharesAsDecimal);
+            Assert.AreEqual(100 - expectedVestedBalance, details1.OutstandingSharesAsDecimal);
             GrantDetailsActions.Save();
 
             var details2 = new GrantDetailsProfile(Driver, pssm.AwardType, pssm.Id, SecuredPage).Load();
             details2.SelectForCauseTerminationAction(TerminationAction.Accelerate.GetDescription());
-            Assert.AreEqual(expectedVestedBalance, details2.OutstandingSharesAsDecimal);
+            Assert.AreEqual(100 - expectedVestedBalance, details2.OutstandingSharesAsDecimal);
             GrantDetailsActions.Save();
 
             var participantPage = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
@@ -87,13 +87,13 @@ namespace EM.Tests.UI.Admin.Transactions
             participantPage.Terminate(DiabloHelper.Date(DateTime.Now.AddDays(-5)), TermReason.ForCause.GetDescription());
 
             details1 = new GrantDetailsProfile(Driver, psum.AwardType, psum.Id, SecuredPage).Load();
-            Assert.AreEqual(100, details1.OutstandingSharesAsDecimal); // 0 ?
+            Assert.AreEqual(0, details1.OutstandingSharesAsDecimal); // 0 ?
 
             var details1v = new GrantDetailsVestingSchedule(Driver, psum.AwardType.GetDescription(), psum.Id.ToString(), SecuredPage).Load();
             Assert.AreEqual(2, details1v.ScheduleDates.Count);
 
             details2 = new GrantDetailsProfile(Driver, pssm.AwardType, pssm.Id, SecuredPage).Load();
-            Assert.AreEqual(100, details2.OutstandingSharesAsDecimal); // 0 ?
+            Assert.AreEqual(0, details2.OutstandingSharesAsDecimal); // 0 ?
 
             var details2v = new GrantDetailsVestingSchedule(Driver, pssm.AwardType.GetDescription(), pssm.Id.ToString(), SecuredPage).Load();
             Assert.AreEqual(2, details2v.ScheduleDates.Count);

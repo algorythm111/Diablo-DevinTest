@@ -18,12 +18,14 @@ namespace EM.Tests.UI.Misc
 
             Assert.True(DashboardPage.AnnouncementsWidgetDisplayed, "AnnouncementsDisplayed");
             Assert.True(DashboardPage.AnnouncementsBoxLoaded, "AnnouncementsBoxLoaded");
+            Assert.That(DashboardPage.WidgetAnnouncementMessages, Is.Not.Empty);
 
-            using (var page = DashboardPage.OpenExperienceResource())
+            // 15 Apr 2019: The Equity Management Experience link is not in Announcements anymore
+            /*using (var page = DashboardPage.OpenExperienceResource())
             {
                 page.Load();
                 Assert.That(page.Title, Does.Contain("Resource Center"));
-            }
+            }*/
         }
 
         [Test]

@@ -367,7 +367,7 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessPerformanceEvents.Load().PerformanceBanking(grantNumber, factor);
             details = grant.Open();
             var checkValue = sharesGranted * factor / 100;
-            Assert.AreEqual(sharesGranted, details.OutstandingSharesAsDecimal);
+            Assert.AreEqual(0, details.OutstandingSharesAsDecimal);
             if (type == AwardType.PNQ)
             {
                 //CompleteCycle(PerformanceEventType.PerformanceNqVesting, grantNumber, factor);

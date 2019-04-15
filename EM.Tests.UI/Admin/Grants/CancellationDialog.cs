@@ -510,7 +510,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantDetailsPage.Reload();
             Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(numSharesToCancel), "CancelledShares"); // TODO: Why not numSharesToCancel+expectedPerformanceSharesCancelled?
             Assert.That(grantDetailsPage.OutstandingSharesAsDecimal, Is.EqualTo(numSharesRemainingAfterCancellation), "OutstandingShares"); // TODO: Why not numSharesGranted-numSharesToCancel-expectedPerformanceSharesCancelled?
-            //Assert.That(grantDetailsPage.ShareBalanceAsDecimal, Is.EqualTo(numSharesGranted), "ShareBalance");
+            //Assert.That(grantDetailsPage.OutstandingSharesAsDecimal, Is.EqualTo(numSharesGranted), "ShareBalance");
 
             var performancePage = GrantDetailsTabBar.OpenPerformance();
             var cycleSegments = performancePage.CycleSegmentRows;
