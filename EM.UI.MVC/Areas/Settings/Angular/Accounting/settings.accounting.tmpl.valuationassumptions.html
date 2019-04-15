@@ -266,7 +266,7 @@
                     <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.peerGroupProfile.open, 'glyphicon-chevron-right': !ctrl.peerGroupProfile.open}"></i>
                 </uib-accordion-heading>
                 <div class="card-body">
-                    <div class="row" ng-controller="settingsAcctPeerGroupVolatilityController as ctrl">
+                    <div class="row" ng-controller="settingsAcctPeerGroupProfileController as ctrl">
                         <treasure-overlay-spinner active="!ctrl.isInitialized">
 
                             <div ng-form="forms.peerGroupProfileForm">
@@ -300,7 +300,7 @@
                                             </div>
                                         </div>
                                         <div class="row">
-                                            <accounting-list options="ctrl.peerGroupProfileGridOptions" savechanges="ctrl.saveProfileChanges" onclickfunc="ctrl.onClick" selected="ctrl.selectedTickers"></accounting-list>
+                                            <accounting-list options="ctrl.peerGroupProfileGridOptions" onclickfunc="ctrl.onClickPeerGroupProifle" rowclick="enabled" selected="ctrl.selectedTickers"></accounting-list>
                                         </div>
                                     </div>
                                 </div>

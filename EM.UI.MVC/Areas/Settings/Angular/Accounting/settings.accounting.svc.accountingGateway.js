@@ -341,6 +341,13 @@
             return deferredValue.promise;
         }
 
+        // Peer Group Volatility - detail
+        me.getPeerGroupVolatilityRateDetailPromise = function (id) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/accounting/peergroupvolatilities/:id', { id: id });
+            var detailPromise = apiResource.query().$promise;
+            return detailPromise;
+        };
+
         me.createPeerGroupVolatilityCalculationPromise = function(volatility) {
             var createPeerGroupVolatilityCalculationPromise = gatewaySvc
                 .createResource('/EM/api/accounting/peergroupvolatilities');

@@ -424,6 +424,11 @@
             return getPeerGroupVolatilityRatesPromise;
         }
 
+        me.getPeerGroupValitilityRateDetail = function(id) {
+            var promise = accountingGatewaySvc.getPeerGroupVolatilityRateDetailPromise(id);
+            return promise;
+        };
+
         me.createPeerGroupVolatilityCalculationPromise = function(volatility) {
             var createPeerGroupVolatilityCalculationPromise = accountingGatewaySvc
                 .createPeerGroupVolatilityCalculationPromise(volatility);
@@ -517,6 +522,11 @@
             var deletePromise = accountingGatewaySvc.deleteCountryRule(id);
             return deletePromise;
         }
+
+        me.getAccountingOptions = function() {
+            var accoutingOptionsPromise = accountingGatewaySvc.getAccountingOptions();
+            return accoutingOptionsPromise;
+        };
 
     }
 })();

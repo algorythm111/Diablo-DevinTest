@@ -1383,15 +1383,14 @@ namespace EM.Entities.Repositories
             }
 
 
-            var entity =
-                context.EMS_PEER_GROUP_VOL_CALC.Where(x => x.PEERGROUPVOLCALCID == peerGroupVolatilityId)
-                    .Select(x => new
-                    {
-                        peerGroupVolCalcId = x.PEERGROUPVOLCALCID,
-                        beginDate = x.BEGINDATE,
-                        endDate = x.ENDDATE,
-                        frequency = x.FREQUENCY
-                    }).FirstOrDefault();
+            var entity = context.EMS_PEER_GROUP_VOL_CALC.Where(x => x.PEERGROUPVOLCALCID == peerGroupVolatilityId)
+                .Select(x => new
+                {
+                    peerGroupVolCalcId = x.PEERGROUPVOLCALCID,
+                    beginDate = x.BEGINDATE,
+                    endDate = x.ENDDATE,
+                    frequency = x.FREQUENCY
+                }).FirstOrDefault();
 
             if (entity != null)
             {
@@ -1604,44 +1603,54 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => x.PEERGROUPVOLCALCID == peerGroupVolatilityId.Value);
             }
 
-            var enities = context.EMS_PEER_GROUP_VOL_CALC.AsExpandable().Where(predicate).Select(
-                x => new
-                {
-                    PeerGroupVolatilityId = x.PEERGROUPVOLCALCID,
-                    CalculationStartDate = x.BEGINDATE,
-                    CalculationEndDate = x.ENDDATE,
-                    DurationYears = x.LOOKBACKPERIOD,
-                    VolatilityCalculationFrequency = x.FREQUENCY,
-                    PeerGroupCalcTickers = x.EMS_PEER_GRP_CALC_TICKERS
-                }
-                ).OrderByDescending(x => x.CalculationEndDate);
-            foreach (var entity in enities.ToList())
+            var enities = context.EMS_PEER_GROUP_VOL_CALC.AsExpandable().Where(predicate).Select(x => new
             {
-                var peerGroupVolatility = new PeerGroupVolatility();
-                var peerGroupCalcTickers = new List<PeerGroupCalcTicker>();
-                foreach (var peerGroupCalcTicker in entity.PeerGroupCalcTickers.ToList())
+                PeerGroupVolatilityId = x.PEERGROUPVOLCALCID,
+                CalculationStartDate = x.BEGINDATE,
+                CalculationEndDate = x.ENDDATE,
+                DurationYears = x.LOOKBACKPERIOD,
+                VolatilityCalculationFrequency = x.FREQUENCY,
+                PeerGroupCalcTickers = x.EMS_PEER_GRP_CALC_TICKERS
+            }).OrderByDescending(x => x.CalculationEndDate);
+
+            var materializedEntities = enities.ToList();
+
+            materializedEntities.ForEach(entity =>
+            {
+                var peerGroupVolatility = new PeerGroupVolatility
                 {
-                    var ticker = new PeerGroupCalcTicker();
-                    ticker.TickerSymbol = peerGroupCalcTicker.EMS_PEER_GROUP_TICKERS.TICKERSYMBOL;
-                    ticker.TickerName = peerGroupCalcTicker.EMS_PEER_GROUP_TICKERS.TICKERNAME;
-                    ticker.PeriodVolatility = peerGroupCalcTicker.PERIODVOLATILITY;
-                    ticker.TickerWeightingPercent = peerGroupCalcTicker.TICKERWEIGHTINGPERCENT;
-                    ticker.PriceDate =
-                        context.EMS_PEER_GROUP_TICKER_PRICES.Where(
-                            x =>
-                                x.PEERGROUPTICKERID == peerGroupCalcTicker.PEERGROUPTICKERID &&
-                                x.PRICEDATE >= entity.CalculationStartDate).Min(x => (DateTime?)x.PRICEDATE);
-                    peerGroupCalcTickers.Add(ticker);
+                    Id = entity.PeerGroupVolatilityId.ToInt(),
+                    CalculationStartDate = entity.CalculationStartDate.Date,
+                    CalculationEndDate = entity.CalculationEndDate.Date,
+                    DurationYears = entity.DurationYears,
+                    Frequency = translator.TranslateVolatilityCalculationFrequency(entity.VolatilityCalculationFrequency),
+                };
+
+                var calcTickersEntites = entity.PeerGroupCalcTickers.ToList();
+
+                if (peerGroupVolatilityId.HasValue)
+                {
+                    var peerGroupCalcTickers = new List<PeerGroupCalcTicker>();
+                    calcTickersEntites.ForEach(peerGroupCalcTicker =>
+                    {
+                        var ticker = new PeerGroupCalcTicker
+                        {
+                            TickerSymbol = peerGroupCalcTicker.EMS_PEER_GROUP_TICKERS.TICKERSYMBOL,
+                            TickerName = peerGroupCalcTicker.EMS_PEER_GROUP_TICKERS.TICKERNAME,
+                            PeriodVolatility = peerGroupCalcTicker.PERIODVOLATILITY,
+                            TickerWeightingPercent = peerGroupCalcTicker.TICKERWEIGHTINGPERCENT,
+                            PriceDate = context.EMS_PEER_GROUP_TICKER_PRICES
+                                .Where(x => x.PEERGROUPTICKERID == peerGroupCalcTicker.PEERGROUPTICKERID &&
+                                            x.PRICEDATE >= entity.CalculationStartDate)
+                                .Min(x => (DateTime?) x.PRICEDATE)
+                        };
+                        peerGroupCalcTickers.Add(ticker);
+                    });
+                    peerGroupVolatility.PeerGroupTickers = peerGroupCalcTickers;
                 }
-                peerGroupVolatility.Id = entity.PeerGroupVolatilityId.ToInt();
-                peerGroupVolatility.CalculationStartDate = entity.CalculationStartDate.Date;
-                peerGroupVolatility.CalculationEndDate = entity.CalculationEndDate.Date;
-                peerGroupVolatility.DurationYears = entity.DurationYears;
-                peerGroupVolatility.Frequency = translator.TranslateVolatilityCalculationFrequency(entity.VolatilityCalculationFrequency);
-                peerGroupVolatility.PeerGroupTickers = peerGroupCalcTickers;
-                peerGroupVolatility.WeightedAverageVolatility = peerGroupVolatility.CalculateWeightedAverageVolatility();
+                peerGroupVolatility.WeightedAverageVolatility = calcTickersEntites.Sum(a => Math.Round(a.PERIODVOLATILITY * a.TICKERWEIGHTINGPERCENT / 100, 6));
                 peerGroupVoalatilityList.Add(peerGroupVolatility);
-            }
+            });
             return peerGroupVoalatilityList;
         }
 

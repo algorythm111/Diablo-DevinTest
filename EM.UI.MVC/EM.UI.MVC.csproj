@@ -488,6 +488,9 @@
     <Content Include="Areas\Administration\Angular\Transactions\PnqVestingEvents\admin.transactions.svc.pnqVestEventService.js" />
     <Content Include="Areas\Administration\Angular\Transactions\PnqVestingEvents\admin.transactions.tmpl.pnqVestEventMain.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newConversion.issuanceDetails.js" />
+    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupprofile.js" />
+    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupProfileDetails.js" />
+    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.peergroupprofile.html" />
     <Content Include="Scripts\Angular\modules\util\util.filter.percentage.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedcapital.module.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.SeedCapSecurityTransactionsDetail.js" />

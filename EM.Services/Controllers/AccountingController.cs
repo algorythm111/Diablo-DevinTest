@@ -688,6 +688,22 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// get peer group volatility detail
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("peergroupvolatilities/{id}")]
+        [ResponseType(typeof(PeerGroupVolatilityDTO))]
+        public HttpResponseMessage GetPeerGroupVolatilityDetail(int id)
+        {
+
+            var bo = _accountingRepository.GetPeerGroupVolatility(SessionVars.CompanyID, id);
+            var dto = Mapper.Map<PeerGroupVolatilityDTO>(bo);
+            return Request.CreateResponse(dto);
+        }
+
+        /// <summary>
         /// Delete peer group volatility calculation
         /// </summary>
         /// <param name="id"></param>

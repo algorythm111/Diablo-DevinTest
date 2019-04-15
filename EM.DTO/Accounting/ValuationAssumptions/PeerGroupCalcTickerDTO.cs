@@ -12,5 +12,6 @@ namespace EM.DTO.Accounting.ValuationAssumptions
         public decimal? TickerWeightingPercent { get; set; }
         public decimal? PeriodVolatility { get; set; }
         public DateTime? PriceDate { get; set; }
+        public decimal WeightedVolatility { get; set; }
     }
 }

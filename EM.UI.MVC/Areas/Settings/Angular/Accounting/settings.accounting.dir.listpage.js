@@ -27,8 +27,8 @@
             vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
             // wire up the link to the detail page
-            $scope.onClick = function (row, $event) {
-                if (angular.isDefined(vm.onclickfunc)) {
+            $scope.onClick = function (row) {
+                if (angular.isDefined(vm.onclickfunc) && vm.gridOptions.allowRowClick) {
                     vm.onclickfunc()(row.entity);
                 }
             }
@@ -100,6 +100,14 @@
 
             vm.gridOptions.onRegisterApi = function(gridApi) {
                 $scope.gridApi = gridApi;
+
+                if (vm.gridOptions.allowCheckboxRemoval) {
+                    vm.gridOptions.isRowSelectable = function (row) {
+                        return !row.entity.isCheckboxRemoved;
+                    };
+                    $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.OPTIONS);
+                }
+
                 gridApi.edit.on.afterCellEdit($scope,
                     function (rowEntity, colDef, newValue, oldValue) {
                         //FIXME: temporarily using timeout get the correct validation status

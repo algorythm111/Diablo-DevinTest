@@ -1,0 +1,50 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Peer Group Profile</h3>
+    <div class="row">
+        <modal-alert class="borderless"></modal-alert>
+    </div>
+</div>
+
+<div class="card" ng-form="updatePeerGroupProfileForm">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-offset-1 col-sm-9">
+                <div class="form-group">
+                    <label class="control-label" for="ticker">TICKER</label>
+                    <input type="text" name="ticker" id="ticker" class="form-control input-sm" readonly ng-value="ctrl.pgp.tickerSymbol" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-offset-1 col-sm-9">
+                <div class="form form-group">
+                    <label class="control-label" for="stockExchange">COMPANY NAME</label>
+                    <input type="text" id="stockExchange" name="stockExchange" class="form-control input-sm" readonly ng-value="ctrl.pgp.companyName" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-offset-1 col-sm-9">
+                <div class="form form-group">
+                    <label class="control-label" for="stockExchange">STOCK EXCHANGE</label>
+                    <input type="text" id="stockExchange" name="stockExchange" class="form-control input-sm" readonly ng-value="ctrl.pgp.stockExchange" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-offset-1 col-sm-9">
+                <div class="form-group">
+                    <label>WEIGHTING PERCENT</label>
+                    <input type="number" id="tickerWeightingPercent" name="tickerWeightingPercent" class="form-control input-sm" ng-model="ctrl.pgp.tickerWeightingPercent" required element-modifier="inputValModifier" min="0" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.saveAndClose()">
+        SAVE
+    </button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">CANCEL</button>
+</div>

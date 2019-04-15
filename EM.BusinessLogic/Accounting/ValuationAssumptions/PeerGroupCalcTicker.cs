@@ -19,6 +19,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public decimal? TickerWeightingPercent{ get; set; }
         public decimal? PeriodVolatility{ get; set; }
         public DateTime? PriceDate { get; set; }
+        public decimal WeightedVolatility => Math.Round((PeriodVolatility ?? 0) * (TickerWeightingPercent ?? 0) / 100, 6);
 
         public ISaveResult AddTicker(IAccountingRepository accountingRepository, int companyId, int userId)
         {
