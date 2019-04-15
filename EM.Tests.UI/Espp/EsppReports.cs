@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Reports.Enums;
+using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Reports.ReportLaunch;
 using EM.Tests.UI.TestBase;
@@ -47,6 +48,8 @@ namespace EM.Tests.UI.Espp
         [TestCase(35296, ReportsEnum.NameAndAddress)]
         public void EsppReportRunHandsFree(int TC, ReportsEnum reportsEnum)
         {
+            Assert.That(Db.GetActiveServices(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema), Does.Contain("BRS1").Or.Contain("BRS2").Or.Contain("BRS3").Or.Contain("BRS4"), "Batch Reporting Service is not running");
+
             var job = EsppApiClient.GetBatchJob(() => ReportsManager.RunHandsFree(reportsEnum, false, false, ""), TimeSpan.FromSeconds(10), reportsEnum.Title(), Username);
             EsppTestTemporaryEntities.QueueDisposal(c => c.DeleteBatchReportJob(job.JobId));
             job = EsppApiClient.WaitBatchJobStatus(job, "C", TimeSpan.FromMinutes(10));

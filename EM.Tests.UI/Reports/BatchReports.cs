@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Reports;
 using EM.Tests.UI.Factory;
+using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Reports;
 using EM.Tests.UI.TestBase;
@@ -133,6 +134,8 @@ namespace EM.Tests.UI.Reports
             var reportName = ReportsEnum.MarketPrices.Name();
             var batchName = GetNextName();
 
+            Assert.That(Db.GetActiveServices(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema), Does.Contain("BRS1").Or.Contain("BRS2").Or.Contain("BRS3").Or.Contain("BRS4"), "Batch Reporting Service is not running");
+
             NewBatchReport.Load();
             NewBatchReport.EnterBatchName(batchName);
             NewBatchReport.AppendJobInName.Select();
@@ -168,6 +171,8 @@ namespace EM.Tests.UI.Reports
         public void BatchReportDeleteFile_TC36258()
         {
             var reportsEnum = ReportsEnum.MarketPrices;
+
+            Assert.That(Db.GetActiveServices(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema), Does.Contain("BRS1").Or.Contain("BRS2").Or.Contain("BRS3").Or.Contain("BRS4"), "Batch Reporting Service is not running");
 
             // Save new batch report
             BatchReport batchReport = ReportFactory.CreateBatchReport(CompanyId, CompanyName, GetNextName());
