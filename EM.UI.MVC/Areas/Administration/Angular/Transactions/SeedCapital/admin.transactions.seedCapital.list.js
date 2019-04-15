@@ -113,7 +113,7 @@
 
             originalData.forEach(function(item) {
                 if (typeof item.estimatedConversionSharesToDate === "undefined") { item.estimatedConversionSharesToDate = null; } else {
-                    item.estimatedConversionSharesToDate = item.estimatedConversionSharesToDate.toFixed();
+                    item.estimatedConversionSharesToDate = Math.floor(item.estimatedConversionSharesToDate);
                 }
                 item.seedCapitalConversion.forEach(function(conversion) {
                     conversion.createdDate = new Date(conversion.createdDate);
