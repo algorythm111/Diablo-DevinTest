@@ -46,20 +46,30 @@ namespace EM.BusinessLogic.Awards
 
         public decimal ActualSharesEarned =>
             (from cycleSegment in (from cycleSegment in PerformanceCycleSegments
-                                   group cycleSegment by new { cycleSegment.VestDate }
+                    group cycleSegment by new {cycleSegment.VestDate}
                     into grp
-                                   select new
-                                   {
-                                       grp.Key.VestDate,
-                                       BankedSharesForCycle = grp.Sum(a => a.BankedSharesForCycle + a.CycleSharesCancelled)
-                                   })
-             where cycleSegment.BankedSharesForCycle > 0
-             join cancellation in CombinedCancellations on new { A = cycleSegment.VestDate } equals new { A = (DateTime?)cancellation.VestDate } into cancelJoin
-             from c in cancelJoin.DefaultIfEmpty()
-             select new
-             {
-                 ActulSharesEarnedLessCancellation = Math.Max(cycleSegment.BankedSharesForCycle - c?.Cancelled ?? 0, 0)
-             }).Sum(a => a.ActulSharesEarnedLessCancellation);
+                    select new
+                    {
+                        grp.Key.VestDate,
+                        BankedSharesForCycle = grp.Sum(a =>
+                            a.BankedSharesForCycle + (PerformanceAwardType == PerformanceAwardType.Multiplier
+                                ? 0
+                                : a.CycleSharesCancelled))
+                    })
+                where cycleSegment.BankedSharesForCycle > 0
+                join cancellation in CombinedCancellations on new {A = cycleSegment.VestDate} equals new
+                {
+                    A = (DateTime?) cancellation.VestDate
+                } into cancelJoin
+                from c in cancelJoin.DefaultIfEmpty()
+                select new
+                {
+                    ActulSharesEarned =
+                        Math.Max(
+                            cycleSegment.BankedSharesForCycle - (PerformanceAwardType == PerformanceAwardType.Multiplier
+                                ? 0
+                                : c?.Cancelled ?? 0), 0)
+                }).Sum(a => a.ActulSharesEarned);
 
         public decimal NetSharesIssued => Math.Max(ActualSharesEarned - SharesWithheldForTaxes, 0);
         public string MetricName { get; set; }

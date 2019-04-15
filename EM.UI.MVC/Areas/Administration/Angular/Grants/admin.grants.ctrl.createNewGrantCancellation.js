@@ -439,15 +439,8 @@
         };
 
 
-        //save change and stay in the same page
-        vm.saveChanges = function () {
-            vm.exitSelected = false;
-            vm.persistCancellation();
-        };
-
-
         //save change and exit
-        vm.saveChangesAndExit = function () {
+        vm.ProcessCancellationsAndExit = function () {
             vm.exitSelected = true;
             vm.persistCancellation();
         };
@@ -599,13 +592,8 @@
 
         vm.actionList = [
             {
-                displayName: "Save",
-                action: vm.saveChanges,
-                safeForReadOnly: false
-            },
-            {
-                displayName: "Save & Exit",
-                action: vm.saveChangesAndExit,
+                displayName: "Process Cancellations",
+                action: vm.ProcessCancellationsAndExit,
                 safeForReadOnly: false
             },
             {
