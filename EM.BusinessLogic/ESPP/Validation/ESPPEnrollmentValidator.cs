@@ -21,7 +21,10 @@ namespace EM.BusinessLogic.ESPP.Validation
             RuleFor(x => x.OfferingPeriodId).NotEmpty();
             RuleFor(x => x.ElectionType)
                 .Must(x => x == ElectionContributionMethod.Dollar || x == ElectionContributionMethod.Percentage);
-
+            RuleFor(x => x)
+                .Must(
+                    x => IsNoActiveEnrollment(x.OfferingPeriodId, x.Equityholder.Id,validationRepository)).When(x => x.Id == 0)
+                    .WithMessage("The Participant is already enrolled ");
             RuleFor(x => x)
                 .Must(
                     x => IsNotDuplicateEnrollment(x.OfferingPeriodId, x.Equityholder.Id, x.AsOfDate, validationRepository)).When(x => x.Id == 0)
@@ -32,6 +35,10 @@ namespace EM.BusinessLogic.ESPP.Validation
         private bool IsNotDuplicateEnrollment(int offeringPeriodId, int equityholderId, DateTime enrollmentDate, IESPPValidationRepository validationRepository)
         {
             return validationRepository.IsNotDuplicateEnrollment(equityholderId, offeringPeriodId, enrollmentDate);
+        }
+        private bool IsNoActiveEnrollment(int offeringPeriodId, int equityholderId, IESPPValidationRepository validationRepository)
+        {
+            return validationRepository.IsNoActiveEnrollment(equityholderId, offeringPeriodId);
         }
 
     }

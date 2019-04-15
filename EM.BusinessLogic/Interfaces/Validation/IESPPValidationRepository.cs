@@ -17,6 +17,7 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsPlanNumberUnique(int planNumber, int companyId, int planId);
         bool IsVolatilityRateUnique(int securityId, DateTime volatilityDate, int planId, int opId, int ppId);
         bool IsNotDuplicateEnrollment(int equityholderId, int offeringPeriodId, DateTime enrollmentDate);
+        bool IsNoActiveEnrollment(int equityholderId, int offeringPeriodId);
         bool IsNotOverSingleContributionLimit(int offeringPeriodId, decimal ElectionAmount);
         bool IsPayrollDataUnique(int equityholderId, DateTime asOfDate);
         bool IsForfeitureExpPercentUnique(DateTime asofdate, int companyId, int experiencegroupId, int ppmonths);

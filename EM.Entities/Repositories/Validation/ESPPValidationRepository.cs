@@ -142,6 +142,14 @@ namespace EM.Entities.Repositories.Validation
                         x.EQUITYHOLDERID == equityholderId && x.OFFERINGPERIODID == offeringPeriodId &&
                         x.ASOFDATE == enrollmentDate).ToList().Count == 0;
         }
+        public bool IsNoActiveEnrollment(int equityholderId, int offeringPeriodId )
+        {
+            return
+                context.ESPP_EMPLOYEE_ENROLLMENTS.Where(
+                    x =>
+                        x.EQUITYHOLDERID == equityholderId && x.OFFERINGPERIODID == offeringPeriodId &&
+                        x.WITHDRAWDATE == null).ToList().Count == 0;
+        }
 
         public bool IsNotOverSingleContributionLimit(int offeringPeriodId, decimal ElectionAmount)
         {
