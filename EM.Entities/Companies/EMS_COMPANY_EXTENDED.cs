@@ -151,12 +151,6 @@ namespace EM.Entities.Companies
         public string PPT_SHOWPORTFOLIO { get; set; }
 
         [StringLength(1)]
-        public string PPT_SHOWDASHBOARD { get; set; }
-
-        [StringLength(1)]
-        public string PPT_SHOWDOCUMENTS { get; set; }
-
-        [StringLength(1)]
         public string PPT_GRANT_DETAILS_SHOW_FMV { get; set; }
 
         [StringLength(1)]
@@ -194,9 +188,6 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_ENBL_EXER { get; set; }
-
-        [StringLength(1)]
-        public string PPT_ENBL_CASHDIV { get; set; }
 
         [StringLength(1)]
         public string PPT_ENBL_EXER_MULTIGRANT { get; set; }
@@ -274,12 +265,6 @@ namespace EM.Entities.Companies
         public string PPT_PC_SOUNVESTEDVAL { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_SOEXERCISABLEVAL { get; set; }
-
-        [StringLength(1)]
-        public string PPT_PC_SOEXERCISEPEND { get; set; }
-
-        [StringLength(1)]
         public string PPT_PC_RAGRANTNUM { get; set; }
 
         [StringLength(1)]
@@ -319,12 +304,45 @@ namespace EM.Entities.Companies
         public string PPT_PC_RAUNVESTEDVAL { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_SOEXERCISEPEND { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_RARELEASABLE { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_RADEFERREDVESTED { get; set; }
 
         public string SPLASHSCREENMESSAGE { get; set; }
+
+        [StringLength(250)]
+        public string PPT_TAB_PORTFOLIO { get; set; }
+
+        [StringLength(250)]
+        public string PPT_TAB_TRANSACTIONS { get; set; }
+
+        [StringLength(250)]
+        public string PPT_TAB_SHARESOWNED { get; set; }
+
+        [StringLength(250)]
+        public string PPT_TAB_ESPP { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PRT_SHOWCANCELEDGRANTS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PRT_SHOWREPRICEDGRANTS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_ESSPPARTSUMMARY { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_OPTIONSAREXERCISE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_OPTOUTSTANDINTHEMONEY { get; set; }
+
+        [StringLength(1)]
+        public string PPT_RPT_RELEASESUMMARY { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_PAGRANTNUM { get; set; }
@@ -357,6 +375,12 @@ namespace EM.Entities.Companies
         public string PPT_PC_PAUNVESTED { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PARELEASABLE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PADEFERREDVESTED { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_PACURRMKTSHARE { get; set; }
 
         [StringLength(1)]
@@ -366,104 +390,106 @@ namespace EM.Entities.Companies
         public string PPT_PC_PAUNVESTEDVAL { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_PARELEASABLE { get; set; }
+        public string PPT_PC_SOEXERCISABLEVAL { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_PADEFERREDVESTED { get; set; }
+        public string PPT_SHOWDASHBOARD { get; set; }
 
-        //// convertible debt
-        //[StringLength(1)]
-        //public string PPT_PC_CD_ID { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_CD_ISSUEDATE { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_CD_PRINCIPAL { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_CD_INTERESTRATE { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_CD_INTERESTACCRUED { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_CD_CONVERSIONPRICE { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_CD_DISCOUNTPERCENT { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_CD_DISCOUNTPRICE { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_CD_ESTCONVERSIONSHRS { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_CD_CONVERSIONSECURITY { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_CD_CONVERTED { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_CD_CONVERSIONDATE { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_CD_MATURITYDATE { get; set; }
-        //// safe
-        //[StringLength(1)]
-        //public string PPT_PC_SF_ID { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_SF_ISSUEDATE { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_SF_PRINCIPAL { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_SF_CONVERSIONPRICE { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_SF_DISCOUNTPERCENT { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_SF_DISCOUNTPRICE { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_SF_ESTCONVERSIONSHRS { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_SF_CONVERSIONSECURITY { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_SF_CONVERTED { get; set; }
-        //[StringLength(1)]
-        //public string PPT_PC_SF_CONVERSIONDATE { get; set; }
+        [StringLength(1)]
+        public string PPT_SHOWDOCUMENTS { get; set; }
 
         [StringLength(250)]
         public string PPT_TAB_DASHBOARD { get; set; }
 
         [StringLength(250)]
-        public string PPT_TAB_PORTFOLIO { get; set; }
-
-        [StringLength(250)]
-        public string PPT_TAB_TRANSACTIONS { get; set; }
-
-        [StringLength(250)]
-        public string PPT_TAB_SHARESOWNED { get; set; }
-
-        [StringLength(250)]
-        public string PPT_TAB_ESPP { get; set; }
-
-        [StringLength(250)]
         public string PPT_TAB_DOCUMENTS { get; set; }
 
         [StringLength(1)]
-        public string PPT_PRT_SHOWCANCELEDGRANTS { get; set; }
+        public string PPT_ENBL_GRANTACCEPT { get; set; }
 
         [StringLength(1)]
-        public string PPT_PRT_SHOWREPRICEDGRANTS { get; set; }
+        public string PPT_ENBL_CASHDIV { get; set; }
 
-        [StringLength(1)]
-        public string PPT_RPT_ESSPPARTSUMMARY { get; set; }
-
-        [StringLength(1)]
-        public string PPT_RPT_OPTIONSAREXERCISE { get; set; }
-
-        [StringLength(1)]
-        public string PPT_RPT_OPTOUTSTANDINTHEMONEY { get; set; }
-
-        [StringLength(1)]
-        public string PPT_RPT_RELEASESUMMARY { get; set; }
+        [StringLength(10)]
+        public string NETSUITECASENUMBER { get; set; }
 
         [StringLength(10)]
         public string EMDEFAULTREPORTTYPE { get; set; }
-        
+
         [StringLength(10)]
         public string ESPPDEFAULTREPORTTYPE { get; set; }
 
         [StringLength(1)]
         public string HIDEINTERACTIVE { get; set; }
+        // convertible debt
+        [StringLength(1)]
+        public string PPT_PC_CD_ID { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_ISSUEDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_PRINCIPAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_INTERESTRATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_INTERESTACCRUED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_CONVERSIONPRICE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_DISCOUNTPERCENT { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_DISCOUNTPRICE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_ESTCONVERSIONSHRS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_CONVERSIONSECURITY { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_CONVERTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_CONVERSIONDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_CD_MATURITYDATE { get; set; }
+        // safe
+        [StringLength(1)]
+        public string PPT_PC_SF_ID { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SF_ISSUEDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SF_PRINCIPAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SF_CONVERSIONPRICE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SF_DISCOUNTPERCENT { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SF_DISCOUNTPRICE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SF_ESTCONVERSIONSHRS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SF_CONVERSIONSECURITY { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SF_CONVERTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SF_CONVERSIONDATE { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

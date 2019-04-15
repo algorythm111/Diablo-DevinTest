@@ -126,7 +126,7 @@
                 me.options.exerciserule = gatewaySvc.propToArray(result.exerciseRule);
                 me.options.possiblebrokers = gatewaySvc.propToArray(result.possibleBrokers);
                 me.options.companybrokers = result.companyBrokers;
-                me.options.hasSeedCapital = false; // result.hasSeedCapital;
+                me.options.hasSeedCapital = result.hasSeedCapital;
                 me.options.useBankingForIncremental = [{
                     id: true,
                     value: "Banking  Processing Date"
