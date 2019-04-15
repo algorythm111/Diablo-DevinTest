@@ -269,7 +269,7 @@ namespace EM.Entities.Repositories
             }
 
             bool isSeedCapitalSecurityNameUnique = await this.IsSeedCapitalSecurityNameUniqueAsync(
-                seedCapital.CompanyId, seedCapital.SecurityName, token);
+                seedCapital.Id, seedCapital.CompanyId, seedCapital.SecurityName, token);
 
             if (!isSeedCapitalSecurityNameUnique) {
                 result.Errors.Add($"Seed Capital Security Name '{seedCapital.SecurityName}' " +
@@ -756,17 +756,23 @@ namespace EM.Entities.Repositories
         /// Checks the specified Seed Capital security name for uniqueness in the database. The security name
         /// must be unique to the company.
         /// </summary>
+        /// <param name="excludeSeedCapitalId">An <see cref="int?"/> value representing the seed capital Id of a record to exclude when checking for unique names (this should be the Id of the record being updated in the case of an update).</param>
         /// <param name="companyId">An <see cref="int"/> value representing the company ID.</param>
         /// <param name="securityName">A <see cref="string"/> value representing the desired security name being 
         /// checked for uniqueness.</param>
         /// <returns>A <see cref="bool"/> indicating whether <paramref name="securityName"/> is unique with respect
         /// to <paramref name="companyId"/>.</returns>
-        private async Task<bool> IsSeedCapitalSecurityNameUniqueAsync(int companyId, string securityName, CancellationToken token)
+        private async Task<bool> IsSeedCapitalSecurityNameUniqueAsync(int? excludeSeedCapitalId, int companyId, string securityName, CancellationToken token)
         {
-            bool isNameInUse = await context.SeedCapital.AsNoTracking()
-                .Where(sc => sc.CompanyId == companyId && sc.SecurityName.ToLower() == securityName.ToLower())
-                .AnyAsync(token);
+            IQueryable<EmsSeedCapital> qNames = context.SeedCapital.AsNoTracking()
+                .Where(sc => sc.CompanyId == companyId && sc.SecurityName.ToLower() == securityName.ToLower());
 
+            if (excludeSeedCapitalId.HasValue)
+            {
+                qNames = qNames.Where(sc => sc.Id != excludeSeedCapitalId.Value);
+            }
+
+            bool isNameInUse = await qNames.AnyAsync(token);
             return !isNameInUse;
         }
 
