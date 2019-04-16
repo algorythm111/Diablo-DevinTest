@@ -367,9 +367,9 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessPerformanceEvents.Load().PerformanceBanking(grantNumber, factor);
             details = grant.Open();
             var checkValue = sharesGranted * factor / 100;
-            Assert.AreEqual(0, details.OutstandingSharesAsDecimal);
             if (type == AwardType.PNQ)
             {
+                Assert.AreEqual(sharesGranted, details.OutstandingSharesAsDecimal);
                 //CompleteCycle(PerformanceEventType.PerformanceNqVesting, grantNumber, factor);
                 ProcessPerformanceEvents.Load().PerformanceNqVesting(grantNumber);
                 details = grant.Open();
@@ -377,6 +377,7 @@ namespace EM.Tests.UI.Admin.Transactions
             }
             else
             {
+                Assert.AreEqual(0, details.OutstandingSharesAsDecimal);
                 //CompleteCycle(PerformanceEventType.VestWithRelease, grantNumber, factor);
                 ProcessPerformanceEvents.Load().VestWithReleaseBanking(grantNumber);
                 details = grant.Open();

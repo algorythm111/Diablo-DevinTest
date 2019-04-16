@@ -95,7 +95,7 @@ namespace EM.Tests.UI.Admin.Transactions.RestrictedTransactions
                 ProcessRsEventsPage.Reload().CompleteEvent(RsEventTypes.RetirementEligibility, awardNumber);
 
             // Release the award for acceptance
-            OnlineGrantCommunications.Load().ReleaseGrantsInPackageForViewing(grantPackageCode, awardNumber);
+            OnlineGrantCommunications.Reload().ReleaseGrantsInPackageForViewing(grantPackageCode, awardNumber);
 
             // Open the portal
             var account = ApiClient.GetUserAccountDetails(equityHolder.EquityHolderCode);
@@ -342,7 +342,7 @@ namespace EM.Tests.UI.Admin.Transactions.RestrictedTransactions
             ApiClient.UpdateAward(award);
 
             // Release the award for acceptance
-            OnlineGrantCommunications.Load();
+            OnlineGrantCommunications.Reload();
             OnlineGrantCommunications.ReleaseGrantsInPackageForViewing(lookup.Value, awardNumber);
 
             // Open the portal

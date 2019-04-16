@@ -481,6 +481,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
             Alert.WaitSpinning(driver);
             new Alert(driver).ExpectingSucccess().Load();
             driver.WaitForPendingRequestsAndDigestCycle(TimeSpan.FromSeconds(15));
+            driver.WaitForDiabloSpinner();
             return this;
         }
 
@@ -496,7 +497,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
             EnterTickerSymbol(ticker);
             SelectStockExchange(exchange);
             AddPeerGroupProfileTicker();
-            int rowIndex = PeerGroupProfileGrid.IndexOf(row => row[PeerGroupProfileGridColumn.Ticker] == ticker 
+            int rowIndex = PeerGroupProfileGrid.IndexOf(row => row[PeerGroupProfileGridColumn.Ticker] == ticker
                 /*&& row[PeerGroupProfileGridColumn.StockExchange] == exchange*/);
             SetPeerGroupProfileWeightingPercent(rowIndex, weightingPercent);
             return this;
@@ -535,8 +536,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
 
         public ValuationAssumptions SetPeerGroupProfileWeightingPercent(int index, decimal value)
         {
-            int columnIndex = PeerGroupProfileGrid.ColumnIndex(PeerGroupProfileGridColumn.WeightingPercent);
-            PeerGroupProfileGrid.Set(columnIndex, index, value.ToString());
+            PeerGroupProfileGrid.ClickRow(index);
+            new PeerGroupProfileModal(driver).Load().EnterTickerWeightingPercent(value).Save();
             PeerGroupProfileGrid.LogRowData();
             driver.WaitForPendingRequestsAndDigestCycle(TimeSpan.FromSeconds(15));
             PeerGroupProfileGrid.LogRowData();

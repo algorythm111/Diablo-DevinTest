@@ -109,6 +109,7 @@
     <Compile Include="Diablo\Exceptions\AlertException.cs" />
     <Compile Include="Diablo\Help\EmHelpPage.cs" />
     <Compile Include="Diablo\Reports\ReportLaunch\ReportFilterFactory.cs" />
+    <Compile Include="Diablo\Settings\Accounting\PeerGroupProfileModal.cs" />
     <Compile Include="Diablo\Settings\Accounting\RechargeDetails.cs" />
     <Compile Include="Diablo\Settings\EsppLookups\EsppLookupDetails.cs" />
     <Compile Include="Diablo\Settings\EsppLookups\EsppLookupDetailsActions.cs" />

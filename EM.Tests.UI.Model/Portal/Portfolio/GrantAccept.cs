@@ -72,21 +72,24 @@ namespace EM.Tests.UI.Model.Portal
         {
             log.Debug("Current URL: " + driver.Url);
 
-            this.PathEqual(PortalHelper.PortalPath);
-            if (fragment != null) this.FragmentEqual(fragment);
-            this.ElementDisplayed(name);
+            PathEqual(PortalHelper.PortalPath);
+            if (fragment != null)
+                FragmentEqual(fragment);
+            else
+                FragmentMatch(FRAGMENT_START);
+            ElementDisplayed(name);
 
             if (PortalHelper.IsPortalSpinnerDisplayed(driver))
             {
-                UnableToLoadMessage = "[GrandAccept] Spinner is displayed";
+                UnableToLoadMessage = "[Portal GrantAccept] Spinner is displayed";
                 return false;
             }
 
-            if (pageTitle.Text != "Accept Grant")
+            /*if (pageTitle.Text != "Accept Grant")
             {
-                UnableToLoadMessage = "[Portal GrandAccept] Title not loaded";
+                UnableToLoadMessage = "[Portal GrantAccept] Title not loaded";
                 return false;
-            }
+            }*/
 
             return true;
         }

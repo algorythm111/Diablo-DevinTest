@@ -43,7 +43,7 @@ namespace EM.Tests.UI.Portal
             var awardNumbers = awards.Select(x => x.AwardNumber);
 
             // Release Package
-            OnlineGrantCommunications.Load();
+            OnlineGrantCommunications.Reload();
             OnlineGrantCommunications.ReleaseGrantsInPackageForViewing(grantPackageCode, awardNumbers.ToArray());
 
             var portal = new PortalTest(Driver2, account);
