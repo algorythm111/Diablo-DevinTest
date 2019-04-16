@@ -31,7 +31,7 @@ namespace EM.Tests.UI.TestBase
 
         public static RemoteWebDriver Start(Browser browser, bool headlessMode = false, string downloadPath = null)
         {
-            log.Info($"Creating driver: {browser}, headless: {headlessMode}, download path: {downloadPath}");
+            log.Debug($"Creating driver: {browser}, headless: {headlessMode}, download path: {downloadPath}");
 
             RemoteWebDriver driver;
             switch (browser)
@@ -51,7 +51,7 @@ namespace EM.Tests.UI.TestBase
                 default: throw new NotSupportedException();
             }
 
-            log.Info($"Created driver: {driver.GetBrowserNameAndVersion()}, windows size: {driver.Manage().Window.Size}");
+            log.Info($"Created driver: {driver.GetBrowserNameAndVersion()}, windows size: {driver.Manage().Window.Size}, headless: {headlessMode}, download path: {downloadPath}");
 
             return driver;
         }

@@ -162,7 +162,7 @@ namespace EM.Tests.UI.TestBase
 
             try
             {
-                log.Debug(outcomeMessage);
+                log.Info(outcomeMessage);
 
                 // requires references to PresentationFramework and WindowsBase
                 log.Debug("WorkArea: " + System.Windows.SystemParameters.WorkArea);
@@ -264,7 +264,7 @@ namespace EM.Tests.UI.TestBase
 
                 if (logEntries.Any())
                 {
-                    log.Debug("SaveDotNetLogs file: " + fileName);
+                    log.Info("SaveDotNetLogs file: " + fileName);
                     Directory.CreateDirectory(Path.GetDirectoryName(fileName));
                     File.WriteAllLines(fileName, logEntries.Select(x => x.ToString()));
                     TestContext.AddTestAttachment(fileName);
@@ -350,7 +350,7 @@ namespace EM.Tests.UI.TestBase
 
                         var filename = index > 0 ?
                             Path.ChangeExtension(fileName, $"w{index}{Path.GetExtension(fileName)}") : fileName;
-                        log.Debug("SaveScreenshot file: " + filename);
+                        log.Info("SaveScreenshot file: " + filename);
                         driver.TakeScreenshot().SaveAsFile(filename, ScreenshotImageFormat.Png);
                         TestContext.AddTestAttachment(filename);
 

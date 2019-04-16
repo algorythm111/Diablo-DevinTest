@@ -4,6 +4,8 @@ using NUnit.Framework;
 using System;
 using System.Diagnostics;
 
+[assembly: LevelOfParallelism(8)]
+
 [SetUpFixture]
 public class AssemblySetup
 {

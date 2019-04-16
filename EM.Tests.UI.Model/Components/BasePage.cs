@@ -130,7 +130,7 @@ namespace EM.Tests.UI.Model.Components
                 if (this.IsLoaded)
                 {
                     LoadTime = clock.Now - start;
-                    log.Debug($"The page has been loaded in {LoadTime:ss\\.fff} seconds");
+                    log.Info($"The page has been loaded in {LoadTime:ss\\.fff} seconds");
                     return (T)this;
                 }
 
@@ -141,7 +141,7 @@ namespace EM.Tests.UI.Model.Components
             if (this.IsLoaded)
             {
                 LoadTime = clock.Now - start;
-                log.Debug($"The page has been loaded in {LoadTime:ss\\.fff} seconds");
+                log.Info($"The page has been loaded in {LoadTime:ss\\.fff} seconds");
                 return (T)this;
             }
             else
