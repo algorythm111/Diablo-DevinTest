@@ -195,7 +195,8 @@ namespace EM.Tests.UI.Admin.Grants
             ApiClient.UpdateAward(award);
 
             var awardProfilePage = new GrantDetailsProfile(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
-            Assert.That(awardProfilePage.OutstandingSharesAsDecimal, Is.EqualTo(numSharesGranted));
+            Assert.That(awardProfilePage.OutstandingSharesAsDecimal, Is.EqualTo(0), "OutstandingShares");
+            Assert.That(awardProfilePage.VestedBalanceAsDecimal, Is.EqualTo(numSharesGranted), "VestedBalance");
 
             new GrantDetailsVestingSchedule(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
             var modifyVestingScheduleModal = VestingScheduleMaintenanceActions.ModifyVestingSchedule();
@@ -203,7 +204,8 @@ namespace EM.Tests.UI.Admin.Grants
             modifyVestingScheduleModal.Save();
 
             awardProfilePage = new GrantDetailsProfile(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
-            Assert.That(awardProfilePage.OutstandingSharesAsDecimal, Is.EqualTo(numSharesGranted / 2));
+            Assert.That(awardProfilePage.OutstandingSharesAsDecimal, Is.EqualTo(numSharesGranted / 2), "OutstandingShares");
+            Assert.That(awardProfilePage.VestedBalanceAsDecimal, Is.EqualTo(numSharesGranted / 2), "VestedBalance");
         }
 
         [Priority(2)]

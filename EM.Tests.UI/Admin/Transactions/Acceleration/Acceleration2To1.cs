@@ -67,7 +67,8 @@ namespace EM.Tests.UI.Admin.Transactions
                 var expectedCancelled = performanceFactor < 100 ? award.SharesGranted * (1 - performanceFactor / 100m) : 0;
                 Assert.That(grantDetailsProfile.CancelledSharesAsDecimal, Is.EqualTo(expectedCancelled), "CancelledShares");
                 //Assert.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted - expectedCancelled), "VestedBalance");
-                Assert.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted), "VestedBalance");
+                //Assert.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted), "VestedBalance");
+                Assert.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted * performanceFactor / 100m), "VestedBalance");
             });
         }
 

@@ -50,7 +50,8 @@ namespace EM.Tests.UI.Admin.Transactions
             var expectedCanceledShares = performanceFactor < 100 ? award.SharesGranted - 0.01m * performanceFactor * award.SharesGranted : 0;
             Assert.That(grantDetailsProfile.CancelledSharesAsDecimal, Is.EqualTo(expectedCanceledShares), "CancelledShares");
             //Assert.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted - expectedCanceledShares), "VestedBalance");
-            Assert.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted), "VestedBalance");
+            //Assert.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted), "VestedBalance");
+            Assert.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted * performanceFactor / 100m), "VestedBalance");
 
             grantDetailsTransactions.Load();
             var expectedTaxableEvents = vestingTemplateName == TestData.VestingTemplateName.Cliff ? 1 : 2;

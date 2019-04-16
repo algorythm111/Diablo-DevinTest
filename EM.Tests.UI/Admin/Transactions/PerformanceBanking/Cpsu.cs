@@ -18,7 +18,7 @@ namespace EM.Tests.UI.Admin.Transactions
         // Bug 32062:UX - CPSUB and PSUB cannot be processed when grant date is Feb 28 -- not fixed as of 27/04/2018
         public void VestedRelease_TC17934()
         {
-            var date = DateTime.Now.AddMonths(-1).AddDays(-7);
+            var date = DateTime.Now.AddMonths(-2);
 
             var award = AwardFactory.CreateCPSUB(TestData.EquityHolderId.Lorgana, awardDate: date);
             award.AwardNumber = GetNextName();
@@ -34,10 +34,14 @@ namespace EM.Tests.UI.Admin.Transactions
 
             var current = Driver.CurrentWindowHandle;
             var profile = BankingCycleEvents.Open(EquityTransactionsColumns.GrantNumber, award.AwardNumber);
-            var actual = profile.OutstandingSharesAsDecimal;
+            var actualOutstanding = profile.OutstandingSharesAsDecimal;
+            var actualVested = profile.VestedBalanceAsDecimal;
+            var actualReleased = profile.VestedReleasedAsDecimal;
             Driver.Close();
             Driver.SwitchTo().Window(current);
-            Assert.AreEqual(award.SharesGranted, actual);
+            Assert.That(actualOutstanding, Is.EqualTo(0));
+            Assert.That(actualVested, Is.EqualTo(award.SharesGranted));
+            Assert.That(actualReleased, Is.EqualTo(0));
         }
     }
 }
