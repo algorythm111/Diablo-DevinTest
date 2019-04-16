@@ -177,18 +177,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             {
             }
 
-            public Alert Save()
+            public GrantDetailsCancellations ProcessCancellations()
             {
-                ClickOnAction(ActionOptions.Save);
-                Alert.WaitSpinning(driver);
-                var alert = new Alert(driver).ExpectingSucccess().Load();
-                driver.WaitForDiabloSpinner();
-                return alert;
-            }
-
-            public GrantDetailsCancellations SaveAndExit()
-            {
-                ClickOnAction(ActionOptions.SaveAndExit);
+                ClickOnAction(ActionOptions.ProcessCancellations);
                 Alert.WaitSpinning(driver);
                 new Alert(driver).ExpectingSucccess().Load();
                 driver.WaitForDiabloSpinner();

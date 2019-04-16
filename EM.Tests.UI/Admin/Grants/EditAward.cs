@@ -582,14 +582,14 @@ namespace EM.Tests.UI.Admin.Grants
             cancellationPage.ApplyPercentage(cancellationDate1, cancellationDate1, 100);
             Assert.That(cancellationPage.Items.Select(x => x.ContinueToVest), Is.All.EqualTo(0));
             Assert.That(cancellationPage.Items.Sum(x => x.Cancel), Is.EqualTo(sharesGranted));
-            cancellationPage.CancellationActions.SaveAndExit();
+            cancellationPage.CancellationActions.ProcessCancellations();
 
             grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award2.Id.ToString(), SecuredPage).Load();
             cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.ApplyPercentage(cancellationDate2, cancellationDate2, 100);
             Assert.That(cancellationPage.Items.Select(x => x.ContinueToVest), Is.All.EqualTo(0));
             Assert.That(cancellationPage.Items.Sum(x => x.Cancel), Is.EqualTo(sharesGranted));
-            cancellationPage.CancellationActions.SaveAndExit();
+            cancellationPage.CancellationActions.ProcessCancellations();
 
             var reportLaunchPage = ReportsManager.Load(ReportsEnum.OptionAwardsExpenseAccrualbyPlan);
             reportLaunchPage.SelectPeriod(PeriodType.ExactDates);

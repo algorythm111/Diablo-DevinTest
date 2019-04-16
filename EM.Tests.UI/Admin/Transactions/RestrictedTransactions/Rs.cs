@@ -320,7 +320,7 @@ namespace EM.Tests.UI.Admin.Transactions
             cancellationPage.EnterCancellationDate(DateTime.Today);
             cancellationPage.EnterEffectiveDate(DateTime.Today);
             cancellationPage.Items.Last().EnterCancel(sharesToCancel);
-            cancellationPage.CancellationActions.SaveAndExit();
+            cancellationPage.CancellationActions.ProcessCancellations();
 
             if (awardType.IsPerformance())
             {

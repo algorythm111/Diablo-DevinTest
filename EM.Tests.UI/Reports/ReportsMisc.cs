@@ -37,7 +37,7 @@ namespace EM.Tests.UI.Reports
             var newCancellationPage = awardCancellationsPage.NewCancellation();
             newCancellationPage.EnterCancellationDate(DateTime.Today);
             newCancellationPage.Items.Last().EnterCancel(cancelledShares);
-            newCancellationPage.CancellationActions.SaveAndExit();
+            newCancellationPage.CancellationActions.ProcessCancellations();
 
             var nameAddressReport = ReportsManager.Load(ReportsEnum.PortfolioStatement);
             nameAddressReport.SelectReportType(ReportResponseFormat.Html);

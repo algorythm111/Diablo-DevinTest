@@ -624,7 +624,7 @@ namespace EM.Tests.UI.Admin.Transactions
             newCancellationPage.EnterCancellationPercentage(100);
             newCancellationPage.ApplyPercentage();
             Assert.That(newCancellationPage.Items.Select(x => x.Cancel), Is.EqualTo(new[] { 0, 0, 0, sharesPerTranche }));
-            newCancellationPage.CancellationActions.SaveAndExit();
+            newCancellationPage.CancellationActions.ProcessCancellations();
             Assert.That(grantCancellationsPage.CancelledAsDecimal, Is.EqualTo(sharesPerTranche));
             Assert.That(grantCancellationsPage.OutstandingSharesAsDecimal, Is.EqualTo(0));
 

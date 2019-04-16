@@ -183,7 +183,7 @@ namespace EM.Tests.UI.Admin.Grants
                 Assert.That(cancellationPage.Items.Select(x => x.CancellationReasonEnabled), Is.All.False);
             }
             if (numSharesToCancel != 0)
-                cancellationPage.CancellationActions.SaveAndExit();
+                cancellationPage.CancellationActions.ProcessCancellations();
 
             grantDetailsPage.Reload();
             Assert.AreEqual(GrantStatus.Inactive, grantDetailsPage.GrantStatusAsEnum);
@@ -257,7 +257,7 @@ namespace EM.Tests.UI.Admin.Grants
                 Assert.That(cancellationPage.Items.Select(x => x.CancellationReasonEnabled), Is.EqualTo(new[] { false, false, false, true }));
             else
                 Assert.That(cancellationPage.Items.Select(x => x.CancellationReasonEnabled), Is.All.False);
-            cancellationPage.CancellationActions.SaveAndExit();
+            cancellationPage.CancellationActions.ProcessCancellations();
 
             grantDetailsPage.Reload();
             Assert.AreEqual(GrantStatus.Inactive, grantDetailsPage.GrantStatusAsEnum);
@@ -323,7 +323,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(cancellationPage.Items.Select(x => x.CancellationReason), Is.EqualTo(
                 new CancellationReason?[] { null, null, null, CancellationReason.Termination }));
             Assert.That(cancellationPage.Items.Select(x => x.CancellationReasonEnabled), Is.All.False);
-            cancellationPage.CancellationActions.SaveAndExit();
+            cancellationPage.CancellationActions.ProcessCancellations();
 
             grantDetailsPage.Reload();
             Assert.AreEqual(GrantStatus.Inactive, grantDetailsPage.GrantStatusAsEnum);
@@ -387,7 +387,7 @@ namespace EM.Tests.UI.Admin.Grants
                 cancellationPage.Items[2].EnterCancel(numSharesToCancel / 2);
                 cancellationPage.Items[3].EnterCancel(numSharesToCancel / 2);
             }
-            cancellationPage.CancellationActions.SaveAndExit();
+            cancellationPage.CancellationActions.ProcessCancellations();
 
             var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(numSharesToCancel).Within(1e-3));
@@ -451,7 +451,7 @@ namespace EM.Tests.UI.Admin.Grants
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.Items.Single().EnterCancel(numSharesToCancel);
             cancellationPage.Items.Single().SelectCancellationReason(CancellationReason.Performance);
-            cancellationPage.CancellationActions.Save();
+            cancellationPage.CancellationActions.ProcessCancellations();
 
             grantDetailsPage.Reload();
             Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(numSharesToCancel));
@@ -489,7 +489,7 @@ namespace EM.Tests.UI.Admin.Grants
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.Items.Single().EnterCancel(numSharesToCancel);
             cancellationPage.Items.Single().SelectCancellationReason(CancellationReason.Performance);
-            cancellationPage.CancellationActions.Save();
+            cancellationPage.CancellationActions.ProcessCancellations();
 
             if (awardType.IsBankingModel())
             {

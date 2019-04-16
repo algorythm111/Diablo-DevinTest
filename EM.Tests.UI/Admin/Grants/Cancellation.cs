@@ -1143,7 +1143,7 @@ namespace EM.Tests.UI.Admin.Grants
             var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.ApplyPercentage(cancellationDate, cancellationDate, 100);
-            cancellationPage.CancellationActions.Save();
+            cancellationPage.CancellationActions.ProcessCancellations();
 
             // Open the Cancellations page for the award and verify values in the cancellation table
             grantDetailsPage.Reload();

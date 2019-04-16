@@ -109,5 +109,6 @@
         internal static readonly string NewSeedCapitalIssuance = "NEW SEED CAPITAL ISSUANCE";
         internal static readonly string ConvertToStock = "CONVERT TO STOCK";
         internal static readonly string ReverseConversion = "REVERSE CONVERSION";
+        internal static readonly string ProcessCancellations = "PROCESS CANCELLATIONS";
     }
 }
