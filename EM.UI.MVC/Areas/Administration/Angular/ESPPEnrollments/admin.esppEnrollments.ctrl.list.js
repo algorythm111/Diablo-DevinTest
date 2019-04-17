@@ -20,7 +20,7 @@
         var filterOptionsObj = [];
         filterOptionsObj.push(
             { id: 'electionType', value: ['Percent', 'Dollar', 'LumpSum', 'Withdrawn', 'Suspend', 'Refund'] },
-            { id: 'enrollmentType', value: ['Initial', 'Change Payroll', 'Change LumpSum', 'Withdrawn', 'Suspend', 'Refund'] }
+            { id: 'enrollmentType', value: ['Enrollment Period Change', 'Change Payroll', 'Change LumpSum', 'Withdrawn', 'Suspend', 'Refund'] }
             );
         defer.resolve(filterOptionsObj);
 
