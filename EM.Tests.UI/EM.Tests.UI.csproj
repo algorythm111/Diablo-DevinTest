@@ -357,6 +357,7 @@
     <Compile Include="Misc\TemporaryCompany\HideParticipantId.cs" />
     <Compile Include="Misc\TemporaryCompany\PeerGroupVolatilityTests.cs" />
     <Compile Include="Misc\TemporaryCompany\SuspendedCompany.cs" />
+    <Compile Include="Misc\TemporaryCompany\TemporaryCompanyReports.cs" />
     <Compile Include="Portal2\Account\AccountTests.cs" />
     <Compile Include="Portal2\Header\CsrTests.cs" />
     <Compile Include="Portal2\Pages.cs" />
