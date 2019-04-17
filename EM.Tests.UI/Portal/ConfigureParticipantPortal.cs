@@ -16,6 +16,7 @@ using EM.BusinessLogic.Taxes;
 
 namespace EM.Tests.UI.Portal
 {
+    [Category(TestCategory.NonTdaPortal)]
     public class ConfigureParticipantPortal : BaseDiabloTempCompanyTest
     {
         Security security;

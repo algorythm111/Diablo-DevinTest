@@ -18,6 +18,7 @@ using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 
 namespace EM.Tests.UI.Portal
 {
+    [Category(TestCategory.NonTdaPortal)]
     public class GrantAcceptExercise : BaseDiabloTest
     {
         private StockIncentivePlan plan;

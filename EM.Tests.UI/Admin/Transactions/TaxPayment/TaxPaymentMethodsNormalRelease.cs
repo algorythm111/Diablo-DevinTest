@@ -135,6 +135,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
         }
 
         [Priority(2)]
+        [Category(TestCategory.NonTdaPortal)]
         [TestCase(19919, AwardType.PSSM, TaxPaymentMethod.WithholdToCover, TaxPaymentMethod.SellToCover, DuringBlackout.NoBlackout)]
         [TestCase(19920, AwardType.PSSM, TaxPaymentMethod.WithholdToCover, TaxPaymentMethod.SellToCover, DuringBlackout.Blackout)]
         [TestCase(19919, AwardType.PSSM, TaxPaymentMethod.FromAccount, TaxPaymentMethod.PayrollWithholding, DuringBlackout.NoBlackout)]

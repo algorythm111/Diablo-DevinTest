@@ -11,6 +11,7 @@ using System.Linq;
 namespace EM.Tests.UI.Portal
 {
     [Priority(2)]
+    [Category(TestCategory.NonTdaPortal)]
     public class Statements : BaseDiabloTest
     {
         private UserAccount userAccount;

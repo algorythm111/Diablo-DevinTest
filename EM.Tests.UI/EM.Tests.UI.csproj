@@ -380,7 +380,7 @@
     <Compile Include="Portal2\SetUpFixture.cs" />
     <Compile Include="Portal2\Shares\SortTests.cs" />
     <Compile Include="Portal2\Transactions\SortTests.cs" />
-    <Compile Include="Portal\AwardDetails.cs" />
+    <Compile Include="Portal\PortalAwardDetails.cs" />
     <Compile Include="Reports\ReportsMisc.cs" />
     <Compile Include="Reports\RunHandsFreeReport.cs" />
     <Compile Include="Reports\ReportCriterias.cs" />

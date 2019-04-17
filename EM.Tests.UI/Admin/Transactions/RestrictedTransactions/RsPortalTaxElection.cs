@@ -20,6 +20,7 @@ using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 
 namespace EM.Tests.UI.Admin.Transactions.RestrictedTransactions
 {
+    [Category(TestCategory.NonTdaPortal)]
     public class RsPortalTaxElection : BaseDiabloTest
     {
         [TestCase(30463, TaxPaymentMethod.WithholdToCover, false, false)]

@@ -16,7 +16,8 @@ using System.Threading.Tasks;
 
 namespace EM.Tests.UI.Portal
 {
-    public class AwardDetails : BaseDiabloTest
+    [Category(TestCategory.NonTdaPortal)]
+    public class PortalAwardDetails : BaseDiabloTest
     {
         [TestCase(AwardType.PSUB)]
         [TestCase(AwardType.PSSM)]

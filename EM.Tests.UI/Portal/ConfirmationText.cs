@@ -14,6 +14,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Portal
 {
+    [Category(TestCategory.NonTdaPortal)]
     public class ConfirmationText : BaseDiabloTest
     {
         EquityHolder equityHolder;

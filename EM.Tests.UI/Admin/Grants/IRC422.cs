@@ -418,6 +418,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(row[Column.GrantType], Is.EqualTo(AwardType.ISO.GetDescription()));
         }
 
+        [Category(TestCategory.NonTdaPortal)]
         [TestCase(31254, false)]
         [TestCase(32855, true)]
         [Priority(2)]

@@ -107,6 +107,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
         }
 
         [Priority(2)]
+        [Category(TestCategory.NonTdaPortal)]
         [TestCase(19917, AwardType.PSUM, TaxPaymentMethod.WithholdToCover, TaxPaymentMethod.SellToCover, DuringBlackout.NoBlackout)]
         [TestCase(19918, AwardType.PSUM, TaxPaymentMethod.WithholdToCover, TaxPaymentMethod.SellToCover, DuringBlackout.Blackout)]
         [TestCase(19917, AwardType.PSUM, TaxPaymentMethod.FromAccount, TaxPaymentMethod.PayrollWithholding, DuringBlackout.NoBlackout)]
@@ -186,6 +187,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
         }
 
         [Priority(2)]
+        [Category(TestCategory.NonTdaPortal)]
         [TestCase(19973, AwardType.RSA, TaxPaymentMethod.WithholdToCover, TaxPaymentMethod.SellToCover, DuringBlackout.NoBlackout)]
         [TestCase(19974, AwardType.RSA, TaxPaymentMethod.WithholdToCover, TaxPaymentMethod.SellToCover, DuringBlackout.Blackout)]
         [TestCase(19973, AwardType.RSA, TaxPaymentMethod.FromAccount, TaxPaymentMethod.PayrollWithholding, DuringBlackout.NoBlackout)]
@@ -247,6 +249,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
         }
 
         [Priority(2)]
+        [Category(TestCategory.NonTdaPortal)]
         [TestCase(20029, AwardType.RSU, TaxPaymentMethod.WithholdToCover, TaxPaymentMethod.SellToCover, DuringBlackout.NoBlackout)]
         [TestCase(20030, AwardType.RSU, TaxPaymentMethod.WithholdToCover, TaxPaymentMethod.SellToCover, DuringBlackout.Blackout)]
         [TestCase(20029, AwardType.RSU, TaxPaymentMethod.FromAccount, TaxPaymentMethod.PayrollWithholding, DuringBlackout.NoBlackout)]
@@ -309,6 +312,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
         }
 
         [Priority(1)]
+        [Category(TestCategory.NonTdaPortal)]
         [TestCase(20057, AwardType.RSU, TaxPaymentMethod.WithholdToCover, TaxPaymentMethod.SellToCover, DuringBlackout.NoBlackout)]
         [TestCase(20058, AwardType.RSU, TaxPaymentMethod.WithholdToCover, TaxPaymentMethod.SellToCover, DuringBlackout.Blackout)]
         [TestCase(20057, AwardType.RSU, TaxPaymentMethod.FromAccount, TaxPaymentMethod.PayrollWithholding, DuringBlackout.NoBlackout)]
@@ -372,6 +376,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
         }
 
         [Priority(2)]
+        [Category(TestCategory.NonTdaPortal)]
         [TestCase(20043, AwardType.RSU, TaxPaymentMethod.WithholdToCover, TaxPaymentMethod.SellToCover, DuringBlackout.NoBlackout)]
         [TestCase(20044, AwardType.RSU, TaxPaymentMethod.WithholdToCover, TaxPaymentMethod.SellToCover, DuringBlackout.Blackout)]
         [TestCase(20043, AwardType.RSU, TaxPaymentMethod.FromAccount, TaxPaymentMethod.PayrollWithholding, DuringBlackout.NoBlackout)]

@@ -125,6 +125,7 @@ namespace EM.Tests.UI.Admin.Communications
         // Bug 29042:UX - Public Document added on Document Library is not visible in Portal to all participants
         [Test]
         [Priority(2)]
+        [Category(TestCategory.NonTdaPortal)]
         public void DocumentLibraryAddNewPublicDocument_TC16231()
         {
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -149,6 +150,7 @@ namespace EM.Tests.UI.Admin.Communications
 
         [Test]
         [Priority(2)]
+        [Category(TestCategory.NonTdaPortal)]
         public void DocumentLibraryAddNewOgcDocument_TC16232()
         {
             var grantPackageCode = GetNextName();
@@ -183,6 +185,7 @@ namespace EM.Tests.UI.Admin.Communications
 
         [Test]
         [Priority(2)]
+        [Category(TestCategory.NonTdaPortal)]
         public void DocumentLibraryAddNewExercisePackageCodeDocument_TC16233()
         {
             var exercisePackageCode = GetNextName();
@@ -218,6 +221,7 @@ namespace EM.Tests.UI.Admin.Communications
 
         [Test]
         [Priority(2)]
+        [Category(TestCategory.NonTdaPortal)]
         public void DocumentLibraryAddNewPlanLinkedDocument_TC16234()
         {
             var exercisePackageCode = GetNextName();
@@ -251,6 +255,7 @@ namespace EM.Tests.UI.Admin.Communications
 
         [Test]
         [Priority(2)]
+        [Category(TestCategory.NonTdaPortal)]
         public void DocumentLibraryAddNewLinkedDocument_TC16235()
         {
             var exercisePackageCode = GetNextName();

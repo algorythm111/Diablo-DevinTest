@@ -8,6 +8,7 @@ using System;
 
 namespace EM.Tests.UI.Portal
 {
+    [Category(TestCategory.NonTdaPortal)]
     public class Login : BaseDiabloTest
     {
         [Priority(2)]

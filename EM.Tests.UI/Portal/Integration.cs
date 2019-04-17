@@ -13,6 +13,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Portal
 {
+    [Category(TestCategory.NonTdaPortal)]
     public class Integration : BaseDiabloTest
     {
         [Priority(1)]

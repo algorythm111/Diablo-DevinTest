@@ -170,6 +170,7 @@ namespace EM.Tests.UI.Admin.Communications
             Assert.That(viewGrantPackageModal.DocumentName, Is.EqualTo(docName));
         }
 
+        [Category(TestCategory.NonTdaPortal)]
         [TestCase(AwardType.ISO)]
         [TestCase(AwardType.NQSO)]
         [TestCase(AwardType.CSAR)]
@@ -335,6 +336,7 @@ namespace EM.Tests.UI.Admin.Communications
             Assert.That(emails, Is.Not.Empty);
         }
 
+        [Category(TestCategory.NonTdaPortal)]
         [TestCase(16226, GrantActionStatus.Accepted)]
         [TestCase(16228, GrantActionStatus.Declined)]
         [Priority(2)]
@@ -381,6 +383,7 @@ namespace EM.Tests.UI.Admin.Communications
             Assert.That(portalGrantDetails.DocumentLinkCount, Is.Positive);
         }
 
+        [Category(TestCategory.NonTdaPortal)]
         [TestCase(GrantActionStatus.Accepted)]
         [TestCase(GrantActionStatus.Declined)]
         public void ResetGrantStatus(GrantActionStatus grantActionStatus)
@@ -429,6 +432,7 @@ namespace EM.Tests.UI.Admin.Communications
         }
 
         [Test]
+        [Category(TestCategory.NonTdaPortal)]
         public void GrantShouldNotBeAvailableForAcceptanceAfterUnrelease()
         {
             var grantPackageCode = GetNextName();

@@ -20,6 +20,7 @@ namespace EM.Tests.UI.Admin.Grants
         }
 
         [Priority(1)]
+        [Category(TestCategory.NonTdaPortal)]
         [TestCase(16040, AwardType.RSP, GrantActionSetup.AcceptanceRequested, GrantActionStatus.Pending, true)]
         [TestCase(24154, AwardType.RSA, GrantActionSetup.AcceptanceRequested, GrantActionStatus.Pending, true)]
         [TestCase(24171, AwardType.RSP, GrantActionSetup.AcceptanceRequested, GrantActionStatus.Pending, true)]

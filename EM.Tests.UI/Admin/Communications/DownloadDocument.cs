@@ -88,6 +88,7 @@ namespace EM.Tests.UI.Admin.Communications
 
         [Test]
         [Priority(1)]
+        [Category(TestCategory.NonTdaPortal)]
         [Category(TestCategory.IE)]
         public void SignatureInMergedDocument_TC31843()
         {

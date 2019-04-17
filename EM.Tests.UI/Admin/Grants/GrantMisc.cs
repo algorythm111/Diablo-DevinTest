@@ -381,6 +381,7 @@ namespace EM.Tests.UI.Admin.Grants
 
         [Test]
         [Priority(1)]
+        [Category(TestCategory.NonTdaPortal)]
         public void ChangingVestingScheduleAfterAcceptanceShouldNotChangeAcceptanceDocument_TC27567()
         {
             const string fileName = "Test Acceptance Document.htm";

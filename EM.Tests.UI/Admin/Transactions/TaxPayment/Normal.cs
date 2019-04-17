@@ -11,6 +11,7 @@ using System;
 namespace EM.Tests.UI.Admin.Transactions.TaxPayment
 {
     [Priority(2)]
+    [Category(TestCategory.NonTdaPortal)]
     public class Normal : BaseDiabloTest
     {
         EquityHolder equityHolder;

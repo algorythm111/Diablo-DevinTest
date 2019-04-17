@@ -47,6 +47,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 
         [Test]
         [Priority(1)]
+        [Category(TestCategory.NonTdaPortal)]
         public void DontAllowToLogInToSuspendedCompanyPortal_TC30516()
         {
             var portal = new PortalTest(Driver2, account);
