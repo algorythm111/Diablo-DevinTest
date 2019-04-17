@@ -5459,7 +5459,7 @@ namespace EM.Entities.Repositories
             sql += "      )  as ENROLLMENTSTATUS, ";
             sql += "trunc(ele.ASOFDATE) ElectionDate, ";
             sql += "decode(ele.percentordollar, '%', ele.electionamt ||'%',  '$', '$'||ele.electionamt, 'L', ele.electionamt, null) PAYROLLAMOUNT, ";
-            sql += "ele.enrollmenttype ENROLLMENTTYPE, ele.lastmoddatetime,op.offeringperiodid ";
+            sql += "decode(ele.electiontype,'E','Enrollment Period Change', ele.enrollmenttype) ENROLLMENTTYPE, ele.lastmoddatetime,op.offeringperiodid ";
             sql += "from espp_offering_period op ";
             sql += "inner join ESPP_PLAN p  on op.esppplanid = p.esppplanid and op.companyid = " + companyId.ToString();
             sql += " inner join espp_employee_enrollment en on en.offeringperiodid = op.offeringperiodid  and en.enrollmentstatus = 'Y' ";
