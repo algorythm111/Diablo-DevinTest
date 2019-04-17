@@ -727,9 +727,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
             public AwardType AwardType => GrantType.GetValueFromDescription<AwardType>();
             public string GrantDate => grantDate.Value();
             public string SharesGranted => sharesGranted.Value();
+            public decimal SharesGrantedAsDecimal => decimal.Parse(SharesGranted);
             public string SharesPrice => sharesPrice.Value();
             public string SharesVested => sharesVested.Value();
+            public decimal SharesVestedAsDecimal => decimal.Parse(SharesVested);
             public string SharesCancelled => sharesCancelled.Value();
+            public decimal SharesCancelledAsDecimal => decimal.Parse(SharesCancelled);
             public string SharesExercisable => sharesExercisable.Value();
             public decimal SharesExercisableAsDecimal => decimal.Parse(SharesExercisable);
         }

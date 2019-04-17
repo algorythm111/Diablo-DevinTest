@@ -16,5 +16,6 @@ namespace EM.Tests.UI.TestBase
         public const string BamlOnly = "BamlOnly";
         public const string TakesLongTime = "TakesLongTime";
         public const string NonTdaPortal = "NonTdaPortal";
+        public const string NonTda = "NonTda";
     }
 }

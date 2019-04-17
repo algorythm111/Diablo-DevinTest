@@ -215,6 +215,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public string GrantDate => grantDate.Value();
         public DateTime GrantDateAsDateTime => DiabloHelper.ParseDate(GrantDate);
         public string SharesGranted => sharesGranted.Value();
+        public decimal SharesGrantedAsDecimal => GetDecimal(sharesGranted);
         public string VestingStartDate => vestingStartDate.Value();
 
         private GrantDetailsOverrides EnterExpenseAsOfDate(string value)

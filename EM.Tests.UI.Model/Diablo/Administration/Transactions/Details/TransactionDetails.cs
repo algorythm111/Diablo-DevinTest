@@ -369,7 +369,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         public string ParticipantAccountNumber => participantAccountNumber.Value();
 
         public string TotalGrantPrice => totalGrantPrice.Value();
-        public decimal TotalGrantPriceAsDecimal => decimal.Parse(TotalGrantPrice);
+        public decimal TotalGrantPriceAsDecimal => GetDecimal(totalGrantPrice);
 
         // Grant Details
         public string GrantNumber => grantNumber.Value();

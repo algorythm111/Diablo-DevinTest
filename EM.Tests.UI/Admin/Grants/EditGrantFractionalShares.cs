@@ -129,10 +129,12 @@ namespace EM.Tests.UI.Admin.Grants
         [TestCase(AwardType.RSU)]
         public void ModifyingFractionalSharesGranted(AwardType awardType)
         {
+            var oldSharesGranted = StaticRandom.GetDecimal(10, 100);
             var newSharesGranted = StaticRandom.GetDecimal(10, 100);
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id);
             award.AwardNumber = GetNextName();
+            award.SetSharesGranted(oldSharesGranted);
             award = TestTemporaryEntities.CreateAndGetAward(award);
 
             var profilePage = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
@@ -141,14 +143,20 @@ namespace EM.Tests.UI.Admin.Grants
 
             profilePage.Reload();
             if (awardType.IsOptionGrant())
-                Assert.That(profilePage.SharesGrantedAsDecimal, Is.EqualTo(newSharesGranted).Within(0.001));
+                Assert.That(profilePage.SharesGrantedAsDecimal, Is.EqualTo(newSharesGranted).Within(1e-8));
             else
-                Assert.That(profilePage.SharesGrantedAndOriginalSharesGrantedAsDecimals.First(), Is.EqualTo(newSharesGranted).Within(0.001));
+            {
+                Assert.That(profilePage.SharesGrantedAndOriginalSharesGrantedAsDecimals.First(), Is.EqualTo(newSharesGranted).Within(1e-8));
+                Assert.That(profilePage.SharesGrantedAndOriginalSharesGrantedAsDecimals.ElementAt(1), Is.EqualTo(oldSharesGranted).Within(1e-8));
+            }
+
+            var overridesPage = profilePage.TabBar.OpenOverrides();
+            Assert.That(overridesPage.SharesGrantedAsDecimal, Is.EqualTo(newSharesGranted).Within(1e-8));
 
             GrantsList.Load();
             GrantsList.FilterReset();
             GrantsList.FilterByGrantNumber(award.AwardNumber);
-            Assert.That(GrantsList.Grid.GetColumnOfDecimals(GrantsList.Column.SharesGranted).Single(), Is.EqualTo(newSharesGranted).Within(0.001));
+            Assert.That(GrantsList.Grid.GetColumnOfDecimals(GrantsList.Column.SharesGranted).Single(), Is.EqualTo(newSharesGranted).Within(1e-8));
         }
     }
 }

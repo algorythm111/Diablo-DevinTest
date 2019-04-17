@@ -90,7 +90,7 @@ namespace EM.Tests.UI.Admin.Grants
             //{
             Assume.That(grantDetailsProfile.SharesGrantedAsDecimal, Is.EqualTo(award.SharesGranted).Within(1e-8), "SharesGranted / User Story 39502: Fractional shares");
             //Assume.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted * Math.Min(1, (decimal)(performanceFactor ?? 100) / 100)).Within(1e-8), "VestedBalance / User Story 39502: Fractional shares");
-            Assume.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted).Within(1e-8), "VestedBalance / User Story 39502: Fractional shares");
+            Assume.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(expectedSharesReleased).Within(1e-8), "VestedBalance / User Story 39502: Fractional shares");
             Assume.That(grantDetailsProfile.VestedReleasedAsDecimal, Is.EqualTo(expectedSharesReleased).Within(1e-8), "VestedReleased / User Story 35719: IS4954: UX - Fractional Shares");
             //});
 
@@ -116,7 +116,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.Multiple(() =>
             {
                 Assert.That(grantDetailsCancellations.GrantedAsDecimal, Is.EqualTo(award.SharesGranted).Within(1e-8));
-                Assert.That(grantDetailsCancellations.VestedAndEarnedAsDecimal, Is.EqualTo(award.SharesGranted).Within(1e-8));
+                Assert.That(grantDetailsCancellations.VestedAndEarnedAsDecimal, Is.EqualTo(expectedSharesReleased).Within(1e-8));
             });
 
             GrantsList.Load();
@@ -125,7 +125,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(GrantsList.Grid.Count, Is.EqualTo(1));
             var awardRow = GrantsList.Grid.GetRow(0);
             Assert.That(decimal.Parse(awardRow[GrantsList.Column.SharesGranted]), Is.EqualTo(sharesGranted).Within(1e-8));
-            Assert.That(decimal.Parse(awardRow[GrantsList.Column.SharesVested]), Is.EqualTo(sharesGranted).Within(1e-8));
+            Assert.That(decimal.Parse(awardRow[GrantsList.Column.SharesVested]), Is.EqualTo(expectedSharesReleased).Within(1e-8));
             Assert.That(decimal.Parse(awardRow[GrantsList.Column.SharesReleased]), Is.EqualTo(expectedSharesReleased).Within(1e-8));
 
             EquityTransactionsList.Load();
@@ -134,6 +134,10 @@ namespace EM.Tests.UI.Admin.Grants
             var equityTransactionRow = EquityTransactionsList.Grid.GetRow(0);
             Assert.That(decimal.Parse(equityTransactionRow[EquityTransactionsList.Column.SharesGranted]), Is.EqualTo(sharesGranted).Within(1e-8));
             Assert.That(decimal.Parse(equityTransactionRow[EquityTransactionsList.Column.EventShares]), Is.EqualTo(expectedSharesReleased).Within(1e-8));
+
+            var transactionPage = EquityTransactionsList.OpenTransactionDetails();
+            Assert.That(transactionPage.SharesGrantedAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8));
+            Assert.That(transactionPage.VestedReleasedAsDecimal, Is.EqualTo(expectedSharesReleased).Within(1e-8));
 
             SecurityTransactionsList.Load();
             SecurityTransactionsList.FilterByParticipantAndType(equityHolder.EquityHolderCode, IssueType.RestrictedStock);

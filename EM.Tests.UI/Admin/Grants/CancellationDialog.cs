@@ -351,7 +351,14 @@ namespace EM.Tests.UI.Admin.Grants
             var awardDate = DateTime.Today.AddYears(-2).AddMonths(-6);
             var numSharesToCancel = numSharesGranted / 3;
 
-            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.FourYear25, null, awardDate);
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var planEntity = Db.Database.BS__EMS_STOCK_OPTION_PLANS.Single(p => p.STOCKOPTIONPLANID == plan.Id);
+            planEntity.SHAREPRECISION = 8;
+            Db.Database.SaveChanges();
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, null, awardDate);
             award.AwardNumber = GetNextName();
             award.SetSharesGranted(numSharesGranted);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
@@ -361,18 +368,18 @@ namespace EM.Tests.UI.Admin.Grants
             var expectedSharesAvailableToCancel = awardType.IsOptionGrant() ? numSharesGranted : tranches[2] + tranches[3];
 
             var grantCancellationsPage = new GrantDetailsCancellations(Driver, awardType, award.Id, SecuredPage).Load();
-            Assert.That(grantCancellationsPage.OutstandingSharesAsDecimal, Is.EqualTo(expectedSharesAvailableToCancel).Within(1e-3));
-            Assert.That(grantCancellationsPage.GrantedAsDecimal, Is.EqualTo(numSharesGranted).Within(1e-3));
+            Assert.That(grantCancellationsPage.OutstandingSharesAsDecimal, Is.EqualTo(expectedSharesAvailableToCancel).Within(1e-8));
+            Assert.That(grantCancellationsPage.GrantedAsDecimal, Is.EqualTo(numSharesGranted).Within(1e-8));
 
             var cancellationPage = grantCancellationsPage.NewCancellation();
-            Assert.That(cancellationPage.SharesGranted, Is.EqualTo(numSharesGranted).Within(1e-3));
+            Assert.That(cancellationPage.SharesGranted, Is.EqualTo(numSharesGranted).Within(1e-8));
 
             cancellationPage.EnterCancellationDate(DateTime.Today.AddYears(5));
-            Assert.That(cancellationPage.Items.Sum(c => c.Vested), Is.EqualTo(awardType.IsOptionGrant() ? 0 : numSharesGranted).Within(4e-3));
+            Assert.That(cancellationPage.Items.Sum(c => c.Vested), Is.EqualTo(awardType.IsOptionGrant() ? 0 : numSharesGranted).Within(4e-8));
 
             cancellationPage.EnterCancellationDate(awardDate);
-            Assert.That(cancellationPage.Items.Sum(c => c.Unvested), Is.EqualTo(numSharesGranted).Within(4e-3));
-            Assert.That(cancellationPage.Items.Sum(c => c.ContinueToVest), Is.EqualTo(numSharesGranted).Within(4e-3));
+            Assert.That(cancellationPage.Items.Sum(c => c.Unvested), Is.EqualTo(numSharesGranted).Within(4e-8));
+            Assert.That(cancellationPage.Items.Sum(c => c.ContinueToVest), Is.EqualTo(numSharesGranted).Within(4e-8));
 
             cancellationPage.EnterCancellationDate(DateTime.Today);
             if (awardType.IsOptionGrant())
@@ -390,15 +397,23 @@ namespace EM.Tests.UI.Admin.Grants
             cancellationPage.CancellationActions.ProcessCancellations();
 
             var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
-            Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(numSharesToCancel).Within(1e-3));
-            Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(tranches[0] + tranches[1]).Within(1e-3));
-            Assert.That(grantDetailsPage.OutstandingSharesAsDecimal, Is.EqualTo(expectedSharesAvailableToCancel - numSharesToCancel).Within(1e-3));
+            Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(numSharesToCancel).Within(1e-8));
+            Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(tranches[0] + tranches[1]).Within(1e-8));
+            Assert.That(grantDetailsPage.OutstandingSharesAsDecimal, Is.EqualTo(expectedSharesAvailableToCancel - numSharesToCancel).Within(1e-8));
 
             grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
-            Assert.That(grantCancellationsPage.CancelledAsDecimal, Is.EqualTo(numSharesToCancel).Within(1e-3));
+            Assert.That(grantCancellationsPage.CancelledAsDecimal, Is.EqualTo(numSharesToCancel).Within(1e-8));
             var items = grantCancellationsPage.Items;
             Assert.That(items, Is.Not.Empty);
-            Assert.That(items.Sum(item => item.SharesCancelled), Is.EqualTo(numSharesToCancel).Within(4e-3));
+            Assert.That(items.Sum(item => item.SharesCancelled), Is.EqualTo(numSharesToCancel).Within(4e-8));
+
+            if (awardType.IsOptionGrant())
+            {
+                NewOptionExercisePage.Load();
+                NewOptionExercisePage.SetParticipant(equityHolder.EquityHolderCode);
+                Assert.That(NewOptionExercisePage.GetGrant(award.AwardNumber).SharesCancelledAsDecimal,
+                    Is.EqualTo(numSharesToCancel / 2).Within(1e-8));
+            }
         }
 
         [TestCase(AwardType.RSU)]
