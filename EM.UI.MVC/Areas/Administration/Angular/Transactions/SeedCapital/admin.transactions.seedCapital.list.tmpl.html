@@ -1,10 +1,10 @@
-﻿<div class="tabbedList" ng-show="seed.isDataLoaded">
+<div class="tabbedList" ng-show="seed.isDataLoaded">
   <list-page actionlist="seed.actionButtonItems"
              columndefs="seed.columnDefinitions"
              datapager="seed.dataPager"
              datatransformer="seed.dataTransformer"
              enableserverfiltering="'true'"
-             enableColumnResizing: true,
+             enablecolumnresizing="true"
              name="Issuances"
              onclickfunc="seed.onSeedCapitalTransactionClick"
              selectedrows="seed.selectedIssuances"

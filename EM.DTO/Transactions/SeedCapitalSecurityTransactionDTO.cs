@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.DTO.Equityholders;
@@ -13,6 +12,7 @@ namespace EM.DTO.Transactions
         public int CompanyId { get; set; }
         public CompanyDTO Company { get; set; }
         public decimal? CertificateNumber { get; set; }
+        public SeedCapitalConversionDto Conversion { get; set; }
         public string DebtIdNumber { get; set; }
         public DateTime IssueDate { get; set; }
         public DateTime? BoardApprovalDate { get; set; }
@@ -58,7 +58,6 @@ namespace EM.DTO.Transactions
         public decimal? ConversionAmountToDate { get; set; }
         public decimal? ConversionAmountToMaturityDate { get; set; }
         public SecurityDTO Security { get; set; }
-        public List<SeedCapitalConversionDto> SeedCapitalConversion { get; set; }
         public SeedCapitalDto SeedCapital { get; set; }
     }
 }

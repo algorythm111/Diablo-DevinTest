@@ -15,7 +15,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
-using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
@@ -23,7 +22,6 @@ using EM.Entities.Awards;
 using EM.Entities.Exercises;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
-using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
@@ -3921,164 +3919,96 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
-        private List<SeedCapitalSecurityTransactionWithOptions> QuerySeedCapitalSecurityIssuancesWithOptions(int companyId, int pageSize, int page,
-            Expression<Func<EMS_SEEDCAPITAL_SECURITY_ISSUE, bool>> predicate, string sortColumn = "ISSUEDATE", bool sortDescending = false)
+        private List<SeedCapitalSecurityTransactionWithOptions> QuerySeedCapitalSecurityIssuancesWithOptions(int companyId,
+            int pageSize, int page, Expression<Func<EMS_SEEDCAPITAL_SECURITY_ISSUE, bool>> predicate,
+            string sortColumn = "ISSUEDATE", bool sortDescending = false)
         {
-            var comparisonDate = DateTime.Now.Date;  //needed to calculate 
-
             var entities = context.EMS_SEEDCAPITAL_SEC_ISSUE
                 .Include(x => x.EMS_EQUITYHOLDER)
-                .Include(y => y.EmsSeedCapital)
-                .Include(w => w.BS__EMS_SECURITIES)
-                .Include(v => v.EMS_SEEDCAPITAL_CONVERSIONS)
-                .AsExpandable().Where(predicate)
-                .Select(x => new
-                {
-                    x.ID,
-                    x.COMPANYID,
-                    x.CERTIFICATENUMBER,
-                    x.ISSUEDATE,
-                    x.BOARDAPPROVALDATE,
-                    x.ACTIVATEDDATE,
-                    x.DEBTISSUED,
-                    x.CONVERSIONPRICE,
-                    x.DISCOUNTPERCENTAGE,
-                    x.ADDITIONALCONVERSIONCOST,
-                    x.INTERESTSTARTDATE,
-                    x.INTERESTPAYMENTMETHOD,
-                    x.INTERESTRATE,
-                    x.STATUS,
-                    x.ISSUETYPECODE,
-                    x.EQUITYHOLDERID,
-                    x.SEEDCAPITALID,
-                    x.CONVERSIONDATE,
-                    x.CONVERSIONREFERENCEID,
-                    x.CONVERSIONSECURITYID,
-                    x.GRANTACTIONACCEPTBYDATE,
-                    x.GRANTPKGCODE,
-                    x.GRANTACTIONSETUPCODE,
-                    x.SPECIALINSTRUCTIONSCODE,
-                    x.DELETEDDATE,
-                    x.REPAYMENTDATE,
-                    x.DEBTMATURITYDATE,
-                    x.VALUATIONCAP,
-                    x.WARRANTCOVERAGE,
-                    x.WARRANTCOVERAGEPERCENTAGE,
-                    x.ERRORINFO,
-                    x.LASTMODDATETIME,
-                    x.LASTMODROLEID,
-                    x.LASTMODUSERID,
-                    x.LASTMODCOMPANYFIRMID,
-                    x.LASTMODEMPSALESREPID,
-                    x.DEBTIDNUMBER,
-                    x.EMS_EQUITYHOLDER,
-                    x.EmsSeedCapital,
-                    x.BS__EMS_SECURITIES,
-                    x.EMS_SEEDCAPITAL_CONVERSIONS
-                }).Sort(sortColumn, sortDescending);
+                .Include(x => x.EmsSeedCapital)
+                .Include(x => x.BS__EMS_SECURITIES)
+                .Include(x => x.EMS_SEEDCAPITAL_CONVERSIONS)
+                .AsExpandable()
+                .Where(predicate)
+                .Sort(sortColumn, sortDescending)
+                .Skip(pageSize * (page - 1))
+                .Take(pageSize)
+                .ToList();
 
-            var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
-
+            var issuances  = new List<SeedCapitalSecurityTransactionWithOptions>();
             var translator = new SecurityEnumTranslator();
-            var eqhTranslator = new EquityHolderEnumTranslator();
-            var issuances = new List<SeedCapitalSecurityTransactionWithOptions>();
-            foreach (var entity in materializedEntities)
-            {
-                var issue = new SeedCapitalSecurityTransactionWithOptions();
-                issue.Id = entity.ID.ToInt();
-                issue.CompanyId = companyId;
-                issue.CertificateNumber = entity.CERTIFICATENUMBER;
-                issue.DebtIdNumber = entity.DEBTIDNUMBER;
-                issue.IssueDate = entity.ISSUEDATE;
-                issue.BoardApprovalDate = entity.BOARDAPPROVALDATE;
-                issue.ActivatedDate = entity.ACTIVATEDDATE;
-                issue.DebtIssued = entity.DEBTISSUED;
-                issue.ConversionPrice = entity.CONVERSIONPRICE;
-                issue.SeedCapitalId = entity.SEEDCAPITALID;
-                // get seedCap data
-                var seedCap = _seedCapRepo.GetSeedCapital(issue.SeedCapitalId.ToInt(), issue.CompanyId);
-                issue.SeedCapital = seedCap;
-                issue.DiscountPercentage = entity.DISCOUNTPERCENTAGE ?? issue.SeedCapital.DiscountPercentage ?? 0;
-                issue.AdditionalConversionCost = entity.ADDITIONALCONVERSIONCOST;
-                issue.InterestStartDate = entity.INTERESTSTARTDATE;
-                issue.InterestPaymentMethod = entity.INTERESTPAYMENTMETHOD;
-                issue.InterestRate = entity.INTERESTRATE;
-                issue.Status = translator.TranslateSeedCapitalSecurityIssueStatus(entity.STATUS);
-                issue.IssueTypeCode = translator.TranslateIssueType(entity.ISSUETYPECODE);
-                issue.EquityHolderId = entity.EQUITYHOLDERID.ToInt();
-                issue.EquityHolder = new EquityHolder
-                {
-                    EquityHolderId = entity.EMS_EQUITYHOLDER.EQUITYHOLDERID.ToInt(),
-                    FirstName = entity.EMS_EQUITYHOLDER.FIRSTNAME,
-                    MiddleName = entity.EMS_EQUITYHOLDER.MIDDLENAME,
-                    LastName = entity.EMS_EQUITYHOLDER.LASTNAME,
-                    EquityHolderCode = entity.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    OwnerName = entity.EMS_EQUITYHOLDER.OWNERNAME
-                };
-                issue.RegisteredName = issue.EquityHolder.DisplayName;
-                issue.ConversionDate = entity.CONVERSIONDATE;
-                issue.ConversionReferenceId = entity.CONVERSIONREFERENCEID;
-                issue.ConversionSecurityId = entity.CONVERSIONSECURITYID;
-                issue.DebtMaturityDate = entity.DEBTMATURITYDATE;
-                issue.WarrantCoverage = entity.WARRANTCOVERAGE;
-                issue.WarrantCoveragePercentage = entity.WARRANTCOVERAGEPERCENTAGE;
 
-                SeedCapitalConversion conversion = _seedCapRepo.GetSeedCapitalConversion(issue.Id, companyId);
-                issue.CalculateInterestAccruedAndConversionAmount(issue.SeedCapital, conversion);
+            foreach (var entity in entities) {
+                var issuance = new SeedCapitalSecurityTransactionWithOptions
+                               {
+                                   ActivatedDate = entity.ACTIVATEDDATE,
+                                   AdditionalConversionCost = entity.ADDITIONALCONVERSIONCOST,
+                                   BoardApprovalDate = entity.BOARDAPPROVALDATE,
+                                   CertificateNumber = entity.CERTIFICATENUMBER,
+                                   CompanyId = companyId,
+                                   Conversion = _seedCapRepo.GetSeedCapitalConversion(entity.ID.ToInt(), companyId),
+                                   ConversionDate = entity.CONVERSIONDATE,
+                                   ConversionPrice = entity.CONVERSIONPRICE,
+                                   ConversionReferenceId = entity.CONVERSIONREFERENCEID,
+                                   ConversionSecurityId = entity.CONVERSIONSECURITYID,
+                                   ConversionSecurityName = entity.BS__EMS_SECURITIES.SECURITYNAME,
+                                   DebtIdNumber = entity.DEBTIDNUMBER,
+                                   DebtIssued = entity.DEBTISSUED,
+                                   DebtMaturityDate = entity.DEBTMATURITYDATE,
+                                   DiscountPercentage = entity.DISCOUNTPERCENTAGE ?? entity.EmsSeedCapital.DiscountPercentage ?? 0,
+                                   EquityHolder = new EquityHolder
+                                                  {
+                                                      EquityHolderCode = entity.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                                                      EquityHolderId = entity.EMS_EQUITYHOLDER.EQUITYHOLDERID.ToInt(),
+                                                      FirstName = entity.EMS_EQUITYHOLDER.FIRSTNAME,
+                                                      LastName = entity.EMS_EQUITYHOLDER.LASTNAME,
+                                                      MiddleName = entity.EMS_EQUITYHOLDER.MIDDLENAME,
+                                                      OwnerName = entity.EMS_EQUITYHOLDER.OWNERNAME
+                                                  },
+                                   EquityHolderId = entity.EQUITYHOLDERID.ToInt(),
+                                   FractionalSharePayoutMethod = entity.EmsSeedCapital.FractionalSharePayoutMethod,
+                                   Id = entity.ID.ToInt(),
+                                   InterestPaymentMethod = entity.INTERESTPAYMENTMETHOD,
+                                   InterestRate = entity.INTERESTRATE,
+                                   InterestStartDate = entity.INTERESTSTARTDATE,
+                                   IssueDate = entity.ISSUEDATE,
+                                   IssueTypeCode = translator.TranslateIssueType(entity.ISSUETYPECODE),
+                                   SecurityName = entity.EmsSeedCapital.SecurityName,
+                                   SeedCapital = _seedCapRepo.GetSeedCapital(entity.SEEDCAPITALID.ToInt(), companyId),
+                                   SeedCapitalId = entity.SEEDCAPITALID,
+                                   Status = translator.TranslateSeedCapitalSecurityIssueStatus(entity.STATUS),
+                                   WarrantCoverage = entity.WARRANTCOVERAGE,
+                                   WarrantCoveragePercentage = entity.WARRANTCOVERAGEPERCENTAGE
+                               };
+
+                issuance.RegisteredName = issuance.EquityHolder.DisplayName;
+                issuance.Security = new Security
+                                    {
+                                        SecurityName = entity.BS__EMS_SECURITIES.SECURITYNAME
+                                    };
+
+                issuance.CalculateInterestAccruedAndConversionAmount(issuance.SeedCapital, issuance.Conversion);
 
                 // new issuance created without conversionPrice, need to use from seedCap if still 0
-                decimal convPrice = issue.ConversionPrice ?? 0;
-                decimal seedCapPrice = issue.SeedCapital.ConversionPrice;
+                decimal conversionPrice            = issuance.ConversionPrice ?? 0;
+                decimal seedCapitalConversionPrice = issuance.SeedCapital.ConversionPrice;
+
                 // if transaction discount is null or 0, check seedCap for value. might still be null or 0
-                decimal discount = Convert.ToDecimal(issue.DiscountPercentage);
-                if (convPrice == 0 && seedCapPrice > 0)
-                {
-                    issue.CalculateIssuanceConversionShares(seedCapPrice, discount);
-                }
-                else if (convPrice > 0)
-                {
-                    issue.CalculateIssuanceConversionShares(convPrice, discount);
-                }
-                // add option information here
-                issue.SecurityName = entity.EmsSeedCapital.SecurityName;
-                issue.ConversionSecurityName = entity.BS__EMS_SECURITIES.SECURITYNAME;
-                if (entity.EmsSeedCapital.InterestRateVariesOverTime == "true")
-                {
-                    var today = DateTime.Now;
-                    issue.InterestStartDate = today;
-                    issue.InterestRate = entity.INTERESTRATE;  // TODO get from variable interest for today if varies
+                decimal discount = Convert.ToDecimal(issuance.DiscountPercentage);
+                if (conversionPrice == 0 && seedCapitalConversionPrice > 0) {
+                    issuance.CalculateIssuanceConversionShares(seedCapitalConversionPrice, discount);
+                } else if (conversionPrice > 0) {
+                    issuance.CalculateIssuanceConversionShares(conversionPrice, discount);
                 }
 
-                // will only have conversion records if issuance has been converted
-                issue.SeedCapitalConversion = new List<SeedCapitalConversion>();
-                if (entity.STATUS == translator.TranslateSeedCapitalSecurityIssueStatus(SeedCapitalSecurityIssueStatus.Converted))
-                {
-                    foreach (var emsSeedcapitalConversions in entity.EMS_SEEDCAPITAL_CONVERSIONS)
-                    {
-                        var seedCapitalConversion = new SeedCapitalConversion();
-
-                        seedCapitalConversion.Id = emsSeedcapitalConversions.Id;
-                        seedCapitalConversion.ConversionDate = emsSeedcapitalConversions.ConversionDate;
-                        seedCapitalConversion.ApprovalDate = emsSeedcapitalConversions.ApprovalDate;
-                        seedCapitalConversion.TotalSharesConverted = emsSeedcapitalConversions.TotalSharesConverted;
-                        seedCapitalConversion.TotalConversionAmount = emsSeedcapitalConversions.TotalConversionAmount;
-                        seedCapitalConversion.CreatedDate = emsSeedcapitalConversions.CreatedDate;
-                        seedCapitalConversion.PricePerShare = emsSeedcapitalConversions.PricePerShare;
-                        seedCapitalConversion.DiscountPurchasePrice = emsSeedcapitalConversions.DiscountPurchasePrice;
-
-                        issue.SeedCapitalConversion.Add(seedCapitalConversion);
-                    }
+                if (entity.EmsSeedCapital.InterestRateVariesOverTime.Equals("true", StringComparison.OrdinalIgnoreCase)) {
+                    issuance.InterestRate = entity.INTERESTRATE;
+                    issuance.InterestStartDate = DateTime.Now;
                 }
 
-                issue.Security = new Security
-                {
-                    SecurityName = entity.BS__EMS_SECURITIES.SECURITYNAME
-                };
-
-                issue.FractionalSharePayoutMethod = entity.EmsSeedCapital.FractionalSharePayoutMethod;
-
-                issuances.Add(issue);
+                issuances.Add(issuance);
             }
+
             return issuances;
         }
 
@@ -4090,7 +4020,6 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.ID == id);
 
             var entity = context.EMS_SEEDCAPITAL_SEC_ISSUE.AsExpandable().Where(predicate).FirstOrDefault();
-            //var entity = context.EMS_SEEDCAPITAL_SEC_ISSUE.FirstOrDefault(a => a.ID == id && a.COMPANYID == companyID);
 
             if (entity == null)
             {
