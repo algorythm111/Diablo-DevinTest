@@ -11,7 +11,7 @@ using System.Collections.Generic;
 
 namespace EM.Tests.UI.Admin.Grants
 {
-    [Category("Long")] // improved CountGrants method
+    //[Category(TestCategory.TakesLongTime)] // improved CountGrants method
     public class CreateAwardDefaults : BaseDiabloTest
     {
         private EquityHolder equityHolder;

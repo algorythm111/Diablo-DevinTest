@@ -17,7 +17,7 @@ namespace EM.Tests.UI.Settings.Utilities
     [TestFixture(AwardType.PSUB)]
     [TestFixture(AwardType.PSSB)]
     [TestFixture(AwardType.CPSUB)]
-
+    [Category(TestCategory.TakesLongTime)]
     public class PerformanceCycleMeasurement : BaseDiabloTest
     {
         private static readonly DateTime date = DateTime.Now.AddYears(-4).AddDays(-7);

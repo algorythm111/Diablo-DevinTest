@@ -14,5 +14,6 @@ namespace EM.Tests.UI.TestBase
         public const string IE = "IE";
         public const string BamlAndNonBaml = "BamlAndNonBaml";
         public const string BamlOnly = "BamlOnly";
+        public const string TakesLongTime = "TakesLongTime";
     }
 }

@@ -25,6 +25,7 @@ namespace EM.Tests.UI.Admin.Grants
     [TestFixture(TermReason.DueToDeath)]
     [TestFixture(TermReason.DueToDisability)]
     [TestFixture(TermReason.DueToRetirement)]
+    [Category(TestCategory.TakesLongTime)]
     public class TerminationSettings : BaseDiabloTest
     {
         private readonly TermReason termReason;

@@ -26,7 +26,7 @@ using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 
 namespace EM.Tests.UI.Admin.Transactions.TaxPayment
 {
-    [Category("Long")]
+    [Category(TestCategory.TakesLongTime)]
     public class TaxPaymentMethods : BaseDiabloTest
     {
         private StockIncentivePlan Plan { get; set; }

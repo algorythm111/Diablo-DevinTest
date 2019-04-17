@@ -21,7 +21,7 @@ using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
 
 namespace EM.Tests.UI.Settings.Plans
 {
-    [Category("Long")]
+    [Category(TestCategory.TakesLongTime)]
     public class PlanFmv : BaseDiabloTest
     {
         private static readonly DateTime Friday = new DateTime(2017, 5, 5, 0, 0, 0, DateTimeKind.Unspecified);

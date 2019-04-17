@@ -26,6 +26,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Portal
 {
+    [Category(TestCategory.TakesLongTime)]
     public class CompleteExercise : BaseDiabloTest
     {
         private Security security;

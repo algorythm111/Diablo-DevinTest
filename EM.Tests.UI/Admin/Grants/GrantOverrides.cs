@@ -25,7 +25,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Admin.Grants
 {
-    [Category("Long")]
+    [Category(TestCategory.TakesLongTime)]
     public class GrantOverrides : BaseDiabloTest
     {
         private GrantDetailsOverrides overridesPage;

@@ -26,7 +26,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Admin.Transactions
 {
-    [Category("Long")]
+    [Category(TestCategory.TakesLongTime)]
     public class PerforBanking : BaseDiabloTest
     {
         string OneCycle = "PerforBanking1_" + StaticRandom.GetString();

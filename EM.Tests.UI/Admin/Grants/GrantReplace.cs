@@ -20,7 +20,7 @@ using static EM.Tests.UI.Model.Diablo.Administration.Grants.GrantsList;
 
 namespace EM.Tests.UI.Admin.Grants
 {
-    [Category("Long")]
+    [Category(TestCategory.TakesLongTime)]
     public class GrantReplace : BaseDiabloTest
     {
         [Priority(1)]

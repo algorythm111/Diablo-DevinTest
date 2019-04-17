@@ -25,6 +25,7 @@ using System.Threading.Tasks;
 
 namespace EM.Tests.UI.Misc.TemporaryCompany
 {
+    [Category(TestCategory.TakesLongTime)]
     public class AccountingModels : BaseDiabloTempCompanyTest
     {
         private Security security;

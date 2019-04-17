@@ -29,7 +29,7 @@ using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 
 namespace EM.Tests.UI.Admin.Grants
 {
-    [Category("Long")]
+    [Category(TestCategory.TakesLongTime)]
     public class Cancellation : BaseDiabloTest
     {
         private EquityHolder equityHolder;

@@ -25,7 +25,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Admin.Grants
 {
-    [Category("Long")]
+    [Category(TestCategory.TakesLongTime)]
     public class Termination : BaseDiabloTest
     {
         private Security security;

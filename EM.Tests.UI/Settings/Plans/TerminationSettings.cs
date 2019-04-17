@@ -20,6 +20,7 @@ namespace EM.Tests.UI.Settings.Plans
     [TestFixture(TermReason.DueToDeath)]
     [TestFixture(TermReason.DueToDisability)]
     [TestFixture(TermReason.DueToRetirement)]
+    [Category(TestCategory.TakesLongTime)]
     public class TerminationSettings : BaseDiabloTest
     {
         private Security security;

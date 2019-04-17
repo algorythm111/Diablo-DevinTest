@@ -24,6 +24,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Admin.Grants
 {
+    [Category(TestCategory.TakesLongTime)]
     public class CreateAward : BaseDiabloTest
     {
         private decimal shares;

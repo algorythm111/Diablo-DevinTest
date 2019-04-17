@@ -165,7 +165,7 @@ namespace EM.Tests.UI.SelfTest
 
             var fixtureToTime = new Dictionary<AgentAndFixture, List<WorkerAndStartAndFinish>>();
 
-            var files = Directory.GetFiles(path, $"*{assembly}.log", SearchOption.AllDirectories);
+            var files = Directory.GetFiles(path, $"*{assembly}.info.log", SearchOption.AllDirectories);
             foreach (var file in files)
             {
                 var agentStr = Path.GetFileName(Path.GetDirectoryName(file));

@@ -23,6 +23,7 @@ using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 
 namespace EM.Tests.UI.Portal
 {
+    [Category(TestCategory.TakesLongTime)]
     public class TaxElection : BaseDiabloTest
     {
         [OneTimeTearDown]
