@@ -149,13 +149,8 @@
             var promise = me.getSecurityList();
             promise.then(function (result) {
                 var sortedResults = _.sortBy(result, 'securityName');
-                me.securityList = [];
-                sortedResults.forEach(function(item) {
-                    if (item.securityType === "Common Stock") {
-                        me.securityList.push(item);
-                    }
-                });               
-                if (!me.planDetail.security && me.securityList.length > 0) {
+                me.securityList = sortedResults;
+                if (!me.planDetail.security) {
                     me.planDetail.security = me.securityList[0];
                 }
             });
