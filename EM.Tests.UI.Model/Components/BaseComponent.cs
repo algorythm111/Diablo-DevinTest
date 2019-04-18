@@ -7,7 +7,7 @@ namespace EM.Tests.UI.Model.Components
     public abstract class BaseComponent
     {
         protected readonly ILog log;
-        private readonly ISearchContext context;
+        protected readonly ISearchContext context;
 
         protected BaseComponent(ISearchContext context)
         {

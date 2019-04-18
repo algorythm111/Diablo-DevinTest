@@ -16,7 +16,7 @@ namespace EM.Tests.UI.Model.Diablo.Help
         #region Elements
 #pragma warning disable 649
 
-        [FindsBy(How = How.CssSelector, Using = "nav.title-bar")]
+        [FindsBy(How = How.CssSelector, Using = "nav.tab-bar")]
         private IWebElement titleBar;
 
         [FindsBy(How = How.CssSelector, Using = ".main-section [data-mc-content-body] #contentBody")]

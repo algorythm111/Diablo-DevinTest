@@ -70,6 +70,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             NewOptionExercisePage.SelectGrant(grant.AwardNumber);
 
             var grantItem = NewOptionExercisePage.GetGrant(grant.AwardNumber);
+            Assume.That(grantItem.SharesGrantedAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8), "Fractional Shares");
             Assert.That(grantItem.SharesGrantedAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8));
             Assert.That(grantItem.SharesVestedAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8));
             Assert.That(grantItem.SharesExercisableAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8));

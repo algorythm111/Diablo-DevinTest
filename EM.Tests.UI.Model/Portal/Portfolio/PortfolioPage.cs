@@ -173,8 +173,7 @@ namespace EM.Tests.UI.Model.Portal
         {
             #region Elements
 #pragma warning disable 649
-            [FindsBy(How = How.XPath, Using = "td")]
-            private IList<IWebElement> cellElements;
+            private IList<IWebElement> cellElements => context.FindElements(By.TagName("td")).Where(e => e.Displayed).ToList();
 #pragma warning restore 649
             #endregion
 
@@ -190,13 +189,19 @@ namespace EM.Tests.UI.Model.Portal
 
             private IWebElement FindCell(string header) => headers.Contains(header) ? cellElements.ElementAt(headers.IndexOf(header)) : null;
 
-            public AwardType AwardType => FindCell("Type").Value().GetValueFromDescription<AwardType>();
-            public DateTime AwardDate => GetDate(FindCell("Award Date"));
-            public decimal SharesAwarded => GetDecimal(FindCell("Shares Awarded	"));
+            public AwardType AwardType => (FindCell("Type") ?? FindCell("Grant Type")).Value().GetValueFromDescription<AwardType>();
+            public DateTime AwardDate => GetDate(FindCell("Award Date") ?? FindCell("Grant Date"));
+            public decimal SharesAwarded => GetDecimal(FindCell("Shares Awarded") ?? FindCell("Shares Granted") ?? FindCell("Granted"));
             public decimal EarnableShares => GetDecimal(FindCell("Earnable Shares"));
-            public decimal SharesEarned => GetDecimal(FindCell("Shares Earned	"));
+            public decimal SharesEarned => GetDecimal(FindCell("Shares Earned"));
             public decimal DeferredVested => GetDecimal(FindCell("Deferred Vested"));
-            public decimal SharesCancelled => GetDecimal(FindCell("Shares Cancelled"));
+            public decimal SharesCancelled => GetDecimal(FindCell("Shares Cancelled") ?? FindCell("Cancelled"));
+            public decimal GrantPrice => GetDecimal(FindCell("Grant Price"));
+            public decimal SharesVested => GetDecimal(FindCell("Vested"));
+            public decimal SharesUnvested => GetDecimal(FindCell("Unvested"));
+            public decimal SharesExercised => GetDecimal(FindCell("Exercised"));
+            public decimal SharesExercisable => GetDecimal(FindCell("Exercisable"));
+            public string Plan => FindCell("Plan").Value();
 
             public AssignedGrant(IWebElement rowElement, IList<string> headers, IWebDriver driver)
                 : base(rowElement)

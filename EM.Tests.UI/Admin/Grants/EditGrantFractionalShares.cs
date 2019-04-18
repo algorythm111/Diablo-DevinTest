@@ -143,9 +143,13 @@ namespace EM.Tests.UI.Admin.Grants
 
             profilePage.Reload();
             if (awardType.IsOptionGrant())
+            {
+                Assume.That(profilePage.SharesGrantedAsDecimal, Is.EqualTo(newSharesGranted).Within(1e-8), "Fractional Shares");
                 Assert.That(profilePage.SharesGrantedAsDecimal, Is.EqualTo(newSharesGranted).Within(1e-8));
+            }
             else
             {
+                Assume.That(profilePage.SharesGrantedAndOriginalSharesGrantedAsDecimals.First(), Is.EqualTo(newSharesGranted).Within(1e-8), "Fractional Shares");
                 Assert.That(profilePage.SharesGrantedAndOriginalSharesGrantedAsDecimals.First(), Is.EqualTo(newSharesGranted).Within(1e-8));
                 Assert.That(profilePage.SharesGrantedAndOriginalSharesGrantedAsDecimals.ElementAt(1), Is.EqualTo(oldSharesGranted).Within(1e-8));
             }

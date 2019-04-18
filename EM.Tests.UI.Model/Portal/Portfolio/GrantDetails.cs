@@ -8,6 +8,8 @@ using OpenQA.Selenium.Support.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Utilities.Extensions;
+using EM.BusinessLogic.Awards.Enums;
 
 namespace EM.Tests.UI.Model.Portal
 {
@@ -32,8 +34,31 @@ namespace EM.Tests.UI.Model.Portal
         [FindsBy(How = How.CssSelector, Using = "[st-table='displayedCollections.docs'] > tbody > tr > td a[href*='pptportal/pptapis.asmx/RetrieveDocumentHttp?']")]
         IList<IWebElement> documentLinks;
 
+        [FindsBy(How = How.CssSelector, Using = "div[src*='grant-summary-bar'] .card-body")]
+        IWebElement grantSummaryCard;
+
+        [FindsBy(How = How.CssSelector, Using = "div[src*='grant-summary-bar'] .card-body .table-condensed tr")]
+        IList<IWebElement> grantSummaryRows;
+
 #pragma warning restore 649
         #endregion
+
+        private IWebElement GrantSummaryCellElement(string name) => grantSummaryRows
+            .FirstOrDefault(r => r.FindElement(By.TagName("td")).Value() == name)
+            ?.FindElement(By.CssSelector("td:nth-of-type(2)"));
+
+        public string GrantNumber => GrantSummaryCellElement("Grant Number").Value();
+        public DateTime GrantDate => GetDate(GrantSummaryCellElement("Grant Date"));
+        public AwardType GrantType => GrantSummaryCellElement("Grant Type").Value().GetValueFromDescription<AwardType>();
+        public GrantStatus Status => GrantSummaryCellElement("Status").Value().GetValueFromDescription<GrantStatus>();
+        public GrantActionStatus ActionStatus => GrantSummaryCellElement("Action Status").Value().GetValueFromDescription<GrantActionStatus>();
+        public string PlanName => GrantSummaryCellElement("Plan Name").Value();
+        public string ScheduleType => GrantSummaryCellElement("Schedule Type").Value();
+        public decimal AwardPrice => GetDecimal(GrantSummaryCellElement("Award Price"));
+        public DateTime AcceptanceDate => GetDate(GrantSummaryCellElement("Acceptance Date"));
+        public decimal SharesAwarded => GetDecimal(GrantSummaryCellElement("Shares Awarded"));
+        public decimal EarnableShares => GetDecimal(GrantSummaryCellElement("Earnable Shares"));
+        public decimal SharesEarned => GetDecimal(GrantSummaryCellElement("Shares Earned"));
 
         public int DocumentLinkCount => documentLinks.Count;
 
@@ -51,8 +76,9 @@ namespace EM.Tests.UI.Model.Portal
         {
             this.PathEqual(PortalHelper.PortalPath);
             this.ElementDisplayed(vestingScheduleSection);
+            this.ElementDisplayed(grantSummaryCard);
 
-            if (pageTitle.Text != "Stock Option Details")
+            if (!pageTitle.Text.EndsWith("Details"))
             {
                 UnableToLoadMessage = "[Portal GrandDetails] Title not loaded";
                 return false;
