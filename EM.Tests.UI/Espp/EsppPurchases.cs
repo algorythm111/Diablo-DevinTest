@@ -9,6 +9,7 @@ using EM.Tests.UI.Model.Diablo.SharedPages;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
+using System.Diagnostics;
 using System.Linq;
 
 namespace EM.Tests.UI.Espp
@@ -213,6 +214,85 @@ namespace EM.Tests.UI.Espp
             Assert.That(row0[OfferingPeriodsPurchasePeriodPurchases.Column.Approved], Is.EqualTo("Yes"));
             Assert.That(decimal.Parse(row0[OfferingPeriodsPurchasePeriodPurchases.Column.TotalContributions]), Is.EqualTo(amount + recediual));
         }
+
+        [Test]
+        [Priority(2)]
+        public void EsppPurchaseSettlementDate_TC34673()
+        {
+            var offeringPeriodBeginDate = DateTime.Today.AddMonths(-5);
+            var offeringPeriodEndDate = DateTime.Today.AddMonths(-2);
+
+            var offeringPeriod = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
+            offeringPeriod.BeginDate = offeringPeriodBeginDate;
+            offeringPeriod.EndDate = offeringPeriodEndDate;
+            offeringPeriod.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod);
+
+            var enrollmentPeriod = EsppFactory.CreateEnrollmentPeriod(offeringPeriod, GetNextName());
+            enrollmentPeriod.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod.Id, enrollmentPeriod);
+
+            var offeringPeriod2 = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
+            offeringPeriod2.BeginDate = offeringPeriod.EndDate;
+            offeringPeriod2.EndDate = offeringPeriod2.BeginDate.Value.AddMonths(1);
+            offeringPeriod2.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod2);
+
+            var enrollmentPeriod2 = EsppFactory.CreateEnrollmentPeriod(offeringPeriod2, GetNextName());
+            enrollmentPeriod2.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod2.Id, enrollmentPeriod2);
+
+            var enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, FixtureEntityBin.EquityHolder.BusinessObject);
+            enrollment.Id = EsppTestTemporaryEntities.CreateEnrollment(offeringPeriod.Id, enrollment);
+
+            var purchasePeriod = EsppApiClient.GetPurchasePeriodsByOfferingPeriod(offeringPeriod.Id).Single();
+
+            var contribution = EsppFactory.CreateContribution(purchasePeriod.Id, FixtureEntityBin.EquityHolder.BusinessObject, offeringPeriodBeginDate);
+            contribution.Id = EsppTestTemporaryEntities.CreateContribution(offeringPeriod.Id, purchasePeriod.Id, contribution);
+
+            var purchasePeriodPurchases = new OfferingPeriodsPurchasePeriodPurchases(Driver, offeringPeriod.Id, purchasePeriod.Id, SecuredPage);
+            purchasePeriodPurchases.Load();
+
+            var modal = purchasePeriodPurchases.Actions.PreviewPurchase();
+            modal.EnterPurchaseDate(purchasePeriod.PurchaseDate.Value);
+            modal.EnterPurchasePrice(100);
+            modal.Preview();
+
+            purchasePeriodPurchases.Grid.ScrollToColumn(OfferingPeriodsPurchasePeriodPurchases.Column.SettlementDate);
+            var settlementDateInGrid = purchasePeriodPurchases.Grid.GetColumnOfDates(OfferingPeriodsPurchasePeriodPurchases.Column.SettlementDate).Last();
+            Assert.That(settlementDateInGrid, Is.Null);
+
+            modal = purchasePeriodPurchases.Actions.PreviewPurchase();
+            modal.EnterPurchaseDate(purchasePeriod.PurchaseDate.Value);
+            modal.EnterSettlementDate(purchasePeriod.PurchaseDate.Value.AddDays(-1));
+            var errorAlert = new Alert(Driver).ExpectingError().Load();
+            Assert.That(errorAlert.MessageText, Is.EqualTo("Settlement Date should be greater than or equal to purchase date."));
+
+            modal.EnterSettlementDate(purchasePeriod.PurchaseDate.Value);
+            Assert.That(Alert.GetAlerts(Driver), Is.Empty);
+
+            modal.EnterPurchasePrice(100);
+            modal.Preview();
+
+            purchasePeriodPurchases.Grid.ScrollToColumn(OfferingPeriodsPurchasePeriodPurchases.Column.SettlementDate);
+            settlementDateInGrid = purchasePeriodPurchases.Grid.GetColumnOfDates(OfferingPeriodsPurchasePeriodPurchases.Column.SettlementDate).Last();
+            Assert.That(settlementDateInGrid, Is.EqualTo(purchasePeriod.PurchaseDate.Value));
+
+            var newSettlementDate = purchasePeriod.PurchaseDate.Value.AddDays(50);
+            modal = purchasePeriodPurchases.Actions.PreviewPurchase();
+            modal.EnterPurchaseDate(purchasePeriod.PurchaseDate.Value);
+            modal.EnterSettlementDate(newSettlementDate);
+            modal.EnterPurchasePrice(100);
+            modal.Preview();
+
+            purchasePeriodPurchases.Grid.ScrollToColumn(OfferingPeriodsPurchasePeriodPurchases.Column.SettlementDate);
+            settlementDateInGrid = purchasePeriodPurchases.Grid.GetColumnOfDates(OfferingPeriodsPurchasePeriodPurchases.Column.SettlementDate).Last();
+            Assert.That(settlementDateInGrid, Is.EqualTo(newSettlementDate));
+
+            // TODO: Should an unapproved purchase remain in the list after the user navigates to another page?
+            //DashboardPage.Load();
+            //purchasePeriodPurchases.Load();
+            //purchasePeriodPurchases.Grid.ScrollToColumn(OfferingPeriodsPurchasePeriodPurchases.Column.SettlementDate);
+            //settlementDateInGrid = purchasePeriodPurchases.Grid.GetColumnOfDates(OfferingPeriodsPurchasePeriodPurchases.Column.SettlementDate).Last();
+            //Assert.That(settlementDateInGrid, Is.EqualTo(newSettlementDate));
+        }
+
         /*
         [Category(TestCategory.Unstable)] // email thread: Work Item 37094 for Entering Contributions
         [Test]

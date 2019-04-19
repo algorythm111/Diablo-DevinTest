@@ -16,9 +16,25 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         public static class Column
         {
             public static readonly string Approved = "APPROVED";
+            public static readonly string ParticipantName = "PARTICIPANT NAME";
+            public static readonly string ParticipantId = "PARTICIPANT ID";
+            public static readonly string InitialElectionDate = "INITIAL ELECTION DATE";
             public static readonly string TotalContributions = "TOTAL CONTRIBUTIONS";
-            public const string ParticipantId = "PARTICIPANT ID";
-            public const string PurchasePrice = "PURCHASE PRICE";
+            public static readonly string TransactionShares = "TRANSACTION SHARES";
+            public static readonly string PurchasePrice = "PURCHASE PRICE";
+            public static readonly string GrantDate = "GRANT DATE";
+            public static readonly string GrantDateFmv = "GRANT DATE FMV";
+            public static readonly string PurchaseDate = "PURCHASE DATE";
+            public static readonly string PurchaseDateFmv = "PURCHASE DATE FMV";
+            public static readonly string PurchaseTotal = "PURCHASE TOTAL";
+            public static readonly string ValueAsOfGrantDate = "VALUE AS OF GRANT DATE";
+            public static readonly string LimitResidual = "LIMIT RESIDUAL";
+            public static readonly string FractionalResidual = "FRACTIONAL RESIDUAL";
+            public static readonly string CarryForwardResidual = "CARRY FORWARD RESIDUAL";
+            public static readonly string SettlementDate = "SETTLEMENT DATE";
+            public static readonly string MasterPurchaseId = "MASTER PURCHASE ID";
+            public static readonly string Reason = "REASON";
+            public static readonly string Qualified423 = "QUALIFIED 423";
         }
 
         #region Elements
