@@ -368,6 +368,7 @@ namespace EM.Tests.UI.Admin.Grants
             var expectedSharesAvailableToCancel = awardType.IsOptionGrant() ? numSharesGranted : tranches[2] + tranches[3];
 
             var grantCancellationsPage = new GrantDetailsCancellations(Driver, awardType, award.Id, SecuredPage).Load();
+            Assume.That(grantCancellationsPage.OutstandingSharesAsDecimal, Is.EqualTo(expectedSharesAvailableToCancel).Within(1e-8), "Fractional Shares");
             Assert.That(grantCancellationsPage.OutstandingSharesAsDecimal, Is.EqualTo(expectedSharesAvailableToCancel).Within(1e-8));
             Assert.That(grantCancellationsPage.GrantedAsDecimal, Is.EqualTo(numSharesGranted).Within(1e-8));
 

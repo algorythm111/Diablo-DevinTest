@@ -17,6 +17,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
+using EM.Tests.UI.Model.Diablo.SharedPages;
 
 namespace EM.Tests.UI.Misc
 {
@@ -218,6 +219,8 @@ namespace EM.Tests.UI.Misc
                 new SignInProfile(Driver).Load().SelectRoleExpectingDashboard(LoginRole.StockOptionAdmin);
             else
                 new DashboardPage(Driver).Load();
+
+            new NavBar(Driver).ExpandUser().ClickLogout();
         }
 
         [Test]

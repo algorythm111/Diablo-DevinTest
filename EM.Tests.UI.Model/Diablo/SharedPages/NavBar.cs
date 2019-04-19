@@ -520,6 +520,11 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return new LoginPage(driver, false).Load();
         }
 
+        public void ClickLogout()
+        {
+            logout.Click();
+        }
+
         public string GetBackgroundColor()
         {
             return nav.GetCssValue("background-color");

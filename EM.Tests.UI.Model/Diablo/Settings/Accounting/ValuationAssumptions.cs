@@ -524,6 +524,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         {
             DeleteSelectedTickers().Ok();
             // new Alert(driver).ExpectingSucccess().Load();
+            driver.WaitForDiabloSpinner();
             driver.WaitForPendingRequestsAndDigestCycle();
             return this;
         }
