@@ -148,9 +148,9 @@ namespace EM.Tests.UI.Api
             var taxItemId = creationResult.CreatedIds.Single();
 
             taxItem = ApiClient.GetTaxItem(taxItemId);
-            Assert.AreEqual(taxName, taxItem.Name);
+            Assert.That(taxItem.Name, Is.EqualTo(taxName));
             Assert.That(taxItem.TaxItemRates, Has.Exactly(1).Items);
-            Assert.AreEqual(taxRate, taxItem.TaxItemRates.Single().Rate);
+            Assert.That(taxItem.TaxItemRates.Single().Rate, Is.EqualTo(taxRate));
 
             var newTaxRate = 15;
             taxItem.TaxItemRates.Single().Rate = newTaxRate;
@@ -162,7 +162,7 @@ namespace EM.Tests.UI.Api
 
             taxItem = ApiClient.GetTaxItem(taxItemId);
             Assert.That(taxItem.TaxItemRates, Has.Exactly(1).Items);
-            Assert.AreEqual(newTaxRate, taxItem.TaxItemRates.Single().Rate);
+            Assert.That(taxItem.TaxItemRates.Single().Rate, Is.EqualTo(newTaxRate));
 
             var transactions = ApiClient.GetTaxItemTransactions();
             transactions.ForEach(t => t.TaxItems.Add(taxItem));

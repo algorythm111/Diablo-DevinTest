@@ -60,7 +60,7 @@ namespace EM.Tests.UI.Settings.Plans
             var list = PlanDetailsActions.SaveAndExit();
             list.Grid.FilterBy(PlansColumns.PlanName, plan.PlanName);
             var currentReserveShares = list.GetPlan(0)[PlansColumns.CurrentReserveShares];
-            Assert.AreEqual(shares, int.Parse(currentReserveShares, NumberStyles.AllowThousands));
+            Assert.That(int.Parse(currentReserveShares, NumberStyles.AllowThousands), Is.EqualTo(shares));
         }
 
         [Test]
@@ -71,7 +71,7 @@ namespace EM.Tests.UI.Settings.Plans
             var PlanList = PlanDetailsActions.SaveAndExit();
             PlanList.Grid.FilterBy(PlansColumns.PlanName, plan.PlanName);
             var currentReserveShares = PlanList.GetPlan(0)[PlansColumns.CurrentReserveShares];
-            Assert.AreEqual(shares, int.Parse(currentReserveShares, NumberStyles.AllowThousands));
+            Assert.That(int.Parse(currentReserveShares, NumberStyles.AllowThousands), Is.EqualTo(shares));
         }
 
         [Test]
@@ -85,13 +85,13 @@ namespace EM.Tests.UI.Settings.Plans
             var list = PlanDetailsActions.SaveAndExit();
             list.Grid.FilterBy(PlansColumns.PlanName, plan.PlanName);
             var currentReserveShares = list.GetPlan(0)[PlansColumns.CurrentReserveShares];
-            Assert.AreEqual(shares, int.Parse(currentReserveShares));
+            Assert.That(int.Parse(currentReserveShares), Is.EqualTo(shares));
 
             planDetails.Load();
             var reservedSharesRecord = planDetails.ReservedShares.Last();
-            Assert.AreEqual(DateTime.Today, reservedSharesRecord.AsOfDateAsDateTime);
-            Assert.AreEqual(shares, int.Parse(reservedSharesRecord.Shares, NumberStyles.AllowThousands));
-            Assert.AreEqual(comment, reservedSharesRecord.Comment);
+            Assert.That(reservedSharesRecord.AsOfDateAsDateTime, Is.EqualTo(DateTime.Today));
+            Assert.That(int.Parse(reservedSharesRecord.Shares, NumberStyles.AllowThousands), Is.EqualTo(shares));
+            Assert.That(reservedSharesRecord.Comment, Is.EqualTo(comment));
         }
 
         [Test]
@@ -109,7 +109,7 @@ namespace EM.Tests.UI.Settings.Plans
             var list = PlanDetailsActions.SaveAndExit();
             list.Grid.FilterBy(PlansColumns.PlanName, plan.PlanName);
             var currentReserveShares = list.GetPlan(0)[PlansColumns.CurrentReserveShares];
-            Assert.AreEqual(strOrigShares, int.Parse(currentReserveShares, NumberStyles.AllowThousands));
+            Assert.That(int.Parse(currentReserveShares, NumberStyles.AllowThousands), Is.EqualTo(strOrigShares));
         }
 
         [Test]
@@ -128,7 +128,7 @@ namespace EM.Tests.UI.Settings.Plans
             var list = PlanDetailsActions.SaveAndExit();
             list.Grid.FilterBy(PlansColumns.PlanName, plan.PlanName);
             var currentReserveShares = list.GetPlan(0)[PlansColumns.CurrentReserveShares];
-            Assert.AreEqual(strTodayNumShares, int.Parse(currentReserveShares, NumberStyles.AllowThousands));
+            Assert.That(int.Parse(currentReserveShares, NumberStyles.AllowThousands), Is.EqualTo(strTodayNumShares));
         }
     }
 }

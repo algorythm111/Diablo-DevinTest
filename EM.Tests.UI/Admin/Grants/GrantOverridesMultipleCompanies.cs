@@ -142,7 +142,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Verify only one override remains
             grantDetailsProfile1.Load();
             grantOverridesPage = GrantDetailsTabBar.OpenOverrides();
-            Assert.AreEqual(1, grantOverridesPage.ExpenseGrid.Count);
+            Assert.That(grantOverridesPage.ExpenseGrid.Count, Is.EqualTo(1));
 
             // 2nd company
             // Add three overrides
@@ -174,7 +174,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Verify one override still remains
             grantDetailsProfile1.Reload();
             grantOverridesPage = GrantDetailsTabBar.OpenOverrides();
-            Assert.AreEqual(1, grantOverridesPage.ExpenseGrid.Count);
+            Assert.That(grantOverridesPage.ExpenseGrid.Count, Is.EqualTo(1));
 
             // Delete the grant
             ApiClient.DeleteAward(award1.AwardType, award1.Id).CheckSuccess();

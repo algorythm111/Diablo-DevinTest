@@ -68,7 +68,7 @@ namespace EM.Tests.UI.Admin.Grants
                 .SelectVestingTemplate(TestData.VestingTemplateName.Cliff);
             var confirmPage = basic.Next();
             log.Debug($"Verify that for {type} grants impossible assign more shares than avaliable in plan");
-            Assert.AreEqual("Insufficient reserve shares", confirmPage.Grantees[0].ErrorMessage);
+            Assert.That(confirmPage.Grantees[0].ErrorMessage, Is.EqualTo("Insufficient reserve shares"));
         }
 
         [Priority(3)]

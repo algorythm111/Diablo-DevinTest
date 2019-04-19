@@ -91,36 +91,36 @@ namespace EM.Tests.UI.Admin.Transactions
             var detailsT1 = new GrantDetailsTransactions(Driver, type1, ReturnAward(type1).Id.ToString(), SecuredPage).Load();
             var numberOfSecurityCertificates1 = detailsT1.SecurityTransactionsGrid.Count;
             var numberOfTransactions1 = detailsT1.TaxableEventsGrid.Count;
-            Assert.AreEqual(0, numberOfSecurityCertificates1);
-            Assert.AreEqual(0, numberOfTransactions1);
+            Assert.That(numberOfSecurityCertificates1, Is.EqualTo(0));
+            Assert.That(numberOfTransactions1, Is.EqualTo(0));
             // Security transaction certificate created at PSSM grant - type2
             var detailsT2 = new GrantDetailsTransactions(Driver, type2, ReturnAward(type2).Id.ToString(), SecuredPage).Load();
             var numberOfSecurityCertificates2 = detailsT2.SecurityTransactionsGrid.Count;
             var numberOfTransactions2 = detailsT2.TaxableEventsGrid.Count;
-            Assert.AreEqual(1, numberOfSecurityCertificates2);
-            Assert.AreEqual(0, numberOfTransactions2);
+            Assert.That(numberOfSecurityCertificates2, Is.EqualTo(1));
+            Assert.That(numberOfTransactions2, Is.EqualTo(0));
             // Process vest with Release
             ProcessPerformanceEvents.CompleteCycle(PerformanceEventType.VestWithRelease, ReturnAward(type1).AwardNumber, vesting, true);
             ProcessPerformanceEvents.CompleteCycle(PerformanceEventType.VestWithRelease, ReturnAward(type2).AwardNumber, vesting, true);
             // PSUM veriication after processing
             var details1 = new GrantDetailsProfile(Driver, type1, ReturnAward(type1).Id.ToString(), SecuredPage).Load();
             //Assert.AreEqual(100, details1.OutstandingSharesAsDecimal); //TODO expected value?
-            Assert.AreEqual(0, details1.VestedDeferredAsDecimal);
-            Assert.AreEqual(vesting, details1.VestedReleasedAsDecimal);
-            Assert.AreEqual(Cancelled(vesting), details1.CancelledSharesAsDecimal);
+            Assert.That(details1.VestedDeferredAsDecimal, Is.EqualTo(0));
+            Assert.That(details1.VestedReleasedAsDecimal, Is.EqualTo(vesting));
+            Assert.That(details1.CancelledSharesAsDecimal, Is.EqualTo(Cancelled(vesting)));
             detailsT1 = new GrantDetailsTransactions(Driver, type1, ReturnAward(type1).Id.ToString(), SecuredPage).Load();
             numberOfSecurityCertificates1 = detailsT1.SecurityTransactionsGrid.Count;
             numberOfTransactions1 = detailsT1.TaxableEventsGrid.Count;
             // In case of 0 we have no vested shares -> no securities
             var securities = vesting > 0 ? 1 : 0;
-            Assert.AreEqual(securities, numberOfSecurityCertificates1);
-            Assert.AreEqual(1, numberOfTransactions1);
+            Assert.That(numberOfSecurityCertificates1, Is.EqualTo(securities));
+            Assert.That(numberOfTransactions1, Is.EqualTo(1));
             // PSSM veriication after processing
             var details2 = new GrantDetailsProfile(Driver, type2, ReturnAward(type2).Id.ToString(), SecuredPage).Load();
             // Assert.AreEqual(100, details2.OutstandingSharesAsDecimal); //TODO expected value?
-            Assert.AreEqual(0, details2.VestedDeferredAsDecimal);
-            Assert.AreEqual(vesting, details2.VestedReleasedAsDecimal);
-            Assert.AreEqual(Cancelled(vesting), details2.CancelledSharesAsDecimal);
+            Assert.That(details2.VestedDeferredAsDecimal, Is.EqualTo(0));
+            Assert.That(details2.VestedReleasedAsDecimal, Is.EqualTo(vesting));
+            Assert.That(details2.CancelledSharesAsDecimal, Is.EqualTo(Cancelled(vesting)));
             detailsT2 = new GrantDetailsTransactions(Driver, type2, ReturnAward(type2).Id.ToString(), SecuredPage).Load();
             numberOfSecurityCertificates2 = detailsT2.SecurityTransactionsGrid.Count;
             numberOfTransactions2 = detailsT2.TaxableEventsGrid.Count;
@@ -130,8 +130,8 @@ namespace EM.Tests.UI.Admin.Transactions
              * In case x > 100 we have original and additionaly vested certificates
              */
             securities = vesting == 100 ? 1 : ((vesting < 100) && (0 < vesting) ? 3 : 2);
-            Assert.AreEqual(securities, numberOfSecurityCertificates2);
-            Assert.AreEqual(1, numberOfTransactions2);
+            Assert.That(numberOfSecurityCertificates2, Is.EqualTo(securities));
+            Assert.That(numberOfTransactions2, Is.EqualTo(1));
         }
 
         int Cancelled(int vested)

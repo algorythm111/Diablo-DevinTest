@@ -62,7 +62,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Load().SelectPlan(plan);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(plan, page.Plan);
+            Assert.That(page.Plan, Is.EqualTo(plan));
         }
 
         [Test]
@@ -72,8 +72,8 @@ namespace EM.Tests.UI.Admin.Grants
             page.Load().EnterGrantNumber(newGrantNum);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(newGrantNum, page.GrantNumber);
-            Assert.AreEqual(award.AwardType, page.AwardType);
+            Assert.That(page.GrantNumber, Is.EqualTo(newGrantNum));
+            Assert.That(page.AwardType, Is.EqualTo(award.AwardType));
         }
 
         [Test]
@@ -84,7 +84,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Load().SelectAccountingMethod(value);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(value, page.AccountingMethod);
+            Assert.That(page.AccountingMethod, Is.EqualTo(value));
         }
 
         [Test]
@@ -96,8 +96,8 @@ namespace EM.Tests.UI.Admin.Grants
             page.EnterVestingStartDate(futureDate);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(value, page.AmortizeExpenseFrom);
-            Assert.AreEqual(futureDate, page.VestingStartDate);
+            Assert.That(page.AmortizeExpenseFrom, Is.EqualTo(value));
+            Assert.That(page.VestingStartDate, Is.EqualTo(futureDate));
         }
 
         [Test]
@@ -109,7 +109,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.SaveAndConfirm();
             // GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(value, page.VestingTemplate);
+            Assert.That(page.VestingTemplate, Is.EqualTo(value));
         }
 
         [Test]
@@ -119,7 +119,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Load().EnterVestingStartDate(futureDate);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(futureDate, page.VestingStartDate);
+            Assert.That(page.VestingStartDate, Is.EqualTo(futureDate));
         }
 
         [Test]
@@ -129,7 +129,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Load().EnterGrantDate(futureDate);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(futureDate, page.GrantDate);
+            Assert.That(page.GrantDate, Is.EqualTo(futureDate));
         }
 
         [Test]
@@ -139,7 +139,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Load().EnterAccountingCreateDate(futureDate);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(futureDate, page.AccountingCreateDate);
+            Assert.That(page.AccountingCreateDate, Is.EqualTo(futureDate));
         }
 
         [Test]
@@ -149,7 +149,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Load().EnterVestingStartDate(pastDate);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(pastDate, page.VestingStartDate);
+            Assert.That(page.VestingStartDate, Is.EqualTo(pastDate));
         }
 
         [Test]
@@ -159,7 +159,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Load().EnterGrantDate(pastDate);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(pastDate, page.GrantDate);
+            Assert.That(page.GrantDate, Is.EqualTo(pastDate));
         }
 
         [Test]
@@ -169,7 +169,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Load().EnterAccountingCreateDate(pastDate);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(pastDate, page.AccountingCreateDate);
+            Assert.That(page.AccountingCreateDate, Is.EqualTo(pastDate));
         }
 
         [Test]
@@ -179,7 +179,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Load().EnterRetirementEligibilityDate(today);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(today, page.RetirementEligibilityDate);
+            Assert.That(page.RetirementEligibilityDate, Is.EqualTo(today));
         }
 
         [Test]
@@ -199,7 +199,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Load().EnterOptionExpirationDate(today);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(today, page.OptionExpirationDate);
+            Assert.That(page.OptionExpirationDate, Is.EqualTo(today));
         }
 
         [TestCase("16514, 24138", "50")]
@@ -210,7 +210,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Load().EnterGrantPrice(value);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(value, page.GrantPrice);
+            Assert.That(page.GrantPrice, Is.EqualTo(value));
         }
 
         [Test]
@@ -234,14 +234,14 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
 
             page.Load();
-            Assert.AreEqual(plan, page.Plan);
-            Assert.AreEqual(method, page.AccountingMethod);
-            Assert.AreEqual(expense, page.AmortizeExpenseFrom);
+            Assert.That(page.Plan, Is.EqualTo(plan));
+            Assert.That(page.AccountingMethod, Is.EqualTo(method));
+            Assert.That(page.AmortizeExpenseFrom, Is.EqualTo(expense));
 
-            Assert.AreEqual(date, page.GrantDate);
-            Assert.AreEqual(date, page.AccountingCreateDate);
-            Assert.AreEqual(date, page.RetirementEligibilityDate);
-            Assert.AreEqual(date, page.OptionExpirationDate);
+            Assert.That(page.GrantDate, Is.EqualTo(date));
+            Assert.That(page.AccountingCreateDate, Is.EqualTo(date));
+            Assert.That(page.RetirementEligibilityDate, Is.EqualTo(date));
+            Assert.That(page.OptionExpirationDate, Is.EqualTo(date));
         }
     }
 }

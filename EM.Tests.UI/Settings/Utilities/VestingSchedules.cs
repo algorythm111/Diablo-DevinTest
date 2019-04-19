@@ -98,14 +98,14 @@ namespace EM.Tests.UI.Settings.Utilities
                 actualTotalShares += segment.SharesInt;
 
                 var expectedDate = GetVestDateForSegment(asOfDate, number, unit, frequency, segment.SegmentNumberAsInt);
-                Assert.AreEqual(expectedDate, segment.Date);
-                Assert.AreEqual((i + 1).ToString(), segment.SegmentNumber);
+                Assert.That(segment.Date, Is.EqualTo(expectedDate));
+                Assert.That(segment.SegmentNumber, Is.EqualTo((i + 1).ToString()));
                 Assert.That(segment.Frequency, Is.EqualTo(VestFrequency.OnceAtEnd.GetDescription()));
             }
 
             var expectedSegmentsNum = 3 * ((frequency.Equals(VestFrequency.Periodically)) ? number : 1);
-            Assert.AreEqual(expectedSegmentsNum, segments.Count);
-            Assert.AreEqual(grantManager.SharesGrantedAsDecimal, actualTotalShares);
+            Assert.That(segments.Count, Is.EqualTo(expectedSegmentsNum));
+            Assert.That(actualTotalShares, Is.EqualTo(grantManager.SharesGrantedAsDecimal));
         }
 
         private DateTime GetVestDateForSegment(DateTime asOfDate, int number, CommonDateType unit, VestFrequency frequency, int segment)

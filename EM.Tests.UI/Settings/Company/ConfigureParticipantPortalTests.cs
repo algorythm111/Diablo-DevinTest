@@ -65,11 +65,11 @@ namespace EM.Tests.UI.Settings.Company
             CompanyActions.Save().Close();
 
             CompanyConfigurePortal.Reload();
-            Assert.AreEqual("Diablo Automation", CompanyConfigurePortal.DisplayLine1);
-            Assert.AreEqual("Grants", CompanyConfigurePortal.DisplayLine2);
-            Assert.AreEqual("ESPP", CompanyConfigurePortal.DisplayLine3);
+            Assert.That(CompanyConfigurePortal.DisplayLine1, Is.EqualTo("Diablo Automation"));
+            Assert.That(CompanyConfigurePortal.DisplayLine2, Is.EqualTo("Grants"));
+            Assert.That(CompanyConfigurePortal.DisplayLine3, Is.EqualTo("ESPP"));
             //Assert.AreEqual(companyPortalConfiguration.companyLogo.Message, "Testing Message");
-            Assert.AreEqual(activityStartDate, DiabloHelper.ParseDate(CompanyConfigurePortal.ActivityStartDate));
+            Assert.That(DiabloHelper.ParseDate(CompanyConfigurePortal.ActivityStartDate), Is.EqualTo(activityStartDate));
             Assert.False(CompanyConfigurePortal.DisplayEstimatedValueColumn);
             Assert.False(CompanyConfigurePortal.DisplayFMVEstimatedValueColumnHeader);
             Assert.False(CompanyConfigurePortal.EnableESSPPartSummary);
@@ -87,7 +87,7 @@ namespace EM.Tests.UI.Settings.Company
             Assert.False(CompanyConfigurePortal.EnableTaxForm6039Form3921ISOExercises);
             Assert.False(CompanyConfigurePortal.EnableTaxForm6039Form3922ESPPTransactions);
             //Assert.AreEqual(companyPortalConfiguration.dashboardSettings.PaymentInstructionsForEmployeeExercise, "Exercise Test Instructions");
-            Assert.AreEqual("Blocked Shares Issued Tab", CompanyConfigurePortal.SharesOwnedTabText);
+            Assert.That(CompanyConfigurePortal.SharesOwnedTabText, Is.EqualTo("Blocked Shares Issued Tab"));
             Assert.False(CompanyConfigurePortal.ShowActionsWidget);
             Assert.False(CompanyConfigurePortal.ShowActivityWidget);
             Assert.False(CompanyConfigurePortal.ShowChartWidget);
@@ -100,18 +100,18 @@ namespace EM.Tests.UI.Settings.Company
             Assert.False(CompanyConfigurePortal.ShowTransactionsTab);
             Assert.False(CompanyConfigurePortal.UseMarketPrice);
             Assert.True(CompanyConfigurePortal.UseSpread);
-            Assert.AreEqual("Vest Exer", CompanyConfigurePortal.OptionsVestedExercisable);
-            Assert.AreEqual("UnVest Exer", CompanyConfigurePortal.OptionsUnvestedExercisable);
-            Assert.AreEqual("Unvest Opt", CompanyConfigurePortal.OptionsUnvested);
-            Assert.AreEqual("Exer Pend", CompanyConfigurePortal.OptionsExercisePending);
-            Assert.AreEqual("Unvest Awr", CompanyConfigurePortal.AwardsUnvested);
-            Assert.AreEqual("Rel Awards", CompanyConfigurePortal.AwardsReleaseable);
-            Assert.AreEqual("Awards Def", CompanyConfigurePortal.AwardsDeferredVested);
-            Assert.AreEqual("Earn Perf AW", CompanyConfigurePortal.AwardsEarnablePerf);
-            Assert.AreEqual("Earn Perf Gr", CompanyConfigurePortal.OptionsEarnablePerf);
-            Assert.AreEqual("Perf Gr Ex", CompanyConfigurePortal.OptionsPerfExercisable);
-            Assert.AreEqual("Res Shr Awards", CompanyConfigurePortal.SharesOwnedRsa);
-            Assert.AreEqual("Shares", CompanyConfigurePortal.SharesOwned);
+            Assert.That(CompanyConfigurePortal.OptionsVestedExercisable, Is.EqualTo("Vest Exer"));
+            Assert.That(CompanyConfigurePortal.OptionsUnvestedExercisable, Is.EqualTo("UnVest Exer"));
+            Assert.That(CompanyConfigurePortal.OptionsUnvested, Is.EqualTo("Unvest Opt"));
+            Assert.That(CompanyConfigurePortal.OptionsExercisePending, Is.EqualTo("Exer Pend"));
+            Assert.That(CompanyConfigurePortal.AwardsUnvested, Is.EqualTo("Unvest Awr"));
+            Assert.That(CompanyConfigurePortal.AwardsReleaseable, Is.EqualTo("Rel Awards"));
+            Assert.That(CompanyConfigurePortal.AwardsDeferredVested, Is.EqualTo("Awards Def"));
+            Assert.That(CompanyConfigurePortal.AwardsEarnablePerf, Is.EqualTo("Earn Perf AW"));
+            Assert.That(CompanyConfigurePortal.OptionsEarnablePerf, Is.EqualTo("Earn Perf Gr"));
+            Assert.That(CompanyConfigurePortal.OptionsPerfExercisable, Is.EqualTo("Perf Gr Ex"));
+            Assert.That(CompanyConfigurePortal.SharesOwnedRsa, Is.EqualTo("Res Shr Awards"));
+            Assert.That(CompanyConfigurePortal.SharesOwned, Is.EqualTo("Shares"));
         }
 
         [Priority(4)]
@@ -171,11 +171,11 @@ namespace EM.Tests.UI.Settings.Company
             CompanyActions.Save().Close();
 
             CompanyConfigurePortal.Reload();
-            Assert.AreEqual("Diablo Update Automation", CompanyConfigurePortal.DisplayLine1);
-            Assert.AreEqual("Awards", CompanyConfigurePortal.DisplayLine2);
-            Assert.AreEqual("Options", CompanyConfigurePortal.DisplayLine3);
+            Assert.That(CompanyConfigurePortal.DisplayLine1, Is.EqualTo("Diablo Update Automation"));
+            Assert.That(CompanyConfigurePortal.DisplayLine2, Is.EqualTo("Awards"));
+            Assert.That(CompanyConfigurePortal.DisplayLine3, Is.EqualTo("Options"));
             //Assert.AreEqual(companyPortalConfiguration.companyLogo.Message, "Testing Update to Message");
-            Assert.AreEqual(activityStartDate, DiabloHelper.ParseDate(CompanyConfigurePortal.ActivityStartDate));
+            Assert.That(DiabloHelper.ParseDate(CompanyConfigurePortal.ActivityStartDate), Is.EqualTo(activityStartDate));
             Assert.True(CompanyConfigurePortal.DisplayEstimatedValueColumn);
             Assert.True(CompanyConfigurePortal.DisplayFMVEstimatedValueColumnHeader);
             Assert.True(CompanyConfigurePortal.EnableESSPPartSummary);
@@ -193,7 +193,7 @@ namespace EM.Tests.UI.Settings.Company
             Assert.True(CompanyConfigurePortal.EnableTaxForm6039Form3921ISOExercises);
             Assert.True(CompanyConfigurePortal.EnableTaxForm6039Form3922ESPPTransactions);
             //Assert.AreEqual("Exercise Update Test Instructions", companyPortalConfiguration.dashboardSettings.PaymentInstructionsForEmployeeExercise);
-            Assert.AreEqual("Shares Issued Tab", CompanyConfigurePortal.SharesOwnedTabText);
+            Assert.That(CompanyConfigurePortal.SharesOwnedTabText, Is.EqualTo("Shares Issued Tab"));
             Assert.True(CompanyConfigurePortal.ShowActionsWidget);
             Assert.True(CompanyConfigurePortal.ShowActivityWidget);
             Assert.True(CompanyConfigurePortal.ShowChartWidget);
@@ -206,18 +206,18 @@ namespace EM.Tests.UI.Settings.Company
             Assert.True(CompanyConfigurePortal.ShowTransactionsTab);
             Assert.False(CompanyConfigurePortal.UseMarketPrice);
             Assert.True(CompanyConfigurePortal.UseSpread);
-            Assert.AreEqual("Exer Vest", CompanyConfigurePortal.OptionsVestedExercisable);
-            Assert.AreEqual("Exer Unvest", CompanyConfigurePortal.OptionsUnvestedExercisable);
-            Assert.AreEqual("Opt Unvest", CompanyConfigurePortal.OptionsUnvested);
-            Assert.AreEqual("Exer Pend Update", CompanyConfigurePortal.OptionsExercisePending);
-            Assert.AreEqual("Unvest Awr Update", CompanyConfigurePortal.AwardsUnvested);
-            Assert.AreEqual("Rel Awards Update", CompanyConfigurePortal.AwardsReleaseable);
-            Assert.AreEqual("Awards Def Update", CompanyConfigurePortal.AwardsDeferredVested);
-            Assert.AreEqual("Earn Perf AW Update", CompanyConfigurePortal.AwardsEarnablePerf);
-            Assert.AreEqual("Earn Perf Gr Update", CompanyConfigurePortal.OptionsEarnablePerf);
-            Assert.AreEqual("Perf Gr Ex Update", CompanyConfigurePortal.OptionsPerfExercisable);
-            Assert.AreEqual("Res Shr Awards Update", CompanyConfigurePortal.SharesOwnedRsa);
-            Assert.AreEqual("Shares Update", CompanyConfigurePortal.SharesOwned);
+            Assert.That(CompanyConfigurePortal.OptionsVestedExercisable, Is.EqualTo("Exer Vest"));
+            Assert.That(CompanyConfigurePortal.OptionsUnvestedExercisable, Is.EqualTo("Exer Unvest"));
+            Assert.That(CompanyConfigurePortal.OptionsUnvested, Is.EqualTo("Opt Unvest"));
+            Assert.That(CompanyConfigurePortal.OptionsExercisePending, Is.EqualTo("Exer Pend Update"));
+            Assert.That(CompanyConfigurePortal.AwardsUnvested, Is.EqualTo("Unvest Awr Update"));
+            Assert.That(CompanyConfigurePortal.AwardsReleaseable, Is.EqualTo("Rel Awards Update"));
+            Assert.That(CompanyConfigurePortal.AwardsDeferredVested, Is.EqualTo("Awards Def Update"));
+            Assert.That(CompanyConfigurePortal.AwardsEarnablePerf, Is.EqualTo("Earn Perf AW Update"));
+            Assert.That(CompanyConfigurePortal.OptionsEarnablePerf, Is.EqualTo("Earn Perf Gr Update"));
+            Assert.That(CompanyConfigurePortal.OptionsPerfExercisable, Is.EqualTo("Perf Gr Ex Update"));
+            Assert.That(CompanyConfigurePortal.SharesOwnedRsa, Is.EqualTo("Res Shr Awards Update"));
+            Assert.That(CompanyConfigurePortal.SharesOwned, Is.EqualTo("Shares Update"));
         }
     }
 }

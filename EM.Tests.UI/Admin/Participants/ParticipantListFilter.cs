@@ -107,7 +107,7 @@ namespace EM.Tests.UI.Admin.Participants
 
             foreach (var actual in page.Grid.GetColumn(columnName))
             {
-                Assert.AreEqual(expected, actual);
+                Assert.That(actual, Is.EqualTo(expected));
             }
         }
 
@@ -197,7 +197,7 @@ namespace EM.Tests.UI.Admin.Participants
         {
             var id = TestData.EquityHolderCode.Aveers;
             var page = ParticipantsList.Load().FilterReset().FilterById(id).OpenFirst(ParticipantsList.Column.ParticipantId, id);
-            Assert.AreEqual(id, page.ParticipantId);
+            Assert.That(page.ParticipantId, Is.EqualTo(id));
         }
 
         [Test]

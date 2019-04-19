@@ -45,7 +45,7 @@ namespace EM.Tests.UI.Admin.Participants
             Assert.That(grants.Grid.Count, Is.GreaterThan(0));
             foreach (var actual in grants.Grid.GetColumn(GrantsList.Column.ParticipantId))
             {
-                Assert.AreEqual(expected, actual);
+                Assert.That(actual, Is.EqualTo(expected));
             }
         }
 
@@ -60,7 +60,7 @@ namespace EM.Tests.UI.Admin.Participants
             Assert.That(transactions.Grid.Count, Is.GreaterThan(0));
             foreach (var actual in transactions.Grid.GetColumn(EquityTransactionsColumns.ParticipantId))
             {
-                Assert.AreEqual(expected, actual);
+                Assert.That(actual, Is.EqualTo(expected));
             }
         }
     }

@@ -76,7 +76,7 @@ namespace EM.Tests.UI.Settings.Plans
             var page = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage);
             page.Load();
             var expected = page.GrantDateAsDateTime.AddYears(years).AddMonths(months).AddDays(days);
-            Assert.AreEqual(expected, page.OptionExpirationDateAsDateTime);
+            Assert.That(page.OptionExpirationDateAsDateTime, Is.EqualTo(expected));
 
             // For PNQ grants, process banking events before trying to exercise shares
             if (grantType == AwardType.PNQ)
@@ -101,7 +101,7 @@ namespace EM.Tests.UI.Settings.Plans
 
             // Check the alert message saying that the grant has expired
             var alert = optionExercisePage.SaveExerciseExpectingError();
-            Assert.AreEqual("Exercise is not allowed because this grant expired prior to the Exercise Date.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("Exercise is not allowed because this grant expired prior to the Exercise Date."));
         }
     }
 }

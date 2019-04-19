@@ -80,10 +80,10 @@ namespace EM.Tests.UI.Admin.Participants
             foreach (var profile in profiles)
             {
                 var page = profile.Load();
-                Assert.AreEqual(compensationSource, page.CompensationSource);
-                Assert.AreEqual(saveAsOfDate, page.CompensationSourceAsOfAsDateTime);
+                Assert.That(page.CompensationSource, Is.EqualTo(compensationSource));
+                Assert.That(page.CompensationSourceAsOfAsDateTime, Is.EqualTo(saveAsOfDate));
                 Assume.That(page.AnnualSalaryAsDecimal, Is.EqualTo(annualSalary), "Bug 33796:UX - Participant Annual Salary filed shows incorrect value");
-                Assert.AreEqual(saveAsOfDate, page.AnnualSalaryAsOfAsDateTIme);
+                Assert.That(page.AnnualSalaryAsOfAsDateTIme, Is.EqualTo(saveAsOfDate));
             }
         }
 
@@ -111,9 +111,9 @@ namespace EM.Tests.UI.Admin.Participants
                 Assert.True(page.Section16Insider.Selected, "Section16Insider.Selected");
                 Assert.True(page.Director.Selected, "Director.Selected");
 
-                Assert.AreEqual(saveAsOfDate, page.NamedExecutiveAsOfAsDateTime);
-                Assert.AreEqual(saveAsOfDate, page.Section16InsiderAsOfAsDateTime);
-                Assert.AreEqual(saveAsOfDate, page.DirectorAsOfAsDateTime);
+                Assert.That(page.NamedExecutiveAsOfAsDateTime, Is.EqualTo(saveAsOfDate));
+                Assert.That(page.Section16InsiderAsOfAsDateTime, Is.EqualTo(saveAsOfDate));
+                Assert.That(page.DirectorAsOfAsDateTime, Is.EqualTo(saveAsOfDate));
             }
         }
     }

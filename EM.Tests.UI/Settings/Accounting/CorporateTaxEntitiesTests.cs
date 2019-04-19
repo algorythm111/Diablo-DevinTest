@@ -47,11 +47,11 @@ namespace EM.Tests.UI.Settings.Accounting
             CorporateTaxEntities.Reload();
             CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.TaxEntityCode, new[] { taxEntity.TaxEntityCode });
             var actualCode = CorporateTaxEntities.Grid.GetEditableGridCellValue(0, CorporateTaxEntities.Column.TaxEntityCode);
-            Assert.AreEqual(taxEntity.TaxEntityCode, actualCode);
+            Assert.That(actualCode, Is.EqualTo(taxEntity.TaxEntityCode));
 
             CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.TaxEntityDescription, new[] { taxEntity.TaxEntityDescription });
             var actualDesc = CorporateTaxEntities.Grid.GetEditableGridCellValue(0, CorporateTaxEntities.Column.TaxEntityDescription);
-            Assert.AreEqual(taxEntity.TaxEntityDescription, actualDesc);
+            Assert.That(actualDesc, Is.EqualTo(taxEntity.TaxEntityDescription));
 
             CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.CorporateDefault, new[] { "Yes" });
             Assert.True(CorporateTaxEntities.Grid.IsSelected(2, 0));
@@ -71,8 +71,8 @@ namespace EM.Tests.UI.Settings.Accounting
                 CorporateTaxEntities.AddNew(code, description, true);
                 CorporateTaxEntities.Grid.FilterBy(CorporateTaxEntities.Column.TaxEntityCode, code);
                 var row = CorporateTaxEntities.Grid.GetRow(0);
-                Assert.AreEqual(code, row[CorporateTaxEntities.Column.TaxEntityCode]);
-                Assert.AreEqual(description, row[CorporateTaxEntities.Column.TaxEntityDescription]);
+                Assert.That(row[CorporateTaxEntities.Column.TaxEntityCode], Is.EqualTo(code));
+                Assert.That(row[CorporateTaxEntities.Column.TaxEntityDescription], Is.EqualTo(description));
             }
             finally
             {
@@ -123,10 +123,10 @@ namespace EM.Tests.UI.Settings.Accounting
 
                 using (var modal = CorporateTaxEntities.OpenTaxRatesForRow(0))
                 {
-                    Assert.AreEqual(0, modal.Grid.Count);
+                    Assert.That(modal.Grid.Count, Is.EqualTo(0));
                     modal.AddNew(DateTime.Today, 10, true, true);
-                    Assert.AreEqual(1, modal.Grid.Count);
-                    Assert.AreEqual("10", modal.Grid.GetRow(0)["StatutoryTaxRate"]);
+                    Assert.That(modal.Grid.Count, Is.EqualTo(1));
+                    Assert.That(modal.Grid.GetRow(0)["StatutoryTaxRate"], Is.EqualTo("10"));
                 }
             }
             finally

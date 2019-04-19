@@ -58,8 +58,8 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Open grant and assert
             var page = grantManager.Open();
-            Assert.AreEqual(prefix, page.Prefix);
-            Assert.AreEqual(suffix, page.Suffix);
+            Assert.That(page.Prefix, Is.EqualTo(prefix));
+            Assert.That(page.Suffix, Is.EqualTo(suffix));
             Assume.That(page.GrantNumber, Is.EqualTo(number),
                 "Bug 31206:UX - Grant Number from plan level is being ignored; " +
                 "Bug 26732:UX - ISO grant number does not match plan's Grant Naming settings");

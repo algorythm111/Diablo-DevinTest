@@ -84,13 +84,13 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
             Driver.Navigate().Refresh();
             overridesPage.Load();
-            Assert.AreEqual(3, overridesPage.ExpenseGrid.Count);
+            Assert.That(overridesPage.ExpenseGrid.Count, Is.EqualTo(3));
             if (isOption)
-                Assert.AreEqual(3, overridesPage.FairValuesGrid.Count);
+                Assert.That(overridesPage.FairValuesGrid.Count, Is.EqualTo(3));
             else
-                Assert.AreEqual(3, overridesPage.FairAwardValuesGrid.Count);
-            Assert.AreEqual(3, overridesPage.ForfeitureRateGrid.Count);
-            Assert.AreEqual(3, overridesPage.ServicePeriodGrid.Count);
+                Assert.That(overridesPage.FairAwardValuesGrid.Count, Is.EqualTo(3));
+            Assert.That(overridesPage.ForfeitureRateGrid.Count, Is.EqualTo(3));
+            Assert.That(overridesPage.ServicePeriodGrid.Count, Is.EqualTo(3));
 
             // Delete 1 record from each Override type
             overridesPage.ExpenseGrid.SelectRow(0);
@@ -112,13 +112,13 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
             Driver.Navigate().Refresh();
             overridesPage.Load();
-            Assert.AreEqual(2, overridesPage.ExpenseGrid.Count);
+            Assert.That(overridesPage.ExpenseGrid.Count, Is.EqualTo(2));
             if (isOption)
-                Assert.AreEqual(2, overridesPage.FairValuesGrid.Count);
+                Assert.That(overridesPage.FairValuesGrid.Count, Is.EqualTo(2));
             else
-                Assert.AreEqual(2, overridesPage.FairAwardValuesGrid.Count);
-            Assert.AreEqual(2, overridesPage.ForfeitureRateGrid.Count);
-            Assert.AreEqual(2, overridesPage.ServicePeriodGrid.Count);
+                Assert.That(overridesPage.FairAwardValuesGrid.Count, Is.EqualTo(2));
+            Assert.That(overridesPage.ForfeitureRateGrid.Count, Is.EqualTo(2));
+            Assert.That(overridesPage.ServicePeriodGrid.Count, Is.EqualTo(2));
         }
 
         [Priority(1)]
@@ -182,27 +182,27 @@ namespace EM.Tests.UI.Admin.Grants
             overridesPage.AddExpence(today, oldCEExpenseToDate, oldExpenseToDate, oldVestedExpense);
             GrantDetailsActions.Save();
             overridesPage.Reload();
-            Assert.AreEqual(1, overridesPage.ExpenseGrid.Count);
+            Assert.That(overridesPage.ExpenseGrid.Count, Is.EqualTo(1));
 
             overridesPage.AddExpence(today, newCEExpenseToDate, newExpenseToDate, newVestedExpense);
             new Alert(Driver).ExpectingWarning().Load().Close();
-            Assert.AreEqual(1, overridesPage.ExpenseGrid.Count);
+            Assert.That(overridesPage.ExpenseGrid.Count, Is.EqualTo(1));
 
             overridesPage.ExpenseGrid.SelectRow(0);
             overridesPage.DeleteSelectedExpence();
-            Assert.AreEqual(0, overridesPage.ExpenseGrid.Count);
+            Assert.That(overridesPage.ExpenseGrid.Count, Is.EqualTo(0));
 
             overridesPage.AddExpence(today, newCEExpenseToDate, newExpenseToDate, newVestedExpense);
             GrantDetailsActions.Save();
             overridesPage.Reload();
-            Assert.AreEqual(1, overridesPage.ExpenseGrid.Count);
+            Assert.That(overridesPage.ExpenseGrid.Count, Is.EqualTo(1));
 
             var data = overridesPage.ExpenseGrid.GetData();
-            Assert.AreEqual(1, data.Rows.Count);
-            Assert.AreEqual(today, DiabloHelper.ParseDate(data.Rows[0].Field<string>("As Of Date")));
-            Assert.AreEqual(newExpenseToDate, decimal.Parse(data.Rows[0].Field<string>("Expense To Date")));
-            Assert.AreEqual(newCEExpenseToDate, decimal.Parse(data.Rows[0].Field<string>("CE Expense To Date")));
-            Assert.AreEqual(newVestedExpense, decimal.Parse(data.Rows[0].Field<string>("Vested Expense")));
+            Assert.That(data.Rows.Count, Is.EqualTo(1));
+            Assert.That(DiabloHelper.ParseDate(data.Rows[0].Field<string>("As Of Date")), Is.EqualTo(today));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Expense To Date")), Is.EqualTo(newExpenseToDate));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("CE Expense To Date")), Is.EqualTo(newCEExpenseToDate));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Vested Expense")), Is.EqualTo(newVestedExpense));
         }
 
         [Priority(1)]
@@ -232,25 +232,25 @@ namespace EM.Tests.UI.Admin.Grants
             overridesPage.AddForfeitureRate(today, oldForfeitureRate);
             GrantDetailsActions.Save();
             overridesPage.Reload();
-            Assert.AreEqual(1, overridesPage.ForfeitureRateGrid.Count);
+            Assert.That(overridesPage.ForfeitureRateGrid.Count, Is.EqualTo(1));
 
             overridesPage.AddForfeitureRate(today, newForfeitureRate);
             new Alert(Driver).ExpectingWarning().Load().Close();
-            Assert.AreEqual(1, overridesPage.ForfeitureRateGrid.Count);
+            Assert.That(overridesPage.ForfeitureRateGrid.Count, Is.EqualTo(1));
 
             overridesPage.ForfeitureRateGrid.SelectRow(0);
             overridesPage.DeleteSelectedForfeitureRates();
-            Assert.AreEqual(0, overridesPage.ForfeitureRateGrid.Count);
+            Assert.That(overridesPage.ForfeitureRateGrid.Count, Is.EqualTo(0));
 
             overridesPage.AddForfeitureRate(today, newForfeitureRate);
             GrantDetailsActions.Save();
             overridesPage.Reload();
-            Assert.AreEqual(1, overridesPage.ForfeitureRateGrid.Count);
+            Assert.That(overridesPage.ForfeitureRateGrid.Count, Is.EqualTo(1));
 
             var data = overridesPage.ForfeitureRateGrid.GetData();
-            Assert.AreEqual(1, data.Rows.Count);
-            Assert.AreEqual(today, DiabloHelper.ParseDate(data.Rows[0].Field<string>("As Of Date")));
-            Assert.AreEqual(newForfeitureRate, decimal.Parse(data.Rows[0].Field<string>("Forfeiture %")));
+            Assert.That(data.Rows.Count, Is.EqualTo(1));
+            Assert.That(DiabloHelper.ParseDate(data.Rows[0].Field<string>("As Of Date")), Is.EqualTo(today));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Forfeiture %")), Is.EqualTo(newForfeitureRate));
         }
 
         [Priority(1)]
@@ -359,31 +359,31 @@ namespace EM.Tests.UI.Admin.Grants
             overridesPage.AddOptionFairValue(today, trancheDate, oldDividentRate, oldFairValue, oldVolatilityRate, oldExpectedTerm, oldMarketPriceAtGrant, oldRiskFreeInterestRate);
             GrantDetailsActions.Save();
             overridesPage.Reload();
-            Assert.AreEqual(1, overridesPage.FairValuesGrid.Count);
+            Assert.That(overridesPage.FairValuesGrid.Count, Is.EqualTo(1));
 
             overridesPage.AddOptionFairValue(today, trancheDate, newDividentRate, newFairValue, newVolatilityRate, newExpectedTerm, newMarketPriceAtGrant, newRiskFreeInterestRate);
             new Alert(Driver).ExpectingWarning().Load().Close();
-            Assert.AreEqual(1, overridesPage.FairValuesGrid.Count);
+            Assert.That(overridesPage.FairValuesGrid.Count, Is.EqualTo(1));
 
             overridesPage.FairValuesGrid.SelectRow(0);
             overridesPage.DeleteSelectedFairValue();
-            Assert.AreEqual(0, overridesPage.FairValuesGrid.Count);
+            Assert.That(overridesPage.FairValuesGrid.Count, Is.EqualTo(0));
 
             overridesPage.AddOptionFairValue(today, trancheDate, newDividentRate, newFairValue, newVolatilityRate, newExpectedTerm, newMarketPriceAtGrant, newRiskFreeInterestRate);
             GrantDetailsActions.Save();
             overridesPage.Reload();
-            Assert.AreEqual(1, overridesPage.FairValuesGrid.Count);
+            Assert.That(overridesPage.FairValuesGrid.Count, Is.EqualTo(1));
 
             var data = overridesPage.FairValuesGrid.GetData();
-            Assert.AreEqual(1, data.Rows.Count);
-            Assert.AreEqual(today, DiabloHelper.ParseDate(data.Rows[0].Field<string>("As Of Date")));
-            Assert.AreEqual(newFairValue, decimal.Parse(data.Rows[0].Field<string>("Fair Value")));
-            Assert.AreEqual(newVolatilityRate, decimal.Parse(data.Rows[0].Field<string>("Volatility Rate")));
-            Assert.AreEqual(newExpectedTerm, decimal.Parse(data.Rows[0].Field<string>("Expected Term")));
-            Assert.AreEqual(newMarketPriceAtGrant, decimal.Parse(data.Rows[0].Field<string>("Market Price")));
-            Assert.AreEqual(newRiskFreeInterestRate, decimal.Parse(data.Rows[0].Field<string>("Risk Free Rate")));
-            Assert.AreEqual(newDividentRate, decimal.Parse(data.Rows[0].Field<string>("Dividend Rate")));
-            Assert.AreEqual(trancheDate, DiabloHelper.ParseDate(data.Rows[0].Field<string>("Tranche Date")));
+            Assert.That(data.Rows.Count, Is.EqualTo(1));
+            Assert.That(DiabloHelper.ParseDate(data.Rows[0].Field<string>("As Of Date")), Is.EqualTo(today));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Fair Value")), Is.EqualTo(newFairValue));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Volatility Rate")), Is.EqualTo(newVolatilityRate));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Expected Term")), Is.EqualTo(newExpectedTerm));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Market Price")), Is.EqualTo(newMarketPriceAtGrant));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Risk Free Rate")), Is.EqualTo(newRiskFreeInterestRate));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Dividend Rate")), Is.EqualTo(newDividentRate));
+            Assert.That(DiabloHelper.ParseDate(data.Rows[0].Field<string>("Tranche Date")), Is.EqualTo(trancheDate));
         }
 
         [Priority(1)]
@@ -423,27 +423,27 @@ namespace EM.Tests.UI.Admin.Grants
             overridesPage.AddAwardFairValue(today, today, oldFairValue, oldMarketPrice, oldPurchasePrice);
             GrantDetailsActions.Save();
             overridesPage.Reload();
-            Assert.AreEqual(1, overridesPage.FairAwardValuesGrid.Count);
+            Assert.That(overridesPage.FairAwardValuesGrid.Count, Is.EqualTo(1));
 
             overridesPage.AddAwardFairValue(today, today, newFairValue, newMarketPrice, newPurchasePrice);
             new Alert(Driver).ExpectingWarning().Load().Close();
-            Assert.AreEqual(1, overridesPage.FairAwardValuesGrid.Count);
+            Assert.That(overridesPage.FairAwardValuesGrid.Count, Is.EqualTo(1));
 
             overridesPage.FairAwardValuesGrid.SelectRow(0);
             overridesPage.DeleteSelectedAwardFairValue();
-            Assert.AreEqual(0, overridesPage.FairAwardValuesGrid.Count);
+            Assert.That(overridesPage.FairAwardValuesGrid.Count, Is.EqualTo(0));
 
             overridesPage.AddAwardFairValue(today, today, newFairValue, newMarketPrice, newPurchasePrice);
             GrantDetailsActions.Save();
             overridesPage.Reload();
-            Assert.AreEqual(1, overridesPage.FairAwardValuesGrid.Count);
+            Assert.That(overridesPage.FairAwardValuesGrid.Count, Is.EqualTo(1));
 
             var data = overridesPage.FairAwardValuesGrid.GetData();
-            Assert.AreEqual(1, data.Rows.Count);
-            Assert.AreEqual(today, DiabloHelper.ParseDate(data.Rows[0].Field<string>("As Of Date")));
-            Assert.AreEqual(newFairValue, decimal.Parse(data.Rows[0].Field<string>("Fair Value")));
-            Assert.AreEqual(newMarketPrice, decimal.Parse(data.Rows[0].Field<string>("Market Price")));
-            Assert.AreEqual(newPurchasePrice, decimal.Parse(data.Rows[0].Field<string>("Purchase Price")));
+            Assert.That(data.Rows.Count, Is.EqualTo(1));
+            Assert.That(DiabloHelper.ParseDate(data.Rows[0].Field<string>("As Of Date")), Is.EqualTo(today));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Fair Value")), Is.EqualTo(newFairValue));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Market Price")), Is.EqualTo(newMarketPrice));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Purchase Price")), Is.EqualTo(newPurchasePrice));
         }
 
         [Priority(3)]
@@ -597,9 +597,9 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Open the grant profile page and verify that the action is still set to "continue to vest for 24 months"
             grantProfilePage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
-            Assert.AreEqual(TerminationAction.ContinueVest, grantProfilePage.TerminationAction(termReason));
-            Assert.AreEqual(TerminationExercisePeriod.Months, grantProfilePage.TerminationExercisePeriod(termReason));
-            Assert.AreEqual(24, grantProfilePage.TerminationPeriodUnits(termReason));
+            Assert.That(grantProfilePage.TerminationAction(termReason), Is.EqualTo(TerminationAction.ContinueVest));
+            Assert.That(grantProfilePage.TerminationExercisePeriod(termReason), Is.EqualTo(TerminationExercisePeriod.Months));
+            Assert.That(grantProfilePage.TerminationPeriodUnits(termReason), Is.EqualTo(24));
 
             // Exercise the grant to verify it is not forfeited (as it would be if the override were not in effect)
             NewOptionExercisePage.Load();

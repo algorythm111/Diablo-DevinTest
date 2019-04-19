@@ -28,10 +28,10 @@ namespace EM.Tests.UI.Settings.Accounting
         {
             PerformanceSettings.Load().ExpandAll();
             List<string> evfAwardTypeOptions = PerformanceSettings.EvfAwardTypeOptions;
-            Assert.Contains("PNQ", evfAwardTypeOptions);
-            Assert.Contains("PSS", evfAwardTypeOptions);
-            Assert.Contains("PSU", evfAwardTypeOptions);
-            Assert.Contains("CPSU", evfAwardTypeOptions);
+            Assert.That(evfAwardTypeOptions, Does.Contain("PNQ"));
+            Assert.That(evfAwardTypeOptions, Does.Contain("PSS"));
+            Assert.That(evfAwardTypeOptions, Does.Contain("PSU"));
+            Assert.That(evfAwardTypeOptions, Does.Contain("CPSU"));
             Assert.That(evfAwardTypeOptions, Does.Not.Contains("NQSO"));
         }
 
@@ -73,7 +73,7 @@ namespace EM.Tests.UI.Settings.Accounting
             PerformanceSettings.Load().ExpandAll();
             PerformanceSettings.EpfGrid.FilterReset();
             PerformanceSettings.EpfGrid.FilterBy("Plan", plan.PlanName);
-            Assert.AreEqual(1, PerformanceSettings.EpfGrid.Count);
+            Assert.That(PerformanceSettings.EpfGrid.Count, Is.EqualTo(1));
             int columnIndex = PerformanceSettings.EpfGrid.ColumnIndex("EPS Performance Factor");
             PerformanceSettings.EpfGrid.Set(columnIndex, 0, performanceFactor2);
             new Alert(Driver).ExpectingSucccess().Load();
@@ -108,17 +108,17 @@ namespace EM.Tests.UI.Settings.Accounting
             PerformanceSettings.EpfGrid.FilterReset();
             PerformanceSettings.EpfGrid.FilterBy("Award Number", award.AwardNumber);
             var gridData = PerformanceSettings.EpfGrid.GetData();
-            Assert.AreEqual(1, gridData.Rows.Count);
+            Assert.That(gridData.Rows.Count, Is.EqualTo(1));
             DataRow row = gridData.Rows[0];
-            Assert.AreEqual("PSU", row.Field<string>("Award Type"));
-            Assert.AreEqual(grantDate, row.Field<string>("Grant Date"));
-            Assert.AreEqual(asOfDate, row.Field<string>("As Of Date"));
-            Assert.AreEqual(award.AwardNumber, row.Field<string>("Award Number"));
-            Assert.AreEqual(performanceFactor, row.Field<string>("EPS Performance Factor"));
-            Assert.AreEqual(TestData.PlanName.OptionPlan, row.Field<string>("Plan"));
+            Assert.That(row.Field<string>("Award Type"), Is.EqualTo("PSU"));
+            Assert.That(row.Field<string>("Grant Date"), Is.EqualTo(grantDate));
+            Assert.That(row.Field<string>("As Of Date"), Is.EqualTo(asOfDate));
+            Assert.That(row.Field<string>("Award Number"), Is.EqualTo(award.AwardNumber));
+            Assert.That(row.Field<string>("EPS Performance Factor"), Is.EqualTo(performanceFactor));
+            Assert.That(row.Field<string>("Plan"), Is.EqualTo(TestData.PlanName.OptionPlan));
 
             var reportRow = LoadCommonEquivalentsDetailReportRowForAward(award.AwardNumber);
-            Assert.AreEqual(performanceFactor, reportRow.Field<string>("EPF"));
+            Assert.That(reportRow.Field<string>("EPF"), Is.EqualTo(performanceFactor));
 
             PerformanceSettings.Load().ExpandAll();
             PerformanceSettings.EpfGrid.SelectAllWhere("Award Number", award.AwardNumber);
@@ -252,28 +252,28 @@ namespace EM.Tests.UI.Settings.Accounting
             Assert.That(selected, Is.EqualTo(3));
             var csv = PerformanceSettings.ExportSelectedExpectedVestFactors();
             PerformanceSettings.DeleteSelectedExpectedVestFactor();
-            Assert.AreEqual(3, csv.Rows.Count);
+            Assert.That(csv.Rows.Count, Is.EqualTo(3));
 
             var row = csv.Select($"[{AwardNumberColumn}] = '{awardNumber1}'").Single();
-            Assert.AreEqual("PNQ", row.Field<string>(AwardTypeColumn));
-            Assert.AreEqual(date, DiabloHelper.ParseDate(row.Field<string>(GrantDateColumn)));
-            Assert.AreEqual(date, DiabloHelper.ParseDate(row.Field<string>(AsOfDateColumn)));
-            Assert.AreEqual(performanceFactor1, row.DecimalField(ExpensePerformanceFactorColumn));
-            Assert.AreEqual(planName, row.Field<string>(PlanColumn));
+            Assert.That(row.Field<string>(AwardTypeColumn), Is.EqualTo("PNQ"));
+            Assert.That(DiabloHelper.ParseDate(row.Field<string>(GrantDateColumn)), Is.EqualTo(date));
+            Assert.That(DiabloHelper.ParseDate(row.Field<string>(AsOfDateColumn)), Is.EqualTo(date));
+            Assert.That(row.DecimalField(ExpensePerformanceFactorColumn), Is.EqualTo(performanceFactor1));
+            Assert.That(row.Field<string>(PlanColumn), Is.EqualTo(planName));
 
             row = csv.Select($"[{AwardNumberColumn}] = '{awardNumber2}'").Single();
-            Assert.AreEqual("PSS", row.Field<string>(AwardTypeColumn));
-            Assert.AreEqual(date, DiabloHelper.ParseDate(row.Field<string>(GrantDateColumn)));
-            Assert.AreEqual(date, DiabloHelper.ParseDate(row.Field<string>(AsOfDateColumn)));
-            Assert.AreEqual(performanceFactor2, row.DecimalField(ExpensePerformanceFactorColumn));
-            Assert.AreEqual(planName, row.Field<string>(PlanColumn));
+            Assert.That(row.Field<string>(AwardTypeColumn), Is.EqualTo("PSS"));
+            Assert.That(DiabloHelper.ParseDate(row.Field<string>(GrantDateColumn)), Is.EqualTo(date));
+            Assert.That(DiabloHelper.ParseDate(row.Field<string>(AsOfDateColumn)), Is.EqualTo(date));
+            Assert.That(row.DecimalField(ExpensePerformanceFactorColumn), Is.EqualTo(performanceFactor2));
+            Assert.That(row.Field<string>(PlanColumn), Is.EqualTo(planName));
 
             row = csv.Select($"[{AwardNumberColumn}] = '{awardNumber3}'").Single();
-            Assert.AreEqual("PSU", row.Field<string>(AwardTypeColumn));
-            Assert.AreEqual(date, DiabloHelper.ParseDate(row.Field<string>(GrantDateColumn)));
-            Assert.AreEqual(date, DiabloHelper.ParseDate(row.Field<string>(AsOfDateColumn)));
-            Assert.AreEqual(performanceFactor3, row.DecimalField(ExpensePerformanceFactorColumn));
-            Assert.AreEqual(planName, row.Field<string>(PlanColumn));
+            Assert.That(row.Field<string>(AwardTypeColumn), Is.EqualTo("PSU"));
+            Assert.That(DiabloHelper.ParseDate(row.Field<string>(GrantDateColumn)), Is.EqualTo(date));
+            Assert.That(DiabloHelper.ParseDate(row.Field<string>(AsOfDateColumn)), Is.EqualTo(date));
+            Assert.That(row.DecimalField(ExpensePerformanceFactorColumn), Is.EqualTo(performanceFactor3));
+            Assert.That(row.Field<string>(PlanColumn), Is.EqualTo(planName));
         }
 
         private DataRow LoadCommonEquivalentsDetailReportRowForAward(string awardNumber)

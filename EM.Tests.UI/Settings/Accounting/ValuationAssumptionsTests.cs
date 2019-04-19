@@ -38,7 +38,7 @@ namespace EM.Tests.UI.Settings.Accounting
             page.AddNewExpectedTerm(expGroup, date, vestPeriod, expectedTerm, null);
 
             var n = page.ExpectedTermGrid.SelectAllWhere("Experience Group", expGroup);
-            Assert.AreEqual(1, n);
+            Assert.That(n, Is.EqualTo(1));
         }
 
         [TestCase("--ALL--", 1, null)]
@@ -85,11 +85,11 @@ namespace EM.Tests.UI.Settings.Accounting
             page.AddNewExpectedTerm(expGroup, date, vestPeriod, expectedTerm, null);
 
             var n = page.ExpectedTermGrid.SelectAllWhere("Experience Group", expGroup);
-            Assert.AreEqual(1, n);
+            Assert.That(n, Is.EqualTo(1));
 
             page.DeleteSelectedExpectedTermAndConfirm();
             n = page.ExpectedTermGrid.SelectAllWhere("Experience Group", expGroup);
-            Assert.AreEqual(0, n);
+            Assert.That(n, Is.EqualTo(0));
         }
 
         [Test]
@@ -116,7 +116,7 @@ namespace EM.Tests.UI.Settings.Accounting
         {
             var page = ValuationAssumptions.Reload().ExpandAll();
             var alert = page.AddPeerGroupProfileTickerExpectingError();
-            Assert.AreEqual("There are fields missing required for save. See the field(s) indicated below.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("There are fields missing required for save. See the field(s) indicated below."));
             alert.Close();
         }
 
@@ -362,28 +362,28 @@ namespace EM.Tests.UI.Settings.Accounting
             StatisticalVolatilityCalculationDialog dialog = ValuationAssumptions.OpenVolatilityCalculation();
             dialog.SetYearsBeforeAsOfDate("6.0787");
             dialog.Calculate();
-            Assert.AreNotEqual("", dialog.StatisticalVolatility);
+            Assert.That(dialog.StatisticalVolatility, Is.Not.EqualTo(""));
             var statisticalVolatility = decimal.Parse(dialog.StatisticalVolatility);
-            Assert.AreNotEqual(0, statisticalVolatility);
-            Assert.AreNotEqual(0, int.Parse(dialog.NumberOfPricesConsidered));
-            Assert.AreNotEqual(0, decimal.Parse(dialog.AveragePrice));
-            Assert.AreNotEqual("", dialog.DateRangeFrom);
-            Assert.AreNotEqual("", dialog.DateRangeTo);
+            Assert.That(statisticalVolatility, Is.Not.EqualTo(0));
+            Assert.That(int.Parse(dialog.NumberOfPricesConsidered), Is.Not.EqualTo(0));
+            Assert.That(decimal.Parse(dialog.AveragePrice), Is.Not.EqualTo(0));
+            Assert.That(dialog.DateRangeFrom, Is.Not.EqualTo(""));
+            Assert.That(dialog.DateRangeTo, Is.Not.EqualTo(""));
 
             var pricingCsv = dialog.DownloadPricingDetails();
-            Assert.NotNull(pricingCsv.Columns["PRICEDATE"]);
-            Assert.NotNull(pricingCsv.Columns["PRICE"]);
-            Assert.AreNotEqual(0, pricingCsv.Rows.Count);
+            Assert.That(pricingCsv.Columns["PRICEDATE"], Is.Not.Null);
+            Assert.That(pricingCsv.Columns["PRICE"], Is.Not.Null);
+            Assert.That(pricingCsv.Rows.Count, Is.Not.EqualTo(0));
 
             dialog.UseCalculatedValue();
-            Assert.AreEqual(statisticalVolatility, decimal.Parse(ValuationAssumptions.VolatilityStatisticalPercentage));
+            Assert.That(decimal.Parse(ValuationAssumptions.VolatilityStatisticalPercentage), Is.EqualTo(statisticalVolatility));
 
             ValuationAssumptions.AddNewVolatilityRate();
             ValuationAssumptions.VolatilityRateGrid.FilterReset();
             ValuationAssumptions.VolatilityRateGrid.FilterBy("Security", security.SecurityName);
             var cellTexts = ValuationAssumptions.VolatilityRateGrid.GetColumn("Statistical Volatility Percentage");
             Assert.That(cellTexts, Has.Exactly(1).Items);
-            Assert.AreEqual(statisticalVolatility, decimal.Parse(cellTexts.Single()));
+            Assert.That(decimal.Parse(cellTexts.Single()), Is.EqualTo(statisticalVolatility));
 
             ValuationAssumptions.VolatilityRateGrid.SelectAllWhereEquals("Security", security.SecurityName);
             ValuationAssumptions.DeleteSelectedVolatilityRate();
@@ -427,7 +427,7 @@ namespace EM.Tests.UI.Settings.Accounting
             PeerGroupVolatilityModal dialog = ValuationAssumptions.OpenPeerGroupVolatilityRateCalculation(rowIndex);
             dialog.Load();
             // Verify that the volatility in the dialog is equal to the volatility in the grid.
-            Assert.AreEqual(weightedAverageVolatility, dialog.WeightedVolatility);
+            Assert.That(dialog.WeightedVolatility, Is.EqualTo(weightedAverageVolatility));
             // Download prices for subsequent comparisons.
             DataTable downloadedPrices = dialog.DownloadPrices();
             dialog.Close();
@@ -454,7 +454,7 @@ namespace EM.Tests.UI.Settings.Accounting
                 dialog = ValuationAssumptions.OpenPeerGroupVolatilityRateCalculation(index);
                 dialog.Load();
                 // Verify that the volatility in the dialog is equal to the initially calculated volatility.
-                Assert.AreEqual(weightedAverageVolatility, dialog.WeightedVolatility);
+                Assert.That(dialog.WeightedVolatility, Is.EqualTo(weightedAverageVolatility));
                 DataTable newDownloadedPrices = dialog.DownloadPrices();
                 // Verify that the prices are the same as those downloaded after the first row was added.
                 var tablesAreEqual = newDownloadedPrices.AsEnumerable()

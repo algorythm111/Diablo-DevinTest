@@ -83,9 +83,9 @@ namespace EM.Tests.UI.Api
             Assert.That(creationResult.CreatedIds, Has.Exactly(1).Items);
 
             EquityHolder receivedEquityHolder = ApiClient.GetEquityHolder(creationResult.CreatedEquityHolderId);
-            Assert.AreEqual(equityHolder.FirstName, receivedEquityHolder.FirstName);
-            Assert.AreEqual(equityHolder.LastName, receivedEquityHolder.LastName);
-            Assert.AreEqual(equityHolder.EquityHolderCode, receivedEquityHolder.EquityHolderCode);
+            Assert.That(receivedEquityHolder.FirstName, Is.EqualTo(equityHolder.FirstName));
+            Assert.That(receivedEquityHolder.LastName, Is.EqualTo(equityHolder.LastName));
+            Assert.That(receivedEquityHolder.EquityHolderCode, Is.EqualTo(equityHolder.EquityHolderCode));
 
             var names = ApiClient.GetEquityHolders().Select(s => s.EquityHolderCode);
             Assert.That(names, Does.Contain(equityHolder.EquityHolderCode));

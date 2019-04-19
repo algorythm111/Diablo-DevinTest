@@ -92,7 +92,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // assert
             var expectedEventDate = releaseAtTermination ? DiabloHelper.Date(termDate) : releaseDateAfterDeferral;
-            Assert.AreEqual(expectedEventDate, page.EventDate);
+            Assert.That(page.EventDate, Is.EqualTo(expectedEventDate));
         }
 
         /// <summary>

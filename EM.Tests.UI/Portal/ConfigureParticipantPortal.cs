@@ -504,7 +504,7 @@ namespace EM.Tests.UI.Portal
             portal.LoginPage.Load();
             var grantLine = portal.Portfolio.Load().GetGrant(awardNumber);
             var electionPermitted = grantLine.TaxElectionOrEditElectionDisplayed;
-            Assert.AreEqual(expectedElectionPermitted, electionPermitted);
+            Assert.That(electionPermitted, Is.EqualTo(expectedElectionPermitted));
         }
     }
 }

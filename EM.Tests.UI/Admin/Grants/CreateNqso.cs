@@ -55,7 +55,7 @@ namespace EM.Tests.UI.Admin.Grants
             var page = grant.CreateNqso().Open();
 
             // check date
-            Assert.AreEqual(futureDate, page.GrantDate);
+            Assert.That(page.GrantDate, Is.EqualTo(futureDate));
         }
 
         /// <summary>
@@ -78,7 +78,7 @@ namespace EM.Tests.UI.Admin.Grants
             var page = grant.CreateNqso().Open();
 
             // check date
-            Assert.AreEqual(futureDate, page.VestingStartDate);
+            Assert.That(page.VestingStartDate, Is.EqualTo(futureDate));
         }
 
         /// <summary>
@@ -100,7 +100,7 @@ namespace EM.Tests.UI.Admin.Grants
             var page = grant.CreateNqso().Open();
 
             // check date
-            Assert.AreEqual(futureDate, page.AccountingCreateDate);
+            Assert.That(page.AccountingCreateDate, Is.EqualTo(futureDate));
         }
     }
 }

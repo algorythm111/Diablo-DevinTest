@@ -84,7 +84,7 @@ namespace EM.Tests.UI.Admin.Transactions
             transactions.Grid.FilterBy(EquityTransactionsList.Column.GrantNumber, grantNumber);
             var detailsPage = transactions.OpenTransactionDetails(0);
             var verifiedValue = detailsPage.EventType;
-            Assert.AreEqual("RSA, PSS, RSP 83(b) Election", verifiedValue.Trim());
+            Assert.That(verifiedValue.Trim(), Is.EqualTo("RSA, PSS, RSP 83(b) Election"));
         }
 
         /// <summary>
@@ -121,7 +121,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Verify displayed on Transactions Page
             list.Grid.FilterReset(EquityTransactionsList.Column.GrantNumber, new[] { grantNumber });
             var verifiedValue = list.Grid.GetRow(0)[EquityTransactionsList.Column.EventType];
-            Assert.AreEqual("Normal Vesting w/ Release", verifiedValue.Trim());
+            Assert.That(verifiedValue.Trim(), Is.EqualTo("Normal Vesting w/ Release"));
         }
 
         /// <summary>
@@ -177,7 +177,7 @@ namespace EM.Tests.UI.Admin.Transactions
             transactions.Grid.FilterBy(EquityTransactionsList.Column.GrantNumber, grantNumber);
             transactions.Grid.FilterBy(EquityTransactionsList.Column.EventType, "Deferred Release");
             var verifiedValue = transactions.Grid.GetRow(0)[EquityTransactionsList.Column.EventType];
-            Assert.AreEqual("Deferred Release", verifiedValue.Trim());
+            Assert.That(verifiedValue.Trim(), Is.EqualTo("Deferred Release"));
         }
 
         /// <summary>
@@ -219,7 +219,7 @@ namespace EM.Tests.UI.Admin.Transactions
             transactions.Grid.FilterReset();
             transactions.Grid.FilterBy(EquityTransactionsList.Column.GrantNumber, grantNumber);
             var verifiedValue = transactions.Grid.GetRow(0)[EquityTransactionsList.Column.EventType];
-            Assert.AreEqual("Normal Vesting w/ Release", verifiedValue.Trim());
+            Assert.That(verifiedValue.Trim(), Is.EqualTo("Normal Vesting w/ Release"));
         }
 
         [Test]

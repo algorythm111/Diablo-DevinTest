@@ -84,14 +84,14 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(alert.IsSuccess);
 
             var transaction = SecurityTransactionsList.Load().FilterByAndOpen(SecurityTransactionsList.Column.CertificateNumber, certificateNumber);
-            Assert.AreEqual(certificateNumber, transaction.CertificateNumber);
+            Assert.That(transaction.CertificateNumber, Is.EqualTo(certificateNumber));
 
             transaction.EnterCertificateNumber(newCertificateNumber);
             transaction.EnterSharePrice(newSharePrice);
 
             var list = SecurityTransactionDetailsActions.SaveAndExit();
             transaction = list.FilterByAndOpen(SecurityTransactionsList.Column.CertificateNumber, newCertificateNumber);
-            Assert.AreEqual(newCertificateNumber, transaction.CertificateNumber);
+            Assert.That(transaction.CertificateNumber, Is.EqualTo(newCertificateNumber));
         }
 
         [Test]

@@ -115,19 +115,19 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, 150);
 
             var page = new GrantDetailsPerformance(Driver, type, award.Id, SecuredPage).Load();
-            Assert.AreEqual(100, page.TargetSharesGrantedAsDecimal);
-            Assert.AreEqual(50, page.IncrementalSharesAsDecimal);
-            Assert.AreEqual(150, page.ActualSharesEarnedAsDecimal);
-            Assert.AreEqual(0, page.CancelledSharesAsDecimal);
+            Assert.That(page.TargetSharesGrantedAsDecimal, Is.EqualTo(100));
+            Assert.That(page.IncrementalSharesAsDecimal, Is.EqualTo(50));
+            Assert.That(page.ActualSharesEarnedAsDecimal, Is.EqualTo(150));
+            Assert.That(page.CancelledSharesAsDecimal, Is.EqualTo(0));
 
             int numDeleted = BankingCycleEvents.Load().Delete(award.AwardNumber);
             Assert.That(numDeleted, Is.EqualTo(1), "Deleted banking events");
 
             page.Load();
-            Assert.AreEqual(100, page.TargetSharesGrantedAsDecimal);
-            Assert.AreEqual(0, page.IncrementalSharesAsDecimal);
-            Assert.AreEqual(0, page.ActualSharesEarnedAsDecimal);
-            Assert.AreEqual(0, page.CancelledSharesAsDecimal);
+            Assert.That(page.TargetSharesGrantedAsDecimal, Is.EqualTo(100));
+            Assert.That(page.IncrementalSharesAsDecimal, Is.EqualTo(0));
+            Assert.That(page.ActualSharesEarnedAsDecimal, Is.EqualTo(0));
+            Assert.That(page.CancelledSharesAsDecimal, Is.EqualTo(0));
         }
 
         [Priority(1)]
@@ -140,19 +140,19 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessPerformanceEvents.Load().VestWithReleaseMultiplier(award.AwardNumber, 150);
 
             var page = new GrantDetailsPerformance(Driver, type, award.Id, SecuredPage).Load();
-            Assert.AreEqual(100, page.TargetSharesGrantedAsDecimal);
-            Assert.AreEqual(50, page.IncrementalSharesAsDecimal);
-            Assert.AreEqual(150, page.ActualSharesEarnedAsDecimal);
-            Assert.AreEqual(0, page.CancelledSharesAsDecimal);
+            Assert.That(page.TargetSharesGrantedAsDecimal, Is.EqualTo(100));
+            Assert.That(page.IncrementalSharesAsDecimal, Is.EqualTo(50));
+            Assert.That(page.ActualSharesEarnedAsDecimal, Is.EqualTo(150));
+            Assert.That(page.CancelledSharesAsDecimal, Is.EqualTo(0));
 
             int numDeleted = EquityTransactionsList.Load().Delete(award.AwardNumber);
             Assert.That(numDeleted, Is.EqualTo(1), "Deleted release events");
 
             page.Load();
-            Assert.AreEqual(100, page.TargetSharesGrantedAsDecimal);
-            Assert.AreEqual(0, page.IncrementalSharesAsDecimal);
-            Assert.AreEqual(0, page.ActualSharesEarnedAsDecimal);
-            Assert.AreEqual(0, page.CancelledSharesAsDecimal);
+            Assert.That(page.TargetSharesGrantedAsDecimal, Is.EqualTo(100));
+            Assert.That(page.IncrementalSharesAsDecimal, Is.EqualTo(0));
+            Assert.That(page.ActualSharesEarnedAsDecimal, Is.EqualTo(0));
+            Assert.That(page.CancelledSharesAsDecimal, Is.EqualTo(0));
         }
 
         [Priority(1)]
@@ -167,9 +167,9 @@ namespace EM.Tests.UI.Admin.Transactions
 
             var page = new GrantDetailsProfile(Driver, type, award.Id, SecuredPage).Load();
             // Assert.AreEqual(100, page.OutstandingSharesAsDecimal);  // TODO should be 100 or 150?
-            Assert.AreEqual(0, page.VestedDeferredAsDecimal);
-            Assert.AreEqual(150, page.VestedReleasedAsDecimal);
-            Assert.AreEqual(0, page.CancelledSharesAsDecimal);
+            Assert.That(page.VestedDeferredAsDecimal, Is.EqualTo(0));
+            Assert.That(page.VestedReleasedAsDecimal, Is.EqualTo(150));
+            Assert.That(page.CancelledSharesAsDecimal, Is.EqualTo(0));
 
             // Delete the release event
             EquityTransactionsList.Load().Delete(award.AwardNumber);
@@ -178,10 +178,10 @@ namespace EM.Tests.UI.Admin.Transactions
             BankingCycleEvents.Load().Delete(award.AwardNumber);
 
             page.Load();
-            Assert.AreEqual(100, page.VestedBalanceAsDecimal);
-            Assert.AreEqual(0, page.VestedDeferredAsDecimal);
-            Assert.AreEqual(0, page.VestedReleasedAsDecimal);
-            Assert.AreEqual(0, page.CancelledSharesAsDecimal);
+            Assert.That(page.VestedBalanceAsDecimal, Is.EqualTo(100));
+            Assert.That(page.VestedDeferredAsDecimal, Is.EqualTo(0));
+            Assert.That(page.VestedReleasedAsDecimal, Is.EqualTo(0));
+            Assert.That(page.CancelledSharesAsDecimal, Is.EqualTo(0));
         }
 
         [Priority(1)]
@@ -195,17 +195,17 @@ namespace EM.Tests.UI.Admin.Transactions
 
             var details = new GrantDetailsProfile(Driver, type, award.Id, SecuredPage).Load();
             //Assert.AreEqual(100, details.OutstandingSharesAsDecimal); // TODO should be 100 or 150?
-            Assert.AreEqual(0, details.VestedDeferredAsDecimal);
-            Assert.AreEqual(150, details.VestedReleasedAsDecimal);
-            Assert.AreEqual(0, details.CancelledSharesAsDecimal);
+            Assert.That(details.VestedDeferredAsDecimal, Is.EqualTo(0));
+            Assert.That(details.VestedReleasedAsDecimal, Is.EqualTo(150));
+            Assert.That(details.CancelledSharesAsDecimal, Is.EqualTo(0));
 
             EquityTransactionsList.Load().Delete(award.AwardNumber);
 
             details.Load();
-            Assert.AreEqual(100, details.VestedBalanceAsDecimal);
-            Assert.AreEqual(0, details.VestedDeferredAsDecimal);
-            Assert.AreEqual(0, details.VestedReleasedAsDecimal);
-            Assert.AreEqual(0, details.CancelledSharesAsDecimal);
+            Assert.That(details.VestedBalanceAsDecimal, Is.EqualTo(100));
+            Assert.That(details.VestedDeferredAsDecimal, Is.EqualTo(0));
+            Assert.That(details.VestedReleasedAsDecimal, Is.EqualTo(0));
+            Assert.That(details.CancelledSharesAsDecimal, Is.EqualTo(0));
         }
     }
 }

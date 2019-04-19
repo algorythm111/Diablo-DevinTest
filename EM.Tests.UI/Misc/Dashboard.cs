@@ -67,7 +67,7 @@ namespace EM.Tests.UI.Misc
             using (var page = DashboardPage.OpenSOC1())
             {
                 page.Load();
-                Assert.AreEqual("Certent EM Platform SOC & Security Documentation", page.Title);
+                Assert.That(page.Title, Is.EqualTo("Certent EM Platform SOC & Security Documentation"));
             }
         }
 

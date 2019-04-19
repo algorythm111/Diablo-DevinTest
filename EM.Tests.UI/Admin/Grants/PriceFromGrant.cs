@@ -66,7 +66,7 @@ namespace EM.Tests.UI.Admin.Grants
                 .SelectNqsoGrantType();
 
             details.ClickLoadMarketPrice();
-            Assert.AreEqual(price, details.GrantPriceAsDecimal);
+            Assert.That(details.GrantPriceAsDecimal, Is.EqualTo(price));
         }
 
         [Test]

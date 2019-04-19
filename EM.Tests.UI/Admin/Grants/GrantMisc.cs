@@ -175,7 +175,7 @@ namespace EM.Tests.UI.Admin.Grants
             var award = TestTemporaryEntities.CreateAndGetAward(AwardFactory.CreateAward(awardType, equityHolder.Id), true);
             var page = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             page.Load();
-            Assert.AreEqual(award.ShareBalance, page.OutstandingSharesAsDecimal);
+            Assert.That(page.OutstandingSharesAsDecimal, Is.EqualTo(award.ShareBalance));
         }
 
         [Test]
@@ -197,11 +197,11 @@ namespace EM.Tests.UI.Admin.Grants
 
             page.Load();
             var grid = page.FairValuesGrid;
-            Assert.AreEqual(1, grid.Count);
+            Assert.That(grid.Count, Is.EqualTo(1));
             var row = grid.GetRow(0);
-            Assert.AreEqual(date, DiabloHelper.ParseDate(row["As of Date"]));
-            Assert.AreEqual(trancheDate, DiabloHelper.ParseDate(row["Tranche Date"]));
-            Assert.AreEqual(rate, row["Risk Free Rate"]);
+            Assert.That(DiabloHelper.ParseDate(row["As of Date"]), Is.EqualTo(date));
+            Assert.That(DiabloHelper.ParseDate(row["Tranche Date"]), Is.EqualTo(trancheDate));
+            Assert.That(row["Risk Free Rate"], Is.EqualTo(rate));
         }
 
         [Test]
@@ -221,7 +221,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.SaveAndExit();
 
             page.Load();
-            Assert.AreEqual(1, page.FairValuesGrid.Count);
+            Assert.That(page.FairValuesGrid.Count, Is.EqualTo(1));
             var row = page.FairValuesGrid.GetData().Rows[0];
             Assert.That(row.DateField("As of Date"), Is.EqualTo(date));
             Assert.That(row.DecimalField("Risk Free Rate"), Is.EqualTo(rate));
@@ -296,12 +296,12 @@ namespace EM.Tests.UI.Admin.Grants
             var vestingTemplateName = TestData.VestingTemplateName.OneYear;
 
             profile.Load();
-            Assert.AreEqual(award.AwardNumber, profile.GrantNumber);
+            Assert.That(profile.GrantNumber, Is.EqualTo(award.AwardNumber));
             Assume.That(profile.VestingTemplate, Is.EqualTo("-- Custom --"),
                 "Bug 32015:UX - Vesting schedule name not updating to show 'custom' sometimes");
             profile.SelectVestingTemplate(vestingTemplateName);
             GrantDetailsActions.Save();
-            Assert.AreEqual(vestingTemplateName, profile.Load().VestingTemplate);
+            Assert.That(profile.Load().VestingTemplate, Is.EqualTo(vestingTemplateName));
         }
 
         [Test]

@@ -166,10 +166,10 @@ namespace EM.Tests.UI.Admin.Grants
             };
             grants.Grid.FilterReset(filters);
             var grant = grants.OpenFirst();
-            Assert.AreEqual("PSUM", grant.GrantType);
-            Assert.AreEqual(price, grant.MarketPriceAtGrant.Replace(",", "").Replace(".", ""));
-            Assert.AreEqual(shares, grant.SharesGrantedAsDecimal);
-            Assert.AreEqual("Market", grant.PerformanceType);
+            Assert.That(grant.GrantType, Is.EqualTo("PSUM"));
+            Assert.That(grant.MarketPriceAtGrant.Replace(",", "").Replace(".", ""), Is.EqualTo(price));
+            Assert.That(grant.SharesGrantedAsDecimal, Is.EqualTo(shares));
+            Assert.That(grant.PerformanceType, Is.EqualTo("Market"));
             // Assert.AreEqual(GRANT_DATE, grant.GrantDateValue);
         }
 
@@ -208,9 +208,9 @@ namespace EM.Tests.UI.Admin.Grants
             };
             grants.Grid.FilterReset(filters);
             var grant = grants.OpenFirst();
-            Assert.AreEqual("RSU", grant.GrantType);
-            Assert.AreEqual(price, grant.MarketPriceAtGrant.Replace(",", "").Replace(".", ""));
-            Assert.AreEqual(shares, grant.SharesGrantedAsDecimal);
+            Assert.That(grant.GrantType, Is.EqualTo("RSU"));
+            Assert.That(grant.MarketPriceAtGrant.Replace(",", "").Replace(".", ""), Is.EqualTo(price));
+            Assert.That(grant.SharesGrantedAsDecimal, Is.EqualTo(shares));
             // Assert.AreEqual(GRANT_DATE, grant.GrantDateValue);
         }
 
@@ -247,9 +247,9 @@ namespace EM.Tests.UI.Admin.Grants
             grants.FilterByGrantPrice(price);
 
             var grant = grants.OpenFirst();
-            Assert.AreEqual("RSA", grant.GrantType);
-            Assert.AreEqual(price, grant.MarketPriceAtGrant.Replace(",", "").Replace(".", ""));
-            Assert.AreEqual(shares, grant.SharesGrantedAsDecimal);
+            Assert.That(grant.GrantType, Is.EqualTo("RSA"));
+            Assert.That(grant.MarketPriceAtGrant.Replace(",", "").Replace(".", ""), Is.EqualTo(price));
+            Assert.That(grant.SharesGrantedAsDecimal, Is.EqualTo(shares));
             // Assert.AreEqual(GRANT_DATE, grant.GrantDateValue);
         }
 
@@ -280,7 +280,7 @@ namespace EM.Tests.UI.Admin.Grants
             grants.FilterByGrantPrice(price);
 
             var status = grants.OpenFirst().GrantStatus;
-            Assert.AreEqual("Pending", status);
+            Assert.That(status, Is.EqualTo("Pending"));
         }
 
         /// <summary>
@@ -319,10 +319,10 @@ namespace EM.Tests.UI.Admin.Grants
             grants.FilterBySharesGranted(shares.ToString());
             grants.FilterByGrantPrice(price);
             var statusInList = grants.Grid.GetRow(0)["GRANT STATUS"];
-            Assert.AreEqual("Active", statusInList);
+            Assert.That(statusInList, Is.EqualTo("Active"));
 
             var grant = grants.OpenFirst();
-            Assert.AreEqual("Active", grant.GrantStatus);
+            Assert.That(grant.GrantStatus, Is.EqualTo("Active"));
         }
 
         [Test]
@@ -364,11 +364,11 @@ namespace EM.Tests.UI.Admin.Grants
             }.CreateRsa();
 
             var page = creator.ActivateAndOpen();
-            Assert.AreEqual(shares, page.VestedBalanceAsDecimal);
+            Assert.That(page.VestedBalanceAsDecimal, Is.EqualTo(shares));
 
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.EnterCancellationDate(grantCancellationDate);
-            Assert.AreEqual(shares, cancellationPage.Items.Single().Unvested);
+            Assert.That(cancellationPage.Items.Single().Unvested, Is.EqualTo(shares));
         }
 
         /// <summary>
@@ -423,7 +423,7 @@ namespace EM.Tests.UI.Admin.Grants
             {
                 var actualReason = cancellationLine.Reason;
                 log.Debug($"Actual cancellation date = {actualReason} , expected = {expectedReason}");
-                Assert.AreEqual(actualReason, expectedReason);
+                Assert.That(expectedReason, Is.EqualTo(actualReason));
             }
         }
 
@@ -480,7 +480,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Open the grant details page and check the vesting start date.
             var page = grant.ActivateAndOpen();
-            Assert.AreEqual(grant.VestingStartDate, page.VestingStartDate);
+            Assert.That(page.VestingStartDate, Is.EqualTo(grant.VestingStartDate));
 
             // Change the vesting start date to another date before the hire date.
             String newVestingStartDate = DiabloHelper.Date(equityHolder.AsOfDate.AddMonths(-3));
@@ -490,7 +490,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Save the grant and check the vesting start date on the grant details page.
             log.Debug($"Changing Vesting Start Date to {newVestingStartDate}");
             page.SaveAndRefresh();
-            Assert.AreEqual(newVestingStartDate, page.VestingStartDate);
+            Assert.That(page.VestingStartDate, Is.EqualTo(newVestingStartDate));
         }
 
         [Test]
@@ -518,7 +518,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Save the grant and check the voluntary termination action.
             page.SaveAndRefresh();
-            Assert.AreEqual(TerminationAction.ContinueVest, page.TerminationAction(TermReason.Voluntary));
+            Assert.That(page.TerminationAction(TermReason.Voluntary), Is.EqualTo(TerminationAction.ContinueVest));
         }
 
         [Test]
@@ -556,8 +556,8 @@ namespace EM.Tests.UI.Admin.Grants
                 { GrantsList.Column.GrantPrice, new[] { price } } };
             GrantsList.Grid.FilterReset(filter);
             GrantDetailsProfile grantDetailsPage = GrantsList.OpenFirst();
-            Assert.AreEqual("Yes", grantDetailsPage.ReleaseAtTermination);
-            Assert.AreEqual(releaseDateAfterDeferral, grantDetailsPage.ReleaseDateAfterDeferral);
+            Assert.That(grantDetailsPage.ReleaseAtTermination, Is.EqualTo("Yes"));
+            Assert.That(grantDetailsPage.ReleaseDateAfterDeferral, Is.EqualTo(releaseDateAfterDeferral));
         }
 
         [Priority(2)]

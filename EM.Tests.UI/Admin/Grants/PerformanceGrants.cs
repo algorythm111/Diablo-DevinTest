@@ -65,14 +65,14 @@ namespace EM.Tests.UI.Admin.Grants
 
             ProcessRsEventsPage.Load().CompleteEvent(RsEventTypes.VestWithRelease, award.AwardNumber); // todo fix sometimes: UI Grid is not visible
             var page = new GrantDetailsTransactions(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
-            Assert.AreEqual(1, page.TaxableEventsGrid.Count);
-            Assert.AreEqual(1, page.SecurityTransactionsGrid.Count);
+            Assert.That(page.TaxableEventsGrid.Count, Is.EqualTo(1));
+            Assert.That(page.SecurityTransactionsGrid.Count, Is.EqualTo(1));
             EquityTransactionsList.Load().FilterByGrantNumber(award.AwardNumber);
             EquityTransactionsList.Grid.SelectAllWhere(EquityTransactionsColumns.GrantNumber, award.AwardNumber);
             EquityTransactionsActions.DeleteSelectedAndConfirm();
             page.Load();
-            Assert.AreEqual(0, page.TaxableEventsGrid.Count);
-            Assert.AreEqual(1, page.SecurityTransactionsGrid.Count);
+            Assert.That(page.TaxableEventsGrid.Count, Is.EqualTo(0));
+            Assert.That(page.SecurityTransactionsGrid.Count, Is.EqualTo(1));
         }
 
         [Test]
@@ -93,16 +93,16 @@ namespace EM.Tests.UI.Admin.Grants
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease);
 
             grantTransactions.Load();
-            Assert.AreEqual(1, grantTransactions.TaxableEventsGrid.Count);
-            Assert.AreEqual(1, grantTransactions.SecurityTransactionsGrid.Count);
+            Assert.That(grantTransactions.TaxableEventsGrid.Count, Is.EqualTo(1));
+            Assert.That(grantTransactions.SecurityTransactionsGrid.Count, Is.EqualTo(1));
 
             EquityTransactionsList.Load().FilterByGrantNumber(award.AwardNumber);
             EquityTransactionsList.Grid.SelectAllWhere(EquityTransactionsColumns.GrantNumber, award.AwardNumber);
             EquityTransactionsActions.DeleteSelectedAndConfirm();
 
             grantTransactions.Load();
-            Assert.AreEqual(0, grantTransactions.TaxableEventsGrid.Count);
-            Assert.AreEqual(0, grantTransactions.SecurityTransactionsGrid.Count);
+            Assert.That(grantTransactions.TaxableEventsGrid.Count, Is.EqualTo(0));
+            Assert.That(grantTransactions.SecurityTransactionsGrid.Count, Is.EqualTo(0));
         }
 
         [Priority(1)]
@@ -615,7 +615,7 @@ namespace EM.Tests.UI.Admin.Grants
             BankingCycleEvents.Load();
             BankingCycleEvents.Grid.FilterBy(EquityTransactionsList.Column.GrantNumber, award.AwardNumber);
             var numberOfEvents = BankingCycleEvents.Grid.SelectAllWhereEquals(EquityTransactionsList.Column.GrantNumber, award.AwardNumber);
-            Assert.AreEqual(1, numberOfEvents);
+            Assert.That(numberOfEvents, Is.EqualTo(1));
             BankingCycleEventsActions.DeleteSelectedAndConfirm();
 
             // Test that Performance Cycle is editable

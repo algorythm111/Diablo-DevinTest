@@ -57,7 +57,7 @@ namespace EM.Tests.UI.Roles
         public void RoleAccountingSetupReadOnlyReportCategories_TC28744()
         {
             var options = ReportsList.Load().Grid.GetFilter(Column.Category).Options;
-            Assert.AreEqual(2, options.Count);
+            Assert.That(options.Count, Is.EqualTo(2));
             Assert.That(options, Does.Contain("Accounting"));
             Assert.That(options, Does.Contain("Activity"));
         }

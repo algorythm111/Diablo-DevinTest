@@ -89,25 +89,25 @@ namespace EM.Tests.UI.Reports
             Driver.WaitForDiabloSpinner();
 
             if (reportType != null)
-                Assert.AreEqual(reportType.GetDescription(), page.ReportType);
+                Assert.That(page.ReportType, Is.EqualTo(reportType.GetDescription()));
 
             if (reportFrom != null)
-                Assert.AreEqual(reportFrom, page.ReportDateRangeFromAsString);
+                Assert.That(page.ReportDateRangeFromAsString, Is.EqualTo(reportFrom));
 
             if (reportTo != null)
-                Assert.AreEqual(reportTo, page.ReportDateRangeToAsString);
+                Assert.That(page.ReportDateRangeToAsString, Is.EqualTo(reportTo));
 
             if (reportPeriodType != null)
-                Assert.AreEqual(reportPeriodType, page.ReportPeriodType);
+                Assert.That(page.ReportPeriodType, Is.EqualTo(reportPeriodType));
 
             if (grantNumber != null)
-                Assert.AreEqual(grantNumber, page.GrantNumberInput);
+                Assert.That(page.GrantNumberInput, Is.EqualTo(grantNumber));
 
             if (participantInput != null)
-                Assert.AreEqual(participantInput, page.ParticipantInput);
+                Assert.That(page.ParticipantInput, Is.EqualTo(participantInput));
 
             if (isSummary != null)
-                Assert.AreEqual(isSummary, page.IsSummary.Selected);
+                Assert.That(page.IsSummary.Selected, Is.EqualTo(isSummary));
         }
 
         protected void VerifyMultiselectionFields(ReportLaunchPage page, Dictionary<string, string> values)
@@ -192,13 +192,13 @@ namespace EM.Tests.UI.Reports
             report.FillMultiselectionCollection(values);
             report.RefreshPageAndSelectReportCriteria(cName);
             VerifyMultiselectionFields(report, values);
-            Assert.AreEqual(eligible, report.RetirementEligibleAwardsOnly.Selected);
+            Assert.That(report.RetirementEligibleAwardsOnly.Selected, Is.EqualTo(eligible));
             if (tc == 18189)
             {
                 Assert.True(report.IsFavorite.Selected);
                 VerifyAwardDatesRange(report, DateTime.Now.AddYears(-4).AddMonths(-6), DateTime.Now.AddYears(-1).AddMonths(-1));
             }
-            Assert.AreEqual("FAS", report.AccountingStandard);
+            Assert.That(report.AccountingStandard, Is.EqualTo("FAS"));
             ValidateMandatoryFields(report, cName, ReportTypee, ReportFrom, ReportTo, ReportPeriod, null, null, false);
         }
 
@@ -308,8 +308,8 @@ namespace EM.Tests.UI.Reports
             report.RetirementEligibleAwardsOnly.SetSelect(status);
             report.SelectAccountingStandard(standart);
             report.RefreshPageAndSelectReportCriteria(cName);
-            Assert.AreEqual(status, report.RetirementEligibleAwardsOnly.Selected);
-            Assert.AreEqual(standart.ToString(), report.AccountingStandard);
+            Assert.That(report.RetirementEligibleAwardsOnly.Selected, Is.EqualTo(status));
+            Assert.That(report.AccountingStandard, Is.EqualTo(standart.ToString()));
             ValidateMandatoryFields(report, cName, type, ReportFrom, ReportTo, ReportPeriod, null, null, isSum);
         }
 
@@ -359,8 +359,8 @@ namespace EM.Tests.UI.Reports
             report.RefreshPageAndSelectReportCriteria(cNam);
             if (tc == 18195)
                 VerifyAwardDatesRange(report, DateTime.Now.AddYears(-4).AddMonths(-6), DateTime.Now.AddYears(-1).AddMonths(-1));
-            Assert.AreEqual(status, report.RetirementEligibleAwardsOnly.Selected);
-            Assert.AreEqual(standart.ToString(), report.AccountingStandard);
+            Assert.That(report.RetirementEligibleAwardsOnly.Selected, Is.EqualTo(status));
+            Assert.That(report.AccountingStandard, Is.EqualTo(standart.ToString()));
             ValidateMandatoryFields(report, cNam, type, ReportFrom, ReportTo, period, null, null, isSum);
         }
 
@@ -457,10 +457,10 @@ namespace EM.Tests.UI.Reports
                 VerifyAwardDatesRange(report, DateTime.Now.AddYears(-4).AddMonths(-6), DateTime.Now.AddYears(-1).AddMonths(-1));
             if (status != null)
                 if (18233 < tc && tc < 18237)
-                    Assert.AreEqual(status, report.HideNoActivityChbx.Selected);
+                    Assert.That(report.HideNoActivityChbx.Selected, Is.EqualTo(status));
                 else
-                    Assert.AreEqual(status, report.RetirementEligibleAwardsOnly.Selected);
-            Assert.AreEqual(standart.ToString(), report.AccountingStandard);
+                    Assert.That(report.RetirementEligibleAwardsOnly.Selected, Is.EqualTo(status));
+            Assert.That(report.AccountingStandard, Is.EqualTo(standart.ToString()));
             ValidateMandatoryFields(report, cName, type, ReportFrom, ReportTo, period, null, null, isUsm);
         }
 
@@ -529,7 +529,7 @@ namespace EM.Tests.UI.Reports
             if (tc != 18223)
             {
                 VerifyAwardDatesRange(report, DateTime.Now.AddYears(-4).AddMonths(-6), DateTime.Now.AddYears(-1).AddMonths(-1));
-                Assert.AreEqual("FAS", report.AccountingStandard);
+                Assert.That(report.AccountingStandard, Is.EqualTo("FAS"));
             }
             ValidateMandatoryFields(report, cName, type, ReportFrom, ReportTo, period, null, null, false);
         }
@@ -561,7 +561,7 @@ namespace EM.Tests.UI.Reports
                 report.EnterEquityHolder("Polyonekiss");
             report.RefreshPageAndSelectReportCriteria(cName);
             if (tc == 18230)
-                Assert.AreEqual("Polyonekiss", report.EquityHolderId);
+                Assert.That(report.EquityHolderId, Is.EqualTo("Polyonekiss"));
 
             if (state != null) Assume.That(report.ParticipantStatus, Is.EqualTo("Bug 37540: UX - Report criteria does not properly save the Fair Value parameter"));
             ValidateMandatoryFields(report, cName, type, ReportFrom, ReportTo, period, null, specCase == 5 ? _oneItemSelected : null, false);
@@ -592,7 +592,7 @@ namespace EM.Tests.UI.Reports
                 report.SelectTaxTreatmentStatus(taxStatus);
             report.RefreshPageAndSelectReportCriteria(name);
             if (state != null) Assume.That(report.ParticipantStatus, Is.EqualTo(state), "Bug 37540: UX - Report criteria does not properly save the Fair Value parameter");
-            if (taxStatus != null) Assert.AreEqual(taxStatus, report.TaxTreatment);
+            if (taxStatus != null) Assert.That(report.TaxTreatment, Is.EqualTo(taxStatus));
             if (tc == 18246 || tc == 18247)
                 VerifyAwardDatesRange(report, DateTime.Now.AddYears(-4).AddMonths(-6), DateTime.Now.AddYears(-1).AddMonths(-1));
             ValidateMandatoryFields(report, name, type, ReportFrom, ReportTo, period, specCase == 1 ? _oneItemSelected : null, specCase == 2 ? _oneItemSelected : null, false);
@@ -619,7 +619,7 @@ namespace EM.Tests.UI.Reports
             report.RefreshPageAndSelectReportCriteria(name);
             if (status != null)
             {
-                Assert.AreEqual(trType, report.TransactionType);
+                Assert.That(report.TransactionType, Is.EqualTo(trType));
                 Assume.That(report.ParticipantStatus, Is.EqualTo("Bug 37540: UX - Report criteria does not properly save the Fair Value parameter"));
             }
             ValidateMandatoryFields(report, name, type, null, null, null, null, null, false);
@@ -653,11 +653,11 @@ namespace EM.Tests.UI.Reports
             if (fv)
                 VerifyMultiselectionFields(report, values);
 
-            Assert.AreEqual(ff, report.ForfeiturePercentage);
-            Assert.AreEqual(tr, report.TaxRate);
-            Assert.AreEqual(hmp, report.HypotheticalMarketPrice);
+            Assert.That(report.ForfeiturePercentage, Is.EqualTo(ff));
+            Assert.That(report.TaxRate, Is.EqualTo(tr));
+            Assert.That(report.HypotheticalMarketPrice, Is.EqualTo(hmp));
 
-            Assert.AreEqual(standard.ToString(), report.AccountingStandard);
+            Assert.That(report.AccountingStandard, Is.EqualTo(standard.ToString()));
             Assume.That(report.TwoClass, Is.EqualTo(twoClass ?? "Select"), "Bug 37540: UX - Report criteria does not properly save the Fair Value parameter");
             Assume.That(report.ParticipantStatus, Is.EqualTo(status), "Bug 37540: UX - Report criteria does not properly save the Fair Value parameter");
 

@@ -58,8 +58,8 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Verify that for ISO grants works IRS 422 rule, 
             // that say grantee cannot get ISO grants that vests for more than $100,000 per year
-            Assert.AreEqual("Some or all shares must be converted to NQSOs per IRS rule 422(d).",
-                confirmPage.Grantees[0].ErrorMessage);
+            Assert.That(confirmPage.Grantees[0].ErrorMessage,
+                Is.EqualTo("Some or all shares must be converted to NQSOs per IRS rule 422(d)."));
         }
 
         [Test]
@@ -94,7 +94,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Iso422Adjustment().ProcessAdjustment();
             grant.Load();
             var alert = GrantDetailsActions.Iso422Adjustment().ProcessAdjustment();
-            Assert.AreEqual("This award does not need to be split at this time.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("This award does not need to be split at this time."));
         }
 
 
@@ -113,7 +113,7 @@ namespace EM.Tests.UI.Admin.Grants
             details.EnterGrantPrice(price);
             var conf = basic.Next();
             var alert = new Alert(Driver).ExpectingWarning().Load();
-            Assert.AreEqual("Some or all shares must be converted to NQSOs per IRS rule 422(d).", conf.Grantees.First().ErrorMessage);
+            Assert.That(conf.Grantees.First().ErrorMessage, Is.EqualTo("Some or all shares must be converted to NQSOs per IRS rule 422(d)."));
 
             var list = conf.Validate().Create();
 
@@ -130,7 +130,7 @@ namespace EM.Tests.UI.Admin.Grants
             var grant = list.OpenFirst(filters);
             grantNumber = grant.GrantNumber;
             alert = GrantDetailsActions.Iso422Adjustment().ProcessAdjustment();
-            Assert.AreEqual("Shares have been appropriately allocated to conform to IRC Section 422 vesting limits.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("Shares have been appropriately allocated to conform to IRC Section 422 vesting limits."));
 
             var filters2 = new Dictionary<string, string[]>()
             {
@@ -141,9 +141,9 @@ namespace EM.Tests.UI.Admin.Grants
 
             GrantsList.Load().Grid.FilterReset(filters2);
             var col = GrantsList.Grid.GetColumn(Column.GrantNumber);
-            Assert.AreEqual(2, col.Count);
-            Assert.Contains(grantNumber, col);
-            Assert.Contains(grantNumberN, col);
+            Assert.That(col.Count, Is.EqualTo(2));
+            Assert.That(col, Does.Contain(grantNumber));
+            Assert.That(col, Does.Contain(grantNumberN));
         }
 
         [Test]
@@ -157,7 +157,7 @@ namespace EM.Tests.UI.Admin.Grants
             var profile = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage);
             profile.Load();
             var alert = GrantDetailsActions.Iso422Adjustment().ProcessAdjustment();
-            Assert.AreEqual("Shares have been appropriately allocated to conform to IRC Section 422 vesting limits.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("Shares have been appropriately allocated to conform to IRC Section 422 vesting limits."));
         }
 
         [Test]
@@ -184,7 +184,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // A warning about IRC 422(d) non-compliance should appear
             var alert = new Alert(Driver).ExpectingWarning().Load();
-            Assert.AreEqual("Some or all shares must be converted to NQSOs per IRS rule 422(d).", confirmNewGrantPage.Grantees.First().ErrorMessage);
+            Assert.That(confirmNewGrantPage.Grantees.First().ErrorMessage, Is.EqualTo("Some or all shares must be converted to NQSOs per IRS rule 422(d)."));
 
             // Confirm grant creation
             confirmNewGrantPage.Validate().Create();
@@ -205,7 +205,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Process adjustment
             alert = GrantDetailsActions.Iso422Adjustment().ProcessAdjustment();
-            Assert.AreEqual("Shares have been appropriately allocated to conform to IRC Section 422 vesting limits.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("Shares have been appropriately allocated to conform to IRC Section 422 vesting limits."));
 
             // Open the complementary NQSO grant
             GrantsList.Load();
@@ -261,7 +261,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // A warning about IRC 422(d) non-compliance should appear
             var alert = new Alert(Driver).ExpectingWarning().Load();
-            Assert.AreEqual("Some or all shares must be converted to NQSOs per IRS rule 422(d).", confirmNewGrantPage.Grantees.First().ErrorMessage);
+            Assert.That(confirmNewGrantPage.Grantees.First().ErrorMessage, Is.EqualTo("Some or all shares must be converted to NQSOs per IRS rule 422(d)."));
 
             // Confirm grant creation
             confirmNewGrantPage.Validate().Create();
@@ -279,7 +279,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Process adjustment
             alert = GrantDetailsActions.Iso422Adjustment().ProcessAdjustment();
-            Assert.AreEqual("Shares have been appropriately allocated to conform to IRC Section 422 vesting limits.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("Shares have been appropriately allocated to conform to IRC Section 422 vesting limits."));
 
             // Shares Granted should be in the format of <Remaining Shares Granted> / <Original Shares Granted>
             var expectedSharesGrantedString = remainingSharesGranted.ToString("N0", new CultureInfo("en-US")) + " / " + sharesGranted.ToString("N0", new CultureInfo("en-US"));
@@ -476,7 +476,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Process adjustment
             alert = GrantDetailsActions.Iso422Adjustment().ProcessAdjustment();
-            Assert.AreEqual("Shares have been appropriately allocated to conform to IRC Section 422 vesting limits.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("Shares have been appropriately allocated to conform to IRC Section 422 vesting limits."));
 
             // Release the ISO grant for the participant to accept
             OnlineGrantCommunications.Load().ReleaseGrantsInPackageForViewing(grantPackageCode, isoGrantNumber);

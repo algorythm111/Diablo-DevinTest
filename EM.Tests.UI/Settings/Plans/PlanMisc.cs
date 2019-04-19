@@ -238,7 +238,7 @@ namespace EM.Tests.UI.Settings.Plans
                 .SelectNqsoGrantType();
 
             details.ClickLoadMarketPrice();
-            Assert.AreEqual(priceOnFmvDay, details.GrantPriceAsDecimal);
+            Assert.That(details.GrantPriceAsDecimal, Is.EqualTo(priceOnFmvDay));
         }
 
         [TestCase(AwardType.ISO)]

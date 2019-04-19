@@ -227,7 +227,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var verificationValue = AddTaxToTransaction(details);
             details.ExerciseDate = DiabloHelper.Today();
             details.Actions.RecalculateAndSave();
-            Assert.AreEqual(verificationValue, details.TaxItems.Last().CostAsDecimal);
+            Assert.That(details.TaxItems.Last().CostAsDecimal, Is.EqualTo(verificationValue));
         }
 
         [Priority(3)]
@@ -247,7 +247,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Change FMV
             details.EnterFmvOnExerciseDate("25");
             details.Actions.RecalculateAndSave();
-            Assert.AreEqual(verificationValue, details.TaxItems.First(t => TestData.TaxItem.Federal == t.Item).CostAsDecimal);
+            Assert.That(details.TaxItems.First(t => TestData.TaxItem.Federal == t.Item).CostAsDecimal, Is.EqualTo(verificationValue));
         }
 
         private TransactionDetails CompleteExercise(ExerciseStatus mode, string type, string WorkItemNumber)

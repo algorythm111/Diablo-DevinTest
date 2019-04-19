@@ -233,14 +233,14 @@ namespace EM.Tests.UI.Admin.Transactions
 
             Assert.That(newExercisePage.Items, Has.Exactly(1).Items);
             var exercisableItem = newExercisePage.Items.Single();
-            Assert.AreEqual(award.AwardNumber, exercisableItem.GrantNumber);
-            Assert.AreEqual(award.AwardType.GetDescription(), exercisableItem.GrantType);
-            Assert.AreEqual(award.GrantDate, DiabloHelper.ParseDate(exercisableItem.GrantDate));
-            Assert.AreEqual(award.SharesGranted, decimal.Parse(exercisableItem.SharesGranted));
-            Assert.AreEqual(award.GrantPrice, decimal.Parse(exercisableItem.SharesPrice, NumberStyles.Currency));
-            Assert.AreEqual(award.SharesVested, decimal.Parse(exercisableItem.SharesVested));
-            Assert.AreEqual(award.CancelledShares, decimal.Parse(exercisableItem.SharesCancelled));
-            Assert.AreEqual(award.ExercisableShares, decimal.Parse(exercisableItem.SharesExercisable));
+            Assert.That(exercisableItem.GrantNumber, Is.EqualTo(award.AwardNumber));
+            Assert.That(exercisableItem.GrantType, Is.EqualTo(award.AwardType.GetDescription()));
+            Assert.That(DiabloHelper.ParseDate(exercisableItem.GrantDate), Is.EqualTo(award.GrantDate));
+            Assert.That(decimal.Parse(exercisableItem.SharesGranted), Is.EqualTo(award.SharesGranted));
+            Assert.That(decimal.Parse(exercisableItem.SharesPrice, NumberStyles.Currency), Is.EqualTo(award.GrantPrice));
+            Assert.That(decimal.Parse(exercisableItem.SharesVested), Is.EqualTo(award.SharesVested));
+            Assert.That(decimal.Parse(exercisableItem.SharesCancelled), Is.EqualTo(award.CancelledShares));
+            Assert.That(decimal.Parse(exercisableItem.SharesExercisable), Is.EqualTo(award.ExercisableShares));
         }
 
         [Test]
@@ -268,13 +268,13 @@ namespace EM.Tests.UI.Admin.Transactions
             var transactionDetailsPage = NewOptionExercisePage.SaveExercise();
 
             int ordinaryIncome = (int)transactionDetailsPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Ordinary Income").CashValueAsDecimal;
-            Assert.AreEqual(oldExpectedOrdinaryIncome, ordinaryIncome);
+            Assert.That(ordinaryIncome, Is.EqualTo(oldExpectedOrdinaryIncome));
 
             transactionDetailsPage.EnterFmvOnExerciseDate(newFmv);
             transactionDetailsPage.Actions.RecalculateAndSave();
 
             ordinaryIncome = (int)transactionDetailsPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Ordinary Income").CashValueAsDecimal;
-            Assert.AreEqual(newExpectedOrdinaryIncome, ordinaryIncome);
+            Assert.That(ordinaryIncome, Is.EqualTo(newExpectedOrdinaryIncome));
         }
     }
 }

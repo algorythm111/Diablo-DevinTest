@@ -47,7 +47,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantProfile.Load().SelectPerformanceCycle(value);
             GrantDetailsActions.Save();
             grantProfile.Load();
-            Assert.AreEqual(value, grantProfile.PerformanceCycle);
+            Assert.That(grantProfile.PerformanceCycle, Is.EqualTo(value));
         }
     }
 }

@@ -71,7 +71,7 @@ namespace EM.Tests.UI.Admin.Grants
             }
 
             newVestingScheduleModal.Save();
-            Assert.Contains(newVestingDate, page.ScheduleDatesAsDateTime);
+            Assert.That(page.ScheduleDatesAsDateTime, Does.Contain(newVestingDate));
 
             var modifyVestingScheduleModal = VestingScheduleMaintenanceActions.ModifyVestingSchedule();
             var segment = modifyVestingScheduleModal.Segments[0];
@@ -80,7 +80,7 @@ namespace EM.Tests.UI.Admin.Grants
             modifyVestingScheduleModal.Save();
             var alert = new Alert(Driver).ExpectingSucccess().Load();
             Assert.That(alert.MessageText, Does.Contain("Saved"));
-            Assert.Contains(newVestingDate, page.ScheduleDatesAsDateTime);
+            Assert.That(page.ScheduleDatesAsDateTime, Does.Contain(newVestingDate));
 
             VestingScheduleMaintenanceActions.DeleteAndConfirm();
             Assert.That(page.ScheduleDatesAsDateTime, Does.Not.Contain(newVestingDate));
@@ -133,12 +133,12 @@ namespace EM.Tests.UI.Admin.Grants
             var p = modal.Save();
 
             var vestingSegments = p.GetSegments();
-            Assert.AreEqual(3, vestingSegments.Count);
-            Assert.AreEqual(shares0, vestingSegments[0].SharesAsDecimal);
-            Assert.AreEqual(shares1, vestingSegments[1].SharesAsDecimal);
-            Assert.AreEqual(vestDate0, vestingSegments[0].Date);
-            Assert.AreEqual(vestDate1, vestingSegments[1].Date);
-            Assert.AreEqual(vestDate2, vestingSegments[2].Date);
+            Assert.That(vestingSegments.Count, Is.EqualTo(3));
+            Assert.That(vestingSegments[0].SharesAsDecimal, Is.EqualTo(shares0));
+            Assert.That(vestingSegments[1].SharesAsDecimal, Is.EqualTo(shares1));
+            Assert.That(vestingSegments[0].Date, Is.EqualTo(vestDate0));
+            Assert.That(vestingSegments[1].Date, Is.EqualTo(vestDate1));
+            Assert.That(vestingSegments[2].Date, Is.EqualTo(vestDate2));
         }
 
         [Priority(1)]

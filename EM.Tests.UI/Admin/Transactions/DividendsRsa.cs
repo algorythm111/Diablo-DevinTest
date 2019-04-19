@@ -127,11 +127,11 @@ namespace EM.Tests.UI.Admin.Transactions
 
             if (calc == CalculationMethod.Rate)
             {
-                Assert.AreEqual(rate, divDetails.RateAsDecimal);
+                Assert.That(divDetails.RateAsDecimal, Is.EqualTo(rate));
             }
             else
             {
-                Assert.AreEqual(rate, divDetails.CashPerShareAsDecimal);
+                Assert.That(divDetails.CashPerShareAsDecimal, Is.EqualTo(rate));
             }
 
             divDetails.Grid.FilterReset(NewDividendPreview.Column.Name, new[] { equityHolder.LastName });
@@ -140,13 +140,13 @@ namespace EM.Tests.UI.Admin.Transactions
             var sharesPaid = decimal.Parse(row[NewDividendPreview.Column.SharesPaid]);
             var cashValue = decimal.Parse(row[NewDividendPreview.Column.CashValue]);
 
-            Assert.AreEqual(grant.SharesGrantedAsInt, sharesUnitsHeld);
+            Assert.That(sharesUnitsHeld, Is.EqualTo(grant.SharesGrantedAsInt));
 
             if (payment == DividendEquivalentType.Stock)
             {
                 var calculationPrice = row[NewDividendPreview.Column.CalculationPrice];
                 var calculationPriceAsDecimal = decimal.Parse(calculationPrice);
-                Assert.AreEqual(Decimal.Round(cashValue / calculationPriceAsDecimal, MidpointRounding.AwayFromZero), sharesPaid);
+                Assert.That(sharesPaid, Is.EqualTo(Decimal.Round(cashValue / calculationPriceAsDecimal, MidpointRounding.AwayFromZero)));
             }
             else
             {
@@ -155,8 +155,8 @@ namespace EM.Tests.UI.Admin.Transactions
                     expectedCashValue = Math.Round(sharesUnitsHeld * rate, 2, MidpointRounding.AwayFromZero);
                 else
                     expectedCashValue = Math.Round(sharesUnitsHeld * rate * fmv / 100m, 2, MidpointRounding.AwayFromZero);
-                Assert.AreEqual(expectedCashValue, cashValue);
-                Assert.AreEqual(0, sharesPaid);
+                Assert.That(cashValue, Is.EqualTo(expectedCashValue));
+                Assert.That(sharesPaid, Is.EqualTo(0));
             }
         }
 
@@ -191,9 +191,9 @@ namespace EM.Tests.UI.Admin.Transactions
             var cashValue = decimal.Parse(row[NewDividendPreview.Column.CashValue]);
             var calculationPrice = decimal.Parse(row[NewDividendPreview.Column.CalculationPrice]);
 
-            Assert.AreEqual(expectedCalculationPrice, calculationPrice);
-            Assert.AreEqual(grant.SharesGrantedAsInt, sharesUnitsHeld);
-            Assert.AreEqual(decimal.Floor(cashValue / calculationPrice), sharesPaid);
+            Assert.That(calculationPrice, Is.EqualTo(expectedCalculationPrice));
+            Assert.That(sharesUnitsHeld, Is.EqualTo(grant.SharesGrantedAsInt));
+            Assert.That(sharesPaid, Is.EqualTo(decimal.Floor(cashValue / calculationPrice)));
         }
     }
 }

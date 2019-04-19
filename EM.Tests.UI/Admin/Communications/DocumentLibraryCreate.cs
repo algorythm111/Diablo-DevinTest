@@ -116,9 +116,9 @@ namespace EM.Tests.UI.Admin.Communications
             grid.FilterBy(DocumentLibrary.Column.DocumentName, documentName);
             var row = grid.GetRow(0);
 
-            Assert.AreEqual(documentCategory, row[DocumentLibrary.Column.Category]);
-            Assert.AreEqual(documentName, row[DocumentLibrary.Column.DocumentName]);
-            Assert.AreEqual(Path.GetFileName(documentFileName), row[DocumentLibrary.Column.FileName]);
+            Assert.That(row[DocumentLibrary.Column.Category], Is.EqualTo(documentCategory));
+            Assert.That(row[DocumentLibrary.Column.DocumentName], Is.EqualTo(documentName));
+            Assert.That(row[DocumentLibrary.Column.FileName], Is.EqualTo(Path.GetFileName(documentFileName)));
         }
 
 
@@ -142,9 +142,9 @@ namespace EM.Tests.UI.Admin.Communications
 
             var PortalTest = new PortalTest(Driver2, account);
             var document = PortalTest.Documents.Load().GetAccountDocument(documentName);
-            Assert.NotNull(document);
-            Assert.AreEqual(documentName, document.Name);
-            Assert.AreEqual(documentDescription, document.Description);
+            Assert.That(document, Is.Not.Null);
+            Assert.That(document.Name, Is.EqualTo(documentName));
+            Assert.That(document.Description, Is.EqualTo(documentDescription));
         }
 
 
@@ -302,7 +302,7 @@ namespace EM.Tests.UI.Admin.Communications
             Driver.Navigate().Refresh();
             var grid = DocumentLibrary.Load().Grid;
             grid.FilterBy(DocumentLibrary.Column.DocumentName, documentName);
-            Assert.AreEqual(0, grid.Count);
+            Assert.That(grid.Count, Is.EqualTo(0));
         }
 
         [Test]

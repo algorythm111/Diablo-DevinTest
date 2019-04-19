@@ -53,9 +53,9 @@ namespace EM.Tests.UI.Reports
             page.EnterReportFromDate(from);
             page.EnterReportToDate(to);
             var launcher = ReportLaunchActions.RunStandard();
-            Assert.AreEqual(report.Name(), launcher.ReportName);
-            Assert.AreEqual(from, launcher.ReportFromAsDateTime);
-            Assert.AreEqual(to, launcher.ReportToAsDateTime);
+            Assert.That(launcher.ReportName, Is.EqualTo(report.Name()));
+            Assert.That(launcher.ReportFromAsDateTime, Is.EqualTo(@from));
+            Assert.That(launcher.ReportToAsDateTime, Is.EqualTo(to));
             Assert.True(DateTime.Now - launcher.ReportRunDateAsDateTime < TimeSpan.FromDays(1));
         }
 
@@ -93,9 +93,9 @@ namespace EM.Tests.UI.Reports
                 throw;
             }
 
-            Assert.AreEqual(report.Name(), launcher.ReportName);
-            Assert.AreEqual(from, launcher.ReportFromAsDateTime);
-            Assert.AreEqual(to, launcher.ReportToAsDateTime);
+            Assert.That(launcher.ReportName, Is.EqualTo(report.Name()));
+            Assert.That(launcher.ReportFromAsDateTime, Is.EqualTo(@from));
+            Assert.That(launcher.ReportToAsDateTime, Is.EqualTo(to));
             Assert.True(DateTime.Now - launcher.ReportRunDateAsDateTime < TimeSpan.FromDays(1));
         }
 

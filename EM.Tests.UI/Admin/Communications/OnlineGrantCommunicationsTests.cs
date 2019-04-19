@@ -47,11 +47,11 @@ namespace EM.Tests.UI.Admin.Communications
                 OnlineGrantCommunications.Load();
                 OnlineGrantCommunications.SelectGrantPackageCode(grantPackageCodeName);
                 OnlineGrantCommunications.Grid.FilterReset(OnlineGrantCommunications.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
-                Assert.AreEqual(1, OnlineGrantCommunications.Grid.Count);
+                Assert.That(OnlineGrantCommunications.Grid.Count, Is.EqualTo(1));
 
                 OnlineGrantCommunications.SelectGrantPackageCode(TestData.GrantPackageCode.Officers);
                 OnlineGrantCommunications.Grid.FilterReset(OnlineGrantCommunications.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
-                Assert.AreEqual(0, OnlineGrantCommunications.Grid.Count);
+                Assert.That(OnlineGrantCommunications.Grid.Count, Is.EqualTo(0));
             }
             finally
             {

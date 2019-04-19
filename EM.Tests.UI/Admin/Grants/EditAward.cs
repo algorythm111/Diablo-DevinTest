@@ -177,36 +177,36 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Verify the values before modification.
             var page = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
-            Assert.AreEqual(award.AwardNumber, page.GrantNumber);
-            Assert.AreEqual(award.GrantDate, page.GrantDateAsDateTime);
+            Assert.That(page.GrantNumber, Is.EqualTo(award.AwardNumber));
+            Assert.That(page.GrantDateAsDateTime, Is.EqualTo(award.GrantDate));
             //Assert.AreEqual(vestingSchedule, page.VestingTemplate);
-            Assert.AreEqual(award.VestingStartDate, page.VestingStartDateAsDateTime);
-            Assert.AreEqual(award.AccountingCreateDate, DiabloHelper.ParseDate(page.AccountingCreateDate));
-            Assert.AreEqual(award.RetirementEligibilityDate, DiabloHelper.ParseDate(page.RetirementEligibilityDate));
-            Assert.AreEqual(award.EmployeeAwardAccountingMethod.GetDescription(), page.AccountingMethod);
-            Assert.AreEqual(award.ExpenseStartType.GetDescription(), page.AmortizeExpenseFrom);
+            Assert.That(page.VestingStartDateAsDateTime, Is.EqualTo(award.VestingStartDate));
+            Assert.That(DiabloHelper.ParseDate(page.AccountingCreateDate), Is.EqualTo(award.AccountingCreateDate));
+            Assert.That(DiabloHelper.ParseDate(page.RetirementEligibilityDate), Is.EqualTo(award.RetirementEligibilityDate));
+            Assert.That(page.AccountingMethod, Is.EqualTo(award.EmployeeAwardAccountingMethod.GetDescription()));
+            Assert.That(page.AmortizeExpenseFrom, Is.EqualTo(award.ExpenseStartType.GetDescription()));
             if (!awardType.IsOptionGrant())
             {
-                Assert.AreEqual(award.AwardSuspensionType.GetDescription(), page.SuspendVestProcessing);
-                Assert.AreEqual(award.SuspenseEffectiveDate, DiabloHelper.ParseDate(page.SuspenseEffectiveDate));
-                Assert.AreEqual(award.SuspenseReleaseDate, DiabloHelper.ParseDate(page.SuspenseReleaseDate));
+                Assert.That(page.SuspendVestProcessing, Is.EqualTo(award.AwardSuspensionType.GetDescription()));
+                Assert.That(DiabloHelper.ParseDate(page.SuspenseEffectiveDate), Is.EqualTo(award.SuspenseEffectiveDate));
+                Assert.That(DiabloHelper.ParseDate(page.SuspenseReleaseDate), Is.EqualTo(award.SuspenseReleaseDate));
             }
-            Assert.AreEqual(award.AwardComment, page.GrantComment);
-            Assert.AreEqual(award.AwardLabels, page.AwardLabels);
+            Assert.That(page.GrantComment, Is.EqualTo(award.AwardComment));
+            Assert.That(page.AwardLabels, Is.EqualTo(award.AwardLabels));
             if (award is IStockOption)
             {
-                Assert.AreEqual(((IStockOption)award).GrantPrice, page.GrantPriceAsDecimal);
+                Assert.That(page.GrantPriceAsDecimal, Is.EqualTo(((IStockOption)award).GrantPrice));
             }
             else if (award is IRestrictedAward)
             {
-                Assert.AreEqual(((IRestrictedAward)award).MarketPriceAtAward, page.MarketPriceAtGrantAsDecimal);
+                Assert.That(page.MarketPriceAtGrantAsDecimal, Is.EqualTo(((IRestrictedAward)award).MarketPriceAtAward));
             }
             if (award is IPerformanceAward)
             {
-                Assert.AreEqual(((IPerformanceAward)award).PerformanceTreatmentType.GetDescription(), page.PerformanceType);
+                Assert.That(page.PerformanceType, Is.EqualTo(((IPerformanceAward)award).PerformanceTreatmentType.GetDescription()));
                 if (awardType.IsBankingModel())
                 {
-                    Assert.AreEqual(((IPerformanceAward)award).PerformanceSchedule, page.PerformanceCycle);
+                    Assert.That(page.PerformanceCycle, Is.EqualTo(((IPerformanceAward)award).PerformanceSchedule));
                 }
             }
 
@@ -248,36 +248,36 @@ namespace EM.Tests.UI.Admin.Grants
             page.Reload();
 
             // Verify the values after modification.
-            Assert.AreEqual(newAwardNumber, page.GrantNumber);
-            Assert.AreEqual(newGrantDate, page.GrantDateAsDateTime);
+            Assert.That(page.GrantNumber, Is.EqualTo(newAwardNumber));
+            Assert.That(page.GrantDateAsDateTime, Is.EqualTo(newGrantDate));
             //Assert.AreEqual(newVestingSchedule, page.VestingTemplate);
-            Assert.AreEqual(newVestingStartDate, page.VestingStartDateAsDateTime);
-            Assert.AreEqual(newAccountingCreateDate, DiabloHelper.ParseDate(page.AccountingCreateDate));
-            Assert.AreEqual(newRetirementEligibilityDate, DiabloHelper.ParseDate(page.RetirementEligibilityDate));
-            Assert.AreEqual(newEmployeeAwardAccountingMethod, page.AccountingMethod);
-            Assert.AreEqual(newExpenseStartType, page.AmortizeExpenseFrom);
+            Assert.That(page.VestingStartDateAsDateTime, Is.EqualTo(newVestingStartDate));
+            Assert.That(DiabloHelper.ParseDate(page.AccountingCreateDate), Is.EqualTo(newAccountingCreateDate));
+            Assert.That(DiabloHelper.ParseDate(page.RetirementEligibilityDate), Is.EqualTo(newRetirementEligibilityDate));
+            Assert.That(page.AccountingMethod, Is.EqualTo(newEmployeeAwardAccountingMethod));
+            Assert.That(page.AmortizeExpenseFrom, Is.EqualTo(newExpenseStartType));
             if (!awardType.IsOptionGrant())
             {
-                Assert.AreEqual(newAwardSuspensionType, page.SuspendVestProcessing);
-                Assert.AreEqual(newSuspenseEffectiveDate, DiabloHelper.ParseDate(page.SuspenseEffectiveDate));
-                Assert.AreEqual(newSuspenseReleaseDate, DiabloHelper.ParseDate(page.SuspenseReleaseDate));
+                Assert.That(page.SuspendVestProcessing, Is.EqualTo(newAwardSuspensionType));
+                Assert.That(DiabloHelper.ParseDate(page.SuspenseEffectiveDate), Is.EqualTo(newSuspenseEffectiveDate));
+                Assert.That(DiabloHelper.ParseDate(page.SuspenseReleaseDate), Is.EqualTo(newSuspenseReleaseDate));
             }
-            Assert.AreEqual(newAwardComment, page.GrantComment);
-            Assert.AreEqual(newAwardLabels, page.AwardLabels);
+            Assert.That(page.GrantComment, Is.EqualTo(newAwardComment));
+            Assert.That(page.AwardLabels, Is.EqualTo(newAwardLabels));
             if (award is IStockOption)
             {
                 page.EnterGrantPrice(newGrantPrice.ToString());
             }
             else if (award is IRestrictedAward)
             {
-                Assert.AreEqual(newMarketPriceAtAward, page.MarketPriceAtGrantAsDecimal);
+                Assert.That(page.MarketPriceAtGrantAsDecimal, Is.EqualTo(newMarketPriceAtAward));
             }
             if (award is IPerformanceAward)
             {
-                Assert.AreEqual(newPerformanceTreatmentType, page.PerformanceType);
+                Assert.That(page.PerformanceType, Is.EqualTo(newPerformanceTreatmentType));
                 if (awardType.IsBankingModel())
                 {
-                    Assert.AreEqual(newPerformanceSchedule, page.PerformanceCycle);
+                    Assert.That(page.PerformanceCycle, Is.EqualTo(newPerformanceSchedule));
                 }
             }
         }

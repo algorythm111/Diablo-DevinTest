@@ -67,7 +67,7 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessPerformanceEvents.Load();
             var list = ProcessPerformanceEvents.VestWithReleaseMultiplier(award.AwardNumber, 100);
             list.FilterByGrantNumber(award.AwardNumber);
-            Assert.AreEqual("Normal Vesting w/ Release", list.Grid.GetRow(0)["EVENT TYPE"]);
+            Assert.That(list.Grid.GetRow(0)["EVENT TYPE"], Is.EqualTo("Normal Vesting w/ Release"));
         }
 
         [Test]
@@ -101,7 +101,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var page = ProcessRsEventsPage.Process(award.AwardNumber, ProcessRsEventsPage.RsEventTypes.VestWithDeferral);
 
             page.FilterByGrantNumber(award.AwardNumber);
-            Assert.AreEqual("Vesting w/ Deferral", page.Grid.GetRow(0)["EVENT TYPE"]);
+            Assert.That(page.Grid.GetRow(0)["EVENT TYPE"], Is.EqualTo("Vesting w/ Deferral"));
         }
 
         [Test]
@@ -117,7 +117,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var list = ProcessPerformanceEvents.Load().VestWithReleaseBanking(award.AwardNumber);
 
             list.FilterByGrantNumber(award.AwardNumber);
-            Assert.AreEqual("Normal Vesting w/ Release", list.Grid.GetRow(0)["EVENT TYPE"]);
+            Assert.That(list.Grid.GetRow(0)["EVENT TYPE"], Is.EqualTo("Normal Vesting w/ Release"));
         }
 
         [Test]
@@ -131,7 +131,7 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessRsEventsPage.Load();
             var list = ProcessRsEventsPage.Process(award.AwardNumber, ProcessRsEventsPage.RsEventTypes.VestWithRelease);
             list.FilterByGrantNumber(award.AwardNumber);
-            Assert.AreEqual("Normal Vesting w/ Release", list.Grid.GetRow(0)["EVENT TYPE"]);
+            Assert.That(list.Grid.GetRow(0)["EVENT TYPE"], Is.EqualTo("Normal Vesting w/ Release"));
         }
 
         [Test]
@@ -205,7 +205,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
             var list = ProcessRsEventsPage.Load().Process(award.AwardNumber, ProcessRsEventsPage.RsEventTypes.VestWithDeferral);
             list.FilterByGrantNumber(award.AwardNumber);
-            Assert.AreEqual("Vesting w/ Deferral", list.Grid.GetRow(0)["EVENT TYPE"]);
+            Assert.That(list.Grid.GetRow(0)["EVENT TYPE"], Is.EqualTo("Vesting w/ Deferral"));
         }
     }
 }

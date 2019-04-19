@@ -52,12 +52,12 @@ namespace EM.Tests.UI.Admin.Transactions
             var list = NewDividendPreviewActions.ProcessSelected();
 
             list.Grid.FilterBy(Column.DivDeIdentifier, identifier);
-            Assert.AreEqual(1, list.Grid.Count);
+            Assert.That(list.Grid.Count, Is.EqualTo(1));
 
             list.Grid.SelectWhere(identifier, Column.DivDeIdentifier);
             DividendsAndDeusSummaryActions.DeleteSelectedAndConfirm();
             list.Grid.FilterBy(Column.DivDeIdentifier, identifier);
-            Assert.AreEqual(0, list.Grid.Count);
+            Assert.That(list.Grid.Count, Is.EqualTo(0));
         }
 
         [Test]
@@ -87,13 +87,13 @@ namespace EM.Tests.UI.Admin.Transactions
 
             var preview = NewDividend.Reload().CreateStockDeu(identifier, recordDate, paymentDate, amount, fmv);
 
-            Assert.AreEqual(identifier, preview.Identifier);
-            Assert.AreEqual("ALL", preview.StockIncentivePlan);
-            Assert.AreEqual(recordDate, preview.RecordDateAsDateTime);
-            Assert.AreEqual(paymentDate, preview.PaymentDateAsDateTime);
-            Assert.AreEqual("ALL", preview.GrantType);
-            Assert.AreEqual(DividendEquivalentType.Stock, preview.CashOrStockAsEnum);
-            Assert.AreEqual(amount, preview.CashPerShareAsDecimal);
+            Assert.That(preview.Identifier, Is.EqualTo(identifier));
+            Assert.That(preview.StockIncentivePlan, Is.EqualTo("ALL"));
+            Assert.That(preview.RecordDateAsDateTime, Is.EqualTo(recordDate));
+            Assert.That(preview.PaymentDateAsDateTime, Is.EqualTo(paymentDate));
+            Assert.That(preview.GrantType, Is.EqualTo("ALL"));
+            Assert.That(preview.CashOrStockAsEnum, Is.EqualTo(DividendEquivalentType.Stock));
+            Assert.That(preview.CashPerShareAsDecimal, Is.EqualTo(amount));
 
             //TODO check what's requered per the test case
         }
@@ -128,12 +128,12 @@ namespace EM.Tests.UI.Admin.Transactions
 
             var preview = NewDividend.Reload().CreateCashDividend(identifier, recordDate, paymentDate, declarationDate, security, rate, fmv);
 
-            Assert.AreEqual(identifier, preview.Identifier);
-            Assert.AreEqual(recordDate, preview.RecordDateAsDateTime);
-            Assert.AreEqual(paymentDate, preview.PaymentDateAsDateTime);
-            Assert.AreEqual(security, preview.Security);
-            Assert.AreEqual(DividendEquivalentType.Cash, preview.CashOrStockAsEnum);
-            Assert.AreEqual(rate, preview.RateAsDecimal);
+            Assert.That(preview.Identifier, Is.EqualTo(identifier));
+            Assert.That(preview.RecordDateAsDateTime, Is.EqualTo(recordDate));
+            Assert.That(preview.PaymentDateAsDateTime, Is.EqualTo(paymentDate));
+            Assert.That(preview.Security, Is.EqualTo(security));
+            Assert.That(preview.CashOrStockAsEnum, Is.EqualTo(DividendEquivalentType.Cash));
+            Assert.That(preview.RateAsDecimal, Is.EqualTo(rate));
 
             Assert.That(preview.Grid.Count, Is.GreaterThan(0));
             for (int i = 0; i < preview.Grid.Count; i++)
@@ -143,7 +143,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 var sharedHeld = decimal.Parse(row[NewDividendPreview.Column.SharesUnitsHeld]);
                 var expectedCashValue = Math.Round(sharedHeld * rate * fmv / 100m, 2, MidpointRounding.AwayFromZero);
                 var cashValue = decimal.Parse(row[NewDividendPreview.Column.CashValue]);
-                Assert.AreEqual(expectedCashValue, cashValue);
+                Assert.That(cashValue, Is.EqualTo(expectedCashValue));
             }
         }
 

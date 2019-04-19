@@ -463,13 +463,13 @@ namespace EM.Tests.UI.Admin.Grants
             var grid = GrantsList.Load().Grid;
             grid.FilterReset(Column.GrantNumber, new[] { receivedAward.AwardNumber });
             var row = grid.GetRow(0);
-            Assert.AreEqual(receivedAward.AwardNumber, row[Column.GrantNumber]);
-            Assert.AreEqual(awardType.GetDescription(), row[Column.GrantType]);
+            Assert.That(row[Column.GrantNumber], Is.EqualTo(receivedAward.AwardNumber));
+            Assert.That(row[Column.GrantType], Is.EqualTo(awardType.GetDescription()));
 
             var profile = GrantsList.Open(0);
-            Assert.AreEqual(receivedAward.AwardNumber, profile.GrantNumber);
-            Assert.AreEqual(receivedAward.AwardType, profile.AwardType);
-            Assert.AreEqual(receivedAward.EquityHolder.EquityHolderCode, profile.ParticipantId);
+            Assert.That(profile.GrantNumber, Is.EqualTo(receivedAward.AwardNumber));
+            Assert.That(profile.AwardType, Is.EqualTo(receivedAward.AwardType));
+            Assert.That(profile.ParticipantId, Is.EqualTo(receivedAward.EquityHolder.EquityHolderCode));
         }
 
         [Test]

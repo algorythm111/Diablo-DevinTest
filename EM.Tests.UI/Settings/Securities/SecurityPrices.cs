@@ -69,7 +69,7 @@ namespace EM.Tests.UI.Settings.Securities
 
             securityDetailsPrices.Reload();
             securityDetailsPrices.Add(date, 1, 1, 1, 1);
-            Assert.NotNull(securityDetailsPrices.GetPrice(date));
+            Assert.That(securityDetailsPrices.GetPrice(date), Is.Not.Null);
             var alert = securityDetailsPrices.DeletePrice(date);
             Assert.That(alert.MessageText, Is.EqualTo("Deleted selected Market Prices"));
 

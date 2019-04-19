@@ -85,7 +85,7 @@ namespace EM.Tests.UI.Settings.Company
                 var index = CompanyBrokers.Brokers.Count;
                 CompanyBrokers.AddBroker();
                 CompanyBrokers.Actions.Save().Close();
-                Assert.AreEqual(CompanyBrokers.Brokers[index].BrokerName, brokerName);
+                Assert.That(brokerName, Is.EqualTo(CompanyBrokers.Brokers[index].BrokerName));
                 Assert.False(CompanyBrokers.Brokers[index].Default16Sec);
                 Assert.False(CompanyBrokers.Brokers[index].DefaultNon16Sec);
                 Assert.False(CompanyBrokers.Brokers[index].Fix16Sec);
@@ -143,15 +143,15 @@ namespace EM.Tests.UI.Settings.Company
             CompanyBrokers.Load();
             CompanyBrokers.SelectBrokerCompany(brokerName);
             Assert.True(CompanyBrokers.CalculateSFCSection31FCC);
-            Assert.AreEqual("0", CompanyBrokers.MaxValueAllowedSoldSharesFIX);
-            Assert.AreEqual("0", CompanyBrokers.MinCommissionAmount);
-            Assert.AreEqual("0", CompanyBrokers.MaxCommissionAmount);
+            Assert.That(CompanyBrokers.MaxValueAllowedSoldSharesFIX, Is.EqualTo("0"));
+            Assert.That(CompanyBrokers.MinCommissionAmount, Is.EqualTo("0"));
+            Assert.That(CompanyBrokers.MaxCommissionAmount, Is.EqualTo("0"));
             Assert.False(CompanyBrokers.DayLimitOrdersSupported);
             Assert.False(CompanyBrokers.DwacEligible);
-            Assert.AreEqual("0", CompanyBrokers.DwacNumber);
-            Assert.AreEqual("0", CompanyBrokers.DwacRequestTiming);
-            Assert.AreEqual("0", CompanyBrokers.GtcOrderDays);
-            Assert.AreEqual("0", CompanyBrokers.GtcOrderMonths);
+            Assert.That(CompanyBrokers.DwacNumber, Is.EqualTo("0"));
+            Assert.That(CompanyBrokers.DwacRequestTiming, Is.EqualTo("0"));
+            Assert.That(CompanyBrokers.GtcOrderDays, Is.EqualTo("0"));
+            Assert.That(CompanyBrokers.GtcOrderMonths, Is.EqualTo("0"));
             Assert.False(CompanyBrokers.GtcOrdersSupported);
         }
 

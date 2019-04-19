@@ -68,7 +68,7 @@ namespace EM.Tests.UI.Admin.Grants
                 grantManager.VestingTemplate = TestData.VestingTemplateName.OneYear;
             }
             grantManager.Create(type);
-            Assert.AreEqual(1, CountGrants(grantManager));
+            Assert.That(CountGrants(grantManager), Is.EqualTo(1));
         }
 
         [Priority(3)]
@@ -90,7 +90,7 @@ namespace EM.Tests.UI.Admin.Grants
                 grantManager.VestingTemplate = TestData.VestingTemplateName.OneYear;
             }
             grantManager.Create(type);
-            Assert.AreEqual(1, CountGrants(grantManager));
+            Assert.That(CountGrants(grantManager), Is.EqualTo(1));
         }
 
         [Priority(3)]
@@ -112,7 +112,7 @@ namespace EM.Tests.UI.Admin.Grants
                 grantManager.VestingTemplate = TestData.VestingTemplateName.OneYear;
             }
             grantManager.Create(type);
-            Assert.AreEqual(1, CountGrants(grantManager));
+            Assert.That(CountGrants(grantManager), Is.EqualTo(1));
         }
 
         [Priority(3)]
@@ -133,7 +133,7 @@ namespace EM.Tests.UI.Admin.Grants
             details.SelectVestingTemplate(TestData.VestingTemplateName.OneMonth);
             details.EnterGrantNumber(GetNextName());
             GrantDetailsActions.SaveAndConfirm();
-            Assert.AreEqual(1, CountGrants(grantManager));
+            Assert.That(CountGrants(grantManager), Is.EqualTo(1));
         }
 
         [Priority(3)]
@@ -142,7 +142,7 @@ namespace EM.Tests.UI.Admin.Grants
         {
             grantManager.GrantPackageCode = TestData.GrantPackageCode.Officers;
             grantManager.Create(type);
-            Assert.AreEqual(1, CountGrants(grantManager));
+            Assert.That(CountGrants(grantManager), Is.EqualTo(1));
         }
 
         [Priority(3)]
@@ -152,7 +152,7 @@ namespace EM.Tests.UI.Admin.Grants
         {
             grantManager.GrantActionSetup = "Acceptance Requested";
             grantManager.Create(type);
-            Assert.AreEqual(1, CountGrants(grantManager));
+            Assert.That(CountGrants(grantManager), Is.EqualTo(1));
         }
 
         [Priority(3)]
@@ -161,7 +161,7 @@ namespace EM.Tests.UI.Admin.Grants
         {
             grantManager.SpecialInstructions = "Bypass";
             grantManager.Create(type);
-            Assert.AreEqual(1, CountGrants(grantManager));
+            Assert.That(CountGrants(grantManager), Is.EqualTo(1));
         }
 
         [Priority(3)]
@@ -170,7 +170,7 @@ namespace EM.Tests.UI.Admin.Grants
         {
             grantManager.AwardLabels = new List<string> { TestData.GrantLabel.HceLabel };
             grantManager.Create(type);
-            Assert.AreEqual(1, CountGrants(grantManager));
+            Assert.That(CountGrants(grantManager), Is.EqualTo(1));
         }
 
         [Priority(3)]
@@ -187,7 +187,7 @@ namespace EM.Tests.UI.Admin.Grants
                 grantManager.ReleaseAtTermination = true;
             }
             grantManager.Create(type);
-            Assert.AreEqual(1, CountGrants(grantManager));
+            Assert.That(CountGrants(grantManager), Is.EqualTo(1));
         }
 
         [Priority(3)]
@@ -206,7 +206,7 @@ namespace EM.Tests.UI.Admin.Grants
                 grantManager.PerformanceCycle = TestData.PerformanceCycleName.OneMonthCycle;
             }
             grantManager.Create(type);
-            Assert.AreEqual(1, CountGrants(grantManager));
+            Assert.That(CountGrants(grantManager), Is.EqualTo(1));
         }
 
         [Priority(3)]
@@ -222,7 +222,7 @@ namespace EM.Tests.UI.Admin.Grants
                 grantManager.VestingTemplate = TestData.VestingTemplateName.OneYear;
             }
             grantManager.Create(type);
-            Assert.AreEqual(1, CountGrants(grantManager));
+            Assert.That(CountGrants(grantManager), Is.EqualTo(1));
         }
 
         [Priority(3)]
@@ -240,7 +240,7 @@ namespace EM.Tests.UI.Admin.Grants
                 grantManager.VestingTemplate = TestData.VestingTemplateName.OneYear;
             }
             grantManager.Create(type);
-            Assert.AreEqual(1, CountGrants(grantManager));
+            Assert.That(CountGrants(grantManager), Is.EqualTo(1));
         }
 
         private int CountGrants(GrantManager grantManager)
@@ -272,9 +272,9 @@ namespace EM.Tests.UI.Admin.Grants
             grantManager.GrantDate = DiabloHelper.Today();
             grantManager.VestingTemplate = TestData.VestingTemplateName.FourYear25;
             var page = grantManager.CreatePsum().Open();
-            Assert.AreEqual(grantManager.SharesGranted, page.SharesGranted);
-            Assert.AreEqual(grantManager.GrantDate, page.GrantDate);
-            Assert.AreEqual(grantManager.VestingTemplate, page.VestingTemplate);
+            Assert.That(page.SharesGranted, Is.EqualTo(grantManager.SharesGranted));
+            Assert.That(page.GrantDate, Is.EqualTo(grantManager.GrantDate));
+            Assert.That(page.VestingTemplate, Is.EqualTo(grantManager.VestingTemplate));
         }
     }
 }

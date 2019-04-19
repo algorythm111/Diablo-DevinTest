@@ -47,14 +47,14 @@ namespace EM.Tests.UI.Api
 
             accounts = ApiClient.GetUserAccountDetails(filter);
             Assert.That(accounts, Has.Exactly(1).Items);
-            Assert.AreEqual(newSSOEnabled, accounts.Single().SSOEnabled);
+            Assert.That(accounts.Single().SSOEnabled, Is.EqualTo(newSSOEnabled));
 
             changedAccount.SSOEnabled = oldSSOEnabled;
             ApiClient.UpdateUserAccount(changedAccount).CheckSuccess();
 
             accounts = ApiClient.GetUserAccountDetails(filter);
             Assert.That(accounts, Has.Exactly(1).Items);
-            Assert.AreEqual(oldSSOEnabled, accounts.Single().SSOEnabled);
+            Assert.That(accounts.Single().SSOEnabled, Is.EqualTo(oldSSOEnabled));
         }
 
         [Test]

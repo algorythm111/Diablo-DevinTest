@@ -34,9 +34,9 @@ namespace EM.Tests.UI.Misc
             grid = ParticipantsList.Load().Grid;
             grid.FilterReset(ParticipantsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
             var row = grid.GetRow(0);
-            Assert.AreEqual(equityHolder.EquityHolderCode, row[ParticipantsList.Column.ParticipantId]);
-            Assert.AreEqual(equityHolder.EquityHolderInfo.AnnualSalary, decimal.Parse(row[ParticipantsList.Column.AnnualSalary]));
-            Assert.AreEqual(equityHolder.NickName, row[ParticipantsList.Column.NickName]);
+            Assert.That(row[ParticipantsList.Column.ParticipantId], Is.EqualTo(equityHolder.EquityHolderCode));
+            Assert.That(decimal.Parse(row[ParticipantsList.Column.AnnualSalary]), Is.EqualTo(equityHolder.EquityHolderInfo.AnnualSalary));
+            Assert.That(row[ParticipantsList.Column.NickName], Is.EqualTo(equityHolder.NickName));
         }
 
         [Test]

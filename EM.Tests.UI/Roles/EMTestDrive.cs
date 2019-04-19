@@ -76,7 +76,7 @@ namespace EM.Tests.UI.Roles
         public void ReportNotVisible_TC28548(string reportName)
         {
             ReportsList.Load().FilterByTitle(reportName);
-            Assert.AreEqual(0, ReportsList.Grid.Count);
+            Assert.That(ReportsList.Grid.Count, Is.EqualTo(0));
         }
 
         [Test]

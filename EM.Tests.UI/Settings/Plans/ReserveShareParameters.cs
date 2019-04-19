@@ -237,7 +237,7 @@ namespace EM.Tests.UI.Settings.Plans
 
             grid.FilterBy(PlansColumns.PlanName, Plan.PlanName);
             var observedShares = grid.GetRow(0)[PlansColumns.CurrentReserveShares];
-            Assert.AreEqual(shares, observedShares);
+            Assert.That(observedShares, Is.EqualTo(shares));
         }
 
         [IncludeBrowser(Browser.Chrome)]
@@ -296,7 +296,7 @@ namespace EM.Tests.UI.Settings.Plans
             // Verify Ending Balance
             var reportData = DiabloHelper.CsvToDataTable(fileName);
             var endingBalance = int.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
-            Assert.AreEqual(expectedEndingBalance, endingBalance, "Ending Balance");
+            Assert.That(endingBalance, Is.EqualTo(expectedEndingBalance), "Ending Balance");
         }
 
         [IncludeBrowser(Browser.Chrome)]
@@ -352,7 +352,7 @@ namespace EM.Tests.UI.Settings.Plans
             // Verify Ending Balance
             var reportData = DiabloHelper.CsvToDataTable(fileName);
             var endingBalance = int.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
-            Assert.AreEqual(expectedEndingBalance, endingBalance, "Ending Balance");
+            Assert.That(endingBalance, Is.EqualTo(expectedEndingBalance), "Ending Balance");
         }
     }
 }

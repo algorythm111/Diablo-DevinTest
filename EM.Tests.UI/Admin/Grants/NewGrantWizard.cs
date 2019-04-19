@@ -42,7 +42,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.False(page.BackEnabled, "Back button must not be enabled");
             // may fail when filter applied
             Assert.True(page.Grid.Count > 0, "No participants on the New Grant / Grantees page");
-            Assert.AreEqual("Participants Selection", page.HeaderText);
+            Assert.That(page.HeaderText, Is.EqualTo("Participants Selection"));
         }
 
         /// <summary>
@@ -117,8 +117,8 @@ namespace EM.Tests.UI.Admin.Grants
                 .Next();
 
             var record = confirm.Grantees.Single();
-            Assert.AreEqual(grantDate, record.GrantDate);
-            Assert.AreEqual(vestStart, record.VestingStartDate);
+            Assert.That(record.GrantDate, Is.EqualTo(grantDate));
+            Assert.That(record.VestingStartDate, Is.EqualTo(vestStart));
             Assert.True(confirm.CreateButtonEnabled, "CreateButtonEnabled");
         }
 
@@ -152,8 +152,8 @@ namespace EM.Tests.UI.Admin.Grants
                 .Next();
 
             var record = confirm.Grantees.Single();
-            Assert.AreEqual(grantDate, record.GrantDate);
-            Assert.AreEqual(vestStart, record.VestingStartDate);
+            Assert.That(record.GrantDate, Is.EqualTo(grantDate));
+            Assert.That(record.VestingStartDate, Is.EqualTo(vestStart));
             Assert.True(confirm.CreateButtonEnabled, "CreateButtonEnabled");
         }
 
@@ -183,8 +183,8 @@ namespace EM.Tests.UI.Admin.Grants
                 .Next();
 
             var record = confirm.Grantees.Single();
-            Assert.AreEqual(grantDate, record.GrantDate);
-            Assert.AreEqual(vestStart, record.VestingStartDate);
+            Assert.That(record.GrantDate, Is.EqualTo(grantDate));
+            Assert.That(record.VestingStartDate, Is.EqualTo(vestStart));
             Assert.True(confirm.CreateButtonEnabled, "CreateButtonEnabled");
         }
 

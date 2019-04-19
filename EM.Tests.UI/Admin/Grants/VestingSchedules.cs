@@ -37,8 +37,8 @@ namespace EM.Tests.UI.Admin.Grants
             VestingScheduleMaintenanceActions.NewVestingSchedule().EnterDate(date).Save();
             ppt.Load().Terminate(date, TermReason.Voluntary);
             var scheduleDates = vestSch.Load().ScheduleDatesAsDateTime;
-            Assert.AreEqual(2, scheduleDates.Count);
-            Assert.Contains(date, scheduleDates);
+            Assert.That(scheduleDates.Count, Is.EqualTo(2));
+            Assert.That(scheduleDates, Does.Contain(date));
         }
 
         [Test]
@@ -53,8 +53,8 @@ namespace EM.Tests.UI.Admin.Grants
             ParticipantDetailsActions.Save();
 
             var scheduleDates = vestSch.Load().ScheduleDatesAsDateTime;
-            Assert.AreEqual(2, scheduleDates.Count);
-            Assert.Contains(date, scheduleDates);
+            Assert.That(scheduleDates.Count, Is.EqualTo(2));
+            Assert.That(scheduleDates, Does.Contain(date));
         }
     }
 }

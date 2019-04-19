@@ -49,7 +49,7 @@ namespace EM.Tests.UI.Portal
 
             var portal = new PortalTest(Driver2, account);
             var portfolio = portal.Portfolio.Load();
-            Assert.AreEqual(awardTypes.Length, portfolio.Grants.Count);
+            Assert.That(portfolio.Grants.Count, Is.EqualTo(awardTypes.Length));
 
             foreach (var awardNumber in awardNumbers)
             {
@@ -81,8 +81,8 @@ namespace EM.Tests.UI.Portal
             exerciseDetail.ElectToExercise();
 
             var details = EquityTransactionsList.Load().OpenTransaction(award1Number);
-            Assert.AreEqual(award1Number, details.GrantNumber);
-            Assert.AreEqual(sharesToExercise, details.SharesExercisedAsInt);
+            Assert.That(details.GrantNumber, Is.EqualTo(award1Number));
+            Assert.That(details.SharesExercisedAsInt, Is.EqualTo(sharesToExercise));
         }
     }
 }

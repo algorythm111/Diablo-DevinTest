@@ -69,12 +69,12 @@ namespace EM.Tests.UI.Admin.Transactions
             var newExPage = GrantDetailsActions.NewOptionExercise();
             newExPage.CsarTransactionFormFill(DiabloHelper.Today(), 5, mode, null, award.GrantPrice);
             var alert = newExPage.SaveExerciseExpectingError();
-            Assert.AreEqual("There are missing fields required for save. See the tabs and fields indicated below.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("There are missing fields required for save. See the tabs and fields indicated below."));
             Assert.True(newExPage.GrantPricePaymentMethodFlagged);
             alert.Close();
             newExPage.SelectGrantPricePaymentMethod(SoePayments.Other);
             alert = newExPage.SaveExerciseExpectingError();
-            Assert.AreEqual("There are missing fields required for save. See the tabs and fields indicated below.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("There are missing fields required for save. See the tabs and fields indicated below."));
             Assert.True(newExPage.TaxesDuePaymentMethodFlagged);
         }
 
@@ -88,12 +88,12 @@ namespace EM.Tests.UI.Admin.Transactions
             var newExPage = GrantDetailsActions.NewOptionExercise();
             newExPage.CsarTransactionFormFill(DiabloHelper.Today(), 5, mode, null, award.GrantPrice);
             var alert = newExPage.SaveExerciseExpectingError();
-            Assert.AreEqual("There are missing fields required for save. See the tabs and fields indicated below.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("There are missing fields required for save. See the tabs and fields indicated below."));
             Assert.True(newExPage.GrantPricePaymentMethodFlagged);
             alert.Close();
             newExPage.SelectGrantPricePaymentMethod(SoePayments.Other);
             alert = newExPage.SaveExerciseExpectingError();
-            Assert.AreEqual("There are missing fields required for save. See the tabs and fields indicated below.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("There are missing fields required for save. See the tabs and fields indicated below."));
             Assert.True(newExPage.TaxesDuePaymentMethodFlagged);
         }
 
@@ -128,14 +128,14 @@ namespace EM.Tests.UI.Admin.Transactions
             grantDetailsProfile.Load();
             var newExPage = GrantDetailsActions.NewOptionExercise();
             var list1 = newExPage.TaxesDuePaymentMethods;
-            Assert.AreEqual(6, list1.Count);
+            Assert.That(list1.Count, Is.EqualTo(6));
             Assert.That(list1, Does.Contain(SoePayments.CashOrCheck));
             Assert.That(list1, Does.Contain(SoePayments.PayrollWithholding));
             Assert.That(list1, Does.Contain(SoePayments.Loan));
             Assert.That(list1, Does.Contain(SoePayments.FromAccount));
 
             var list2 = newExPage.GrantPricePaymentMethods;
-            Assert.AreEqual(2, list2.Count);
+            Assert.That(list2.Count, Is.EqualTo(2));
             Assert.That(list2, Does.Contain(SoePayments.Other));
             Assert.That(list2, Does.Contain(SoePayments.Cashless));
         }
@@ -148,14 +148,14 @@ namespace EM.Tests.UI.Admin.Transactions
             var newExPage = GrantDetailsActions.NewOptionExercise();
 
             var list1 = newExPage.TaxesDuePaymentMethods;
-            Assert.AreEqual(6, list1.Count);
+            Assert.That(list1.Count, Is.EqualTo(6));
             Assert.That(list1, Does.Contain(SoePayments.CashOrCheck));
             Assert.That(list1, Does.Contain(SoePayments.PayrollWithholding));
             Assert.That(list1, Does.Contain(SoePayments.Loan));
             Assert.That(list1, Does.Contain(SoePayments.FromAccount));
 
             var list2 = newExPage.GrantPricePaymentMethods;
-            Assert.AreEqual(2, list2.Count);
+            Assert.That(list2.Count, Is.EqualTo(2));
             Assert.That(list2, Does.Contain(SoePayments.Other));
             Assert.That(list2, Does.Contain(SoePayments.Cashless));
         }

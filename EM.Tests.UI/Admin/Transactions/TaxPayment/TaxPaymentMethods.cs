@@ -183,7 +183,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
             Process83bEvent(awardType, award.AwardNumber);
 
             var actualTaxPaymentMethod = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType._83bElection).TaxPaymentMethodAsEnum;
-            Assert.AreEqual(defaultTaxPaymentMethod, actualTaxPaymentMethod);
+            Assert.That(actualTaxPaymentMethod, Is.EqualTo(defaultTaxPaymentMethod));
         }
 
         [Priority(2)]
@@ -214,7 +214,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
             Process83bEvent(awardType, award.AwardNumber);
 
             var actualTaxPaymentMethod = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType._83bElection).TaxPaymentMethodAsEnum;
-            Assert.AreEqual(electedTaxPaymentMethod, actualTaxPaymentMethod);
+            Assert.That(actualTaxPaymentMethod, Is.EqualTo(electedTaxPaymentMethod));
         }
 
         [Priority(2)]
@@ -245,7 +245,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
 
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.RetirementEligibility);
             var actualTaxPaymentMethod = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.RSUREDate).TaxPaymentMethodAsEnum;
-            Assert.AreEqual(defaultTaxPaymentMethod, actualTaxPaymentMethod);
+            Assert.That(actualTaxPaymentMethod, Is.EqualTo(defaultTaxPaymentMethod));
         }
 
         [Priority(2)]
@@ -276,7 +276,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
 
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.RetirementEligibility);
             var actualTaxPaymentMethod = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.RSUREDate).TaxPaymentMethodAsEnum;
-            Assert.AreEqual(electedTaxPaymentMethod, actualTaxPaymentMethod);
+            Assert.That(actualTaxPaymentMethod, Is.EqualTo(electedTaxPaymentMethod));
         }
 
         [Priority(2)]
@@ -308,7 +308,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.RetirementEligibility);
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.RetirementEligibilityWithRelease);
             var actualTaxPaymentMethod = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.RSUREVestWRel).TaxPaymentMethodAsEnum;
-            Assert.AreEqual(defaultTaxPaymentMethod, actualTaxPaymentMethod);
+            Assert.That(actualTaxPaymentMethod, Is.EqualTo(defaultTaxPaymentMethod));
         }
 
         [Priority(1)]
@@ -338,7 +338,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.RetirementEligibilityWithRelease);
 
             var actualTaxPaymentMethod = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.RSUREVestWRel).TaxPaymentMethodAsEnum;
-            Assert.AreEqual(electedTaxPaymentMethod, actualTaxPaymentMethod);
+            Assert.That(actualTaxPaymentMethod, Is.EqualTo(electedTaxPaymentMethod));
         }
 
         [Priority(2)]
@@ -372,7 +372,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.RetirementEligibility);
             ProcessDeferredRelease(award.AwardNumber, false, true);
             var actualTaxPaymentMethod = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.RSUREVestWDef).TaxPaymentMethodAsEnum;
-            Assert.AreEqual(defaultTaxPaymentMethod, actualTaxPaymentMethod);
+            Assert.That(actualTaxPaymentMethod, Is.EqualTo(defaultTaxPaymentMethod));
         }
 
         [Priority(2)]
@@ -403,7 +403,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
 
             ProcessDeferredRelease(award.AwardNumber, false, true);
             var actualTaxPaymentMethod = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.RSUREVestWDef).TaxPaymentMethodAsEnum;
-            Assert.AreEqual(defaultTaxPaymentMethod, actualTaxPaymentMethod);
+            Assert.That(actualTaxPaymentMethod, Is.EqualTo(defaultTaxPaymentMethod));
         }
 
         private void CreateBlackout()

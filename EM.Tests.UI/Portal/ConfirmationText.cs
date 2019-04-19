@@ -101,7 +101,7 @@ namespace EM.Tests.UI.Portal
                 .Until(d => portalTest.Transactions.Transactions.FirstOrDefault(t => t.GrantNumber == award.AwardNumber));
 
             var exPage = transaction.PayInfo();
-            Assert.AreEqual(message, exPage.PaymentInstructions);
+            Assert.That(exPage.PaymentInstructions, Is.EqualTo(message));
         }
     }
 }

@@ -88,12 +88,12 @@ namespace EM.Tests.UI.Settings.Plans
             var list = PlanDetailsActions.SaveAndExit();
 
             list.Grid.FilterBy(PlansList.Column.PlanName, newPlanName);
-            Assert.AreEqual(1, PlansList.Grid.Count);
+            Assert.That(PlansList.Grid.Count, Is.EqualTo(1));
             var row = PlansList.Grid.GetRow(0);
-            Assert.AreEqual(newPlanName, row[PlansList.Column.PlanName]);
-            Assert.AreEqual(securityName, row[PlansList.Column.SecurityName]);
-            Assert.AreEqual(newEffectiveDate, DiabloHelper.ParseDate(row[PlansList.Column.EffectiveDate]));
-            Assert.AreEqual(newReserverShares, int.Parse(row[PlansList.Column.CurrentReserveShares], NumberStyles.Number));
+            Assert.That(row[PlansList.Column.PlanName], Is.EqualTo(newPlanName));
+            Assert.That(row[PlansList.Column.SecurityName], Is.EqualTo(securityName));
+            Assert.That(DiabloHelper.ParseDate(row[PlansList.Column.EffectiveDate]), Is.EqualTo(newEffectiveDate));
+            Assert.That(int.Parse(row[PlansList.Column.CurrentReserveShares], NumberStyles.Number), Is.EqualTo(newReserverShares));
         }
 
         [Test]

@@ -203,9 +203,9 @@ namespace EM.Tests.UI.Misc
             // Verify that the fiscal period is still present in the second CompanyName.
             FiscalPeriodSetup.Load();
             FiscalPeriodSetup.FilterByCode(fiscalPeriodCode);
-            Assert.AreEqual(1, FiscalPeriodSetup.Grid.Count);
+            Assert.That(FiscalPeriodSetup.Grid.Count, Is.EqualTo(1));
             var fiscalPeriodCodeInGrid = FiscalPeriodSetup.Grid.GetColumn(FiscalPeriodSetup.Column.Code).Single();
-            Assert.AreEqual(fiscalPeriodCode, fiscalPeriodCodeInGrid);
+            Assert.That(fiscalPeriodCodeInGrid, Is.EqualTo(fiscalPeriodCode));
 
             // Delete the fiscal period.
             FiscalPeriodSetup.SelectByCode(fiscalPeriodCode);
@@ -249,9 +249,9 @@ namespace EM.Tests.UI.Misc
             // Verify that the tax entity is still present in the second CompanyName.
             CorporateTaxEntities.Load();
             CorporateTaxEntities.FilterByCode(taxEntityCode);
-            Assert.AreEqual(1, CorporateTaxEntities.Grid.Count);
+            Assert.That(CorporateTaxEntities.Grid.Count, Is.EqualTo(1));
             var taxEntityCodeInGrid = CorporateTaxEntities.Grid.GetColumn(CorporateTaxEntities.Column.TaxEntityCode).Single();
-            Assert.AreEqual(taxEntityCode, taxEntityCodeInGrid);
+            Assert.That(taxEntityCodeInGrid, Is.EqualTo(taxEntityCode));
 
             // Delete the tax entity.
             CorporateTaxEntities.Load();
@@ -300,7 +300,7 @@ namespace EM.Tests.UI.Misc
             PerformanceSettings.ExpandAll();
             PerformanceSettings.EpfGrid.FilterReset();
             PerformanceSettings.EpfGrid.FilterBy(EPSPerformanceFactorColumnName, performanceFactor);
-            Assert.AreEqual(1, PerformanceSettings.EpfGrid.Count);
+            Assert.That(PerformanceSettings.EpfGrid.Count, Is.EqualTo(1));
             PerformanceSettings.EpfGrid.SelectRow(0);
             PerformanceSettings.DeleteSelectedPerformaceFactorAndConfirm();
 
@@ -312,9 +312,9 @@ namespace EM.Tests.UI.Misc
             PerformanceSettings.ExpandAll();
             PerformanceSettings.EpfGrid.FilterReset();
             PerformanceSettings.EpfGrid.FilterBy(EPSPerformanceFactorColumnName, performanceFactor);
-            Assert.AreEqual(1, PerformanceSettings.EpfGrid.Count);
+            Assert.That(PerformanceSettings.EpfGrid.Count, Is.EqualTo(1));
             var performanceFactorInGrid = PerformanceSettings.EpfGrid.GetColumn(EPSPerformanceFactorColumnName).Single();
-            Assert.AreEqual(performanceFactor, performanceFactorInGrid);
+            Assert.That(performanceFactorInGrid, Is.EqualTo(performanceFactor));
 
             // Delete the fiscal period.
             PerformanceSettings.EpfGrid.SelectRow(0);
@@ -416,12 +416,12 @@ namespace EM.Tests.UI.Misc
             // Verify that the Expected Term is still in the list.
             ValuationAssumptions.Load().ExpandAll();
             int numSelected = ValuationAssumptions.ExpectedTermGrid.SelectAllWhere("Experience Group", experienceGroupName);
-            Assert.AreEqual(1, numSelected);
+            Assert.That(numSelected, Is.EqualTo(1));
 
             // Delete the Expected Term.
             ValuationAssumptions.DeleteSelectedExpectedTermAndConfirm();
             numSelected = ValuationAssumptions.ExpectedTermGrid.SelectAllWhere("Experience Group", experienceGroupName);
-            Assert.AreEqual(0, numSelected);
+            Assert.That(numSelected, Is.EqualTo(0));
 
             // Log in back to the second CompanyName.
             SecuredPage.Login(Username, Password, Role, Company2Name);
@@ -429,12 +429,12 @@ namespace EM.Tests.UI.Misc
             // Verify that the Expected Term is still in the list.
             ValuationAssumptions.Load().ExpandAll();
             numSelected = ValuationAssumptions.ExpectedTermGrid.SelectAllWhere("Experience Group", experienceGroupName);
-            Assert.AreEqual(1, numSelected);
+            Assert.That(numSelected, Is.EqualTo(1));
 
             // Delete the Expected Term.
             ValuationAssumptions.DeleteSelectedExpectedTermAndConfirm();
             numSelected = ValuationAssumptions.ExpectedTermGrid.SelectAllWhere("Experience Group", experienceGroupName);
-            Assert.AreEqual(0, numSelected);
+            Assert.That(numSelected, Is.EqualTo(0));
         }
 
         [Test]
@@ -469,7 +469,7 @@ namespace EM.Tests.UI.Misc
             // Verify that the Estimated Forfeiture is still in the list.
             EstimatedForfeitures.Load();
             int numSelected = EstimatedForfeitures.Grid.SelectAllWhere("Experience Group", experienceGroupName);
-            Assert.AreEqual(1, numSelected);
+            Assert.That(numSelected, Is.EqualTo(1));
 
             // Delete the Estimated Forfeiture.
             EstimatedForfeitures.DeleteSelectedAndConfirm();
@@ -489,7 +489,7 @@ namespace EM.Tests.UI.Misc
             // Verify that the Estimated Forfeiture is still in the list.
             EstimatedForfeitures.Load();
             numSelected = EstimatedForfeitures.Grid.SelectAllWhere("Experience Group", experienceGroupName);
-            Assert.AreEqual(1, numSelected);
+            Assert.That(numSelected, Is.EqualTo(1));
 
             // Delete the Estimated Forfeiture.
             EstimatedForfeitures.DeleteSelectedAndConfirm();

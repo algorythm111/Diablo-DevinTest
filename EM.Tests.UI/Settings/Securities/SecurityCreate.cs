@@ -97,7 +97,7 @@ namespace EM.Tests.UI.Settings.Securities
             SecuritiesList.Load();
             SecuritiesList.Grid.FilterReset(Column.SecurityName, new[] { expectedName });
             var row = SecuritiesList.Grid.GetRow(0);
-            Assert.AreEqual(expectedName, row[Column.SecurityName]);
+            Assert.That(row[Column.SecurityName], Is.EqualTo(expectedName));
         }
 
 

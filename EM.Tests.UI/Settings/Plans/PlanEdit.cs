@@ -49,7 +49,7 @@ namespace EM.Tests.UI.Settings.Plans
             planDetailsGeneral.Load().EnterPnqPrefix(prefix).EnterPnqSuffix("");
             var planListPage = PlanDetailsActions.SaveAndExit();
             planListPage.FilterByName(Plan.PlanName);
-            Assert.AreEqual(1, planListPage.Grid.Count);
+            Assert.That(planListPage.Grid.Count, Is.EqualTo(1));
 
             var planDetailsPage = planListPage.OpenPlan(Plan.PlanName);
             Assert.True(planDetailsPage.PNQPrefixEnabled);
@@ -64,7 +64,7 @@ namespace EM.Tests.UI.Settings.Plans
             planDetailsGeneral.Load().EnterPnqSuffix(suffix).EnterPnqPrefix("");
             var planListPage = PlanDetailsActions.SaveAndExit();
             planListPage.FilterByName(Plan.PlanName);
-            Assert.AreEqual(1, planListPage.Grid.Count);
+            Assert.That(planListPage.Grid.Count, Is.EqualTo(1));
 
             var planDetailsPage = planListPage.OpenPlan(Plan.PlanName);
             Assert.True(planDetailsPage.PNQSuffixEnabled);

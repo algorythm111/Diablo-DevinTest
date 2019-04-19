@@ -27,12 +27,12 @@ namespace EM.Tests.UI.Admin.Transactions
             var grid = EquityTransactionsList.Load().Grid;
             grid.FilterReset(EquityTransactionsColumns.ParticipantId, new[] { equityHolder.EquityHolderCode });
             var selected = grid.SelectAllWhereEquals(EquityTransactionsColumns.ParticipantId, equityHolder.EquityHolderCode);
-            Assert.AreEqual(numberOfExercises, selected);
+            Assert.That(selected, Is.EqualTo(numberOfExercises));
             EquityTransactionsActions.DeleteSelectedAndConfirm();
 
             grid = EquityTransactionsList.Load().Grid;
             grid.FilterReset(EquityTransactionsColumns.ParticipantId, new[] { equityHolder.EquityHolderCode });
-            Assert.AreEqual(0, grid.Count);
+            Assert.That(grid.Count, Is.EqualTo(0));
         }
     }
 }

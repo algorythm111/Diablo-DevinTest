@@ -45,10 +45,10 @@ namespace EM.Tests.UI.Admin.Participants
             participantManager.Create();
             var page = participantManager.Open();
 
-            Assert.AreEqual(participantManager.FirstName, page.FirstName);
-            Assert.AreEqual(participantManager.LastName, page.LastName);
-            Assert.AreEqual(participantManager.EquityHolderCode, page.ParticipantId);
-            Assert.AreEqual(participantManager.HireDate, page.StatusAsOf);
+            Assert.That(page.FirstName, Is.EqualTo(participantManager.FirstName));
+            Assert.That(page.LastName, Is.EqualTo(participantManager.LastName));
+            Assert.That(page.ParticipantId, Is.EqualTo(participantManager.EquityHolderCode));
+            Assert.That(page.StatusAsOf, Is.EqualTo(participantManager.HireDate));
         }
 
         /// <summary>
@@ -125,7 +125,7 @@ namespace EM.Tests.UI.Admin.Participants
             Assert.False(page.HireDateFlagged, "HireDateFlagged");
 
             var list = ParticipantsList.Load().FilterById(participantManager.EquityHolderCode);
-            Assert.AreEqual(1, list.Count);
+            Assert.That(list.Count, Is.EqualTo(1));
         }
 
         /// <summary>
@@ -164,11 +164,11 @@ namespace EM.Tests.UI.Admin.Participants
 
             participantManager.Open();
             var reopenendParticipantContactPage = ParticipantDetailsTabBar.OpenContact();
-            Assert.AreEqual(email, reopenendParticipantContactPage.Email);
+            Assert.That(reopenendParticipantContactPage.Email, Is.EqualTo(email));
             Assume.That(reopenendParticipantContactPage.HomePhone, Is.EqualTo(homePhone), "Bug 31016:UX - Unable to save participant home phone number");
-            Assert.AreEqual(workPhone, reopenendParticipantContactPage.WorkPhone);
-            Assert.AreEqual(homeAddress1, reopenendParticipantContactPage.HomeAddress1);
-            Assert.AreEqual(workAddress1, reopenendParticipantContactPage.WorkAddress1);
+            Assert.That(reopenendParticipantContactPage.WorkPhone, Is.EqualTo(workPhone));
+            Assert.That(reopenendParticipantContactPage.HomeAddress1, Is.EqualTo(homeAddress1));
+            Assert.That(reopenendParticipantContactPage.WorkAddress1, Is.EqualTo(workAddress1));
         }
 
         /// <summary>
@@ -198,7 +198,7 @@ namespace EM.Tests.UI.Admin.Participants
             NewParticipantActions.Save();
 
             ParticipantDetailsContact participantContactPage = ParticipantDetailsTabBar.OpenContact();
-            Assert.AreEqual(newParticipantHomePhone, participantContactPage.HomePhone);
+            Assert.That(participantContactPage.HomePhone, Is.EqualTo(newParticipantHomePhone));
             string homePhone = StaticRandom.GetInt(11111111, 100000000).ToString();
             participantContactPage.EnterHomePhone(homePhone);
             participantContactPage.EnterResidentialAddressAsOf("1/1/2001");

@@ -74,7 +74,7 @@ namespace EM.Tests.UI.Roles
             ReportsList.Load();
             ReportsList.Grid.FilterReset();
             var options = ReportsList.Grid.GetFilter(Column.Category).Options;
-            Assert.AreEqual(4, options.Count);
+            Assert.That(options.Count, Is.EqualTo(4));
             Assert.That(options, Does.Contain("Accounting"));
             Assert.That(options, Does.Contain("Activity"));
             Assert.That(options, Does.Contain("Admin"));
@@ -256,7 +256,7 @@ namespace EM.Tests.UI.Roles
 
             ReportsList.Load();
             ReportsList.Grid.FilterReset(ReportsList.Column.ReportTitle.GetDescription(), new[] { reportName });
-            Assert.AreEqual(0, ReportsList.Grid.Count);
+            Assert.That(ReportsList.Grid.Count, Is.EqualTo(0));
         }
 
         [TestCase(ReportsEnum.NameAndAddress)]

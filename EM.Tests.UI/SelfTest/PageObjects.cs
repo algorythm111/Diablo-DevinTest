@@ -160,7 +160,7 @@ namespace EM.Tests.UI.SelfTest
             var d3 = Driver2;
             Assert.That(d1, Is.Not.EqualTo(d2));
             Assert.That(d1, Is.Not.EqualTo(d3));
-            Assert.AreEqual(d2, d3);
+            Assert.That(d3, Is.EqualTo(d2));
         }
 
         [Test]
@@ -195,7 +195,7 @@ namespace EM.Tests.UI.SelfTest
         {
             var p = new GrantDetailsVestingSchedule(Driver, "ISO", "7615531", SecuredPage).Load();
             var s = p.GetSegments();
-            Assert.AreEqual(36, s.Count);
+            Assert.That(s.Count, Is.EqualTo(36));
         }
 
         [TestCase(AwardType.ISO, AwardPaymentMethod.FromAccount, TaxPaymentMethod.Loan)]
@@ -314,22 +314,22 @@ namespace EM.Tests.UI.SelfTest
             var cfg = page.GetConfig(grant);
 
             cfg.SelectForCauseAction(action);
-            Assert.AreEqual(action, cfg.ForCauseAction);
+            Assert.That(cfg.ForCauseAction, Is.EqualTo(action));
 
             cfg.SelectVoluntaryAction(action);
-            Assert.AreEqual(action, cfg.VoluntaryActionAction);
+            Assert.That(cfg.VoluntaryActionAction, Is.EqualTo(action));
 
             cfg.SelectInvoluntaryAction(action);
-            Assert.AreEqual(action, cfg.InvoluntaryActionAction);
+            Assert.That(cfg.InvoluntaryActionAction, Is.EqualTo(action));
 
             cfg.SelectDeathAction(action);
-            Assert.AreEqual(action, cfg.DeathAction);
+            Assert.That(cfg.DeathAction, Is.EqualTo(action));
 
             cfg.SelectDisabilityAction(action);
-            Assert.AreEqual(action, cfg.DisabilityAction);
+            Assert.That(cfg.DisabilityAction, Is.EqualTo(action));
 
             cfg.SelectRetirementAction(action);
-            Assert.AreEqual(action, cfg.RetirementAction);
+            Assert.That(cfg.RetirementAction, Is.EqualTo(action));
 
             var ex = cfg as ExercisableTerminationConfig;
             if (ex != null)

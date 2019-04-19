@@ -66,7 +66,7 @@ namespace EM.Tests.UI.Settings.Securities
             if (saveAndExit) SecurityDetailsActions.SaveAndExit();
             else SecurityDetailsActions.Save();
             securityDetailsGeneral.Load();
-            Assert.AreEqual(name, securityDetailsGeneral.SecurityName);
+            Assert.That(securityDetailsGeneral.SecurityName, Is.EqualTo(name));
         }
 
         [Test]
@@ -135,8 +135,8 @@ namespace EM.Tests.UI.Settings.Securities
             Driver.Navigate().Refresh();
             page = authorizedShares.Load();
             var record = page.Items.Single(x => x.AuthorizationDateAsDateTime == date);
-            Assert.AreEqual(shares, record.AuthorizationSharesAsDecimal);
-            Assert.AreEqual(comment, record.Comment);
+            Assert.That(record.AuthorizationSharesAsDecimal, Is.EqualTo(shares));
+            Assert.That(record.Comment, Is.EqualTo(comment));
         }
 
         [TestCase(SecurityType.CommonStock)]

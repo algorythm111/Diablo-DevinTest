@@ -146,7 +146,7 @@ namespace EM.Tests.UI.Admin.Transactions.RestrictedTransactions
             var transactionPage = EquityTransactionsList.OpenTransactionDetails();
 
             // Verify ordinary income
-            Assert.AreEqual(transactionPage.OrdinaryIncomeAsDecimal, transactionPage.VestedReleasedAsDecimal * transactionPage.FmvOnEventDateAsDecimal);
+            Assert.That(transactionPage.VestedReleasedAsDecimal * transactionPage.FmvOnEventDateAsDecimal, Is.EqualTo(transactionPage.OrdinaryIncomeAsDecimal));
         }
 
         [TestCase(30461, false)]

@@ -46,9 +46,9 @@ namespace EM.Tests.UI.Admin.Grants
             var award = TestTemporaryEntities.CreateAndGetAward(AwardFactory.CreateAward(awardType, equityHolder.Id), true);
             new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             var modal = GrantDetailsActions.CancelReplaceGrant();
-            Assert.AreEqual(award.GrantDate, modal.GrantDateAsDateTime);
-            Assert.AreEqual(award.AwardNumber, modal.AwardNumber);
-            Assert.AreEqual(award.AwardType, modal.AwardType);
+            Assert.That(modal.GrantDateAsDateTime, Is.EqualTo(award.GrantDate));
+            Assert.That(modal.AwardNumber, Is.EqualTo(award.AwardNumber));
+            Assert.That(modal.AwardType, Is.EqualTo(award.AwardType));
         }
 
         // Bug 31492:UX - UE on Cancel/Replace grant -- fixed
@@ -145,15 +145,15 @@ namespace EM.Tests.UI.Admin.Grants
             var index1 = list.Grid.IndexOf(Column.GrantType, grantType.GetDescription());
             var index2 = list.Grid.IndexOf(Column.GrantType, repricedType.GetDescription());
             var newGrantNumber = list.Grid.GetRow(index2)[Column.GrantNumber];
-            Assert.AreEqual("Active", list.Grid.GetRow(index1)[Column.GrantStatus]);
-            Assert.AreEqual("Pending", list.Grid.GetRow(index2)[Column.GrantStatus]);
+            Assert.That(list.Grid.GetRow(index1)[Column.GrantStatus], Is.EqualTo("Active"));
+            Assert.That(list.Grid.GetRow(index2)[Column.GrantStatus], Is.EqualTo("Pending"));
 
             list.Grid.SelectRow(index2);
             GrantsListActions.ActivateSelectedPendingAndConfirm();
             index1 = list.Grid.IndexOf(Column.GrantType, grantType.GetDescription());
             index2 = list.Grid.IndexOf(Column.GrantType, repricedType.GetDescription());
-            Assert.AreEqual("Repriced", list.Grid.GetRow(index1)[Column.GrantStatus]);
-            Assert.AreEqual("Active", list.Grid.GetRow(index2)[Column.GrantStatus]);
+            Assert.That(list.Grid.GetRow(index1)[Column.GrantStatus], Is.EqualTo("Repriced"));
+            Assert.That(list.Grid.GetRow(index2)[Column.GrantStatus], Is.EqualTo("Active"));
 
             var linkedReGrant = list.Open(index1).LinkedReGrant;
             Assert.That(linkedReGrant, Does.Contain(repricedType.StripPerformanceAwardType().GetDescription()));
@@ -224,7 +224,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantDetailsPage.Load();
 
             // Check the grant status
-            Assert.AreEqual("Repriced", grantDetailsPage.GrantStatus);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Repriced"));
 
             // Open the Cancellations page
             GrantDetailsCancellations cancellationsPage = GrantDetailsTabBar.OpenCancellations();
@@ -238,7 +238,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(cancellationLines.Select(x => DiabloHelper.ParseDate(x.CancellationDate)), Is.All.EqualTo(newAwardDate));
 
             // Check if the total number of cancelled shares equals the number of shares granted
-            Assert.AreEqual(numSharesGranted, cancellationLines.Sum(item => item.SharesCancelled));
+            Assert.That(cancellationLines.Sum(item => item.SharesCancelled), Is.EqualTo(numSharesGranted));
         }
 
         [Test]
@@ -333,12 +333,12 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Open the Details page for the new grant and check the number of vested shares
             GrantsList.OpenFirst(GrantsList.Column.GrantStatus, "Active");
-            Assert.AreEqual(numSharesVested, grantDetailsPage.VestedBalanceAsDecimal);
+            Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(numSharesVested));
 
             // Open the Details page for the original grant and check the number of vested shares
             grantDetailsPage = new GrantDetailsProfile(Driver, "NQSO", award.Id.ToString(), SecuredPage);
             grantDetailsPage.Load();
-            Assert.AreEqual(0, grantDetailsPage.VestedBalanceAsDecimal);
+            Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(0));
         }
 
         [Test]
@@ -385,18 +385,18 @@ namespace EM.Tests.UI.Admin.Grants
             GrantsList.Grid.FilterReset();
             GrantsList.Grid.FilterBy(Column.ParticipantId, equityHolder.EquityHolderCode);
             GrantsList.Grid.FilterBy(Column.SharesGranted, "50");
-            Assert.AreEqual(1, GrantsList.Grid.Count);
+            Assert.That(GrantsList.Grid.Count, Is.EqualTo(1));
             GrantsList.Grid.SelectAll();
             GrantsListActions.ActivateSelectedPendingAndConfirm();
 
             // Open the Details page for the new grant and check its status
             grantDetailsPage = GrantsList.Open(0);
             int newAwardId = grantDetailsPage.Id;
-            Assert.AreEqual("Active", grantDetailsPage.GrantStatus);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Active"));
 
             // Open the Details page for the original grant and check its status
             grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
-            Assert.AreEqual("Repriced", grantDetailsPage.GrantStatus);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Repriced"));
 
             // Terminate the participant
             var participantDetailsPage = new ParticipantDetailsProfile(Driver, equityHolderId, SecuredPage).Load();
@@ -404,11 +404,11 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Open the Details page for the new grant and check its status
             grantDetailsPage = new GrantDetailsProfile(Driver, awardType, newAwardId, SecuredPage).Load();
-            Assert.AreEqual("Inactive", grantDetailsPage.GrantStatus);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Inactive"));
 
             // Open the Details page for the original grant and check its status
             grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
-            Assert.AreEqual("Repriced", grantDetailsPage.GrantStatus);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Repriced"));
 
             // Undo termination
             participantDetailsPage = new ParticipantDetailsProfile(Driver, equityHolderId, SecuredPage).Load();
@@ -418,11 +418,11 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Open the Details page for the new grant and check its status
             grantDetailsPage = new GrantDetailsProfile(Driver, awardType, newAwardId, SecuredPage).Load();
-            Assert.AreEqual("Active", grantDetailsPage.GrantStatus);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Active"));
 
             // Open the Details page for the original grant and check its status
             grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
-            Assert.AreEqual("Repriced", grantDetailsPage.GrantStatus);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Repriced"));
 
             // Terminate the participant again
             participantDetailsPage = new ParticipantDetailsProfile(Driver, equityHolderId, SecuredPage).Load();
@@ -430,11 +430,11 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Open the Details page for the new grant and check its status
             grantDetailsPage = new GrantDetailsProfile(Driver, awardType, newAwardId, SecuredPage).Load();
-            Assert.AreEqual("Inactive", grantDetailsPage.GrantStatus);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Inactive"));
 
             // Open the Details page for the original grant and check its status
             grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
-            Assert.AreEqual("Repriced", grantDetailsPage.GrantStatus);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Repriced"));
         }
 
         [Test]
@@ -487,21 +487,21 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Open the Details page for the new grant
             GrantsList.Grid.FilterBy(Column.SharesGranted, newSharesGranted.ToString());
-            Assert.AreEqual(1, GrantsList.Grid.Count);
+            Assert.That(GrantsList.Grid.Count, Is.EqualTo(1));
             grantDetailsPage = GrantsList.Open(0);
 
             // Check the grant status and number of granted shares
-            Assert.AreEqual("Active", grantDetailsPage.GrantStatus);
-            Assert.AreEqual(newSharesGranted, grantDetailsPage.SharesGrantedAsDecimal);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Active"));
+            Assert.That(grantDetailsPage.SharesGrantedAsDecimal, Is.EqualTo(newSharesGranted));
 
             // Open the Details page for the original grant
             grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
             grantDetailsPage.Load();
 
             // Check the grant status and number of cancelled shares
-            Assert.AreEqual("Repriced", grantDetailsPage.GrantStatus);
-            Assert.AreEqual(sharesGranted, grantDetailsPage.CancelledSharesAsDecimal);
-            Assert.AreEqual(0, grantDetailsPage.VestedBalanceAsDecimal);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Repriced"));
+            Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(sharesGranted));
+            Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(0));
         }
 
         [Test]
@@ -549,8 +549,8 @@ namespace EM.Tests.UI.Admin.Grants
             // Open the Details page for the created grant
             var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
             grantDetailsPage.Load();
-            Assert.AreEqual(numSharesVestedAtCancellation, grantDetailsPage.VestedBalanceAsDecimal);
-            Assert.AreEqual(numSharesVestedAtCancellation, grantDetailsPage.VestedReleasedAsDecimal);
+            Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(numSharesVestedAtCancellation));
+            Assert.That(grantDetailsPage.VestedReleasedAsDecimal, Is.EqualTo(numSharesVestedAtCancellation));
 
             // Open the Cancel/Replace Grant Modification, fill the fields and save
             var modificationDialog = GrantDetailsActions.CancelReplaceGrant();
@@ -572,22 +572,22 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Open the Details page for the new grant
             GrantsList.FilterBySharesGranted(newSharesGranted.ToString());
-            Assert.AreEqual(1, GrantsList.Grid.Count);
+            Assert.That(GrantsList.Grid.Count, Is.EqualTo(1));
             grantDetailsPage = GrantsList.Open(0);
 
             // Check the grant status and number of shares
-            Assert.AreEqual("Active", grantDetailsPage.GrantStatus);
-            Assert.AreEqual(newSharesGranted, grantDetailsPage.SharesGrantedAsDecimal);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Active"));
+            Assert.That(grantDetailsPage.SharesGrantedAsDecimal, Is.EqualTo(newSharesGranted));
 
             // Open the Details page for the original grant
             grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
             grantDetailsPage.Load();
 
             // Check the grant status and number of shares
-            Assert.AreEqual("Repriced", grantDetailsPage.GrantStatus);
-            Assert.AreEqual(newSharesGranted, grantDetailsPage.CancelledSharesAsDecimal);
-            Assert.AreEqual(numSharesVestedAtCancellation, grantDetailsPage.VestedBalanceAsDecimal);
-            Assert.AreEqual(numSharesVestedAtCancellation, grantDetailsPage.VestedReleasedAsDecimal);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Repriced"));
+            Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(newSharesGranted));
+            Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(numSharesVestedAtCancellation));
+            Assert.That(grantDetailsPage.VestedReleasedAsDecimal, Is.EqualTo(numSharesVestedAtCancellation));
         }
 
         [Test]

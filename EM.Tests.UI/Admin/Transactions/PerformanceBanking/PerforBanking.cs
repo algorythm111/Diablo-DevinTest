@@ -140,10 +140,10 @@ namespace EM.Tests.UI.Admin.Transactions
                 PerformanceCycle = OneCycle
             };
             var details = grant.CreatePnq().Open();
-            Assert.AreEqual("Pending", details.GrantStatus);
-            Assert.AreEqual(grant.GrantPackageCode, details.GrantPackage);
-            Assert.AreEqual(grant.GrantActionSetup, details.GrantActionSetup);
-            Assert.AreEqual(grant.SpecialInstructions, details.SpecialInstructions);
+            Assert.That(details.GrantStatus, Is.EqualTo("Pending"));
+            Assert.That(details.GrantPackage, Is.EqualTo(grant.GrantPackageCode));
+            Assert.That(details.GrantActionSetup, Is.EqualTo(grant.GrantActionSetup));
+            Assert.That(details.SpecialInstructions, Is.EqualTo(grant.SpecialInstructions));
         }
 
         [Test]
@@ -160,11 +160,11 @@ namespace EM.Tests.UI.Admin.Transactions
                 PerformanceCycle = TestData.PerformanceCycleName.PerformanceVest2
             };
             var details = grant.CreatePnq().Open();
-            Assert.AreEqual(TestData.PerformanceCycleName.PerformanceVest2, details.PerformanceCycle);
+            Assert.That(details.PerformanceCycle, Is.EqualTo(TestData.PerformanceCycleName.PerformanceVest2));
             details.SelectPerformanceCycle(TestData.PerformanceCycleName.DiabloProject);
             GrantDetailsActions.SaveAndExit();
             details = grant.Open();
-            Assert.AreEqual(TestData.PerformanceCycleName.DiabloProject, details.PerformanceCycle);
+            Assert.That(details.PerformanceCycle, Is.EqualTo(TestData.PerformanceCycleName.DiabloProject));
 
         }
 
@@ -200,7 +200,7 @@ namespace EM.Tests.UI.Admin.Transactions
             if (gridDisplayed)
             {
                 ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEventsColumn.GrantNumber, grant.GrantNumber);
-                Assert.AreEqual(0, ProcessPerformanceEvents.Grid.Count);
+                Assert.That(ProcessPerformanceEvents.Grid.Count, Is.EqualTo(0));
             }
             else
             {
@@ -240,7 +240,7 @@ namespace EM.Tests.UI.Admin.Transactions
             if (gridDisplayed)
             {
                 ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEventsColumn.GrantNumber, grant.GrantNumber);
-                Assert.AreEqual(0, ProcessPerformanceEvents.Grid.Count);
+                Assert.That(ProcessPerformanceEvents.Grid.Count, Is.EqualTo(0));
             }
             else
             {
@@ -275,18 +275,18 @@ namespace EM.Tests.UI.Admin.Transactions
             GrantDetailsActions.Save();
             ProcessPerformanceEvents.Load().PerformanceBanking(grantNumber, 100);
             details = grant.Open();
-            Assert.AreEqual(grant.SharesGranted, details.VestedBalance);
+            Assert.That(details.VestedBalance, Is.EqualTo(grant.SharesGranted));
             if (type == AwardType.PNQ)
             {
                 ProcessPerformanceEvents.Load().PerformanceNqVesting(grantNumber);
                 details = grant.Open();
-                Assert.AreEqual(grant.SharesGranted, details.ExercisableShares);
+                Assert.That(details.ExercisableShares, Is.EqualTo(grant.SharesGranted));
             }
             else
             {
                 ProcessPerformanceEvents.Load().VestWithReleaseBanking(grantNumber);
                 details = grant.Open();
-                Assert.AreEqual(grant.SharesGranted, details.VestedReleased);
+                Assert.That(details.VestedReleased, Is.EqualTo(grant.SharesGranted));
             }
         }
 
@@ -323,17 +323,17 @@ namespace EM.Tests.UI.Admin.Transactions
             var checkValue = sharesGranted * factor / 100;
             if (type == AwardType.PNQ)
             {
-                Assert.AreEqual(checkValue, details.OutstandingSharesAsDecimal);
+                Assert.That(details.OutstandingSharesAsDecimal, Is.EqualTo(checkValue));
                 ProcessPerformanceEvents.Load().PerformanceNqVesting(grantNumber);
                 details = grant.Open();
-                Assert.AreEqual(checkValue, details.ExercisableSharesAsDecimal);
+                Assert.That(details.ExercisableSharesAsDecimal, Is.EqualTo(checkValue));
             }
             else
             {
-                Assert.AreEqual(checkValue, details.CancelledSharesAsDecimal);
+                Assert.That(details.CancelledSharesAsDecimal, Is.EqualTo(checkValue));
                 ProcessPerformanceEvents.Load().VestWithReleaseBanking(grantNumber);
                 details = grant.Open();
-                Assert.AreEqual(checkValue, details.VestedReleasedAsDecimal);
+                Assert.That(details.VestedReleasedAsDecimal, Is.EqualTo(checkValue));
             }
         }
 
@@ -369,19 +369,19 @@ namespace EM.Tests.UI.Admin.Transactions
             var checkValue = sharesGranted * factor / 100;
             if (type == AwardType.PNQ)
             {
-                Assert.AreEqual(sharesGranted, details.OutstandingSharesAsDecimal);
+                Assert.That(details.OutstandingSharesAsDecimal, Is.EqualTo(sharesGranted));
                 //CompleteCycle(PerformanceEventType.PerformanceNqVesting, grantNumber, factor);
                 ProcessPerformanceEvents.Load().PerformanceNqVesting(grantNumber);
                 details = grant.Open();
-                Assert.AreEqual(checkValue, details.ExercisableSharesAsDecimal);
+                Assert.That(details.ExercisableSharesAsDecimal, Is.EqualTo(checkValue));
             }
             else
             {
-                Assert.AreEqual(0, details.OutstandingSharesAsDecimal);
+                Assert.That(details.OutstandingSharesAsDecimal, Is.EqualTo(0));
                 //CompleteCycle(PerformanceEventType.VestWithRelease, grantNumber, factor);
                 ProcessPerformanceEvents.Load().VestWithReleaseBanking(grantNumber);
                 details = grant.Open();
-                Assert.AreEqual(checkValue, details.VestedReleasedAsDecimal);
+                Assert.That(details.VestedReleasedAsDecimal, Is.EqualTo(checkValue));
             }
         }
 
@@ -411,14 +411,14 @@ namespace EM.Tests.UI.Admin.Transactions
             details = grant.Open();
             if (type == AwardType.PNQ)
             {
-                Assert.AreEqual("0", details.VestedBalance);
-                Assert.AreEqual("0", details.ExercisableShares);
+                Assert.That(details.VestedBalance, Is.EqualTo("0"));
+                Assert.That(details.ExercisableShares, Is.EqualTo("0"));
                 ProcessPerformanceEvents.Load().CompleteCycleExpectingNoRecords(PerformanceEventType.PerformanceNqVesting, grantNumber, 0);
             }
             else
             {
-                Assert.AreEqual(grant.SharesGranted, details.CancelledShares);
-                Assert.AreEqual("0", details.VestedReleased);
+                Assert.That(details.CancelledShares, Is.EqualTo(grant.SharesGranted));
+                Assert.That(details.VestedReleased, Is.EqualTo("0"));
                 ProcessPerformanceEvents.Load().CompleteCycleExpectingNoRecords(PerformanceEventType.VestWithRelease, grantNumber, 0);
             }
         }
@@ -452,18 +452,18 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessPerformanceEvents.Load().PerformanceBanking(grantNumber, 100);
             ProcessPerformanceEvents.Load().PerformanceBanking(grantNumber, 100);
             details = grant.Open();
-            Assert.AreEqual(grant.SharesGranted, details.VestedBalance);
+            Assert.That(details.VestedBalance, Is.EqualTo(grant.SharesGranted));
             if (type == AwardType.PNQ)
             {
                 ProcessPerformanceEvents.Load().PerformanceNqVesting(grantNumber);
                 details = grant.Open();
-                Assert.AreEqual(grant.SharesGranted, details.ExercisableShares);
+                Assert.That(details.ExercisableShares, Is.EqualTo(grant.SharesGranted));
             }
             else
             {
                 ProcessPerformanceEvents.Load().VestWithReleaseBanking(grantNumber);
                 details = grant.Open();
-                Assert.AreEqual(grant.SharesGranted, details.VestedReleased);
+                Assert.That(details.VestedReleased, Is.EqualTo(grant.SharesGranted));
             }
         }
 
@@ -499,17 +499,17 @@ namespace EM.Tests.UI.Admin.Transactions
             details = grant.Open();
             if (type == AwardType.PNQ)
             {
-                Assert.AreEqual(checkValue, details.VestedBalance);
+                Assert.That(details.VestedBalance, Is.EqualTo(checkValue));
                 ProcessPerformanceEvents.Load().PerformanceNqVesting(grantNumber);
                 details = grant.Open();
-                Assert.AreEqual(checkValue, details.ExercisableShares);
+                Assert.That(details.ExercisableShares, Is.EqualTo(checkValue));
             }
             else
             {
-                Assert.AreEqual(checkValue, details.CancelledShares);
+                Assert.That(details.CancelledShares, Is.EqualTo(checkValue));
                 ProcessPerformanceEvents.Load().VestWithReleaseBanking(grantNumber);
                 details = grant.Open();
-                Assert.AreEqual(checkValue, details.VestedReleased);
+                Assert.That(details.VestedReleased, Is.EqualTo(checkValue));
             }
         }
 
@@ -543,18 +543,18 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessPerformanceEvents.Load().PerformanceBanking(grantNumber, 150);
             details = grant.Open();
             var checkValue = "996";
-            Assert.AreEqual("664", details.VestedBalance);
+            Assert.That(details.VestedBalance, Is.EqualTo("664"));
             if (type == AwardType.PNQ)
             {
                 ProcessPerformanceEvents.Load().PerformanceNqVesting(grantNumber);
                 details = grant.Open();
-                Assert.AreEqual(checkValue, details.ExercisableShares);
+                Assert.That(details.ExercisableShares, Is.EqualTo(checkValue));
             }
             else
             {
                 ProcessPerformanceEvents.Load().VestWithReleaseBanking(grantNumber);
                 details = grant.Open();
-                Assert.AreEqual(checkValue, details.VestedReleased);
+                Assert.That(details.VestedReleased, Is.EqualTo(checkValue));
             }
         }
 
@@ -589,14 +589,14 @@ namespace EM.Tests.UI.Admin.Transactions
                 Assert.AreEqual("0", details.ExercisableShares);
                 */
 
-                Assert.AreEqual("0", details.VestedBalance);
-                Assert.AreEqual("0", details.ExercisableShares);
+                Assert.That(details.VestedBalance, Is.EqualTo("0"));
+                Assert.That(details.ExercisableShares, Is.EqualTo("0"));
                 ProcessPerformanceEvents.Load().CompleteCycleExpectingNoRecords(PerformanceEventType.PerformanceNqVesting, grantNumber, 0);
             }
             else
             {
-                Assert.AreEqual(grant.SharesGranted, details.CancelledShares);
-                Assert.AreEqual("0", details.VestedReleased);
+                Assert.That(details.CancelledShares, Is.EqualTo(grant.SharesGranted));
+                Assert.That(details.VestedReleased, Is.EqualTo("0"));
                 ProcessPerformanceEvents.Load().CompleteCycleExpectingNoRecords(PerformanceEventType.VestWithRelease, grantNumber, 0);
             }
         }
@@ -625,7 +625,7 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessPerformanceEvents.Load().PerformanceBanking(grantNumber, 100);
             ProcessPerformanceEvents.Load().PerformanceNqVesting(grantNumber);
             details = grant.Open();
-            Assert.AreEqual(grant.SharesGranted, details.ExercisableShares);
+            Assert.That(details.ExercisableShares, Is.EqualTo(grant.SharesGranted));
             var page = GrantDetailsActions.NewOptionExercise();
             page.EnterExerciseDate(DateTime.Today);
             page.EnterSharesToExercise(grant.SharesGranted);
@@ -657,7 +657,7 @@ namespace EM.Tests.UI.Admin.Transactions
             BankingCycleEvents.Load();
             BankingCycleEvents.Grid.FilterReset();
             BankingCycleEvents.Grid.FilterBy(EquityTransactionsColumns.GrantNumber, award.AwardNumber);
-            Assert.AreEqual(1, BankingCycleEvents.Grid.Count);
+            Assert.That(BankingCycleEvents.Grid.Count, Is.EqualTo(1));
             Assert.True(BankingCycleEvents.Grid.IsRowSelectable(0));
 
             // Complete a release event
@@ -668,7 +668,7 @@ namespace EM.Tests.UI.Admin.Transactions
             BankingCycleEvents.Load();
             BankingCycleEvents.Grid.FilterReset();
             BankingCycleEvents.Grid.FilterBy(EquityTransactionsColumns.GrantNumber, award.AwardNumber);
-            Assert.AreEqual(1, BankingCycleEvents.Grid.Count);
+            Assert.That(BankingCycleEvents.Grid.Count, Is.EqualTo(1));
             Assert.False(BankingCycleEvents.Grid.IsRowSelectable(0));
         }
 

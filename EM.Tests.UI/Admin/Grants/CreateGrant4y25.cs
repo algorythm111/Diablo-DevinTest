@@ -29,7 +29,7 @@ namespace EM.Tests.UI.Admin.Grants
             };
             creator.Create(type);
             creator.FilterGrant();
-            Assert.AreEqual(1, GrantsList.Grid.Count);
+            Assert.That(GrantsList.Grid.Count, Is.EqualTo(1));
         }
 
         [Priority(2)]
@@ -47,7 +47,7 @@ namespace EM.Tests.UI.Admin.Grants
             creator = new GrantManager(Driver, SecuredPage) { VestingTemplate = vestTemplate, EquityHolderCode = TestData.EquityHolderCode.Lskywalker, };
             creator.Create(type);
             creator.FilterGrant();
-            Assert.AreEqual(1, GrantsList.Grid.Count);
+            Assert.That(GrantsList.Grid.Count, Is.EqualTo(1));
         }
     }
 }

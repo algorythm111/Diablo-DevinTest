@@ -115,8 +115,8 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
         {
             var listPage = ProcessRsEventsPage.CompleteEvent(RsEventTypes.Event83b, grantNumber);
             var details = listPage.FilterByGrantNumber(grantNumber).OpenTransactionDetails();
-            Assert.AreEqual(grantNumber, details.GrantNumber);
-            Assert.AreEqual(method.GetDescription(), details.TaxPaymentMethod);
+            Assert.That(details.GrantNumber, Is.EqualTo(grantNumber));
+            Assert.That(details.TaxPaymentMethod, Is.EqualTo(method.GetDescription()));
             // this one could be moved to some another specific place
         }
     }

@@ -220,8 +220,8 @@ namespace EM.Tests.UI.Portal
 
             EquityTransactionsList.Load();
             var transactionDetailsPage = EquityTransactionsList.OpenTransaction(award.AwardNumber);
-            Assert.AreEqual(ExerciseStatus.Elected, transactionDetailsPage.ExerciseStatusAsEnum);
-            Assert.AreEqual(null, transactionDetailsPage.ApprovalDateAsDateTime);
+            Assert.That(transactionDetailsPage.ExerciseStatusAsEnum, Is.EqualTo(ExerciseStatus.Elected));
+            Assert.That(transactionDetailsPage.ApprovalDateAsDateTime, Is.EqualTo(null));
             transactionDetailsPage.Actions.SaveAsTransactedExpectingError();
 
             ApproveOrDenyExercise(award.AwardNumber, false);
@@ -233,8 +233,8 @@ namespace EM.Tests.UI.Portal
             //    "Bug 32417:Exercise transaction status doesn't change after approval");
             //Assert.AreEqual(ExerciseStatus.Transacted, transactionDetailsPage.ExerciseStatusAsEnum);
 
-            Assert.AreEqual(ExerciseStatus.Elected, transactionDetailsPage.ExerciseStatusAsEnum);
-            Assert.AreEqual(DateTime.Today, transactionDetailsPage.ApprovalDateAsDateTime);
+            Assert.That(transactionDetailsPage.ExerciseStatusAsEnum, Is.EqualTo(ExerciseStatus.Elected));
+            Assert.That(transactionDetailsPage.ApprovalDateAsDateTime, Is.EqualTo(DateTime.Today));
             transactionDetailsPage.Actions.SaveAsTransacted();
         }
 
@@ -361,8 +361,8 @@ namespace EM.Tests.UI.Portal
             {
                 EquityTransactionsList.Load();
                 var transactionDetailsPageBeforeApproval = EquityTransactionsList.OpenTransaction(award.AwardNumber);
-                Assert.AreEqual(ExerciseStatus.Elected, transactionDetailsPageBeforeApproval.ExerciseStatusAsEnum);
-                Assert.AreEqual(null, transactionDetailsPageBeforeApproval.ApprovalDateAsDateTime);
+                Assert.That(transactionDetailsPageBeforeApproval.ExerciseStatusAsEnum, Is.EqualTo(ExerciseStatus.Elected));
+                Assert.That(transactionDetailsPageBeforeApproval.ApprovalDateAsDateTime, Is.EqualTo(null));
                 transactionDetailsPageBeforeApproval.Actions.SaveAsTransactedExpectingError();
 
                 ApproveOrDenyExercise(award.AwardNumber, false);
@@ -374,11 +374,11 @@ namespace EM.Tests.UI.Portal
             {
                 //Assume.That(transactionDetailsPage.ExerciseStatusAsEnum, Is.Not.EqualTo(ExerciseStatus.Elected),
                 //    "Bug 32417:Exercise transaction status doesn't change after approval");
-                Assert.AreEqual(ExerciseStatus.Elected, transactionDetailsPage.ExerciseStatusAsEnum);
-                Assert.AreEqual(DateTime.Today, transactionDetailsPage.ApprovalDateAsDateTime);
+                Assert.That(transactionDetailsPage.ExerciseStatusAsEnum, Is.EqualTo(ExerciseStatus.Elected));
+                Assert.That(transactionDetailsPage.ApprovalDateAsDateTime, Is.EqualTo(DateTime.Today));
                 transactionDetailsPage.Actions.SaveAsTransacted();
             }
-            Assert.AreEqual(ExerciseStatus.Transacted, transactionDetailsPage.ExerciseStatusAsEnum);
+            Assert.That(transactionDetailsPage.ExerciseStatusAsEnum, Is.EqualTo(ExerciseStatus.Transacted));
         }
 
         [TestCase(AwardType.ISO, ExerciseStatus.Modeled, true)]
@@ -503,7 +503,7 @@ namespace EM.Tests.UI.Portal
 
             EquityTransactionsList.Load();
             var transactionDetailsPage = EquityTransactionsList.OpenTransaction(award.AwardNumber);
-            Assert.AreEqual(ExerciseStatus.Transacted, transactionDetailsPage.ExerciseStatusAsEnum);
+            Assert.That(transactionDetailsPage.ExerciseStatusAsEnum, Is.EqualTo(ExerciseStatus.Transacted));
         }
 
         [Test]
@@ -768,7 +768,7 @@ namespace EM.Tests.UI.Portal
 
             ExerciseApprovals.Reload();
             ExerciseApprovals.Grid.FilterBy("GRANT NUMBER", awardNumber);
-            Assert.AreEqual(1, ExerciseApprovals.Grid.Count);
+            Assert.That(ExerciseApprovals.Grid.Count, Is.EqualTo(1));
             int columnIndex = ExerciseApprovals.Grid.ColumnIndex(deny ? "DENY" : "APPROVE");
             ExerciseApprovals.Grid.ClickOnCheckBox(columnIndex, 0);
             ExerciseApprovalsActions.ProcessApprovals();

@@ -70,9 +70,9 @@ namespace EM.Tests.UI.Api
             Assert.That(ApiClient.GetExercisesForOption(nqsoId), Is.Empty);
 
             var id = ApiClient.SubmitNewExercise(submission).CheckSuccess().CreatedIds.Single();
-            Assert.AreEqual(nqsoId, ApiClient.GetExercise(id).AwardId);
-            Assert.AreEqual(nqsoId, ApiClient.GetExercises(filters).Single().AwardId);
-            Assert.AreEqual(nqsoId, ApiClient.GetExercisesForOption(nqsoId).Single().AwardId);
+            Assert.That(ApiClient.GetExercise(id).AwardId, Is.EqualTo(nqsoId));
+            Assert.That(ApiClient.GetExercises(filters).Single().AwardId, Is.EqualTo(nqsoId));
+            Assert.That(ApiClient.GetExercisesForOption(nqsoId).Single().AwardId, Is.EqualTo(nqsoId));
 
             ApiClient.DeleteExercise(id).CheckSuccess();
             Assert.That(ApiClient.GetExercises(filters), Is.Empty);

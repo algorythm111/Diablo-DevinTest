@@ -186,12 +186,12 @@ namespace EM.Tests.UI.Admin.Grants
                 cancellationPage.CancellationActions.ProcessCancellations();
 
             grantDetailsPage.Reload();
-            Assert.AreEqual(GrantStatus.Inactive, grantDetailsPage.GrantStatusAsEnum);
-            Assert.AreEqual(numSharesToCancel, grantDetailsPage.CancelledSharesAsDecimal);
-            Assert.AreEqual(numSharesVestedAtCancellation, grantDetailsPage.VestedBalanceAsDecimal);
+            Assert.That(grantDetailsPage.GrantStatusAsEnum, Is.EqualTo(GrantStatus.Inactive));
+            Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(numSharesToCancel));
+            Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(numSharesVestedAtCancellation));
 
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
-            Assert.AreEqual(numSharesToCancel, grantCancellationsPage.CancelledAsDecimal);
+            Assert.That(grantCancellationsPage.CancelledAsDecimal, Is.EqualTo(numSharesToCancel));
             var items = grantCancellationsPage.Items;
             if (numSharesToCancel != 0)
             {
@@ -260,20 +260,20 @@ namespace EM.Tests.UI.Admin.Grants
             cancellationPage.CancellationActions.ProcessCancellations();
 
             grantDetailsPage.Reload();
-            Assert.AreEqual(GrantStatus.Inactive, grantDetailsPage.GrantStatusAsEnum);
-            Assert.AreEqual(numSharesToCancel, grantDetailsPage.CancelledSharesAsDecimal);
-            Assert.AreEqual(numSharesVestedAtCancellation, grantDetailsPage.VestedBalanceAsDecimal);
-            Assert.AreEqual(numSharesExercised, grantDetailsPage.TotalExercisedAsDecimal);
-            Assert.AreEqual(0, grantDetailsPage.ExercisableSharesAsDecimal);
+            Assert.That(grantDetailsPage.GrantStatusAsEnum, Is.EqualTo(GrantStatus.Inactive));
+            Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(numSharesToCancel));
+            Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(numSharesVestedAtCancellation));
+            Assert.That(grantDetailsPage.TotalExercisedAsDecimal, Is.EqualTo(numSharesExercised));
+            Assert.That(grantDetailsPage.ExercisableSharesAsDecimal, Is.EqualTo(0));
 
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
-            Assert.AreEqual(numSharesToCancel.ToString(), grantCancellationsPage.Cancelled);
+            Assert.That(grantCancellationsPage.Cancelled, Is.EqualTo(numSharesToCancel.ToString()));
             var items = grantCancellationsPage.Items;
             Assert.That(items, Is.Not.Empty);
             Assert.That(items.Select(item => DiabloHelper.ParseDate(item.CancellationDate)), Is.All.EqualTo(DateTime.Today));
-            Assert.AreEqual(numSharesToCancel, items.Sum(item => item.SharesCancelled));
-            Assert.AreEqual(numSharesVestedAtCancellation - numSharesExercised, items.Where(item => item.ReasonAsEnum == CancellationReason.Expiration).Sum(item => item.SharesCancelled));
-            Assert.AreEqual(numSharesGranted - numSharesVestedAtCancellation, items.Where(item => item.ReasonAsEnum == CancellationReason.Termination).Sum(item => item.SharesCancelled));
+            Assert.That(items.Sum(item => item.SharesCancelled), Is.EqualTo(numSharesToCancel));
+            Assert.That(items.Where(item => item.ReasonAsEnum == CancellationReason.Expiration).Sum(item => item.SharesCancelled), Is.EqualTo(numSharesVestedAtCancellation - numSharesExercised));
+            Assert.That(items.Where(item => item.ReasonAsEnum == CancellationReason.Termination).Sum(item => item.SharesCancelled), Is.EqualTo(numSharesGranted - numSharesVestedAtCancellation));
         }
 
         [TestCase(AwardType.NQSO)]
@@ -326,21 +326,21 @@ namespace EM.Tests.UI.Admin.Grants
             cancellationPage.CancellationActions.ProcessCancellations();
 
             grantDetailsPage.Reload();
-            Assert.AreEqual(GrantStatus.Inactive, grantDetailsPage.GrantStatusAsEnum);
-            Assert.AreEqual(numSharesToCancel, grantDetailsPage.CancelledSharesAsDecimal);
-            Assert.AreEqual(numSharesVestedAtCancellation, grantDetailsPage.VestedBalanceAsDecimal);
-            Assert.AreEqual(numSharesExercised, grantDetailsPage.TotalExercisedAsDecimal);
-            Assert.AreEqual(numSharesVestedAtCancellation, grantDetailsPage.VestedExercisedAsDecimal);
-            Assert.AreEqual(numSharesExercised - numSharesVestedAtCancellation, grantDetailsPage.UnvestedExercisedAsDecimal);
-            Assert.AreEqual(0, grantDetailsPage.ExercisableSharesAsDecimal);
+            Assert.That(grantDetailsPage.GrantStatusAsEnum, Is.EqualTo(GrantStatus.Inactive));
+            Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(numSharesToCancel));
+            Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(numSharesVestedAtCancellation));
+            Assert.That(grantDetailsPage.TotalExercisedAsDecimal, Is.EqualTo(numSharesExercised));
+            Assert.That(grantDetailsPage.VestedExercisedAsDecimal, Is.EqualTo(numSharesVestedAtCancellation));
+            Assert.That(grantDetailsPage.UnvestedExercisedAsDecimal, Is.EqualTo(numSharesExercised - numSharesVestedAtCancellation));
+            Assert.That(grantDetailsPage.ExercisableSharesAsDecimal, Is.EqualTo(0));
 
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
-            Assert.AreEqual(numSharesToCancel.ToString(), grantCancellationsPage.Cancelled);
+            Assert.That(grantCancellationsPage.Cancelled, Is.EqualTo(numSharesToCancel.ToString()));
             var items = grantCancellationsPage.Items;
             Assert.That(items, Is.Not.Empty);
             Assert.That(items.Select(item => DiabloHelper.ParseDate(item.CancellationDate)), Is.All.EqualTo(DateTime.Today));
             Assert.That(items.Select(item => item.ReasonAsEnum), Is.All.EqualTo(CancellationReason.Termination));
-            Assert.AreEqual(numSharesToCancel, items.Sum(item => item.SharesCancelled));
+            Assert.That(items.Sum(item => item.SharesCancelled), Is.EqualTo(numSharesToCancel));
         }
 
         [TestCase(AwardType.SSAR)]

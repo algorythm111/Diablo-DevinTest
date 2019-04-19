@@ -44,10 +44,10 @@ namespace EM.Tests.UI.Portal
             Portal.Documents.Reload();
             Assert.True(Portal.Documents.FromStatementDisplayed());
             Portal.Documents.FromStatement = "01-February-1900";
-            Assert.AreEqual("01-February-1900", Portal.Documents.FromStatement);
+            Assert.That(Portal.Documents.FromStatement, Is.EqualTo("01-February-1900"));
             var todatevalue = Portal.Documents.ToStatement;
             var formatedTodate = DateTime.Today.Date.ToString("dd-MMMM-yyyy");
-            Assert.AreEqual(todatevalue, formatedTodate);
+            Assert.That(formatedTodate, Is.EqualTo(todatevalue));
 
             //Test "View" links are enable
             Assert.True(Portal.Documents.PortfolioStatementDisplayed);
@@ -57,13 +57,13 @@ namespace EM.Tests.UI.Portal
 
             //fromdate validation
             Portal.Documents.FromStatement = "gdg";
-            Assert.AreEqual("Start Date is not formatted correctly", Portal.Documents.StartDateMessage);
+            Assert.That(Portal.Documents.StartDateMessage, Is.EqualTo("Start Date is not formatted correctly"));
 
             //todate validation
             Portal.Documents.ToStatement = "dd";
 
             //Test "view" links are disable
-            Assert.AreEqual("End Date is not formmatted correctly", Portal.Documents.EndDateMessage);
+            Assert.That(Portal.Documents.EndDateMessage, Is.EqualTo("End Date is not formmatted correctly"));
             Assert.False(Portal.Documents.PortfolioStatementDisplayed);
             Assert.False(Portal.Documents.HoldingStatmentDisplayed());
             Assert.False(Portal.Documents.RsAwardStatementDisplayed());
@@ -92,7 +92,7 @@ namespace EM.Tests.UI.Portal
             Portal.Documents.Reload();
             using (var portfolioPage = Portal.Documents.OpenPortfolioStatementPage())
             {
-                Assert.AreEqual("Equity Compensation Portfolio Statement", portfolioPage.ReportName);
+                Assert.That(portfolioPage.ReportName, Is.EqualTo("Equity Compensation Portfolio Statement"));
             }
         }
 

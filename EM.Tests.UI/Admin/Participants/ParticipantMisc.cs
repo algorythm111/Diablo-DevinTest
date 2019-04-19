@@ -67,24 +67,24 @@ namespace EM.Tests.UI.Admin.Participants
             var profile = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
 
             var page = profile.Load().Terminate(DateTime.Now.AddMonths(-1), reason);
-            Assert.AreEqual(reason, page.TerminationTypeAsEnum);
+            Assert.That(page.TerminationTypeAsEnum, Is.EqualTo(reason));
 
             var m = page.OpenStatusHistory();
-            Assert.AreEqual(2, m.Items.Count);
-            Assert.AreEqual("Active", m.Items[0].Status);
-            Assert.AreEqual("Terminated", m.Items[1].Status);
+            Assert.That(m.Items.Count, Is.EqualTo(2));
+            Assert.That(m.Items[0].Status, Is.EqualTo("Active"));
+            Assert.That(m.Items[1].Status, Is.EqualTo("Terminated"));
             m.Cancel();
 
             // rehire
             page.Activate();
 
             profile.Load();
-            Assert.AreEqual("Active", profile.Status);
+            Assert.That(profile.Status, Is.EqualTo("Active"));
             var modal = profile.OpenStatusHistory();
-            Assert.AreEqual(3, modal.Items.Count);
-            Assert.AreEqual("Active", m.Items[0].Status);
-            Assert.AreEqual("Terminated", m.Items[1].Status);
-            Assert.AreEqual("Active", m.Items[2].Status);
+            Assert.That(modal.Items.Count, Is.EqualTo(3));
+            Assert.That(m.Items[0].Status, Is.EqualTo("Active"));
+            Assert.That(m.Items[1].Status, Is.EqualTo("Terminated"));
+            Assert.That(m.Items[2].Status, Is.EqualTo("Active"));
         }
 
         [Test]
@@ -272,7 +272,7 @@ namespace EM.Tests.UI.Admin.Participants
             grant = creator.Open();
 
             // Retirement Eligibility Field populates. 
-            Assert.AreEqual(date, grant.RetirementEligibilityDate);
+            Assert.That(grant.RetirementEligibilityDate, Is.EqualTo(date));
 
             // return to Participant and delete retirement eligibility Date 
             profile.Load().EnterRetirementDate("");
@@ -374,7 +374,7 @@ namespace EM.Tests.UI.Admin.Participants
             ParticipantDetailsActions.SaveAndExit();
 
             var modal = empl.Load().OpenNamedExecutiveHistory();
-            Assert.AreEqual(namedExecutiveAsOfDate, modal.Items.Last().AsOfAsDateTime);
+            Assert.That(modal.Items.Last().AsOfAsDateTime, Is.EqualTo(namedExecutiveAsOfDate));
         }
 
         [Test]

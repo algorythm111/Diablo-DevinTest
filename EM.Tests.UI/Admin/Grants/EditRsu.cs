@@ -62,7 +62,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Actions.Save();
 
             page.Reload();
-            Assert.AreEqual(plan, page.Plan);
+            Assert.That(page.Plan, Is.EqualTo(plan));
         }
 
         /// <summary>
@@ -79,7 +79,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Actions.Save();
 
             page.Reload();
-            Assert.AreEqual(newGrantNum, page.GrantNumber);
+            Assert.That(page.GrantNumber, Is.EqualTo(newGrantNum));
         }
 
         /// <summary>
@@ -96,7 +96,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Actions.Save();
 
             page.Reload();
-            Assert.AreEqual(value, page.AccountingMethod);
+            Assert.That(page.AccountingMethod, Is.EqualTo(value));
         }
 
         /// <summary>
@@ -114,8 +114,8 @@ namespace EM.Tests.UI.Admin.Grants
             page.Actions.Save();
 
             page.Reload();
-            Assert.AreEqual(value, page.AmortizeExpenseFrom);
-            Assert.AreEqual(futureDate, page.VestingStartDate);
+            Assert.That(page.AmortizeExpenseFrom, Is.EqualTo(value));
+            Assert.That(page.VestingStartDate, Is.EqualTo(futureDate));
         }
 
         /// <summary>
@@ -133,7 +133,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Actions.SaveAndConfirm();
 
             page.Reload();
-            Assert.AreEqual(value, page.VestingTemplate);
+            Assert.That(page.VestingTemplate, Is.EqualTo(value));
         }
 
         /// <summary>
@@ -148,7 +148,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Actions.Save();
 
             page.Reload();
-            Assert.AreEqual(futureDate, page.VestingStartDate);
+            Assert.That(page.VestingStartDate, Is.EqualTo(futureDate));
         }
 
         /// <summary>
@@ -181,7 +181,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Actions.Save();
 
             page.Reload();
-            Assert.AreEqual(futureDate, page.AccountingCreateDate);
+            Assert.That(page.AccountingCreateDate, Is.EqualTo(futureDate));
         }
 
 
@@ -197,7 +197,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Actions.Save();
 
             page.Reload();
-            Assert.AreEqual(pastDate, page.VestingStartDate);
+            Assert.That(page.VestingStartDate, Is.EqualTo(pastDate));
         }
 
         /// <summary>
@@ -212,7 +212,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Actions.Save();
 
             page.Reload();
-            Assert.AreEqual(pastDate, page.GrantDate);
+            Assert.That(page.GrantDate, Is.EqualTo(pastDate));
         }
 
         /// <summary>
@@ -227,7 +227,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Actions.Save();
 
             page.Reload();
-            Assert.AreEqual(pastDate, page.AccountingCreateDate);
+            Assert.That(page.AccountingCreateDate, Is.EqualTo(pastDate));
         }
 
         /// <summary>
@@ -242,7 +242,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Actions.Save();
 
             page.Reload();
-            Assert.AreEqual(today, page.RetirementEligibilityDate);
+            Assert.That(page.RetirementEligibilityDate, Is.EqualTo(today));
         }
 
         /// <summary>
@@ -275,7 +275,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Actions.Save();
 
             page.Reload();
-            Assert.AreEqual(value, page.MarketPriceAtGrant);
+            Assert.That(page.MarketPriceAtGrant, Is.EqualTo(value));
         }
 
         /// <summary>
@@ -296,9 +296,9 @@ namespace EM.Tests.UI.Admin.Grants
             page.Actions.Save();
 
             page.Reload();
-            Assert.AreEqual(price, page.MarketPriceAtGrant);
-            Assert.AreEqual(comment, page.GrantComment);
-            Assert.AreEqual(value, page.SuspendVestProcessing);
+            Assert.That(page.MarketPriceAtGrant, Is.EqualTo(price));
+            Assert.That(page.GrantComment, Is.EqualTo(comment));
+            Assert.That(page.SuspendVestProcessing, Is.EqualTo(value));
         }
 
         [Test]

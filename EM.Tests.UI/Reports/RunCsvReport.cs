@@ -488,7 +488,7 @@ namespace EM.Tests.UI.Reports
             using (var csv = ReportsManager.RunCsv(ReportsEnum.StockLedger))
             {
                 var row = csv.AsEnumerable().Single(r => r.Field<string>("ID") == equityHolder.EquityHolderCode);
-                Assert.AreEqual(sharesGranted.ToString(), row["Shares Issued"]);
+                Assert.That(row["Shares Issued"], Is.EqualTo(sharesGranted.ToString()));
             }
         }
         /*

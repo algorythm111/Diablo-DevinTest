@@ -51,19 +51,19 @@ namespace EM.Tests.UI.Admin.Grants
                 Plan = plan.PlanName,
             }.Create(awardType);
             var profile = grant.ActivateAndOpen();
-            Assert.AreEqual(0, profile.VestedReleasedAsDecimal);
+            Assert.That(profile.VestedReleasedAsDecimal, Is.EqualTo(0));
             var grantNumber = GetNextName();
             profile.EnterGrantNumber(grantNumber);
             GrantDetailsActions.Save();
             GrantDetailsActions.NewRsEvent().Process(grantNumber, RsEventTypes.VestWithRelease);
             profile = grant.Open();
-            Assert.AreEqual(profile.VestedBalanceAsDecimal, profile.VestedReleasedAsDecimal);
+            Assert.That(profile.VestedReleasedAsDecimal, Is.EqualTo(profile.VestedBalanceAsDecimal));
             var grid = EquityTransactionsList.Load().Grid;
             grid.FilterReset(EquityTransactionsList.Column.GrantNumber, new[] { grantNumber });
             grid.SelectAllWhereEquals(EquityTransactionsList.Column.GrantNumber, grantNumber);
             EquityTransactionsActions.DeleteSelectedAndConfirm();
             profile = grant.Open();
-            Assert.AreEqual(0, profile.VestedReleasedAsDecimal);
+            Assert.That(profile.VestedReleasedAsDecimal, Is.EqualTo(0));
         }
 
         [Priority(2)]
@@ -82,7 +82,7 @@ namespace EM.Tests.UI.Admin.Grants
                 VestingTemplate = vestingTemplate,
             }.Create(awardType);
             var profile = grant.ActivateAndOpen();
-            Assert.AreEqual(0, profile.VestedExercisedAsDecimal);
+            Assert.That(profile.VestedExercisedAsDecimal, Is.EqualTo(0));
             var exercisable = profile.ExercisableSharesAsDecimal;
             var grantNumber = GetNextName();
             profile.EnterGrantNumber(grantNumber);
@@ -91,7 +91,7 @@ namespace EM.Tests.UI.Admin.Grants
             var page = GrantDetailsActions.NewOptionExercise();
             page.SaveExercise(DateTime.Today, exercisable, ExerciseStatus.Settled, AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck);
             profile = grant.Open();
-            Assert.AreEqual(exercisable, profile.VestedExercisedAsDecimal);
+            Assert.That(profile.VestedExercisedAsDecimal, Is.EqualTo(exercisable));
 
             var grid = EquityTransactionsList.Load().Grid;
             grid.FilterReset(EquityTransactionsList.Column.GrantNumber, new[] { grantNumber });
@@ -99,7 +99,7 @@ namespace EM.Tests.UI.Admin.Grants
             EquityTransactionsActions.DeleteSelectedAndConfirm();
 
             profile = grant.Open();
-            Assert.AreEqual(0, profile.VestedExercisedAsDecimal);
+            Assert.That(profile.VestedExercisedAsDecimal, Is.EqualTo(0));
         }
     }
 }

@@ -72,7 +72,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
 
             grantDetailsProfile.Load();
-            Assert.AreEqual(plan, grantDetailsProfile.Plan);
+            Assert.That(grantDetailsProfile.Plan, Is.EqualTo(plan));
         }
 
         /// <summary>
@@ -86,7 +86,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
 
             grantDetailsProfile.Load();
-            Assert.AreEqual(newGrantNum, grantDetailsProfile.GrantNumber);
+            Assert.That(grantDetailsProfile.GrantNumber, Is.EqualTo(newGrantNum));
         }
 
         /// <summary>
@@ -100,7 +100,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
 
             grantDetailsProfile.Load();
-            Assert.AreEqual(value, grantDetailsProfile.AccountingMethod);
+            Assert.That(grantDetailsProfile.AccountingMethod, Is.EqualTo(value));
         }
 
         /// <summary>
@@ -115,8 +115,8 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
 
             grantDetailsProfile.Load();
-            Assert.AreEqual(value, grantDetailsProfile.AmortizeExpenseFrom);
-            Assert.AreEqual(futureDate, grantDetailsProfile.VestingStartDate);
+            Assert.That(grantDetailsProfile.AmortizeExpenseFrom, Is.EqualTo(value));
+            Assert.That(grantDetailsProfile.VestingStartDate, Is.EqualTo(futureDate));
         }
 
         /// <summary>
@@ -129,7 +129,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantDetailsProfile.Load().SelectVestingTemplate(value);
             GrantDetailsActions.SaveAndConfirm();
             grantDetailsProfile.Load();
-            Assert.AreEqual(value, grantDetailsProfile.VestingTemplate);
+            Assert.That(grantDetailsProfile.VestingTemplate, Is.EqualTo(value));
         }
 
         /// <summary>
@@ -142,7 +142,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
 
             grantDetailsProfile.Load();
-            Assert.AreEqual(futureDate, grantDetailsProfile.VestingStartDate);
+            Assert.That(grantDetailsProfile.VestingStartDate, Is.EqualTo(futureDate));
         }
 
         /// <summary>
@@ -155,7 +155,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
 
             grantDetailsProfile.Load();
-            Assert.AreEqual(futureDate, grantDetailsProfile.GrantDate);
+            Assert.That(grantDetailsProfile.GrantDate, Is.EqualTo(futureDate));
         }
 
         /// <summary>
@@ -168,7 +168,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
 
             grantDetailsProfile.Load();
-            Assert.AreEqual(futureDate, grantDetailsProfile.AccountingCreateDate);
+            Assert.That(grantDetailsProfile.AccountingCreateDate, Is.EqualTo(futureDate));
         }
 
 
@@ -182,7 +182,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
 
             grantDetailsProfile.Load();
-            Assert.AreEqual(pastDate, grantDetailsProfile.VestingStartDate);
+            Assert.That(grantDetailsProfile.VestingStartDate, Is.EqualTo(pastDate));
         }
 
         /// <summary>
@@ -195,7 +195,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
 
             grantDetailsProfile.Load();
-            Assert.AreEqual(pastDate, grantDetailsProfile.GrantDate);
+            Assert.That(grantDetailsProfile.GrantDate, Is.EqualTo(pastDate));
         }
 
         /// <summary>
@@ -208,7 +208,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
 
             grantDetailsProfile.Load();
-            Assert.AreEqual(pastDate, grantDetailsProfile.AccountingCreateDate);
+            Assert.That(grantDetailsProfile.AccountingCreateDate, Is.EqualTo(pastDate));
         }
 
         /// <summary>
@@ -221,7 +221,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
 
             grantDetailsProfile.Load();
-            Assert.AreEqual(today, grantDetailsProfile.RetirementEligibilityDate);
+            Assert.That(grantDetailsProfile.RetirementEligibilityDate, Is.EqualTo(today));
         }
 
         /// <summary>
@@ -248,7 +248,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantDetailsProfile.Load().EnterMarketPrice(value);
             GrantDetailsActions.Save();
             grantDetailsProfile.Load();
-            Assert.AreEqual(value, grantDetailsProfile.MarketPriceAtGrant);
+            Assert.That(grantDetailsProfile.MarketPriceAtGrant, Is.EqualTo(value));
         }
 
         /// <summary>
@@ -267,9 +267,9 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
 
             grantDetailsProfile.Load();
-            Assert.AreEqual(price, grantDetailsProfile.MarketPriceAtGrant);
-            Assert.AreEqual(comment, grantDetailsProfile.GrantComment);
-            Assert.AreEqual(value, grantDetailsProfile.SuspendVestProcessing);
+            Assert.That(grantDetailsProfile.MarketPriceAtGrant, Is.EqualTo(price));
+            Assert.That(grantDetailsProfile.GrantComment, Is.EqualTo(comment));
+            Assert.That(grantDetailsProfile.SuspendVestProcessing, Is.EqualTo(value));
         }
     }
 }

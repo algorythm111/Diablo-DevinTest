@@ -40,13 +40,13 @@ namespace EM.Tests.UI.Api
             ApiClient.UpdateCompany(company).CheckSuccess();
 
             company = ApiClient.GetCompany(CompanyId);
-            Assert.AreEqual(city, company.CompanyAddress.City);
+            Assert.That(company.CompanyAddress.City, Is.EqualTo(city));
 
             company.CompanyAddress.City = oldCity;
             ApiClient.UpdateCompany(company).CheckSuccess();
 
             company = ApiClient.GetCompany(CompanyId);
-            Assert.AreEqual(oldCity, company.CompanyAddress.City);
+            Assert.That(company.CompanyAddress.City, Is.EqualTo(oldCity));
         }
     }
 }

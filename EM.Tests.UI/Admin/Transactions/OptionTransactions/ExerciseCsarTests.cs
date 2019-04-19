@@ -70,7 +70,7 @@ namespace EM.Tests.UI.Admin.Transactions
             newExPage.EnterFmvForExerciseDate(award.GrantPrice);
 
             var alert = newExPage.SaveExerciseExpectingError();
-            Assert.AreEqual("There are missing fields required for save. See the tabs and fields indicated below.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("There are missing fields required for save. See the tabs and fields indicated below."));
             Assert.True(newExPage.TaxesDuePaymentMethodFlagged);
         }
 
@@ -88,7 +88,7 @@ namespace EM.Tests.UI.Admin.Transactions
             newExPage.EnterFmvForExerciseDate(award.GrantPrice);
 
             var alert = newExPage.SaveExerciseExpectingError();
-            Assert.AreEqual("There are missing fields required for save. See the tabs and fields indicated below.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("There are missing fields required for save. See the tabs and fields indicated below."));
             Assert.True(newExPage.TaxesDuePaymentMethodFlagged);
         }
 
@@ -133,7 +133,7 @@ namespace EM.Tests.UI.Admin.Transactions
             grantDetailsPage.Load();
             var newExPage = GrantDetailsActions.NewOptionExercise();
             var list = newExPage.TaxesDuePaymentMethodsAsEnum;
-            Assert.AreEqual(4, list.Count);
+            Assert.That(list.Count, Is.EqualTo(4));
             Assert.That(list, Does.Contain(TaxPaymentMethod.CashCheck));
             Assert.That(list, Does.Contain(TaxPaymentMethod.PayrollWithholding));
             Assert.That(list, Does.Contain(TaxPaymentMethod.Loan));
@@ -148,7 +148,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var newExPage = GrantDetailsActions.NewOptionExercise();
 
             var list = newExPage.TaxesDuePaymentMethodsAsEnum;
-            Assert.AreEqual(4, list.Count);
+            Assert.That(list.Count, Is.EqualTo(4));
             Assert.That(list, Does.Contain(TaxPaymentMethod.CashCheck));
             Assert.That(list, Does.Contain(TaxPaymentMethod.PayrollWithholding));
             Assert.That(list, Does.Contain(TaxPaymentMethod.Loan));

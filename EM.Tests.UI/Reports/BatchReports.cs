@@ -30,9 +30,9 @@ namespace EM.Tests.UI.Reports
             BatchDetailsActions.AddSelected();
 
             Assert.That(details.Reports, Has.Exactly(1).Items);
-            Assert.AreEqual(reportName, details.Reports.First());
-            Assert.AreEqual(1, details.Grid.Count);
-            Assert.AreEqual(reportName, details.Grid.GetRow(0)[BatchDetails.Column.ReportName]);
+            Assert.That(details.Reports.First(), Is.EqualTo(reportName));
+            Assert.That(details.Grid.Count, Is.EqualTo(1));
+            Assert.That(details.Grid.GetRow(0)[BatchDetails.Column.ReportName], Is.EqualTo(reportName));
         }
 
         [Test]
@@ -82,7 +82,7 @@ namespace EM.Tests.UI.Reports
             BatchList.Load();
             BatchList.Grid.FilterReset(BatchList.Column.BatchName, new[] { batchName });
             var selected = BatchList.Grid.SelectAllWhereEquals(BatchList.Column.BatchName, batchName);
-            Assert.AreEqual(1, selected);
+            Assert.That(selected, Is.EqualTo(1));
             var modal = BatchListActions.SubmitBatch();
             modal.SelectAnyFiscalPeriod();
 

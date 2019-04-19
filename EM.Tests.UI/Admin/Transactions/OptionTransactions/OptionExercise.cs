@@ -66,11 +66,11 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
 
             EquityTransactionsList.Load();
             var transactionDetailsPage = EquityTransactionsList.OpenTransaction(grant.AwardNumber);
-            Assert.AreEqual(ExerciseStatus.Settled, transactionDetailsPage.ExerciseStatusAsEnum);
+            Assert.That(transactionDetailsPage.ExerciseStatusAsEnum, Is.EqualTo(ExerciseStatus.Settled));
 
             transactionDetailsPage.Actions.SaveAsTransacted();
             transactionDetailsPage.Reload();
-            Assert.AreEqual(ExerciseStatus.Transacted, transactionDetailsPage.ExerciseStatusAsEnum);
+            Assert.That(transactionDetailsPage.ExerciseStatusAsEnum, Is.EqualTo(ExerciseStatus.Transacted));
         }
 
         [TestCase(AwardType.ISO)]
@@ -264,8 +264,8 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
 
             EquityTransactionsList.Load();
             var transactionDetailsPage = EquityTransactionsList.OpenTransaction(grant.AwardNumber);
-            Assert.AreEqual("Terminated", transactionDetailsPage.ParticipantStatus);
-            Assert.AreEqual(DateTime.Today, transactionDetailsPage.TerminationDateAsDateTime);
+            Assert.That(transactionDetailsPage.ParticipantStatus, Is.EqualTo("Terminated"));
+            Assert.That(transactionDetailsPage.TerminationDateAsDateTime, Is.EqualTo(DateTime.Today));
         }
 
         [Test]
@@ -432,11 +432,11 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             decimal sharesIssued = transactionDetailsPage.SecurityIssuanceRecords.Single().IssuedShares;
             Assert.Multiple(() =>
             {
-                Assert.AreEqual(sharesToExercise, sharesExercised);
-                Assert.AreEqual(expectedGrantPrice, grantPrice);
-                Assert.AreEqual(expectedTaxesDue, taxesDue);
-                Assert.AreEqual(grantPrice + taxesDue, sharesSwapped);
-                Assert.AreEqual(sharesExercised - sharesSwapped, sharesIssued);
+                Assert.That(sharesExercised, Is.EqualTo(sharesToExercise));
+                Assert.That(grantPrice, Is.EqualTo(expectedGrantPrice));
+                Assert.That(taxesDue, Is.EqualTo(expectedTaxesDue));
+                Assert.That(sharesSwapped, Is.EqualTo(grantPrice + taxesDue));
+                Assert.That(sharesIssued, Is.EqualTo(sharesExercised - sharesSwapped));
             });
         }
 
@@ -471,8 +471,8 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             NewOptionExercisePage.SetSurrenderShares(surrenderedShares);
             var transactionDetailsPage = NewOptionExercisePage.SaveExercise();
 
-            Assert.AreEqual("Surrender", transactionDetailsPage.StockSwapPaymentMethod);
-            Assert.AreEqual(surrenderedShares, transactionDetailsPage.SurrenderedShares);
+            Assert.That(transactionDetailsPage.StockSwapPaymentMethod, Is.EqualTo("Surrender"));
+            Assert.That(transactionDetailsPage.SurrenderedShares, Is.EqualTo(surrenderedShares));
         }
 
         [TestCase(AwardType.ISO)]
@@ -520,7 +520,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             var transactionDetailsPage = NewOptionExercisePage.SaveExercise();
 
             int ordinaryIncome = (int)transactionDetailsPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Ordinary Income").CashValueAsDecimal;
-            Assert.AreEqual(expectedOrdinaryIncome, ordinaryIncome);
+            Assert.That(ordinaryIncome, Is.EqualTo(expectedOrdinaryIncome));
         }
 
         [TestCase(AwardType.ISO)]

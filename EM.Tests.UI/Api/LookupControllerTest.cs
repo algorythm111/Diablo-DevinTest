@@ -30,8 +30,8 @@ namespace EM.Tests.UI.Api
 
             var categories = ApiClient.GetLookupCategories();
             var category = categories.Find(c => c.Category == categoryName);
-            Assert.NotNull(category);
-            Assert.AreEqual(categoryName, category.Category);
+            Assert.That(category, Is.Not.Null);
+            Assert.That(category.Category, Is.EqualTo(categoryName));
             var categoryId = category.Id;
 
             var lookup = new LookupCategoryValueDomain
@@ -46,13 +46,13 @@ namespace EM.Tests.UI.Api
             var lookupId = creationResult.CreatedIds.Single();
 
             var receivedLookup = ApiClient.GetLookup(lookupId);
-            Assert.AreEqual(lookup.Category, receivedLookup.Category);
-            Assert.AreEqual(lookup.Value, receivedLookup.Value);
-            Assert.AreEqual(lookup.Description, receivedLookup.Description);
+            Assert.That(receivedLookup.Category, Is.EqualTo(lookup.Category));
+            Assert.That(receivedLookup.Value, Is.EqualTo(lookup.Value));
+            Assert.That(receivedLookup.Description, Is.EqualTo(lookup.Description));
 
             category = ApiClient.GetLookupCategory(categoryId);
             var lookupValues = category.LookupValues.Select(l => l.Value);
-            Assert.AreEqual(categoryName, category.Category);
+            Assert.That(category.Category, Is.EqualTo(categoryName));
             Assert.That(lookupValues, Does.Contain(value));
 
             var updatedLookup = new LookupCategoryValueDomain
@@ -68,7 +68,7 @@ namespace EM.Tests.UI.Api
 
             category = ApiClient.GetLookupCategory(categoryId);
             lookupValues = category.LookupValues.Select(l => l.Value);
-            Assert.AreEqual(categoryName, category.Category);
+            Assert.That(category.Category, Is.EqualTo(categoryName));
             Assert.That(lookupValues, Does.Not.Contain(value));
             Assert.That(lookupValues, Does.Contain(updatedValue));
 

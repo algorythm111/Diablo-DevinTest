@@ -124,7 +124,7 @@ namespace EM.Tests.UI.Portal
                     var transactionDetails = EquityTransactionsList.OpenTransactionDetails(i);
                     var ordinaryIncome = transactionDetails.OrdinaryIncomeAsDecimal;
                     Assert.That(ordinaryIncome, Is.Not.EqualTo(0));
-                    Assert.AreEqual(awardNumber, transactionDetails.GrantNumber);
+                    Assert.That(transactionDetails.GrantNumber, Is.EqualTo(awardNumber));
                     Assert.True(transactionDetails.TaxItems.Count > 0, "transactionDetails.TaxItems.Count > 0");
 
                     foreach (var t in transactionDetails.TaxItems)

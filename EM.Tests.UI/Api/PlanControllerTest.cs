@@ -42,11 +42,11 @@ namespace EM.Tests.UI.Api
 
             // Retrieve the list of plan names and verify that the newly created plan is in it.
             List<string> names = ApiClient.GetPlanNamesList();
-            Assert.Contains(plan.PlanName, names);
+            Assert.That(names, Does.Contain(plan.PlanName));
 
             // Retrieve the plan by id and verify that the name is correct.
             StockIncentivePlan receivedPlan = ApiClient.GetPlan(creationResult.CreatedPlanId);
-            Assert.AreEqual(plan.PlanName, receivedPlan.PlanName);
+            Assert.That(receivedPlan.PlanName, Is.EqualTo(plan.PlanName));
 
             // Delete the plan.
             SaveResult deletionResult = ApiClient.DeletePlan(creationResult.CreatedPlanId);
@@ -67,14 +67,14 @@ namespace EM.Tests.UI.Api
 
             int planId = creationResult.CreatedPlanId;
             StockIncentivePlan updatedPlan = ApiClient.GetPlan(planId);
-            Assert.AreEqual(plan.PlanName, updatedPlan.PlanName);
+            Assert.That(updatedPlan.PlanName, Is.EqualTo(plan.PlanName));
 
             updatedPlan.PlanName = "TestApiClient_" + StaticRandom.GetString();
             SaveResult updateResult = ApiClient.UpdatePlan(updatedPlan);
             Assert.True(updateResult.Successful);
 
             StockIncentivePlan receivedPlan = ApiClient.GetPlan(planId);
-            Assert.AreEqual(updatedPlan.PlanName, receivedPlan.PlanName);
+            Assert.That(receivedPlan.PlanName, Is.EqualTo(updatedPlan.PlanName));
 
             SaveResult deletionResult = ApiClient.DeletePlan(planId);
             Assert.True(deletionResult.Successful);

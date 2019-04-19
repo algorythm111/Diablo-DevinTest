@@ -163,7 +163,7 @@ namespace EM.Tests.UI.Admin.Transactions
                     var calculationPriceAsDecimal = decimal.Parse(calculationPrice);
                     var cashValueAsDecimal = decimal.Parse(cashValue);
                     var divDeSharesAsInt = int.Parse(divDeShares);
-                    Assert.AreEqual(cashValueAsDecimal / calculationPriceAsDecimal, divDeSharesAsInt);
+                    Assert.That(divDeSharesAsInt, Is.EqualTo(cashValueAsDecimal / calculationPriceAsDecimal));
                 }
             }
         }
@@ -211,10 +211,10 @@ namespace EM.Tests.UI.Admin.Transactions
             var calculationPriceAsDecimal = decimal.Parse(calculationPrice);
             var cashValueAsDecimal = decimal.Parse(cashValue);
 
-            Assert.AreEqual(amountPerUnit, details.CashPerShareAsDecimal);
-            Assert.AreEqual(fmv, calculationPriceAsDecimal);
-            Assert.AreEqual(sharesUnitsHeldAsInt * amountPerUnit, cashValueAsDecimal);
-            Assert.AreEqual(cashValueAsDecimal / calculationPriceAsDecimal, divDeSharesAsInt);
+            Assert.That(details.CashPerShareAsDecimal, Is.EqualTo(amountPerUnit));
+            Assert.That(calculationPriceAsDecimal, Is.EqualTo(fmv));
+            Assert.That(cashValueAsDecimal, Is.EqualTo(sharesUnitsHeldAsInt * amountPerUnit));
+            Assert.That(divDeSharesAsInt, Is.EqualTo(cashValueAsDecimal / calculationPriceAsDecimal));
         }
 
         [Test]

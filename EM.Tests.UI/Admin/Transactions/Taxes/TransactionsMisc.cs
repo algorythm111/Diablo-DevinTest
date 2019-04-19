@@ -36,7 +36,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             var page = new TransactionDetails(Driver, SecuredPage, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail);
             page.Load();
-            Assert.Greater(page.SharesExercisedAsDecimal, 0);
+            Assert.That(page.SharesExercisedAsDecimal, Is.Positive);
             var taxName = page.TaxItemNames.First(s => !string.IsNullOrEmpty(s));
             page.AddTaxItem(taxName, TaxItemType.Rate, 12.123m);
             Assert.True(page.ReloadTaxItemsButtonEnabled, "ReloadTaxItemsButtonEnabled");
@@ -72,7 +72,7 @@ namespace EM.Tests.UI.Admin.Transactions
             page.Actions.SaveAsSettled();
 
             page.Reload();
-            Assert.AreEqual(ExerciseStatus.Settled, page.ExerciseStatusAsEnum);
+            Assert.That(page.ExerciseStatusAsEnum, Is.EqualTo(ExerciseStatus.Settled));
         }
 
         [Test]

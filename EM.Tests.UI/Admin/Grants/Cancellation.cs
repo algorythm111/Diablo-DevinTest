@@ -110,7 +110,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantDetailsPage.Load();
 
             // Check if the grant is cancelled
-            Assert.AreEqual(GrantStatus.Inactive, grantDetailsPage.GrantStatusAsEnum);
+            Assert.That(grantDetailsPage.GrantStatusAsEnum, Is.EqualTo(GrantStatus.Inactive));
 
             // Open the Cancellations page for the created grant
             GrantDetailsCancellations cancellationsPage = GrantDetailsTabBar.OpenCancellations();
@@ -124,7 +124,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(cancellationLines.Select(item => DiabloHelper.ParseDate(item.CancellationDate)), Is.All.EqualTo(terminationDate));
 
             // Check if the total number of cancelled shares equal the number of shares granted
-            Assert.AreEqual(numSharesGranted, cancellationLines.Sum(item => item.SharesCancelled));
+            Assert.That(cancellationLines.Sum(item => item.SharesCancelled), Is.EqualTo(numSharesGranted));
         }
 
         [Priority(3)]
@@ -177,7 +177,7 @@ namespace EM.Tests.UI.Admin.Grants
             optionExercisePage.SetParticipant(equityHolder.EquityHolderCode);
             Assert.That(optionExercisePage.Items, Is.Not.Empty, "Bug 27492: UX - IS1088 Updated 10/25/2017: Grant status display is inconsistent across grant types when a person is terminated and grants are cancelled");
             optionExercisePage.SelectGrant(award.AwardNumber);
-            Assert.AreEqual(0, optionExercisePage.GetGrant(award.AwardNumber).SharesExercisableAsDecimal);
+            Assert.That(optionExercisePage.GetGrant(award.AwardNumber).SharesExercisableAsDecimal, Is.EqualTo(0));
 
             // Try to exercise a share and check that an error message appears
             optionExercisePage.EnterExerciseDate(DateTime.Today);
@@ -232,7 +232,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantDetailsPage.Load();
 
             // Check if the grant status is still "Active"
-            Assert.AreEqual("Active", grantDetailsPage.GrantStatus);
+            Assert.That(grantDetailsPage.GrantStatus, Is.EqualTo("Active"));
 
             // Try to exercise a share and check that an error message appears
             GrantsList.Load();
@@ -383,7 +383,7 @@ namespace EM.Tests.UI.Admin.Grants
             optionExercisePage.SetParticipant(equityHolder.EquityHolderCode);
             Assert.That(optionExercisePage.Items, Is.Not.Empty, "Bug 27492: UX - IS1088 Updated 10/25/2017: Grant status display is inconsistent across grant types when a person is terminated and grants are cancelled");
             optionExercisePage.SelectGrant(award.AwardNumber);
-            Assert.AreEqual(0, optionExercisePage.GetGrant(award.AwardNumber).SharesExercisableAsDecimal);
+            Assert.That(optionExercisePage.GetGrant(award.AwardNumber).SharesExercisableAsDecimal, Is.EqualTo(0));
 
             // Try to exercise a share and check that an error message appears
             optionExercisePage.EnterExerciseDate(DateTime.Today);
@@ -643,7 +643,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantDetailsPage.Load();
 
             // Check the grant status
-            Assert.AreEqual(expectedStatusAfterTermination, grantDetailsPage.GrantStatusAsEnum);
+            Assert.That(grantDetailsPage.GrantStatusAsEnum, Is.EqualTo(expectedStatusAfterTermination));
 
             // Open the Cancellations page
             GrantDetailsCancellations cancellationsPage = GrantDetailsTabBar.OpenCancellations();
@@ -664,7 +664,7 @@ namespace EM.Tests.UI.Admin.Grants
                 Assert.That(cancellationLines.Select(item => DiabloHelper.ParseDate(item.CancellationDate)), Is.All.EqualTo(terminationDate));
 
                 // Check if the total number of cancelled shares equal the number of shares granted
-                Assert.AreEqual(numSharesGranted, cancellationLines.Sum(item => item.SharesCancelled));
+                Assert.That(cancellationLines.Sum(item => item.SharesCancelled), Is.EqualTo(numSharesGranted));
             }
         }
 

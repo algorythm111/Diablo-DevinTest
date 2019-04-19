@@ -44,7 +44,7 @@ namespace EM.Tests.UI.Admin.Grants
             var page = NewGrantParticipant.Load();
             page.Grid.FilterBy(NewGrantParticipant.Column.ParticipantId, equityHolderBaseName);
             var selected = page.Grid.SelectAllWhere(NewGrantParticipant.Column.ParticipantId, equityHolderBaseName);
-            Assert.AreEqual(equityHolderCodes.Length, selected);
+            Assert.That(selected, Is.EqualTo(equityHolderCodes.Length));
             var basic = page.Next();
             basic.SelectGrantType(awardType);
             basic.SelectPlan(TestData.PlanName.OptionPlan);
@@ -58,7 +58,7 @@ namespace EM.Tests.UI.Admin.Grants
                 basic.EnterMarketPrice(1);
 
             var confirm = basic.Next();
-            Assert.AreEqual(equityHolderCodes.Length, confirm.Grantees.Count);
+            Assert.That(confirm.Grantees.Count, Is.EqualTo(equityHolderCodes.Length));
 
             var list = confirm.Create();
             foreach (var code in equityHolderCodes)
@@ -67,7 +67,7 @@ namespace EM.Tests.UI.Admin.Grants
                     { GrantsList.Column.ParticipantId, new[] { code } },
                     { GrantsList.Column.GrantType, new[] { awardType.GetDescription() } }
                 });
-                Assert.AreEqual(1, list.Grid.Count);
+                Assert.That(list.Grid.Count, Is.EqualTo(1));
             }
         }
 
@@ -94,7 +94,7 @@ namespace EM.Tests.UI.Admin.Grants
                 basic.EnterMarketPrice(1);
 
             var confirm = basic.Next();
-            Assert.AreEqual(equityHolderCodes.Length, confirm.Grantees.Count);
+            Assert.That(confirm.Grantees.Count, Is.EqualTo(equityHolderCodes.Length));
 
             var actualPrices = awardType.IsOptionGrant() ?
                     confirm.Grantees.Select(x => x.GrantPrice) :

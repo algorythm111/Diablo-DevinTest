@@ -74,7 +74,7 @@ namespace EM.Tests.UI.Roles
         public void RoleAccountingAnonymousReportCategories()
         {
             var options = ReportsList.Load().Grid.GetFilter(Column.Category).Options;
-            Assert.AreEqual(4, options.Count);
+            Assert.That(options.Count, Is.EqualTo(4));
             Assert.That(options, Does.Contain("Accounting"));
             Assert.That(options, Does.Contain("Activity"));
             Assert.That(options, Does.Contain("Admin"));

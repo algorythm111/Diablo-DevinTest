@@ -78,7 +78,7 @@ namespace EM.Tests.UI.Misc
         public void LoginErrorWhenNoUsername()
         {
             var page = LoginPage.Load().EnterUsername("").EnterPassword("Foo").LoginExpectingError();
-            Assert.AreEqual("Username and password are required.", page.LoginError);
+            Assert.That(page.LoginError, Is.EqualTo("Username and password are required."));
         }
 
         [Test]
@@ -86,7 +86,7 @@ namespace EM.Tests.UI.Misc
         public void LoginErrorWhenNoPassword()
         {
             var page = LoginPage.Load().EnterUsername("Bar").EnterPassword("").LoginExpectingError();
-            Assert.AreEqual("Username and password are required.", page.LoginError);
+            Assert.That(page.LoginError, Is.EqualTo("Username and password are required."));
         }
 
         [Test]
@@ -94,7 +94,7 @@ namespace EM.Tests.UI.Misc
         public void LoginErrorWhenNoUsernameAndPassword()
         {
             var page = LoginPage.Load().EnterUsername("").EnterPassword("").LoginExpectingError();
-            Assert.AreEqual("Username and password are required.", page.LoginError);
+            Assert.That(page.LoginError, Is.EqualTo("Username and password are required."));
         }
 
         [Test]
@@ -102,7 +102,7 @@ namespace EM.Tests.UI.Misc
         public void LoginErrorWhenInvalidUsernameAndPassword()
         {
             var page = LoginPage.Load().EnterUsername("Foo").EnterPassword("Bar").LoginExpectingError();
-            Assert.AreEqual("Invalid username or password", page.LoginError);
+            Assert.That(page.LoginError, Is.EqualTo("Invalid username or password"));
         }
 
         [Test]
@@ -110,7 +110,7 @@ namespace EM.Tests.UI.Misc
         public void LoginErrorWhenInvalidPassword()
         {
             var page = LoginPage.Load().EnterUsername(Username).EnterPassword("Bar").LoginExpectingError();
-            Assert.AreEqual("Invalid username or password", page.LoginError);
+            Assert.That(page.LoginError, Is.EqualTo("Invalid username or password"));
         }
     }
 }

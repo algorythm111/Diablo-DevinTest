@@ -57,16 +57,16 @@ namespace EM.Tests.UI.Admin.Grants
             var localGrantDate = grantDetails.GrantDateAsDateTime;
 
             grantDetails.AddExpence(localGrantDate.AddMonths(2), 100, 100, 100);
-            Assert.AreEqual(1, grantDetails.ExpenseGrid.Count);
+            Assert.That(grantDetails.ExpenseGrid.Count, Is.EqualTo(1));
             grantDetails.AddExpence(localGrantDate.AddMonths(4), 150, 150, 150);
-            Assert.AreEqual(2, grantDetails.ExpenseGrid.Count);
+            Assert.That(grantDetails.ExpenseGrid.Count, Is.EqualTo(2));
             grantDetails.AddExpence(localGrantDate.AddMonths(6), 200, 200, 200);
-            Assert.AreEqual(3, grantDetails.ExpenseGrid.Count);
+            Assert.That(grantDetails.ExpenseGrid.Count, Is.EqualTo(3));
             GrantDetailsActions.Save();
             grantDetails.Load();
 
             //Select two 
-            Assert.AreEqual(3, grantDetails.ExpenseGrid.Count);
+            Assert.That(grantDetails.ExpenseGrid.Count, Is.EqualTo(3));
             grantDetails.ExpenseGrid.SelectRow(0);
             grantDetails.ExpenseGrid.SelectRow(1);
 
@@ -74,7 +74,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Save();
             grantDetails.Load();
 
-            Assert.AreEqual(1, grantDetails.ExpenseGrid.Count);
+            Assert.That(grantDetails.ExpenseGrid.Count, Is.EqualTo(1));
         }
 
         [Priority(2)]

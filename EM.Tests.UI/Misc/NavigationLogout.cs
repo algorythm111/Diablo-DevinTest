@@ -21,7 +21,7 @@ namespace EM.Tests.UI.Misc
             DashboardPage.Load();
             using (var modal = NavBar.ChangePassword())
             {
-                Assert.AreEqual("Change Password", modal.ModalTitle);
+                Assert.That(modal.ModalTitle, Is.EqualTo("Change Password"));
                 modal.EnterLoginId("foo");
                 modal.EnterCurrentPassword("foo");
                 modal.EnterNewPassword("foo");

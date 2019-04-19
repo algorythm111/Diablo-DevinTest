@@ -192,7 +192,7 @@ namespace EM.Tests.UI.Settings.Utilities
             details.FocusTaxItemsSection();
             Assert.That(item, Is.Not.Null, "No Tax Items");
             var expectedTax = taxType == TaxItemType.Rate ? GetTax(income, salaryLimit, taxValue, roundingRule, precision) : taxValue;
-            Assert.AreEqual(expectedTax, item.CostAsDecimal);
+            Assert.That(item.CostAsDecimal, Is.EqualTo(expectedTax));
         }
 
         private decimal GetTax(decimal income, decimal limit, decimal taxPercentage, RoundingRule round, int precision)

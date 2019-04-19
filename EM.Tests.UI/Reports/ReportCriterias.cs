@@ -102,10 +102,10 @@ namespace EM.Tests.UI.Reports
             page.SelectCriteriaId(criteriaName);
 
             var launcher = ReportLaunchActions.RunStandard();
-            Assert.AreEqual(report.Name(), launcher.ReportName);
-            Assert.AreEqual(new DateTime(1900, 1, 1), launcher.ReportFromAsDateTime);
-            Assert.AreEqual(DateTime.Today, launcher.ReportToAsDateTime);
-            Assert.AreEqual(DateTime.Today, launcher.ReportRunDateAsDateTime);
+            Assert.That(launcher.ReportName, Is.EqualTo(report.Name()));
+            Assert.That(launcher.ReportFromAsDateTime, Is.EqualTo(new DateTime(1900, 1, 1)));
+            Assert.That(launcher.ReportToAsDateTime, Is.EqualTo(DateTime.Today));
+            Assert.That(launcher.ReportRunDateAsDateTime, Is.EqualTo(DateTime.Today));
         }
 
         [TestCase(16916, ReportsEnum.OptionForfeitures)]

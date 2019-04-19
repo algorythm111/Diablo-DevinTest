@@ -48,7 +48,7 @@ namespace EM.Tests.UI.Admin.Transactions
             }
             TestTemporaryEntities.QueueDisposal(c => DeleteWarrant(c, securityName, shares, equityHolder));
             list.Filter(equityHolder.LastName, securityName, shares.ToString());
-            Assert.AreEqual(1, list.Grid.Count);
+            Assert.That(list.Grid.Count, Is.EqualTo(1));
         }
 
         [Test]
@@ -142,7 +142,7 @@ namespace EM.Tests.UI.Admin.Transactions
             SecurityTransactionDetailsActions.SaveAndExit();
 
             transactionDetailPage = SecurityTransactionsList.Load().FilterByAndOpen(SecurityTransactionsList.Column.CertificateNumber, certificateNumber);
-            Assert.AreEqual(newSharePrice, transactionDetailPage.SharePrice);
+            Assert.That(transactionDetailPage.SharePrice, Is.EqualTo(newSharePrice));
         }
 
         [Test]

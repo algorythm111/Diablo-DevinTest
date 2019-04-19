@@ -117,7 +117,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantDetailsProfile.Load();
             grantDetailsProfile.EnterGrantDate(equityHolder.AsOfDate.AddDays(-1));
             var alert = GrantDetailsActions.SaveExpectingError();
-            Assert.AreEqual("Grant date cannot be before hire date", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("Grant date cannot be before hire date"));
         }
 
         [Test]
@@ -132,7 +132,7 @@ namespace EM.Tests.UI.Admin.Grants
             profile.EnterVestingStartDate(vestingStartDate);
             GrantDetailsActions.SaveAndExit();
             profile.Load();
-            Assert.AreEqual(vestingStartDate, profile.VestingStartDateAsDateTime);
+            Assert.That(profile.VestingStartDateAsDateTime, Is.EqualTo(vestingStartDate));
         }
 
         [Test]

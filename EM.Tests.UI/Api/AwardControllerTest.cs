@@ -107,14 +107,14 @@ namespace EM.Tests.UI.Api
 
             var id = creationResult.CreatedIds.First();
             PerformanceCycleParameter updatedPerformanceCycle = ApiClient.GetPerformanceCycleParameter(id);
-            Assert.AreEqual(performanceCycle.CycleScheduleName, updatedPerformanceCycle.CycleScheduleName);
+            Assert.That(updatedPerformanceCycle.CycleScheduleName, Is.EqualTo(performanceCycle.CycleScheduleName));
 
             updatedPerformanceCycle.PerformanceCycleSegments[0].PerformanceMetricSegments[0].MaximumPerformanceFactor = maximumPerformanceFactor2;
             SaveResult updateResult = ApiClient.UpdatePerformanceCycleParameter(updatedPerformanceCycle);
             Assert.True(updateResult.Successful);
 
             PerformanceCycleParameter receivedPerformanceCycle = ApiClient.GetPerformanceCycleParameter(id);
-            Assert.AreEqual(maximumPerformanceFactor2, receivedPerformanceCycle.PerformanceCycleSegments[0].PerformanceMetricSegments[0].MaximumPerformanceFactor);
+            Assert.That(receivedPerformanceCycle.PerformanceCycleSegments[0].PerformanceMetricSegments[0].MaximumPerformanceFactor, Is.EqualTo(maximumPerformanceFactor2));
 
             SaveResult deletionResult = ApiClient.DeletePerformanceCycleParameter(id);
             Assert.True(deletionResult.Successful);

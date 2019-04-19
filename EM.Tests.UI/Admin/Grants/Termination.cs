@@ -115,9 +115,9 @@ namespace EM.Tests.UI.Admin.Grants
             participantProfile.Load().Terminate(termDate, termReason);
 
             profile = grant.Open();
-            Assert.AreEqual(grantNumber, profile.GrantNumber);
+            Assert.That(profile.GrantNumber, Is.EqualTo(grantNumber));
             var expectedCanceled = (termAction == TerminationAction.Forfeit) ? profile.SharesGranted : "0";
-            Assert.AreEqual(expectedCanceled, profile.CancelledShares);
+            Assert.That(profile.CancelledShares, Is.EqualTo(expectedCanceled));
 
             if (grantType.IsBankingModel())
             {
@@ -134,7 +134,7 @@ namespace EM.Tests.UI.Admin.Grants
             }
 
             grant.Open();
-            Assert.AreEqual(grantNumber, profile.GrantNumber);
+            Assert.That(profile.GrantNumber, Is.EqualTo(grantNumber));
             var expectedReleased = profile.SharesGrantedAsDecimal * factor / 100m;
             var actualReleased = profile.VestedReleasedAsDecimal;
             Assert.That(actualReleased, Is.EqualTo(expectedReleased), $"Invalid Vested Released. Expected: {expectedReleased}, But was: {actualReleased}");

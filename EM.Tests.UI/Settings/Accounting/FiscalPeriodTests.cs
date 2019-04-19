@@ -27,10 +27,10 @@ namespace EM.Tests.UI.Settings.Accounting
             TestTemporaryEntities.QueueDisposal(c => c.DeleteFiscalPeriod(code));
 
             FiscalPeriodSetup.Grid.FilterBy(FiscalPeriodSetup.Column.Code, code);
-            Assert.AreEqual(code, FiscalPeriodSetup.Grid.GetEditableGridCellValue(0, FiscalPeriodSetup.Column.Code));
-            Assert.AreEqual(startDate, DiabloHelper.ParseDate(FiscalPeriodSetup.Grid.GetEditableGridCellValue(0, FiscalPeriodSetup.Column.StartDate)));
-            Assert.AreEqual(endDate, DiabloHelper.ParseDate(FiscalPeriodSetup.Grid.GetEditableGridCellValue(0, FiscalPeriodSetup.Column.EndDate)));
-            Assert.AreEqual(period.GetDescription(), FiscalPeriodSetup.Grid.GetEditableGridCellValue(0, FiscalPeriodSetup.Column.Period));
+            Assert.That(FiscalPeriodSetup.Grid.GetEditableGridCellValue(0, FiscalPeriodSetup.Column.Code), Is.EqualTo(code));
+            Assert.That(DiabloHelper.ParseDate(FiscalPeriodSetup.Grid.GetEditableGridCellValue(0, FiscalPeriodSetup.Column.StartDate)), Is.EqualTo(startDate));
+            Assert.That(DiabloHelper.ParseDate(FiscalPeriodSetup.Grid.GetEditableGridCellValue(0, FiscalPeriodSetup.Column.EndDate)), Is.EqualTo(endDate));
+            Assert.That(FiscalPeriodSetup.Grid.GetEditableGridCellValue(0, FiscalPeriodSetup.Column.Period), Is.EqualTo(period.GetDescription()));
         }
 
         [Test]
@@ -106,7 +106,7 @@ namespace EM.Tests.UI.Settings.Accounting
             TestTemporaryEntities.QueueDisposal(c => c.DeleteFiscalPeriod(fiscalPeriod.FiscalPeriodCode));
 
             page.FilterByCode(fiscalPeriod.FiscalPeriodCode);
-            Assert.AreEqual(1, page.Grid.Count);
+            Assert.That(page.Grid.Count, Is.EqualTo(1));
         }
 
         [Test]

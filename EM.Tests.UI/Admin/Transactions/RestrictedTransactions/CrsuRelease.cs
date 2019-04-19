@@ -56,10 +56,10 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(item, Is.Not.Null);
             item.SelectTaxPaymentMethod(method);
             var alert = GrantDetailsActions.Save();
-            Assert.AreEqual("Grant updated successfully.", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("Grant updated successfully."));
 
             item = page.Load().GetTaxEvent(TransactionType.CRSUPayout);
-            Assert.AreEqual(method, item.SelectedTaxPaymentMethodAsEnum);
+            Assert.That(item.SelectedTaxPaymentMethodAsEnum, Is.EqualTo(method));
         }
     }
 }

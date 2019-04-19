@@ -121,7 +121,7 @@ namespace EM.Tests.UI.Admin.Participants
             var marketPrice = details.GrantPriceAsDecimal;
             Assert.That(marketPrice, Is.GreaterThan(0));
             var grantee = basic.Next().Grantees.First();
-            Assert.AreEqual(marketPrice * 1.1m, grantee.GrantPriceAsDecimal);
+            Assert.That(grantee.GrantPriceAsDecimal, Is.EqualTo(marketPrice * 1.1m));
         }
 
         [Test]
@@ -145,7 +145,7 @@ namespace EM.Tests.UI.Admin.Participants
             var marketPrice = details.GrantPriceAsDecimal;
             Assert.That(marketPrice, Is.GreaterThan(0));
             var grantee = basic.Next().Grantees.First();
-            Assert.AreEqual(marketPrice, grantee.GrantPriceAsDecimal);
+            Assert.That(grantee.GrantPriceAsDecimal, Is.EqualTo(marketPrice));
         }
 
         [Test]

@@ -54,7 +54,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.EnterSharesGranted(shares);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(shares, page.SharesGranted);
+            Assert.That(page.SharesGranted, Is.EqualTo(shares));
         }
 
         /// <summary>
@@ -72,7 +72,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.EnterGrantPrice(price);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(price, page.GrantPrice);
+            Assert.That(page.GrantPrice, Is.EqualTo(price));
         }
 
         /// <summary>
@@ -96,7 +96,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.EnterGrantComment(value);
             GrantDetailsActions.Save();
             page.Load();
-            Assert.AreEqual(value, page.GrantComment);
+            Assert.That(page.GrantComment, Is.EqualTo(value));
         }
     }
 }

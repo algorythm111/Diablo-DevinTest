@@ -64,15 +64,15 @@ namespace EM.Tests.UI.Admin.Participants
             ParticipantDetailsActions.SaveAndExit();
 
             participantEmployment.Load();
-            Assert.AreEqual(department, participantEmployment.Department);
-            Assert.AreEqual(section, participantEmployment.Section);
-            Assert.AreEqual(subsidiary, participantEmployment.Subsidiary);
+            Assert.That(participantEmployment.Department, Is.EqualTo(department));
+            Assert.That(participantEmployment.Section, Is.EqualTo(section));
+            Assert.That(participantEmployment.Subsidiary, Is.EqualTo(subsidiary));
 
             var report = ReportsManager.RunCsv(ReportsEnum.NameAndAddress);
             var row = report.Select("EQUITYHOLDERCODE = '" + equityHolder.EquityHolderCode + "'").First();
-            Assert.AreEqual(department, row["DEPARTMENT"]);
-            Assert.AreEqual(section, row["SECTION"]);
-            Assert.AreEqual(subsidiary, row["SUBSIDIARY"]);
+            Assert.That(row["DEPARTMENT"], Is.EqualTo(department));
+            Assert.That(row["SECTION"], Is.EqualTo(section));
+            Assert.That(row["SUBSIDIARY"], Is.EqualTo(subsidiary));
         }
 
         [Test]
@@ -143,8 +143,8 @@ namespace EM.Tests.UI.Admin.Participants
             ParticipantDetailsActions.SaveAndExit();
 
             page = participantProfile.Load();
-            Assert.AreEqual(exerciseTaxTreatment, page.ExerciseTaxTreatment);
-            Assert.AreEqual(date, page.ExerciseTaxTreatmentAsOf);
+            Assert.That(page.ExerciseTaxTreatment, Is.EqualTo(exerciseTaxTreatment));
+            Assert.That(page.ExerciseTaxTreatmentAsOf, Is.EqualTo(date));
 
             //TODO check "any exercise after eff date will not withhold taxes"
         }
@@ -162,7 +162,7 @@ namespace EM.Tests.UI.Admin.Participants
 
             participantProfile.Load();
             participantProfile.ViewTaxId();
-            Assert.AreEqual(value, participantProfile.TaxId);
+            Assert.That(participantProfile.TaxId, Is.EqualTo(value));
         }
 
         [Test]
@@ -179,7 +179,7 @@ namespace EM.Tests.UI.Admin.Participants
             new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage)
                 .Load().EnterTaxId(value);
             var alert = ParticipantDetailsActions.SaveExpectingError();
-            Assert.AreEqual("Tax ID's must be unique per participant", alert.MessageText);
+            Assert.That(alert.MessageText, Is.EqualTo("Tax ID's must be unique per participant"));
         }
 
         [Test]
@@ -237,7 +237,7 @@ namespace EM.Tests.UI.Admin.Participants
             ParticipantDetailsActions.SaveAndExit();
 
             participantProfile.Load();
-            Assert.AreEqual(value, participantProfile.Citizenship);
+            Assert.That(participantProfile.Citizenship, Is.EqualTo(value));
         }
 
         [Test]
@@ -302,10 +302,10 @@ namespace EM.Tests.UI.Admin.Participants
             ParticipantDetailsActions.SaveAndExit();
 
             participantProfile.Load();
-            Assert.AreEqual(value, participantProfile.Relationship);
+            Assert.That(participantProfile.Relationship, Is.EqualTo(value));
             //Assert.AreEqual(asOf, profile.RelationshipAsOf); // Bug 30225:UX - Participant Relationship As Of Date is empty
             var modal = participantProfile.OpenRelationshipHistory();
-            Assert.AreEqual(2, modal.Items.Count);
+            Assert.That(modal.Items.Count, Is.EqualTo(2));
         }
 
         [Test]
@@ -318,7 +318,7 @@ namespace EM.Tests.UI.Admin.Participants
             ParticipantDetailsActions.SaveAndExit();
 
             participantProfile.Load();
-            Assert.AreEqual(value, participantProfile.SecurityHolderCategory);
+            Assert.That(participantProfile.SecurityHolderCategory, Is.EqualTo(value));
         }
 
         [Test]
@@ -380,8 +380,8 @@ namespace EM.Tests.UI.Admin.Participants
             ParticipantDetailsActions.SaveAndExit();
 
             participantContact.Load();
-            Assert.AreEqual(country, participantContact.HomeCountry);
-            Assert.AreEqual(state, participantContact.HomeState);
+            Assert.That(participantContact.HomeCountry, Is.EqualTo(country));
+            Assert.That(participantContact.HomeState, Is.EqualTo(state));
         }
 
         [Test]
@@ -393,7 +393,7 @@ namespace EM.Tests.UI.Admin.Participants
             ParticipantDetailsActions.SaveAndExit();
 
             participantProfile.Load();
-            Assert.AreEqual(value, participantProfile.MiddleName);
+            Assert.That(participantProfile.MiddleName, Is.EqualTo(value));
         }
 
         [Test]
@@ -414,12 +414,12 @@ namespace EM.Tests.UI.Admin.Participants
             ParticipantDetailsActions.SaveAndExit();
 
             participantProfile.Load();
-            Assert.AreEqual(comment, participantProfile.Comments);
-            Assert.AreEqual(reference, participantProfile.Reference);
-            Assert.AreEqual(expatriateTaxStatus, participantProfile.ExpatriateTaxStatus);
-            Assert.AreEqual(exerciseTaxTreatment, participantProfile.ExerciseTaxTreatment);
-            Assert.AreEqual(date, participantProfile.ExpatriateTaxStatusAsOf);
-            Assert.AreEqual(date, participantProfile.ExerciseTaxTreatmentAsOf);
+            Assert.That(participantProfile.Comments, Is.EqualTo(comment));
+            Assert.That(participantProfile.Reference, Is.EqualTo(reference));
+            Assert.That(participantProfile.ExpatriateTaxStatus, Is.EqualTo(expatriateTaxStatus));
+            Assert.That(participantProfile.ExerciseTaxTreatment, Is.EqualTo(exerciseTaxTreatment));
+            Assert.That(participantProfile.ExpatriateTaxStatusAsOf, Is.EqualTo(date));
+            Assert.That(participantProfile.ExerciseTaxTreatmentAsOf, Is.EqualTo(date));
 
             //TODO check history
         }
@@ -488,7 +488,7 @@ namespace EM.Tests.UI.Admin.Participants
             modal.Save();
 
             ParticipantDetailsActions.Save();
-            Assert.AreEqual(future, participantProfile.HireDateAsDateTime);
+            Assert.That(participantProfile.HireDateAsDateTime, Is.EqualTo(future));
         }
 
         /// <summary>
@@ -654,8 +654,8 @@ namespace EM.Tests.UI.Admin.Participants
             ParticipantDetailsActions.Save();
 
             participantProfile.Load();
-            Assert.AreEqual(participantProfile.CompensationSource, source1);
-            Assert.AreEqual(participantProfile.CompensationSourceAsOf, asOf1);
+            Assert.That(source1, Is.EqualTo(participantProfile.CompensationSource));
+            Assert.That(asOf1, Is.EqualTo(participantProfile.CompensationSourceAsOf));
 
             participantProfile.SelectCompensationSource(source2);
             participantProfile.EnterCompensationSourceAsOf(asOf2);
@@ -663,9 +663,9 @@ namespace EM.Tests.UI.Admin.Participants
 
             participantProfile.Load();
             var modal = participantProfile.OpenCompensationSourceHistory();
-            Assert.AreEqual(3, modal.Items.Count);
-            Assert.AreEqual(asOf1, modal.Items[1].AsOf);
-            Assert.AreEqual(asOf2, modal.Items[2].AsOf);
+            Assert.That(modal.Items.Count, Is.EqualTo(3));
+            Assert.That(modal.Items[1].AsOf, Is.EqualTo(asOf1));
+            Assert.That(modal.Items[2].AsOf, Is.EqualTo(asOf2));
         }
 
         [Test]
