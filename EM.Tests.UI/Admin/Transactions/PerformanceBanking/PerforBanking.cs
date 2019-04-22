@@ -199,7 +199,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var gridDisplayed = ProcessPerformanceEvents.GridDisplayed;
             if (gridDisplayed)
             {
-                ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEventsColumn.GrantNumber, grant.GrantNumber);
+                ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEvents.Column.GrantNumber, grant.GrantNumber);
                 Assert.That(ProcessPerformanceEvents.Grid.Count, Is.EqualTo(0));
             }
             else
@@ -239,7 +239,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var gridDisplayed = ProcessPerformanceEvents.GridDisplayed;
             if (gridDisplayed)
             {
-                ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEventsColumn.GrantNumber, grant.GrantNumber);
+                ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEvents.Column.GrantNumber, grant.GrantNumber);
                 Assert.That(ProcessPerformanceEvents.Grid.Count, Is.EqualTo(0));
             }
             else
@@ -1070,8 +1070,8 @@ namespace EM.Tests.UI.Admin.Transactions
                     ProcessPerformanceEvents.EnterPerformanceFactor(performanceFactors[cycleIndex][metricIndex]);
                     ProcessPerformanceEvents.ViewRecords();
                     ProcessPerformanceEvents.FilterByGrantNumber(award.AwardNumber);
-                    ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEventsColumn.MetricName, metrics[metricIndex].MetricName);
-                    var numSelected = ProcessPerformanceEvents.Grid.SelectAllWhere(row => DiabloHelper.ParseDate(row[ProcessPerformanceEventsColumn.EndDate]) == cycleEndDates[cycleIndex]);
+                    ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEvents.Column.MetricName, metrics[metricIndex].MetricName);
+                    var numSelected = ProcessPerformanceEvents.Grid.SelectAllWhere(row => DiabloHelper.ParseDate(row[ProcessPerformanceEvents.Column.EndDate]) == cycleEndDates[cycleIndex]);
                     Assert.That(numSelected, Is.EqualTo(1));
                     ProcessPerformanceEvents.Actions.ProcessSelectedAndConfirm();
                 }
@@ -1761,7 +1761,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 {
                     var awardNumber = $"{awardNumberPrefix}_day_{month}-{day:D2}_";
                     var awardDate = new DateTime(2016, month, day);
-                    ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEventsColumn.GrantNumber, awardNumber);
+                    ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEvents.Column.GrantNumber, awardNumber);
                     Assert.That(ProcessPerformanceEvents.Grid.Count, Is.GreaterThan(0), $"Unable to complete banking event for the award {awardNumber} created on {awardDate:yyyy-MM-dd}");
                 }
             });
@@ -1773,9 +1773,9 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessPerformanceEvents.Load();
             ProcessPerformanceEvents.SetProcessingEventBasicDetails(perfEvent, performance, false);
             // Filter by grant number
-            ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEventsColumn.GrantNumber, GrantNumber);
+            ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEvents.Column.GrantNumber, GrantNumber);
             // Select all metrics for cycle. In case, when you need select only defined metrics - please use another method (filter by metric)
-            ProcessPerformanceEvents.Grid.SelectAllWhere(ProcessPerformanceEventsColumn.GrantNumber, GrantNumber);
+            ProcessPerformanceEvents.Grid.SelectAllWhere(ProcessPerformanceEvents.Column.GrantNumber, GrantNumber);
             // After processing events - automatically redirected to Equity transactions page
             return new ProcessEventsActions(Driver).ProcessSelectedAndConfirm();
         }

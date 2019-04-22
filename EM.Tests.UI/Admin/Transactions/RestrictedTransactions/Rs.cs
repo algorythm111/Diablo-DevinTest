@@ -115,11 +115,11 @@ namespace EM.Tests.UI.Admin.Transactions
                 .SetVestDateRanges(pastDate, null)
                 .SetGrantDateRanges(pastDate, today)
                 .ViewRecords();
-            page.Grid.FilterReset(Column.GrantNumber, new[] { grantNumber });
+            page.Grid.FilterReset(Column.GrantNumber, grantNumber);
             page.SelectByGrantNumber(grantNumber);
             var list = ProcessEventsActions.ProcessSelectedAndConfirm();
             // Verify displayed on Transactions Page
-            list.Grid.FilterReset(EquityTransactionsList.Column.GrantNumber, new[] { grantNumber });
+            list.Grid.FilterReset(EquityTransactionsList.Column.GrantNumber, grantNumber);
             var verifiedValue = list.Grid.GetRow(0)[EquityTransactionsList.Column.EventType];
             Assert.That(verifiedValue.Trim(), Is.EqualTo("Normal Vesting w/ Release"));
         }
@@ -807,7 +807,7 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessRsEventsPage.SetVestDateRanges("", "");
             ProcessRsEventsPage.SetGrantDateRanges(awardDate.AddDays(-1), awardDate.AddDays(1));
             ProcessRsEventsPage.ViewRecords();
-            ProcessRsEventsPage.Grid.FilterReset(Column.GrantNumber, new[] { award.AwardNumber });
+            ProcessRsEventsPage.Grid.FilterReset(Column.GrantNumber, award.AwardNumber);
             Assert.That(ProcessRsEventsPage.Grid.Count, Is.EqualTo(1));
 
             // Filter by a date interval that doesn't include the grant date, and check that the award doesn't appear in the list
@@ -818,7 +818,7 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessRsEventsPage.ViewRecordsOrNoRecords();
             if (!ProcessRsEventsPage.NoRecordsDisplayed)
             {
-                ProcessRsEventsPage.Grid.FilterReset(Column.GrantNumber, new[] { award.AwardNumber });
+                ProcessRsEventsPage.Grid.FilterReset(Column.GrantNumber, award.AwardNumber);
                 Assert.That(ProcessRsEventsPage.Grid.Count, Is.EqualTo(0));
             }
         }
@@ -843,7 +843,7 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessRsEventsPage.EnterVestStartDate(award.VestingStopDate.Value.AddDays(-1));
             ProcessRsEventsPage.EnterVestEndDate(award.VestingStopDate.Value.AddDays(1));
             ProcessRsEventsPage.ViewRecords();
-            ProcessRsEventsPage.Grid.FilterReset(Column.GrantNumber, new[] { award.AwardNumber });
+            ProcessRsEventsPage.Grid.FilterReset(Column.GrantNumber, award.AwardNumber);
             Assert.That(ProcessRsEventsPage.Grid.Count, Is.EqualTo(1));
 
             // Filter by a date interval that doesn't include the vesting date, and check that the award doesn't appear in the list
@@ -854,7 +854,7 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessRsEventsPage.ViewRecordsOrNoRecords();
             if (!ProcessRsEventsPage.NoRecordsDisplayed)
             {
-                ProcessRsEventsPage.Grid.FilterReset(Column.GrantNumber, new[] { award.AwardNumber });
+                ProcessRsEventsPage.Grid.FilterReset(Column.GrantNumber, award.AwardNumber);
                 Assert.That(ProcessRsEventsPage.Grid.Count, Is.EqualTo(0));
             }
         }
@@ -933,7 +933,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 .SelectEventType(RsEventTypes.VestWithDeferral)
                 .SetVestDateRanges(filterDates[0], filterDates[1])
                 .ViewRecords();
-            ProcessRsEventsPage.Grid.SelectWhere(award1.AwardNumber, ProcessRsEventsPage.Column.GrantNumber, "GRANT NUMBER");
+            ProcessRsEventsPage.Grid.SelectWhere(award1.AwardNumber, Column.GrantNumber, "GRANT NUMBER");
             var confirmDialog = ProcessEventsActions.ProcessSelected();
             Assert.That(confirmDialog.ModalBodyText, Does.Contain(" 1 Tax Event"));
             Assert.That(confirmDialog.ModalBodyText, Does.Contain(" 1 RSU Deferral"));

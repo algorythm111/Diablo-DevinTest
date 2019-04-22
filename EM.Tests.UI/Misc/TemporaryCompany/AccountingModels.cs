@@ -132,7 +132,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             });
 
             // Create a template for uneven vesting
-            var vestingTemplate = VestingTemplateFactory.CreateYears(new[] { 10m, 10m, 40m, 40m });
+            var vestingTemplate = VestingTemplateFactory.CreateYears(10m, 10m, 40m, 40m);
             vestingTemplate.Id = ApiClient.SaveVestingTemplate(vestingTemplate, false).CheckSuccess().CreatedIds.Single();
 
             // Create a performance cycle
@@ -232,7 +232,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             PlanDetailsActions.Load().Save();
 
             // Create a template for uneven vesting
-            var vestingTemplate = VestingTemplateFactory.CreateYears(new[] { 10m, 10m, 40m, 40m });
+            var vestingTemplate = VestingTemplateFactory.CreateYears(10m, 10m, 40m, 40m);
             vestingTemplate.Id = TestTemporaryEntities.CreateVestingTemplate(vestingTemplate);
 
             // Create an award
@@ -276,7 +276,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             reportLaunchPage.EnterReportToDate(date);
             reportLaunchPage.SelectReportType(ReportResponseFormat.Csv);
             var report = DiabloHelper.CsvToDataTable(reportLaunchPage.Actions.RunStandardExpectingDownload());
-            return report.AsEnumerable().Where(r => (string)r["AWARDNUMBER"] == awardNumber).Single();
+            return report.AsEnumerable().Single(r => (string)r["AWARDNUMBER"] == awardNumber);
         }
 
         private IEnumerable<DataRow> GetFairValueReportRows(string planName)

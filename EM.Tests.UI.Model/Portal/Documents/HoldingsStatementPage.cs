@@ -31,7 +31,7 @@ namespace EM.Tests.UI.Model.Portal.Documents
         {
         }
 
-        List<IWebElement> titles { get { return reportTitles.ToList(); } }
+        List<IWebElement> titles => reportTitles.ToList();
 
         public IWebElement ReportTitle
         {

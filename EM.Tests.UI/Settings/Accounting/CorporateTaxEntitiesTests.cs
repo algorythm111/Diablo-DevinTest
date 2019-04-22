@@ -45,15 +45,15 @@ namespace EM.Tests.UI.Settings.Accounting
             taxEntity.Id = TestTemporaryEntities.CreateTaxEntity(taxEntity);
 
             CorporateTaxEntities.Reload();
-            CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.TaxEntityCode, new[] { taxEntity.TaxEntityCode });
+            CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.TaxEntityCode, taxEntity.TaxEntityCode);
             var actualCode = CorporateTaxEntities.Grid.GetEditableGridCellValue(0, CorporateTaxEntities.Column.TaxEntityCode);
             Assert.That(actualCode, Is.EqualTo(taxEntity.TaxEntityCode));
 
-            CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.TaxEntityDescription, new[] { taxEntity.TaxEntityDescription });
+            CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.TaxEntityDescription, taxEntity.TaxEntityDescription);
             var actualDesc = CorporateTaxEntities.Grid.GetEditableGridCellValue(0, CorporateTaxEntities.Column.TaxEntityDescription);
             Assert.That(actualDesc, Is.EqualTo(taxEntity.TaxEntityDescription));
 
-            CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.CorporateDefault, new[] { "Yes" });
+            CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.CorporateDefault, "Yes");
             Assert.True(CorporateTaxEntities.Grid.IsSelected(2, 0));
         }
 
@@ -119,7 +119,7 @@ namespace EM.Tests.UI.Settings.Accounting
             try
             {
                 CorporateTaxEntities.Load().AddNew(code, description);
-                CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.TaxEntityCode, new[] { code });
+                CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.TaxEntityCode, code);
 
                 using (var modal = CorporateTaxEntities.OpenTaxRatesForRow(0))
                 {

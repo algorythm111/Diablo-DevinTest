@@ -323,7 +323,7 @@ namespace EM.Tests.UI.Admin.Communications
 
             DashboardPage.Load();
             DocumentLibrary.Load();
-            DocumentLibrary.Grid.FilterReset(DocumentLibrary.Column.DocumentName, new[] { documentName });
+            DocumentLibrary.Grid.FilterReset(DocumentLibrary.Column.DocumentName, documentName);
             Assert.That(DocumentLibrary.Grid.Count, Is.EqualTo(1));
 
             var popover = DocumentLibrary.HoverLinkedToColumn(0);
@@ -354,7 +354,7 @@ namespace EM.Tests.UI.Admin.Communications
 
             // add participant
             NewDocument.SelectSearchFor(DocumentDetails.SearchOptions.Participants);
-            NewDocument.Grid.FilterReset("PARTICIPANT ID", new[] { equityHolder.EquityHolderCode });
+            NewDocument.Grid.FilterReset("PARTICIPANT ID", equityHolder.EquityHolderCode);
             var selected = NewDocument.Grid.SelectAllWhereEquals("PARTICIPANT ID", equityHolder.EquityHolderCode);
             Assume.That(selected, Is.EqualTo(1), "Bug 33788: UX - Table filter on the New Security Transaction page doesn't work with more than 100 participants");
             NewDocument.GridActions.AddSelected();
@@ -370,7 +370,7 @@ namespace EM.Tests.UI.Admin.Communications
 
             DashboardPage.Load();
             DocumentLibrary.Load();
-            DocumentLibrary.Grid.FilterReset(DocumentLibrary.Column.DocumentName, new[] { documentName });
+            DocumentLibrary.Grid.FilterReset(DocumentLibrary.Column.DocumentName, documentName);
             Assert.That(DocumentLibrary.Grid.Count, Is.EqualTo(1));
 
             var popover = DocumentLibrary.HoverLinkedToColumn(0);

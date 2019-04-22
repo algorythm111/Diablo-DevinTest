@@ -48,7 +48,7 @@ namespace EM.Tests.UI.Settings.Securities
         {
             if (securityType == SecurityType.ConvertibleDebt)
             {
-                var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+                var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
                 Assume.That(!seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = OFF");
             }
 
@@ -95,7 +95,7 @@ namespace EM.Tests.UI.Settings.Securities
             }
 
             SecuritiesList.Load();
-            SecuritiesList.Grid.FilterReset(Column.SecurityName, new[] { expectedName });
+            SecuritiesList.Grid.FilterReset(Column.SecurityName, expectedName);
             var row = SecuritiesList.Grid.GetRow(0);
             Assert.That(row[Column.SecurityName], Is.EqualTo(expectedName));
         }
@@ -105,7 +105,7 @@ namespace EM.Tests.UI.Settings.Securities
         [Priority(4)]
         public void SecurityCreateConvertibleDebtWithoutTickerSymbol_TC18063()
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(!seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = OFF");
 
             DashboardPage.Load();
@@ -210,7 +210,7 @@ namespace EM.Tests.UI.Settings.Securities
         [Priority(4)]
         public void SecurityCreateConvertibleDebt_TC18087()
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(!seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = OFF");
 
             DashboardPage.Load();
@@ -378,7 +378,7 @@ namespace EM.Tests.UI.Settings.Securities
         [Test]
         public void CreateFractionalConvertibleDebt()
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(!seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = OFF");
 
             var conversionShares = StaticRandom.GetDecimal(1000, 10000);

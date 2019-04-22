@@ -31,8 +31,8 @@ namespace EM.Tests.UI.TestBase
     {
         protected IncludeExcludeBrowserAttribute(Browser browser, string reason)
         {
-            this.Browser = browser;
-            this.Reason = reason;
+            Browser = browser;
+            Reason = reason;
         }
 
         public Browser Browser { get; }

@@ -96,14 +96,14 @@ namespace EM.Tests.UI.Model.Components
                 var newFiles = new List<FileInfo>();
                 foreach (var f in files)
                 {
-                    if (!existingFiles.Where(x => x.Name.Equals(f.Name) && x.CreationTime >= f.CreationTime && x.LastWriteTime >= f.LastWriteTime).Any())
+                    if (!existingFiles.Any(x => x.Name.Equals(f.Name) && x.CreationTime >= f.CreationTime && x.LastWriteTime >= f.LastWriteTime))
                     {
                         log.Debug($"New file found: {f.Name}");
                         newFiles.Add(f);
                     }
                 }
                 var orderedFiles = newFiles.OrderByDescending(s => s.CreationTime);
-                var file = newFiles.FirstOrDefault(f => !f.Name.EndsWith(".crdownload"));
+                var file = orderedFiles.FirstOrDefault(f => !f.Name.EndsWith(".crdownload"));
                 if (file != null)
                 {
                     using (file.Open(FileMode.Open, FileAccess.Read, FileShare.None)) { }

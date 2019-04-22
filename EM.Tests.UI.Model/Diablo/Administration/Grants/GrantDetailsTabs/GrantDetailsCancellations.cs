@@ -160,22 +160,22 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         }
 
         // getters
-        public string ParticipantId { get { return participantId.Value(); } }
-        public string ParticipantName { get { return participantName.Value(); } }
-        public string GrantNumber { get { return grantNumber.Value(); } }
-        public string GrantType { get { return grantType.Value(); } }
+        public string ParticipantId => participantId.Value();
+        public string ParticipantName => participantName.Value();
+        public string GrantNumber => grantNumber.Value();
+        public string GrantType => grantType.Value();
         public AwardType GrantTypeAsEnum => GrantType.GetValueFromDescription<AwardType>();
-        public string GrantDate { get { return grantDate.Value(); } }
-        public string ParticipantStatus { get { return participantStatus.Value(); } }
-        public string TerminationDate { get { return terminationDate.Value(); } }
+        public string GrantDate => grantDate.Value();
+        public string ParticipantStatus => participantStatus.Value();
+        public string TerminationDate => terminationDate.Value();
         public DateTime? TerminationDateAsDateTime => TerminationDate == "" ? (DateTime?)null : DiabloHelper.ParseDate(TerminationDate);
-        public string Granted { get { return granted.Value(); } }
+        public string Granted => granted.Value();
         public decimal GrantedAsDecimal => decimal.Parse(Granted);
-        public string VestedAndEarned { get { return vestedAndEarned.Value(); } }
+        public string VestedAndEarned => vestedAndEarned.Value();
         public decimal VestedAndEarnedAsDecimal => decimal.Parse(VestedAndEarned);
-        public string Cancelled { get { return cancelled.Value(); } }
+        public string Cancelled => cancelled.Value();
         public decimal CancelledAsDecimal => decimal.Parse(Cancelled);
-        public string OutstandingShares { get { return shareBalance.Value(); } }
+        public string OutstandingShares => shareBalance.Value();
         public decimal OutstandingSharesAsDecimal => decimal.Parse(OutstandingShares);
 
         public List<Item> Items

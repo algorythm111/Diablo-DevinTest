@@ -250,7 +250,7 @@ namespace EM.Tests.UI.Admin.Transactions
             {
                 // If no shares have been released, no certificate should be issued
                 SecurityTransactionsList.Load();
-                SecurityTransactionsList.Grid.FilterReset(Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+                SecurityTransactionsList.Grid.FilterReset(Column.ParticipantId, equityHolder.EquityHolderCode);
                 Assert.That(SecurityTransactionsList.Grid.Count, Is.EqualTo(0));
             }
             else
@@ -290,7 +290,7 @@ namespace EM.Tests.UI.Admin.Transactions
         {
             // The numbers are chosen so that no rounding needs to be done
             const int numTranches = 2;
-            var sharesGranted = 240;
+            var sharesGranted = 240m;
             var deAmountPerUnit = 0.5m;
             var deFmv = 6;
             var expectedSharesReleasedTotal = sharesGranted * performanceFactor / 100;
@@ -351,7 +351,7 @@ namespace EM.Tests.UI.Admin.Transactions
             {
                 // If no shares have been released, no certificate should be issued
                 SecurityTransactionsList.Reload();
-                SecurityTransactionsList.Grid.FilterReset(Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+                SecurityTransactionsList.Grid.FilterReset(Column.ParticipantId, equityHolder.EquityHolderCode);
                 Assert.That(SecurityTransactionsList.Grid.Count, Is.EqualTo(0));
             }
             else

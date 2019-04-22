@@ -63,7 +63,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the transaction in list
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsList.Grid.SelectAllWhere(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
 
             // Process a repurchase
@@ -137,7 +137,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the security transaction in list
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder1.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder1.EquityHolderCode);
             SecurityTransactionsList.Grid.SelectRow(0);
 
             // Transfer shares to the second participant

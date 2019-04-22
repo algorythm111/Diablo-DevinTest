@@ -93,9 +93,8 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
                 Assume.That(grant.TaxElectionOrEditElectionDisplayed, "Bug 34014:UX - \"Tax Election\" button doesn't appear in Portfolio for 83(b) events");
             }
 
-            TaxPaymentElection electionPage;
             Assert.That(grant.TaxElectionOrEditElectionDisplayed);
-            electionPage = grant.TaxElectionOrEditElection();
+            var electionPage = grant.TaxElectionOrEditElection();
 
             electionPage.SelectTaxMethod(taxPaymentMethod);
             portfolio = electionPage.Submit();

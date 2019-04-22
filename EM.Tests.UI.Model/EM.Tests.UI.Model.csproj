@@ -340,7 +340,6 @@
     <Compile Include="Diablo\Administration\Grants\NewGrant\NewGrantDetailsPage{T}.cs" />
     <Compile Include="Diablo\Administration\Grants\NewGrant\NewGrantParticipant.cs" />
     <Compile Include="Diablo\Administration\Grants\ProcessEventsActions.cs" />
-    <Compile Include="Diablo\Administration\Grants\ProcessPerformanceEventsColumn.cs" />
     <Compile Include="Diablo\Administration\Grants\ProcessPerformanceEvents.cs" />
     <Compile Include="Diablo\Administration\Grants\ProcessRsEventsColumn.cs" />
     <Compile Include="Diablo\Administration\Grants\ProcessRsEventsPage.cs" />

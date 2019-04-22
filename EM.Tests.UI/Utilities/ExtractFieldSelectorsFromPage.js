@@ -38,6 +38,7 @@ fields.each((i, element) => {
             var clickMethodName = clickMethodNameMatch ? clickMethodNameMatch[0] : null;
             var name = element.id || element.name || ngModel || ngValue || clickMethodName || "element_" + (i + 1);
             name = name.substring(name.lastIndexOf(".") + 1);
+            var propertyName;
             if (name[0] == name[0].toUpperCase()) {
                 propertyName = name;
                 name = '_' + name;
@@ -125,6 +126,5 @@ function getFieldType(element) {
         return "select";
     else if (element.tagName.toLowerCase() == "button")
         return "button";
-    else
-        return null;
+    return null;
 }

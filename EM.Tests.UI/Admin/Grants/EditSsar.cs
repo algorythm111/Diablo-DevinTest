@@ -15,7 +15,7 @@ namespace EM.Tests.UI.Admin.Grants
     [TestFixture(GrantStatus.Pending)]
     public class EditSsar : BaseDiabloTest
     {
-        GrantStatus grantStatus;
+        private readonly GrantStatus grantStatus;
 
         string today;
         string futureDate;

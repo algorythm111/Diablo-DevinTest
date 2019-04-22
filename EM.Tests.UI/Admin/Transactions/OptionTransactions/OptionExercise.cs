@@ -240,10 +240,8 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
 
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
             var terminationConfiguration =
-                plan.TerminationConfigurations.
-                Where(c => c.AwardType == awardType).Single().
-                TerminationConfigurations.
-                Where(c => c.TerminationType == TerminationType.Involuntary).Single();
+                plan.TerminationConfigurations.Single(c => c.AwardType == awardType).
+                    TerminationConfigurations.Single(c => c.TerminationType == TerminationType.Involuntary);
             terminationConfiguration.TerminationAction = TerminationAction.Forfeit;
             terminationConfiguration.TerminationExercisePeriod = TerminationExercisePeriod.Days;
             terminationConfiguration.TerminationExercisePeriodUnits = terminationExercisePeriodDays;

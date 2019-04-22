@@ -28,7 +28,7 @@ namespace EM.Tests.UI.Admin.Transactions
             holder = ApiClient.GetEquityHolder(TestData.EquityHolderId.Cchewbaca);
         }
 
-        protected int WorkNqsoPreparation(string WorkItemNumber)
+        private int WorkNqsoPreparation(string WorkItemNumber)
         {
             var award = new NQSO
             {
@@ -48,7 +48,7 @@ namespace EM.Tests.UI.Admin.Transactions
             return award.Id;
         }
 
-        protected int WorkPnqPreparation(string awardNumber)
+        private int WorkPnqPreparation(string awardNumber)
         {
             var date = DateTime.Today.AddMonths(-1).AddDays(-7);
 
@@ -75,7 +75,7 @@ namespace EM.Tests.UI.Admin.Transactions
             return award.Id;
         }
 
-        protected int WorkIsoPreparation(string WorkItemNumber)
+        private int WorkIsoPreparation(string WorkItemNumber)
         {
             var date = DateTime.Now.AddDays(-5);
             var award = new ISO()
@@ -202,7 +202,7 @@ namespace EM.Tests.UI.Admin.Transactions
             new GrantDetailsProfile(Driver, "NQSO", optionId.ToString(), SecuredPage).Load();
             var newExPage = GrantDetailsActions.NewOptionExercise();
             newExPage.MandatoryFieldsValuesInput(DiabloHelper.Today(), "50", ExerciseStatus.Transacted, type, 20);
-            newExPage.OptionalFieldsFill(type, null, null, type == SoePayments.StockSwap ? true : false);
+            newExPage.OptionalFieldsFill(type, null, null, type == SoePayments.StockSwap);
 
             TransactionDetails details = newExPage.SaveExercise();
             details.SelectTaxItemName(TestData.TaxItem.Federal).SelectTaxType(TaxItemType.Amount).EnterRateAmount("5").ClickAddTaxItem();
@@ -264,7 +264,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 taxMethod = null;
             else
                 taxMethod = type;
-            newExPage.OptionalFieldsFill(taxMethod, salePrice, null, type == SoePayments.StockSwap ? true : false);
+            newExPage.OptionalFieldsFill(taxMethod, salePrice, null, type == SoePayments.StockSwap);
 
             return newExPage.SaveExercise();
         }

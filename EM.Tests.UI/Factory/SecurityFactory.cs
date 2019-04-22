@@ -108,7 +108,7 @@ namespace EM.Tests.UI.Factory
             endDate = DateTime.SpecifyKind(endDate, DateTimeKind.Unspecified);
 
             var marketPrices = new List<MarketPrice>();
-            var previousPrice = decimal.Round((lowerBound + upperBound) / 2);
+            var previousPrice = decimal.Round((lowerBound + upperBound) / 2m);
             for (var date = startDate.Date; date <= endDate.Date; date = date.AddDays(1))
             {
                 var price = new MarketPrice();
@@ -140,7 +140,7 @@ namespace EM.Tests.UI.Factory
         {
             date = DateTime.SpecifyKind(date, DateTimeKind.Unspecified);
 
-            var marketPrice = security.MarketPrices.Where(x => x.PriceDate.Date == date).FirstOrDefault();
+            var marketPrice = security.MarketPrices.FirstOrDefault(x => x.PriceDate.Date == date);
             if (marketPrice == null)
             {
                 security.MarketPrices.Add(new MarketPrice { PriceDate = date });
@@ -157,7 +157,7 @@ namespace EM.Tests.UI.Factory
 
         public static Security AddStockSplit(this Security security)
         {
-            var date = security.DateCreated.HasValue ? security.DateCreated.Value : DateTime.Today;
+            var date = security.DateCreated ?? DateTime.Today;
             var stockSplit = CreateStockSplit(date);
             security.StockSplits.Add(stockSplit);
             return security;
@@ -179,8 +179,8 @@ namespace EM.Tests.UI.Factory
         {
             var blackoutPeriod = new BlackoutPeriod();
             blackoutPeriod.Name = name;
-            blackoutPeriod.BlackoutStart = blackoutStart.HasValue ? blackoutStart.Value : new DateTime(1990, 1, 1);
-            blackoutPeriod.BlackoutEnd = blackoutEnd.HasValue ? blackoutEnd.Value : new DateTime(2036, 1, 1);
+            blackoutPeriod.BlackoutStart = blackoutStart ?? new DateTime(1990, 1, 1);
+            blackoutPeriod.BlackoutEnd = blackoutEnd ?? new DateTime(2036, 1, 1);
             blackoutPeriod.BlackoutAssignment = new BlackoutAssignment { AllEquityHolders = true };
             blackoutPeriod.BlackoutMethods.Add(AwardPaymentMethod.SellAll);
             blackoutPeriod.BlackoutMethods.Add(AwardPaymentMethod.SellRemaining);

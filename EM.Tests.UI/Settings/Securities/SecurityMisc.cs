@@ -75,7 +75,7 @@ namespace EM.Tests.UI.Settings.Securities
         {
             if (securityType == SecurityType.ConvertibleDebt)
             {
-                var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+                var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
                 Assume.That(!seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = OFF");
             }
 
@@ -317,7 +317,7 @@ namespace EM.Tests.UI.Settings.Securities
             var name = TestData.SecurityName.OptionShares;
 
             SecuritiesList.Load();
-            SecuritiesList.Grid.FilterReset(SecuritiesList.Column.SecurityName, new[] { name });
+            SecuritiesList.Grid.FilterReset(SecuritiesList.Column.SecurityName, name);
             var lastSecurityName = SecuritiesList.Grid.GetRow(0)[SecuritiesList.Column.SecurityName];
             Assert.That(lastSecurityName, Is.EqualTo(name));
         }
@@ -326,7 +326,7 @@ namespace EM.Tests.UI.Settings.Securities
         [Priority(4)]
         public void SecurityNewConvertibleDebt_TC18475()
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(!seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = OFF");
 
             var page = NewSecurity.Load();
@@ -518,7 +518,7 @@ namespace EM.Tests.UI.Settings.Securities
             var pricesPage = SecurityDetailsTabBar.OpenPrices();
 
             pricesPage.Grid.FilterReset();
-            pricesPage.Grid.FilterBySendingKeys(SecurityDetailPrices.Column.Date, new string[] { "1/1/2015", "1/1/2017" });
+            pricesPage.Grid.FilterBySendingKeys(SecurityDetailPrices.Column.Date, "1/1/2015", "1/1/2017");
             Assert.That(pricesPage.Grid, Has.Count.GreaterThan(0));
 
             pricesPage.Grid.FilterReset();

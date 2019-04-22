@@ -58,8 +58,8 @@ namespace EM.Tests.UI.Settings.Plans
 
             planDetails.Load().AddReserveShares(DateTime.Today, shares, "Automation Test Case #18685");
             var list = PlanDetailsActions.SaveAndExit();
-            list.Grid.FilterBy(PlansColumns.PlanName, plan.PlanName);
-            var currentReserveShares = list.GetPlan(0)[PlansColumns.CurrentReserveShares];
+            list.Grid.FilterBy(PlansList.Column.PlanName, plan.PlanName);
+            var currentReserveShares = list.GetPlan(0)[PlansList.Column.CurrentReserveShares];
             Assert.That(int.Parse(currentReserveShares, NumberStyles.AllowThousands), Is.EqualTo(shares));
         }
 
@@ -69,8 +69,8 @@ namespace EM.Tests.UI.Settings.Plans
             const int shares = 10;
             planDetails.Load().AddReserveShares(DateTime.Today, shares, "Automation Test Case #18686");
             var PlanList = PlanDetailsActions.SaveAndExit();
-            PlanList.Grid.FilterBy(PlansColumns.PlanName, plan.PlanName);
-            var currentReserveShares = PlanList.GetPlan(0)[PlansColumns.CurrentReserveShares];
+            PlanList.Grid.FilterBy(PlansList.Column.PlanName, plan.PlanName);
+            var currentReserveShares = PlanList.GetPlan(0)[PlansList.Column.CurrentReserveShares];
             Assert.That(int.Parse(currentReserveShares, NumberStyles.AllowThousands), Is.EqualTo(shares));
         }
 
@@ -83,8 +83,8 @@ namespace EM.Tests.UI.Settings.Plans
 
             planDetails.Load().AddReserveShares(date, shares, comment);
             var list = PlanDetailsActions.SaveAndExit();
-            list.Grid.FilterBy(PlansColumns.PlanName, plan.PlanName);
-            var currentReserveShares = list.GetPlan(0)[PlansColumns.CurrentReserveShares];
+            list.Grid.FilterBy(PlansList.Column.PlanName, plan.PlanName);
+            var currentReserveShares = list.GetPlan(0)[PlansList.Column.CurrentReserveShares];
             Assert.That(int.Parse(currentReserveShares), Is.EqualTo(shares));
 
             planDetails.Load();
@@ -107,8 +107,8 @@ namespace EM.Tests.UI.Settings.Plans
             planDetails.AddReserveShares(futureDate, strNumShares, "Automation Test Case #18688");
 
             var list = PlanDetailsActions.SaveAndExit();
-            list.Grid.FilterBy(PlansColumns.PlanName, plan.PlanName);
-            var currentReserveShares = list.GetPlan(0)[PlansColumns.CurrentReserveShares];
+            list.Grid.FilterBy(PlansList.Column.PlanName, plan.PlanName);
+            var currentReserveShares = list.GetPlan(0)[PlansList.Column.CurrentReserveShares];
             Assert.That(int.Parse(currentReserveShares, NumberStyles.AllowThousands), Is.EqualTo(strOrigShares));
         }
 
@@ -126,8 +126,8 @@ namespace EM.Tests.UI.Settings.Plans
             planDetails.AddReserveShares(pastDate, strPastNumShares, "Automation Test Case #18689 - Past Date");
 
             var list = PlanDetailsActions.SaveAndExit();
-            list.Grid.FilterBy(PlansColumns.PlanName, plan.PlanName);
-            var currentReserveShares = list.GetPlan(0)[PlansColumns.CurrentReserveShares];
+            list.Grid.FilterBy(PlansList.Column.PlanName, plan.PlanName);
+            var currentReserveShares = list.GetPlan(0)[PlansList.Column.CurrentReserveShares];
             Assert.That(int.Parse(currentReserveShares, NumberStyles.AllowThousands), Is.EqualTo(strTodayNumShares));
         }
     }

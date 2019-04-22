@@ -15,9 +15,7 @@ namespace EM.Tests.UI.Admin.Transactions
     public class PerforMultiBanking : BaseDiabloTest
     {
         PSSM pssm;
-        int PssmId;
         PSUM psum;
-        int PsumId;
 
         [SetUp]
         public void SetUp()
@@ -46,7 +44,6 @@ namespace EM.Tests.UI.Admin.Transactions
             };
 
             pssm = TestTemporaryEntities.CreateAndGetAward(pssm, true);
-            PssmId = pssm.Id;
 
             // Create PSUM 
             psum = new PSUM
@@ -67,7 +64,6 @@ namespace EM.Tests.UI.Admin.Transactions
             };
 
             psum = TestTemporaryEntities.CreateAndGetAward(psum, true);
-            PsumId = psum.Id;
 
             ApiClient.CreateMarketPrices(TestData.SecurityId.OptionShares, date.AddDays(4));
         }

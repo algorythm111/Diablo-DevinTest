@@ -404,7 +404,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         {
             createDividendRate.Click();
             new Alert(driver).ExpectingSucccess().Load().Close();
-            DiabloHelper.WaitForDiabloSpinner(driver);
+            driver.WaitForDiabloSpinner();
         }
 
         public void DeleteSelectedDividendYield()
@@ -416,7 +416,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         {
             createVolatilityRate.Click();
             new Alert(driver).ExpectingSucccess().Load().Close();
-            DiabloHelper.WaitForDiabloSpinner(driver);
+            driver.WaitForDiabloSpinner();
         }
 
         public void ClickDeleteSelectedVolatilityRate()
@@ -585,7 +585,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public void AddPeerGroupVolatility()
         {
             ClickCalculateAddPeerGroupVolatility();
-            DiabloHelper.WaitForDiabloSpinner(driver);
+            driver.WaitForDiabloSpinner();
             new Alert(driver).ExpectingSucccess().Load();
             driver.WaitForPendingRequestsAndDigestCycle(TimeSpan.FromSeconds(30));
         }

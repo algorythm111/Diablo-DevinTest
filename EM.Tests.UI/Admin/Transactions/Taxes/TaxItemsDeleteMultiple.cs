@@ -135,7 +135,7 @@ namespace EM.Tests.UI.Admin.Transactions.Taxes
 
                 var filter = new Dictionary<string, List<string>>()
                 {
-                    { "grantNumber", new [] { award.AwardNumber.ToString() }.ToList() }
+                    { "grantNumber", new [] { award.AwardNumber }.ToList() }
                 };
                 var id = ApiClient.GetExercisesAndEvents(filter).Single().Id;
                 details = new TransactionDetails(Driver, SecuredPage, id, TransactionDetails.TransactionDetailsType.PerformanceEvent);
@@ -148,7 +148,7 @@ namespace EM.Tests.UI.Admin.Transactions.Taxes
                 ApiClient.ProcessRestrictedAwardEvent(eventType, award.Id, award.AwardNumber, award.GrantDate.AddDays(1)).CheckSuccess();
                 var filter = new Dictionary<string, List<string>>()
                 {
-                    { "grantNumber", new [] { award.AwardNumber.ToString() }.ToList() }
+                    { "grantNumber", new [] { award.AwardNumber }.ToList() }
                 };
                 var id = ApiClient.GetExercisesAndEvents(filter).Single().Id;
                 details = new TransactionDetails(Driver, SecuredPage, id, TransactionDetails.TransactionDetailsType.RSEvent);

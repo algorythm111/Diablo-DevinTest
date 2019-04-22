@@ -589,7 +589,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var summaryPage = dividentPreviewPage.ProcessAll();
 
             // Find the created DEU in the list on the summary page
-            summaryPage.Grid.FilterReset(Column.DivDeIdentifier, new[] { deIdentifier });
+            summaryPage.Grid.FilterReset(Column.DivDeIdentifier, deIdentifier);
             Assert.That(summaryPage.Grid.Count, Is.EqualTo(1));
         }
 
@@ -644,7 +644,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open preview and check that the cancelled award does not appear
             var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, new[] { award.AwardNumber });
+            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
             Assert.That(dividentPreviewPage.Grid.IsEmpty());
 
             // Start creating a DEU for a date before cancellation
@@ -663,7 +663,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open preview and check that the (not yet cancelled) award appears in the list
             dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, new[] { award.AwardNumber });
+            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
             Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
         }
 
@@ -712,7 +712,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open preview and check that the award does not appear (since it's forfeited)
             var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, new[] { award.AwardNumber });
+            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
             Assert.That(dividentPreviewPage.Grid.IsEmpty());
 
             // Un-terminate the participant
@@ -741,7 +741,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open preview and check that the award appears (since it continues to vest)
             dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, new[] { award.AwardNumber });
+            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
             Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
         }
 
@@ -786,7 +786,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open preview and check that the award does not appear
             var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, new[] { award.AwardNumber });
+            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
             Assert.That(dividentPreviewPage.Grid.IsEmpty());
 
             // Start creating a DEU paid in stock
@@ -802,7 +802,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open preview and check that the award appears in the list
             dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, new[] { award.AwardNumber });
+            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
             Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
         }
 

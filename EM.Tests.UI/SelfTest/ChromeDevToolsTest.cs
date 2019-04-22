@@ -21,7 +21,7 @@ namespace EM.Tests.UI.SelfTest
         [TearDown]
         public void TearDown()
         {
-            if (driver != null) driver.Quit();
+            driver?.Quit();
         }
 
         [Test]

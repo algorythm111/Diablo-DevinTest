@@ -62,7 +62,7 @@ namespace EM.Tests.UI.Espp
             Assert.That(EsppForfeiturePercentageList.Grid.Count, Is.AtLeast(1));
 
             var substr = percentage.ToString().Substring(0, 1);
-            EsppForfeiturePercentageList.Grid.FilterReset(EsppForfeiturePercentageList.Column.ForfeitureExperiencePercentage, new[] { substr });
+            EsppForfeiturePercentageList.Grid.FilterReset(EsppForfeiturePercentageList.Column.ForfeitureExperiencePercentage, substr);
             Assert.That(EsppForfeiturePercentageList.Grid.Count, Is.AtLeast(1));
             Assert.That(EsppForfeiturePercentageList.Grid.GetColumn(EsppForfeiturePercentageList.Column.ForfeitureExperiencePercentage), Is.All.StartsWith(substr));
 
@@ -91,12 +91,11 @@ namespace EM.Tests.UI.Espp
             EsppForfeiturePercentageList.Reload();
             foreach (var forfeiturePercentage in forfeiturePercentages)
             {
-                EsppForfeiturePercentageList.Grid.FilterReset(EsppForfeiturePercentageList.Column.StatisticalForfeitureExperiencePercentage,
-                    new[] { forfeiturePercentage.StatisticalForfeiturePct.ToString() });
+                EsppForfeiturePercentageList.Grid.FilterReset(EsppForfeiturePercentageList.Column.StatisticalForfeitureExperiencePercentage, forfeiturePercentage.StatisticalForfeiturePct.ToString());
                 Assert.That(EsppForfeiturePercentageList.Grid.Count, Is.AtLeast(1));
 
                 var substr = forfeiturePercentage.StatisticalForfeiturePct.ToString().Substring(0, 1);
-                EsppForfeiturePercentageList.Grid.FilterReset(EsppForfeiturePercentageList.Column.StatisticalForfeitureExperiencePercentage, new[] { substr });
+                EsppForfeiturePercentageList.Grid.FilterReset(EsppForfeiturePercentageList.Column.StatisticalForfeitureExperiencePercentage, substr);
                 Assert.That(EsppForfeiturePercentageList.Grid.Count, Is.AtLeast(1));
                 Assert.That(EsppForfeiturePercentageList.Grid.GetColumn(EsppForfeiturePercentageList.Column.StatisticalForfeitureExperiencePercentage), Is.All.StartsWith(substr));
             }

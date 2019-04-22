@@ -68,7 +68,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
 
             var selectedMeridiem = meridiemText.Value();
             if (selectedMeridiem == "PM")
-                result.Add(new TimeSpan(12, 0, 0));
+                result = result.Add(new TimeSpan(12, 0, 0));
             else if (selectedMeridiem != "AM")
                 throw new InvalidOperationException("AM/PM is not selected");
 

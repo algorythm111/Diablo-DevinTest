@@ -131,11 +131,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.NewParticipant
 
         #region Flagged
 
-        public bool FirstNameFlagged { get { return DiabloHelper.IsInvalid(firstName); } }
-        public bool LastNameFlagged { get { return DiabloHelper.IsInvalid(lastName); } }
-        public bool OwnerNameFlagged { get { return DiabloHelper.IsInvalid(ownerName); } }
-        public bool ParticipantIdFlagged { get { return DiabloHelper.IsInvalid(participantId); } }
-        public bool HireDateFlagged { get { return DiabloHelper.IsInvalid(hireDate); } }
+        public bool FirstNameFlagged => DiabloHelper.IsInvalid(firstName);
+        public bool LastNameFlagged => DiabloHelper.IsInvalid(lastName);
+        public bool OwnerNameFlagged => DiabloHelper.IsInvalid(ownerName);
+        public bool ParticipantIdFlagged => DiabloHelper.IsInvalid(participantId);
+        public bool HireDateFlagged => DiabloHelper.IsInvalid(hireDate);
 
         #endregion
 
@@ -143,36 +143,36 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.NewParticipant
         public bool TaxIdIsPasswordField => taxID.GetAttribute("type").Equals("password", StringComparison.InvariantCultureIgnoreCase);
 
         #region  Getters
-        public string FirstName { get { return firstName.Value(); } }
-        public string MiddleName { get { return middleName.Value(); } }
-        public string LastName { get { return lastName.Value(); } }
-        public string OwnerName { get { return ownerName.Value(); } }
-        public string ParticipantId { get { return participantId.Value(); } }
-        public string BirthDate { get { return birthDate.Value(); } }
-        public string RetirementDate { get { return retirementDate.Value(); } }
-        public string NickName { get { return nickName.Value(); } }
-        public string TaxId { get { return taxID.Value(); } }
-        public string TransferAgentAccountNum { get { return transferAgentAccountNum.Value(); } }
-        public string SecurityHolderCategory { get { return securityHolderCategory.Value(); } }
-        public string SecurityHolderGroup { get { return securityHolderGroup.Value(); } }
+        public string FirstName => firstName.Value();
+        public string MiddleName => middleName.Value();
+        public string LastName => lastName.Value();
+        public string OwnerName => ownerName.Value();
+        public string ParticipantId => participantId.Value();
+        public string BirthDate => birthDate.Value();
+        public string RetirementDate => retirementDate.Value();
+        public string NickName => nickName.Value();
+        public string TaxId => taxID.Value();
+        public string TransferAgentAccountNum => transferAgentAccountNum.Value();
+        public string SecurityHolderCategory => securityHolderCategory.Value();
+        public string SecurityHolderGroup => securityHolderGroup.Value();
 
 
-        public string CompensationSource { get { return compensationSource.Value(); } }
-        public string Status { get { return status.Value(); } }
+        public string CompensationSource => compensationSource.Value();
+        public string Status => status.Value();
 
-        public string Citizenship { get { return citizenship.Value(); } }
-        public string Relationship { get { return relationship.Value(); } }
+        public string Citizenship => citizenship.Value();
+        public string Relationship => relationship.Value();
 
 
-        public string ExerciseTaxTreatment { get { return exerciseTaxTreatment.Value(); } }
+        public string ExerciseTaxTreatment => exerciseTaxTreatment.Value();
 
-        public string HomeCountry { get { return homeCountry.Value(); } }
+        public string HomeCountry => homeCountry.Value();
 
-        public string HostCountry { get { return hostCountry.Value(); } }
+        public string HostCountry => hostCountry.Value();
 
-        public string ExpatriateTaxStatus { get { return expatriateTaxStatus.Value(); } }
+        public string ExpatriateTaxStatus => expatriateTaxStatus.Value();
 
-        public string AnnualSalary { get { return annualSalary.Value(); } }
+        public string AnnualSalary => annualSalary.Value();
 
         #endregion
 

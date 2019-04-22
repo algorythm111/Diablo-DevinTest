@@ -172,7 +172,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants
             Grid.FilterReset();
             foreach (var code in participantCodes)
             {
-                Grid.FilterBy(Column.ParticipantId, new[] { code });
+                Grid.FilterBy(Column.ParticipantId, code);
                 Grid.SelectAllWhereEquals(Column.ParticipantId, code);
             }
             return this;

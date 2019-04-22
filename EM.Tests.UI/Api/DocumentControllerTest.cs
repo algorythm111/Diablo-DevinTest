@@ -35,7 +35,7 @@ namespace EM.Tests.UI.Api
             // Upload a document
             Document document = new Document
             {
-                Category = new BusinessLogic.Communications.DocumentCategory { Id = categoryId },
+                Category = new DocumentCategory { Id = categoryId },
                 DocumentName = GetNextName(),
                 EffectiveDate = DateTime.Today
             };

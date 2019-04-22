@@ -67,7 +67,7 @@ namespace EM.Tests.UI.Admin.Transactions
             {
                 var eventTypeStr = eventType == "RSU/ DSU - Retirement Eligibility Date" ? "RSU/ DSU -  Retirement Eligibility Date" : eventType;
 
-                EquityTransactionsList.Grid.FilterReset(EquityTransactionsList.Column.EventType, new[] { eventTypeStr });
+                EquityTransactionsList.Grid.FilterReset(EquityTransactionsList.Column.EventType, eventTypeStr);
                 var column = EquityTransactionsList.Grid.GetColumn(EquityTransactionsList.Column.EventType);
                 Assert.That(column, Is.All.EqualTo(eventTypeStr));
             }
@@ -121,7 +121,7 @@ namespace EM.Tests.UI.Admin.Transactions
             {
                 foreach (var value in new[] { equityHolder.FirstName, equityHolder.LastName })
                 {
-                    EquityTransactionsList.Grid.FilterReset(EquityTransactionsList.Column.Name, new[] { value });
+                    EquityTransactionsList.Grid.FilterReset(EquityTransactionsList.Column.Name, value);
 
                     var row = EquityTransactionsList.Grid.GetData().AsEnumerable().Single();
                     var name = row.Field<string>(EquityTransactionsList.Column.Name);

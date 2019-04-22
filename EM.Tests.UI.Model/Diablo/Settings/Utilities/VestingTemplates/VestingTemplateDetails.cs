@@ -46,7 +46,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.VestingTemplates
         private readonly string id;
         private readonly string fragment;
 
-        public VestingTemplateDetailsActions Actions { get; private set; }
+        public VestingTemplateDetailsActions Actions { get; }
 
         public VestingTemplateDetails(IWebDriver driver)
             : this(driver, null, null) { }

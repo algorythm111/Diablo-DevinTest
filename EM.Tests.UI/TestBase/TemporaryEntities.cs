@@ -39,7 +39,7 @@ namespace EM.Tests.UI.TestBase
 
         public void QueueDisposal(Action<WebApiClient> disposalAction)
         {
-            disposers.Push(() => disposalAction(this.ApiClient));
+            disposers.Push(() => disposalAction(ApiClient));
         }
 
         public int CreateSecurity(Security security)
@@ -202,7 +202,7 @@ namespace EM.Tests.UI.TestBase
         public List<ESPPPurchase> CreatePurchase(int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, bool isTrial, DateTime? settlementDate = null)
         {
             var existingIds = apiClient.GetPurchasePeriodPurchases(offeringPeriodId, purchasePeriodId, 0).Select(x => x.Id).ToList();
-            var result = apiClient.CreatePurchasePeriodPurchases(planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, settlementDate = null);
+            var result = apiClient.CreatePurchasePeriodPurchases(planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, settlementDate);
             result.CheckSuccess(); // TODO does not populate CreatedIds, bug?
             var purchases = apiClient.GetPurchasePeriodPurchases(offeringPeriodId, purchasePeriodId, 0).Where(x => !existingIds.Contains(x.Id)).ToList();
             QueueDisposal(() => purchases.ForEach(x => apiClient.DeletePurchase(offeringPeriodId, purchasePeriodId, x.Id)));

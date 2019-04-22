@@ -380,7 +380,7 @@ namespace EM.Tests.UI.SelfTest
         {
             var consonants = "QWRTPSDFGHJKLZXCVBNM";
             var vowels = "eyuioa";
-            return consonants[StaticRandom.GetInt(0, consonants.Length)].ToString() + vowels[StaticRandom.GetInt(0, vowels.Length)].ToString();
+            return consonants[StaticRandom.GetInt(0, consonants.Length)] + vowels[StaticRandom.GetInt(0, vowels.Length)].ToString();
         }
 
         private void CreateOfferingPeriod(string name, DateTime date)

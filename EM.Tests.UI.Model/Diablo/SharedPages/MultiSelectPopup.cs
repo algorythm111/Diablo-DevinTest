@@ -40,7 +40,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
 
         private readonly IWebElement container;
 
-        public bool IsPopupLoaded { get { return IsLoaded; } }
+        public bool IsPopupLoaded => IsLoaded;
 
         public MultiSelectPopup(IWebElement container)
         {
@@ -79,15 +79,9 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return true;
         }
 
-        public string Text
-        {
-            get { return button.Value(); }
-        }
+        public string Text => button.Value();
 
-        public IWebElement WrappedElement
-        {
-            get { return container; }
-        }
+        public IWebElement WrappedElement => container;
 
         public IReadOnlyList<string> Options => options.Select(e => e.Text).ToList().AsReadOnly();
 

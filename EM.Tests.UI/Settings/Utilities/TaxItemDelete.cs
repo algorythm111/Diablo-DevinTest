@@ -4,6 +4,7 @@ using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Tests.UI.Factory;
 
 namespace EM.Tests.UI.Settings.Utilities
 {
@@ -42,13 +43,13 @@ namespace EM.Tests.UI.Settings.Utilities
         public void TaxItemDeleteFromListPage_TC31560()
         {
             TaxItemsList.Reload();
-            TaxItemsList.Grid.FilterReset(TaxItemsList.Column.TaxItemName, new[] { taxItem.Name });
+            TaxItemsList.Grid.FilterReset(TaxItemsList.Column.TaxItemName, taxItem.Name);
             var selected = TaxItemsList.Grid.SelectAllWhereEquals(TaxItemsList.Column.TaxItemName, taxItem.Name);
             Assert.That(selected, Is.EqualTo(1));
             TaxItemsListActions.DeleteSelectedAndConfirm();
 
             TaxItemsList.Reload();
-            TaxItemsList.Grid.FilterReset(TaxItemsList.Column.TaxItemName, new[] { taxItem.Name });
+            TaxItemsList.Grid.FilterReset(TaxItemsList.Column.TaxItemName, taxItem.Name);
             Assert.That(TaxItemsList.Grid.Count, Is.Zero);
         }
 

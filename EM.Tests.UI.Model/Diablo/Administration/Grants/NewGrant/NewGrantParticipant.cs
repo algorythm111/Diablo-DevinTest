@@ -84,9 +84,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
 
         #region Getters
 
-        public bool BackEnabled { get { return BackButton.Enabled; } }
-        public bool NextEnabled { get { return NextButton.Enabled; } }
-        public string HeaderText { get { return Header.Text; } }
+        public bool BackEnabled => BackButton.Enabled;
+        public bool NextEnabled => NextButton.Enabled;
+        public string HeaderText => Header.Text;
 
         #endregion
 

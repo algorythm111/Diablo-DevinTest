@@ -34,7 +34,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings
         private readonly ILoadableComponent parentPage;
 
         public EsppSalariesActions Actions { get; }
-        public UiGrid Grid { get; }
+        //public UiGrid Grid { get; }
 
         public EsppParticipantPortal(IWebDriver driver)
             : this(driver, null) { }
@@ -43,6 +43,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings
             : base(driver)
         {
             this.parentPage = parentPage;
+            Actions = new EsppSalariesActions(driver);
         }
 
         protected override bool EvaluateLoadedStatus()

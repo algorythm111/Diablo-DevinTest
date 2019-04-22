@@ -62,7 +62,7 @@ namespace EM.Tests.UI.Model.Portal
             }
         }
 
-        public List<IWebElement> PayInfoButtons => payInfoButtons.Where(x => x.Displayed == true).ToList();
+        public List<IWebElement> PayInfoButtons => payInfoButtons.Where(x => x.Displayed).ToList();
 
 
         public IReadOnlyList<Transaction> Transactions =>

@@ -137,7 +137,7 @@ namespace EM.Tests.UI.Admin.Participants
             // Plan Provision Overrides Termination Voluntary Term Action Accelerate Months 6. Involuntary 4 months. For Cause 5 days 
             var cfg = planDetailsTermination.Load().GetConfig(AwardType.NQSO);
             cfg.Set(TermReason.Voluntary, TerminationAction.Accelerate);
-            var ex = cfg as ExercisableTerminationConfig;
+            var ex = (ExercisableTerminationConfig)cfg;
             ex.EnterVoluntaryPeriodNumber("6").SelectVoluntaryPeriodType("Months");
             PlanDetailsActions.Save();
 

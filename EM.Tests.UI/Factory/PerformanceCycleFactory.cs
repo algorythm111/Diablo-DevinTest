@@ -189,7 +189,7 @@ namespace EM.Tests.UI.Factory
             return performanceCycleParameter;
         }
 
-        static private string CommonDateTypeToPerformanceCycleParameterTimeUnit(CommonDateType timeUnit)
+        private static string CommonDateTypeToPerformanceCycleParameterTimeUnit(CommonDateType timeUnit)
         {
             switch (timeUnit)
             {

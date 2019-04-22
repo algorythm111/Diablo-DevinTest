@@ -19,7 +19,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status
         public void DeleteSelected()
         {
             ClickOnAction(ActionOptions.DeleteSelected);
-            DiabloHelper.WaitForDiabloSpinner(driver);
+            driver.WaitForDiabloSpinner();
         }
 
         public UploadStatus Refresh()

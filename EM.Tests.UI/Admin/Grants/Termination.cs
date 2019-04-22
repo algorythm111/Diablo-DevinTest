@@ -312,10 +312,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Create an award
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, null, awardDate);
             award.AwardNumber = GetNextName();
-            if (award is IStockOption)
-                ((IStockOption)award).SharesGranted = sharesGranted;
-            else if (award is IRestrictedAward)
-                ((IRestrictedAward)award).SharesGranted = sharesGranted;
+            award.SetSharesGranted(sharesGranted);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open the award profile page and change the termination action
@@ -448,11 +445,11 @@ namespace EM.Tests.UI.Admin.Grants
                     // After releasing PSS at more than 100%, two security transactions are created: 
                     // one for the original number of shares, and one for the incremental shares
                     Assert.That(SecurityTransactionsList.Grid.Count, Is.EqualTo(2));
-                    SecurityTransactionsList.Grid.FilterBy(SecurityTransactionsList.Column.SharesIssued, new[] { sharesGranted.ToString() });
+                    SecurityTransactionsList.Grid.FilterBy(SecurityTransactionsList.Column.SharesIssued, sharesGranted.ToString());
                     var transactionDetails = SecurityTransactionsList.Open(0);
                     Assert.That(transactionDetails.SharesIssued, Is.EqualTo(sharesGranted));
                     SecurityTransactionsList.Load().FilterByParticipantAndTypeAndStatus(equityHolder.EquityHolderCode, IssueType.RestrictedStock, IssueStatus.Active);
-                    SecurityTransactionsList.Grid.FilterBy(SecurityTransactionsList.Column.SharesIssued, new[] { (expectedSharesReleased - sharesGranted).ToString() });
+                    SecurityTransactionsList.Grid.FilterBy(SecurityTransactionsList.Column.SharesIssued, (expectedSharesReleased - sharesGranted).ToString());
                     transactionDetails = SecurityTransactionsList.Open(0);
                     Assert.That(transactionDetails.SharesIssued, Is.EqualTo(expectedSharesReleased - sharesGranted));
                 }

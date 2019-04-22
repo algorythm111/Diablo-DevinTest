@@ -59,7 +59,7 @@ namespace EM.Tests.UI.Admin.Grants
             profile = grant.Open();
             Assert.That(profile.VestedReleasedAsDecimal, Is.EqualTo(profile.VestedBalanceAsDecimal));
             var grid = EquityTransactionsList.Load().Grid;
-            grid.FilterReset(EquityTransactionsList.Column.GrantNumber, new[] { grantNumber });
+            grid.FilterReset(EquityTransactionsList.Column.GrantNumber, grantNumber);
             grid.SelectAllWhereEquals(EquityTransactionsList.Column.GrantNumber, grantNumber);
             EquityTransactionsActions.DeleteSelectedAndConfirm();
             profile = grant.Open();
@@ -94,7 +94,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(profile.VestedExercisedAsDecimal, Is.EqualTo(exercisable));
 
             var grid = EquityTransactionsList.Load().Grid;
-            grid.FilterReset(EquityTransactionsList.Column.GrantNumber, new[] { grantNumber });
+            grid.FilterReset(EquityTransactionsList.Column.GrantNumber, grantNumber);
             grid.SelectAllWhereEquals(EquityTransactionsList.Column.GrantNumber, grantNumber);
             EquityTransactionsActions.DeleteSelectedAndConfirm();
 

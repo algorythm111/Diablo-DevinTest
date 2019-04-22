@@ -20,9 +20,9 @@ namespace EM.Tests.UI.Admin.Transactions
         public void SetUp()
         {
             var holder = ApiClient.GetEquityHolder(TestData.EquityHolderId.Lcalresien);
-            var plan = ApiClient.GetPlanList().ToList().Where(x => x.PlanName == TestData.PlanName.OptionPlan).First().Id;
-            var vesting = ApiClient.GetVestingTemplates().ToList().Where(x => x.ScheduleName == TestData.VestingTemplateName.OneMonth).First().Id;
-            var perfCycle = ApiClient.GetPerformanceCycleParameters().ToList().Where(x => x.CycleScheduleName == TestData.PerformanceCycleName.OneMonthCycle).First().Id;
+            var plan = ApiClient.GetPlanList().ToList().First(x => x.PlanName == TestData.PlanName.OptionPlan).Id;
+            var vesting = ApiClient.GetVestingTemplates().ToList().First(x => x.ScheduleName == TestData.VestingTemplateName.OneMonth).Id;
+            var perfCycle = ApiClient.GetPerformanceCycleParameters().ToList().First(x => x.CycleScheduleName == TestData.PerformanceCycleName.OneMonthCycle).Id;
             var date = DateTime.Now.AddMonths(-3);
 
             award = new PNQ

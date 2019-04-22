@@ -20,27 +20,24 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         readonly string FRAGMENT_END = "/Details";
 
         #region Elements
+
 #pragma warning disable 649
 
         [FindsBy(How = How.CssSelector, Using = "[ui-sref='Transactions.Warrants.List']")]
         IWebElement warrants;
 
-        [FindsBy(How = How.Id)]
-        IWebElement security;
+        [FindsBy(How = How.Id)] IWebElement security;
 
-        [FindsBy(How = How.Id)]
-        IWebElement warrantNumber;
+        [FindsBy(How = How.Id)] IWebElement warrantNumber;
 
-        [FindsBy(How = How.Id)]
-        IWebElement warrantStatus;
+        [FindsBy(How = How.Id)] IWebElement warrantStatus;
 
-        [FindsBy(How = How.Id)]
-        IWebElement numberOfShares;
+        [FindsBy(How = How.Id)] IWebElement numberOfShares;
 
-        [FindsBy(How = How.Id)]
-        IWebElement certificateNumber;
+        [FindsBy(How = How.Id)] IWebElement certificateNumber;
 
 #pragma warning restore 649
+
         #endregion
 
         readonly ILoadableComponent parentPage;
@@ -48,13 +45,15 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 
         readonly string fragment;
 
-        public WarrantDetailsActions Actions { get; private set; }
+        public WarrantDetailsActions Actions { get; }
 
         public WarrantDetails(IWebDriver driver)
-                : this(driver, null, null) { }
+            : this(driver, null, null)
+        {
+        }
 
         public WarrantDetails(IWebDriver driver, ILoadableComponent parentPage, string id)
-                : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30))
         {
             this.parentPage = parentPage;
             this.id = id;

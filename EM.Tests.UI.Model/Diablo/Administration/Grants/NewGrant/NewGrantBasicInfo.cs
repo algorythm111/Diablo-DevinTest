@@ -206,7 +206,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
                 case "PSU": SelectPsuGrantType(); break;
                 case "CPSU": SelectCpsuGrantType(); break;
                 case "PNQ": SelectPnqGrantType(); break;
-                default: throw new ArgumentException("Invalid grant type: " + grantType, "grantType");
+                default: throw new ArgumentException("Invalid grant type: " + grantType, nameof(grantType));
             }
             return this;
         }
@@ -227,7 +227,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
                 case AwardType.PSU: case AwardType.PSUB: case AwardType.PSUM: SelectPsuGrantType(); break;
                 case AwardType.CPSU: case AwardType.CPSUB: case AwardType.CPSUM: SelectCpsuGrantType(); break;
                 case AwardType.PNQ: SelectPnqGrantType(); break;
-                default: throw new ArgumentException("Invalid grant type: " + grantType.GetDescription(), "grantType");
+                default: throw new ArgumentException("Invalid grant type: " + grantType.GetDescription(), nameof(grantType));
             }
 
             PerformanceAwardType performanceAwardType;
@@ -258,7 +258,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
                     performanceAwardType = PerformanceAwardType.Multiplier;
                     break;
                 default:
-                    throw new ArgumentException("Invalid grant type: " + grantType.GetDescription(), "grantType");
+                    throw new ArgumentException("Invalid grant type: " + grantType.GetDescription(), nameof(grantType));
             }
             if (performanceAwardType != PerformanceAwardType.None)
                 SelectPerformanceAwardType(performanceAwardType);
@@ -421,20 +421,20 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
         }
 
         // Field visibility
-        public bool GrantTypeDisplayed { get { return grantType.IsDisplayed(); } }
-        public bool StockIncentivePlanDisplayed { get { return stockIncentivePlan.IsDisplayed(); } }
-        public bool GrantDateDisplayed { get { return grantDate.IsDisplayed(); } }
-        public bool VestingTemplateDisplayed { get { return vestingTemplate.IsDisplayed(); } }
-        public bool VestingDateDisplayed { get { return vestingDate.IsDisplayed(); } }
-        public bool AccountingCreateDateDisplayed { get { return accountingCreateDate.IsDisplayed(); } }
+        public bool GrantTypeDisplayed => grantType.IsDisplayed();
+        public bool StockIncentivePlanDisplayed => stockIncentivePlan.IsDisplayed();
+        public bool GrantDateDisplayed => grantDate.IsDisplayed();
+        public bool VestingTemplateDisplayed => vestingTemplate.IsDisplayed();
+        public bool VestingDateDisplayed => vestingDate.IsDisplayed();
+        public bool AccountingCreateDateDisplayed => accountingCreateDate.IsDisplayed();
 
         // Field valdation errors
-        public bool GrantTypeFlagged { get { return DiabloHelper.IsInvalid(grantType); } }
-        public bool StockIncentivePlanFlagged { get { return DiabloHelper.IsInvalid(stockIncentivePlan); } }
-        public bool GrantDateFlagged { get { return DiabloHelper.IsInvalid(grantDate); } }
-        public bool VestingTemplateFlagged { get { return DiabloHelper.IsInvalid(vestingTemplate); } }
-        public bool VestingDateFlagged { get { return DiabloHelper.IsInvalid(vestingDate); } }
-        public bool AccountingCreateDateFlagged { get { return DiabloHelper.IsInvalid(accountingCreateDate); } }
+        public bool GrantTypeFlagged => DiabloHelper.IsInvalid(grantType);
+        public bool StockIncentivePlanFlagged => DiabloHelper.IsInvalid(stockIncentivePlan);
+        public bool GrantDateFlagged => DiabloHelper.IsInvalid(grantDate);
+        public bool VestingTemplateFlagged => DiabloHelper.IsInvalid(vestingTemplate);
+        public bool VestingDateFlagged => DiabloHelper.IsInvalid(vestingDate);
+        public bool AccountingCreateDateFlagged => DiabloHelper.IsInvalid(accountingCreateDate);
 
         public string GrantPackageCode
         {

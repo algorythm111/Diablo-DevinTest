@@ -59,7 +59,7 @@ namespace EM.Tests.UI.Espp
         public void EsppSalaryListFilter_TC33335_TC33682(int expectedResult, string column, string input, string input2 = null)
         {
             EsppSalaries.Load();
-            EsppSalaries.Grid.FilterReset(Model.Diablo.Settings.EsppSalaries.Column.NameLastFirst, new[] { equityHolder.LastName });
+            EsppSalaries.Grid.FilterReset(Model.Diablo.Settings.EsppSalaries.Column.NameLastFirst, equityHolder.LastName);
             Assert.That(EsppSalaries.Grid, Has.Count.EqualTo(1));
 
             if (input2 == null) EsppSalaries.Grid.FilterBy(column, input);

@@ -168,7 +168,7 @@ namespace EM.Tests.UI.Settings.Utilities
             var account = ApiClient.GetUserAccountDetails(equityHolder.EquityHolderCode);
 
             UserAccountsList.Reload();
-            UserAccountsList.Grid.FilterReset(UserAccountsList.Column.EquityHolderCode, new[] { equityHolder.EquityHolderCode });
+            UserAccountsList.Grid.FilterReset(UserAccountsList.Column.EquityHolderCode, equityHolder.EquityHolderCode);
             var selected1 = UserAccountsList.Grid.SelectAllWhereEquals(UserAccountsList.Column.EquityHolderCode, equityHolder.EquityHolderCode);
             Assert.That(selected1, Is.EqualTo(1));
 
@@ -180,7 +180,7 @@ namespace EM.Tests.UI.Settings.Utilities
             ApiClient.ChangeUserPassword(account.LoginId, account.Password, newPassword).CheckSuccess();
 
             UserAccountsList.Reload();
-            UserAccountsList.Grid.FilterReset(UserAccountsList.Column.EquityHolderCode, new[] { equityHolder.EquityHolderCode });
+            UserAccountsList.Grid.FilterReset(UserAccountsList.Column.EquityHolderCode, equityHolder.EquityHolderCode);
             var selected2 = UserAccountsList.Grid.SelectAllWhereEquals(UserAccountsList.Column.EquityHolderCode, equityHolder.EquityHolderCode);
             Assert.That(selected2, Is.EqualTo(1));
 

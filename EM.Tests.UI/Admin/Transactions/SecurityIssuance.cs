@@ -65,7 +65,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var code = EquityHolder.EquityHolderCode;
 
             var page = NewSecurityTransactionOwner.Reload();
-            page.Grid.FilterReset(NewSecurityTransactionOwner.Column.ParticipantId, new[] { code });
+            page.Grid.FilterReset(NewSecurityTransactionOwner.Column.ParticipantId, code);
             var selected = page.Grid.SelectAllWhereEquals(NewSecurityTransactionOwner.Column.ParticipantId, code);
             Assume.That(selected, Is.EqualTo(1), "Bug 32288: UX - Table filters not working on the Select Security Owner page with too many participants");
 
@@ -99,7 +99,7 @@ namespace EM.Tests.UI.Admin.Transactions
         public void CannotRepurchaseAlreadyRepurchasedSecurityCertificate_TC31284()
         {
             var certificateNumber = ((int)SecurityTransaction.CertificateNumber).ToString();
-            var securityName = Security.SecurityName.ToString();
+            var securityName = Security.SecurityName;
 
             var grid = SecurityTransactionsList.Load().Grid;
 
@@ -150,7 +150,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the transaction in list
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsList.Grid.SelectAllWhere(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
 
             // Remember the number of treasury shares before repurchase
@@ -170,7 +170,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the original transaction in list and open it
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsList.Grid.ClickRow(row => row[SecurityTransactionsList.Column.IssueType] == IssueType.RestrictedStock.GetDescription());
 
             // Status must be "Repurchased"
@@ -179,7 +179,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the repurchase transaction in list and open it
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsList.Grid.ClickRow(row => row[SecurityTransactionsList.Column.IssueType] == IssueType.Purchase.GetDescription());
 
             // Verify status and the number of shares
@@ -206,7 +206,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the transaction in list
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsList.Grid.SelectAllWhere(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
 
             // Process a repurchase
@@ -217,7 +217,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the original transaction in list and open it
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsList.Grid.ClickRow(row => row[SecurityTransactionsList.Column.IssueType] == IssueType.RestrictedStock.GetDescription());
 
             // Status must be "Repurchased"
@@ -226,13 +226,13 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the repurchase transaction in list and delete it
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsList.Grid.SelectAllWhereEquals(SecurityTransactionsList.Column.IssueType, IssueType.Purchase.GetDescription());
             SecurityTransactionsListActions.Load().DeleteSelectedAndConfirm();
 
             // Find the original transaction in list and open it again
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsList.Grid.ClickRow(row => row[SecurityTransactionsList.Column.IssueType] == IssueType.RestrictedStock.GetDescription());
 
             // Status must be "Active" now
@@ -241,8 +241,8 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the original transaction in list and repurchase it again
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
-            SecurityTransactionsList.Grid.FilterBy(SecurityTransactionsList.Column.IssueType, new[] { IssueType.RestrictedStock.GetDescription() });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
+            SecurityTransactionsList.Grid.FilterBy(SecurityTransactionsList.Column.IssueType, IssueType.RestrictedStock.GetDescription());
             Assert.That(SecurityTransactionsList.Grid.Count, Is.EqualTo(1));
             SecurityTransactionsList.Grid.SelectRow(0);
             repurchasePage = SecurityTransactionsListActions.Load().RepurchaseSelectedShares();
@@ -269,7 +269,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var newSecurityTransactionOwnerPage = SecurityTransactionsListActions.Load().NewSecurityIssuance();
 
             // Select a participant
-            newSecurityTransactionOwnerPage.Grid.FilterReset(NewSecurityTransactionOwner.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            newSecurityTransactionOwnerPage.Grid.FilterReset(NewSecurityTransactionOwner.Column.ParticipantId, equityHolder.EquityHolderCode);
             Assume.That(newSecurityTransactionOwnerPage.Grid.Count, Is.EqualTo(1),
                 "Bug 33788:UX - Table filter on the New Security Transaction page doesn't work with more than 100 participants");
             newSecurityTransactionOwnerPage.Grid.SelectRow(0);
@@ -286,13 +286,13 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the transaction in list and cancel it
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             Assert.That(SecurityTransactionsList.Grid.Count, Is.EqualTo(1));
             SecurityTransactionsList.Grid.SelectRow(0);
             SecurityTransactionsListActions.Load().CancelSelected();
 
             // Open the transaction and check that the status is "Cancelled"
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsList.Grid.ClickRow(0);
             var transactionPage = new SecurityTransactionDetails(Driver).Load();
             Assert.That(transactionPage.SecurityIssued, Is.EqualTo(securityName));
@@ -333,7 +333,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // There must be two security transactions in the list: the original option exercise (repurchased) and a purchase (active)
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             var transactions = SecurityTransactionsList.Grid.GetData();
             Assert.That(transactions.Rows.Count, Is.EqualTo(2));
             var exerciseTransaction = transactions.AsEnumerable().Single(r => (string)r[SecurityTransactionsList.Column.IssueType] == IssueType.OptionExercise.GetDescription());
@@ -349,7 +349,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Now there must be a single security transaction in the list: the original option exercise (active)
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             Assume.That(SecurityTransactionsList.Grid.Count, Is.EqualTo(1), "Bug 29308:UX - IS4254 Deleting a termination is not reverting the security transaction");
             var transaction = SecurityTransactionsList.Grid.GetRow(0);
             Assert.That(transaction[SecurityTransactionsList.Column.Status], Is.EqualTo(IssueStatus.Active.GetDescription()));
@@ -404,7 +404,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // 3. The part of the second exercise that remains after termination (active)
             // 4. The part of the second exercise repurchased on termination (active)
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             var transactions = SecurityTransactionsList.Grid.GetData().AsEnumerable();
             Assert.That(transactions, Has.Exactly(4).Items);
             Assert.Multiple(() =>
@@ -433,7 +433,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open the first transaction and check the Security Issuances section
             EquityTransactionsList.Load();
-            EquityTransactionsList.Grid.FilterReset(EquityTransactionsList.Column.GrantNumber, new[] { award.AwardNumber });
+            EquityTransactionsList.Grid.FilterReset(EquityTransactionsList.Column.GrantNumber, award.AwardNumber);
             var transactionPage = EquityTransactionsList.OpenTransactionWhere(r => decimal.Parse(r[EquityTransactionsList.Column.EventShares], NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint) == sharesToExercise1);
             var securityIssuances = transactionPage.SecurityIssuanceRecords;
             Assert.That(securityIssuances, Has.Exactly(1).Items);
@@ -443,7 +443,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open the second transaction and check the Security Issuances section
             EquityTransactionsList.Load();
-            EquityTransactionsList.Grid.FilterReset(EquityTransactionsList.Column.GrantNumber, new[] { award.AwardNumber });
+            EquityTransactionsList.Grid.FilterReset(EquityTransactionsList.Column.GrantNumber, award.AwardNumber);
             transactionPage = EquityTransactionsList.OpenTransactionWhere(r => decimal.Parse(r[EquityTransactionsList.Column.EventShares], NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint) == sharesToExercise2);
             securityIssuances = transactionPage.SecurityIssuanceRecords;
             Assert.That(securityIssuances, Has.Exactly(3).Items);
@@ -506,7 +506,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // - A purchase of 17500 shares (on the termination date, active)
             // - A stock sale of 12500 shares (on the termination date, active)
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             var transactions = SecurityTransactionsList.Grid.GetData();
             Assert.That(transactions.Rows.Count, Is.EqualTo(3));
             var exerciseTransaction = transactions.AsEnumerable().Single(r => (string)r[SecurityTransactionsList.Column.IssueType] == IssueType.OptionExercise.GetDescription());
@@ -543,7 +543,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the security transaction in list
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder1.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder1.EquityHolderCode);
             SecurityTransactionsList.Grid.SelectRow(0);
 
             // Transfer shares to the other two participants
@@ -555,21 +555,21 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Security transaction list must contain two transactions for the first participant: an active one and a transferred one
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder1.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder1.EquityHolderCode);
             var expectedStatuses = new[] { IssueStatus.Transferred.GetDescription(), IssueStatus.Active.GetDescription() };
             var statuses = SecurityTransactionsList.Grid.GetData().AsEnumerable().Select(r => (string)r[SecurityTransactionsList.Column.Status]);
             Assert.That(statuses, Is.EquivalentTo(expectedStatuses));
 
             // Find the transfer to the second participant and check its type and status
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder2.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder2.EquityHolderCode);
             Assert.That(SecurityTransactionsList.Grid.Count, Is.EqualTo(1));
             Assert.That(SecurityTransactionsList.Grid.GetRow(0)[SecurityTransactionsList.Column.IssueType], Is.EqualTo(IssueType.TransferredShares.GetDescription()));
             Assert.That(SecurityTransactionsList.Grid.GetRow(0)[SecurityTransactionsList.Column.Status], Is.EqualTo(IssueStatus.Active.GetDescription()));
 
             // Find the transfer to the third participant and check its type and status
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder3.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder3.EquityHolderCode);
             Assert.That(SecurityTransactionsList.Grid.Count, Is.EqualTo(1));
             Assert.That(SecurityTransactionsList.Grid.GetRow(0)[SecurityTransactionsList.Column.IssueType], Is.EqualTo(IssueType.TransferredShares.GetDescription()));
             Assert.That(SecurityTransactionsList.Grid.GetRow(0)[SecurityTransactionsList.Column.Status], Is.EqualTo(IssueStatus.Active.GetDescription()));
@@ -631,7 +631,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the security transaction in list
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder1.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder1.EquityHolderCode);
             SecurityTransactionsList.Grid.SelectRow(0);
 
             // Transfer shares to the second participant
@@ -685,7 +685,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the security transaction in list
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsList.Grid.SelectRow(0);
 
             // Repurchase some of the shares
@@ -758,7 +758,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the security transaction in list
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsList.Grid.SelectRow(0);
 
             // Repurchase some of the shares
@@ -791,7 +791,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the security transaction in list
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsList.Grid.SelectRow(0);
 
             // Cancel the security transaction
@@ -918,7 +918,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Reset Grant Action Status for the award
             OnlineGrantCommunications.Load().SelectGrantPackageCode(TestData.GrantPackageCode.Officers);
-            OnlineGrantCommunications.Grid.FilterBy(OnlineGrantCommunications.Column.GrantNumber, new[] { award.AwardNumber });
+            OnlineGrantCommunications.Grid.FilterBy(OnlineGrantCommunications.Column.GrantNumber, award.AwardNumber);
             Assert.That(OnlineGrantCommunications.Grid.Count, Is.EqualTo(1));
             OnlineGrantCommunications.Grid.SelectRow(0);
             OnlineGrantCommunications.ResetSelectedGrantStatus();
@@ -1159,7 +1159,7 @@ namespace EM.Tests.UI.Admin.Transactions
             SecurityTransactionsList.Load();
             var newSecurityTransactionOwnerPage = SecurityTransactionsListActions.Load().NewSecurityIssuance();
 
-            newSecurityTransactionOwnerPage.Grid.FilterReset(NewSecurityTransactionOwner.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            newSecurityTransactionOwnerPage.Grid.FilterReset(NewSecurityTransactionOwner.Column.ParticipantId, equityHolder.EquityHolderCode);
             Assume.That(newSecurityTransactionOwnerPage.Grid.Count, Is.EqualTo(1),
                 "Bug 33788:UX - Table filter on the New Security Transaction page doesn't work with more than 100 participants");
             newSecurityTransactionOwnerPage.Grid.SelectRow(0);
@@ -1176,7 +1176,7 @@ namespace EM.Tests.UI.Admin.Transactions
             SecurityTransactionsList.Load();
             newSecurityTransactionOwnerPage = SecurityTransactionsListActions.Load().NewSecurityIssuance();
 
-            newSecurityTransactionOwnerPage.Grid.FilterReset(NewSecurityTransactionOwner.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            newSecurityTransactionOwnerPage.Grid.FilterReset(NewSecurityTransactionOwner.Column.ParticipantId, equityHolder.EquityHolderCode);
             Assume.That(newSecurityTransactionOwnerPage.Grid.Count, Is.EqualTo(1),
                 "Bug 33788:UX - Table filter on the New Security Transaction page doesn't work with more than 100 participants");
             newSecurityTransactionOwnerPage.Grid.SelectRow(0);
@@ -1269,7 +1269,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the security transaction in list
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolderSource.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolderSource.EquityHolderCode);
             SecurityTransactionsList.Grid.SelectRow(0);
 
             // Transfer shares to the other two participants

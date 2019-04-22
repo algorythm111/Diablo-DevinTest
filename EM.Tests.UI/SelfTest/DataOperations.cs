@@ -93,7 +93,7 @@ namespace EM.Tests.UI.SelfTest
         private List<MarketPrice> GetMarketPrices(int securityId, int minPrice, int maxPrice, int daysBack, int daysForward)
         {
             var marketPrices = new List<MarketPrice>();
-            var previousPrice = decimal.Round((minPrice + maxPrice) / 2);
+            var previousPrice = decimal.Round((minPrice + maxPrice) / 2m);
             for (int i = -daysBack; i <= daysForward; i++)
             {
                 var price = new MarketPrice();

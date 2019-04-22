@@ -44,8 +44,8 @@ namespace EM.Tests.UI.Espp
 
             var filter = new Dictionary<string, string[]>()
             {
-                {EM.Tests.UI.Model.Diablo.Settings.EsppLookups.EsppLookups.Column.LookupValue, new [] { lookup.Value} },
-                {EM.Tests.UI.Model.Diablo.Settings.EsppLookups.EsppLookups.Column.LookupDescription, new [] { lookup.Description} },
+                {Model.Diablo.Settings.EsppLookups.EsppLookups.Column.LookupValue, new [] { lookup.Value} },
+                {Model.Diablo.Settings.EsppLookups.EsppLookups.Column.LookupDescription, new [] { lookup.Description} },
             };
 
             EsppLookups.Reload();

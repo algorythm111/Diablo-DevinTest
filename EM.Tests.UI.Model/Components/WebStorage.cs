@@ -38,13 +38,7 @@ namespace EM.Tests.UI.Model.Components
 
         public IWebDriver WrappedDriver => driver;
 
-        public int Count
-        {
-            get
-            {
-                return driver.ExecuteJavaScript<int>($"return window.{area}.length;");
-            }
-        }
+        public int Count => driver.ExecuteJavaScript<int>($"return window.{area}.length;");
 
         public string this[int index]
         {

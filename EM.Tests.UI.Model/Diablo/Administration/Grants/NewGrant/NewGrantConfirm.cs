@@ -69,7 +69,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
                 return false;
             }
 
-            DiabloHelper.WaitForPendingRequestsAndDigestCycle(driver, TimeSpan.FromSeconds(10));
+            driver.WaitForPendingRequestsAndDigestCycle(TimeSpan.FromSeconds(10));
 
             return true;
         }
@@ -205,21 +205,19 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
             }
 
             #region Getters
-            public bool Selected { get { return checkbox.Selected; } }
-            public string Name { get { return name.Value(); } }
-            public string GrantDate { get { return grantDate.Value(); } }
+            public bool Selected => checkbox.Selected;
+            public string Name => name.Value();
+            public string GrantDate => grantDate.Value();
             public DateTime GrantDateAsDateTime => DiabloHelper.ParseDate(GrantDate);
-            public string VestingStartDate { get { return vestingStartDate.Value(); } }
+            public string VestingStartDate => vestingStartDate.Value();
             public DateTime VestingStartDateAsDateTime => DiabloHelper.ParseDate(VestingStartDate);
-            public string SharesGranted { get { return sharesGranted.Value(); } }
+            public string SharesGranted => sharesGranted.Value();
             public decimal SharesGrantedAsDecimal => decimal.Parse(SharesGranted);
-            public string GrantPrice { get { return grantPrice.Value(); } }
+            public string GrantPrice => grantPrice.Value();
             public string MarketPrice => marketPrice.Value();
-            public decimal GrantPriceAsDecimal
-            {
-                get { return decimal.Parse(GrantPrice); }
-            }
-            public string ErrorMessage { get { return errorMessage.Value(); } }
+            public decimal GrantPriceAsDecimal => decimal.Parse(GrantPrice);
+            public string ErrorMessage => errorMessage.Value();
+
             #endregion
 
             public Grantee Select()

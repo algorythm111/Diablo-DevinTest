@@ -116,7 +116,7 @@ namespace EM.Tests.UI.Model.Diablo.Login
             log.Debug($"SelectRole(label: {value})");
             roles.SelectOptionOnceReady(value, 19);
             DiabloHelper.WaitForUniversalSpinner(driver);
-            DiabloHelper.WaitForPendingRequestsAndDigestCycle(driver);
+            driver.WaitForPendingRequestsAndDigestCycle();
         }
 
         private void _selectRole(int roleId)
@@ -124,7 +124,7 @@ namespace EM.Tests.UI.Model.Diablo.Login
             log.Debug($"SelectRole(roleId: {roleId})");
             roles.InvokeOnceReady(e => new SelectElement(e).SelectByValue($"{roleId}"), 30);
             DiabloHelper.WaitForUniversalSpinner(driver);
-            DiabloHelper.WaitForPendingRequestsAndDigestCycle(driver);
+            driver.WaitForPendingRequestsAndDigestCycle();
         }
 
         public SignInProfile SelectRole(string value)
@@ -203,9 +203,7 @@ namespace EM.Tests.UI.Model.Diablo.Login
             proxyEquityholders.Set(value);
 
             new WebDriverWait(driver, TimeSpan.FromSeconds(10)).Until(d =>
-            {
-                return dropdownMenu.IsDisplayed() && dropdownMenu.FindElements(By.PartialLinkText(eqCode ?? value)).Any();
-            });
+                dropdownMenu.IsDisplayed() && dropdownMenu.FindElements(By.PartialLinkText(eqCode ?? value)).Any());
             proxyEquityholders.SendKeys(Keys.Enter);
             return this;
         }

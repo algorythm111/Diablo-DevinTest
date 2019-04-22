@@ -18,7 +18,7 @@ namespace EM.Tests.UI.Settings.Securities
         [Test]
         public void CreateConvertibleDebt()
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var securityName = GetNextName();
@@ -88,7 +88,7 @@ namespace EM.Tests.UI.Settings.Securities
         [Test]
         public void UpdateConvertibleDebt()
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var securityName = GetNextName();
@@ -159,7 +159,7 @@ namespace EM.Tests.UI.Settings.Securities
         [Test]
         public void CreateSafeSecurity()
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var securityName = GetNextName();
@@ -213,7 +213,7 @@ namespace EM.Tests.UI.Settings.Securities
         [Test]
         public void UpdateSafeSecurity()
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var securityName = GetNextName();

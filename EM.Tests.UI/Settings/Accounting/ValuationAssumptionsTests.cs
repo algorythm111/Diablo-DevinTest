@@ -152,7 +152,7 @@ namespace EM.Tests.UI.Settings.Accounting
             ValuationAssumptions.PeerGroupProfileGrid.LogRowData();
 
             // Check that the weighting percent for the ticker is still 100%
-            ValuationAssumptions.PeerGroupProfileGrid.FilterReset(PeerGroupProfileGridColumn.Ticker, new[] { ticker });
+            ValuationAssumptions.PeerGroupProfileGrid.FilterReset(PeerGroupProfileGridColumn.Ticker, ticker);
             var weightingPercent = ValuationAssumptions.GetPeerGroupProfileWeightingPercent(0);
             Assert.That(weightingPercent, Is.EqualTo(100));
         }

@@ -28,7 +28,7 @@ namespace EM.Tests.UI.TestBase
         public static BatchReportQueueEntry GetBatchJob(this WebApiClient apiClient, Action action, TimeSpan? timeout = null,
             string reportName = null, string requestor = null)
         {
-            var waitTimeout = timeout.HasValue ? timeout.Value : TimeSpan.FromSeconds(10);
+            var waitTimeout = timeout ?? TimeSpan.FromSeconds(10);
             var existingJobIds = apiClient.GetBatchQueue().Select(x => x.JobId).ToArray();
 
             action();

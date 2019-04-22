@@ -18,12 +18,12 @@ namespace EM.Tests.UI.Settings.Plans
             plan.Id = ApiClient.CreatePlan(plan).CreatedPlanId;
 
             PlansList.Reload();
-            PlansList.Grid.FilterReset(PlansList.Column.PlanName, new[] { plan.PlanName });
+            PlansList.Grid.FilterReset(PlansList.Column.PlanName, plan.PlanName);
             var selected = PlansList.Grid.SelectAllWhereEquals(PlansList.Column.PlanName, plan.PlanName);
             Assert.That(selected, Is.EqualTo(1));
             var list = PlansListActions.DeleteSelectedAndConfirm();
 
-            list.Grid.FilterReset(PlansList.Column.PlanName, new[] { plan.PlanName });
+            list.Grid.FilterReset(PlansList.Column.PlanName, plan.PlanName);
             Assert.That(list.Grid.Count, Is.Zero);
         }
 
@@ -70,17 +70,17 @@ namespace EM.Tests.UI.Settings.Plans
             award = ApiClient.CreateAndGetAward(award);
 
             GrantsList.Reload();
-            GrantsList.Grid.FilterReset(GrantsList.Column.GrantNumber, new[] { award.AwardNumber });
+            GrantsList.Grid.FilterReset(GrantsList.Column.GrantNumber, award.AwardNumber);
             GrantsList.Grid.SelectAllWhereEquals(GrantsList.Column.GrantNumber, award.AwardNumber);
             GrantsListActions.DeleteSelectedAndConfirm();
 
             PlansList.Load();
-            PlansList.Grid.FilterReset(PlansList.Column.PlanName, new[] { plan.PlanName });
+            PlansList.Grid.FilterReset(PlansList.Column.PlanName, plan.PlanName);
             var selected = PlansList.Grid.SelectAllWhereEquals(PlansList.Column.PlanName, plan.PlanName);
             Assert.That(selected, Is.EqualTo(1));
             var list = PlansListActions.DeleteSelectedAndConfirm();
 
-            list.Grid.FilterReset(PlansList.Column.PlanName, new[] { plan.PlanName });
+            list.Grid.FilterReset(PlansList.Column.PlanName, plan.PlanName);
             Assert.That(list.Grid.Count, Is.Zero);
         }
     }

@@ -20,7 +20,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var name = TestData.EquityHolderName.Chewbaca;
 
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.NAME, new[] { name });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.NAME, name);
             var column = SecurityTransactionsList.Grid.GetColumn(SecurityTransactionsList.Column.NAME);
             Assert.That(column, Is.All.Contains(name));
         }
@@ -33,7 +33,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var filter = SecurityTransactionsList.Grid.GetFilter(SecurityTransactionsList.Column.IssueType);
             foreach (var value in filter.Options)
             {
-                SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.IssueType, new[] { value });
+                SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.IssueType, value);
                 var column = SecurityTransactionsList.Grid.GetColumn(SecurityTransactionsList.Column.IssueType);
                 Assert.That(column, Is.All.EqualTo(value));
             }
@@ -46,7 +46,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var equityHolderCode = TestData.EquityHolderCode.Cchewbaca;
 
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolderCode);
             var row = SecurityTransactionsList.Grid.GetRow(0);
             var certNumber = row[SecurityTransactionsList.Column.CertificateNumber];
             var issueType = row[SecurityTransactionsList.Column.IssueType];
@@ -120,7 +120,7 @@ namespace EM.Tests.UI.Admin.Transactions
             }).ToList();
 
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             Assert.That(SecurityTransactionsList.Grid, Has.Count.EqualTo(transactionNumber));
             SecurityTransactionsList.Grid.SelectAllWhereEquals(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsListActions.CancelSelected(DateTime.Today);
@@ -154,13 +154,13 @@ namespace EM.Tests.UI.Admin.Transactions
             }).ToList();
 
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             Assert.That(SecurityTransactionsList.Grid, Has.Count.EqualTo(transactionNumber));
             SecurityTransactionsList.Grid.SelectAllWhereEquals(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             SecurityTransactionsListActions.DeleteSelectedAndConfirm();
 
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             Assert.That(SecurityTransactionsList.Grid, Has.Count.Zero);
         }
 
@@ -181,7 +181,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var column = SecurityTransactionsList.Column.CertificateNumber;
 
             SecurityTransactionsList.Reload();
-            SecurityTransactionsList.Grid.FilterReset(column, new[] { security.CertificatePrefix });
+            SecurityTransactionsList.Grid.FilterReset(column, security.CertificatePrefix);
             Assert.That(SecurityTransactionsList.Grid, Has.Count.AtLeast(1));
             Assert.That(SecurityTransactionsList.Grid.GetColumn(column), Is.All.StartWith(security.CertificatePrefix));
         }
@@ -191,7 +191,7 @@ namespace EM.Tests.UI.Admin.Transactions
         public void SecurityTransactionFilter(int TC, string column, string data)
         {
             var grid = SecurityTransactionsList.Load().Grid;
-            grid.FilterReset(column, new[] { data });
+            grid.FilterReset(column, data);
             var filtered = grid.GetColumn(column);
             Assert.That(filtered, Is.Not.Empty);
             Assert.That(filtered, Is.All.EqualTo(data));
@@ -213,11 +213,11 @@ namespace EM.Tests.UI.Admin.Transactions
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             SecurityTransactionsList.Reload();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { codePart1 });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, codePart1);
             Assert.That(SecurityTransactionsList.Grid.Count, Is.EqualTo(1));
 
             SecurityTransactionsList.Reload();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { codePart2 });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, codePart2);
             Assert.That(SecurityTransactionsList.Grid.Count, Is.EqualTo(1));
         }
     }

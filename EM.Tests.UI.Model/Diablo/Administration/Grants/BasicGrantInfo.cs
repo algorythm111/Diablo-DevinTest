@@ -70,18 +70,18 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
         }
 
         public bool GrantTypeDisplayed => grantType.IsDisplayed(); 
-        public bool StockIncentivePlanDisplayed { get { return stockIncentivePlan.IsDisplayed(); } }
-        public bool GrantDateDisplayed { get { return grantDate.IsDisplayed(); } }
-        public bool VestingTemplateDisplayed { get { return vestingTemplate.IsDisplayed(); } }
-        public bool VestingDateDisplayed { get { return vestingDate.IsDisplayed(); } }
-        public bool AccountingCreateDateDisplayed { get { return accountingCreateDate.IsDisplayed(); } }
+        public bool StockIncentivePlanDisplayed => stockIncentivePlan.IsDisplayed();
+        public bool GrantDateDisplayed => grantDate.IsDisplayed();
+        public bool VestingTemplateDisplayed => vestingTemplate.IsDisplayed();
+        public bool VestingDateDisplayed => vestingDate.IsDisplayed();
+        public bool AccountingCreateDateDisplayed => accountingCreateDate.IsDisplayed();
 
 
-        public bool GrantTypeFlagged { get { return DiabloHelper.IsInvalid(grantType); } }
-        public bool StockIncentivePlanFlagged { get { return DiabloHelper.IsInvalid(stockIncentivePlan); } }
-        public bool GrantDateFlagged { get { return DiabloHelper.IsInvalid(grantDate); } }
-        public bool VestingTemplateFlagged { get { return DiabloHelper.IsInvalid(vestingTemplate); } }
-        public bool VestingDateFlagged { get { return DiabloHelper.IsInvalid(vestingDate); } }
-        public bool AccountingCreateDateFlagged { get { return DiabloHelper.IsInvalid(accountingCreateDate); } }
+        public bool GrantTypeFlagged => DiabloHelper.IsInvalid(grantType);
+        public bool StockIncentivePlanFlagged => DiabloHelper.IsInvalid(stockIncentivePlan);
+        public bool GrantDateFlagged => DiabloHelper.IsInvalid(grantDate);
+        public bool VestingTemplateFlagged => DiabloHelper.IsInvalid(vestingTemplate);
+        public bool VestingDateFlagged => DiabloHelper.IsInvalid(vestingDate);
+        public bool AccountingCreateDateFlagged => DiabloHelper.IsInvalid(accountingCreateDate);
     }
 }

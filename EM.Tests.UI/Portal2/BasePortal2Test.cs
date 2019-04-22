@@ -48,7 +48,7 @@ namespace EM.Tests.UI.Portal2
             Db.AddCompanyRoleUser(CompanyId, (int)LoginRole.StockOptionAdmin, UserId);
             Db.AddCompanyRoleUser(CompanyId, (int)LoginRole.ESPPPlanAdmin, UserId);
 
-            var companyExtendedEntry = Db.Database.EMS_COMPANY_EXTENDED.FirstOrDefault(x => x.COMPANYID == CompanyId);
+            var companyExtendedEntry = Db.Database.EMS_COMPANY_EXTENDED.First(x => x.COMPANYID == CompanyId);
             companyExtendedEntry.PPTPORTALCHOICE = 2; // Use the new participant portal
 
             Db.Database.SaveChanges();

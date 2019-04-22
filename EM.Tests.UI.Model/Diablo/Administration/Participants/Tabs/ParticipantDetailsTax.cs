@@ -180,12 +180,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
 #pragma warning restore 649
             #endregion
 
-            private ISearchContext context;
-
             public Item(ISearchContext context)
                 : base(context)
             {
-                this.context = context;
             }
 
             public string TaxYear => taxYear.Value();

@@ -33,7 +33,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.VestingTemplates
 
         public UiGrid Grid { get; }
 
-        public VestingTemplatesListActions Actions { get; private set; }
+        public VestingTemplatesListActions Actions { get; }
 
         private readonly ILoadableComponent parentPage;
 

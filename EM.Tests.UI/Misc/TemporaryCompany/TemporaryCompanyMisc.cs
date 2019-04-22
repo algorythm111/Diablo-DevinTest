@@ -306,7 +306,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             ApiClient.ProcessAllRestrictedAwardEvents(TaxEventType.VestWithRelease, award.AwardNumber);
 
             SecurityTransactionsList.Load();
-            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, new[] { equityHolderSource.EquityHolderCode });
+            SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.ParticipantId, equityHolderSource.EquityHolderCode);
             SecurityTransactionsList.Grid.SelectRow(0);
 
             var transferPage = SecurityTransactionsListActions.TransferSelectedShares();

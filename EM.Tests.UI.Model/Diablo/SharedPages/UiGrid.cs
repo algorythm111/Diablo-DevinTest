@@ -793,10 +793,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         /// Get the number of items in the grid
         /// </summary>
         /// <returns></returns>
-        public int Count
-        {
-            get { return GetColumnElements(0).Count; }
-        }
+        public int Count => GetColumnElements(0).Count;
 
         public int CountCheckboxes => selectCheckboxes.Count;
 
@@ -1376,10 +1373,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
                 Message = $"Wait for row value in column {columnName} = {value}"
             };
             wait.IgnoreExceptionTypes(typeof(InvalidOperationException));
-            wait.Until(d =>
-            {
-                return !DiabloHelper.IsSpinnerDisplayed(d) && IndexOf(columnName, value) != -1;
-            });
+            wait.Until(d => !DiabloHelper.IsSpinnerDisplayed(d) && IndexOf(columnName, value) != -1);
             var index = IndexOf(columnName, value);
             if (index < 0)
                 throw new InvalidOperationException($"No such row: {columnName} = {value}");
@@ -1391,28 +1385,16 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             selectAllCheckbox.ClickOnceReady();
         }
 
-        public bool IsAllSelected
-        {
-            get
-            {
-                return selectAllCheckbox.GetAttribute("class").Contains("ui-grid-all-selected");
-            }
-        }
+        public bool IsAllSelected => selectAllCheckbox.GetAttribute("class").Contains("ui-grid-all-selected");
 
-        public IWebElement WrappedElement
-        {
-            get
-            {
-                return gridContainer;
-            }
-        }
+        public IWebElement WrappedElement => gridContainer;
 
         public void SelectAll()
         {
             if (!IsAllSelected)
             {
                 ClickSelectAll();
-                DiabloHelper.WaitForDiabloSpinner(driver, 2, 120);
+                driver.WaitForDiabloSpinner(2, 120);
             }
         }
 

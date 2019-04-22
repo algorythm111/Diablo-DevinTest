@@ -236,12 +236,9 @@ namespace EM.Tests.UI.Model.Portal
 #pragma warning restore 649
         #endregion
 
-        private readonly IWebElement context;
-
         public TaxItem(IWebElement context)
             : base(context)
         {
-            this.context = context;
         }
 
         public string TaxItemName => taxItemName.Value();

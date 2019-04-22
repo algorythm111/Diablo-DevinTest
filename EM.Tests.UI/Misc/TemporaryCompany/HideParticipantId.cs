@@ -32,10 +32,6 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
         private ESPPEnrollment enrollment;
         private ESPPContribution contribution;
 
-        public HideParticipantId()
-        {
-        }
-
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {

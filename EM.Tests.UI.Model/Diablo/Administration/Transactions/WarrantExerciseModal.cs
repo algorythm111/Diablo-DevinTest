@@ -51,7 +51,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
             ClickCtrlOk();
 
             Alert.WaitSpinning(driver);
-            DiabloHelper.WaitForDiabloSpinner(driver, 2, 15);
+            driver.WaitForDiabloSpinner(2, 15);
             new Alert(driver).ExpectingSucccess().Load();
 
             var warrantDetails = new WarrantDetails(driver).Load();

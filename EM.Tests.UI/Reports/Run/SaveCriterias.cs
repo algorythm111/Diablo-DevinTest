@@ -295,9 +295,9 @@ namespace EM.Tests.UI.Reports
 
         [TestCase(18188, "Summ QE dates", ReportResponseFormat.Html, true, AccStandard.IFRS, false)]//TODO incorrect implementation
         [TestCase(18190, "Tab-Del specific dates", ReportResponseFormat.Txt, false, AccStandard.FAS, true)]//TODO incorrect implementation
-        public void AllAwardsExpenseAccrualSubsidiary(int tc, string cName, ReportResponseFormat type, bool? isSum, AccStandard standart, bool status)
+        public void AllAwardsExpenseAccrualSubsidiary(int tc, string tcDesc, ReportResponseFormat type, bool? isSum, AccStandard standart, bool status)
         {
-            cName = "Expense Accrual Summ QE dates";
+            var cName = "Expense Accrual Summ QE dates";
             ReportTitle = "All Awards - Expense Accrual - by Subsidiary";
             ReportFrom = DiabloHelper.Date(DateTime.Now.AddYears(-4).AddMonths(-6));
             ReportTo = DiabloHelper.Date(DateTime.Now.AddYears(-1).AddMonths(-1));
@@ -496,7 +496,7 @@ namespace EM.Tests.UI.Reports
             page.Reload();
             page.SelectCriteriaId(criteriaName);
             Assert.That(page.HideNoActivityChbx.Selected, Is.EqualTo(hide));
-            Assert.That(page.AccountingStandard, Is.EqualTo(standart.ToString()));
+            Assert.That(page.AccountingStandard, Is.EqualTo(standart));
             Assert.That(page.ReportTypeAsEnum, Is.EqualTo(type));
             Assert.That(page.ReportDateRangeFrom, Is.EqualTo(reportFrom).Within(TimeSpan.FromDays(1)));
             Assert.That(page.ReportDateRangeTo, Is.EqualTo(reportTo).Within(TimeSpan.FromDays(1)));

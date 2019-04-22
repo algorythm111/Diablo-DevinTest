@@ -80,8 +80,8 @@ namespace EM.Tests.UI.Admin.Transactions
             award.AwardNumber = GetNextName();
             award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
 
-            ProcessRsEventsPage.Load().Process(award.AwardNumber, ProcessRsEventsPage.RsEventTypes.VestWithDeferral);
-            var list = ProcessRsEventsPage.Load().Process(award.AwardNumber, ProcessRsEventsPage.RsEventTypes.DeferredRelease);
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithDeferral);
+            var list = ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.DeferredRelease);
 
             list.FilterByGrantNumber(award.AwardNumber);
             Assert.True("Deferred Release" == list.Grid.GetRow(0)["EVENT TYPE"] || "Deferred Release" == list.Grid.GetRow(1)["EVENT TYPE"]);
@@ -98,7 +98,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
 
             ProcessRsEventsPage.Load();
-            var page = ProcessRsEventsPage.Process(award.AwardNumber, ProcessRsEventsPage.RsEventTypes.VestWithDeferral);
+            var page = ProcessRsEventsPage.Process(award.AwardNumber, RsEventTypes.VestWithDeferral);
 
             page.FilterByGrantNumber(award.AwardNumber);
             Assert.That(page.Grid.GetRow(0)["EVENT TYPE"], Is.EqualTo("Vesting w/ Deferral"));
@@ -129,7 +129,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
 
             ProcessRsEventsPage.Load();
-            var list = ProcessRsEventsPage.Process(award.AwardNumber, ProcessRsEventsPage.RsEventTypes.VestWithRelease);
+            var list = ProcessRsEventsPage.Process(award.AwardNumber, RsEventTypes.VestWithRelease);
             list.FilterByGrantNumber(award.AwardNumber);
             Assert.That(list.Grid.GetRow(0)["EVENT TYPE"], Is.EqualTo("Normal Vesting w/ Release"));
         }
@@ -188,8 +188,8 @@ namespace EM.Tests.UI.Admin.Transactions
             award.AwardNumber = GetNextName();
             award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
 
-            ProcessRsEventsPage.Load().Process(award.AwardNumber, ProcessRsEventsPage.RsEventTypes.VestWithDeferral);
-            var page = ProcessRsEventsPage.Load().Process(award.AwardNumber, ProcessRsEventsPage.RsEventTypes.DeferredRelease);
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithDeferral);
+            var page = ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.DeferredRelease);
 
             page.FilterByGrantNumber(award.AwardNumber);
             Assert.True("Deferred Release" == page.Grid.GetRow(0)["EVENT TYPE"] || "Deferred Release" == page.Grid.GetRow(1)["EVENT TYPE"]);
@@ -203,7 +203,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award.ReleaseDateAfterDeferral = DateTime.Now.AddDays(1);
             award.AwardNumber = GetNextName();
             award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
-            var list = ProcessRsEventsPage.Load().Process(award.AwardNumber, ProcessRsEventsPage.RsEventTypes.VestWithDeferral);
+            var list = ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithDeferral);
             list.FilterByGrantNumber(award.AwardNumber);
             Assert.That(list.Grid.GetRow(0)["EVENT TYPE"], Is.EqualTo("Vesting w/ Deferral"));
         }

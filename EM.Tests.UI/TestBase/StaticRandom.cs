@@ -10,7 +10,7 @@ namespace EM.Tests.UI.TestBase
     /// </summary>
     public static class StaticRandom
     {
-        private static int seed = System.Environment.TickCount;
+        private static int seed = Environment.TickCount;
         private static readonly ThreadLocal<Random> random =
             new ThreadLocal<Random>(() => new Random(Interlocked.Increment(ref seed)));
 

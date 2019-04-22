@@ -18,7 +18,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         {
             ClickOnAction(ActionOptions.ProcessSelected);
             //new Alert(driver).ExpectingSucccess().Load();
-            DiabloHelper.WaitForDiabloSpinner(driver);
+            driver.WaitForDiabloSpinner();
             return new DividendsAndDeusSummary(driver).Load();
         }
 

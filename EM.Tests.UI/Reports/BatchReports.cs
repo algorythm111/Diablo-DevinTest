@@ -80,7 +80,7 @@ namespace EM.Tests.UI.Reports
             details.SaveSelectedReportEntry();
 
             BatchList.Load();
-            BatchList.Grid.FilterReset(BatchList.Column.BatchName, new[] { batchName });
+            BatchList.Grid.FilterReset(BatchList.Column.BatchName, batchName);
             var selected = BatchList.Grid.SelectAllWhereEquals(BatchList.Column.BatchName, batchName);
             Assert.That(selected, Is.EqualTo(1));
             var modal = BatchListActions.SubmitBatch();
@@ -157,7 +157,7 @@ namespace EM.Tests.UI.Reports
             TestTemporaryEntities.QueueDisposal(c => c.DeleteBatchReport(job.JobId).CheckSuccess());
             job = ApiClient.WaitBatchJobStatus(job, "C", TimeSpan.FromMinutes(10));
             var queue = BatchReportsTabBar.BatchQueue();
-            queue.Grid.FilterReset(BatchQueue.Column.JobNumber, new[] { job.JobBRSID });
+            queue.Grid.FilterReset(BatchQueue.Column.JobNumber, job.JobBRSID);
             Assert.That(queue.Grid.Count, Is.EqualTo(1));
             var file = queue.DownloadFile(0);
             var fileName = Path.GetFileName(file);
@@ -188,12 +188,12 @@ namespace EM.Tests.UI.Reports
 
             // Run UI test
             BatchQueue.Reload();
-            BatchQueue.Grid.FilterReset(BatchQueue.Column.JobNumber, new[] { job.JobBRSID });
+            BatchQueue.Grid.FilterReset(BatchQueue.Column.JobNumber, job.JobBRSID);
             Assert.That(BatchQueue.Grid.Count, Is.EqualTo(1));
             Assert.That(BatchQueue.Grid.GetRow(0)[BatchQueue.Column.JobNumber], Is.EqualTo(job.JobBRSID));
             Assert.That(BatchQueue.Grid.GetRow(0)[BatchQueue.Column.Status], Is.EqualTo("C"));
             BatchQueue.DeleteFile(0);
-            BatchQueue.Grid.FilterReset(BatchQueue.Column.JobNumber, new[] { job.JobBRSID });
+            BatchQueue.Grid.FilterReset(BatchQueue.Column.JobNumber, job.JobBRSID);
             Assert.That(BatchQueue.Grid.Count, Is.EqualTo(1));
             Assert.That(BatchQueue.Grid.GetRow(0)[BatchQueue.Column.JobNumber], Is.EqualTo(job.JobBRSID));
             Assert.That(BatchQueue.Grid.GetRow(0)[BatchQueue.Column.Status], Is.EqualTo("D"));
@@ -218,7 +218,7 @@ namespace EM.Tests.UI.Reports
 
             // Run UI test
             BatchQueue.Reload();
-            BatchQueue.Grid.FilterReset(BatchQueue.Column.JobNumber, new[] { job.JobBRSID });
+            BatchQueue.Grid.FilterReset(BatchQueue.Column.JobNumber, job.JobBRSID);
             Assert.That(BatchQueue.Grid.Count, Is.EqualTo(1));
         }
     }

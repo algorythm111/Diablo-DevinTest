@@ -128,10 +128,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Create an award
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, null, awardDate);
             award.AwardNumber = GetNextName();
-            if (award is IStockOption)
-                ((IStockOption)award).SharesGranted = sharesGranted;
-            else if (award is IRestrictedAward)
-                ((IRestrictedAward)award).SharesGranted = sharesGranted;
+            award.SetSharesGranted(sharesGranted);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Terminate the participant

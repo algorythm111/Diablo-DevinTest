@@ -86,7 +86,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         {
             foreach (var code in codes)
             {
-                Grid.FilterReset(Column.ParticipantsId, new[] { code });
+                Grid.FilterReset(Column.ParticipantsId, code);
                 var selected = Grid.SelectAllWhereEquals(Column.ParticipantsId, code);
                 if (selected == 0)
                 {

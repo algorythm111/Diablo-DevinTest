@@ -20,7 +20,7 @@ namespace EM.Tests.UI.Model.Portal.Documents
              : base(driver, TimeSpan.FromSeconds(30))
         {
         }
-        public string NoDataMessage { get { return noDataMessage.Text; } }
+        public string NoDataMessage => noDataMessage.Text;
 
         protected override void ExecuteLoad()
         {

@@ -91,11 +91,10 @@ namespace EM.Tests.UI.Model.Diablo
 
             public void BeginChat() => ClickCtrlOk();
 
-            protected override void WaitForClose(int timeoutInSeconds)
+            protected override void WaitForClose(int timeoutInSeconds = 30)
             {
                 new WebDriverWait(driver, TimeSpan.FromSeconds(timeoutInSeconds)).Until(e => !netsuiteCaseId.IsDisplayed());
             }
-
         }
     }
 }

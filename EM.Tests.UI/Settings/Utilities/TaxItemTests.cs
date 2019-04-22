@@ -50,7 +50,7 @@ namespace EM.Tests.UI.Settings.Utilities
 
             // Create TaxItem
             var taxItem = TaxItemFactory.CreateTaxItem(country, state, GetNextName()).AddRate(taxRateAsOf, rate, salaryLimmit);
-            taxItem.RoundingRule = BusinessLogic.Plans.Enums.RoundingRule.Standard54;
+            taxItem.RoundingRule = RoundingRule.Standard54;
             taxItem.Id = TestTemporaryEntities.CreateTaxItem(taxItem);
 
             // Add TaxItem to transactions
@@ -66,7 +66,7 @@ namespace EM.Tests.UI.Settings.Utilities
             plan.PlanName = GetNextName();
             foreach (var d in plan.FairMarketValueDefinitions)
             {
-                d.PriceDay = BusinessLogic.Plans.Enums.PriceDay.TransactionDay;
+                d.PriceDay = PriceDay.TransactionDay;
             }
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -76,14 +76,13 @@ namespace EM.Tests.UI.Settings.Utilities
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, vestId, null, awardDate);
             award.AwardNumber = GetNextName();
+            award.SetSharesGranted(sharesGranted);
             if (award is RestrictedAward)
             {
-                ((RestrictedAward)award).SharesGranted = sharesGranted;
                 ((RestrictedAward)award).MarketPriceAtAward = 1;
             }
             else if (award is StockOption)
             {
-                ((StockOption)award).SharesGranted = sharesGranted;
                 ((StockOption)award).GrantPrice = 1;
             }
             if (award is ISO)
@@ -142,7 +141,7 @@ namespace EM.Tests.UI.Settings.Utilities
 
             // Open the tax item profile and set the tax withholding limit
             var taxItemDetail = new TaxItemDetail(Driver, taxItem.Id, SecuredPage);
-            taxItemDetail.Load().AddNewItem(new DateTime(2000, 1, 1), TaxItemDetail.TaxType.Rate, taxRate, taxWithholdingLimit);
+            taxItemDetail.Load().AddNewItem(new DateTime(2000, 1, 1), TaxType.Rate, taxRate, taxWithholdingLimit);
             TaxItemDetailsActions.Save();
 
             // Open the participant details and set the YTD withholding amount
@@ -205,7 +204,7 @@ namespace EM.Tests.UI.Settings.Utilities
                 ApiClient.ProcessRestrictedAwardEvent(TaxEventType.VestWithRelease, award.Id, award.AwardNumber, award.VestingStopDate.Value.AddDays(1)).CheckSuccess();
                 var filter = new Dictionary<string, List<string>>()
                 {
-                    { "grantNumber", new [] { award.AwardNumber.ToString() }.ToList() }
+                    { "grantNumber", new [] { award.AwardNumber }.ToList() }
                 };
                 id = ApiClient.GetExercisesAndEvents(filter).Single().Id;
                 detailsType = TransactionDetailsType.RSEvent;

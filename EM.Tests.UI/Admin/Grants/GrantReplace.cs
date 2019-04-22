@@ -191,10 +191,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Create a grant
             int vestingTemplateId = ApiClient.GetVestingTemplates().First(t => t.ScheduleName == vestingTemplate).Id;
             var award = AwardFactory.CreateAward(awardType, equityHolderId, planId, vestingTemplateId, null, awardDate);
-            if (award is IStockOption)
-                ((IStockOption)award).SharesGranted = numSharesGranted;
-            else if (award is IRestrictedAward)
-                ((IRestrictedAward)award).SharesGranted = numSharesGranted;
+            award.SetSharesGranted(numSharesGranted);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open the Details page for the created grant
@@ -216,7 +213,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantsList.Load();
             GrantsList.Grid.FilterReset();
             GrantsList.FilterByParticipantId(equityHolder.EquityHolderCode);
-            GrantsList.Grid.SelectAllWhere(GrantsList.Column.GrantStatus, "Pending");
+            GrantsList.Grid.SelectAllWhere(Column.GrantStatus, "Pending");
             GrantsListActions.ActivateSelectedPendingAndConfirm();
 
             // Open the Details page for the original grant
@@ -328,11 +325,11 @@ namespace EM.Tests.UI.Admin.Grants
             GrantsList.Load();
             GrantsList.Grid.FilterReset();
             GrantsList.FilterByParticipantId(equityHolder.EquityHolderCode);
-            GrantsList.Grid.SelectAllWhere(GrantsList.Column.GrantStatus, "Pending");
+            GrantsList.Grid.SelectAllWhere(Column.GrantStatus, "Pending");
             GrantsListActions.ActivateSelectedPendingAndConfirm();
 
             // Open the Details page for the new grant and check the number of vested shares
-            GrantsList.OpenFirst(GrantsList.Column.GrantStatus, "Active");
+            GrantsList.OpenFirst(Column.GrantStatus, "Active");
             Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(numSharesVested));
 
             // Open the Details page for the original grant and check the number of vested shares
@@ -567,7 +564,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantsList.Load();
             GrantsList.Grid.FilterReset();
             GrantsList.FilterByParticipantId(equityHolder.EquityHolderCode);
-            GrantsList.Grid.SelectAllWhere(GrantsList.Column.GrantStatus, "Pending");
+            GrantsList.Grid.SelectAllWhere(Column.GrantStatus, "Pending");
             GrantsListActions.ActivateSelectedPendingAndConfirm();
 
             // Open the Details page for the new grant
@@ -629,13 +626,13 @@ namespace EM.Tests.UI.Admin.Grants
 
             var filter = new Dictionary<string, string[]>()
             {
-                { GrantsList.Column.GrantNumber, new [] { linkedReGrant.AwardNumber } },
-                { GrantsList.Column.ParticipantId, new [] { equityHolder.EquityHolderCode } },
+                { Column.GrantNumber, new [] { linkedReGrant.AwardNumber } },
+                { Column.ParticipantId, new [] { equityHolder.EquityHolderCode } },
             };
 
             GrantsList.Reload();
             GrantsList.Grid.FilterReset(filter);
-            var selected = GrantsList.Grid.SelectAllWhereEquals(GrantsList.Column.GrantNumber, linkedReGrant.AwardNumber);
+            var selected = GrantsList.Grid.SelectAllWhereEquals(Column.GrantNumber, linkedReGrant.AwardNumber);
             Assert.That(selected, Is.EqualTo(1));
             GrantsListActions.ActivateSelectedPendingAndConfirm();
 

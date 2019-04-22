@@ -122,14 +122,14 @@ namespace EM.Tests.UI.Settings.Accounting
             fiscalPeriod.Id = ApiClient.CreateFiscalPeriod(fiscalPeriod).CheckSuccess().CreatedIds.Single();
 
             FiscalPeriodSetup.Reload();
-            FiscalPeriodSetup.Grid.FilterReset(FiscalPeriodSetup.Column.Code, new[] { code });
+            FiscalPeriodSetup.Grid.FilterReset(FiscalPeriodSetup.Column.Code, code);
             Assert.That(FiscalPeriodSetup.Grid, Has.Count.EqualTo(1));
             var selected = FiscalPeriodSetup.Grid.SelectAllWhereEquals(FiscalPeriodSetup.Column.Code, code);
             Assert.That(selected, Is.EqualTo(1));
             FiscalPeriodSetup.DeleteSelectedAndConfirm();
 
             FiscalPeriodSetup.Reload();
-            FiscalPeriodSetup.Grid.FilterReset(FiscalPeriodSetup.Column.Code, new[] { code });
+            FiscalPeriodSetup.Grid.FilterReset(FiscalPeriodSetup.Column.Code, code);
             Assert.That(FiscalPeriodSetup.Grid, Has.Count.Zero);
         }
     }

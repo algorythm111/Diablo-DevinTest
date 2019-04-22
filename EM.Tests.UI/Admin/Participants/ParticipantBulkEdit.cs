@@ -68,7 +68,7 @@ namespace EM.Tests.UI.Admin.Participants
             var annualSalary = 150000;
 
             ParticipantsList.Reload();
-            ParticipantsList.Grid.FilterReset(Column.ParticipantId, new[] { code });
+            ParticipantsList.Grid.FilterReset(Column.ParticipantId, code);
             ParticipantsList.Grid.SelectAllWhere(Column.ParticipantId, code);
             var modal = ParticipantsListActions.BulkEdit();
             modal.EnterSaveAsOf(saveAsOfDate);
@@ -94,7 +94,7 @@ namespace EM.Tests.UI.Admin.Participants
             var saveAsOfDate = new DateTime(2018, 1, 5);
 
             ParticipantsList.Reload();
-            ParticipantsList.Grid.FilterReset(Column.ParticipantId, new[] { code });
+            ParticipantsList.Grid.FilterReset(Column.ParticipantId, code);
             ParticipantsList.Grid.SelectAllWhere(Column.ParticipantId, code);
 
             var modal = ParticipantsListActions.BulkEdit();

@@ -45,8 +45,6 @@ namespace EM.Tests.UI.Flows
 
         public List<string> AwardLabels { get; set; }
 
-        [Obsolete]
-        public int SharesGrantedAsInt { get { return int.Parse(SharesGranted); } }
         public decimal SharesGrantedAsDecimal => decimal.Parse(SharesGranted);
 
         public int PlanId { get; set; }
@@ -90,7 +88,7 @@ namespace EM.Tests.UI.Flows
             }
             else
             {
-                grantees.Grid.FilterReset(GrantsList.Column.ParticipantId, new[] { EquityHolderCode });
+                grantees.Grid.FilterReset(GrantsList.Column.ParticipantId, EquityHolderCode);
                 grantees.Grid.SelectWhere(EquityHolderCode, GrantsList.Column.ParticipantId);
             }
             return grantees.Next();

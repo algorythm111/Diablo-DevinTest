@@ -151,7 +151,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
                 return EnterShares(value.ToString());
             }
 
-            public bool SharesEnabled { get { return shares.Enabled; } }
+            public bool SharesEnabled => shares.Enabled;
             public bool SharesReadOnly => shares.IsReadOnly();
         }
     }

@@ -98,7 +98,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.DocumentLibrary
 
         public DocumentDetails Open(string code)
         {
-            Grid.FilterReset(Column.DocumentCode, new[] { code });
+            Grid.FilterReset(Column.DocumentCode, code);
             Grid.ClickRowWhere(Column.DocumentCode, code);
             return new DocumentDetails(driver).Load();
         }

@@ -71,9 +71,9 @@ namespace EM.Tests.UI.Settings.Company
             string brokerName = TestData.Broker.MerrillLynchTheFeldWeinsteinGroup;
 
             CompanyBrokers.Reload();
-            if (CompanyBrokers.Brokers.Where(x => x.BrokerName == brokerName).Count() == 1)
+            if (CompanyBrokers.Brokers.Count(x => x.BrokerName == brokerName) == 1)
             {
-                CompanyBrokers.Brokers.Where(x => x.BrokerName == brokerName).First().BrokerSelected = true;
+                CompanyBrokers.Brokers.First(x => x.BrokerName == brokerName).BrokerSelected = true;
                 CompanyBrokers.RemoveSelected();
                 CompanyBrokers.Actions.Save().Close();
                 CompanyBrokers.Reload();
@@ -115,9 +115,9 @@ namespace EM.Tests.UI.Settings.Company
             finally
             {
                 CompanyBrokers.Reload();
-                if (CompanyBrokers.Brokers.Where(x => x.BrokerName == brokerName).Count() == 1)
+                if (CompanyBrokers.Brokers.Count(x => x.BrokerName == brokerName) == 1)
                 {
-                    CompanyBrokers.Brokers.Where(x => x.BrokerName == brokerName).First().BrokerSelected = true;
+                    CompanyBrokers.Brokers.First(x => x.BrokerName == brokerName).BrokerSelected = true;
                     CompanyBrokers.RemoveSelected();
                     CompanyBrokers.Actions.Save().Close();
                 }
@@ -133,7 +133,7 @@ namespace EM.Tests.UI.Settings.Company
 
             CompanyBrokers.Reload();
 
-            if (CompanyBrokers.Brokers.Where(x => x.BrokerName == brokerName).Count() == 0)
+            if (!CompanyBrokers.Brokers.Any(x => x.BrokerName == brokerName))
             {
                 CompanyBrokers.AddRecordClick();
                 CompanyBrokers.SelectBroker(brokerName);

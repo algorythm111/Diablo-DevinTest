@@ -141,29 +141,33 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             return EnterMaxPerfFactor(value.ToString());
         }
 
-        public string PerformanceScheduleName { get { return performanceScheduleName.Value(); } }
+        public string PerformanceScheduleName => performanceScheduleName.Value();
         public string MinPerfFactor => minPerfFactor.Value();
         public string MaxPerfFactor => maxPerfFactor.Value();
-        public string TargetSharesGranted { get { return targetSharesGranted.Value(); } }
+        public string TargetSharesGranted => targetSharesGranted.Value();
+
         [Obsolete]
         public int TargetSharesGrantedAsInt => int.Parse(TargetSharesGranted);
         public decimal TargetSharesGrantedAsDecimal => decimal.Parse(TargetSharesGranted);
-        public string CancelledShares { get { return cancelledPerfSharesEarningless.Value(); } }
+        public string CancelledShares => cancelledPerfSharesEarningless.Value();
+
         [Obsolete]
         public int CancelledSharesAsInt => int.Parse(CancelledShares);
         public decimal CancelledSharesAsDecimal => decimal.Parse(CancelledShares);
-        public string IncrementalShares { get { return incrementalSharesBanked.Value(); } }
+        public string IncrementalShares => incrementalSharesBanked.Value();
+
         [Obsolete]
         public int IncrementalSharesAsInt => int.Parse(IncrementalShares);
         public decimal IncrementalSharesAsDecimal => decimal.Parse(IncrementalShares);
-        public string ActualSharesEarned { get { return actualSharesEarned.Value(); } }
+        public string ActualSharesEarned => actualSharesEarned.Value();
+
         [Obsolete]
         public int ActualSharesEarnedAsInt => int.Parse(ActualSharesEarned);
         public decimal ActualSharesEarnedAsDecimal => decimal.Parse(ActualSharesEarned);
-        public string GrantedDEU { get { return targetSharesDEU.Value(); } }
-        public string CancelledDEU { get { return cancelledSharesDEU.Value(); } }
-        public string IncrementalDEU { get { return incrementalSharesDEU.Value(); } }
-        public string ActualDEU { get { return actualSharesDEU.Value(); } }
+        public string GrantedDEU => targetSharesDEU.Value();
+        public string CancelledDEU => cancelledSharesDEU.Value();
+        public string IncrementalDEU => incrementalSharesDEU.Value();
+        public string ActualDEU => actualSharesDEU.Value();
 
         public IList<PerformanceCycleSegmentRow> CycleSegmentRows => CycleSegments.GetRows<PerformanceCycleSegmentRow>();
         public IList<PerformanceMetricSegmentRow> MetricSegmentRows => MetricSegments.GetRows<PerformanceMetricSegmentRow>();

@@ -7,6 +7,7 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Tests.UI.Factory;
 
 namespace EM.Tests.UI.Api
 {

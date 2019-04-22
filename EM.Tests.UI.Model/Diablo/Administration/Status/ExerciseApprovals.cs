@@ -25,7 +25,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status
 
         private ILoadableComponent parentPage;
 
-        public UiGrid Grid { get; private set; }
+        public UiGrid Grid { get; }
 
         public ExerciseApprovals(IWebDriver driver)
             : this(driver, null) { }

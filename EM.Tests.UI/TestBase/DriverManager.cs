@@ -248,12 +248,12 @@ namespace EM.Tests.UI.TestBase
         private static string ProgramFilesx86()
         {
             if (8 == IntPtr.Size
-                || (!String.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("PROCESSOR_ARCHITEW6432"))))
+                || (!String.IsNullOrEmpty(Environment.GetEnvironmentVariable("PROCESSOR_ARCHITEW6432"))))
             {
-                return System.Environment.GetEnvironmentVariable("ProgramFiles(x86)");
+                return Environment.GetEnvironmentVariable("ProgramFiles(x86)");
             }
 
-            return System.Environment.GetEnvironmentVariable("ProgramFiles");
+            return Environment.GetEnvironmentVariable("ProgramFiles");
         }
     }
 }

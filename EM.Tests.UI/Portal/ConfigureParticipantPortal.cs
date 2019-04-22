@@ -28,16 +28,12 @@ namespace EM.Tests.UI.Portal
 
         PortalTest Portal;
 
-        public ConfigureParticipantPortal()
-        {
-        }
-
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
             var companyRoleEntry = Db.Database.BS__EMS_COMPANY_ROLES.First(x => x.ROLEID == (int)LoginRole.StockOptionAdmin && x.COMPANYID == CompanyId);
             companyRoleEntry.USENEWUX = "Y"; // Use Diablo for the Stock Option Admin
-            var companyExtendedEntry = Db.Database.EMS_COMPANY_EXTENDED.FirstOrDefault(x => x.COMPANYID == CompanyId);
+            var companyExtendedEntry = Db.Database.EMS_COMPANY_EXTENDED.First(x => x.COMPANYID == CompanyId);
             companyExtendedEntry.PPTPORTALCHOICE = 2; // Use the new participant portal
             Db.Database.SaveChanges();
 
@@ -157,7 +153,7 @@ namespace EM.Tests.UI.Portal
             Assert.False(Portal.NavBar.SharesDisplayed);
         }
 
-        // Statments
+        // Statements
         // CustomDatesForStatements
         [Test]
         public void ParticipantPortalConfigShowCustomDatesForStatements()
@@ -293,7 +289,7 @@ namespace EM.Tests.UI.Portal
             Assert.False(Portal.Documents.ExerciseStatementDisplayed);
         }
 
-        // TaxStaments
+        // TaxStatements
 
         [Test]
         public void ParticipantPortalConfigEnableTax()

@@ -20,7 +20,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
         [Test]
         public void CreateSeedCapitalIssuance()
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var issueDate = DateTime.Today.AddMonths(-12);
@@ -96,7 +96,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
         [TestCase(SecurityType.Safe)]
         public void UpdateSeedCapitalIssuance(SecurityType securityType)
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var issueDate = DateTime.Today.AddMonths(-12);
@@ -171,7 +171,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
         [TestCase(SecurityType.Safe)]
         public void ActivateSeedCapitalIssuance(SecurityType securityType)
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, securityType, TestData.SecurityId.AwardShares, GetNextName());
@@ -200,7 +200,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
         [TestCase(SecurityType.Safe)]
         public void SeedCapitalConvertToStock(SecurityType securityType)
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, securityType, TestData.SecurityId.AwardShares, GetNextName());
@@ -261,7 +261,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
         [TestCase(SecurityType.Safe, true)]
         public void DeleteSeedCapitalIssuance(SecurityType securityType, bool activate)
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, securityType, TestData.SecurityId.AwardShares, GetNextName());
@@ -297,7 +297,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
         [TestCase(SecurityType.Safe)]
         public void DeletingConvertedSeedCapitalIssuance(SecurityType securityType)
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, securityType, TestData.SecurityId.AwardShares, GetNextName());
@@ -336,7 +336,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
         [TestCase(SecurityType.Safe)]
         public void ReverseSeedCapitalConversion(SecurityType securityType)
         {
-            var seedCapitalEnabled = DbHelper.GetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, securityType, TestData.SecurityId.AwardShares, GetNextName());

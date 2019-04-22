@@ -140,7 +140,7 @@ namespace EM.Tests.UI.Portal
             }
 
             var step2 = portal.ExerciseWizard.Load().SelectGrant(awardNumber).Next();
-            var shares = step2.ExercisableAsInt;
+            var shares = step2.ExercisableAsDecimal;
             step2.EnterSharesToExercise(shares / 2);
             var step3 = step2.Next();
 
@@ -353,7 +353,7 @@ namespace EM.Tests.UI.Portal
 
             // Exercise some shares
             var step2 = portal.ExerciseWizard.Load().SelectGrant(grantNumber).Next();
-            var shares = step2.ExercisableAsInt;
+            var shares = step2.ExercisableAsDecimal;
             step2.EnterSharesToExercise(shares / 2);
             var step3 = step2.Next();
             step3.SelectOtherExerciseElection();

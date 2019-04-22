@@ -128,7 +128,7 @@ namespace EM.Tests.UI.Factory
                 VestingTemplateId = vestingTemplateId ?? TestData.VestingTemplateId.Cliff,
                 SharesGranted = 100,
                 MarketPriceAtAward = 100,
-                DividendEquivalentType = BusinessLogic.Awards.Enums.DividendEquivalentType.EitherCashOrStock, // added 3/1/2018
+                DividendEquivalentType = DividendEquivalentType.EitherCashOrStock, // added 3/1/2018
             };
         }
 

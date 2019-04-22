@@ -150,7 +150,7 @@ namespace EM.Tests.UI.Portal
             ProcessPerformanceEvents.EnterFromVestBeginDate(DateTime.Today.AddYears(-50));
             ProcessPerformanceEvents.EnterToVestBeginDate(DateTime.Today.AddYears(50));
             ProcessPerformanceEvents.ViewRecords();
-            ProcessPerformanceEvents.Grid.FilterReset(ProcessPerformanceEventsColumn.GrantNumber, new[] { award.AwardNumber });
+            ProcessPerformanceEvents.Grid.FilterReset(ProcessPerformanceEvents.Column.GrantNumber, award.AwardNumber);
             ProcessPerformanceEvents.Grid.SelectRow(0);
             ProcessPerformanceEvents.Actions.ProcessSelectedAndConfirm();
 

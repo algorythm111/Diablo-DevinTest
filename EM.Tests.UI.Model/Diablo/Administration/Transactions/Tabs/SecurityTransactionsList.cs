@@ -72,28 +72,28 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
 
         public SecurityTransactionsList FilterByParticipant(string equityHolderCode)
         {
-            Grid.FilterReset(Column.ParticipantId, new[] { equityHolderCode });
+            Grid.FilterReset(Column.ParticipantId, equityHolderCode);
             return this;
         }
 
         public SecurityTransactionsList FilterByParticipantAndType(string equityHolderCode, IssueType issueType)
         {
-            Grid.FilterReset(Column.ParticipantId, new[] { equityHolderCode });
-            Grid.FilterBy(Column.IssueType, new[] { issueType.GetDescription() });
+            Grid.FilterReset(Column.ParticipantId, equityHolderCode);
+            Grid.FilterBy(Column.IssueType, issueType.GetDescription());
             return this;
         }
 
         public SecurityTransactionsList FilterByParticipantAndTypeAndStatus(string equityHolderCode, IssueType issueType, IssueStatus status)
         {
-            Grid.FilterReset(Column.ParticipantId, new[] { equityHolderCode });
-            Grid.FilterBy(Column.IssueType, new[] { issueType.GetDescription() });
-            Grid.FilterBy(Column.Status, new[] { status.GetDescription() });
+            Grid.FilterReset(Column.ParticipantId, equityHolderCode);
+            Grid.FilterBy(Column.IssueType, issueType.GetDescription());
+            Grid.FilterBy(Column.Status, status.GetDescription());
             return this;
         }
 
         public SecurityTransactionDetails FilterByAndOpen(string columnName, string value)
         {
-            Grid.FilterReset(columnName, new[] { value });
+            Grid.FilterReset(columnName, value);
             Grid.ClickRowWhere(columnName, value);
             return new SecurityTransactionDetails(driver).Load();
         }

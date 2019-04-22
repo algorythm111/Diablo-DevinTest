@@ -44,7 +44,7 @@ namespace EM.Tests.UI.Settings.Accounting
 
             var filter = new Dictionary<string, string[]>()
             {
-                { EstimatedForfeitures.Column.ExperienceGroup, new [] { experienceGroup == null ? "--ALL--" : experienceGroup } },
+                { EstimatedForfeitures.Column.ExperienceGroup, new [] { experienceGroup ?? "--ALL--" } },
                 { EstimatedForfeitures.Column.ForfeitureRate, new [] { forfeitureRate.ToString() } },
             };
 

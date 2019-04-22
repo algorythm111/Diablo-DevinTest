@@ -19,7 +19,7 @@ namespace EM.Tests.UI.Settings.Securities
     {
         private SecurityDetailPrices securityDetailsPrices;
         private SecurityDetailBlackoutPeriods securityDetailsBlackoutPeriods;
-        private EM.BusinessLogic.Securities.Security security;
+        private Security security;
 
         [OneTimeSetUp]
         public void OneTimeSetUp()

@@ -51,9 +51,9 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             {
                 Assert.That(reportData.Rows[0].StringField("GRANTCODE1"), Is.EqualTo("true"));
                 for (int i = 1; i < grantCodes.Count(); i++)
-                    Assert.That(reportData.Rows[0].StringField("GRANTCODE" + (i + 1).ToString()), Is.EqualTo(grantCodes[i]));
+                    Assert.That(reportData.Rows[0].StringField("GRANTCODE" + (i + 1)), Is.EqualTo(grantCodes[i]));
                 for (int i = 0; i < 10; i++)
-                    Assert.That(reportData.Rows[0].StringField("USERCODE" + (i + 1).ToString()), Is.EqualTo(participantCodes[i]));
+                    Assert.That(reportData.Rows[0].StringField("USERCODE" + (i + 1)), Is.EqualTo(participantCodes[i]));
             }
         }
     }

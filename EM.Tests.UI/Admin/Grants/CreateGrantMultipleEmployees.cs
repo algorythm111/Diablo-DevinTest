@@ -78,7 +78,7 @@ namespace EM.Tests.UI.Admin.Grants
         public void CreateGrantForGroupEnsurePrice(AwardType awardType)
         {
             var page = NewGrantParticipant.Load();
-            page.Grid.FilterReset(NewGrantParticipant.Column.ParticipantId, new[] { equityHolderBaseName });
+            page.Grid.FilterReset(NewGrantParticipant.Column.ParticipantId, equityHolderBaseName);
             var selected = page.Grid.SelectAllWhere(NewGrantParticipant.Column.ParticipantId, equityHolderBaseName);
             Assert.That(selected, Is.EqualTo(equityHolderCodes.Length));
             var basic = page.Next();

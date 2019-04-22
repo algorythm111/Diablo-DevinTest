@@ -230,13 +230,13 @@ namespace EM.Tests.UI.Settings.Plans
             var comment = "ListPageShowsCurrentDateSharesEvenWithFutureDateShares_TC26784";
 
             var grid = PlansList.Load().Grid;
-            grid.FilterBy(PlansColumns.PlanName, Plan.PlanName);
-            var shares = grid.GetRow(0)[PlansColumns.CurrentReserveShares];
+            grid.FilterBy(PlansList.Column.PlanName, Plan.PlanName);
+            var shares = grid.GetRow(0)[PlansList.Column.CurrentReserveShares];
             PlansList.OpenPlan(Plan.PlanName).AddReserveShares(date, rshares, comment);
             PlanDetailsActions.SaveAndExit();
 
-            grid.FilterBy(PlansColumns.PlanName, Plan.PlanName);
-            var observedShares = grid.GetRow(0)[PlansColumns.CurrentReserveShares];
+            grid.FilterBy(PlansList.Column.PlanName, Plan.PlanName);
+            var observedShares = grid.GetRow(0)[PlansList.Column.CurrentReserveShares];
             Assert.That(observedShares, Is.EqualTo(shares));
         }
 

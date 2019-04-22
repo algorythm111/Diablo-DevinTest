@@ -26,20 +26,11 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             this.element = element;
         }
 
-        public IWebElement WrappedElement
-        {
-            get { return this.element; }
-        }
+        public IWebElement WrappedElement => this.element;
 
-        public string LabelText
-        {
-            get { return element.FindElement(labelLocator).Text; }
-        }
+        public string LabelText => element.FindElement(labelLocator).Text;
 
-        public bool Selected
-        {
-            get { return element.Selected; }
-        }
+        public bool Selected => element.Selected;
 
         public void Select()
         {

@@ -84,7 +84,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
             */
 
             Alert.WaitSpinning(driver);
-            DiabloHelper.WaitForDiabloSpinner(driver);
+            driver.WaitForDiabloSpinner();
         }
 
         public TransactionDetails Delete()

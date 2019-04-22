@@ -79,7 +79,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
                 return false;
             }
 
-            if (DiabloHelper.HasPendingRequests(driver))
+            if (driver.HasPendingRequests())
             {
                 UnableToLoadMessage = "[CorporateTaxEntities] HasPendingRequests";
                 return false;

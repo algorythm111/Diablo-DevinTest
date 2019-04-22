@@ -63,8 +63,7 @@ namespace EM.Tests.UI.Settings.Plans
             PlanDetailsActions.Save();
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneMonth, performanceCycleParameter.Id);
-            if (award is StockOption) ((StockOption)award).SharesGranted = sharesGranted;
-            if (award is RestrictedAward) ((RestrictedAward)award).SharesGranted = sharesGranted;
+            award.SetSharesGranted(sharesGranted);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             var reportLauncherPage = ReportsManager.Load(ReportsEnum.PlanShareReserveHistory);

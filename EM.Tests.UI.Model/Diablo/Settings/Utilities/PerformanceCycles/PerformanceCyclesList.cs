@@ -74,7 +74,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.PerformanceCycles
 
         public PerformanceCyclesDetails FilterAndOpen(string columnName, string value)
         {
-            Grid.FilterReset(columnName, new[] { value });
+            Grid.FilterReset(columnName, value);
             Grid.ClickRowWhere(columnName, value);
             return new PerformanceCyclesDetails(driver).Load();
         }
@@ -94,7 +94,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.PerformanceCycles
 
         public PerformanceCyclesDetails Open(string scheduleName)
         {
-            Grid.FilterReset(Column.ScheduleName, new[] { scheduleName });
+            Grid.FilterReset(Column.ScheduleName, scheduleName);
             Grid.ClickRowWhere(Column.ScheduleName, scheduleName);
             return new PerformanceCyclesDetails(driver).Load();
         }

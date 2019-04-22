@@ -61,7 +61,7 @@ namespace EM.Tests.UI.Settings.Utilities
             NewLookup.EnterLookupValue(testValue);
             var list = LookupDetailsActions.SaveAndExit();
             list.SelectCategory(LookupCategories.Districts);
-            list.Grid.FilterReset("LOOKUP VALUE", new[] { testValue });
+            list.Grid.FilterReset("LOOKUP VALUE", testValue);
             Assert.That(list.Grid.Count, Is.EqualTo(1));
         }
 

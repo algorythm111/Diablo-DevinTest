@@ -51,14 +51,15 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public bool IsIsoNonComplience => isoNonComplience.IsDisplayed();
         public string IsoNonComplienceMessage => isoNonComplience.Value();
 
-        public string IdNumber { get { return idnumber.Value(); } }
-        public string Shares { get { return sharesgranted.Value(); } }
+        public string IdNumber => idnumber.Value();
+        public string Shares => sharesgranted.Value();
+
         [Obsolete]
         public int SharesAsInt => int.Parse(Shares);
         public decimal SharesAsDecimal => decimal.Parse(Shares);
-        public string VestingStartDate { get { return vestingstartdate.Value(); } }
+        public string VestingStartDate => vestingstartdate.Value();
         public DateTime VestingStartDateAsDateTime => DiabloHelper.ParseDate(VestingStartDate);
-        public string TotalShares { get { return totalShares.Value(); } }
+        public string TotalShares => totalShares.Value();
         public decimal TotalSharesAsDecimal => decimal.Parse(TotalShares);
 
         public CheckboxElement GaapModification => new CheckboxElement(gaapmodification);
@@ -132,13 +133,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
                 this.container = container;
             }
 
-            public string SegmentNumber { get { return segmentNumber.Value(); } }
-            public string Shares { get { return shares.Value(); } }
+            public string SegmentNumber => segmentNumber.Value();
+            public string Shares => shares.Value();
+
             [Obsolete]
             public int SharesAsInt => int.Parse(Shares);
             public decimal SharesAsDecimal => decimal.Parse(Shares);
-            public string Date { get { return date.Value(); } }
-            public DateTime VestDateAsDateTime { get { return DiabloHelper.ParseDate(Date); } }
+            public string Date => date.Value();
+            public DateTime VestDateAsDateTime => DiabloHelper.ParseDate(Date);
 
             public Segment EnterShares(string value)
             {
@@ -167,8 +169,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
                 delete.Click();
             }
 
-            public bool SharesEnabled { get { return shares.Enabled; } }
-            public bool DateEnabled { get { return date.Enabled; } }
+            public bool SharesEnabled => shares.Enabled;
+            public bool DateEnabled => date.Enabled;
         }
     }
 }

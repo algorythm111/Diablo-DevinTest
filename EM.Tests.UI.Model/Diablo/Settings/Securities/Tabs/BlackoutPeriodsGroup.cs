@@ -59,65 +59,29 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
             return new SecurityDetailBlackoutPeriods(driver).Load();
         }
 
-        public CheckboxElement IgnoreInsiders
-        {
-            get { return new CheckboxElement(ignoreTerminationNonSection16Insiders); }
-        }
+        public CheckboxElement IgnoreInsiders => new CheckboxElement(ignoreTerminationNonSection16Insiders);
 
-        public CheckboxElement TransactionTypedAll
-        {
-            get { return new CheckboxElement(tranTypesAll); }
-        }
+        public CheckboxElement TransactionTypedAll => new CheckboxElement(tranTypesAll);
 
-        public CheckboxElement SellAll
-        {
-            get { return new CheckboxElement(sellAll); }
-        }
+        public CheckboxElement SellAll => new CheckboxElement(sellAll);
 
-        public CheckboxElement SellRemaining
-        {
-            get { return new CheckboxElement(sellRemaining); }
-        }
+        public CheckboxElement SellRemaining => new CheckboxElement(sellRemaining);
 
-        public CheckboxElement SellToCover
-        {
-            get { return new CheckboxElement(sellToCover); }
-        }
+        public CheckboxElement SellToCover => new CheckboxElement(sellToCover);
 
-        public CheckboxElement StockSwap
-        {
-            get { return new CheckboxElement(stockSwap); }
-        }
+        public CheckboxElement StockSwap => new CheckboxElement(stockSwap);
 
-        public CheckboxElement WithholdToCover
-        {
-            get { return new CheckboxElement(withholdToCover); }
-        }
+        public CheckboxElement WithholdToCover => new CheckboxElement(withholdToCover);
 
-        public CheckboxElement Cash
-        {
-            get { return new CheckboxElement(cash); }
-        }
+        public CheckboxElement Cash => new CheckboxElement(cash);
 
-        public CheckboxElement Account
-        {
-            get { return new CheckboxElement(account); }
-        }
+        public CheckboxElement Account => new CheckboxElement(account);
 
-        public CheckboxElement Payroll
-        {
-            get { return new CheckboxElement(payroll); }
-        }
+        public CheckboxElement Payroll => new CheckboxElement(payroll);
 
-        public CheckboxElement Loan
-        {
-            get { return new CheckboxElement(loan); }
-        }
+        public CheckboxElement Loan => new CheckboxElement(loan);
 
-        public CheckboxElement AllEquityHolders
-        {
-            get { return new CheckboxElement(allEquityHolders); }
-        }
+        public CheckboxElement AllEquityHolders => new CheckboxElement(allEquityHolders);
 
         public BlackoutPeriodsEholders DeselectAllEquityHolders()
         {

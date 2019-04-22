@@ -97,7 +97,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
 
 #pragma warning restore 649
 
-        public NewGrantDetailsPageL(IWebDriver driver)
+        protected NewGrantDetailsPageL(IWebDriver driver)
             : base(driver, TimeSpan.FromSeconds(30))
         {
         }
@@ -147,37 +147,37 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
         }
 
         // Displayed
-        public bool IsGrantPackageCodeDisplayed { get { return grantPackageCode.IsDisplayed(); } }
-        public bool IsGrantActionSetupDisplayed { get { return grantActionSetup.IsDisplayed(); } }
-        public bool IsSpecialInstructionsDisplayed { get { return specialInstructions.IsDisplayed(); } }
-        public bool IsAwardLabelsDisplayed { get { return awardLabels.IsDisplayed(); } }
-        public bool IsMaximumPerfFactorPercentDisplayed { get { return maximumPerformanceFactor.IsDisplayed(); } }
-        public bool IsMinimumPerfFactorPercentDisplayed { get { return minimumPerformanceFactor.IsDisplayed(); } }
-        public bool IsMetricNameDisplayed { get { return metricName.IsDisplayed(); } }
-        public bool IsPerformanceCycleDisplayed { get { return performanceCycleForBanking.IsDisplayed(); } }
-        public bool IsPerformanceAwardTypeDisplayed { get { return performanceAwardType.IsDisplayed(); } }
-        public bool IsTargetSharesDisplayed { get { return targetShares.IsDisplayed(); } }
-        public bool IsPerformanceTreatmentTypeDisplayed { get { return performanceTreatmentType.IsDisplayed(); } }
-        public bool IsSharesGrantedDisplayed { get { return sharesGranted.IsDisplayed(); } }
-        public bool IsGrantPriceDisplayed { get { return grantPrice.IsDisplayed(); } }
-        public bool IsMarketPriceAtAwardDisplayed { get { return marketPriceAtAward.IsDisplayed(); } }
-        public bool IsLoadMarketPriceDisplayed { get { return LoadMarketPrice.IsDisplayed(); } }
-        public bool IsPurchasePriceDisplayed { get { return purchasePrice.IsDisplayed(); } }
-        public bool IsDeferCertificateUntilPurchaseLabelDisplayed { get { return DeferCertificateUntilPurchaseLabel.IsDisplayed(); } }
-        public bool IsReleaseDateAfterDeferralDisplayed { get { return releaseDateAfterDeferral.IsDisplayed(); } }
-        public bool IsReleaseAtTerminationDisplayed { get { return releaseAtTermination.IsDisplayed(); } }
+        public bool IsGrantPackageCodeDisplayed => grantPackageCode.IsDisplayed();
+        public bool IsGrantActionSetupDisplayed => grantActionSetup.IsDisplayed();
+        public bool IsSpecialInstructionsDisplayed => specialInstructions.IsDisplayed();
+        public bool IsAwardLabelsDisplayed => awardLabels.IsDisplayed();
+        public bool IsMaximumPerfFactorPercentDisplayed => maximumPerformanceFactor.IsDisplayed();
+        public bool IsMinimumPerfFactorPercentDisplayed => minimumPerformanceFactor.IsDisplayed();
+        public bool IsMetricNameDisplayed => metricName.IsDisplayed();
+        public bool IsPerformanceCycleDisplayed => performanceCycleForBanking.IsDisplayed();
+        public bool IsPerformanceAwardTypeDisplayed => performanceAwardType.IsDisplayed();
+        public bool IsTargetSharesDisplayed => targetShares.IsDisplayed();
+        public bool IsPerformanceTreatmentTypeDisplayed => performanceTreatmentType.IsDisplayed();
+        public bool IsSharesGrantedDisplayed => sharesGranted.IsDisplayed();
+        public bool IsGrantPriceDisplayed => grantPrice.IsDisplayed();
+        public bool IsMarketPriceAtAwardDisplayed => marketPriceAtAward.IsDisplayed();
+        public bool IsLoadMarketPriceDisplayed => LoadMarketPrice.IsDisplayed();
+        public bool IsPurchasePriceDisplayed => purchasePrice.IsDisplayed();
+        public bool IsDeferCertificateUntilPurchaseLabelDisplayed => DeferCertificateUntilPurchaseLabel.IsDisplayed();
+        public bool IsReleaseDateAfterDeferralDisplayed => releaseDateAfterDeferral.IsDisplayed();
+        public bool IsReleaseAtTerminationDisplayed => releaseAtTermination.IsDisplayed();
 
 
         // Getters
-        public string GrantDetailsText { get { return GrantDetailsTitle.Text; } }
-        public string SharesGrantedValue { get { return sharesGranted.Value(); } }
-        public string GrantPriceValue { get { return grantPrice.Value(); } }
-        public string GrantPackageCodeValue { get { return grantPackageCode.Value(); } }
-        public string GrantActionSetupValue { get { return grantActionSetup.Value(); } }
-        public string SpecialInstructionsValue { get { return specialInstructions.Value(); } }
-        public string AwardLabelsValue { get { return awardLabelsMultiselect.Value(); } }
-        public string GrantPrice { get { return grantPrice.Value(); } }
-        public decimal GrantPriceAsDecimal { get { return decimal.Parse(GrantPrice); } }
+        public string GrantDetailsText => GrantDetailsTitle.Text;
+        public string SharesGrantedValue => sharesGranted.Value();
+        public string GrantPriceValue => grantPrice.Value();
+        public string GrantPackageCodeValue => grantPackageCode.Value();
+        public string GrantActionSetupValue => grantActionSetup.Value();
+        public string SpecialInstructionsValue => specialInstructions.Value();
+        public string AwardLabelsValue => awardLabelsMultiselect.Value();
+        public string GrantPrice => grantPrice.Value();
+        public decimal GrantPriceAsDecimal => decimal.Parse(GrantPrice);
 
         // Setters
         public T EnterGrantPrice(string value)

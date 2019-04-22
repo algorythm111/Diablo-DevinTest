@@ -126,7 +126,7 @@ namespace EM.Tests.UI.Model.Components
                 {
                     isLoaded = this.EvaluateLoadedStatus();
 
-                    if (isLoaded && DiabloHelper.HasPendingRequests(driver))
+                    if (isLoaded && driver.HasPendingRequests())
                     {
                         SetUnableToLoadMessage("HasPendingRequests");
                         return false;

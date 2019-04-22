@@ -255,7 +255,7 @@ namespace EM.Tests.UI.Roles
             var reportName = ReportsEnum.NameAndAddress.Title();
 
             ReportsList.Load();
-            ReportsList.Grid.FilterReset(ReportsList.Column.ReportTitle.GetDescription(), new[] { reportName });
+            ReportsList.Grid.FilterReset(Column.ReportTitle.GetDescription(), reportName);
             Assert.That(ReportsList.Grid.Count, Is.EqualTo(0));
         }
 

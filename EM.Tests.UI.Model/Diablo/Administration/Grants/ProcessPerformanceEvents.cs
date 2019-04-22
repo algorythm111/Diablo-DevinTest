@@ -53,6 +53,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             public const string FactoredShares = "FACTORED SHARES";
             public const string TargetSharesGranted = "TARGET SHARES GRANTED";
             public const string CancelledShares = "CANCELLED SHARES";
+            public const string BeginDate = "BEGIN DATE";
+            public const string EndDate = "END DATE";
         }
 
         #region Elements
@@ -270,7 +272,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
 
         public UiGrid FilterByGrantNumber(string value)
         {
-            Grid.FilterReset(ProcessPerformanceEventsColumn.GrantNumber, value);
+            Grid.FilterReset(ProcessPerformanceEvents.Column.GrantNumber, value);
             return Grid;
         }
 
@@ -323,9 +325,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             Load();
             SetProcessingEventBasicDetails(eventType, performanceFactor, multiplier);
             // Filter by grant number
-            Grid.FilterReset(ProcessPerformanceEventsColumn.GrantNumber, awardNumber);
+            Grid.FilterReset(ProcessPerformanceEvents.Column.GrantNumber, awardNumber);
             // Select all metrics for cycle. In case, when you need select only defined metrics - please use another method (filter by metric)
-            var selected = Grid.SelectAllWhere(ProcessPerformanceEventsColumn.GrantNumber, awardNumber);
+            var selected = Grid.SelectAllWhere(ProcessPerformanceEvents.Column.GrantNumber, awardNumber);
             if (selected == 0) throw new AwardNotFoundException("No such grant: GRANT NUMBER = " + awardNumber);
             // After processing events - automatically redirected to Equity transactions page
             return Actions.ProcessSelectedAndConfirm();
@@ -338,8 +340,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
 
             if (!NoRecordsDisplayed)
             {
-                Grid.FilterReset(ProcessPerformanceEventsColumn.GrantNumber, new[] { awardNumber });
-                var grantNumbers = Grid.GetColumn(ProcessPerformanceEventsColumn.GrantNumber);
+                Grid.FilterReset(ProcessPerformanceEvents.Column.GrantNumber, awardNumber);
+                var grantNumbers = Grid.GetColumn(ProcessPerformanceEvents.Column.GrantNumber);
                 if (grantNumbers.Contains(awardNumber))
                 {
                     throw new InvalidOperationException("Grant processable: " + awardNumber);
@@ -351,8 +353,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
         private EquityTransactionsList ViewRecordsAndProcess(string awardNumber)
         {
             ViewRecords();
-            Grid.FilterReset(ProcessPerformanceEventsColumn.GrantNumber, new[] { awardNumber });
-            if (Grid.SelectAllWhereEquals(ProcessPerformanceEventsColumn.GrantNumber, awardNumber) == 0)
+            Grid.FilterReset(ProcessPerformanceEvents.Column.GrantNumber, awardNumber);
+            if (Grid.SelectAllWhereEquals(ProcessPerformanceEvents.Column.GrantNumber, awardNumber) == 0)
             {
                 throw new AwardNotFoundException("[ProcessPerformanceEvents] No such grant: GRANT NUMBER = " + awardNumber);
             }

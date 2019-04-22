@@ -747,7 +747,7 @@ namespace EM.Tests.UI.Admin.Participants
         {
             var year = 2017;
             var amount = 18953.57913m;
-            var roundedAmount = String.Format("{0:n}", amount);
+            var roundedAmount = $"{amount:n}";
 
             participantTaxWithholding.Load();
             Assume.That(participantTaxWithholding.TaxItems, Has.Count.GreaterThan(0));

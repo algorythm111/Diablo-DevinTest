@@ -220,7 +220,7 @@ namespace EM.Tests.UI.SelfTest
                 v.FinishTime
             })).ToList().OrderBy(x => new Tuple<int, int>(x.Agent, x.Worker));
 
-            var executionTimesOutput = executionTimes.Select(x => $"[\"Agent {x.Agent} / Worker {x.Worker}\", \"{x.Fixture}\", new Date(\"{x.StartTime.ToString("yyyy-MM-ddTHH:mm:ss.fff")}\"), new Date(\"{(x.FinishTime ?? DateTime.Now).ToString("yyyy-MM-ddTHH:mm:ss.fff")}\")],");
+            var executionTimesOutput = executionTimes.Select(x => $"[\"Agent {x.Agent} / Worker {x.Worker}\", \"{x.Fixture}\", new Date(\"{x.StartTime:yyyy-MM-ddTHH:mm:ss.fff}\"), new Date(\"{(x.FinishTime ?? DateTime.Now):yyyy-MM-ddTHH:mm:ss.fff}\")],");
 
             var outputHtml = @"
 <html><body>

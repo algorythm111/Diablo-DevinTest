@@ -690,8 +690,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         #endregion
 
         #region Getters
-        public string Name { get { return participant.Value(); } }
-        public string ParticipantId { get { return participantId.Value(); } }
+        public string Name => participant.Value();
+        public string ParticipantId => participantId.Value();
+
         public string GrantNumber
         {
             get
@@ -701,77 +702,77 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
                 return n;
             }
         }
-        public string Prefix { get { return grantNumberPrefix.Value(); } }
-        public string Suffix { get { return grantNumberSuffix.Value(); } }
+        public string Prefix => grantNumberPrefix.Value();
+        public string Suffix => grantNumberSuffix.Value();
 
-        public string GrantType { get { return grantType.Value(); } }
+        public string GrantType => grantType.Value();
         public AwardType AwardType => GrantType.GetValueFromDescription<AwardType>();
-        public string GrantDate { get { return grantDate.Value(); } }
-        public DateTime GrantDateAsDateTime { get { return DiabloHelper.ParseDate(GrantDate); } }
-        public string GrantPrice { get { return grantPrice.Value(); } }
-        public decimal GrantPriceAsDecimal { get { return decimal.Parse(GrantPrice); } }
-        public string PurchasePrice { get { return purchasePrice.Value(); } }
-        public string MarketPriceAtGrant { get { return marketPriceAtGrant.Value(); } }
-        public decimal MarketPriceAtGrantAsDecimal { get { return decimal.Parse(MarketPriceAtGrant); } }
+        public string GrantDate => grantDate.Value();
+        public DateTime GrantDateAsDateTime => DiabloHelper.ParseDate(GrantDate);
+        public string GrantPrice => grantPrice.Value();
+        public decimal GrantPriceAsDecimal => decimal.Parse(GrantPrice);
+        public string PurchasePrice => purchasePrice.Value();
+        public string MarketPriceAtGrant => marketPriceAtGrant.Value();
+        public decimal MarketPriceAtGrantAsDecimal => decimal.Parse(MarketPriceAtGrant);
 
-        public string SharesGranted { get { return sharesGranted.Value(); } }
+        public string SharesGranted => sharesGranted.Value();
         public decimal SharesGrantedAsDecimal => decimal.Parse(SharesGranted);
-        public string SharesGrantedAndOriginalSharesGranted { get { return sharesAndOriginalGranted.Value(); } }
+        public string SharesGrantedAndOriginalSharesGranted => sharesAndOriginalGranted.Value();
         public IList<decimal> SharesGrantedAndOriginalSharesGrantedAsDecimals => SharesGrantedAndOriginalSharesGranted.Split('/').Select(s => decimal.Parse(s.Trim(), AllowThousands | AllowDecimalPoint)).ToList();
-        public string SharesGrantedLabel { get { return sharesGrantedLabel.Value(); } }
+        public string SharesGrantedLabel => sharesGrantedLabel.Value();
         public string Plan => plan.Value();
         public int PlanId => new SelectElement(plan).SelectedOption.GetAttribute("value").Replace("number:", "").ToInt();
         public bool VestingTemplateEnabled => vestingTemplate.Enabled;
-        public string VestingTemplate { get { return vestingTemplate.Value(); } }
-        public string ExercisableShares { get { return exercisableShares.Value(); } }
+        public string VestingTemplate => vestingTemplate.Value();
+        public string ExercisableShares => exercisableShares.Value();
         public decimal ExercisableSharesAsDecimal => decimal.Parse(ExercisableShares);
-        public string CancelledShares { get { return cancelledShares.Value(); } }
+        public string CancelledShares => cancelledShares.Value();
         public decimal CancelledSharesAsDecimal => decimal.Parse(CancelledShares);
-        public string VestedDeferred { get { return vestedDeferred.Value(); } }
+        public string VestedDeferred => vestedDeferred.Value();
         public decimal VestedDeferredAsDecimal => decimal.Parse(VestedDeferred);
         public string VestedExercised => vestedExercised.Value();
         public decimal VestedExercisedAsDecimal => decimal.Parse(VestedExercised);
         public string UnvestedExercised => unvestedExercised.Value();
         public decimal UnvestedExercisedAsDecimal => decimal.Parse(UnvestedExercised);
-        public string GrantStatus { get { return grantStatus.Value(); } }
+        public string GrantStatus => grantStatus.Value();
         public GrantStatus GrantStatusAsEnum => GrantStatus.GetValueFromDescription<GrantStatus>();
-        public string OutstandingShares { get { return shareBalance.Value(); } }
+        public string OutstandingShares => shareBalance.Value();
         public decimal OutstandingSharesAsDecimal => decimal.Parse(OutstandingShares);
-        public string VestedBalance { get { return vestedBalance.Value(); } }
+        public string VestedBalance => vestedBalance.Value();
         public string TotalExercised => totalExercised.Value();
         public decimal TotalExercisedAsDecimal => decimal.Parse(TotalExercised);
         /// <summary>
         /// VESTED
         /// </summary>
         public decimal VestedBalanceAsDecimal => decimal.Parse(VestedBalance);
-        public string VestedReleased { get { return vestedReleased.Value(); } }
+        public string VestedReleased => vestedReleased.Value();
         public decimal VestedReleasedAsDecimal => decimal.Parse(VestedReleased, AllowThousands | AllowDecimalPoint);
         public string DeuType => deuType.Value();
         public DividendEquivalentType DeuTypeAsEnum => DeuType.GetValueFromDescription<DividendEquivalentType>();
-        public string PerformanceType { get { return performanceType.Value(); } }
+        public string PerformanceType => performanceType.Value();
         public PerformanceTreatmentType PerformanceTypeAsEnum => PerformanceType.GetValueFromDescription<PerformanceTreatmentType>();
-        public string PerformanceCycle { get { return performanceSched.Value(); } }
-        public bool PerformanceCycleEnabled { get { return performanceSched.Enabled; } }
+        public string PerformanceCycle => performanceSched.Value();
+        public bool PerformanceCycleEnabled => performanceSched.Enabled;
         public List<string> PerformanceCycles => new SelectElement(performanceSched).Options.Select(e => e.Text).ToList();
-        public string VestingStartDate { get { return vestingStartDate.Value(); } }
+        public string VestingStartDate => vestingStartDate.Value();
         public DateTime VestingStartDateAsDateTime => DiabloHelper.ParseDate(VestingStartDate);
 
-        public string SysEntryDate { get { return sysEntryDate.Value(); } }
-        public string AccountingCreateDate { get { return accountingCreateDate.Value(); } }
+        public string SysEntryDate => sysEntryDate.Value();
+        public string AccountingCreateDate => accountingCreateDate.Value();
         public DateTime AccountingCreateDateAsDateTime => DiabloHelper.ParseDate(AccountingCreateDate);
         public string RetirementEligibilityDate => retEligDate.Value();
-        public DateTime RetirementEligibilityDateAsDateTime { get { return DiabloHelper.ParseDate(RetirementEligibilityDate); } }
-        public string OptionExpirationDate { get { return optExpirationDate.Value(); } }
-        public DateTime OptionExpirationDateAsDateTime { get { return DiabloHelper.ParseDate(OptionExpirationDate); } }
-        public string TerminationDate { get { return termDate.Value(); } }
-        public string ExerciseExpirationDate { get { return exerExpirationDate.Value(); } }
-        public DateTime ExerciseExpirationDateAsDateTime { get { return DiabloHelper.ParseDate(ExerciseExpirationDate); } }
-        public string LinkedCancelledGrant { get { return linkedCancelledGrant.Value(); } }
-        public string LinkedReGrant { get { return linkedReGrant.Value(); } }
-        public string AccountingMethod { get { return accountingMethod.Value(); } }
-        public string AmortizeExpenseFrom { get { return amortizeExpenseFrom.Value(); } }
+        public DateTime RetirementEligibilityDateAsDateTime => DiabloHelper.ParseDate(RetirementEligibilityDate);
+        public string OptionExpirationDate => optExpirationDate.Value();
+        public DateTime OptionExpirationDateAsDateTime => DiabloHelper.ParseDate(OptionExpirationDate);
+        public string TerminationDate => termDate.Value();
+        public string ExerciseExpirationDate => exerExpirationDate.Value();
+        public DateTime ExerciseExpirationDateAsDateTime => DiabloHelper.ParseDate(ExerciseExpirationDate);
+        public string LinkedCancelledGrant => linkedCancelledGrant.Value();
+        public string LinkedReGrant => linkedReGrant.Value();
+        public string AccountingMethod => accountingMethod.Value();
+        public string AmortizeExpenseFrom => amortizeExpenseFrom.Value();
         public ExpenseStartType AmortizeExpenseFromAsEnum => AmortizeExpenseFrom.GetValueFromDescription<ExpenseStartType>();
-        public string SuspendVestProcessing { get { return suspendVestProcessing.Value(); } }
+        public string SuspendVestProcessing => suspendVestProcessing.Value();
         public string SuspenseEffectiveDate => suspenseEffectiveDate.Value();
         public string SuspenseReleaseDate => suspenseReleaseDate.Value();
 
@@ -1027,12 +1028,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 #pragma warning restore 649
             #endregion
 
-            private readonly ISearchContext context;
-
             public TaxEventItem(ISearchContext context)
                 : base(context)
             {
-                this.context = context;
             }
 
             public string TaxEvent => taxEvent.Value();

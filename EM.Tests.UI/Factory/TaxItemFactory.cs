@@ -1,10 +1,11 @@
-﻿using EM.BusinessLogic.Plans.Enums;
+﻿using System;
+using System.Collections.Generic;
+using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Taxes.Enums;
-using System;
-using System.Collections.Generic;
+using EM.Tests.UI.TestBase;
 
-namespace EM.Tests.UI.TestBase
+namespace EM.Tests.UI.Factory
 {
     public static class TaxItemFactory
     {

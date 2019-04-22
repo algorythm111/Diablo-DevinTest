@@ -202,7 +202,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         {
             ClickAddNewExpectedVestFactor();
             new Alert(driver).ExpectingSucccess().Load().Close();
-            DiabloHelper.WaitForDiabloSpinner(driver);
+            driver.WaitForDiabloSpinner();
         }
 
         /// <summary>

@@ -267,7 +267,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
         public ProcessRsEventsPage SelectByGrantNumber(string value)
         {
             Grid.FilterReset();
-            Grid.SelectWhere(value, ProcessRsEventsColumn.GrantNumber, "GRANT NUMBER");
+            Grid.SelectWhere(value, ProcessRsEventsPage.Column.GrantNumber, "GRANT NUMBER");
             return this;
         }
 
@@ -308,7 +308,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             Load();
             SelectEventType(eventType).EnterGrantNumber(grantNumber).ViewRecords();
             Grid.FilterReset();
-            Grid.SelectWhere(grantNumber, ProcessRsEventsColumn.GrantNumber, "GRANT NUMBER");
+            Grid.SelectWhere(grantNumber, ProcessRsEventsPage.Column.GrantNumber, "GRANT NUMBER");
             return Actions.ProcessSelectedAndConfirm();
         }
 

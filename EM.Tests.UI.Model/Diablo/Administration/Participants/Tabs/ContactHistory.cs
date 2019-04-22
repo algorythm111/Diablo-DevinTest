@@ -74,13 +74,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
 
 #pragma warning restore 649, 169
             #endregion
-
-            readonly IWebElement context;
-
             public Address(IWebElement context)
                 : base(context)
             {
-                this.context = context;
             }
 
             public string AsOf => addressAsOf.Value();

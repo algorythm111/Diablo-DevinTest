@@ -160,8 +160,8 @@ namespace EM.Tests.UI.Factory
             period.PurchasesAndContributions = new ESPPOfferingPeriodPurchaseContributions();
             period.PurchasesAndContributions.AggregateShareLimit = null;
             period.PurchasesAndContributions.DiscountRate = plan.DiscountRate ?? 2;
-            period.PurchasesAndContributions.OfferingShareLimit = plan.OfferingShareLimit ?? null;
-            period.PurchasesAndContributions.PurchaseShareLimit = plan.PurchasesShareLimit ?? null;
+            period.PurchasesAndContributions.OfferingShareLimit = plan.OfferingShareLimit;
+            period.PurchasesAndContributions.PurchaseShareLimit = plan.PurchasesShareLimit;
             period.PurchasesAndContributions.PurchaseTotalCashLimit = null;
             period.PurchasesAndContributions.SingleCashContributionLimit = null;
             period.PurchasesAndContributions.TerminationContributionTreatment = plan.TerminationContribType ?? TerminationContributionTreatment.Refund;

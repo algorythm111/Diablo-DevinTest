@@ -16,7 +16,7 @@ namespace EM.Tests.UI.Admin.Grants
     [Priority(2)]
     public class EditCsar : BaseDiabloTest
     {
-        GrantStatus grantStatus;
+        private readonly GrantStatus grantStatus;
 
         string today;
         string futureDate;

@@ -15,7 +15,7 @@ namespace EM.Tests.UI.Admin.Grants
     [TestFixture(GrantStatus.Pending)]
     public class EditIso : BaseDiabloTest
     {
-        GrantStatus grantStatus;
+        private readonly GrantStatus grantStatus;
         GrantDetailsProfile page;
 
         string today;

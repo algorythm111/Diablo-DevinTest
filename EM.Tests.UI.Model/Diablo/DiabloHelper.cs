@@ -337,7 +337,6 @@ namespace EM.Tests.UI.Model.Diablo
                             {
                                 AddTableColumnPreventingDuplicates(dataTable, field);
                             }
-                            continue;
                         }
                     }
                 }

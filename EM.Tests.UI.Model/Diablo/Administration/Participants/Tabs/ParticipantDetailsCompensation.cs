@@ -175,13 +175,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
 #pragma warning restore 649
             #endregion
 
-            private ISearchContext context;
             private IWebDriver driver;
 
             public Item(ISearchContext context, IWebDriver driver)
                 : base(context)
             {
-                this.context = context;
                 this.driver = driver;
             }
 
@@ -232,7 +230,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
 
                 new WebDriverWait(driver, TimeSpan.FromSeconds(30)).Until(d =>
                         !Alert.IsSpinningAlertDisplayed(driver) &&
-                        !DiabloHelper.HasPendingRequests(driver) &&
+                        !driver.HasPendingRequests() &&
                         Alert.IsSuccessAlertDisplayed(driver)
                     );
             }

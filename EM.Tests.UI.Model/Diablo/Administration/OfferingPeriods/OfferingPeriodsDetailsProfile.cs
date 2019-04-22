@@ -124,7 +124,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
                 return false;
             }
 
-            if (DiabloHelper.HasPendingRequests(driver))
+            if (driver.HasPendingRequests())
             {
                 UnableToLoadMessage = "[OfferingPeriodsDetailsProfile] HasPendingRequests";
                 return false;

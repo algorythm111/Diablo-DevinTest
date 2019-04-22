@@ -15,7 +15,7 @@ namespace EM.Tests.UI.Model.Portal
 {
     public class GrantDetails : BaseEmPage<GrantDetails>
     {
-        readonly static string FRAGMENT = "/grants/grant-details/{id}/o";
+        static readonly string FRAGMENT = "/grants/grant-details/{id}/o";
         readonly string id;
         readonly ILoadableComponent parentPage;
 

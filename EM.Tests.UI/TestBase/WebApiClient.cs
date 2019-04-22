@@ -2309,7 +2309,7 @@ namespace EM.Tests.UI.TestBase
                 GrantTypes = new List<AwardType> { AwardType.PSS, AwardType.PSU, AwardType.CPSU, AwardType.PNQ }
             });
 
-            if (model.Awards.Count == 0 || !model.Awards.All(a => a.AwardNumber == awardNumber))
+            if (model.Awards.Count == 0 || model.Awards.Any(a => a.AwardNumber != awardNumber))
                 throw new Exception($"Failed to process {eventType.GetDescription()} for the award {awardNumber}");
 
             ProcessPerformanceEvents(model, eventType, performanceFactor).CheckSuccess();
@@ -2402,7 +2402,7 @@ namespace EM.Tests.UI.TestBase
             var accounts = GetUserAccountDetails(filter);
             if (accounts.Count != 1)
             {
-                throw new WebApiClient.Exception("equityholderCode: " + equityholderCode);
+                throw new Exception("equityholderCode: " + equityholderCode);
             }
             return accounts.Single();
         }

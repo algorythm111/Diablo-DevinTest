@@ -11,7 +11,7 @@ namespace EM.Tests.UI.Model.Portal
     /// </summary>
     public class Account : BaseEmPage<Account>
     {
-        readonly static string FRAGMENT = "/account";
+        static readonly string FRAGMENT = "/account";
         readonly ILoadableComponent parentPage;
 
 #pragma warning disable 649

@@ -56,7 +56,7 @@ namespace EM.Tests.UI.Admin.Grants
             var type = AwardType.ISO.GetDescription();
 
             GrantsList.FilterByGrantType(type);
-            GrantsList.Grid.FilterBy(GrantsList.Column.Name, name);
+            GrantsList.Grid.FilterBy(Column.Name, name);
             var names = GrantsList.Grid.GetColumn(Column.Name);
             var types = GrantsList.Grid.GetColumn(Column.GrantType);
 
@@ -80,8 +80,8 @@ namespace EM.Tests.UI.Admin.Grants
             var name = TestData.EquityHolderName.McLego;
             var type = AwardType.ISO.GetDescription();
 
-            GrantsList.Grid.FilterBySendingKeys(Column.GrantType, new[] { type });
-            GrantsList.Grid.FilterBySendingKeys(Column.Name, new[] { name });
+            GrantsList.Grid.FilterBySendingKeys(Column.GrantType, type);
+            GrantsList.Grid.FilterBySendingKeys(Column.Name, name);
             var list = GrantsList.OpenFirst().ToGrants();
             var names = list.Grid.GetColumn(Column.Name);
             var types = list.Grid.GetColumn(Column.GrantType);
@@ -230,16 +230,16 @@ namespace EM.Tests.UI.Admin.Grants
             {
                 foreach (var value in new[] { equityHolder.FirstName, equityHolder.LastName })
                 {
-                    GrantsList.Grid.FilterReset(GrantsList.Column.Name, new[] { value });
+                    GrantsList.Grid.FilterReset(Column.Name, value);
 
                     var row = EquityTransactionsList.Grid.GetData().AsEnumerable().Single();
-                    var name = row.Field<string>(GrantsList.Column.Name);
-                    var participantId = row.Field<string>(GrantsList.Column.ParticipantId);
-                    var grantNumber = row.Field<string>(GrantsList.Column.GrantNumber);
-                    var grantType = row.Field<string>(GrantsList.Column.GrantType);
-                    var grantDate = row.Field<string>(GrantsList.Column.GrantDate);
-                    var grantPrice = row.Field<string>(GrantsList.Column.GrantPrice);
-                    var sharesGranted = row.Field<string>(GrantsList.Column.SharesGranted);
+                    var name = row.Field<string>(Column.Name);
+                    var participantId = row.Field<string>(Column.ParticipantId);
+                    var grantNumber = row.Field<string>(Column.GrantNumber);
+                    var grantType = row.Field<string>(Column.GrantType);
+                    var grantDate = row.Field<string>(Column.GrantDate);
+                    var grantPrice = row.Field<string>(Column.GrantPrice);
+                    var sharesGranted = row.Field<string>(Column.SharesGranted);
 
                     Assert.That(name, Is.EqualTo($"{equityHolder.LastName}, {equityHolder.FirstName}"));
                     Assert.That(participantId, Is.EqualTo(equityHolder.EquityHolderCode));
@@ -293,7 +293,7 @@ namespace EM.Tests.UI.Admin.Grants
             award = FixtureTemporaryEntities.CreateAndGetAward(award);
 
             GrantsList.Load();
-            GrantsList.Grid.FilterReset(Column.GrantPrice, new[] { award.GrantPrice.ToString() });
+            GrantsList.Grid.FilterReset(Column.GrantPrice, award.GrantPrice.ToString());
 
             Assert.That(GrantsList.Grid.Count, Is.GreaterThan(0), $"Grid filtered by GrantPrice = {award.GrantPrice} has no items");
             Assert.That(GrantsList.Grid.GetColumn(Column.GrantPrice).Select(s => decimal.Parse(s)), Is.All.EqualTo(award.GrantPrice));
@@ -401,7 +401,8 @@ namespace EM.Tests.UI.Admin.Grants
                 AwardType.RSU,
             };
 
-            awardTypes.Select(a => TestTemporaryEntities.CreateAndGetAward(AwardFactory.CreateAward(a, FixtureEntityBin.EquityHolder.BusinessObject.Id))).ToList();
+            foreach (var awardType in awardTypes)
+                TestTemporaryEntities.CreateAndGetAward(AwardFactory.CreateAward(awardType, FixtureEntityBin.EquityHolder.BusinessObject.Id));
 
             GrantsList.Reload();
             var multiSelect = GrantsList.Grid.GetFilter(Column.GrantType);
@@ -461,7 +462,7 @@ namespace EM.Tests.UI.Admin.Grants
             var receivedAward = FixtureTemporaryEntities.CreateAndGetAward(award, true);
 
             var grid = GrantsList.Load().Grid;
-            grid.FilterReset(Column.GrantNumber, new[] { receivedAward.AwardNumber });
+            grid.FilterReset(Column.GrantNumber, receivedAward.AwardNumber);
             var row = grid.GetRow(0);
             Assert.That(row[Column.GrantNumber], Is.EqualTo(receivedAward.AwardNumber));
             Assert.That(row[Column.GrantType], Is.EqualTo(awardType.GetDescription()));
@@ -508,19 +509,19 @@ namespace EM.Tests.UI.Admin.Grants
             GrantsList.Reload().FilterReset();
 
             GrantsList.FilterByGrantType(AwardType.PSSM);
-            Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantType), Is.All.EqualTo("PSSM"));
+            Assert.That(GrantsList.Grid.GetColumn(Column.GrantType), Is.All.EqualTo("PSSM"));
             Assert.That(GrantsList.Grid.Count, Is.Positive);
 
             GrantsList.FilterByGrantType(AwardType.PSSB);
-            Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantType), Is.All.EqualTo("PSSB"));
+            Assert.That(GrantsList.Grid.GetColumn(Column.GrantType), Is.All.EqualTo("PSSB"));
             Assert.That(GrantsList.Grid.Count, Is.Positive);
 
             GrantsList.FilterByGrantType(AwardType.PSUM);
-            Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantType), Is.All.EqualTo("PSUM"));
+            Assert.That(GrantsList.Grid.GetColumn(Column.GrantType), Is.All.EqualTo("PSUM"));
             Assert.That(GrantsList.Grid.Count, Is.Positive);
 
             GrantsList.FilterByGrantType(AwardType.PSUB);
-            Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantType), Is.All.EqualTo("PSUB"));
+            Assert.That(GrantsList.Grid.GetColumn(Column.GrantType), Is.All.EqualTo("PSUB"));
             Assert.That(GrantsList.Grid.Count, Is.Positive);
         }
 

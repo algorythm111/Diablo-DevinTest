@@ -64,7 +64,6 @@ namespace EM.Tests.UI.Model.Diablo.Reports
                                     {
                                         AddTableColumnPreventingDuplicates(dataTable, field);
                                     }
-                                    continue;
                                 }
                             }
                         }

@@ -359,7 +359,7 @@ namespace EM.Tests.UI.TestBase
                 });
 
                 lazyTransactionDetails = new Lazy<TransactionDetails>(() =>
-                    new TransactionDetails(driver, securedPage, BusinessObject.Id, TransactionDetails.TransactionDetailsType.Detail));
+                    new TransactionDetails(driver, securedPage, BusinessObject.Id, TransactionDetailsType.Detail));
 
                 lazyExerciseOrderDetails = new Lazy<ExerciseOrderDetails>(() =>
                     new ExerciseOrderDetails(driver, BusinessObject.Id, securedPage));
@@ -435,7 +435,7 @@ namespace EM.Tests.UI.TestBase
                 });
 
                 lazyTransactionDetails = new Lazy<TransactionDetails>(() =>
-                    new TransactionDetails(driver, securedPage, BusinessObject.Id, TransactionDetails.TransactionDetailsType.RSEvent));
+                    new TransactionDetails(driver, securedPage, BusinessObject.Id, TransactionDetailsType.RSEvent));
             }
         }
 
@@ -503,7 +503,7 @@ namespace EM.Tests.UI.TestBase
                 });
 
                 lazyTransactionDetails = new Lazy<TransactionDetails>(() =>
-                    new TransactionDetails(driver, securedPage, BusinessObject.Id, TransactionDetails.TransactionDetailsType.RSEvent));
+                    new TransactionDetails(driver, securedPage, BusinessObject.Id, TransactionDetailsType.RSEvent));
             }
         }
 

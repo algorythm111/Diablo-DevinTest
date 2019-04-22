@@ -37,7 +37,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
             //return new Alert(Driver).ExpectingSucccess().Load(); // TODO the success alert does not appear any more, may be a bug
             Alert.WaitSpinning(driver);
             DiabloHelper.WaitForUniversalSpinner(driver);
-            DiabloHelper.WaitForPendingRequestsAndDigestCycle(driver);
+            driver.WaitForPendingRequestsAndDigestCycle();
         }
 
         public EquityTransactionsList SaveAndExit()

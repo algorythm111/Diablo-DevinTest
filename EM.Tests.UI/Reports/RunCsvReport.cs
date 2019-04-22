@@ -265,9 +265,9 @@ namespace EM.Tests.UI.Reports
             var equityHolderLeave = EquityHolderFactory.CreateEquityHolder(CompanyId);
 
             equityHolderTerminated.EquityHolderCompanyInfo.TerminationType = TermReason.ForCause.GetDescription();
-            equityHolderTerminated.EquityHolderCompanyInfo.Status = BusinessLogic.Equityholders.Enums.EquityHolderStatus.Terminated;
+            equityHolderTerminated.EquityHolderCompanyInfo.Status = EquityHolderStatus.Terminated;
             equityHolderTerminated.EquityHolderCompanyInfo.StatusAsOf = equityHolderTerminated.AsOfDate.AddDays(1);
-            equityHolderLeave.EquityHolderCompanyInfo.Status = BusinessLogic.Equityholders.Enums.EquityHolderStatus.LeaveOfAbsence;
+            equityHolderLeave.EquityHolderCompanyInfo.Status = EquityHolderStatus.LeaveOfAbsence;
             equityHolderLeave.EquityHolderCompanyInfo.StatusAsOf = equityHolderLeave.AsOfDate.AddDays(1);
 
             equityHolderActive.Id = TestTemporaryEntities.CreateEquityHolder(equityHolderActive);

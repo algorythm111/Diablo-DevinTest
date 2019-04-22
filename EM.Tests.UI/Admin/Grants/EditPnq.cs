@@ -26,7 +26,7 @@ namespace EM.Tests.UI.Admin.Grants
         EquityHolder equityHolder;
         PNQ award;
 
-        GrantStatus grantStatus;
+        private readonly GrantStatus grantStatus;
         public EditPnq(GrantStatus grantStatus)
         {
             this.grantStatus = grantStatus;

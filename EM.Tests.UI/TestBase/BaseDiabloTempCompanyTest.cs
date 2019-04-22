@@ -14,7 +14,7 @@ namespace EM.Tests.UI.TestBase
     /// </summary>
     public abstract class BaseDiabloTempCompanyTest : BaseDiabloTest
     {
-        private static new ILog log = LogManager.GetLogger(typeof(BaseDiabloTempCompanyTest));
+        private new static ILog log = LogManager.GetLogger(typeof(BaseDiabloTempCompanyTest));
 
         private readonly bool writeAccess;
         private readonly bool useNewUx;
@@ -44,7 +44,7 @@ namespace EM.Tests.UI.TestBase
             var entry = Db.Database.BS__EMS_COMPANY_ROLES.First(x => x.ROLEID == (int)Role && x.COMPANYID == CompanyId);
             entry.USENEWUX = useNewUx ? "Y" : "N";
 
-            var companyExtendedEntry = Db.Database.EMS_COMPANY_EXTENDED.FirstOrDefault(x => x.COMPANYID == CompanyId);
+            var companyExtendedEntry = Db.Database.EMS_COMPANY_EXTENDED.First(x => x.COMPANYID == CompanyId);
             companyExtendedEntry.PPTPORTALCHOICE = 2; // Use the new participant portal
 
             Db.Database.SaveChanges();

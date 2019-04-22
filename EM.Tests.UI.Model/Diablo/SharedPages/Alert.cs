@@ -15,7 +15,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
     /// </summary>
     public class Alert : BasePage<Alert>
     {
-        private static new readonly ILog log = LogManager.GetLogger(typeof(Alert));
+        private new static readonly ILog log = LogManager.GetLogger(typeof(Alert));
         private static readonly TimeSpan timeout = TimeSpan.FromSeconds(30);
 
         private const string SUCCESS = "success";

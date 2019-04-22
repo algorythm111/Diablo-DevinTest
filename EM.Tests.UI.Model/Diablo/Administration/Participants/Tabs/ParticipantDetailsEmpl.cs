@@ -219,7 +219,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
                 return false;
             }
 
-            if (DiabloHelper.HasPendingRequests(driver))
+            if (driver.HasPendingRequests())
             {
                 UnableToLoadMessage = "[ParticipantDetailsEmpl] HasPendingRequests";
                 return false;

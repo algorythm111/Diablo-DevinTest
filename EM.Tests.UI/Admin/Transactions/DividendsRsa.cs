@@ -16,11 +16,10 @@ namespace EM.Tests.UI.Admin.Transactions
 {
     public class DividendsRsa : BaseDiabloTest
     {
-        readonly static int securityId = TestData.SecurityId.OptionShares;
-        readonly static string securityName = TestData.SecurityName.OptionShares;
+        static readonly int securityId = TestData.SecurityId.OptionShares;
+        static readonly string securityName = TestData.SecurityName.OptionShares;
         static readonly string grantDate = "01/01/2016";
         static readonly AwardType grantType = AwardType.RSA;
-        static readonly decimal purchasePrice = 65;
 
         EquityHolder equityHolder;
         StockIncentivePlan plan;
@@ -134,13 +133,13 @@ namespace EM.Tests.UI.Admin.Transactions
                 Assert.That(divDetails.CashPerShareAsDecimal, Is.EqualTo(rate));
             }
 
-            divDetails.Grid.FilterReset(NewDividendPreview.Column.Name, new[] { equityHolder.LastName });
+            divDetails.Grid.FilterReset(NewDividendPreview.Column.Name, equityHolder.LastName);
             var row = divDetails.Grid.GetRow(0);
             var sharesUnitsHeld = decimal.Parse(row[NewDividendPreview.Column.SharesUnitsHeld]);
             var sharesPaid = decimal.Parse(row[NewDividendPreview.Column.SharesPaid]);
             var cashValue = decimal.Parse(row[NewDividendPreview.Column.CashValue]);
 
-            Assert.That(sharesUnitsHeld, Is.EqualTo(grant.SharesGrantedAsInt));
+            Assert.That(sharesUnitsHeld, Is.EqualTo(grant.SharesGrantedAsDecimal));
 
             if (payment == DividendEquivalentType.Stock)
             {
@@ -184,7 +183,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             var divDetails = NewDividendActions.PreviewDividendDeuCreation();
 
-            divDetails.Grid.FilterReset(NewDividendPreview.Column.Name, new[] { equityHolder.LastName });
+            divDetails.Grid.FilterReset(NewDividendPreview.Column.Name, equityHolder.LastName);
             var row = divDetails.Grid.GetRow(0);
             var sharesUnitsHeld = decimal.Parse(row[NewDividendPreview.Column.SharesUnitsHeld]);
             var sharesPaid = decimal.Parse(row[NewDividendPreview.Column.SharesPaid]);
@@ -192,7 +191,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var calculationPrice = decimal.Parse(row[NewDividendPreview.Column.CalculationPrice]);
 
             Assert.That(calculationPrice, Is.EqualTo(expectedCalculationPrice));
-            Assert.That(sharesUnitsHeld, Is.EqualTo(grant.SharesGrantedAsInt));
+            Assert.That(sharesUnitsHeld, Is.EqualTo(grant.SharesGrantedAsDecimal));
             Assert.That(sharesPaid, Is.EqualTo(decimal.Floor(cashValue / calculationPrice)));
         }
     }

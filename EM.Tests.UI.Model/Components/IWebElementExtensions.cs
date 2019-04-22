@@ -53,12 +53,12 @@ namespace EM.Tests.UI.Model.Components
             return new SelectElement(element).Options.Select(e => e.Value()).Where(s => !string.IsNullOrEmpty(s)).ToList().AsReadOnly();
         }
 
-        private static Regex colorRegex = new Regex(@"(?<=\()[0-9\s,]+(?=\))", RegexOptions.Compiled | RegexOptions.Singleline);
+        private static readonly Regex ColorRegex = new Regex(@"(?<=\()[0-9\s,]+(?=\))", RegexOptions.Compiled | RegexOptions.Singleline);
 
         public static Color BackgroundColor(this IWebElement element)
         {
             string backgroundColor = element.GetCssValue("background-color");
-            string colorAsString = colorRegex.Match(backgroundColor).Value;
+            string colorAsString = ColorRegex.Match(backgroundColor).Value;
             return ColorTranslator.FromHtml(colorAsString);
         }
 

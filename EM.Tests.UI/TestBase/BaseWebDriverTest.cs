@@ -98,8 +98,7 @@ namespace EM.Tests.UI.TestBase
                 if (lazyApiClient.IsValueCreated) lazyApiClient.Value.Dispose();
                 if (lazyEsppApiClient.IsValueCreated) lazyEsppApiClient.Value.Dispose();
 
-                if (temporaryCompany != null)
-                    temporaryCompany.Dispose();
+                temporaryCompany?.Dispose();
             }
             catch (Exception ex)
             {
@@ -215,7 +214,7 @@ namespace EM.Tests.UI.TestBase
                     TestContext.AddTestAttachment(testLogFileName);
                 }
 
-                SaveCheckpointLog(GetLogFileName(name, "TearDown.log"), outcomeMessage.ToString());
+                SaveCheckpointLog(GetLogFileName(name, "TearDown.log"), outcomeMessage);
             }
         }
 
@@ -276,16 +275,10 @@ namespace EM.Tests.UI.TestBase
             }
         }
 
-        protected bool Failure
-        {
-            get
-            {
-                return
-                    TestContext.CurrentContext.Result.Outcome == ResultState.Failure ||
-                    TestContext.CurrentContext.Result.Outcome == ResultState.Error ||
-                    TestContext.CurrentContext.Result.Outcome == ResultState.Inconclusive;
-            }
-        }
+        protected bool Failure =>
+            TestContext.CurrentContext.Result.Outcome == ResultState.Failure ||
+            TestContext.CurrentContext.Result.Outcome == ResultState.Error ||
+            TestContext.CurrentContext.Result.Outcome == ResultState.Inconclusive;
 
         protected bool SaveTestResults
         {

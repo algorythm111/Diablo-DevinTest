@@ -46,11 +46,11 @@ namespace EM.Tests.UI.Admin.Communications
 
                 OnlineGrantCommunications.Load();
                 OnlineGrantCommunications.SelectGrantPackageCode(grantPackageCodeName);
-                OnlineGrantCommunications.Grid.FilterReset(OnlineGrantCommunications.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+                OnlineGrantCommunications.Grid.FilterReset(OnlineGrantCommunications.Column.ParticipantId, equityHolder.EquityHolderCode);
                 Assert.That(OnlineGrantCommunications.Grid.Count, Is.EqualTo(1));
 
                 OnlineGrantCommunications.SelectGrantPackageCode(TestData.GrantPackageCode.Officers);
-                OnlineGrantCommunications.Grid.FilterReset(OnlineGrantCommunications.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+                OnlineGrantCommunications.Grid.FilterReset(OnlineGrantCommunications.Column.ParticipantId, equityHolder.EquityHolderCode);
                 Assert.That(OnlineGrantCommunications.Grid.Count, Is.EqualTo(0));
             }
             finally
@@ -264,7 +264,7 @@ namespace EM.Tests.UI.Admin.Communications
 
             OnlineGrantCommunications.Reload();
             OnlineGrantCommunications.SelectGrantPackageCode(grantPackageCode);
-            OnlineGrantCommunications.Grid.FilterReset(OnlineGrantCommunications.Column.GrantActionStatus, new[] { GrantActionStatus.Accepted.GetDescription() });
+            OnlineGrantCommunications.Grid.FilterReset(OnlineGrantCommunications.Column.GrantActionStatus, GrantActionStatus.Accepted.GetDescription());
             Assert.That(OnlineGrantCommunications.Grid, Has.Count.GreaterThan(0));
 
             OnlineGrantCommunicationsActions.Load();

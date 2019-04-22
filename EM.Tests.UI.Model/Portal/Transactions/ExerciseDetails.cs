@@ -8,7 +8,7 @@ namespace EM.Tests.UI.Model.Portal
 {
     public class ExerciseDetails : BaseEmPage<ExerciseDetails>
     {
-        readonly static string FRAGMENT = "/grants/exercise-payment";
+        static readonly string FRAGMENT = "/grants/exercise-payment";
         readonly ILoadableComponent parentPage;
 
         #region Elements

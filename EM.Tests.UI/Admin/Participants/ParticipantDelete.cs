@@ -38,13 +38,13 @@ namespace EM.Tests.UI.Admin.Participants
             equityHolders.ForEach(x => x.Id = ApiClient.CreateEquityHolder(x).CheckSuccess().CreatedEquityHolderId);
 
             ParticipantsList.Reload();
-            ParticipantsList.Grid.FilterReset(ParticipantsList.Column.ParticipantId, new[] { name });
+            ParticipantsList.Grid.FilterReset(ParticipantsList.Column.ParticipantId, name);
             var selected = ParticipantsList.Grid.SelectAllWhere(ParticipantsList.Column.ParticipantId, name);
             Assert.That(selected, Is.EqualTo(number));
             ParticipantsListActions.DeleteSelectedAndConfirm();
 
             ParticipantsList.Reload();
-            ParticipantsList.Grid.FilterReset(ParticipantsList.Column.ParticipantId, new[] { name });
+            ParticipantsList.Grid.FilterReset(ParticipantsList.Column.ParticipantId, name);
             Assert.That(ParticipantsList.Grid.Count, Is.Zero);
         }
     }

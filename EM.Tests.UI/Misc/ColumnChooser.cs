@@ -32,7 +32,7 @@ namespace EM.Tests.UI.Misc
             modal.Ok();
 
             grid = ParticipantsList.Load().Grid;
-            grid.FilterReset(ParticipantsList.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            grid.FilterReset(ParticipantsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             var row = grid.GetRow(0);
             Assert.That(row[ParticipantsList.Column.ParticipantId], Is.EqualTo(equityHolder.EquityHolderCode));
             Assert.That(decimal.Parse(row[ParticipantsList.Column.AnnualSalary]), Is.EqualTo(equityHolder.EquityHolderInfo.AnnualSalary));
@@ -57,7 +57,7 @@ namespace EM.Tests.UI.Misc
             modal.Ok();
 
             grid = ParticipantsList.Load().Grid;
-            grid.FilterReset(ParticipantsList.Column.AnnualSalary, new[] { equityHolder.EquityHolderInfo.AnnualSalary.ToString() });
+            grid.FilterReset(ParticipantsList.Column.AnnualSalary, equityHolder.EquityHolderInfo.AnnualSalary.ToString());
             var column = grid.GetColumn(ParticipantsList.Column.AnnualSalary);
             Assert.That(column.Select(x => decimal.Parse(x)), Is.All.EqualTo(equityHolder.EquityHolderInfo.AnnualSalary));
         }
@@ -134,7 +134,7 @@ namespace EM.Tests.UI.Misc
                 GrantsList.Load();
             }
 
-            GrantsList.Grid.FilterReset(GrantsList.Column.GrantNumber, new[] { award.AwardNumber });
+            GrantsList.Grid.FilterReset(GrantsList.Column.GrantNumber, award.AwardNumber);
             var row = GrantsList.Grid.GetRow(0);
             var grantNumber = row[GrantsList.Column.GrantNumber];
             var grantType = row[GrantsList.Column.GrantType];

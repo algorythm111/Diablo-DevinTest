@@ -117,10 +117,7 @@ namespace EM.Tests.UI.Admin.Grants
             int vestingTemplateId = ApiClient.GetVestingTemplates().First(t => t.ScheduleName == vestingTemplate).Id;
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan, vestingTemplateId, null, date);
             award.AwardNumber = GetNextName();
-            if (award is IStockOption)
-                ((IStockOption)award).SharesGranted = numSharesGranted;
-            else if (award is IRestrictedAward)
-                ((IRestrictedAward)award).SharesGranted = numSharesGranted;
+            award.SetSharesGranted(numSharesGranted);
             award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
 
             if (releaseShares)
@@ -146,7 +143,7 @@ namespace EM.Tests.UI.Admin.Grants
                     processRsEventsPage.EnterVestStartDate(award.VestingStartDate.AddMonths(-1));
                     processRsEventsPage.ViewRecords();
                     processRsEventsPage.Grid.FilterReset();
-                    processRsEventsPage.Grid.SelectWhere(award.AwardNumber, ProcessRsEventsColumn.GrantNumber, "GRANT NUMBER");
+                    processRsEventsPage.Grid.SelectWhere(award.AwardNumber, ProcessRsEventsPage.Column.GrantNumber, "GRANT NUMBER");
                     new ProcessEventsActions(Driver).ProcessSelectedAndConfirm();
                 }
             }

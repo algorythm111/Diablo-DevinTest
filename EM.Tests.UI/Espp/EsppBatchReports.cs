@@ -35,7 +35,7 @@ namespace EM.Tests.UI.Espp
 
             // Run UI test
             BatchQueue.Reload();
-            BatchQueue.Grid.FilterReset(BatchQueue.Column.JobNumber, new[] { job.JobBRSID });
+            BatchQueue.Grid.FilterReset(BatchQueue.Column.JobNumber, job.JobBRSID);
             Assume.That(BatchQueue.Grid.Count, Is.Zero, "Bug 36427: IS4992 ESPP New UI - Batch Reporting differences from Classic to New UI");
         }
     }

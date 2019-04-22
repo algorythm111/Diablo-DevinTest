@@ -35,7 +35,7 @@ namespace EM.Tests.UI.Espp
             ImporterTemplatesPage.Load();
             var row = ImporterTemplatesPage.Grid.GetRow(0);
             var value = row[columnName];
-            ImporterTemplatesPage.Grid.FilterReset(columnName, new[] { value });
+            ImporterTemplatesPage.Grid.FilterReset(columnName, value);
             Assert.That(ImporterTemplatesPage.Grid.GetColumn(columnName), Is.All.StartsWith(value));
         }
 

@@ -6,7 +6,7 @@ using System;
 
 namespace EM.Tests.UI.Model.Portal2
 {
-    public abstract class ModalWindow<T> : Portal2BasePage<T>, IDisposable where T : Portal2BasePage<T>
+    public abstract class ModalWindow<T> : Portal2BasePage<T> where T : Portal2BasePage<T>
     {
         #region Elements
 #pragma warning disable 649

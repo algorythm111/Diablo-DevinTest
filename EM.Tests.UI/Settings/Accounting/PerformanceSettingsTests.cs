@@ -193,7 +193,7 @@ namespace EM.Tests.UI.Settings.Accounting
             });
 
             PerformanceSettings.Reload().ExpandAll();
-            PerformanceSettings.EpfGrid.FilterReset("Grant Package Code", new[] { grantPackageCode });
+            PerformanceSettings.EpfGrid.FilterReset("Grant Package Code", grantPackageCode);
             Assert.That(PerformanceSettings.EpfGrid.Count, Is.EqualTo(1));
             PerformanceSettings.EpfGrid.SelectAll();
             PerformanceSettings.DeleteSelectedPerformaceFactorAndConfirm();
@@ -203,7 +203,7 @@ namespace EM.Tests.UI.Settings.Accounting
             {
                 Assert.Pass();
             }
-            PerformanceSettings.EpfGrid.FilterReset("Grant Package Code", new[] { grantPackageCode });
+            PerformanceSettings.EpfGrid.FilterReset("Grant Package Code", grantPackageCode);
             Assert.That(PerformanceSettings.EpfGrid.Count, Is.Zero);
         }
 
@@ -247,7 +247,7 @@ namespace EM.Tests.UI.Settings.Accounting
             PerformanceSettings.AddNewExpectedVestFactor(award2.AwardType, date, date, performanceFactor2, award2.AwardNumber, planName);
             PerformanceSettings.AddNewExpectedVestFactor(award3.AwardType, date, date, performanceFactor3, award3.AwardNumber, planName);
 
-            PerformanceSettings.EvfGrid.FilterReset(AwardNumberColumn, new[] { awardNumberPrefix });
+            PerformanceSettings.EvfGrid.FilterReset(AwardNumberColumn, awardNumberPrefix);
             var selected = PerformanceSettings.EvfGrid.SelectAllWhere(AwardNumberColumn, awardNumberPrefix);
             Assert.That(selected, Is.EqualTo(3));
             var csv = PerformanceSettings.ExportSelectedExpectedVestFactors();

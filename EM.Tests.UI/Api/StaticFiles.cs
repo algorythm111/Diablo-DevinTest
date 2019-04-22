@@ -38,8 +38,7 @@ namespace EM.Tests.UI.Api
 
         public void Dispose()
         {
-            if (client != null)
-                client.Dispose();
+            client?.Dispose();
         }
 
         [TestCase("/EM/Areas/Dashboard/Angular/dashboard.tmpl.alerts.html")]

@@ -25,13 +25,13 @@ namespace EM.Tests.UI.Admin.Transactions
             }
 
             var grid = EquityTransactionsList.Load().Grid;
-            grid.FilterReset(EquityTransactionsColumns.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            grid.FilterReset(EquityTransactionsColumns.ParticipantId, equityHolder.EquityHolderCode);
             var selected = grid.SelectAllWhereEquals(EquityTransactionsColumns.ParticipantId, equityHolder.EquityHolderCode);
             Assert.That(selected, Is.EqualTo(numberOfExercises));
             EquityTransactionsActions.DeleteSelectedAndConfirm();
 
             grid = EquityTransactionsList.Load().Grid;
-            grid.FilterReset(EquityTransactionsColumns.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            grid.FilterReset(EquityTransactionsColumns.ParticipantId, equityHolder.EquityHolderCode);
             Assert.That(grid.Count, Is.EqualTo(0));
         }
     }

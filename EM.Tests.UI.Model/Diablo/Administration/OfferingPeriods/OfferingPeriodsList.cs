@@ -78,7 +78,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
 
         public OfferingPeriodsDetailsProfile Open(string OfferingPeriodNumber)
         {
-            Grid.FilterReset(OfferingPeriodsList.Column.OfferingPeriodNumber, new[] { OfferingPeriodNumber });
+            Grid.FilterReset(OfferingPeriodsList.Column.OfferingPeriodNumber, OfferingPeriodNumber);
             Grid.ClickRowWhere(OfferingPeriodsList.Column.OfferingPeriodNumber, OfferingPeriodNumber);
             return new OfferingPeriodsDetailsProfile(driver).Load();
         }

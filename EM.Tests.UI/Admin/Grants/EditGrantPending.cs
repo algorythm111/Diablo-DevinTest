@@ -19,7 +19,7 @@ namespace EM.Tests.UI.Admin.Grants
         private string price;
 
         EquityHolder equityHolder;
-        public IAward award;
+        private IAward award;
 
         [OneTimeSetUp]
         public void OneTimeSetUp()

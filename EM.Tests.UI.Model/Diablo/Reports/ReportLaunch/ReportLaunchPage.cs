@@ -413,10 +413,7 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
             return this;
         }
 
-        public string ReportPeriodType
-        {
-            get { return reportPeriod.Value(); }
-        }
+        public string ReportPeriodType => reportPeriod.Value();
 
         public ReportLaunchPage SelectSecurity(string value)
         {

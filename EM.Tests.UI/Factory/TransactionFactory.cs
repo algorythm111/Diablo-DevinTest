@@ -11,7 +11,7 @@ using System.Collections.Generic;
 
 namespace EM.Tests.UI.Factory
 {
-    public class TransactionFactory
+    public static class TransactionFactory
     {
         public static ExerciseSubmission CreateExerciseSubmission(IStockOption stockOption)
         {

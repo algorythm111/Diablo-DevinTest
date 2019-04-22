@@ -100,7 +100,7 @@ namespace EM.Tests.UI.Admin.Status
             exercise.Id = TestTemporaryEntities.CreateExercise(exercise);
 
             ExerciseApprovals.Reload();
-            ExerciseApprovals.Grid.FilterReset(Column.GrantNumber, new[] { award.AwardNumber });
+            ExerciseApprovals.Grid.FilterReset(Column.GrantNumber, award.AwardNumber);
             Assert.That(ExerciseApprovals.Grid.Count, Is.EqualTo(1));
             Assert.That(ExerciseApprovals.Grid.GetColumnOfDecimals(Column.SharesExercised).Single(), Is.EqualTo(sharesGranted));
         }

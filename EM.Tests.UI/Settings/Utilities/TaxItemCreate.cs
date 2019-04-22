@@ -265,7 +265,7 @@ namespace EM.Tests.UI.Settings.Utilities
             Assert.That(taxItemRow[TaxItemsList.Column.City], Is.EqualTo(city));
             Assert.That(taxItemRow[TaxItemsList.Column.ApplyTo], Is.EqualTo(addressApplication.GetDescription()));
             Assert.That(DiabloHelper.ParseDate(taxItemRow[TaxItemsList.Column.EffectiveDate]), Is.EqualTo(date));
-            Assert.That(taxItemRow[TaxItemsList.Column.RateAmount], Is.EqualTo(rate.ToString() + "%"));
+            Assert.That(taxItemRow[TaxItemsList.Column.RateAmount], Is.EqualTo(rate + "%"));
             Assume.That(taxItemRow[TaxItemsList.Column.WithholdingLimit], Is.Not.Empty,
                 "Bug 26933:UX - IS3958 Withholding limit not displaying on \"Tax Items\" Screen");
             Assert.That(decimal.Parse(taxItemRow[TaxItemsList.Column.WithholdingLimit], NumberStyles.AllowCurrencySymbol | NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands), Is.EqualTo(withholdingLimit));
@@ -310,7 +310,7 @@ namespace EM.Tests.UI.Settings.Utilities
             Assert.That(taxItemRow[TaxItemsList.Column.State], Is.EqualTo(state));
             Assert.That(taxItemRow[TaxItemsList.Column.ApplyTo], Is.EqualTo(addressApplication.GetDescription()));
             Assert.That(DiabloHelper.ParseDate(taxItemRow[TaxItemsList.Column.EffectiveDate]), Is.EqualTo(date2));
-            Assert.That(taxItemRow[TaxItemsList.Column.RateAmount], Is.EqualTo(rate2.ToString() + "%"));
+            Assert.That(taxItemRow[TaxItemsList.Column.RateAmount], Is.EqualTo(rate2 + "%"));
             Assume.That(taxItemRow[TaxItemsList.Column.WithholdingLimit], Is.Not.Empty,
                 "Bug 26933:UX - IS3958 Withholding limit not displaying on \"Tax Items\" Screen");
             Assert.That(decimal.Parse(taxItemRow[TaxItemsList.Column.WithholdingLimit], NumberStyles.AllowCurrencySymbol | NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands), Is.EqualTo(withholdingLimit2));

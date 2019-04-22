@@ -28,10 +28,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
 
         private By ActionsSubContainerBy => By.XPath("//actions-dropdown[not(.//button[contains(@class,'disabled-btn')])]//div[@ng-show='vm.actions.length != 1']");
 
-        private IWebElement ActionsSubContainer
-        {
-            get { return driver.FindElement(ActionsSubContainerBy).WaitDisplayed(); }
-        }
+        private IWebElement ActionsSubContainer => driver.FindElement(ActionsSubContainerBy).WaitDisplayed();
 
         private IWebElement ActiveMenuOption(string action) => ActionsSubContainer.FindElement(By.XPath($".//a[@ng-click='actionObj.action()' and normalize-space(text()) = '{action}']"));
 
@@ -83,9 +80,9 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return attribute != null && attribute.Contains("actionObj.action()");
         }
 
-        protected T LoadPage<T>() where T : LoadableComponent<T>
+        protected TPage LoadPage<TPage>() where TPage : LoadableComponent<TPage>
         {
-            return ((T)Activator.CreateInstance(typeof(T), driver)).Load();
+            return ((TPage)Activator.CreateInstance(typeof(TPage), driver)).Load();
         }
 
         private IWebElement GetElementByText(string text)

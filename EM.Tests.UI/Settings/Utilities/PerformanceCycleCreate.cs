@@ -220,7 +220,7 @@ namespace EM.Tests.UI.Settings.Utilities
             performanceCycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(performanceCycle);
 
             PerformanceCyclesList.Reload();
-            PerformanceCyclesList.Grid.FilterReset(PerformanceCyclesList.Column.ScheduleName, new[] { performanceCycle.CycleScheduleName });
+            PerformanceCyclesList.Grid.FilterReset(PerformanceCyclesList.Column.ScheduleName, performanceCycle.CycleScheduleName);
             var date = PerformanceCyclesList.Grid.GetRow(0)[PerformanceCyclesList.Column.CycleStartDate];
             Assert.That(date, Is.Not.Empty);
             Assert.That(DiabloHelper.ParseDate(date), Is.EqualTo(performanceCycle.CycleStartDate));

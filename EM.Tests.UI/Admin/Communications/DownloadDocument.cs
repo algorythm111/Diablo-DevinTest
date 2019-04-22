@@ -83,7 +83,7 @@ namespace EM.Tests.UI.Admin.Communications
             Assert.That(fileLines, Has.One.Contains(plan.PlanName));
             Assert.That(fileLines, Has.One.Contains(award.AwardNumber));
             Assert.That(fileLines, Has.One.Contains(DiabloHelper.Date(award.GrantDate)));
-            Assert.That(fileLines, Has.One.Contains($"<span id='SHARESGRANTED'>{award.SharesGranted.ToString("0.#")}</span>"));
+            Assert.That(fileLines, Has.One.Contains($"<span id='SHARESGRANTED'>{award.SharesGranted:0.#}</span>"));
         }
 
         [Test]

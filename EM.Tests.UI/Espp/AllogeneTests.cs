@@ -42,7 +42,7 @@ namespace EM.Tests.UI.Espp
             security.Id = FixtureTemporaryEntities.CreateSecurity(security);
         }
 
-        public void SetUpOfferingPeriods(DateTime startDate)
+        private void SetUpOfferingPeriods(DateTime startDate)
         {
             plan = EsppFactory.CreateEsppPlan(security.Id, "Allogene_" + StaticRandom.GetString());
             plan.Qualified423Plan = 'Y';

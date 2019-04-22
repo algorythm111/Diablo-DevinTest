@@ -149,7 +149,7 @@ namespace EM.Tests.UI.TestBase
 
             if (!Db.Database.BS__EMS_USER_ROLES.Any(x => x.USERID == userId && x.ROLEID == role))
             {
-                Db.Database.BS__EMS_USER_ROLES.Add(new Entities.Users.BS__EMS_USER_ROLE()
+                Db.Database.BS__EMS_USER_ROLES.Add(new BS__EMS_USER_ROLE()
                 {
                     USERID = userId,
                     ROLEID = role,
@@ -212,7 +212,7 @@ namespace EM.Tests.UI.TestBase
             entity.SSOMAPID = Db.Database.Database.SqlQuery<long>("select SEQ_EMS_SSO_FEDID_MAP.NEXTVAL from dual").First().ToInt();
             entity.FEDERATIONID = federationId;
             entity.PROVIDERID = providerId;
-            entity.IDTYPE = new Entities.Helpers.UserManagementTranslator().TranslateSsoFederationMapFieldType(SSOFederationMapFieldType.LoginID);
+            entity.IDTYPE = new UserManagementTranslator().TranslateSsoFederationMapFieldType(SSOFederationMapFieldType.LoginID);
             entity.TABLENAME = "BS__EMS_USER";
             entity.FIELDNAME = "LOGINID";
             entity.FIELDVALUE = loginId;

@@ -93,7 +93,7 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
             award.Opted83bElection = true;
             award.FilingDate83b = DateTime.Now.AddDays(-7);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
-            RestrictedStatic.TestMethodTo83bEvent(this.ProcessRsEventsPage, method, award.AwardNumber);
+            RestrictedStatic.TestMethodTo83bEvent(ProcessRsEventsPage, method, award.AwardNumber);
         }
 
         [TestCase(19933, TaxPaymentMethod.CashCheck)]

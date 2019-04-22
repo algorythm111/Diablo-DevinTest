@@ -111,15 +111,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             return null;
         }
 
-        public string AsOf
-        {
-            get { return asOfDate.Value(); }
-        }
+        public string AsOf => asOfDate.Value();
 
-        public DateTime AsOfDate
-        {
-            get { return DiabloHelper.ParseDate(AsOf); }
-        }
+        public DateTime AsOfDate => DiabloHelper.ParseDate(AsOf);
 
         public List<string> ScheduleDates
         {
@@ -140,7 +134,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             }
             list[index].Click();
 
-            DiabloHelper.WaitForPendingRequestsAndDigestCycle(driver, TimeSpan.FromSeconds(15));
+            driver.WaitForPendingRequestsAndDigestCycle(TimeSpan.FromSeconds(15));
         }
 
         /// <summary>
@@ -211,14 +205,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
                 VestDate = vest;
             }
 
-            public string SegmentNumber { get; set; }
-            public string Shares { get; set; }
-            public string Frequency { get; set; }
-            public string VestDate { get; set; }
-            public int SegmentNumberAsInt { get { return int.Parse(SegmentNumber); } }
-            public int SharesInt { get { return int.Parse(Shares); } }
-            public decimal SharesAsDecimal { get { return decimal.Parse(Shares); } }
-            public DateTime Date { get { return DiabloHelper.ParseDate(VestDate); } }
+            public string SegmentNumber { get; }
+            public string Shares { get; }
+            public string Frequency { get; }
+            public string VestDate { get; }
+            public int SegmentNumberAsInt => int.Parse(SegmentNumber);
+            public int SharesInt => int.Parse(Shares);
+            public decimal SharesAsDecimal => decimal.Parse(Shares);
+            public DateTime Date => DiabloHelper.ParseDate(VestDate);
 
             public override int GetHashCode()
             {

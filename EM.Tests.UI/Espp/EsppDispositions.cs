@@ -177,7 +177,7 @@ namespace EM.Tests.UI.Espp
             var sql = @"INSERT INTO ESPP_EQH_PP_QUALIFIEDSTATUS (EQHQUALIFIEDSTATUSID, OFFERINGPERIODID, PURCHASEPERIODID, EQUITYHOLDERID, QUALIFIED423, LASTMODUSERID, LASTMODDATETIME)
                         VALUES (SEQ_EQH_PP_QUALIFIEDSTATUS.NextVal, :offeringPeriodId, :purchasePeriodId, :equityHolderId, :qualified423, :lastModUserId, :lastModDateTime)";
 
-            var parameters = new[]
+            var parameters = new object[]
             {
                 new OracleParameter("offeringPeriodId", offeringPeriod.Id),
                 new OracleParameter("purchasePeriodId", purchasePeriods.First().Id),

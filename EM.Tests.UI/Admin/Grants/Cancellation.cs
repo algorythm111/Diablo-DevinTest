@@ -96,10 +96,7 @@ namespace EM.Tests.UI.Admin.Grants
             int vestingTemplateId = ApiClient.GetVestingTemplates().First(t => t.ScheduleName == vestingTemplate).Id;
             var award = AwardFactory.CreateAward(awardType, equityHolderId, planId, vestingTemplateId, null, awardDate);
             award.AwardNumber = GetNextName();
-            if (award is IStockOption)
-                ((IStockOption)award).SharesGranted = numSharesGranted;
-            else if (award is IRestrictedAward)
-                ((IRestrictedAward)award).SharesGranted = numSharesGranted;
+            award.SetSharesGranted(numSharesGranted);
             award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
 
             // Terminate the participant
@@ -221,10 +218,7 @@ namespace EM.Tests.UI.Admin.Grants
             int vestingTemplateId = ApiClient.GetVestingTemplates().First(t => t.ScheduleName == vestingTemplate).Id;
             var award = AwardFactory.CreateAward(awardType, equityHolderId, planId, vestingTemplateId, null, awardDate);
             award.AwardNumber = GetNextName();
-            if (award is IStockOption)
-                ((IStockOption)award).SharesGranted = numSharesGranted;
-            else if (award is IRestrictedAward)
-                ((IRestrictedAward)award).SharesGranted = numSharesGranted;
+            award.SetSharesGranted(numSharesGranted);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open the Details page for the created grant
@@ -324,7 +318,7 @@ namespace EM.Tests.UI.Admin.Grants
                 processRsEventsPage.EnterVestStartDate("1/1/1950");
                 processRsEventsPage.ViewRecords();
                 processRsEventsPage.Grid.FilterReset();
-                processRsEventsPage.Grid.SelectWhere(award.AwardNumber, ProcessRsEventsColumn.GrantNumber, "GRANT NUMBER");
+                processRsEventsPage.Grid.SelectWhere(award.AwardNumber, ProcessRsEventsPage.Column.GrantNumber, "GRANT NUMBER");
                 new ProcessEventsActions(Driver).ProcessSelectedAndConfirm();
             }
         }
@@ -431,10 +425,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Create an award
             var award = AwardFactory.CreateAward(awardType, equityHolderId, planId, vestingTemplateId, null, awardDate);
             award.AwardNumber = GetNextName();
-            if (award is IStockOption)
-                ((IStockOption)award).SharesGranted = numSharesGranted;
-            else if (award is IRestrictedAward)
-                ((IRestrictedAward)award).SharesGranted = numSharesGranted;
+            award.SetSharesGranted(numSharesGranted);
             award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
 
             // Exercise or release shares
@@ -477,7 +468,7 @@ namespace EM.Tests.UI.Admin.Grants
                 processRsEventsPage.EnterVestStartDate(DateTime.Today.AddYears(-10));
                 processRsEventsPage.ViewRecords();
                 processRsEventsPage.Grid.FilterReset();
-                processRsEventsPage.Grid.SelectWhere(award.AwardNumber, ProcessRsEventsColumn.GrantNumber, "GRANT NUMBER");
+                processRsEventsPage.Grid.SelectWhere(award.AwardNumber, ProcessRsEventsPage.Column.GrantNumber, "GRANT NUMBER");
                 new ProcessEventsActions(Driver).ProcessSelectedAndConfirm();
             }
 
@@ -628,10 +619,7 @@ namespace EM.Tests.UI.Admin.Grants
             int vestingTemplateId = ApiClient.GetVestingTemplates().First(t => t.ScheduleName == vestingTemplate).Id;
             var award = AwardFactory.CreateAward(awardType, equityHolderId, TestData.PlanId.OptionPlan, vestingTemplateId, null, awardDate);
             award.AwardNumber = GetNextName();
-            if (award is IStockOption)
-                ((IStockOption)award).SharesGranted = numSharesGranted;
-            else if (award is IRestrictedAward)
-                ((IRestrictedAward)award).SharesGranted = numSharesGranted;
+            award.SetSharesGranted(numSharesGranted);
             award = FixtureTemporaryEntities.CreateAndGetAward(award, false);
 
             // Terminate the participant
@@ -814,7 +802,7 @@ namespace EM.Tests.UI.Admin.Grants
             int numSharesGranted = 96;
             DateTime awardDate = DateTime.Today.AddMonths(-2);
             int performanceFactor = 25;
-            decimal expectedSharesCancelled = (numSharesGranted * (100 - performanceFactor)) / 100;
+            decimal expectedSharesCancelled = (numSharesGranted * (100 - performanceFactor)) / 100m;
 
             // Create a temporary participant
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -824,10 +812,7 @@ namespace EM.Tests.UI.Admin.Grants
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.OneMonth, TestData.PerformanceCycleId.OneMonthCycle, awardDate);
             //((IPerformanceAward)award).MinimumPerformanceFactor = 0;
             award.AwardNumber = GetNextName();
-            if (award is IStockOption)
-                ((IStockOption)award).SharesGranted = numSharesGranted;
-            else if (award is IRestrictedAward)
-                ((IRestrictedAward)award).SharesGranted = numSharesGranted;
+            award.SetSharesGranted(numSharesGranted);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Bank at 25%
@@ -1171,13 +1156,6 @@ namespace EM.Tests.UI.Admin.Grants
                 var profilePage = GrantDetailsTabBar.OpenProfile();
                 Assert.That(profilePage.CancelledSharesAsDecimal, Is.Zero);
             }
-        }
-
-        public enum SharesVestedAtCancellation
-        {
-            None,
-            Some,
-            All
         }
     }
 }

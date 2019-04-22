@@ -276,7 +276,7 @@ namespace EM.Tests.UI.TestBase
         {
             Username = writeAccess ? EnvironmentManager.Instance.MultipleRolesRW.Name : EnvironmentManager.Instance.MultipleRolesRO.Name;
             Password = writeAccess ? EnvironmentManager.Instance.MultipleRolesRW.Password : EnvironmentManager.Instance.MultipleRolesRO.Password;
-            Role = role.HasValue ? role.Value : LoginRole.StockOptionAdmin;
+            Role = role ?? LoginRole.StockOptionAdmin;
             CompanyName = companyName ?? EnvironmentManager.Instance.Company;
         }
 
@@ -285,7 +285,7 @@ namespace EM.Tests.UI.TestBase
         {
             Username = writeAccess ? EnvironmentManager.Instance.MultipleRolesRW.Name : EnvironmentManager.Instance.MultipleRolesRO.Name;
             Password = writeAccess ? EnvironmentManager.Instance.MultipleRolesRW.Password : EnvironmentManager.Instance.MultipleRolesRO.Password;
-            Role = role.HasValue ? role.Value : LoginRole.StockOptionAdmin;
+            Role = role ?? LoginRole.StockOptionAdmin;
             CompanyName = temporaryCompany.CompanyName;
         }
 
@@ -322,7 +322,7 @@ namespace EM.Tests.UI.TestBase
 
             if (!string.IsNullOrEmpty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema))
             {
-                DbHelper.SetSchemaProperty(Db, EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_PENDO", "OFF");
+                Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_PENDO", "OFF");
             }
 
             lock (thisLock)

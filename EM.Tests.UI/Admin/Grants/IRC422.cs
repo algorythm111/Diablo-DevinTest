@@ -642,7 +642,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Try to delete the NQSO grant
             GrantsList.Load();
-            GrantsList.Grid.FilterReset(Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            GrantsList.Grid.FilterReset(Column.ParticipantId, equityHolder.EquityHolderCode);
             var selected = GrantsList.Grid.SelectAllWhereEquals(Column.GrantType, AwardType.NQSO.GetDescription());
             Assert.That(selected, Is.EqualTo(1));
             GrantsListActions.DeleteSelected().Ok();

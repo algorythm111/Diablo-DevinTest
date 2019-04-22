@@ -264,30 +264,17 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
             }
 
             #region Getters
-            public string ForCauseAction
-            {
-                get { return new SelectElement(forCauseAction).SelectedOption.Text; }
-            }
-            public string VoluntaryActionAction
-            {
-                get { return new SelectElement(voluntaryAction).SelectedOption.Text; }
-            }
-            public string InvoluntaryActionAction
-            {
-                get { return new SelectElement(involuntaryAction).SelectedOption.Text; }
-            }
-            public string DeathAction
-            {
-                get { return new SelectElement(deathAction).SelectedOption.Text; }
-            }
-            public string DisabilityAction
-            {
-                get { return new SelectElement(disabilityAction).SelectedOption.Text; }
-            }
-            public string RetirementAction
-            {
-                get { return new SelectElement(retirementAction).SelectedOption.Text; }
-            }
+            public string ForCauseAction => new SelectElement(forCauseAction).SelectedOption.Text;
+
+            public string VoluntaryActionAction => new SelectElement(voluntaryAction).SelectedOption.Text;
+
+            public string InvoluntaryActionAction => new SelectElement(involuntaryAction).SelectedOption.Text;
+
+            public string DeathAction => new SelectElement(deathAction).SelectedOption.Text;
+
+            public string DisabilityAction => new SelectElement(disabilityAction).SelectedOption.Text;
+
+            public string RetirementAction => new SelectElement(retirementAction).SelectedOption.Text;
 
             #endregion
 

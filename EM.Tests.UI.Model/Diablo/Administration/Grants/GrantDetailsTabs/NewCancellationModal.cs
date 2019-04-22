@@ -78,7 +78,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public void SaveAndClose()
         {
             ClickSaveAndClose();
-            DiabloHelper.WaitForDiabloSpinner(driver);
+            driver.WaitForDiabloSpinner();
             new Alert(driver).ExpectingSucccess().Load();
         }
 

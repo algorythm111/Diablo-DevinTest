@@ -15,7 +15,7 @@ namespace EM.Tests.UI.Model.Portal
 #pragma warning restore 649
         #endregion
 
-        readonly static string FRAGMENT = "/shares";
+        static readonly string FRAGMENT = "/shares";
         readonly ILoadableComponent parentPage;
 
         public SharesIssued(IWebDriver driver, ILoadableComponent parentPage)

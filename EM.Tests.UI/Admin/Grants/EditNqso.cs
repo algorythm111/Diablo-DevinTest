@@ -21,7 +21,7 @@ namespace EM.Tests.UI.Admin.Grants
         private GrantDetailsProfile page;
         private EquityHolder equityHolder;
         private NQSO award;
-        private GrantStatus grantStatus;
+        private readonly GrantStatus grantStatus;
 
         public EditNqso(GrantStatus grantStatus)
         {

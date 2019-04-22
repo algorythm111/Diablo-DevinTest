@@ -136,7 +136,7 @@ namespace EM.Tests.UI.Model.Components
         {
             try
             {
-                if (element.Enabled) { };
+                if (element.Enabled) { }
                 return;
             }
             catch (Exception e)
@@ -158,7 +158,7 @@ namespace EM.Tests.UI.Model.Components
         /// <param name="submessages"></param>
         static void SetMessage(ILoadableComponent page, string message, params string[] submessages)
         {
-            var newLine = System.Environment.NewLine;
+            var newLine = Environment.NewLine;
             var indent = new String(' ', 4);
             var msg = $"[{page.GetType().Name}] {message}{newLine}{indent}{string.Join(newLine + indent, submessages)}";
 

@@ -8,7 +8,7 @@ using System.Threading;
 
 namespace EM.Tests.UI.Model.Diablo.SharedPages
 {
-    public abstract class Modal<T> : BaseEmPage<T>, IDisposable where T : BaseEmPage<T>
+    public abstract class Modal<T> : BaseEmPage<T> where T : BaseEmPage<T>
     {
         private const int ANIMATION_TIMEOUT = 30;
 

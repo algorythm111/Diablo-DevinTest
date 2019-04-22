@@ -234,7 +234,7 @@ namespace EM.Tests.UI.Espp
 
             var report = ReportsManager.Load(reportsEnum);
             report.SelectReportType(ReportResponseFormat.Csv);
-            report.AddReportFilter(ReportFilterFactory.Grantee(new[] { equityHolder.LastName }));
+            report.AddReportFilter(ReportFilterFactory.Grantee(equityHolder.LastName));
             var reportData = report.Actions.RunStandard(ReportResponseFormat.Csv).DataTable.AsEnumerable();
             var r1 = reportData.Single(x => x.DecimalField("CONTRIBUTIONS") == amount1);
             var r2 = reportData.Single(x => x.DecimalField("CONTRIBUTIONS") == amount2);

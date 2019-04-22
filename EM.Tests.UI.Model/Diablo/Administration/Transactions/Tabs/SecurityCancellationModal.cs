@@ -46,7 +46,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
         {
             cancelTransactions.ClickOnceReady();
             WaitForClose();
-            DiabloHelper.WaitForDiabloSpinner(driver, 2, 30);
+            driver.WaitForDiabloSpinner(2, 30);
             new Alert(driver).ExpectingSucccess().Load();
             return new SecurityTransactionsList(driver).Load();
         }

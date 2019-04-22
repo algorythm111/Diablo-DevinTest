@@ -162,7 +162,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.EsppDispositions
             driver.WaitForPendingRequestsAndDigestCycle(TimeSpan.FromSeconds(30));
             dispositionDate.SendKeys(value2);
 
-            DiabloHelper.WaitForPendingRequestsAndDigestCycle(driver);
+            driver.WaitForPendingRequestsAndDigestCycle();
             return this;
         }
 

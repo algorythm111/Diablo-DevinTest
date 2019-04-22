@@ -207,7 +207,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.DocumentLibrary
 
             if (value == "Participants")
             {
-                new WebDriverWait(driver, TimeSpan.FromSeconds(10)).Until((Func<IWebDriver, bool>)(d =>
+                new WebDriverWait(driver, TimeSpan.FromSeconds(10)).Until(d =>
                 {
                     var searchForIsEnabled = searchFor.IsEnabled();
                     var searchForIsDisplayed = searchFor.IsDisplayed();
@@ -219,8 +219,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.DocumentLibrary
                     base.log.Debug($"searchByEquityHolderCodeIsEnabled : {searchByEquityHolderCodeIsEnabled}");
                     base.log.Debug($"searchByEquityHolderCodeIsDisplayed : {searchByEquityHolderCodeIsDisplayed}");
 
-                    return searchForIsEnabled && searchForIsEnabled && searchByEquityHolderCodeIsEnabled;
-                }));
+                    return searchForIsDisplayed && searchForIsEnabled && searchByEquityHolderCodeIsEnabled;
+                });
             }
 
             return this;

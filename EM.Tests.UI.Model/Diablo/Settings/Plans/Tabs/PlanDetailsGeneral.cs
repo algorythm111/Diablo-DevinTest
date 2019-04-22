@@ -279,79 +279,71 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         }
 
         #region Fields status
-        public bool PlanPrefixEnabled { get { return planPrefix.Enabled; } }
-        public bool PlanNumberEnabled { get { return planNumber.Enabled; } }
-        public bool PlanSuffixEnabled { get { return planSuffix.Enabled; } }
+        public bool PlanPrefixEnabled => planPrefix.Enabled;
+        public bool PlanNumberEnabled => planNumber.Enabled;
+        public bool PlanSuffixEnabled => planSuffix.Enabled;
 
-        public bool NQSOPrefixEnabled { get { return NQSOPrefix.Enabled; } }
-        public bool NQSONumberEnabled { get { return NQSONumber.Enabled; } }
-        public bool NQSOSuffixEnabled { get { return NQSOSuffix.Enabled; } }
+        public bool NQSOPrefixEnabled => NQSOPrefix.Enabled;
+        public bool NQSONumberEnabled => NQSONumber.Enabled;
+        public bool NQSOSuffixEnabled => NQSOSuffix.Enabled;
 
-        public bool ISOPrefixEnabled { get { return ISOPrefix.Enabled; } }
-        public bool ISONumberEnabled { get { return ISONumber.Enabled; } }
-        public bool ISOSuffixEnabled { get { return ISOSuffix.Enabled; } }
+        public bool ISOPrefixEnabled => ISOPrefix.Enabled;
+        public bool ISONumberEnabled => ISONumber.Enabled;
+        public bool ISOSuffixEnabled => ISOSuffix.Enabled;
 
-        public bool PNQPrefixEnabled { get { return PNQPrefix.Enabled; } }
-        public bool PNQNumberEnabled { get { return PNQNumber.Enabled; } }
-        public bool PNQSuffixEnabled { get { return PNQSuffix.Enabled; } }
+        public bool PNQPrefixEnabled => PNQPrefix.Enabled;
+        public bool PNQNumberEnabled => PNQNumber.Enabled;
+        public bool PNQSuffixEnabled => PNQSuffix.Enabled;
 
-        public bool SSARPrefixEnabled { get { return SSARPrefix.Enabled; } }
-        public bool SSARNumberEnabled { get { return SSARNumber.Enabled; } }
-        public bool SSARSuffixEnabled { get { return SSARSuffix.Enabled; } }
+        public bool SSARPrefixEnabled => SSARPrefix.Enabled;
+        public bool SSARNumberEnabled => SSARNumber.Enabled;
+        public bool SSARSuffixEnabled => SSARSuffix.Enabled;
 
-        public bool CSARPrefixEnabled { get { return CSARPrefix.Enabled; } }
-        public bool CSARNumberEnabled { get { return CSARNumber.Enabled; } }
-        public bool CSARSuffixEnabled { get { return CSARSuffix.Enabled; } }
+        public bool CSARPrefixEnabled => CSARPrefix.Enabled;
+        public bool CSARNumberEnabled => CSARNumber.Enabled;
+        public bool CSARSuffixEnabled => CSARSuffix.Enabled;
 
         #endregion
 
         #region Getters
-        public string PlanId { get { return planId.Value(); } }
+        public string PlanId => planId.Value();
 
         public bool ApprovedByShareholdersSelected()
         {
             return new CheckboxElement(approvedByShareholders).Selected;
         }
 
-        public string CurrentReserveShares
-        {
-            get { return currentReserveShares.Value(); }
-        }
+        public string CurrentReserveShares => currentReserveShares.Value();
 
-        public decimal CurrentReserveSharesAsDecimal
-        {
-            get { return decimal.Parse(CurrentReserveShares, System.Globalization.NumberStyles.AllowThousands | System.Globalization.NumberStyles.AllowDecimalPoint); }
-        }
+        public decimal CurrentReserveSharesAsDecimal => decimal.Parse(CurrentReserveShares, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint);
 
-        public string ExpiresInYears
-        {
-            get { return expYears.Value(); }
-        }
+        public string ExpiresInYears => expYears.Value();
 
         #region Grant Naming Box
-        public string PlanPrefixValue { get { return planPrefix.GetAttribute("value"); } }
-        public string PlanNumberValue { get { return planNumber.GetAttribute("value"); } }
-        public string PlanSuffixValue { get { return planSuffix.GetAttribute("value"); } }
+        public string PlanPrefixValue => planPrefix.GetAttribute("value");
+        public string PlanNumberValue => planNumber.GetAttribute("value");
+        public string PlanSuffixValue => planSuffix.GetAttribute("value");
 
-        public string NQSOPrefixValue { get { return NQSOPrefix.GetAttribute("value"); } }
-        public string NQSONumberValue { get { return NQSONumber.GetAttribute("value"); } }
-        public string NQSOSuffixValue { get { return NQSOSuffix.GetAttribute("value"); } }
+        public string NQSOPrefixValue => NQSOPrefix.GetAttribute("value");
+        public string NQSONumberValue => NQSONumber.GetAttribute("value");
+        public string NQSOSuffixValue => NQSOSuffix.GetAttribute("value");
 
-        public string ISOPrefixValue { get { return ISOPrefix.GetAttribute("value"); } }
-        public string ISONumberValue { get { return ISONumber.GetAttribute("value"); } }
-        public string ISOSuffixValue { get { return ISOSuffix.GetAttribute("value"); } }
+        public string ISOPrefixValue => ISOPrefix.GetAttribute("value");
+        public string ISONumberValue => ISONumber.GetAttribute("value");
+        public string ISOSuffixValue => ISOSuffix.GetAttribute("value");
 
-        public string PNQPrefixValue { get { return PNQPrefix.GetAttribute("value"); } }
-        public string PNQNumberValue { get { return PNQNumber.GetAttribute("value"); } }
-        public string PNQSuffixValue { get { return PNQSuffix.GetAttribute("value"); } }
+        public string PNQPrefixValue => PNQPrefix.GetAttribute("value");
+        public string PNQNumberValue => PNQNumber.GetAttribute("value");
+        public string PNQSuffixValue => PNQSuffix.GetAttribute("value");
 
-        public string SSARPrefixValue { get { return SSARPrefix.GetAttribute("value"); } }
-        public string SSARNumberValue { get { return SSARNumber.GetAttribute("value"); } }
-        public string SSARSuffixValue { get { return SSARSuffix.GetAttribute("value"); } }
+        public string SSARPrefixValue => SSARPrefix.GetAttribute("value");
+        public string SSARNumberValue => SSARNumber.GetAttribute("value");
+        public string SSARSuffixValue => SSARSuffix.GetAttribute("value");
 
-        public string CSARPrefixValue { get { return CSARPrefix.GetAttribute("value"); } }
-        public string CSARNumberValue { get { return CSARNumber.GetAttribute("value"); } }
-        public string CSARSuffixValue { get { return CSARSuffix.GetAttribute("value"); } }
+        public string CSARPrefixValue => CSARPrefix.GetAttribute("value");
+        public string CSARNumberValue => CSARNumber.GetAttribute("value");
+        public string CSARSuffixValue => CSARSuffix.GetAttribute("value");
+
         #endregion
 
         #endregion

@@ -107,7 +107,7 @@ namespace EM.Tests.UI.Settings.Securities
             var securitySplitId = Db.Database.BS__EMS_SECURITIES.Single(s => s.SECURITYID == securityId).BS__EMS_SECURITY_SPLIT.Single().SECURITYSPLITID;
 
             var submitSplitJob = "begin pkg_ems_process_request.stocksplits(inrequestid => :inrequestid, inpriority => 1); end;";
-            Db.Database.Database.ExecuteSqlCommand(submitSplitJob, new[] { new OracleParameter("inrequestid", securitySplitId) });
+            Db.Database.Database.ExecuteSqlCommand(submitSplitJob, new OracleParameter("inrequestid", securitySplitId));
 
             Db.Database.Database.ExecuteSqlCommand("begin pkg_ems_deq_job_typ2.main(); end;");
             Db.Database.SaveChanges();

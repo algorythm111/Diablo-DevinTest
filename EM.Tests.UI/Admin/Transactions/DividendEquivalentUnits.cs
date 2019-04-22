@@ -84,12 +84,12 @@ namespace EM.Tests.UI.Admin.Transactions
 
             NewDividend.Load();
             var preview = NewDividend.CreateCashDeu(deuName, recordDate, paymentIssueDate, cashPaymentAmountPerUnit, false);
-            preview.Grid.FilterReset(NewDividendPreview.Column.ParticipantId, new[] { equityHolder.EquityHolderCode });
+            preview.Grid.FilterReset(NewDividendPreview.Column.ParticipantId, equityHolder.EquityHolderCode);
             Assert.That(preview.Grid.GetColumn(NewDividendPreview.Column.GrantNumber), Is.SupersetOf(new[] { award1.AwardNumber, award2.AwardNumber }));
             preview.Grid.SelectWhere(award1.AwardNumber, NewDividendPreview.Column.GrantNumber);
             var summaryPage = preview.Actions.ProcessSelected();
 
-            summaryPage.Grid.FilterReset(DividendsAndDeusSummary.Column.DivDeIdentifier, new[] { deuName });
+            summaryPage.Grid.FilterReset(DividendsAndDeusSummary.Column.DivDeIdentifier, deuName);
             var detailPage = summaryPage.OpenFirst();
 
             Assert.That(detailPage.Grid.GetColumn(NewDividendPreview.Column.GrantNumber), Is.EquivalentTo(new[] { award1.AwardNumber }));
@@ -197,7 +197,7 @@ namespace EM.Tests.UI.Admin.Transactions
             page.EnterAmount(amountPerUnit);
             page.EnterFmvForExerciseDate(fmv);
             var details = NewDividendActions.PreviewDividendDeuCreation();
-            details.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, new[] { award.AwardNumber });
+            details.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
 
             var row = details.Grid.GetRow(0);
 

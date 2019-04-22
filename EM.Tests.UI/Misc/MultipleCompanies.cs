@@ -238,7 +238,7 @@ namespace EM.Tests.UI.Misc
 
             // Delete the tax entity.
             CorporateTaxEntities.Load();
-            CorporateTaxEntities.Grid.FilterBy(CorporateTaxEntities.Column.TaxEntityCode, new[] { taxEntityCode });
+            CorporateTaxEntities.Grid.FilterBy(CorporateTaxEntities.Column.TaxEntityCode, taxEntityCode);
             var selected = CorporateTaxEntities.Grid.SelectAllWhereEquals(CorporateTaxEntities.Column.TaxEntityCode, taxEntityCode);
             Assert.That(selected, Is.EqualTo(1));
             CorporateTaxEntities.DeleteSelectedAndConfirm();
@@ -255,7 +255,7 @@ namespace EM.Tests.UI.Misc
 
             // Delete the tax entity.
             CorporateTaxEntities.Load();
-            CorporateTaxEntities.Grid.FilterBy(CorporateTaxEntities.Column.TaxEntityCode, new[] { taxEntityCode });
+            CorporateTaxEntities.Grid.FilterBy(CorporateTaxEntities.Column.TaxEntityCode, taxEntityCode);
             selected = CorporateTaxEntities.Grid.SelectAllWhereEquals(CorporateTaxEntities.Column.TaxEntityCode, taxEntityCode);
             Assert.That(selected, Is.EqualTo(1));
             CorporateTaxEntities.DeleteSelectedAndConfirm();

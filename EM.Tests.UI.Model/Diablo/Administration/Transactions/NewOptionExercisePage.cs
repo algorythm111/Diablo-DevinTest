@@ -712,10 +712,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
                 this.driver = driver;
             }
 
-            public bool Selected
-            {
-                get { return selectChbx.GetAttribute("class").Contains("ng-valid-parse"); }
-            }
+            public bool Selected => selectChbx.GetAttribute("class").Contains("ng-valid-parse");
 
             public void Select()
             {
