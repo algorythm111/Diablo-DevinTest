@@ -227,6 +227,43 @@ namespace EM.Tests.UI.Espp
         [Priority(2)]
         [Category(TestCategory.BamlOnly)]
         [Test]
+        public void EsppExportFileConfigurationStartTime_TC37576()
+        {
+            var fileIdentifier = GetNextName();
+            var newStartDate = DateTime.Today.AddMonths(2);
+
+            Db.AddBrokerConnector(CompanyId, "BAML Broker Company", "Boomi");
+
+            var exportFiltersPage = EsppIntegrations.Load().Actions.ConfigureInterface();
+            var addNewFileConfigurationModal = exportFiltersPage.Actions.AddNewFileConfiguration();
+            Assert.That(addNewFileConfigurationModal.StartDate, Is.EqualTo(DateTime.Today));
+
+            addNewFileConfigurationModal.EnterFileIdentifier(fileIdentifier);
+            addNewFileConfigurationModal.SelectType("Standard");
+            addNewFileConfigurationModal.EnterFileName(GetNextName());
+            addNewFileConfigurationModal.SelectFileFormat("TXT");
+            addNewFileConfigurationModal.SelectSchedule("Daily");
+            addNewFileConfigurationModal.SelectScheduleDay("Everyday");
+            addNewFileConfigurationModal.Filter.Load().SelectByText("Active Enrollments");
+            addNewFileConfigurationModal.EnterStartDate(newStartDate);
+
+            var initialStartTime = addNewFileConfigurationModal.StartTime.Value();
+            addNewFileConfigurationModal.StartTime.Enter(initialStartTime.Subtract(TimeSpan.FromMinutes(30)));
+            var alert = addNewFileConfigurationModal.SaveExpectingError();
+            Assert.That(alert.MessageText, Does.StartWith("Start Time should be between"));
+
+            var newStartTime = initialStartTime.Add(TimeSpan.FromMinutes(30));
+            addNewFileConfigurationModal.StartTime.Enter(newStartTime);
+            addNewFileConfigurationModal.Save();
+
+            var editFileConfigurationModal = exportFiltersPage.OpenByFileIdentifier(fileIdentifier);
+            Assert.That(editFileConfigurationModal.StartDate, Is.EqualTo(newStartDate));
+            Assert.That(editFileConfigurationModal.StartTime.Value(), Is.EqualTo(newStartTime));
+        }
+
+        [Priority(2)]
+        [Category(TestCategory.BamlOnly)]
+        [Test]
         public void MeridiemPopupShouldCloseOnClickOutsideTheBox_TC38077()
         {
             Db.AddBrokerConnector(CompanyId, "BAML Broker Company", "Boomi");

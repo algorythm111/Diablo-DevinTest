@@ -59,6 +59,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.EsppIntegration
         [FindsBy(How = How.Id)]
         private IWebElement biweeklyDate;
 
+        [FindsBy(How = How.CssSelector, Using = "[date-model='ctrl.filterConfig.startDate'] #startDate")]
+        private IWebElement startDate;
+
+        [FindsBy(How = How.CssSelector, Using = "[ng-model='ctrl.filterConfig.startTime']")]
+        private IWebElement startTime;
+
 #pragma warning restore 649
         #endregion
 
@@ -95,6 +101,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.EsppIntegration
 
         public string Schedule => scheduleType.Value();
         public string ScheduleDay => scheduleDay.Value();
+        public DateTime StartDate => GetDate(startDate);
+        public FileConfigurationModal EnterStartDate(DateTime value) => EnterDate(startDate, value);
+        public TimePickerElement StartTime => new TimePickerElement(driver, startTime);
 
         public FileConfigurationModal EnterFileIdentifier(string value)
         {
