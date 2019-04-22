@@ -6,8 +6,10 @@ using EM.Tests.UI.TestBase;
 using EM.Utilities.Extensions;
 using NUnit.Framework;
 using System;
+using System.Data;
 using System.IO;
 using System.Linq;
+using EM.Tests.UI.Factory;
 
 namespace EM.Tests.UI.Espp
 {
@@ -92,6 +94,55 @@ namespace EM.Tests.UI.Espp
             ReportsList.Load();
             var launchForm = ReportsList.OpenForm("Employee Form 3922");
             Assert.That(launchForm.Froms, Is.EquivalentTo(expectedForms));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void PurchasePeriodAndReservesReport_TC33685()
+        {
+            var contributionAmount = 150;
+            var purchasePrice = 5;
+            var purchasedShares = contributionAmount / purchasePrice;
+
+            var plan = EsppFactory.CreateEsppPlan(FixtureEntityBin.Security.BusinessObject.Id);
+            plan.Id = EsppFixtureTemporaryEntities.CreateEsppPlan(plan);
+
+            var offeringPeriod = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
+            offeringPeriod.BeginDate = DateTime.Today.AddMonths(-12);
+            offeringPeriod.EndDate = DateTime.Today.AddMonths(-6);
+            offeringPeriod.PurchasePeriodDuration = 6;
+            offeringPeriod.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod);
+
+            var enrollmentPeriod = EsppFactory.CreateEnrollmentPeriod(offeringPeriod, GetNextName());
+            enrollmentPeriod.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod.Id, enrollmentPeriod);
+
+            var enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, FixtureEntityBin.EquityHolder.BusinessObject);
+            enrollment.Id = EsppTestTemporaryEntities.CreateEnrollment(offeringPeriod.Id, enrollment);
+
+            var purchasePeriod = EsppTestTemporaryEntities.ApiClient.GetPurchasePeriodsByOfferingPeriod(offeringPeriod.Id).First();
+
+            var contribution = EsppFactory.CreateContribution(purchasePeriod.Id, FixtureEntityBin.EquityHolder.BusinessObject, purchasePeriod.BeginDate.Value);
+            contribution.Amount = contributionAmount;
+            contribution.Id = EsppTestTemporaryEntities.CreateContribution(offeringPeriod.Id, purchasePeriod.Id, contribution);
+
+            EsppTestTemporaryEntities.CreatePurchase(plan.Id, offeringPeriod.Id, purchasePeriod.PurchasePeriodId,
+                purchasePeriod.PurchaseDate.Value, purchasePrice, false);
+
+            using (var report = ReportsManager.RunCsv(ReportsEnum.PurchasePeriodAndReservesReport))
+            {
+                var rows = report.AsEnumerable().Where(r => r.StringField("ESPPPLANNAME") == plan.PlanName).ToList();
+                var initialReserveShares = plan.PlanReserves.Single().ReserveShares;
+                Assert.Multiple(() =>
+                {
+                    Assert.That(rows, Has.Exactly(2).Items);
+                    Assert.That(rows[0].StringField("DESCRIPTION"), Is.EqualTo("Initial Shares Reserved"));
+                    Assert.That(rows[0].DecimalField("NOSHARES"), Is.EqualTo(initialReserveShares));
+                    Assert.That(rows[0].DecimalField("RESERVESHARES"), Is.EqualTo(initialReserveShares));
+                    Assert.That(rows[1].StringField("DESCRIPTION"), Is.EqualTo("Purchase"));
+                    Assert.That(rows[1].DecimalField("NOSHARES"), Is.EqualTo(-purchasedShares));
+                    Assert.That(rows[1].DecimalField("RESERVESHARES"), Is.EqualTo(initialReserveShares - purchasedShares));
+                });
+            }
         }
     }
 }

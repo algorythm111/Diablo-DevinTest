@@ -16,11 +16,11 @@ namespace EM.Tests.UI.Model.Components
         public static string StringField(this DataRow row, int columnIndex) => row.StringField(row.Table.Columns[columnIndex]);
         public static string StringField(this DataRow row, string columnName) => row.StringField(row.Table.Columns[columnName]);
 
-        public static decimal DecimalField(this DataRow row, DataColumn column) => decimal.Parse(row.StringField(column), NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint);
+        public static decimal DecimalField(this DataRow row, DataColumn column) => decimal.Parse(row.StringField(column), NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign);
         public static decimal DecimalField(this DataRow row, int columnIndex) => row.DecimalField(row.Table.Columns[columnIndex]);
         public static decimal DecimalField(this DataRow row, string columnName) => row.DecimalField(row.Table.Columns[columnName]);
 
-        public static int IntegerField(this DataRow row, DataColumn column) => int.Parse(row.StringField(column), NumberStyles.AllowThousands);
+        public static int IntegerField(this DataRow row, DataColumn column) => int.Parse(row.StringField(column), NumberStyles.AllowThousands | NumberStyles.AllowLeadingSign);
         public static int IntegerField(this DataRow row, int columnIndex) => row.IntegerField(row.Table.Columns[columnIndex]);
         public static int IntegerField(this DataRow row, string columnName) => row.IntegerField(row.Table.Columns[columnName]);
 
