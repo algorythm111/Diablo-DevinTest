@@ -2079,10 +2079,15 @@ namespace EM.Tests.UI.TestBase
             return MakeApiCall<SaveResult, SaveResult, SeedCapital, SeedCapitalDto>(HttpMethod.Put, path, seedCapital);
         }
 
+        public SaveResult CreateSeedCapitalTransactions(List<SeedCapitalSecurityTransaction> seedCapitalTransactions)
+        {
+            const string path = "/EM/api/seedcapital/transactions";
+            return MakeApiCall<SaveResult, SaveResult, List<SeedCapitalSecurityTransaction>, List<SeedCapitalSecurityTransactionDTO>>(HttpMethod.Post, path, seedCapitalTransactions);
+        }
+
         public SaveResult CreateSeedCapitalTransaction(SeedCapitalSecurityTransaction seedCapitalTransaction)
         {
-            const string path = "/EM/api/seedcapital/transaction";
-            return MakeApiCall<SaveResult, SaveResult, SeedCapitalSecurityTransaction, SeedCapitalSecurityTransactionDTO>(HttpMethod.Post, path, seedCapitalTransaction);
+            return CreateSeedCapitalTransactions(new List<SeedCapitalSecurityTransaction> { seedCapitalTransaction });
         }
 
         public SaveResult DeleteSeedCapitalTransaction(int id)

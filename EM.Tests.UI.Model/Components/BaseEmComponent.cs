@@ -41,6 +41,16 @@ namespace EM.Tests.UI.Model.Components
             return EnterValue(element, value.ToString("F"));
         }
 
+        public int GetInt(IWebElement element)
+        {
+            return int.Parse(element.Value(), NumberStyles.AllowThousands);
+        }
+
+        public T EnterInt(IWebElement element, int value)
+        {
+            return EnterValue(element, value.ToString());
+        }
+
         public DateTime GetDate(IWebElement element)
         {
             return DiabloHelper.ParseDate(element.Value());

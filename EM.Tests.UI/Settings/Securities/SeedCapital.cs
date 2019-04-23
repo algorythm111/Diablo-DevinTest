@@ -37,6 +37,7 @@ namespace EM.Tests.UI.Settings.Securities
             const int additionalConversionCost = 10;
             const int preMoneyValuation = 5000;
             const int postMoneyValuation = 6000;
+            int seedCapitalStartingNumber = StaticRandom.GetInt(1, 1000000000);
 
             DashboardPage.Load();
             NewSecurity.Load();
@@ -56,6 +57,7 @@ namespace EM.Tests.UI.Settings.Securities
             newConvertibleDebtPage.EnterAdditionalConversionCost(additionalConversionCost);
             newConvertibleDebtPage.EnterPreMoneyValuation(preMoneyValuation);
             newConvertibleDebtPage.EnterPostMoneyValuation(postMoneyValuation);
+            newConvertibleDebtPage.EnterSeedCapitalStartingNumber(seedCapitalStartingNumber);
             newConvertibleDebtPage.Actions.Save();
 
             SecuritiesList.Load();
@@ -83,6 +85,7 @@ namespace EM.Tests.UI.Settings.Securities
             Assert.That(convertibleDebtPage.AdditionalConversionCost, Is.EqualTo(additionalConversionCost), "AdditionalConversionCostPerShare");
             Assert.That(convertibleDebtPage.PreMoneyValuation, Is.EqualTo(preMoneyValuation), "PreMoneyValuation");
             Assert.That(convertibleDebtPage.PostMoneyValuation, Is.EqualTo(postMoneyValuation), "PostMoneyValuation");
+            Assert.That(convertibleDebtPage.SeedCapitalStartingNumber, Is.EqualTo(seedCapitalStartingNumber), "SeedCapitalStartingNumber");
         }
 
         [Test]
@@ -107,6 +110,7 @@ namespace EM.Tests.UI.Settings.Securities
             const int additionalConversionCost = 10;
             const int preMoneyValuation = 5000;
             const int postMoneyValuation = 6000;
+            int seedCapitalStartingNumber = StaticRandom.GetInt(1, 1000000000);
 
             var seedCapital = SeedCapitalFactory.CreateConvertibleDebt(CompanyId, TestData.SecurityId.AwardShares, GetNextName());
             seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
@@ -127,6 +131,7 @@ namespace EM.Tests.UI.Settings.Securities
             convertibleDebtPage.EnterAdditionalConversionCost(additionalConversionCost);
             convertibleDebtPage.EnterPreMoneyValuation(preMoneyValuation);
             convertibleDebtPage.EnterPostMoneyValuation(postMoneyValuation);
+            convertibleDebtPage.EnterSeedCapitalStartingNumber(seedCapitalStartingNumber);
             convertibleDebtPage.Actions.Save();
 
             SecuritiesList.Load();
@@ -154,6 +159,7 @@ namespace EM.Tests.UI.Settings.Securities
             Assert.That(convertibleDebtPage.AdditionalConversionCost, Is.EqualTo(additionalConversionCost), "AdditionalConversionCostPerShare");
             Assert.That(convertibleDebtPage.PreMoneyValuation, Is.EqualTo(preMoneyValuation), "PreMoneyValuation");
             Assert.That(convertibleDebtPage.PostMoneyValuation, Is.EqualTo(postMoneyValuation), "PostMoneyValuation");
+            Assert.That(convertibleDebtPage.SeedCapitalStartingNumber, Is.EqualTo(seedCapitalStartingNumber), "SeedCapitalStartingNumber");
         }
 
         [Test]
@@ -172,6 +178,7 @@ namespace EM.Tests.UI.Settings.Securities
             const int additionalConversionCost = 10;
             const int preMoneyValuation = 5000;
             const int postMoneyValuation = 6000;
+            int seedCapitalStartingNumber = StaticRandom.GetInt(1, 1000000000);
 
             DashboardPage.Load();
             NewSecurity.Load();
@@ -186,6 +193,7 @@ namespace EM.Tests.UI.Settings.Securities
             newSeedCapitalPage.EnterAdditionalConversionCost(additionalConversionCost);
             newSeedCapitalPage.EnterPreMoneyValuation(preMoneyValuation);
             newSeedCapitalPage.EnterPostMoneyValuation(postMoneyValuation);
+            newSeedCapitalPage.EnterSeedCapitalStartingNumber(seedCapitalStartingNumber);
             newSeedCapitalPage.Actions.Save();
 
             SecuritiesList.Load();
@@ -208,6 +216,7 @@ namespace EM.Tests.UI.Settings.Securities
             Assert.That(seedCapitalPage.AdditionalConversionCost, Is.EqualTo(additionalConversionCost), "AdditionalConversionCostPerShare");
             Assert.That(seedCapitalPage.PreMoneyValuation, Is.EqualTo(preMoneyValuation), "PreMoneyValuation");
             Assert.That(seedCapitalPage.PostMoneyValuation, Is.EqualTo(postMoneyValuation), "PostMoneyValuation");
+            Assert.That(seedCapitalPage.SeedCapitalStartingNumber, Is.EqualTo(seedCapitalStartingNumber), "SeedCapitalStartingNumber");
         }
 
         [Test]
@@ -226,6 +235,7 @@ namespace EM.Tests.UI.Settings.Securities
             const int additionalConversionCost = 10;
             const int preMoneyValuation = 5000;
             const int postMoneyValuation = 6000;
+            int seedCapitalStartingNumber = StaticRandom.GetInt(1, 1000000000);
 
             var seedCapital = SeedCapitalFactory.CreateSafeSecurity(CompanyId, TestData.SecurityId.AwardShares, GetNextName());
             seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
@@ -241,6 +251,7 @@ namespace EM.Tests.UI.Settings.Securities
             convertibleDebtPage.EnterAdditionalConversionCost(additionalConversionCost);
             convertibleDebtPage.EnterPreMoneyValuation(preMoneyValuation);
             convertibleDebtPage.EnterPostMoneyValuation(postMoneyValuation);
+            convertibleDebtPage.EnterSeedCapitalStartingNumber(seedCapitalStartingNumber);
             convertibleDebtPage.Actions.Save();
 
             SecuritiesList.Load();
@@ -263,6 +274,7 @@ namespace EM.Tests.UI.Settings.Securities
             Assert.That(convertibleDebtPage.AdditionalConversionCost, Is.EqualTo(additionalConversionCost), "AdditionalConversionCostPerShare");
             Assert.That(convertibleDebtPage.PreMoneyValuation, Is.EqualTo(preMoneyValuation), "PreMoneyValuation");
             Assert.That(convertibleDebtPage.PostMoneyValuation, Is.EqualTo(postMoneyValuation), "PostMoneyValuation");
+            Assert.That(convertibleDebtPage.SeedCapitalStartingNumber, Is.EqualTo(seedCapitalStartingNumber), "SeedCapitalStartingNumber");
         }
     }
 }

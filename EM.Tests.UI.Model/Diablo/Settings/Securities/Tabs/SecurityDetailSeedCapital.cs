@@ -56,6 +56,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
         private IWebElement preMoneyValuation;
         [FindsBy(How = How.CssSelector, Using = "[ng-form='seedCapitalForm'] [name='postMoneyValuation'][ng-model='capital.securitiesService.seedCapital.postMoneyValuation']")]
         private IWebElement postMoneyValuation;
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='seedCapitalForm'] [name='seedCapitalStartingNumber'][ng-model='capital.securitiesService.seedCapital.seedCapitalStartingNumber']")]
+        private IWebElement seedCapitalStartingNumber;
         [FindsBy(How = How.CssSelector, Using = "[ng-form='seedCapitalForm'] #capital.interestVariesOverTime[name='interestVariesOverTime'][ng-model='capital.securitiesService.seedCapital.interestRateVariesOverTime']")]
         private IWebElement interestVariesOverTime;
         [FindsBy(How = How.CssSelector, Using = "[ng-form='seedCapitalForm'] #capital.interestCompounding[name='interestCompounding'][ng-model='capital.securitiesService.seedCapital.interestCompounding']")]
@@ -133,6 +135,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
         public SecurityDetailSeedCapital EnterPreMoneyValuation(decimal value) => EnterDecimal(preMoneyValuation, value);
         public decimal PostMoneyValuation => GetDecimal(postMoneyValuation);
         public SecurityDetailSeedCapital EnterPostMoneyValuation(decimal value) => EnterDecimal(postMoneyValuation, value);
+        public decimal SeedCapitalStartingNumber => GetDecimal(seedCapitalStartingNumber);
+        public SecurityDetailSeedCapital EnterSeedCapitalStartingNumber(decimal value) => EnterDecimal(seedCapitalStartingNumber, value);
         public decimal SafeDebt_newVariableInterestRate => GetDecimal(safeDebt_newVariableInterestRate);
         public SecurityDetailSeedCapital EnterSafeDebt_newVariableInterestRate(decimal value) => EnterDecimal(safeDebt_newVariableInterestRate, value);
 

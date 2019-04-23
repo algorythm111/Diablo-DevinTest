@@ -18,9 +18,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 
         #region Elements
 #pragma warning disable 649, 169
-        [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Confirm']")]
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionConfirmForm']")]
         private IWebElement itemForm;
-        [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Confirm'] [ng-repeat*='confirm.service.model.issuanceDetails']")]
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionConfirmForm'] [ng-repeat*='confirm.service.model.issuanceDetails']")]
         private IList<IWebElement> itemElements;
         [FindsBy(How = How.XPath, Using = "//button[contains(@ng-click, 'previousStep()')]")]
         private IWebElement backButton;
@@ -71,25 +71,25 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 
         public List<Item> Items => itemElements.Select(e => new Item(this, e)).ToList();
 
-        public class Item : BaseComponent
+        public class Item : BaseEmComponent<Item>
         {
             #region Elements
 #pragma warning disable 649, 169
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Confirm'] [id^=isSelected_][ng-model='issuance.isSelected']")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionConfirmForm'] [id^=isSelected_][ng-model='issuance.isSelected']")]
             private IWebElement isSelected;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Confirm'] [id^=equityHolderName_]")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionConfirmForm'] [id^=equityHolderName_]")]
             private IWebElement equityHolderName;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Confirm'] [id^=debtIdNumber_]")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionConfirmForm'] [id^=debtIdNumber_]")]
             private IWebElement debtIdNumber;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Confirm'] [id^=principal_]")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionConfirmForm'] [id^=principal_]")]
             private IWebElement principal;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Confirm'] [id^=conversionInterest_][ng-model='issuance.conversionInterest']")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionConfirmForm'] [id^=conversionInterest_][ng-model='issuance.conversionInterest']")]
             private IWebElement conversionInterest;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Confirm'] [id^=totalConversionAmount_]")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionConfirmForm'] [id^=totalConversionAmount_]")]
             private IWebElement totalConversionAmount;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Confirm'] [id^=discountPurchasePrice_]")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionConfirmForm'] [id^=discountPurchasePrice_]")]
             private IWebElement discountPurchasePrice;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Confirm'] [id^=conversionShares_]")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionConfirmForm'] [id^=conversionShares_]")]
             private IWebElement conversionShares;
 #pragma warning restore 649, 169
             #endregion
@@ -99,7 +99,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
             public decimal ConversionInterest => page.GetDecimal(conversionInterest);
             public void EnterConversionInterest(decimal value) => page.EnterDecimal(conversionInterest, value);
             public string EquityHolderName => equityHolderName.Value();
-            public string DebtIdNumber => debtIdNumber.Value();
+            public int SeedCapitalNumber => GetInt(debtIdNumber);
             public decimal Principal => page.GetDecimal(principal);
             public decimal TotalConversionAmount => page.GetDecimal(totalConversionAmount);
             public decimal DiscountPurchasePrice => page.GetDecimal(discountPurchasePrice);

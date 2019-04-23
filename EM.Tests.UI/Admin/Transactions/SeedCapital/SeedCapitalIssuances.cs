@@ -224,7 +224,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             var newSeedCapitalConversionDetails = newSeedCapitalConversionIssuance.Next();
             Assert.That(newSeedCapitalConversionDetails.Items, Has.One.Items);
             Assert.That(newSeedCapitalConversionDetails.Items.Single().Name, Is.EqualTo(equityHolder.DisplayName));
-            Assert.That(newSeedCapitalConversionDetails.Items.Single().DebtId, Is.EqualTo(issuance.DebtIdNumber));
+            Assert.That(newSeedCapitalConversionDetails.Items.Single().SeedCapitalNumber, Is.EqualTo(seedCapital.SeedCapitalStartingNumber));
             Assert.That(newSeedCapitalConversionDetails.Items.Single().PricePerShare, Is.EqualTo(issuance.ConversionPrice));
             Assert.That(newSeedCapitalConversionDetails.Items.Single().AdditionalConversionCost, Is.EqualTo(issuance.AdditionalConversionCost));
             Assert.That(newSeedCapitalConversionDetails.Items.Single().ConversionSecurity, Is.EqualTo(TestData.SecurityName.AwardShares));
@@ -234,7 +234,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             var newSeedCapitalConversionConfirm = newSeedCapitalConversionDetails.Next();
             Assert.That(newSeedCapitalConversionConfirm.Items, Has.One.Items);
             Assert.That(newSeedCapitalConversionConfirm.Items.Single().EquityHolderName, Is.EqualTo(equityHolder.DisplayName));
-            Assert.That(newSeedCapitalConversionConfirm.Items.Single().DebtIdNumber, Is.EqualTo(issuance.DebtIdNumber));
+            Assert.That(newSeedCapitalConversionConfirm.Items.Single().SeedCapitalNumber, Is.EqualTo(seedCapital.SeedCapitalStartingNumber));
             Assert.That(newSeedCapitalConversionConfirm.Items.Single().Principal, Is.EqualTo(issuance.DebtIssued));
             Assert.That(newSeedCapitalConversionConfirm.Items.Single().DiscountPurchasePrice, Is.EqualTo(issuance.ConversionPrice * (1 - issuance.DiscountPercentage / 100m)));
             var numShares = newSeedCapitalConversionConfirm.Items.Single().ConversionShares;

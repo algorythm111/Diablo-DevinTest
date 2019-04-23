@@ -17,9 +17,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 
         #region Elements
 #pragma warning disable 649, 169
-        [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Details']")]
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionDetailsForm']")]
         private IWebElement itemForm;
-        [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Details'] [ng-repeat*='details.service.model.issuanceDetails']")]
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionDetailsForm'] [ng-repeat*='details.service.model.issuanceDetails']")]
         private IList<IWebElement> itemElements;
         [FindsBy(How = How.XPath, Using = "//button[contains(@ng-click, 'previousStep()')]")]
         private IWebElement backButton;
@@ -61,25 +61,25 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 
         public List<Item> Items => itemElements.Select(e => new Item(this, e)).ToList();
 
-        public class Item : BaseComponent
+        public class Item : BaseEmComponent<Item>
         {
             #region Elements
 #pragma warning disable 649, 169
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Details'] [id^=isSelected_][ng-model='issuance.isSelected']")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionDetailsForm'] [id^=isSelected_][ng-model='issuance.isSelected']")]
             private IWebElement isSelected;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Details'] [id^=name_]")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionDetailsForm'] [id^=name_]")]
             private IWebElement name;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Details'] [id^=debtid_]")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionDetailsForm'] [id^=debtid_]")]
             private IWebElement debtid;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Details'] [id^=conversionDate_][ng-model='vm.dateModel']")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionDetailsForm'] [name^=conversionDate][ng-model='vm.dateModel']")]
             private IWebElement conversionDate;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Details'] [id^=approvalDate_][ng-model='vm.dateModel']")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionDetailsForm'] [name^=approvalDate][ng-model='vm.dateModel']")]
             private IWebElement approvalDate;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Details'] [id^=pricePerShare_]")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionDetailsForm'] [id^=pricePerShare_]")]
             private IWebElement pricePerShare;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Details'] [id^=additionalConversionCost_]")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionDetailsForm'] [id^=additionalConversionCost_]")]
             private IWebElement additionalConversionCost;
-            [FindsBy(How = How.CssSelector, Using = "[ng-form='Convert.Details'] [id^=conversionSecurity_]")]
+            [FindsBy(How = How.CssSelector, Using = "[ng-form='conversionDetailsForm'] [id^=conversionSecurity_]")]
             private IWebElement conversionSecurity;
 #pragma warning restore 649, 169
             #endregion
@@ -88,7 +88,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
             public void SetIsSelected(bool value) => page.SetCheckBoxSelected(isSelected, value);
             public string Name => name.Value();
             //public void EnterName(string value) => page.EnterValue(name, value);
-            public string DebtId => debtid.Value();
+            public int SeedCapitalNumber => GetInt(debtid);
             //public void EnterDebtid(string value) => page.EnterValue(debtid, value);
             public DateTime ConversionDate => page.GetDate(conversionDate);
             public void EnterConversionDate(DateTime value) => page.EnterDate(conversionDate, value);
