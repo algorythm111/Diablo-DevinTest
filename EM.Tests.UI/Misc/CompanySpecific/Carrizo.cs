@@ -18,6 +18,7 @@ namespace EM.Tests.UI.Misc.CompanySpecific
 
         [Test]
         [Priority(1)]
+        [Category(TestCategory.Unstable)] // Carrizo is suspended as of 23 Apr 2019
         public void ProcessingRsEvent_TC24314()
         {
             ProcessRsEventsPage.Load();

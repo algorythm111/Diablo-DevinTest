@@ -131,16 +131,5 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             LoginPage.Reload();
             DashboardPage.Load();
         }
-
-        [Test]
-        [Priority(2)]
-        [Category(TestCategory.Unstable)]
-        public void TC37597()
-        {
-            AddCompanyRoleUser(LoginRole.ESPPIntegrator, MultiRoleUserId);
-            SecuredPage.ChangeCredentials(MultiRoleUserName, MultiRoleUserPassword, LoginRole.ESPPIntegrator, " ", SecuredPage.LoginType.MultiRoleNoCompany);
-            LoginPage.Reload();
-            DashboardPage.Load();
-        }
     }
 }

@@ -137,10 +137,10 @@ namespace EM.Tests.UI.SelfTest
             var StockOptionAdminRO = EnvironmentManager.Instance.StockOptionAdminRO;
             var SecurityAdmin = EnvironmentManager.Instance.SecurityAdmin;
 
-            ChangePassword(multipleRolesRW.Name, multipleRolesRW.Password);
-            ChangePassword(multipleRolesRO.Name, multipleRolesRO.Password);
-            ChangePassword(StockOptionAdminRO.Name, StockOptionAdminRO.Password);
-            ChangePassword(SecurityAdmin.Name, SecurityAdmin.Password);
+            ChangePasswordAndEnable(multipleRolesRW.Name, multipleRolesRW.Password);
+            ChangePasswordAndEnable(multipleRolesRO.Name, multipleRolesRO.Password);
+            ChangePasswordAndEnable(StockOptionAdminRO.Name, StockOptionAdminRO.Password);
+            ChangePasswordAndEnable(SecurityAdmin.Name, SecurityAdmin.Password);
         }
 
         [TestCase(111)]
@@ -255,20 +255,40 @@ namespace EM.Tests.UI.SelfTest
                     Db.Database.SaveChanges();
                 }
 
-                var assignedCompanies = Db.Database.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId && x.ROLEID == roleId).Select(x => x.COMPANYID);
-                var companiesToAssign = Db.Database.BS__EMS_COMPANY_ROLES
-                    .Where(cr => cr.ROLEID == roleId)
-                    .Select(cr => cr.COMPANYID)
-                    .Except(assignedCompanies)
-                    .ToList();
-                Db.Database.BS__EMS_COMPANY_ROLE_USERS.AddRange(companiesToAssign.Select(c =>
-                    new BS__EMS_COMPANY_ROLE_USER
-                    {
-                        USERID = userId,
-                        ROLEID = roleId,
-                        COMPANYID = c,
-                        SECURITYLEVEL = (int)LegacySecurityLevel.ReadWrite
-                    }));
+                var parameters = new object[]
+                {
+                    new OracleParameter("roleid", roleId),
+                    new OracleParameter("userid", userId),
+                    new OracleParameter("securitylevel", (int)LegacySecurityLevel.ReadWrite)
+                };
+                Db.Database.Database.ExecuteSqlCommand(@"
+                    insert into BS__EMS_COMPANY_ROLE_USER 
+                    (ROLEID, USERID, COMPANYID, SECURITYLEVEL)
+                    select :roleid, :userid, COMPANYID, :securitylevel 
+                    from BS__EMS_COMPANY_ROLE
+                    where ROLEID = :roleid
+                    and COMPANYID not in
+                    (
+                        select COMPANYID 
+                        from BS__EMS_COMPANY_ROLE_USER
+                        where USERID = :userid and ROLEID = :roleid
+                    )",
+                    parameters);
+
+                //var assignedCompanies = Db.Database.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId && x.ROLEID == roleId).Select(x => x.COMPANYID);
+                //var companiesToAssign = Db.Database.BS__EMS_COMPANY_ROLES
+                //    .Where(cr => cr.ROLEID == roleId)
+                //    .Select(cr => cr.COMPANYID)
+                //    .Except(assignedCompanies);
+                //Db.Database.BS__EMS_COMPANY_ROLE_USERS.AddRange(companiesToAssign.Select(c =>
+                //    new BS__EMS_COMPANY_ROLE_USER
+                //    {
+                //        USERID = userId,
+                //        ROLEID = roleId,
+                //        COMPANYID = c,
+                //        SECURITYLEVEL = (int)LegacySecurityLevel.ReadWrite
+                //    }));
+
                 Db.Database.SaveChanges();
             }
         }
@@ -293,7 +313,7 @@ namespace EM.Tests.UI.SelfTest
             Db.SetWebSiteTimeout(EnvironmentManager.Instance.CompanyId, timeoutInMinutes);
         }
 
-        private void ChangePassword(string loginId, string password)
+        private void ChangePasswordAndEnable(string loginId, string password)
         {
             loginId = loginId.ToUpper();
             var user = Db.Database.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID.ToUpper() == loginId);
@@ -382,6 +402,20 @@ namespace EM.Tests.UI.SelfTest
                     issuance.Id = apiClient2.CreateSeedCapitalTransaction(issuance).CreatedId();
                 }
             }
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
+        public void PostRefreshPreparation()
+        {
+            // Enable the test users and change their passwords
+            SetUserPassword();
+
+            // Give Autom8 access to all the companies
+            AssignRoles();
+
+            // This is necessary to test login with pre-recorded SAML responses
+            Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "SKIP_TOKEN_AND_TIMESTAMP_CHECK", "ON");
         }
     }
 }
