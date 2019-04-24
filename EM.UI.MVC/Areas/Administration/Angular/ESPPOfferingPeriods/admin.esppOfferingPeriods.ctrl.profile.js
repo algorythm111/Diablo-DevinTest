@@ -109,6 +109,7 @@
                 vm.offeringPeriodsSvc.offeringPeriod.purchasePeriodDuration = plan.purchaseDurationMonths;
                 vm.offeringPeriodsSvc.offeringPeriod.offeringPeriodUnits = plan.offeringPeriodUnits;
                 vm.offeringPeriodsSvc.offeringPeriod.offeringPeriodDuration = plan.offeringPeriodDurationMonths;
+                vm.offeringPeriodsSvc.offeringPeriod.rollForwardOn = plan.rollForwardOn;
                 if (plan.offeringShareLimit == 0) {vm.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.offeringShareLimit = null;}
                 else {vm.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.offeringShareLimit = plan.offeringShareLimit;}
                 if (plan.purchasesShareLimit == 0) { vm.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.purchaseShareLimit = null; }

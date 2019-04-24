@@ -41,6 +41,7 @@ namespace EM.BusinessLogic.ESPP
 
         public DateTime? ResetDate { get; set; }
         public string ResetToOPNumber { get; set; }
+        public string RollForwardOn { get; set; }
         //no need to validate these as offering period does not need to contain purchase period and enorllment period
         //public List<ESPPPurchasePeriod> PurchasePeriods { get; set; }
         //public List<ESPPEnrollmentPeriod> EnrollmentPeriods { get; set; }

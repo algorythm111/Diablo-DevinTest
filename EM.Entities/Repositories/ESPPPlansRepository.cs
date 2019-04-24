@@ -287,7 +287,8 @@ namespace EM.Entities.Repositories
                 Option3Suspendtext = x.SEL_GROUP3_SUSPEND_TEXT,
                 Option3Withdrawtext = x.SEL_GROUP3_WITHDRAW_TEXT,
                 OfferingUnits = x.OFFERINGUNITS,
-                WithdrawBeforeXDays = x.SEL_GROUP4_WITHDRAW_DAYS
+                WithdrawBeforeXDays = x.SEL_GROUP4_WITHDRAW_DAYS,
+                RollForwardOn = x.ROLLFORWARDON
             }).ToList();
 
             var plans = new List<ESPPPlan>();
@@ -308,6 +309,7 @@ namespace EM.Entities.Repositories
                 plan.OfferingPeriodDurationMonths = entity.OfferingDuration.ToInt();
                 plan.OfferingPeriodUnits = entity.OfferingUnits;
                 plan.EnrollmentsRollForward = entity.RollForwardEnrollments;
+                plan.RollForwardOn = entity.RollForwardOn;
                 plan.DiscountRate = entity.DiscountRate.ToInt();
                 plan.PurchaseDurationMonths = entity.PurchaseDuration.ToInt();
                 plan.EsppPurchasePriceBasis = translator.TranslatePlanPurchasePriceBasis(entity.PurchasePriceBasis);
@@ -346,6 +348,7 @@ namespace EM.Entities.Repositories
                     plan.CompanyLimitPerPurchase = entity.OfferingAggShareLimit.ToInt();
                 }
                 plan.CalendarFiscalYear = entity.CalendarFiscalYear;
+                plan.RollForwardOn = entity.RollForwardOn;
                 //Accounting
                 plan.BlackScholesCalcType = translator.TranslatePlanBlackScholesCalType(entity.BlackScholesCalcType);
                 plan.AccountingChoice = translator.TranslatePlanAccounting(entity.AccountingChoice);
@@ -521,6 +524,7 @@ namespace EM.Entities.Repositories
                 AnnualSharesLimit = x.ANNUALSHARESLIMIT,
                 AnnualCashContributionLimit = x.ANNUALCASHCONTRIBUTIONLIMIT,
                 CalendarFiscalYear = x.CALENDARFISCALYEAR,
+                RollForwardOn = x.ROLLFORWARDON,
                 BlackScholesCalcType = x.BLACKSCHOLESCALCTYPE,
                 AccountingChoice = x.ACCOUNTINGCHOICE,
                 HyperbolicForfeitureRate = x.HYPERBOLICFORFEITURERATE == "Y",
@@ -608,6 +612,7 @@ namespace EM.Entities.Repositories
             }
 
             plan.CalendarFiscalYear = entity.CalendarFiscalYear;
+            plan.RollForwardOn = entity.RollForwardOn;
 
 
             if (entity.AnnualSharesLimit != null)
@@ -847,6 +852,7 @@ namespace EM.Entities.Repositories
                 entity.ANNUALCASHCONTRIBUTIONLIMIT = plan.AnnualCashContributionLimit == 0 ? null : plan.AnnualCashContributionLimit;
                 entity.ANNUALSHARESLIMIT = plan.AnnualSharesLimit == 0 ? null : plan.AnnualSharesLimit;
                 entity.CALENDARFISCALYEAR = plan.CalendarFiscalYear == null ? null : plan.CalendarFiscalYear;
+                entity.ROLLFORWARDON = plan.RollForwardOn;
                 entity.BLACKSCHOLESCALCTYPE = translator.TranslatePlanBlackScholesCalType(plan.BlackScholesCalcType);
                 entity.ACCOUNTINGCHOICE = translator.TranslatePlanAccounting(plan.AccountingChoice);
                 entity.HYPERBOLICFORFEITURERATE = plan.HyperbolicForfeitureRate.ToBool() ? "Y" : "N";

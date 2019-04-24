@@ -34,6 +34,7 @@ namespace EM.DTO.ESPP
         public string activateOPProcessType { get; set; }
         public DateTime? ResetDate { get; set; }
         public string ResetToOPNumber { get; set; }
+        public string RollForwardOn { get; set; }
         //public List<ESPPPurchasePeriodDTO> PurchasePeriods { get; set; }
         //public List<ESPPEnrollmentPeriodsDTO> EnrollmentPeriods { get; set; }
     }

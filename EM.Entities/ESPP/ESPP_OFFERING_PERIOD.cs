@@ -61,6 +61,9 @@ namespace EM.Entities.ESPP
         [StringLength(1)]
         public string CALENDARFISCALYEAR { get; set; }
 
+        [StringLength(1)]
+        public string ROLLFORWARDON { get; set; }
+
         [Required]
         [StringLength(1)]
         public string USEEASIFORELIGIBILITY { get; set; }

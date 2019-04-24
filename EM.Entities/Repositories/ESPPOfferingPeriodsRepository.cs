@@ -3384,8 +3384,9 @@ namespace EM.Entities.Repositories
                 AllowWithdawls = x.WITHDRAWALSALLOWED,
                 AllowLockoutWithdrawal = x.LOCKOUTPERIOD_ALLOWWITHDRAW,
                 IncludeSuspendAsDecrease = x.INCL_SUSPEND_IN_DECREASE,
-                WithdrawDays = x.SEL_GROUP4_WITHDRAW_DAYS
-                ,ResetDate = x.RESETDATE
+                WithdrawDays = x.SEL_GROUP4_WITHDRAW_DAYS,
+                ResetDate = x.RESETDATE,
+                RollforwardOn = x.ROLLFORWARDON
             });
             var translator = new ESPPEnumTranslator();
             foreach (var entity in entities)
@@ -3406,6 +3407,7 @@ namespace EM.Entities.Repositories
                 offeringPeriod.OfferingPeriodDuration = entity.OfferingDuration;
                 offeringPeriod.OfferingPeriodUnits = entity.OfferingUnits;
                 offeringPeriod.PurchasePeriodDuration = entity.PurchasePeriodDuration;
+                offeringPeriod.RollForwardOn = entity.RollforwardOn;
                 offeringPeriod.GrantPackeCodeId = entity.GrantPackageCodeId?.ToInt();
                 offeringPeriod.PurchasesAndContributions = new ESPPOfferingPeriodPurchaseContributions
                 {
@@ -3506,7 +3508,7 @@ namespace EM.Entities.Repositories
                 offeringPeriod.Plan.OfferingPeriodUnits = plan.OfferingPeriodUnits;
                 offeringPeriod.Plan.EsppPurchasePriceBasis = plan.EsppPurchasePriceBasis;
                 offeringPeriod.Plan.FractionRefund = plan.FractionRefund;
-                offeringPeriod.Plan.OverlimitRefund = plan.OverlimitRefund;
+                offeringPeriod.Plan.OverlimitRefund = plan.OverlimitRefund;              
 
                 if (offeringPeriod.EndDate < currentDate)
                 {
@@ -4782,6 +4784,7 @@ namespace EM.Entities.Repositories
             entity.OFFERINGDURATION = offeringPeriod.OfferingPeriodDuration;
             entity.OFFERINGUNITS = offeringPeriod.OfferingPeriodUnits;
             entity.PURCHASEDURATION = offeringPeriod.PurchasePeriodDuration;
+            entity.ROLLFORWARDON = offeringPeriod.RollForwardOn;
             entity.DISCOUNTRATE = offeringPeriod.PurchasesAndContributions.DiscountRate;
             entity.OFFERINGSHARELIMIT = offeringPeriod.PurchasesAndContributions.OfferingShareLimit == 0 ? null : offeringPeriod.PurchasesAndContributions.OfferingShareLimit;
             entity.PURCHASESHARELIMIT = offeringPeriod.PurchasesAndContributions.PurchaseShareLimit == 0 ? null : offeringPeriod.PurchasesAndContributions.PurchaseShareLimit;

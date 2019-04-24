@@ -208,6 +208,7 @@
                { fmvType: "Begin of Offering Period FMV", fmvBasis: "Close", fmvDayRule: "Transaction Day", fmvClosedMarketRule: "First Business Day Prior" }
             ];
             me.esppPlanDetail.offeringPeriodUnits = "D";
+            me.esppPlanDetail.rollForwardOn = "P";
             me.isInitialized.initialized = true;
         }
 

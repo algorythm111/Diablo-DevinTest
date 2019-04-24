@@ -78,5 +78,6 @@ namespace EM.DTO.ESPP
         public DateTime LastModDateTime { get; set; }
         public int LastModUserId { get; set; }
         public decimal ReserveShares { get; set; }
+        public string RollForwardOn { get; set; }
     }
 }
