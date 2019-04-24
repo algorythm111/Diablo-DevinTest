@@ -1,3 +1,4 @@
+@import "sass_vars.scss";
 
 
 /*	#ICONS
@@ -5,9 +6,8 @@
 
 /* TODO: Refactor image references for clients spriting tool of choice (TBD). */
 
-$certent-secondary: #B0BEC5 ;
 $icon-sm-height:24px;
-$certent-primary: #FF7130 ;
+
 /**
  * Icons: Defaults
  */
@@ -51,7 +51,8 @@ $certent-primary: #FF7130 ;
  * Icons: Extra Small
   */
 
-.icon-xs.icon-date-stamped-field { background-image: url(assets/certent/icon-date-stamped-field.png); }
+/* replaced by FontAwesome(v4.5) icon (fa-calendar-check-o)*/
+/*.icon-xs.icon-date-stamped-field { background-image: url(assets/certent/icon-date-stamped-field.png); }*/
 
 /* END - Icons: Extra Small */
 
@@ -159,7 +160,17 @@ $certent-primary: #FF7130 ;
     @include icon-border;
 }
 
+
 .fa-icon-orange {
     color:$certent-primary;
+}
 
+/* FontAwesome 4.5 overrides & additions */
+.fa-md {
+    font-size: 1.15em;
+    line-height: 1em;
+}
+
+.icon-btn {
+    color: $certent-btn-secondary-hover;
 }
