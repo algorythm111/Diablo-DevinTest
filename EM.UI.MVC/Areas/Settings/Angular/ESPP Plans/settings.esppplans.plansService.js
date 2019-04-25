@@ -209,6 +209,7 @@
             ];
             me.esppPlanDetail.offeringPeriodUnits = "D";
             me.esppPlanDetail.rollForwardOn = "P";
+            me.esppPlanDetail.applyMidcycleChangeTo = "O";
             me.isInitialized.initialized = true;
         }
 

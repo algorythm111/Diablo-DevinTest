@@ -79,5 +79,6 @@ namespace EM.DTO.ESPP
         public int LastModUserId { get; set; }
         public decimal ReserveShares { get; set; }
         public string RollForwardOn { get; set; }
+        public string ApplyMidcycleChangeTo { get; set; }
     }
 }

@@ -26,5 +26,6 @@
         public string SuspensionPortalInstruction { get; set; }
         public string ParticipantWdContribSuspendOption { get; set; }
         public int? WithdrawBeforeXDays { get; set; }
+        public string ApplyMidcycleChangeTo { get; set; }
     }
 }

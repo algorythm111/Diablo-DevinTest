@@ -60,6 +60,9 @@ namespace EM.Entities.ESPP
         [StringLength(1)]
         public string ROLLFORWARDON { get; set; }
 
+        [StringLength(1)]
+        public string APPLYMIDCYCLECHANGETO { get; set; }
+
         public decimal? COMPANYLIMITPERPURCHASE { get; set; }
 
         [StringLength(1)]

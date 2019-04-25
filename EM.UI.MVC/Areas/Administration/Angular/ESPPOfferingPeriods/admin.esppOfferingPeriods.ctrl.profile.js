@@ -138,6 +138,7 @@
                 vm.offeringPeriodsSvc.offeringPeriod.electionSettings.maximumAmountBasedContribution = plan.amountContribMax;
                 vm.offeringPeriodsSvc.offeringPeriod.electionSettings.payrollDeductionsPortalInstuctions = plan.payrollDeductionsText;
                 vm.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec = plan.showIncAndDec;
+                vm.offeringPeriodsSvc.offeringPeriod.electionSettings.applyMidcycleChangeTo = plan.applyMidcycleChangeTo;
                 
 
                 //get election settings - mid cycle elections section from plan

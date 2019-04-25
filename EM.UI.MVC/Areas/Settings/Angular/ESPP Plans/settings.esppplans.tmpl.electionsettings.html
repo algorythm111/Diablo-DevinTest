@@ -108,27 +108,27 @@
                                 <div class="checkbox checkbox-primary">
                                     <input type="checkbox" id="enableLockout" ng-model="ctrl.esppPlanService.esppPlanDetail.enableLockout"
                                            ng-change="ctrl.esppPlanService.esppPlanDetail.lockoutPriortoPP = ctrl.esppPlanService.esppPlanDetail.enableLockout ?  ctrl.esppPlanService.esppPlanDetail.lockoutPriortoPP :'';
-                                               ctrl.esppPlanService.esppPlanDetail.allowLockoutWithdrawal = !ctrl.esppPlanService.esppPlanDetail.enableLockout ? 'N': 'N'"/>                                           >
+                                               ctrl.esppPlanService.esppPlanDetail.allowLockoutWithdrawal = !ctrl.esppPlanService.esppPlanDetail.enableLockout ? 'N': 'N'" />                                           >
                                     <label class="control-label" for="enableLockout">Enable lock out period</label>
                                 </div>
                             </div>
                         </div>
                         <div class="col-sm-1">
-                            <div class="form form-group"  style="padding-top:10px;">
-                                <input type="number" class="form-control input-sm text-right" id="enableLockoutText" ng-model="ctrl.esppPlanService.esppPlanDetail.lockoutPriortoPP" 
-                                       ng-disabled="!ctrl.esppPlanService.esppPlanDetail.enableLockout" ng-change="ctrl.roundToNearestWholeNumber()"/>
+                            <div class="form form-group" style="padding-top:10px;">
+                                <input type="number" class="form-control input-sm text-right" id="enableLockoutText" ng-model="ctrl.esppPlanService.esppPlanDetail.lockoutPriortoPP"
+                                       ng-disabled="!ctrl.esppPlanService.esppPlanDetail.enableLockout" ng-change="ctrl.roundToNearestWholeNumber()" />
                             </div>
                         </div>
                         <div class="col-sm-2">
-                            <div class="form form-group"  style="padding-top:15px;">
+                            <div class="form form-group" style="padding-top:15px;">
                                 <label class="control-label" for="enableLockoutText">days prior to purchase period end.</label>
                             </div>
                         </div>
                         <div class="col-sm-3">
-                            <div class="form form-group" >
+                            <div class="form form-group">
                                 <div class="checkbox checkbox-primary">
                                     <input type="checkbox" id="allowLockoutWithdrawal" ng-model="ctrl.esppPlanService.esppPlanDetail.allowLockoutWithdrawal"
-                                           ng-disabled ="!ctrl.esppPlanService.esppPlanDetail.enableLockout">
+                                           ng-disabled="!ctrl.esppPlanService.esppPlanDetail.enableLockout">
                                     <label class="control-label" for="allowLockoutWithdrawal">Allow withdrawal during lock out period</label>
                                 </div>
                             </div>
@@ -151,8 +151,8 @@
                                 <div class="col-sm-5">
                                     <div class="form form-group">
                                         <div class="form form-group">
-                                            <select class="form-control input-sm" ng-model="ctrl.esppPlanService.esppPlanDetail.midcycleIncreases" 
-                                                    ng-disabled ="ctrl.esppPlanService.esppPlanDetail.showIncAndDec === 'N'" required id="Increases"
+                                            <select class="form-control input-sm" ng-model="ctrl.esppPlanService.esppPlanDetail.midcycleIncreases"
+                                                    ng-disabled="ctrl.esppPlanService.esppPlanDetail.showIncAndDec === 'N'" required id="Increases"
                                                     ng-change="ctrl.esppPlanService.esppPlanDetail.midcycleIncAllowedTimes =''">
                                                 <option value="No Increases Allowed">No Increases Allowed</option>
                                                 <option value="Unlimited Increases">Unlimited Increases</option>
@@ -168,7 +168,7 @@
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
-                                    <div class="form form-group"  style="padding-top:10px;">
+                                    <div class="form form-group" style="padding-top:10px;">
                                         <label class="control-label" for="payrollIncreaseValue">times.</label>
                                     </div>
                                 </div>
@@ -177,7 +177,7 @@
                                 <div class="col-sm-5">
                                     <div class="form form-group">
                                         <select class="form-control input-sm" ng-model="ctrl.esppPlanService.esppPlanDetail.midcycleDecreases"
-                                                ng-disabled ="ctrl.esppPlanService.esppPlanDetail.showIncAndDec === 'N'" required id="Decreases"
+                                                ng-disabled="ctrl.esppPlanService.esppPlanDetail.showIncAndDec === 'N'" required id="Decreases"
                                                 ng-change="ctrl.esppPlanService.esppPlanDetail.midcycleDecAlllowedTimes =''">
                                             <option value="No Decreases Allowed">No Decreases Allowed</option>
                                             <option value="Unlimited Decreases">Unlimited Decreases</option>
@@ -192,7 +192,7 @@
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
-                                    <div class="form form-group"  style="padding-top:10px;">
+                                    <div class="form form-group" style="padding-top:10px;">
                                         <label class="control-label" for="payrollDecreaseValue">times.</label>
                                     </div>
                                 </div>
@@ -205,7 +205,7 @@
                                     <label class="control-label" for="combineInc">Combine Increases and Decreases</label>
                                 </div>
                             </div>
-                            
+
                             <div class="row">
                                 <div class="col-sm-5">
                                     <div class="form form-group">
@@ -227,15 +227,29 @@
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
-                                    <div class="form form-group, align-left"  style="padding-top:10px;">
+                                    <div class="form form-group, align-left" style="padding-top:10px;">
                                         <label class="control-label" for="payrollChangeValue">times.</label>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                  
 
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <label class="control-label" for="applyMidcycleChangeTo">Apply mid-cycle increase/decrease limits for</label>
+                            <div class="radio radio-primary">
+                                <input type="radio" id="offeringPeriod" name="offeringPeriod" ng-model="ctrl.esppPlanService.esppPlanDetail.applyMidcycleChangeTo" value="O" />
+
+                                <label class="control-label" for="offeringPeriod">Offering Period</label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" id="purchasePeriod" name="purchasePeriod" ng-model="ctrl.esppPlanService.esppPlanDetail.applyMidcycleChangeTo" value="P" />
+
+                                <label class="control-label" for="purchasePeriod">Purchase Period</label>
+                            </div>
+                        </div>
+                    </div>
 
                     <div class="row">
                         <div class="col-sm-3">
@@ -251,7 +265,7 @@
                             <div class="form form-group">
                                 <label></label>
                                 <div class="checkbox checkbox-primary">
-                                    <input type="checkbox" id="incSuspendAsDecrease" name="incSuspendAsDecrease" ng-model="ctrl.esppPlanService.esppPlanDetail.incSuspendAsDecrease"/>
+                                    <input type="checkbox" id="incSuspendAsDecrease" name="incSuspendAsDecrease" ng-model="ctrl.esppPlanService.esppPlanDetail.incSuspendAsDecrease" />
                                     <label class="control-label" for="incSuspendAsDecrease">Include suspends as decrease election</label>
                                 </div>
                             </div>

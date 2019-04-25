@@ -64,6 +64,9 @@ namespace EM.Entities.ESPP
         [StringLength(1)]
         public string ROLLFORWARDON { get; set; }
 
+        [StringLength(1)]
+        public string APPLYMIDCYCLECHANGETO { get; set; }
+
         [Required]
         [StringLength(1)]
         public string USEEASIFORELIGIBILITY { get; set; }

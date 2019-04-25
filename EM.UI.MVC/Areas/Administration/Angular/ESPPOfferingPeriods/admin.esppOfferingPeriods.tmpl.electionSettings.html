@@ -135,10 +135,10 @@
                                     <div class="form form-group">
                                         <label></label>
                                         <div class="checkbox checkbox-primary">
-                                            <input type="checkbox" id="enableLockOutPeriodToBegin" name="enableLockOutPeriodToBegin" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.enablePeriodLockout" 
-                                                   ng-change="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.purchasePeriodLockoutDays = 
+                                            <input type="checkbox" id="enableLockOutPeriodToBegin" name="enableLockOutPeriodToBegin" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.enablePeriodLockout"
+                                                   ng-change="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.purchasePeriodLockoutDays =
                                                        ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.enablePeriodLockout ?  ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.purchasePeriodLockoutDays :'';
-                                                   ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowLockoutWithdrawal = !ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.enablePeriodLockout ? 'N': 'N'"/>
+                                                   ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowLockoutWithdrawal = !ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.enablePeriodLockout ? 'N': 'N'" />
                                             <label class="control-label" for="enableLockOutPeriodToBegin">Enable lock out period</label>
                                         </div>
                                     </div>
@@ -150,136 +150,152 @@
                                         <label class="control-label" for="daysPriorToPurchase">DAYS PRIOR TO PURCHASE PERIOD END</label>
                                         <input type="number" class="form-control input-sm text-right" name="daysPriorToPurchase" id="daysPriorToPurchase" ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.enablePeriodLockout"
                                                ng-readonly="!ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.enablePeriodLockout" element-modifier="inputValModifier"
-                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.purchasePeriodLockoutDays" ng-change="ctrl.roundToNearestWholeNumber()"/>
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.purchasePeriodLockoutDays" ng-change="ctrl.roundToNearestWholeNumber()" />
                                     </div>
                                 </div>
-                                
+
                                 <div class="col-sm-3">
-                                    <div class="form form-group" style="padding-top:15px;" >
-                                        <div class="checkbox checkbox-primary" >
+                                    <div class="form form-group" style="padding-top:15px;">
+                                        <div class="checkbox checkbox-primary">
                                             <input type="checkbox" id="allowLockoutWithdrawal" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowLockoutWithdrawal"
                                                    ng-disabled="!ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.enablePeriodLockout">
                                             <label class="control-label" for="allowLockoutWithdrawal">Allow withdrawal during lock out period</label>
                                         </div>
                                     </div>
                                 </div>
-                            </div>    
-                          </div>
-                            
-                            <div class="row">
-                                <div class="col-sm-4">
-                                    <label>PAYROLL DEDUCTION CHANGES</label>
-                                </div>
                             </div>
-                            <div class="col-sm-12">
-                                <div class="col-sm-5">
-                                    <div class="form-group">
-                                        <div class="radio radio-primary">
-                                            <input type="radio" id="separateInc" name="separateInc" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec" value="Y">
-                                            <label class="control-label" for="separateInc">Separate Increases and Decreases</label>
-                                        </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <label>PAYROLL DEDUCTION CHANGES</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="col-sm-5">
+                                <div class="form-group">
+                                    <div class="radio radio-primary">
+                                        <input type="radio" id="separateInc" name="separateInc" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec" value="Y">
+                                        <label class="control-label" for="separateInc">Separate Increases and Decreases</label>
                                     </div>
-                                    <div class="row">
-                                        <div class="col-sm-5">
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-5">
+                                        <div class="form form-group">
                                             <div class="form form-group">
-                                                <div class="form form-group">
-                                                    <select name="payrollDeductionChangeIncreases" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleIncreases" 
-                                                            class="form-control input-sm" element-modifier="inputValModifier" 
-                                                            ng-disabled="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'N'"
-                                                            ng-change="ctrl.resetIncreaseTimes()" id="payrollDeductionChangeIncreases">
-                                                        <option value="No Increases Allowed">No Increases Allowed</option>
-                                                        <option value="Unlimited Increases">Unlimited Increases</option>
-                                                        <option value="Limit Increases To">Limit Increases To</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-2">
-                                            <div class="form form-group">
-                                                <input type="number" class="form-control input-sm text-right" name="increaseTimes" id="increaseTimes" 
-                                                       ng-readonly="!(ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleIncreases === 'Limit Increases To') || ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'N'" 
-                                                       element-modifier="inputValModifier"
-                                                       ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleIncreases === 'Limit Increases To'"
-                                                       ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.totalIncreasesAllowed" ng-change="ctrl.roundToNearestWholeNumber()"/>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-2">
-                                            <div class="form form-group">
-                                                <label class="control-label" for="payrollIncreaseValue">times.</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-sm-5">
-                                            <div class="form form-group">
-                                                <select name="payrollDeductionChangeDecreases" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleDecreases" 
-                                                        class="form-control input-sm" ng-disabled="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'N'"
-                                                        element-modifier="inputValModifier" ng-change="ctrl.resetDecreaseTimes()" id="payrollDeductionChangeDecreases">
-                                                
-                                                    <option value="No Decreases Allowed">No Decreases Allowed</option>
-                                                    <option value="Unlimited Decreases">Unlimited Decreases</option>
-                                                    <option value="Limit Decreases To">Limit Decreases To</option>
+                                                <select name="payrollDeductionChangeIncreases" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleIncreases"
+                                                        class="form-control input-sm" element-modifier="inputValModifier"
+                                                        ng-disabled="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'N'"
+                                                        ng-change="ctrl.resetIncreaseTimes()" id="payrollDeductionChangeIncreases">
+                                                    <option value="No Increases Allowed">No Increases Allowed</option>
+                                                    <option value="Unlimited Increases">Unlimited Increases</option>
+                                                    <option value="Limit Increases To">Limit Increases To</option>
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-sm-2">
-                                            <div class="form form-group">
-                                                <input type="number" class="form-control input-sm text-right" name="decreaseTimes" id="decreaseTimes" 
-                                                       ng-readonly="!(ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleDecreases === 'Limit Decreases To') || ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'N'" 
-                                                       element-modifier="inputValModifier"
-                                                       ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleDecreases === 'Limit Decreases To'"
-                                                       ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.totalDecreasesAllowed" 
-                                                       ng-change="ctrl.roundToNearestWholeNumber()"/>
-                                            </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <input type="number" class="form-control input-sm text-right" name="increaseTimes" id="increaseTimes"
+                                                   ng-readonly="!(ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleIncreases === 'Limit Increases To') || ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'N'"
+                                                   element-modifier="inputValModifier"
+                                                   ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleIncreases === 'Limit Increases To'"
+                                                   ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.totalIncreasesAllowed" ng-change="ctrl.roundToNearestWholeNumber()" />
                                         </div>
-                                        <div class="col-sm-2">
-                                            <div class="form form-group">
-                                                <label class="control-label" for="payrollDecreaseValue">times.</label>
-                                            </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="payrollIncreaseValue">times.</label>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-sm-5">
-                                    <div class="form-group">
-                                        <div class="radio radio-primary">
-                                            <input type="radio" id="combineInc" name="combineInc" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec" value="N">
-                                            <label class="control-label" for="combineInc">Combine Increases and Decreases</label>
+                                <div class="row">
+                                    <div class="col-sm-5">
+                                        <div class="form form-group">
+                                            <select name="payrollDeductionChangeDecreases" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleDecreases"
+                                                    class="form-control input-sm" ng-disabled="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'N'"
+                                                    element-modifier="inputValModifier" ng-change="ctrl.resetDecreaseTimes()" id="payrollDeductionChangeDecreases">
+
+                                                <option value="No Decreases Allowed">No Decreases Allowed</option>
+                                                <option value="Unlimited Decreases">Unlimited Decreases</option>
+                                                <option value="Limit Decreases To">Limit Decreases To</option>
+                                            </select>
                                         </div>
                                     </div>
-
-                                    <div class="row">
-                                        <div class="col-sm-5">
-                                            <div class="form form-group">
-                                                <div class="form form-group">
-                                                    <select class="form-control input-sm" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleChanges"
-                                                            ng-disabled="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'Y'" required id="Changes"
-                                                            ng-change="ctrl.resetChangeTimes()">
-                                                        <option value="No Changes Allowed">No Changes Allowed</option>
-                                                        <option value="Unlimited Changes">Unlimited Changes</option>
-                                                        <option value="Limit Changes To">Limit Changes To</option>
-                                                    </select>
-                                                </div>
-                                            </div>
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <input type="number" class="form-control input-sm text-right" name="decreaseTimes" id="decreaseTimes"
+                                                   ng-readonly="!(ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleDecreases === 'Limit Decreases To') || ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'N'"
+                                                   element-modifier="inputValModifier"
+                                                   ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleDecreases === 'Limit Decreases To'"
+                                                   ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.totalDecreasesAllowed"
+                                                   ng-change="ctrl.roundToNearestWholeNumber()" />
                                         </div>
-                                        <div class="col-sm-2">
-                                            <div class="form form-group">
-                                                <input type="number" class="form-control input-sm text-right" id="payrollChangeValue" 
-                                                       ng-readonly="!(ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleChanges === 'Limit Changes To') || ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'Y'"
-                                                       ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.totalChangesAllowed"
-                                                       ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleChanges === 'Limit Changes To'"
-                                                       ng-change="ctrl.roundToNearestWholeNumber()" />
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-1">
-                                            <div class="form form-group, align-left">
-                                                <label class="control-label" for="payrollChangeValue">times.</label>
-                                            </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="payrollDecreaseValue">times.</label>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                            <div class="col-sm-5">
+                                <div class="form-group">
+                                    <div class="radio radio-primary">
+                                        <input type="radio" id="combineInc" name="combineInc" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec" value="N">
+                                        <label class="control-label" for="combineInc">Combine Increases and Decreases</label>
+                                    </div>
+                                </div>
 
+                                <div class="row">
+                                    <div class="col-sm-5">
+                                        <div class="form form-group">
+                                            <div class="form form-group">
+                                                <select class="form-control input-sm" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleChanges"
+                                                        ng-disabled="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'Y'" required id="Changes"
+                                                        ng-change="ctrl.resetChangeTimes()">
+                                                    <option value="No Changes Allowed">No Changes Allowed</option>
+                                                    <option value="Unlimited Changes">Unlimited Changes</option>
+                                                    <option value="Limit Changes To">Limit Changes To</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <input type="number" class="form-control input-sm text-right" id="payrollChangeValue"
+                                                   ng-readonly="!(ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleChanges === 'Limit Changes To') || ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.showIncAndDec === 'Y'"
+                                                   ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.totalChangesAllowed"
+                                                   ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.midcycleChanges === 'Limit Changes To'"
+                                                   ng-change="ctrl.roundToNearestWholeNumber()" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-1">
+                                        <div class="form form-group, align-left">
+                                            <label class="control-label" for="payrollChangeValue">times.</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <label class="control-label" for="applyMidcycleChangeTo">Apply mid-cycle increase/decrease limits for</label>
+                                <div class="radio radio-primary">
+                                    <input type="radio" id="offeringPeriod" name="offeringPeriod" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.applyMidcycleChangeTo" value="O" />
+
+                                    <label class="control-label" for="offeringPeriod">Offering Period</label>
+                                </div>
+                                <div class="radio radio-primary">
+                                    <input type="radio" id="purchasePeriod" name="purchasePeriod" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.applyMidcycleChangeTo" value="P" />
+
+                                    <label class="control-label" for="purchasePeriod">Purchase Period</label>
+                                </div>
+                            </div>
+                        </div>
+
+
 
                         <div class="row">
                             <!-- Allow Withdrawals -->
@@ -287,7 +303,7 @@
                                 <div class="form form-group">
                                     <label></label>
                                     <div class="checkbox checkbox-primary">
-                                        <input type="checkbox" id="allowWithdrawals" name="allowWithdrawals" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowWithdrawals"/>
+                                        <input type="checkbox" id="allowWithdrawals" name="allowWithdrawals" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowWithdrawals" />
                                         <label class="control-label" for="allowWithdrawals">Allow Withdrawals</label>
                                     </div>
                                 </div>
@@ -296,7 +312,7 @@
                                 <div class="form form-group">
                                     <label></label>
                                     <div class="checkbox checkbox-primary">
-                                        <input type="checkbox" id="incSuspendAsDecrease" name="incSuspendAsDecrease" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.incSuspendAsDecrease"/>
+                                        <input type="checkbox" id="incSuspendAsDecrease" name="incSuspendAsDecrease" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.incSuspendAsDecrease" />
                                         <label class="control-label" for="incSuspendAsDecrease">Include suspends as decrease election</label>
                                     </div>
                                 </div>

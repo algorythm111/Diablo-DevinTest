@@ -3386,7 +3386,8 @@ namespace EM.Entities.Repositories
                 IncludeSuspendAsDecrease = x.INCL_SUSPEND_IN_DECREASE,
                 WithdrawDays = x.SEL_GROUP4_WITHDRAW_DAYS,
                 ResetDate = x.RESETDATE,
-                RollforwardOn = x.ROLLFORWARDON
+                RollforwardOn = x.ROLLFORWARDON,
+                ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO
             });
             var translator = new ESPPEnumTranslator();
             foreach (var entity in entities)
@@ -3439,7 +3440,8 @@ namespace EM.Entities.Repositories
                     AllowWithdrawals = entity.AllowWithdawls == "Y",
                     AllowLockoutWithdrawal = entity.AllowLockoutWithdrawal == "Y",
                     IncSuspendAsDecrease = entity.IncludeSuspendAsDecrease == "Y",
-                    LockoutPortalInstructions = entity.LockoutPeriodInstructions
+                    LockoutPortalInstructions = entity.LockoutPeriodInstructions,
+                    ApplyMidcycleChangeTo = entity.ApplyMidcycleChangeTo
                 };
 
                 if (entity.AllowMidCycleIncreases != null && (entity.AllowMidCycleIncreases == "Y" || entity.AllowMidCycleIncreases == "N"))
@@ -4922,6 +4924,7 @@ namespace EM.Entities.Repositories
                 entity.SEL_GROUP3_SUSPEND_TEXT = null;
                 entity.SEL_GROUP4_WITHDRAW_DAYS = null;
             }
+            entity.APPLYMIDCYCLECHANGETO = offeringPeriod.ElectionSettings.ApplyMidcycleChangeTo;
 
             try
             {

@@ -33,6 +33,7 @@ namespace EM.BusinessLogic.ESPP
         public string WithdrawalPortalInstructions { get; set; }
         public string SuspensionPortalInstruction { get; set; }
         public int? WithdrawBeforeXDays { get; set; }
+        public string ApplyMidcycleChangeTo { get; set; }
         //public bool ShowWithdrawMe { get; set; }
         //public bool ShowSuspendContributions { get; set; }
         public ESPPPlanParticpantWdSuspendRefund ParticipantWdContribSuspendOption { get; set; }

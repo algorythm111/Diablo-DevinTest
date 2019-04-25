@@ -288,7 +288,8 @@ namespace EM.Entities.Repositories
                 Option3Withdrawtext = x.SEL_GROUP3_WITHDRAW_TEXT,
                 OfferingUnits = x.OFFERINGUNITS,
                 WithdrawBeforeXDays = x.SEL_GROUP4_WITHDRAW_DAYS,
-                RollForwardOn = x.ROLLFORWARDON
+                RollForwardOn = x.ROLLFORWARDON, 
+                ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO
             }).ToList();
 
             var plans = new List<ESPPPlan>();
@@ -430,6 +431,7 @@ namespace EM.Entities.Repositories
                 {
                     plan.WithdrawBeforeXDays = entity.WithdrawBeforeXDays;
                 }
+                plan.ApplyMidcycleChangeTo = entity.ApplyMidcycleChangeTo;
                 plans.Add(plan);
             }
             return plans;
@@ -556,7 +558,8 @@ namespace EM.Entities.Repositories
                 Option3Suspendtext = x.SEL_GROUP3_SUSPEND_TEXT,
                 Option3Withdrawtext = x.SEL_GROUP3_WITHDRAW_TEXT,
                 WithdrawBeforeXDays = x.SEL_GROUP4_WITHDRAW_DAYS,
-                companyId = x.BS__EMS_SECURITIES.COMPANYID
+                companyId = x.BS__EMS_SECURITIES.COMPANYID,
+                ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO
             }).FirstOrDefault();
             plan.Id = entity.ESPPPLANID.ToInt();
             plan.PlanId = entity.ESPPPLANID.ToInt();
@@ -680,6 +683,7 @@ namespace EM.Entities.Repositories
             plan.AllowWithdrawals = entity.AllowWithdrawals;
             plan.AllowLockoutWithdrawal = entity.AllowLockoutPeriodWithdrawal;
             plan.IncSuspendAsDecrease = entity.IncSuspendAsDecrease;
+            plan.ApplyMidcycleChangeTo = entity.ApplyMidcycleChangeTo;
 
             if (entity.Participantwdcontribsuspendoption != null)
             {
@@ -868,6 +872,7 @@ namespace EM.Entities.Repositories
 
                 entity.LOCKOUT_PRIOR_TO_PP_DAYS = plan.LockoutPriortoPP;
                 entity.LOCKOUT_PERIOD_TEXT = plan.LockoutPeriodText;
+                entity.APPLYMIDCYCLECHANGETO = plan.ApplyMidcycleChangeTo;
                 if(plan.ShowIncAndDec == "Y")
                 {
                     entity.MID_CYCLE_CHANGES_ALLOWED = null;
