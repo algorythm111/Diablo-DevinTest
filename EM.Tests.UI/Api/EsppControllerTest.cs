@@ -1,9 +1,12 @@
-﻿using EM.BusinessLogic.Securities.Enums;
+﻿using System;
+using System.Collections.Generic;
+using EM.BusinessLogic.Securities.Enums;
 using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Linq;
+using EM.BusinessLogic.ESPP.Enums;
 
 namespace EM.Tests.UI.Api
 {
@@ -69,6 +72,51 @@ namespace EM.Tests.UI.Api
             // Create Contribution (ESPP Plan Admin)
             var contribution = EsppFactory.CreateContribution(purchasePeriod.Id, equityHolder, purchasePeriod.BeginDate.Value);
             contribution.Id = EsppTestTemporaryEntities.CreateContribution(offeringPeriod.Id, purchasePeriod.Id, contribution);
+        }
+
+        [Test]
+        public void Api_EsppController_CreateAndDeletePurchase()
+        {
+            // Create Security (SOA)
+            var security = SecurityFactory.CreateSecurity(CompanyId, SecurityType.CommonStock);
+            security.SecurityName = GetNextName();
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            // Create EquityHolder (SOA)
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create ESPPPlan (ESPP Plan Admin)
+            var plan = EsppFactory.CreateEsppPlan(security.Id, GetNextName());
+            plan.Id = EsppTestTemporaryEntities.CreateEsppPlan(plan);
+
+            // Create OfferingPeriod (ESPP Plan Admin)
+            var offeringPeriod = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
+            offeringPeriod.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod);
+            var purchasePeriod = EsppTestTemporaryEntities.ApiClient.GetPurchasePeriodsByOfferingPeriod(offeringPeriod.Id).First();
+
+            // Create EnrollmentPeriod (ESPP Plan Admin)
+            var enrollmentPeriod = EsppFactory.CreateEnrollmentPeriod(offeringPeriod, GetNextName());
+            enrollmentPeriod.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod.Id, enrollmentPeriod);
+
+            // Create Enrollment (ESPP Plan Admin)
+            var enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, equityHolder);
+            enrollment.Id = EsppTestTemporaryEntities.CreateEnrollment(offeringPeriod.Id, enrollment);
+
+            // Create Contribution (ESPP Plan Admin)
+            var contribution = EsppFactory.CreateContribution(purchasePeriod.Id, equityHolder, purchasePeriod.BeginDate.Value);
+            contribution.Id = EsppTestTemporaryEntities.CreateContribution(offeringPeriod.Id, purchasePeriod.Id, contribution);
+
+            // Process Purchase (ESPP Plan Admin)
+            var purchases = EsppTestTemporaryEntities.CreatePurchase(plan.Id, offeringPeriod.Id, purchasePeriod.Id, DateTime.Today, 5, false);
+            Assert.That(purchases, Has.One.Items);
+            Assert.That(purchases.Single().EquityholderCode, Is.EqualTo(equityHolder.EquityHolderCode));
+
+            // There should be two transactions: a contribution and a purchase
+            var filters = new Dictionary<string, List<string>> { { "equityHolderCode", new List<string> { equityHolder.EquityHolderCode } } };
+            var transactions = EsppApiClient.GetTransactionAmounts(filters);
+            Assert.That(transactions.Select(t => t.EventTypeDesc), Has.One.EqualTo(ESPPEmployeeTransactionType.EmployeeContribution));
+            Assert.That(transactions.Select(t => t.EventTypeDesc), Has.One.EqualTo(ESPPEmployeeTransactionType.Purchase));
         }
 
         [Test]
