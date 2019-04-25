@@ -9,7 +9,7 @@ namespace EM.Tests.UI.Factory
 {
     public static class EsppFactory
     {
-        public static ESPPPlan CreateEsppPlan(int securityId, string PlanName = null)
+        public static ESPPPlan CreateEsppPlan(int securityId, string planName = null)
         {
             var date = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Unspecified).AddYears(-10);
             var plan = new ESPPPlan()
@@ -44,8 +44,9 @@ namespace EM.Tests.UI.Factory
                 MidcycleIncAllowedTimes = 0,
                 ParticipantSuspedText = string.Empty,
                 ParticipantWdContribSuspendOption = ESPPPlanParticpantWdSuspendRefund.Withdraw,
+                RollForwardOn = "P",
 
-                PlanName = PlanName ?? StaticRandom.GetString(),
+                PlanName = planName ?? StaticRandom.GetString(),
                 PlanNumber = StaticRandom.GetInt(1, 9999999),
                 PlanReserves = new List<ESPPPlanReserve>(),
                 PurchaseDurationMonths = 6,
@@ -125,6 +126,7 @@ namespace EM.Tests.UI.Factory
             period.Status = ESPPOfferingPeriodStatus.Active;
             period.UseCertentForEligibility = plan.UseCertentforEligibility ?? false;
             period.PurchasePeriodDuration = plan.PurchaseDurationMonths ?? 6;
+            period.RollForwardOn = "P";
 
             period.ElectionSettings = new ElectionSettings();
             period.ElectionSettings.AllowAmountBasedContributions = plan.AllowAmountContrib ?? false;
