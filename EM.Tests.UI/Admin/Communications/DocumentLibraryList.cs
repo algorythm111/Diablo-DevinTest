@@ -8,6 +8,7 @@ using NUnit.Framework;
 
 namespace EM.Tests.UI.Admin.Communications
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class DocumentLibraryList : BaseDiabloTest
     {
         [Test]

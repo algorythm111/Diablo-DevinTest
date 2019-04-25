@@ -10,6 +10,7 @@ using static EM.Tests.UI.Model.Diablo.Settings.Utilities.LookupTables.LookupTabl
 
 namespace EM.Tests.UI.Settings.Utilities
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class LookupTablesTests : BaseDiabloTest
     {
         [Test]

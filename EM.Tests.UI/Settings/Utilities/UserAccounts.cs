@@ -60,7 +60,7 @@ namespace EM.Tests.UI.Settings.Utilities
         public void ActionsMenuUponUserSelectedValidationTest_TC18102()
         {
             UserAccountsList.Reload();
-            UserAccountsList.Grid.FilterBy(UserAccountsList.Column.EquityHolderCode, TestData.EquityHolderCode.Lcalresien);
+            UserAccountsList.Grid.FilterBy(UserAccountsList.Column.EquityHolderCode, TestData.EquityHolderCode.Lskywalker);
             UserAccountsList.Grid.SelectAll();
             UserAccountsListActions.Load();
             Assert.True(UserAccountsListActions.UnlockAccountsEnabled);
@@ -75,7 +75,7 @@ namespace EM.Tests.UI.Settings.Utilities
         public void UserAccountsUnlockAccountTest_TC18090_TC18092()
         {
             UserAccountsList.Reload();
-            UserAccountsList.Grid.FilterBy(UserAccountsList.Column.EquityHolderCode, TestData.EquityHolderCode.Lcalresien);
+            UserAccountsList.Grid.FilterBy(UserAccountsList.Column.EquityHolderCode, TestData.EquityHolderCode.Lskywalker);
             UserAccountsList.Grid.SelectAll();
             UserAccountsList.Actions.LockAccount();
             Assert.That(UserAccountsList.Grid.GetRow(0)[UserAccountsList.Column.AccountDisabled], Is.EqualTo("Yes"));

@@ -28,7 +28,7 @@ namespace EM.Tests.UI.Misc
 
             // The tag should be present if and only if it's a BAML environment
             var tagRegex = new Regex(@"<meta +http-equiv *= *""X-UA-Compatible"" +content *= *""IE=9; *IE=10; *IE=11; *IE=edge"" */>");
-            if (EnvironmentManager.Instance.TestingEnvironment.TestingDataSource == "baml")
+            if (EnvironmentManager.Instance.IsBaml)
                 Assert.That(tagRegex.IsMatch(Driver.PageSource), Is.True);
             else
                 Assert.That(tagRegex.IsMatch(Driver.PageSource), Is.False);
@@ -45,7 +45,7 @@ namespace EM.Tests.UI.Misc
 
             // The icon should be the BAML one if and only if it's a BAML environment
             var faviconHref = Driver.ExecuteJavaScript<string>("return $(\"head link[rel='icon']\")[0].href;");
-            if (EnvironmentManager.Instance.TestingEnvironment.TestingDataSource == "baml")
+            if (EnvironmentManager.Instance.IsBaml)
                 Assert.That(new Uri(faviconHref).AbsolutePath, Is.EqualTo("/em/content/assets/baml/favicon.ico").IgnoreCase);
             else
                 Assert.That(new Uri(faviconHref).AbsolutePath, Is.EqualTo("/em/content/assets/certent/favicon.ico").IgnoreCase);

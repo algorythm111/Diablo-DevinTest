@@ -9,6 +9,7 @@ using EM.Tests.UI.TestBase;
 using EM.Utilities.Extensions;
 using NUnit.Framework;
 using System.Linq;
+using EM.Tests.UI.Model.Components;
 
 namespace EM.Tests.UI.Misc
 {
@@ -118,7 +119,7 @@ namespace EM.Tests.UI.Misc
         [Priority(1)]
         public void GrantListToShowPerformanceScheduleName_TC31856_TC32856(AwardType awardType)
         {
-            var award = AwardFactory.CreateAward(awardType);
+            var award = AwardFactory.CreateAward(awardType,FixtureEntityBin.EquityHolder.BusinessObject.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id);
             award.AwardNumber = StaticRandom.GetString();
             award = FixtureTemporaryEntities.CreateAndGetAward(award, false);
 
@@ -162,11 +163,23 @@ namespace EM.Tests.UI.Misc
                 modal.SelectAvailableColumns(availableColumnItem);
                 modal.SelectSelectedColumns(selectedColumnItem);
 
-                Assert.Multiple(() =>
+                if (EnvironmentManager.Instance.IsBaml)
                 {
-                    Assert.That(modal.GetItemBackgroundColor(availableColumnItem), Is.EqualTo("rgba(255, 113, 48, 1)").Or.EqualTo("rgb(255, 113, 48)"));
-                    Assert.That(modal.GetItemBackgroundColor(selectedColumnItem), Is.EqualTo("rgba(255, 113, 48, 1)").Or.EqualTo("rgb(255, 113, 48)"));
-                });
+                    Assert.That(modal.GetItemBackgroundColor(availableColumnItem),
+                        Is.EqualTo("rgba(0, 82, 194, 1)").Or.EqualTo("rgb(0, 82, 194)"));
+                    Assert.That(modal.GetItemBackgroundColor(selectedColumnItem),
+                        Is.EqualTo("rgba(0, 82, 194, 1)").Or.EqualTo("rgb(0, 82, 194)"));
+                }
+                else
+                {
+                    Assert.Multiple(() =>
+                    {
+                        Assert.That(modal.GetItemBackgroundColor(availableColumnItem),
+                            Is.EqualTo("rgba(255, 113, 48, 1)").Or.EqualTo("rgb(255, 113, 48)"));
+                        Assert.That(modal.GetItemBackgroundColor(selectedColumnItem),
+                            Is.EqualTo("rgba(255, 113, 48, 1)").Or.EqualTo("rgb(255, 113, 48)"));
+                    });
+                }
             }
         }
     }

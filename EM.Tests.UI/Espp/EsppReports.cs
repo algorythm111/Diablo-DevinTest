@@ -50,7 +50,10 @@ namespace EM.Tests.UI.Espp
         [TestCase(35296, ReportsEnum.NameAndAddress)]
         public void EsppReportRunHandsFree(int TC, ReportsEnum reportsEnum)
         {
-            Assert.That(Db.GetActiveServices(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema), Does.Contain("BRS1").Or.Contain("BRS2").Or.Contain("BRS3").Or.Contain("BRS4"), "Batch Reporting Service is not running");
+            if (EnvironmentManager.Instance.IsBaml)
+                Assume.That(Db.GetActiveServices(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema), Does.Contain("BRS1").Or.Contain("BRS2").Or.Contain("BRS3").Or.Contain("BRS4"), "Batch Reporting Service is not running");
+            else
+                Assert.That(Db.GetActiveServices(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema), Does.Contain("BRS1").Or.Contain("BRS2").Or.Contain("BRS3").Or.Contain("BRS4"), "Batch Reporting Service is not running");
 
             var job = EsppApiClient.GetBatchJob(() => ReportsManager.RunHandsFree(reportsEnum, false, false, ""), TimeSpan.FromSeconds(10), reportsEnum.Title(), Username);
             EsppTestTemporaryEntities.QueueDisposal(c => c.DeleteBatchReportJob(job.JobId));

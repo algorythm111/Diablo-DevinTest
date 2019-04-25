@@ -13,6 +13,7 @@ using System.Linq;
 namespace EM.Tests.UI.Misc
 {
     [Category(TestCategory.IE)]
+    [Category(TestCategory.BamlAndNonBaml)]
     public class InternetExplorer : BaseDiabloTest
     {
         // Bug 35740:UX - occasionally templateSessionStorage not initialized in IE11
@@ -23,8 +24,8 @@ namespace EM.Tests.UI.Misc
         public void GrantCreateISO_TC24283()
         {
             var awardDate = DateTime.Today;
-            var planName = TestData.PlanName.OptionPlan;
-            var vestingTemplateName = TestData.VestingTemplateName.Cliff;
+            var planName = FixtureEntityBin.Plan.BusinessObject.PlanName;
+            var vestingTemplateName = FixtureEntityBin.VestingTemplate.BusinessObject.ScheduleName;
             var sharesGranted = 100;
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);

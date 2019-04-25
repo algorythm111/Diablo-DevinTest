@@ -10,6 +10,7 @@ using static EM.Tests.UI.Model.Diablo.Administration.Participants.ParticipantsLi
 
 namespace EM.Tests.UI.Admin.Participants
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class ParticipantBulkEdit : BaseDiabloTest
     {
         const int NUMBER_OF_EQUITY_HOLDERS = 3;

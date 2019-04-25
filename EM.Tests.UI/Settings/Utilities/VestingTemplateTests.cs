@@ -8,6 +8,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Settings.Utilities
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class VestingTemplateTests : BaseDiabloTest
     {
         [Test]

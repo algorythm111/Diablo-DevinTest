@@ -67,7 +67,7 @@ namespace EM.Tests.UI.Misc
 
         //[TestCase("RAYMOND_JAMES-29075580.xml", LoginTargetKind.NewPortal)] // Expired
         [TestCase("idp.sungardas.com-14032.xml", LoginTargetKind.NewPortal)]
-        [TestCase("erich.schulze@imperva.com.xml", LoginTargetKind.SignIn)]
+        //[TestCase("erich.schulze@imperva.com.xml", LoginTargetKind.SignIn)]
         [TestCase("vincenzo.iozzo@crowdstrike.com.xml", LoginTargetKind.NewPortal)]
         [TestCase("Caryn.Clements@CrossFirstbank.com.xml", LoginTargetKind.NewPortal)]
         //[TestCase("ssundara@nerdwallet.com.xml", LoginTargetKind.NewPortal)]
@@ -92,6 +92,7 @@ namespace EM.Tests.UI.Misc
         [TestCase("Bethany.Krzywiecki@us.mcd.com.xml", LoginTargetKind.SignIn)]
         //[TestCase("willy.campbell@imperva.com.xml", LoginTargetKind.SignIn)]
         [TestCase("david.wilbur@imperva.com.xml", LoginTargetKind.SignIn)]
+        [TestCase("gerry.blunt@imperva.com.xml", LoginTargetKind.SignIn)]
         [Priority(2)]
         public void LogInUsingSamlResponse_TC36077(string fileName, LoginTargetKind loginTargetKind)
         {
@@ -195,9 +196,7 @@ namespace EM.Tests.UI.Misc
         [Priority(2)]
         public void SsoLoginTemporaryUser(LoginTargetKind loginTargetKind)
         {
-            bool isBaml = EnvironmentManager.Instance.TestingEnvironment.TestingDataSource == "baml";
-
-            var provider = isBaml ? "http://bol.ml.com/certent" : "QASSOISSUERFEDID";
+            var provider = EnvironmentManager.Instance.IsBaml ? "http://bol.ml.com/certent" : "QASSOISSUERFEDID";
             var loginId = GetNextName();
             var federationId = GetNextName();
 

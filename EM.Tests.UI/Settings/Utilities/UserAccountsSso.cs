@@ -10,6 +10,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Settings.Utilities
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class UserAccountsSso : BaseDiabloTest
     {
         EquityHolder equityHolder1;

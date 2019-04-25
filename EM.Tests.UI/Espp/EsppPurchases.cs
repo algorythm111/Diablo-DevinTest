@@ -285,12 +285,9 @@ namespace EM.Tests.UI.Espp
             settlementDateInGrid = purchasePeriodPurchases.Grid.GetColumnOfDates(OfferingPeriodsPurchasePeriodPurchases.Column.SettlementDate).Last();
             Assert.That(settlementDateInGrid, Is.EqualTo(newSettlementDate));
 
-            // TODO: Should an unapproved purchase remain in the list after the user navigates to another page?
-            //DashboardPage.Load();
-            //purchasePeriodPurchases.Load();
-            //purchasePeriodPurchases.Grid.ScrollToColumn(OfferingPeriodsPurchasePeriodPurchases.Column.SettlementDate);
-            //settlementDateInGrid = purchasePeriodPurchases.Grid.GetColumnOfDates(OfferingPeriodsPurchasePeriodPurchases.Column.SettlementDate).Last();
-            //Assert.That(settlementDateInGrid, Is.EqualTo(newSettlementDate));
+            DashboardPage.Load();
+            purchasePeriodPurchases.Load();
+            Assert.That(purchasePeriodPurchases.Grid.Count, Is.Zero);
         }
 
         /*

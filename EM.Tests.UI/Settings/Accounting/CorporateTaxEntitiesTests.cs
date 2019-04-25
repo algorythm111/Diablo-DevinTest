@@ -9,6 +9,7 @@ using System.Collections.Generic;
 
 namespace EM.Tests.UI.Settings.Accounting
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class CorporateTaxEntitiesTests : BaseDiabloTest
     {
         [Test]

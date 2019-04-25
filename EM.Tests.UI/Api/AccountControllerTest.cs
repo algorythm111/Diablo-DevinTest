@@ -7,6 +7,7 @@ using System.Collections.Generic;
 namespace EM.Tests.UI.Api
 {
     [Category(TestCategory.Smoke)]
+    [Category(TestCategory.BamlAndNonBaml)]
     public class AccountControllerTest : BaseWebDriverTest
     {
         public AccountControllerTest()

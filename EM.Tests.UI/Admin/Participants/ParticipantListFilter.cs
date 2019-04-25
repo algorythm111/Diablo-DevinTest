@@ -7,11 +7,15 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Entities.Enums;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
+using EM.Tests.UI.Model.Diablo.Enums;
 using static EM.Tests.UI.Model.Diablo.SharedPages.UiGrid;
 
 namespace EM.Tests.UI.Admin.Participants
 {
     [Priority(2)]
+    [Category(TestCategory.BamlAndNonBaml)]
     public class ParticipantFilter : BaseDiabloTest
     {
         //[Ignore("Bug 37659: UX - endless spinner appears upon sorting the UiGrid")]
@@ -188,6 +192,11 @@ namespace EM.Tests.UI.Admin.Participants
         [Category(TestCategory.Bvt)]
         public void FilterForStatusTerminated_TC25367()
         {
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            ApiClient.TerminateEquityHolder(equityHolder.Id, DateTime.Today.AddMonths(-1), TermReason.DueToRetirement);
+
             TestFilter(ParticipantsList.Column.Status, "Terminated");
         }
 
@@ -195,8 +204,8 @@ namespace EM.Tests.UI.Admin.Participants
         [Category(TestCategory.Bvt)]
         public void CanOpenParticipantDetails_TC25367()
         {
-            var id = TestData.EquityHolderCode.Aveers;
-            var page = ParticipantsList.Load().FilterReset().FilterById(id).OpenFirst(ParticipantsList.Column.ParticipantId, id);
+            var id = FixtureEntityBin.EquityHolder.BusinessObject.EquityHolderCode;
+            var page = ParticipantsList.Reload().FilterReset().FilterById(id).OpenFirst(ParticipantsList.Column.ParticipantId, id);
             Assert.That(page.ParticipantId, Is.EqualTo(id));
         }
 
@@ -204,11 +213,12 @@ namespace EM.Tests.UI.Admin.Participants
         [Priority(2)]
         public void FilterByStatusOpenProfileAndGoBack_TC22528()
         {
-            ParticipantsList.Load();
             var filters = new Dictionary<string, string[]>() {
-                { ParticipantsList.Column.Name, new[] { TestData.EquityHolderName.Calresien } },
+                { ParticipantsList.Column.Name, new[] { FixtureEntityBin.EquityHolder.BusinessObject.LastName } },
                 { ParticipantsList.Column.Status, new[] { "Active" } }
             };
+
+            ParticipantsList.Load();
             ParticipantsList.Grid.FilterReset(filters);
             ParticipantsList.Open(0);
             NavBar.Participants();
@@ -242,13 +252,16 @@ namespace EM.Tests.UI.Admin.Participants
         [Priority(2)]
         public void ParticipantListColumns_TC18146()
         {
+            var experienceGroup = GetNextName();
+            TestTemporaryEntities.CreateLookup(LookupCategory.ExperienceGroup, experienceGroup, GetNextName());
+
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
             equityHolder.EquityHolderInfo.CompensationSource = "United States";
-            equityHolder.EquityHolderCompanyInfo.ExperienceGroup = "Good";
+            equityHolder.EquityHolderCompanyInfo.ExperienceGroup = experienceGroup;
             equityHolder.EquityHolderCompanyInfo.OwnershipPercent = 3;
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
-            ParticipantsList.Load();
+            ParticipantsList.Reload();
             var cusomizeColumnsDialog = ParticipantsList.Grid.CustomizeColumns();
             cusomizeColumnsDialog.MakeAllColumnsSelected();
             cusomizeColumnsDialog.Ok();

@@ -715,6 +715,9 @@
     <None Include="RunSettings\qaintman.chrome.headless.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Include="RunSettings\qaintmanbaml.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="RunSettings\qaintmanbaml.chrome.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -759,6 +762,9 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <None Include="RunSettings\qawebmanbaml.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="RunSettings\qawebmanbaml.chrome.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -873,6 +879,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="InputFiles\SamlResponses\fs.usacs.com-USA44718-15871.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\gerry.blunt%40imperva.com.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="InputFiles\SamlResponses\idp.sungardas.com-14032.xml">

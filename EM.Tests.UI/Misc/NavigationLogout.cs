@@ -1,4 +1,5 @@
-﻿using EM.Tests.UI.TestBase;
+﻿using EM.Tests.UI.Model.Components;
+using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 
 namespace EM.Tests.UI.Misc
@@ -6,6 +7,7 @@ namespace EM.Tests.UI.Misc
     [Priority(2)]
     [Category(TestCategory.Bvt)]
     [Category(TestCategory.Smoke)]
+    [Category(TestCategory.BamlAndNonBaml)]
     public class NavigationLogout : BaseDiabloTest
     {
         [Test]
@@ -33,7 +35,10 @@ namespace EM.Tests.UI.Misc
         public void NavBarUserLegacy_TC32525()
         {
             DashboardPage.Load();
-            NavBar.ClassicExperience();
+            if (EnvironmentManager.Instance.IsBaml)
+                Assert.That(NavBar.ExpandUser().GoToLegacyDisplayed, Is.False);
+            else
+                NavBar.ClassicExperience();
         }
 
         [Test]

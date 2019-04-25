@@ -6,6 +6,7 @@ using System;
 
 namespace EM.Tests.UI.Settings.Accounting
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class ModelingTests : BaseDiabloTest
     {
         [Test]

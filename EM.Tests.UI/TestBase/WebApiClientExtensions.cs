@@ -9,12 +9,18 @@ using OpenQA.Selenium.Support.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.BusinessLogic.Equityholders.Enums;
+using EM.BusinessLogic.Lookup;
+using EM.Entities.Enums;
+using EM.Tests.UI.Model.Diablo.Enums;
+using EM.Utilities.Extensions;
 
 namespace EM.Tests.UI.TestBase
 {
     public static class WebApiClientExtensions
     {
-        public static ReportResult RunStandardReport(this WebApiClient apiClient, string reportCode, bool isSummary = false)
+        public static ReportResult RunStandardReport(this WebApiClient apiClient, string reportCode,
+            bool isSummary = false)
         {
             var filterGraph = new ReportFilterGraph()
             {
@@ -25,7 +31,8 @@ namespace EM.Tests.UI.TestBase
             return apiClient.RunStandardReport(filterGraph).CheckSuccess();
         }
 
-        public static BatchReportQueueEntry GetBatchJob(this WebApiClient apiClient, Action action, TimeSpan? timeout = null,
+        public static BatchReportQueueEntry GetBatchJob(this WebApiClient apiClient, Action action,
+            TimeSpan? timeout = null,
             string reportName = null, string requestor = null)
         {
             var waitTimeout = timeout ?? TimeSpan.FromSeconds(10);
@@ -50,7 +57,8 @@ namespace EM.Tests.UI.TestBase
                         return false;
                     }
 
-                    if (!string.IsNullOrEmpty(requestor) && !x.Requestor.Equals(requestor, StringComparison.OrdinalIgnoreCase))
+                    if (!string.IsNullOrEmpty(requestor) &&
+                        !x.Requestor.Equals(requestor, StringComparison.OrdinalIgnoreCase))
                     {
                         return false;
                     }
@@ -67,7 +75,8 @@ namespace EM.Tests.UI.TestBase
             });
         }
 
-        public static BatchReportQueueEntry WaitBatchJobStatus(this WebApiClient apiClient, BatchReportQueueEntry job, string jobStatus, TimeSpan timeout)
+        public static BatchReportQueueEntry WaitBatchJobStatus(this WebApiClient apiClient, BatchReportQueueEntry job,
+            string jobStatus, TimeSpan timeout)
         {
             var wait = new DefaultWait<WebApiClient>(apiClient);
             wait.Timeout = timeout;
@@ -90,7 +99,8 @@ namespace EM.Tests.UI.TestBase
             return apiClient.DeleteBatchReport(batch.Id).CheckSuccess();
         }
 
-        public static SaveResult DeleteLookup(this WebApiClient apiClient, int lookupCategoryId, string lookupValue, string lookupDescription)
+        public static SaveResult DeleteLookup(this WebApiClient apiClient, int lookupCategoryId, string lookupValue,
+            string lookupDescription)
         {
             var lookupValues = apiClient.GetLookupCategory(lookupCategoryId).LookupValues;
             var values = lookupValues.Single(x => x.Value == lookupValue && x.Description == lookupDescription);
@@ -104,14 +114,17 @@ namespace EM.Tests.UI.TestBase
             return apiClient.DeleteTaxItem(taxItem.Id);
         }
 
-        public static SaveResult DeleteNotificationMessage(this WebApiClient apiClient, string fromAddress, string message, string subject)
+        public static SaveResult DeleteNotificationMessage(this WebApiClient apiClient, string fromAddress,
+            string message, string subject)
         {
             var notificationMessage = apiClient.GetNotificationMessages()
                 .Single(x => x.FromAddress == fromAddress && x.Message == message && x.Subject == subject);
             return apiClient.DeleteNotificationMessagee(notificationMessage.Id);
         }
 
-        public static SaveResult DeleteExpectedPerformanceFactor(this WebApiClient apiClient, AwardType awardType, DateTime GrantDate, DateTime AsOfDate, string GrantPackageCode = null, decimal? PerformanceFactor = null, int? planId = null)
+        public static SaveResult DeleteExpectedPerformanceFactor(this WebApiClient apiClient, AwardType awardType,
+            DateTime GrantDate, DateTime AsOfDate, string GrantPackageCode = null, decimal? PerformanceFactor = null,
+            int? planId = null)
         {
             var expectedPerformanceFactor = apiClient.GetExpectedVestPerformanceFactors().Single(x =>
                 (GrantPackageCode == null || x.GrantPackageCode == GrantPackageCode) &&
@@ -123,11 +136,13 @@ namespace EM.Tests.UI.TestBase
             return apiClient.DeleteExpectedPerformanceFactor(expectedPerformanceFactor.Id);
         }
 
-        public static SaveResult DeleteForfeiturePercentage(this WebApiClient apiClient, string ExperienceGroup, decimal ForfeitureExperiencePercentage, AwardType? awardType)
+        public static SaveResult DeleteForfeiturePercentage(this WebApiClient apiClient, string ExperienceGroup,
+            decimal ForfeitureExperiencePercentage, AwardType? awardType)
         {
             awardType = awardType == AwardType.ALL ? null : awardType;
             var forfeiturePercentage = apiClient.GetForfeiturePercentages().Single(x =>
-                x.ForfeitureExperiencePercentage == ForfeitureExperiencePercentage && x.ExperienceGroup == ExperienceGroup && x.AwardType == awardType);
+                x.ForfeitureExperiencePercentage == ForfeitureExperiencePercentage &&
+                x.ExperienceGroup == ExperienceGroup && x.AwardType == awardType);
             return apiClient.DeleteForfeiturePercentage(forfeiturePercentage.Id);
         }
 
@@ -139,7 +154,8 @@ namespace EM.Tests.UI.TestBase
 
         public static SaveResult DeleteVestingTemplate(this WebApiClient apiClient, string name, string description)
         {
-            var vestingTemplate = apiClient.GetVestingTemplates().Single(x => x.ScheduleName == name && x.Description == description);
+            var vestingTemplate = apiClient.GetVestingTemplates()
+                .Single(x => x.ScheduleName == name && x.Description == description);
             return apiClient.DeleteVestingTemplate(vestingTemplate.Id);
         }
 
@@ -160,7 +176,8 @@ namespace EM.Tests.UI.TestBase
                 .ToArray();
         }
 
-        public static IList<int> ProcessAllRestrictedAwardEvents(this WebApiClient apiClient, TaxEventType eventType, string awardNumber)
+        public static IList<int> ProcessAllRestrictedAwardEvents(this WebApiClient apiClient, TaxEventType eventType,
+            string awardNumber)
         {
             var eventsFilters = new ProcessEventsFilters
             {
@@ -182,6 +199,41 @@ namespace EM.Tests.UI.TestBase
                 }).ToList()
             };
             return apiClient.ProcessRestrictedAwardEvents(process).CheckSuccess().CreatedIds;
+        }
+
+        public static LookupCategoryValueDomain CreateOrGetStateLookup(this WebApiClient apiClient, string countryCode, string stateCode, string state)
+        {
+            var countryLookupId = apiClient.GetLookupCategory((int)LookupCategory.Country).LookupValues
+                .Single(l => l.Value == countryCode).Id;
+            var existingStateLookup = apiClient.GetLookupCategory((int)LookupCategory.State).LookupValues
+                .FirstOrDefault(l => l.Value == stateCode && l.ParentLookupValue.Value == countryCode);
+            if (existingStateLookup == null)
+            {
+                var lookup = new LookupCategoryValueDomain
+                {
+                    Id = (int)LookupCategory.State,
+                    Value = stateCode,
+                    Description = state,
+                    ParentLookupValueId = countryLookupId
+                };
+                lookup.Id = apiClient.SaveLookup(lookup).CreatedId();
+                return lookup;
+            }
+            else
+            {
+                return apiClient.GetLookup(existingStateLookup.Id);
+            }
+        }
+
+        public static void TerminateEquityHolder(this WebApiClient apiClient, int equityHolderId, DateTime date, TermReason termReason)
+        {
+            var equityHolder = apiClient.GetEquityHolder(equityHolderId);
+
+            equityHolder.EquityHolderCompanyInfo.Status = EquityHolderStatus.Terminated;
+            equityHolder.EquityHolderCompanyInfo.StatusAsOf = date;
+            equityHolder.EquityHolderCompanyInfo.TerminationType = TermReason.ForCause.GetDescription();
+
+            apiClient.UpdateEquityHolder(equityHolder);
         }
     }
 }

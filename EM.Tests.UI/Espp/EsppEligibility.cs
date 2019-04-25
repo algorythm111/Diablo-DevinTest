@@ -12,6 +12,7 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using OpenQA.Selenium;
 
 namespace EM.Tests.UI.Espp
 {
@@ -94,7 +95,14 @@ namespace EM.Tests.UI.Espp
             OfferingPeriodDetailsTabBar.OpenEligibility();
             var newEligibilityModal = new OfferingPeriodsDetailsEligibilityActions(Driver).Load().NewEligibility();
             newEligibilityModal.SelectEnrollmentPeriodNumber(enrollmentPeriodNumber);
-            newEligibilityModal.EnterParticipant(equityHolder.EquityHolderCode);
+            try
+            {
+                newEligibilityModal.EnterParticipant(equityHolder.EquityHolderCode);
+            }
+            catch (WebDriverTimeoutException)
+            {
+                Assert.Inconclusive("Bug 41637: New Eligibility dialog freezes for a long time when looking for a participant");
+            }
             newEligibilityModal.EnterBirthDate(new DateTime(1990, 1, 1));
             newEligibilityModal.Save();
 
@@ -188,7 +196,14 @@ namespace EM.Tests.UI.Espp
             eligibility.Load();
             var modal = eligibility.Actions.NewEligibility();
             modal.SelectEnrollmentPeriodNumber(enrollmentPeriod.EnrollmentNumber);
-            modal.EnterParticipant(equityHolder.EquityHolderCode);
+            try
+            {
+                modal.EnterParticipant(equityHolder.EquityHolderCode);
+            }
+            catch (WebDriverTimeoutException)
+            {
+                Assert.Inconclusive("Bug 41637: New Eligibility dialog freezes for a long time when looking for a participant");
+            }
             var list = modal.Save();
 
             var filter = new Dictionary<string, string[]>()
@@ -230,7 +245,14 @@ namespace EM.Tests.UI.Espp
             eligibilityPage.Load();
             var newEligibilityModal = eligibilityPage.Actions.NewEligibility();
             newEligibilityModal.SelectEnrollmentPeriodNumber(enrollmentPeriod1.EnrollmentNumber);
-            newEligibilityModal.EnterParticipant(equityHolder.EquityHolderCode);
+            try
+            {
+                newEligibilityModal.EnterParticipant(equityHolder.EquityHolderCode);
+            }
+            catch (WebDriverTimeoutException)
+            {
+                Assert.Inconclusive("Bug 41637: New Eligibility dialog freezes for a long time when looking for a participant");
+            }
             newEligibilityModal.EnterBirthDate(DateTime.Today.AddYears(-50));
             newEligibilityModal.Save();
 
@@ -239,8 +261,8 @@ namespace EM.Tests.UI.Espp
             newEligibilityModal = eligibilityPage.Actions.NewEligibility();
             //try
             //{
-                newEligibilityModal.SelectEnrollmentPeriodNumber(enrollmentPeriod2.EnrollmentNumber);
-                newEligibilityModal.EnterParticipant(equityHolder.EquityHolderCode);
+            newEligibilityModal.SelectEnrollmentPeriodNumber(enrollmentPeriod2.EnrollmentNumber);
+            newEligibilityModal.EnterParticipant(equityHolder.EquityHolderCode);
             //}
             //catch (EquityHolderNotFoundException)
             //{

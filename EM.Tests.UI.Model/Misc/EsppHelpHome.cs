@@ -6,7 +6,7 @@ namespace EM.Tests.UI.Model.Misc
 {
     public class EsppHelpHome : BaseEmPage<EsppHelpHome>
     {
-        private const string PATH = "/em/help_espp/Content/ESPP%20Home.htm";
+        private string PATH_REGEXP => @"/em/help_espp/Content/.*ESPP%20Home\.htm";
 
         #region Elements
 #pragma warning disable 649
@@ -27,7 +27,7 @@ namespace EM.Tests.UI.Model.Misc
 
         protected override bool EvaluateLoadedStatus()
         {
-            PathEqual(PATH);
+            PathMatch(PATH_REGEXP);
             ElementDisplayed(searchField);
             ElementDisplayed(searchSubmit);
             return true;

@@ -12,6 +12,7 @@ namespace EM.Tests.UI.Admin.Participants
     /// Participant is created inside the test.
     /// Dispose deletes the created participant.
     /// </summary>
+    [Category(TestCategory.BamlAndNonBaml)]
     public class ParticipantCreate : BaseDiabloTest
     {
         ParticipantManager participantManager;

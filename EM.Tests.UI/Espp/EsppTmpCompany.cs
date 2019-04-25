@@ -12,6 +12,7 @@ using static EM.Tests.UI.Model.Diablo.SharedPages.UiGrid;
 
 namespace EM.Tests.UI.Espp
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class EsppTmpCompany : BaseDiabloTempCompanyTest
     {
         public EsppTmpCompany()

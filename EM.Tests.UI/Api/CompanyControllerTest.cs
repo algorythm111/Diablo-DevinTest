@@ -6,6 +6,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Api
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class CompanyControllerTest : BaseWebDriverTest
     {
         public CompanyControllerTest()

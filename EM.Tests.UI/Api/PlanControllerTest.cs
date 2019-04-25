@@ -10,11 +10,18 @@ using System.Linq;
 namespace EM.Tests.UI.Api
 {
     [Category(TestCategory.Smoke)]
-    public class PlanControllerTest : BaseWebDriverTest
+    [Category(TestCategory.BamlAndNonBaml)]
+    public class PlanControllerTest : BaseDiabloTest
     {
-        public PlanControllerTest()
-            : base(EnvironmentManager.Instance.CompanyId)
+        private int securityId;
+
+        [OneTimeSetUp]
+        public void OneTimeSetUp()
         {
+            if (EnvironmentManager.Instance.IsBaml)
+                securityId = FixtureEntityBin.Security.BusinessObject.Id;
+            else
+                securityId = TestData.SecurityId.OptionShares;
         }
 
         [Test]
@@ -35,7 +42,7 @@ namespace EM.Tests.UI.Api
         public void Api_PlanController_CreateAndDeletePlan()
         {
             // Create a plan.
-            StockIncentivePlan plan = PlanFactory.CreateStockIncentivePlan(EnvironmentManager.Instance.CompanyId, TestData.SecurityId.OptionShares);
+            StockIncentivePlan plan = PlanFactory.CreateStockIncentivePlan(EnvironmentManager.Instance.CompanyId, securityId);
             plan.PlanName = "TestApiClient_" + StaticRandom.GetString();
             SavePlanResult creationResult = ApiClient.CreatePlan(plan);
             Assert.True(creationResult.Successful);
@@ -60,7 +67,7 @@ namespace EM.Tests.UI.Api
         [Test]
         public void Api_PlanController_UpdatePlan()
         {
-            StockIncentivePlan plan = PlanFactory.CreateStockIncentivePlan(EnvironmentManager.Instance.CompanyId, TestData.SecurityId.OptionShares);
+            StockIncentivePlan plan = PlanFactory.CreateStockIncentivePlan(EnvironmentManager.Instance.CompanyId, securityId);
             plan.PlanName = "TestApiClient_" + StaticRandom.GetString();
             SavePlanResult creationResult = ApiClient.CreatePlan(plan);
             Assert.True(creationResult.Successful);

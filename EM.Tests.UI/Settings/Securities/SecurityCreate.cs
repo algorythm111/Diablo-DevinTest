@@ -14,6 +14,7 @@ using static EM.Tests.UI.Model.Diablo.Settings.Securities.SecuritiesList;
 
 namespace EM.Tests.UI.Settings.Securities
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class SecurityCreate : BaseDiabloTest
     {
         private string createdSecurityName;
@@ -35,6 +36,7 @@ namespace EM.Tests.UI.Settings.Securities
         }
 
         [Priority(1)]
+        [Category(TestCategory.BamlAndNonBaml)]
         [TestCase(18081, SecurityType.CommonStock, false)] // 18086 18479
         [TestCase(18081, SecurityType.ConvertibleDebt, false)] // 18481
         [TestCase(18081, SecurityType.PreferredStockConvertible, false)] // 18483
@@ -52,9 +54,14 @@ namespace EM.Tests.UI.Settings.Securities
                 Assume.That(!seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = OFF");
             }
 
+            string conversionSecurity = null;
+            if (securityType == SecurityType.PreferredStockConvertible || securityType == SecurityType.ConvertibleDebt)
+            {
+                conversionSecurity = FixtureEntityBin.Security.BusinessObject.SecurityName;
+            }
+
             var expectedName = createdSecurityName;
             var seriesClass = "E";
-            var conversionSecurity = TestData.SecurityName.OptionShares;
 
             DashboardPage.Load();
             NewSecurity.Load();
@@ -247,6 +254,8 @@ namespace EM.Tests.UI.Settings.Securities
         [Priority(4)]
         public void SecurityCreatePreferredStockConvertible_TC18088()
         {
+            string conversionSecurity = FixtureEntityBin.Security.BusinessObject.SecurityName;
+
             DashboardPage.Load();
             NewSecurity.Load();
             NewSecurity.SelectSecurityType(SecurityType.PreferredStockConvertible);
@@ -262,7 +271,7 @@ namespace EM.Tests.UI.Settings.Securities
             NewSecurity.EnterCertificatePrefix("A");
             NewSecurity.EnterConversionPrice("0.02");
             NewSecurity.EnterConversionShares("1000000");
-            NewSecurity.SelectConversionSecurity(TestData.SecurityName.AwardShares);
+            NewSecurity.SelectConversionSecurity(conversionSecurity);
             NewSecurity.EnterAdditionalConversionCost("0.02");
             NewSecurity.SelectVotingRights();
             NewSecurity.EnterParValue("0.01");

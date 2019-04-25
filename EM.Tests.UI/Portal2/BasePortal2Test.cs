@@ -92,7 +92,7 @@ namespace EM.Tests.UI.Portal2
         private static TemporaryCompany CreateTemporaryCompany(string name)
         {
             var companyName = $"~{StaticRandom.GetString()}~{name}";
-            Company company = CompanyFactory.CreateCompany(companyName, EnvironmentManager.Instance.TestingEnvironment.TestingDataSource == "baml");
+            Company company = CompanyFactory.CreateCompany(companyName, EnvironmentManager.Instance.IsBaml);
             return new TemporaryCompany(company);
         }
     }

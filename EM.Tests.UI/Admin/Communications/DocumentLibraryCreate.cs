@@ -13,6 +13,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Admin.Communications
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class DocumentLibraryCreate : BaseDiabloTest
     {
         private string documentName;
@@ -162,7 +163,7 @@ namespace EM.Tests.UI.Admin.Communications
             var lookup = LookupFactory.CreateLookup((int)LookupCategory.GrantPackageCode, grantPackageCode, description);
             lookup.Id = TestTemporaryEntities.CreateLookup(lookup);
 
-            var award = AwardFactory.CreateISO(equityHolder.Id);
+            var award = AwardFactory.CreateISO(equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id);
             award.GrantPackageCode = lookup.Value;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
@@ -197,7 +198,7 @@ namespace EM.Tests.UI.Admin.Communications
             var lookup = LookupFactory.CreateLookup((int)LookupCategory.ExercisePackageCode, exercisePackageCode, description);
             lookup.Id = TestTemporaryEntities.CreateLookup(lookup);
 
-            var award = AwardFactory.CreateISO(equityHolder.Id);
+            var award = AwardFactory.CreateISO(equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id);
             award.GrantPackageCode = lookup.Value;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
@@ -229,10 +230,10 @@ namespace EM.Tests.UI.Admin.Communications
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             var account = TestTemporaryEntities.CreatePortalUser(equityHolder);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, FixtureEntityBin.Security.BusinessObject.Id);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
-            var award = AwardFactory.CreateISO(equityHolder.Id, plan.Id);
+            var award = AwardFactory.CreateISO(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id);
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
@@ -263,13 +264,13 @@ namespace EM.Tests.UI.Admin.Communications
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             var account = TestTemporaryEntities.CreatePortalUser(equityHolder);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, FixtureEntityBin.Security.BusinessObject.Id);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var lookup = LookupFactory.CreateLookup((int)LookupCategory.ExercisePackageCode, exercisePackageCode, GetNextName());
             lookup.Id = TestTemporaryEntities.CreateLookup(lookup);
 
-            var award = AwardFactory.CreateSSAR(equityHolder.Id, plan.Id);
+            var award = AwardFactory.CreateSSAR(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id);
             award.GrantPackageCode = lookup.Value;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
@@ -311,7 +312,7 @@ namespace EM.Tests.UI.Admin.Communications
         {
             var category = DocumentCategory.VestExerciseRelease;
             var effectiveDate = new DateTime(2017, 7, 15);
-            var planName = TestData.PlanName.OptionPlan;
+            var planName = FixtureEntityBin.Plan.BusinessObject.PlanName;
 
             NewDocument.Load();
             NewDocument.ChooseFile(documentFileName);

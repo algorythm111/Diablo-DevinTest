@@ -1,10 +1,12 @@
-﻿using EM.Tests.UI.TestBase;
+﻿using EM.Tests.UI.Model.Components;
+using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 
 namespace EM.Tests.UI.Misc
 {
     [Priority(2)]
     [Category(TestCategory.Smoke)]
+    [Category(TestCategory.BamlAndNonBaml)]
     public class NavigationAdmin : BaseDiabloTest
     {
         [SetUp]
@@ -46,7 +48,8 @@ namespace EM.Tests.UI.Misc
 
             NavBar.ExpandHelp();
             Assert.True(NavBar.HelpDisplayed);
-            Assert.True(NavBar.SupportDisplayed);
+            if (EnvironmentManager.Instance.TestingEnvironment.TestingDataSource != "baml")
+                Assert.True(NavBar.SupportDisplayed);
         }
 
         [Test]

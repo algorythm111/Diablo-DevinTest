@@ -12,11 +12,18 @@ using System.Linq;
 namespace EM.Tests.UI.Api
 {
     [Category(TestCategory.Smoke)]
-    public class UserAccountControllerTest : BaseWebDriverTest
+    [Category(TestCategory.BamlAndNonBaml)]
+    public class UserAccountControllerTest : BaseDiabloTest
     {
-        public UserAccountControllerTest()
-            : base(EnvironmentManager.Instance.CompanyId)
+        private string equityHolderCode;
+
+        [OneTimeSetUp]
+        public void OneTimeSetUp()
         {
+            if (EnvironmentManager.Instance.IsBaml)
+                equityHolderCode = FixtureEntityBin.EquityHolder.BusinessObject.EquityHolderCode;
+            else
+                equityHolderCode = TestData.EquityHolderCode.Lskywalker;
         }
 
         [Test]
@@ -29,7 +36,7 @@ namespace EM.Tests.UI.Api
         [Test]
         public void Api_UserAccountController_UpdateUserAccount()
         {
-            var filter = new Dictionary<string, List<string>> { { "equityholderCode", new List<string> { TestData.EquityHolderCode.Lskywalker } } };
+            var filter = new Dictionary<string, List<string>> { { "equityholderCode", new List<string> { equityHolderCode } } };
             var accounts = ApiClient.GetUserAccountDetails(filter);
             Assert.That(accounts, Has.Exactly(1).Items);
             var account = accounts.Single();

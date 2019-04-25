@@ -19,6 +19,8 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Lookup;
+using EM.Entities.Enums;
 
 namespace EM.Tests.UI.SelfTest
 {
@@ -400,6 +402,120 @@ namespace EM.Tests.UI.SelfTest
                 {
                     var issuance = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital[i], equityHolder[j].Id, GetNextName());
                     issuance.Id = apiClient2.CreateSeedCapitalTransaction(issuance).CreatedId();
+                }
+            }
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
+        public void CreateStateLookups()
+        {
+            var states = new[]
+            {
+                Tuple.Create("AL", "Alabama"),
+                Tuple.Create("AK", "Alaska"),
+                Tuple.Create("AZ", "Arizona"),
+                Tuple.Create("AR", "Arkansas"),
+                Tuple.Create("CA", "California"),
+                Tuple.Create("CO", "Colorado"),
+                Tuple.Create("CT", "Connecticut"),
+                Tuple.Create("DC", "District of Columbia"),
+                Tuple.Create("DE", "Delaware"),
+                Tuple.Create("FL", "Florida"),
+                Tuple.Create("GA", "Georgia"),
+                Tuple.Create("HI", "Hawaii"),
+                Tuple.Create("ID", "Idaho"),
+                Tuple.Create("IL", "Illinois"),
+                Tuple.Create("IN", "Indiana"),
+                Tuple.Create("IA", "Iowa"),
+                Tuple.Create("KS", "Kansas"),
+                Tuple.Create("KY", "Kentucky"),
+                Tuple.Create("LA", "Louisiana"),
+                Tuple.Create("ME", "Maine"),
+                Tuple.Create("MD", "Maryland"),
+                Tuple.Create("MA", "Massachusetts"),
+                Tuple.Create("MI", "Michigan"),
+                Tuple.Create("MN", "Minnesota"),
+                Tuple.Create("MS", "Mississippi"),
+                Tuple.Create("MO", "Missouri"),
+                Tuple.Create("MT", "Montana"),
+                Tuple.Create("NE", "Nebraska"),
+                Tuple.Create("NV", "Nevada"),
+                Tuple.Create("NH", "New Hampshire"),
+                Tuple.Create("NJ", "New Jersey"),
+                Tuple.Create("NM", "New Mexico"),
+                Tuple.Create("NY", "New York"),
+                Tuple.Create("NC", "North Carolina"),
+                Tuple.Create("ND", "North Dakota"),
+                Tuple.Create("OH", "Ohio"),
+                Tuple.Create("OK", "Oklahoma"),
+                Tuple.Create("OR", "Oregon"),
+                Tuple.Create("PA", "Pennsylvania"),
+                Tuple.Create("PR", "Puerto Rico"),
+                Tuple.Create("RI", "Rhode Island"),
+                Tuple.Create("SC", "South Carolina"),
+                Tuple.Create("SD", "South Dakota"),
+                Tuple.Create("TN", "Tennessee"),
+                Tuple.Create("TX", "Texas"),
+                Tuple.Create("UT", "Utah"),
+                Tuple.Create("VT", "Vermont"),
+                Tuple.Create("VA", "Virginia"),
+                Tuple.Create("WA", "Washington"),
+                Tuple.Create("WV", "West Virginia"),
+                Tuple.Create("WI", "Wisconsin")
+            };
+
+            const string countryCode = TestData.CountryCode.UnitedStates;
+
+            var countryLookupId = ApiClient.GetLookupCategory((int)LookupCategory.Country).LookupValues
+                .Single(l => l.Value == countryCode).Id;
+            var existingStateCodes = new HashSet<string>(ApiClient.GetLookupCategory((int)LookupCategory.State)
+                .LookupValues.Where(l => l.ParentLookupValue.Value == countryCode).Select(l => l.Value));
+            foreach (var state in states)
+            {
+                if (!existingStateCodes.Contains(state.Item1))
+                {
+                    var lookup = new LookupCategoryValueDomain
+                    {
+                        Id = (int)LookupCategory.State,
+                        Value = state.Item1,
+                        Description = state.Item2,
+                        ParentLookupValueId = countryLookupId
+                    };
+                    ApiClient.SaveLookup(lookup);
+                }
+            }
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
+        public void CreateStockExchangeLookups()
+        {
+            var exchanges = new[]
+            {
+                Tuple.Create("XNAS", "NASDAQ"),
+                Tuple.Create("XNYS", "New York Stock Exchange"),
+                Tuple.Create("XASE", "NYSE Amex Equities"),
+                Tuple.Create("XLON", "London Stock Exchange"),
+                Tuple.Create("ARCX", "NYSE Arca"),
+                Tuple.Create("XTSE", "Toronto Stock Exchange"),
+                Tuple.Create("CBSX", "CBOE Stock Exchange"),
+                Tuple.Create("OOTC", "OTC Bulletin Board - Other OTC"),
+            };
+
+            var existingExchanges = new HashSet<string>(ApiClient.GetLookupCategory((int)LookupCategory.StockExchanges)
+                .LookupValues.Select(l => l.Value));
+            foreach (var exchange in exchanges)
+            {
+                if (!existingExchanges.Contains(exchange.Item1))
+                {
+                    var lookup = new LookupCategoryValueDomain
+                    {
+                        Id = (int)LookupCategory.StockExchanges,
+                        Value = exchange.Item1,
+                        Description = exchange.Item2,
+                    };
+                    ApiClient.SaveLookup(lookup);
                 }
             }
         }

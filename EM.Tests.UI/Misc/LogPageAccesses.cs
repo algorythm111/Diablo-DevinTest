@@ -5,6 +5,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Misc
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class LogPageAccesses : BaseDiabloTest
     {
         [Test]

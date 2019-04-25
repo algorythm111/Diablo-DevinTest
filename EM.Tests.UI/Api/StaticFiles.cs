@@ -9,6 +9,7 @@ using static EM.Tests.UI.TestBase.WebApiClient;
 namespace EM.Tests.UI.Api
 {
     [Category(TestCategory.Smoke)]
+    [Category(TestCategory.BamlAndNonBaml)]
     [Parallelizable(ParallelScope.Children)]
     //[TestFixture(null)]
     //[TestFixture("identity")]

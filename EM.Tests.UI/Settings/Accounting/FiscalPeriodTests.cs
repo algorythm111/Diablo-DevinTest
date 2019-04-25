@@ -10,6 +10,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Settings.Accounting
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class FiscalPeriodTests : BaseDiabloTest
     {
         [Test]

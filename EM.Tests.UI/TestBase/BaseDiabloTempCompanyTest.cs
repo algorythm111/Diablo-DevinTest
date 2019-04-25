@@ -27,7 +27,7 @@ namespace EM.Tests.UI.TestBase
         }
 
         protected BaseDiabloTempCompanyTest(LoginRole loginRole, bool writeAccess, bool useNewUx = true)
-            : base(loginRole, writeAccess, new TemporaryCompany(CompanyFactory.CreateCompany(null, EnvironmentManager.Instance.TestingEnvironment.TestingDataSource == "baml")))
+            : base(loginRole, writeAccess, new TemporaryCompany(CompanyFactory.CreateCompany(null, EnvironmentManager.Instance.IsBaml)))
         {
             this.writeAccess = writeAccess;
             this.useNewUx = useNewUx;

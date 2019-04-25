@@ -1,9 +1,11 @@
-﻿using EM.Tests.UI.Model.Diablo.Enums;
+﻿using EM.Tests.UI.Model.Components;
+using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 
 namespace EM.Tests.UI.Espp
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class EsppNavigation : BaseDiabloTest
     {
         public EsppNavigation() :
@@ -55,7 +57,8 @@ namespace EM.Tests.UI.Espp
 
             NavBar.ExpandHelp();
             Assert.True(NavBar.HelpDisplayed);
-            Assert.True(NavBar.SupportDisplayed);
+            if (!EnvironmentManager.Instance.IsBaml)
+                Assert.True(NavBar.SupportDisplayed);
         }
 
         [Test]
@@ -65,7 +68,8 @@ namespace EM.Tests.UI.Espp
             DashboardPage.Load();
             Assert.True(DashboardPage.AlertsWidgetDisplayed);
             Assert.True(DashboardPage.AnnouncementsWidgetDisplayed);
-            Assert.True(DashboardPage.NewsWidgetDisplayed);
+            if (!EnvironmentManager.Instance.IsBaml)
+                Assert.True(DashboardPage.NewsWidgetDisplayed);
             Assert.False(DashboardPage.ShareBalanceWidgetDisplayed);
         }
 

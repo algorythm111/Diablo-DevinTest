@@ -8,6 +8,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Api
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class ReportControllerTest : BaseWebDriverTest
     {
         public ReportControllerTest()
@@ -84,7 +85,8 @@ namespace EM.Tests.UI.Api
         public void Api_ReportController_GetCategorizationOptions()
         {
             var options = ApiClient.GetCategorizationOptions();
-            Assert.That(options.Audiences, Is.Not.Empty);
+            if (EnvironmentManager.Instance.TestingEnvironment.TestingDataSource != "baml")
+                Assert.That(options.Audiences, Is.Not.Empty);
             Assert.That(options.FiscalPeriods, Is.Not.Empty);
             Assert.That(options.Frequencies, Is.Not.Empty);
             Assert.That(options.Subcategories, Is.Not.Empty);

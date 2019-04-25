@@ -6,6 +6,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Admin.Participants
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class ParticipantDelete : BaseDiabloTest
     {
         [Test]

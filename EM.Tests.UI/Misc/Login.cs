@@ -17,10 +17,10 @@ namespace EM.Tests.UI.Misc
             var page = LoginPage.Load();
             var element = page.LoginCenterElement;
 
-            var color = EnvironmentManager.Instance.TestingEnvironment.TestingDataSource == "baml" ?
+            var color = EnvironmentManager.Instance.IsBaml ?
                 "1, 33, 105" : "233, 112, 36";
 
-            var logo = EnvironmentManager.Instance.TestingEnvironment.TestingDataSource == "baml" ?
+            var logo = EnvironmentManager.Instance.IsBaml ?
                 "/content/assets/baml/trans-background.png" :
                 "/content/assets/certent/trans-background.png";
 

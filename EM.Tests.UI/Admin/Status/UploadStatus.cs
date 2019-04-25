@@ -18,6 +18,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Admin.Status
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class UploadStatusTests : BaseDiabloTempCompanyTest
     {
         private string UploadPath;
@@ -167,7 +168,7 @@ namespace EM.Tests.UI.Admin.Status
             var equityHolder = FixtureEntityBin.EquityHolder.BusinessObject;
             var plan = ApiClient.GetPlan(FixtureEntityBin.Plan.BusinessObject.Id);
 
-            var award = AwardFactory.CreatePSSM(equityHolder.Id, plan.Id, TestData.VestingTemplateId.Cliff, DateTime.Today.AddMonths(-2));
+            var award = AwardFactory.CreatePSSM(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id, DateTime.Today.AddMonths(-2));
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
@@ -282,17 +283,19 @@ namespace EM.Tests.UI.Admin.Status
             UploadStatus.Grid.SelectRow(0);
             var uploadDataModal = UploadStatus.Actions.DisplayData();
             var rows = uploadDataModal.GetRows();
-            Assert.That(rows[0][UploadStatusDataDetailModal.Column.ParticipantId], Is.EqualTo(equityHolderCode1));
-            Assert.That(rows[0][UploadStatusDataDetailModal.Column.LastName], Is.EqualTo(lastName1));
-            Assert.That(rows[0][UploadStatusDataDetailModal.Column.State], Is.EqualTo(state));
-            Assert.That(rows[0][UploadStatusDataDetailModal.Column.Country], Is.EqualTo(country));
-            Assert.That(rows[0][UploadStatusDataDetailModal.Column.HireDate], Is.EqualTo(hireDate1));
-            Assert.That(rows[0][UploadStatusDataDetailModal.Column.Field], Is.Empty);
-            Assert.That(rows[0][UploadStatusDataDetailModal.Column.Error], Is.Empty);
-            Assert.That(rows[1][UploadStatusDataDetailModal.Column.ParticipantId], Is.EqualTo(equityHolderCode2));
-            Assert.That(rows[1][UploadStatusDataDetailModal.Column.HireDate], Is.EqualTo(hireDate2));
-            Assert.That(rows[1][UploadStatusDataDetailModal.Column.Field], Is.EqualTo(UploadStatusDataDetailModal.Column.HireDate));
-            Assert.That(rows[1][UploadStatusDataDetailModal.Column.Error], Is.EqualTo("Invalid Datatype"));
+            var row1 = rows.Single(r => r[UploadStatusDataDetailModal.Column.ParticipantId] == equityHolderCode1);
+            var row2 = rows.Single(r => r[UploadStatusDataDetailModal.Column.ParticipantId] == equityHolderCode2);
+            Assert.That(row1[UploadStatusDataDetailModal.Column.ParticipantId], Is.EqualTo(equityHolderCode1));
+            Assert.That(row1[UploadStatusDataDetailModal.Column.LastName], Is.EqualTo(lastName1));
+            Assert.That(row1[UploadStatusDataDetailModal.Column.State], Is.EqualTo(state));
+            Assert.That(row1[UploadStatusDataDetailModal.Column.Country], Is.EqualTo(country));
+            Assert.That(row1[UploadStatusDataDetailModal.Column.HireDate], Is.EqualTo(hireDate1));
+            Assert.That(row1[UploadStatusDataDetailModal.Column.Field], Is.Empty);
+            Assert.That(row1[UploadStatusDataDetailModal.Column.Error], Is.Empty);
+            Assert.That(row2[UploadStatusDataDetailModal.Column.ParticipantId], Is.EqualTo(equityHolderCode2));
+            Assert.That(row2[UploadStatusDataDetailModal.Column.HireDate], Is.EqualTo(hireDate2));
+            Assert.That(row2[UploadStatusDataDetailModal.Column.Field], Is.EqualTo(UploadStatusDataDetailModal.Column.HireDate));
+            Assert.That(row2[UploadStatusDataDetailModal.Column.Error], Is.EqualTo("Invalid Datatype"));
             uploadDataModal.Close();
         }
 

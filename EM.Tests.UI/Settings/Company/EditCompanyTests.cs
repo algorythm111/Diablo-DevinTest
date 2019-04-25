@@ -10,6 +10,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Settings.Company
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class EditCompanyTests : BaseDiabloTempCompanyTest
     {
         [Test]
@@ -21,8 +22,11 @@ namespace EM.Tests.UI.Settings.Company
             var address1 = "1234 Main";
             var address2 = "Suite 850";
             var state = TestData.State.Utah;
+            var stateCode = TestData.StateCode.Utah;
             var city = "Roseville";
             var zip = "36849";
+
+            ApiClient.CreateOrGetStateLookup(TestData.CountryCode.UnitedStates, stateCode, state);
 
             CompanyGeneral.Reload();
             CompanyGeneral.PubliclyTraded.SetSelect(publiclyTraded);
@@ -55,9 +59,12 @@ namespace EM.Tests.UI.Settings.Company
             var address2 = "Suite #9";
             var city = "Pleasanton";
             var state = TestData.State.California;
+            var stateCode = TestData.StateCode.California;
             var zip = "56789";
             var email = "Companyemail@anyemail.com";
             var phone = "8234567896";
+
+            ApiClient.CreateOrGetStateLookup(TestData.CountryCode.UnitedStates, stateCode, state);
 
             CompanyGeneral.Reload();
             CompanyGeneral.EnterPrimaryContactFirstName(firstName);
@@ -91,10 +98,11 @@ namespace EM.Tests.UI.Settings.Company
         {
             var dateFormat = DateFormatEnum.Ddmmyyyy;
             var currency = "United States Dollar ($)";
-            var transferAgent = "Computershare";
+            var transferAgent = EnvironmentManager.Instance.IsBaml ? "" : "Computershare";
             var dtcId = "XYZ67891";
             var cusip = "98765432";
             var stateOfIncorporation = TestData.State.California;
+            var stateCode = TestData.StateCode.California;
             var countryOfIncorporation = TestData.Country.UnitedStates;
             var taxId = "98-7654567";
             var useBankingForIncremental = true;
@@ -104,6 +112,8 @@ namespace EM.Tests.UI.Settings.Company
             var reportParametersOnCsv = "Include on Top";
             var deuPrecision = 2;
             var revertSSOonTermination = true;
+
+            ApiClient.CreateOrGetStateLookup(TestData.CountryCode.UnitedStates, stateCode, stateOfIncorporation);
 
             var security = SecurityFactory.CreateSecurity(CompanyId);
             security.TickerSymbol = fixSecurityId;
@@ -129,7 +139,7 @@ namespace EM.Tests.UI.Settings.Company
             CompanyGeneral.Load();
             Assert.That(CompanyGeneral.DateFormatAsEnum, Is.EqualTo(dateFormat));
             Assert.That(CompanyGeneral.Currency, Is.EqualTo(currency));
-            Assert.That(CompanyGeneral.TransferAgent, Is.EqualTo(transferAgent));
+            Assert.That(CompanyGeneral.TransferAgent.Trim(), Is.EqualTo(transferAgent));
             Assert.That(CompanyGeneral.DtcIdentifier, Is.EqualTo(dtcId));
             Assert.That(CompanyGeneral.Cusip, Is.EqualTo(cusip));
             Assert.That(CompanyGeneral.StateOfIncorporation, Is.EqualTo(stateOfIncorporation));

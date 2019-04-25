@@ -3,6 +3,7 @@ using NUnit.Framework;
 
 namespace EM.Tests.UI.Misc
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class ChangePassword : BaseDiabloTest
     {
         [Test]

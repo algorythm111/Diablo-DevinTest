@@ -5,6 +5,7 @@ using EM.Tests.UI.Model.Diablo.Reports;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
+using EM.Tests.UI.Model.Components;
 
 namespace EM.Tests.UI.Espp
 {
@@ -20,6 +21,11 @@ namespace EM.Tests.UI.Espp
         [Priority(2)]
         public void EsppBatchReportSubmittedFromSoaNotVisible_TC37118()
         {
+            if (EnvironmentManager.Instance.IsBaml)
+                Assume.That(Db.GetActiveServices(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema), Does.Contain("BRS1").Or.Contain("BRS2").Or.Contain("BRS3").Or.Contain("BRS4"), "Batch Reporting Service is not running");
+            else
+                Assert.That(Db.GetActiveServices(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema), Does.Contain("BRS1").Or.Contain("BRS2").Or.Contain("BRS3").Or.Contain("BRS4"), "Batch Reporting Service is not running");
+
             var reportsEnum = ReportsEnum.AllAwardsExpenseAccrualbySubsidiary;
 
             // Save new batch report

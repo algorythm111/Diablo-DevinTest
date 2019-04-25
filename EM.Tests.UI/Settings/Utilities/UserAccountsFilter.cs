@@ -8,9 +8,11 @@ using NUnit.Framework;
 using OpenQA.Selenium;
 using System;
 using System.Linq;
+using EM.Tests.UI.Factory;
 
 namespace EM.Tests.UI.Settings.Utilities
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class UserAccountsFilter : BaseDiabloTest
     {
         /// <summary>
@@ -113,10 +115,13 @@ namespace EM.Tests.UI.Settings.Utilities
         [Category(TestCategory.Bvt)]
         public void UserAccountsListFilterByName_TC25370()
         {
-            var column = UserAccountsList.Column.Name;
-            var value = "Skywalker";
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            TestTemporaryEntities.CreatePortalUser(equityHolder);
 
-            UserAccountsList.Load().Grid.FilterReset();
+            var column = UserAccountsList.Column.Name;
+            var value = equityHolder.LastName;
+
+            UserAccountsList.Reload().Grid.FilterReset();
             UserAccountsList.FilterByName(value);
             Assert.That(UserAccountsList.Grid.Count, Is.GreaterThan(0), $"No records after filtering by {column} = {value}");
             // Assert.All(UserAccountsList.Grid.GetColumn(column), s => Assert.Contains(value, s));

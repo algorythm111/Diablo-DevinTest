@@ -168,21 +168,7 @@ namespace EM.Tests.UI.Espp
             string district = GetNextName();
 
             // If the lookup value fo Alabama doesn't exist, create it
-            var countryLookupId = ApiClient.GetLookupCategory((int)LookupCategory.Country).LookupValues
-                .Single(l => l.Value == countryCode).Id;
-            var stateLookupExists = ApiClient.GetLookupCategory((int)LookupCategory.State).LookupValues
-                .Any(l => l.Value == stateCode && l.ParentLookupValue.Value == countryCode);
-            if (!stateLookupExists)
-            {
-                var lookup = new LookupCategoryValueDomain
-                {
-                    Id = (int)LookupCategory.State,
-                    Value = stateCode,
-                    Description = state,
-                    ParentLookupValueId = countryLookupId
-                };
-                lookup.Id = TestTemporaryEntities.CreateLookup(lookup);
-            }
+            ApiClient.CreateOrGetStateLookup(countryCode,stateCode,state);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.WithAddress(BusinessLogic.Enums.AddressType.Residential, country, state, district);

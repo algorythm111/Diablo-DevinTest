@@ -8,6 +8,7 @@ using System.Linq;
 namespace EM.Tests.UI.Api
 {
     [Category(TestCategory.Smoke)]
+    [Category(TestCategory.BamlAndNonBaml)]
     public class DocumentControllerTest : BaseWebDriverTest
     {
         public DocumentControllerTest()

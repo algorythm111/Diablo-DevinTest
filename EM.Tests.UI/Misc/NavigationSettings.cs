@@ -6,6 +6,7 @@ namespace EM.Tests.UI.Misc
     [Priority(2)]
     [Category(TestCategory.Bvt)]
     [Category(TestCategory.Smoke)]
+    [Category(TestCategory.BamlAndNonBaml)]
     public class NavigationSettings : BaseDiabloTest
     {
         [SetUp]

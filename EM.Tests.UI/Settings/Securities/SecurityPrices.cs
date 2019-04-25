@@ -15,6 +15,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Settings.Securities
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class SecurityPrices : BaseDiabloTest
     {
         private SecurityDetailPrices securityDetailsPrices;

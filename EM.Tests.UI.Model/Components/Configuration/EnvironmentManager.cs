@@ -47,6 +47,8 @@ namespace EM.Tests.UI.Model.Components
         public string Company3 => TestingDataSource.Company3;
         public int Company3Id => TestingDataSource.Company3Id;
 
+        public bool IsBaml => TestingEnvironment.TestingDataSource == "baml";
+
         private static string GetParam(string key)
         {
             return GetTestParameter(key) ?? GetAppSetting(key);

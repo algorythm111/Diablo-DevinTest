@@ -38,14 +38,13 @@ namespace EM.Tests.UI.Misc
         {
             int timeoutInMinutes = 1;
             int timeoutInMillis = (int)TimeSpan.FromMinutes(timeoutInMinutes).TotalMilliseconds;
-            bool isBaml = EnvironmentManager.Instance.TestingEnvironment.TestingDataSource == "baml";
 
             Db.SetWebSiteTimeout(CompanyId, timeoutInMinutes);
             ParticipantsList.Load();
             System.Threading.Thread.Sleep(timeoutInMillis + 30000);
 
             var sessionTimeoutPage = NavBar.ClickDashboardExpectingTimeout();
-            Assert.That(sessionTimeoutPage.LoginDisplayed, Is.EqualTo(!isBaml));
+            Assert.That(sessionTimeoutPage.LoginDisplayed, Is.EqualTo(!EnvironmentManager.Instance.IsBaml));
         }
 
         [Test]
@@ -53,9 +52,7 @@ namespace EM.Tests.UI.Misc
         [Category(TestCategory.BamlAndNonBaml)]
         public void LoginLinkOnSsoSessionTimeoutPage_TC37263()
         {
-            bool isBaml = EnvironmentManager.Instance.TestingEnvironment.TestingDataSource == "baml";
-
-            var provider = isBaml ? "http://bol.ml.com/certent" : "QASSOISSUERFEDID";
+            var provider = EnvironmentManager.Instance.IsBaml ? "http://bol.ml.com/certent" : "QASSOISSUERFEDID";
             var loginId = GetNextName();
             var federationId = GetNextName();
 

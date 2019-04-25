@@ -4,6 +4,7 @@ using NUnit.Framework;
 
 namespace EM.Tests.UI.Misc
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class HelpSecured : BaseDiabloTest
     {
         [Priority(2)]

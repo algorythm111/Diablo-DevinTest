@@ -8,9 +8,12 @@ using OpenQA.Selenium.Support.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Common.Enums;
 
 namespace EM.Tests.UI.Admin.Communications
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class NotificationCenter : BaseDiabloTest
     {
         [Test]
@@ -166,7 +169,7 @@ namespace EM.Tests.UI.Admin.Communications
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create an award
-            var award = AwardFactory.CreateNQSO(equityHolder.Id);
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id);
             award.AwardNumber = GetNextName();
             award.GrantPrice = 2;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
@@ -210,8 +213,12 @@ namespace EM.Tests.UI.Admin.Communications
 
             TestTemporaryEntities.QueueDisposal(c => c.DeleteNotificationMessage(fromEmail, message, subject));
 
+            // Create a one-year vesting template
+            var vestingTemplate = VestingTemplateFactory.CreateSingleSegment(CommonDateType.Years, 1, VestFrequency.OnceAtEnd, GetNextName());
+            vestingTemplate.Id = ApiClient.SaveVestingTemplate(vestingTemplate, false).CheckSuccess().CreatedIds.Single();
+            
             //Create a performance cycle
-            var cycle = PerformanceCycleFactory.CreatePerformanceCycleOneYear(ApiClient.GetPlan(TestData.PlanId.OptionPlan), GetNextName());
+            var cycle = PerformanceCycleFactory.CreatePerformanceCycleOneYear(FixtureEntityBin.Plan.BusinessObject, GetNextName());
             cycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(cycle);
 
             // Create a participant
@@ -220,7 +227,7 @@ namespace EM.Tests.UI.Admin.Communications
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create an award
-            var award = AwardFactory.CreatePSUB(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.OneYear, cycle.Id, DateTime.Today.AddYears(-1).AddDays(4));
+            var award = AwardFactory.CreatePSUB(equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, vestingTemplate.Id, cycle.Id, DateTime.Today.AddYears(-1).AddDays(4));
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
             award.MinimumPerformanceFactor = 0;

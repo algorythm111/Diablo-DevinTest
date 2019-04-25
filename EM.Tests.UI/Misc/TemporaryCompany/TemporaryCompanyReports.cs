@@ -31,6 +31,7 @@ using EM.Tests.UI.Model.Extensions;
 
 namespace EM.Tests.UI.Misc.TemporaryCompany
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class TemporaryCompanyReports : BaseDiabloTempCompanyTest
     {
         private Security security;
@@ -167,7 +168,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
-            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, TestData.VestingTemplateId.Cliff, DateTime.Today.AddYears(-2));
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id, DateTime.Today.AddYears(-2));
             award.AwardNumber = GetNextName();
             award.SharesGranted = 1000;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);

@@ -19,6 +19,7 @@ using static EM.Tests.UI.Model.Diablo.Settings.Accounting.ValuationAssumptions;
 
 namespace EM.Tests.UI.Settings.Accounting
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class ValuationAssumptionsTests : BaseDiabloTest
     {
         [Test]
@@ -293,8 +294,8 @@ namespace EM.Tests.UI.Settings.Accounting
         public void VolatilityRatesOnSameDateButDifferentTerms_TC33961()
         {
             var today = DateTime.Today;
-            var term1 = "0.01";
-            var term2 = "0.33";
+            var term1 = "0.08";
+            var term2 = "0.67";
 
             var security = SecurityFactory.CreateSecurity(CompanyId);
             security.SecurityName = GetNextName();

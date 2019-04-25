@@ -11,6 +11,7 @@ using System.Linq;
 
 namespace EM.Tests.UI.Settings.Securities
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class SecurityEdit : BaseDiabloTest
     {
         EM.BusinessLogic.Securities.Security security;
