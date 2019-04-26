@@ -266,6 +266,39 @@ namespace EM.Entities.Repositories
                 dashboardMessages.Add(dm);
              }
 
+            var Ops = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.OFFERINGBEGINDATE >= today && x.OFFERINGBEGINDATE <= enddate && x.ROLLFORWARDON == "E")
+                 .Select(x => new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGBEGINDATE }).ToList();
+            foreach (var item in Ops)
+            {
+                var nextOP = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.OFFERINGBEGINDATE > item.OFFERINGBEGINDATE).FirstOrDefault();
+
+                if (nextOP is null)
+                {
+                    var dm = new ESPPMilestone();
+                    dm.Category = "O";
+                    dm.Name = "Reminder to create OP and enrollment period to roll forward enrollments from OP - " + item.OFFERINGPERIODNUM;
+                    dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
+                    dm.PPEPId = null;
+                    dm.MilestoneDate = item.OFFERINGBEGINDATE;
+                    dashboardMessages.Add(dm);
+                }
+                else
+                {
+                    var enrollmentPeriod = context.ESPP_ENROLLMENT_PERIODS.Where(x => x.OFFERINGPERIODID == nextOP.OFFERINGPERIODID).FirstOrDefault();
+
+                    if (enrollmentPeriod is null)
+                    {
+                        var dm = new ESPPMilestone();
+                        dm.Category = "O";
+                        dm.Name = "Reminder to create enrollment period in OP - " + nextOP.OFFERINGPERIODNUM +" to roll forward enrollments from OP - " + item.OFFERINGPERIODNUM;
+                        dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
+                        dm.PPEPId = null;
+                        dm.MilestoneDate = item.OFFERINGBEGINDATE;
+                        dashboardMessages.Add(dm);
+                    }
+                }
+            }
+
             return dashboardMessages.OrderBy(x=> x.MilestoneDate).ToList();
         }
 
