@@ -2020,6 +2020,12 @@ namespace EM.Tests.UI.TestBase
             return MakeApiCall<SaveResult, SaveResult, MarketPrice, MarketPriceDTO>(HttpMethod.Post, path, marketPrice);
         }
 
+        public SaveResult DeleteMarketPrice(int securityId, DateTime priceDate)
+        {
+            string path = $"/EM/api/securities/detail/{securityId}/marketprices?priceDate={priceDate:yyyy-MM-ddTHH:mm:ssZ}";
+            return MakeApiCall<SaveResult>(HttpMethod.Delete, path);
+        }
+
         public SaveResult CreateSecurity(Security security)
         {
             const string path = "/EM/api/securities/detail";

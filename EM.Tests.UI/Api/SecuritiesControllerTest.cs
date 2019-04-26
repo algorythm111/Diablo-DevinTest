@@ -1,10 +1,12 @@
-﻿using EM.BusinessLogic.Securities;
+﻿using System;
+using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
 using EM.Entities.Results;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Linq;
+using EM.Tests.UI.Factory;
 
 namespace EM.Tests.UI.Api
 {
@@ -25,7 +27,7 @@ namespace EM.Tests.UI.Api
         }
 
         [Test]
-        public void Api_SecuritiesController_CreateAndDeleteSecurity()
+        public void Api_SecuritiesController_CreateUpdateAndDeleteSecurity()
         {
             Security security = new Security()
             {
@@ -47,14 +49,55 @@ namespace EM.Tests.UI.Api
             var securityNames = ApiClient.GetSecuritiesList().Select(s => s.SecurityName);
             Assert.That(securityNames, Does.Contain(security.SecurityName));
 
+            // Update the security
+            var newSecurityName = GetNextName();
+            security.Id = creationResult.CreatedIds.First();
+            security.SecurityName = newSecurityName;
+            ApiClient.UpdateSecurity(security).CheckSuccess();
+
+            // Check that the name has been updated
+            security = ApiClient.GetSecurity(security.Id);
+            Assert.That(security.SecurityName, Is.EqualTo(newSecurityName));
+
             // Delete the security.
-            var securityId = creationResult.CreatedIds.First();
-            SaveResult deletionResult = ApiClient.DeleteSecurity(securityId);
+            SaveResult deletionResult = ApiClient.DeleteSecurity(security.Id);
             Assert.True(deletionResult.Successful);
 
             // Retrieve the list of securities again and verify that the deleted security is not in it.
             securityNames = ApiClient.GetSecuritiesList().Select(s => s.SecurityName);
             Assert.That(securityNames, Does.Not.Contain(security.SecurityName));
+        }
+
+        [Test]
+        public void Api_SecuritiesController_CreateAndDeleteMarketPrice()
+        {
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.MarketPrices.Clear();
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            var receivedMarketPrices = ApiClient.GetMarketPrices(security.Id);
+            Assert.That(receivedMarketPrices, Is.Empty);
+
+            var price = new MarketPrice
+            {
+                HighPrice = 50,
+                LowPrice = 37,
+                ClosePrice = 44,
+                PriceDate = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Unspecified)
+            };
+
+            ApiClient.CreateMarketPrice(security.Id, price);
+            receivedMarketPrices = ApiClient.GetMarketPrices(security.Id);
+            Assert.That(receivedMarketPrices, Has.One.Items);
+            Assert.That(receivedMarketPrices.Single().PriceDate, Is.EqualTo(DateTime.Today));
+            Assert.That(receivedMarketPrices.Single().HighPrice, Is.EqualTo(price.HighPrice));
+            Assert.That(receivedMarketPrices.Single().LowPrice, Is.EqualTo(price.LowPrice));
+            Assert.That(receivedMarketPrices.Single().ClosePrice, Is.EqualTo(price.ClosePrice));
+
+            ApiClient.DeleteMarketPrice(security.Id, price.PriceDate);
+
+            receivedMarketPrices = ApiClient.GetMarketPrices(security.Id);
+            Assert.That(receivedMarketPrices, Is.Empty);
         }
     }
 }
