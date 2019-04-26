@@ -15,6 +15,19 @@ namespace EM.Tests.UI.Misc
 {
     public class ColumnChooser : BaseDiabloTest
     {
+        private VestingTemplate vestingTemplate;
+        private PerformanceCycleParameter performanceCycle;
+
+        [OneTimeSetUp]
+        public void OneTimeSetUp()
+        {
+            vestingTemplate = VestingTemplateFactory.CreateOneMonth(GetNextName());
+            vestingTemplate.Id = FixtureTemporaryEntities.CreateVestingTemplate(vestingTemplate);
+
+            performanceCycle = PerformanceCycleFactory.CreatePerformanceCycleOneMonth(FixtureEntityBin.Plan.BusinessObject, GetNextName());
+            performanceCycle.Id = FixtureTemporaryEntities.CreatePerformanceCycleParameter(performanceCycle);
+        }
+
         [Test]
         [Priority(1)]
         public void ParticipantListColumnChooserAddColumns_TC15756()
@@ -119,7 +132,7 @@ namespace EM.Tests.UI.Misc
         [Priority(1)]
         public void GrantListToShowPerformanceScheduleName_TC31856_TC32856(AwardType awardType)
         {
-            var award = AwardFactory.CreateAward(awardType,FixtureEntityBin.EquityHolder.BusinessObject.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id);
+            var award = AwardFactory.CreateAward(awardType, FixtureEntityBin.EquityHolder.BusinessObject.Id, FixtureEntityBin.Plan.BusinessObject.Id, vestingTemplate.Id, performanceCycle.Id);
             award.AwardNumber = StaticRandom.GetString();
             award = FixtureTemporaryEntities.CreateAndGetAward(award, false);
 
