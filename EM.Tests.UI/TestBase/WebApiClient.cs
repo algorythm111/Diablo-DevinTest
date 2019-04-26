@@ -2075,8 +2075,7 @@ namespace EM.Tests.UI.TestBase
         public SeedCapital GetSeedCapital(int seedCapitalId)
         {
             string path = $"/EM/api/seedcapital/detail/{seedCapitalId}";
-            var dto = MakeRawApiCall<MetaData<SeedCapitalDto>>(HttpMethod.Get, path);
-            return Mapper.Map<SeedCapital>(dto.Data);
+            return MakeApiCall<SeedCapital, SeedCapitalDto>(HttpMethod.Get, path);
         }
 
         public SaveResult UpdateSeedCapital(SeedCapital seedCapital)

@@ -288,6 +288,7 @@
     <Compile Include="Api\PlanControllerTest.cs" />
     <Compile Include="Api\EsppControllerTest.cs" />
     <Compile Include="Api\ReportControllerTest.cs" />
+    <Compile Include="Api\SeedCapitalControllerTests.cs" />
     <Compile Include="Api\StaticFiles.cs" />
     <Compile Include="Api\UserAccountControllerTest.cs" />
     <Compile Include="Api\TransactionControllerTest.cs" />
