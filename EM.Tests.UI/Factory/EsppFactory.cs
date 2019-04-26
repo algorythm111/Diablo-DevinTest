@@ -45,6 +45,7 @@ namespace EM.Tests.UI.Factory
                 ParticipantSuspedText = string.Empty,
                 ParticipantWdContribSuspendOption = ESPPPlanParticpantWdSuspendRefund.Withdraw,
                 RollForwardOn = "P",
+                ApplyMidcycleChangeTo = "O",
 
                 PlanName = planName ?? StaticRandom.GetString(),
                 PlanNumber = StaticRandom.GetInt(1, 9999999),
@@ -145,6 +146,7 @@ namespace EM.Tests.UI.Factory
             period.ElectionSettings.TotalIncreasesAllowed = plan.MidcycleIncAllowedTimes ?? 0;
             period.ElectionSettings.TotalDecreasesAllowed = plan.MidcycleDecAlllowedTimes ?? 0;
             period.ElectionSettings.TotalChangesAllowed = plan.MidcycleChangeAlllowedTimes ?? 0;
+            period.ElectionSettings.ApplyMidcycleChangeTo = "O";
 
             period.Plan = new ESPPSimplePlan();
             period.Plan.EffectiveDate = plan.EffectiveDate;
