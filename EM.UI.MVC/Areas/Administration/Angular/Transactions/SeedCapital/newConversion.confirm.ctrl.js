@@ -67,6 +67,9 @@
             vm.service.isLoadingData = true;
 
             vm.service.model.issuanceDetails.forEach(function(issuance) {
+                if (issuance.isSafeSecurityType()) {
+                    return;
+                }
                 calulateInterestPromises.push(calculateInterestAccrued(issuance));
             });
 

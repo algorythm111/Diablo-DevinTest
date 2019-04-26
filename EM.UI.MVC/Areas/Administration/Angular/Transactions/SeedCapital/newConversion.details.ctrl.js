@@ -34,6 +34,11 @@
          * @param {Object} issuance The selected issuance from the ui-grid.
          */
         vm.onConversionDateChange = function(issuance, index) {
+            // ignore changes to conversion date if the issuance is a SAFE security type
+            if (issuance.isSafeSecurityType()) {
+                return;
+            }
+
             if (angular.isDefined(conversionDateChangeTimeout) && conversionDateChangeTimeout !== null) {
                 $timeout.cancel(conversionDateChangeTimeout);
             }

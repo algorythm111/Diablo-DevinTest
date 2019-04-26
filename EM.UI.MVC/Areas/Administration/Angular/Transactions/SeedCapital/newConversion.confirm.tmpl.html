@@ -78,7 +78,7 @@
                   <div class="form-group">
                     <label class="visible-xs visible-sm control-label" for="conversionInterest_{{::$index}}">CONVERSION INTEREST</label>
                     <input class="form-control input-sm text-right" id="conversionInterest_{{::$index}}" ng-change="confirm.onConversionInterestChange(issuance)"
-                           ng-model="issuance.conversionInterest" type="number" />
+                           ng-disabled="issuance.isSafeSecurityType()" ng-model="issuance.conversionInterest" type="number" />
                   </div>
                 </div>
 

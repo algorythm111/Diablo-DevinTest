@@ -6,6 +6,11 @@
             return IssuanceDetails;
         });
 
+    var constants = {
+        convertibleDebtSecurityType: "Convertible Debt",
+        safeSecurityType: "SAFE"
+    };
+
     /**
      * Creates a new IssuanceDetails object.
      * @param {Object} issuance Seed Capital issuance object containing the data used to create the detailed
@@ -18,6 +23,9 @@
                                         issuance.interestAccruedToDate === null
                                         ? 0
                                         : Number(issuance.interestAccruedToDate);
+        // set securityType property first as its value is used to compute other properties
+        this.securityType = issuance.seedCapital.securityType;
+
         this.additionalConversionCost = angular.isNumber(issuance.additionalConversionCost)
                                         ? Number(issuance.additionalConversionCost)
                                         : angular.isNumber(issuance.seedCapital.additionalConversionCostPerShare)
@@ -28,24 +36,28 @@
         this.conversionDate = angular.isDate(issuance.conversionDate)
                               ? new Date(issuance.conversionDate.setHours(0, 0, 0))
                               : new Date(now.setHours(0, 0, 0));
-        this.conversionInterest = Number(interestAccruedToDate.toFixed(2));
+        this.conversionInterest = this.isSafeSecurityType() ? null : Number(interestAccruedToDate.toFixed(2));
         this.conversionSecurityId = issuance.conversionSecurityId;
         this.conversionSecurityName = issuance.conversionSecurityName;
         this.debtIdNumber = issuance.debtIdNumber;
         this.debtMaturityDate = angular.isDate(issuance.debtMaturityDate)
                                 ? issuance.debtMaturityDate
-                                : new Date(issuance.debtMaturityDate);
+                                : this.isSafeSecurityType()
+                                  ? new Date(1000000000000000)
+                                  : new Date(issuance.debtMaturityDate);
         this.discountPercentage = angular.isNumber(issuance.discountPercentage)
                                   ? issuance.discountPercentage / 100
                                   : 0;
         this.equityHolderName = issuance.equityHolder.displayName;
         this.equityHolderId = issuance.equityHolder.id;
         this.id = issuance.id;
-        this.interestAccruedToDate = interestAccruedToDate;
-        this.interestRate = issuance.interestRate;
+        this.interestAccruedToDate = this.isSafeSecurityType() ? null : interestAccruedToDate;
+        this.interestRate = this.isSafeSecurityType() ? null : issuance.interestRate;
         this.interestStartDate = angular.isDate(issuance.interestStartDate)
                                  ? issuance.interestStartDate
-                                 : new Date(issuance.interestStartDate);
+                                 : this.isSafeSecurityType()
+                                   ? new Date(-1000000000000000)
+                                   : new Date(issuance.interestStartDate);
         this.isSelected = typeof issuance.isSelected === "boolean" ? issuance.isSelected : true;
         this.pricePerShare = angular.isNumber(issuance.conversionPrice)
                              ? issuance.conversionPrice
@@ -74,9 +86,9 @@
      * @returns {boolean} true is the conversion date is valid; otherwise false.
      */
     IssuanceDetails.prototype.conversionDateIsValid = function() {
-        return angular.isDate(this.conversionDate) &&
-            this.conversionDate >= this.interestStartDate &&
-            this.conversionDate <= this.debtMaturityDate;
+        return angular.isDate(this.conversionDate) && (this.isSafeSecurityType() ||
+            (this.conversionDate >= this.interestStartDate &&
+             this.conversionDate <= this.debtMaturityDate));
     };
 
     /**
@@ -95,6 +107,14 @@
     IssuanceDetails.prototype.discountPurchasePrice = function() {
         var computedValue = this.pricePerShare - (this.pricePerShare * this.discountPercentage);
         return computedValue > 0 ? computedValue : 0;
+    };
+
+    /**
+     * Returns a value indicating whether or not the security type of this issuance is 'SAFE' or not.
+     * @returns {boolean} true if the security type of the current issuance is 'SAFE'; otherwise, false.
+     */
+    IssuanceDetails.prototype.isSafeSecurityType = function() {
+        return typeof this.securityType === "string" && this.securityType.trim() === constants.safeSecurityType;
     };
 
     /**

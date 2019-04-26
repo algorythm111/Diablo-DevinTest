@@ -301,7 +301,7 @@
         }
 
         me.saveParticipant = function () {
-            if (me.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
+            if (me.participantService.latestStatus !== 'Terminated' && me.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
                 var uibModalInsance = $uibModal.open({
                     templateUrl:
                         "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
@@ -328,13 +328,13 @@
         };
 
         me.saveParticipantAndExit = function () {
-            if (me.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
+            if (me.participantService.latestStatus !== 'Terminated' && me.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
                 var uibModalInsance = $uibModal.open({
                     templateUrl:
                         "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
                     controller: "cancellationNotification",
                     controllerAs: "ctrl",
-                    size: "sm-part-auto-content"
+                    size: "RS-delete-events"
                 });
                 uibModalInsance.result.then(function (result) {
                     if (result) {
