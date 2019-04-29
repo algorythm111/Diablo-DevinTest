@@ -69,9 +69,9 @@ namespace EM.Entities.Repositories
             return plan;
         }
 
-        public List<GrantNamingRule> GetPlanGrantNamingRules(int planId, int companyId)
+        public List<GrantNamingRule> GetPlanOptionGrantNamingRules(int planId, int companyId)
         {
-            // intentionally leaving out P, as that is plan level
+            // intentionally leaving out P, as that is plan level and only options are stored in Grant Naming Rules
             var planLevelSettings =
                 context.BS__EMS_STOCK_OPTION_PLANS.Where(
                     x => x.STOCKOPTIONPLANID == planId && x.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
@@ -94,10 +94,11 @@ namespace EM.Entities.Repositories
 
             var namingRules = new List<GrantNamingRule>();
             var translator = new AwardEnumTranslator();
+            // get next number for options only, next number for plan stored elsewhere
             foreach (var entity in entities.ToList())
             {
                 var rule = new GrantNamingRule();
-                rule.NextNumber = planLevelSettings.GrantNumberLocation =="P" ? entity.NextNumber.ToInt() : (int?) null;
+                rule.NextNumber = planLevelSettings.GrantNumberLocation == "O" ? entity.NextNumber.ToInt() : (int?)null;
                 rule.AwardType = translator.TranslateAwardType(entity.OptionCode);
 
                 namingRules.Add(rule);
@@ -112,21 +113,22 @@ namespace EM.Entities.Repositories
                             Prefix = x.GRANTNBRPREFIX,
                             Suffix = x.GRANTNBRSUFFIX
                         }).ToList();
+            // get prefix and suffix for options only, plan level stored elsewhere
             foreach (var entity in namingEntities)
             {
                 var awardType = translator.TranslateAwardType(entity.OptionCode);
                 var rule = namingRules.FirstOrDefault(x => x.AwardType == awardType);
                 if (rule != null)
                 {
-                    rule.Prefix = planLevelSettings.GrantPrefixLocation == "P" ? "" : entity.Prefix;
-                    rule.Suffix = planLevelSettings.GrantSuffixLocation == "P" ? "" : entity.Suffix;
+                    rule.Prefix = planLevelSettings.GrantPrefixLocation == "O" ? entity.Prefix : "";
+                    rule.Suffix = planLevelSettings.GrantSuffixLocation == "O" ? entity.Suffix : "";
                 }
                 else
                 {
                     rule = new GrantNamingRule();
                     rule.AwardType = awardType;
-                    rule.Prefix = planLevelSettings.GrantPrefixLocation == "P" ? "" : entity.Prefix;
-                    rule.Suffix = planLevelSettings.GrantSuffixLocation == "P" ? "" : entity.Suffix;
+                    rule.Prefix = planLevelSettings.GrantPrefixLocation == "O" ? entity.Prefix : "";
+                    rule.Suffix = planLevelSettings.GrantSuffixLocation == "O" ? entity.Suffix : "";
                     namingRules.Add(rule);
                 }
             }
@@ -952,7 +954,7 @@ namespace EM.Entities.Repositories
                                 x.LOOKUPCATEGORYID == (int) LookupCategory.ExercisePackageCode)
                         .Select(x => x.LOOKUPID)
                         .FirstOrDefault();
-
+                
                 // vesting rounding rules have special handling
                 var vestingRule =
                     plan.RoundingRuleDefinitions.FirstOrDefault(x => x.RoundingPurpose.ToLower() == "vesting") ??
@@ -986,7 +988,8 @@ namespace EM.Entities.Repositories
 
                 foreach (var item in plan.GrantNamingRules)
                 {
-                    UpdateGrantNamingRule(item, planId);
+                    // we need the plan to determine the prefix and suffix location since they are not saved to the db yet
+                    UpdateGrantNamingRule(item, planId, plan);
                 }
 
                 context.SaveChanges();
@@ -1139,10 +1142,8 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private void UpdateGrantNamingRule(GrantNamingRule item, int planId)
+        private void UpdateGrantNamingRule(GrantNamingRule item, int planId, StockIncentivePlan plan)
         {
-            if (item.NextNumber == 0 && string.IsNullOrEmpty(item.Prefix) && string.IsNullOrEmpty(item.Suffix)) return;
-
             var translator = new AwardEnumTranslator();
             var optionCode = translator.TranslateAwardType(item.AwardType, "BS__EMS_OPTION_GRANT_NEXT_NUM");
             BS__EMS_OPTION_GRANT_NEXT_NUM nextnumEntity =
@@ -1151,12 +1152,12 @@ namespace EM.Entities.Repositories
             BS__EMS_STK_OPT_PLAN_PROVISION provisionEntity =
                 context.BS__EMS_STK_OPT_PLAN_PROVISIONS.FirstOrDefault(
                     x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.Trim() == optionCode);
-            var planLevelSettings =
-                context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => new
-                {
-                    PrefixLocation = x.GRANTNBRPREFIXLOCATION,
-                    SuffixLocation = x.GRANTNBRSUFFIXLOCATION
-                }).FirstOrDefault();
+            // plan level settings have not been saved to the db yet, we have to get from UI values passed in
+            var planLevelSettings = new
+            {
+                PrefixLocation = plan.GrantNumberPrefixLevel,
+                SuffixLocation = plan.GrantNumberSuffixLevel
+            };
 
             if (nextnumEntity == null && item.NextNumber.HasValue)
             {
@@ -1174,16 +1175,17 @@ namespace EM.Entities.Repositories
                 context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Add(provisionEntity);
             }
 
-            if (nextnumEntity != null && item.NextNumber.HasValue)
+            // set nextnumber to 0 if it has no value, this resets any previously entered values
+            if (nextnumEntity != null)
             {
                 nextnumEntity.LASTMODDATETIME = DateTime.Now;
-                nextnumEntity.NEXTNUMBER = item.NextNumber.Value;
+                nextnumEntity.NEXTNUMBER = item.NextNumber.HasValue ? item.NextNumber.Value : 0;
             }
 
             if (provisionEntity != null && (item.Prefix != null || item.Suffix != null))
             {
-                provisionEntity.GRANTNBRPREFIX = planLevelSettings.PrefixLocation == "O" ? item.Prefix : "";
-                provisionEntity.GRANTNBRSUFFIX = planLevelSettings.SuffixLocation == "O" ? item.Suffix : "";
+                provisionEntity.GRANTNBRPREFIX = planLevelSettings.PrefixLocation == GrantNumberLevel.OptionType ? item.Prefix : "";
+                provisionEntity.GRANTNBRSUFFIX = planLevelSettings.SuffixLocation == GrantNumberLevel.OptionType ? item.Suffix : "";
             }
         }
 
@@ -1647,6 +1649,12 @@ namespace EM.Entities.Repositories
                 plan.TerminationAccelerationYears = entity.TerminationAccelerationYears.ToInt();
                 plan.SequenceNumber = entity.SequenceNumber?.ToInt() ?? 0;
                 plan.ExercisePackage = entity.ExercisePackage;
+                // only get Grant Naming Rules if getting a specific plan
+                if (planId.ToInt() != 0)
+                {
+                    plan.GrantNamingRules = GetPlanOptionGrantNamingRules(planId.ToInt(), companyId);
+                }
+                
                 try
                 {
                     plan.ReleaseTerm = new ReleaseTerm

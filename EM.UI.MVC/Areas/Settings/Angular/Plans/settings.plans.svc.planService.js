@@ -160,6 +160,14 @@
         var initializePlanDetail = function () {
             var promise = me.getPlanDetail(me.planId);
             promise.then(function (result) {
+                // do not display 0 for the nextnumber values on page load
+                if (result.grantNumberLevel === "Option Type Level") {
+                    result.planLevelNextGrantNumber = "";
+                } else {
+                    result.grantNamingRules.forEach(function(item) {
+                        item.nextNumber = "";
+                    });
+                }
                 me.planDetail = result;
                 me.planDetail.effectiveDate = new Date(result.effectiveDate);
                 if (!me.planDetail.releaseTerm) {

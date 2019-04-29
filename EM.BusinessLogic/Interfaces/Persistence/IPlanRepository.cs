@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int PlansWithoutexercisePaymentRounding(int companyId);
         List<StockIncentivePlan> GetPlans(int companyId);
         StockIncentivePlan GetPlan(int planId, int companyId);
-        List<GrantNamingRule> GetPlanGrantNamingRules(int planId, int companyId);
+        List<GrantNamingRule> GetPlanOptionGrantNamingRules(int planId, int companyId);
         List<PlanProvision> GetPlanProvisions(int planId, int companyId);
         List<FairMarketValueDefinition> GetFairMarketValueDefinitions(int planId, int companyId);
         List<RoundingRuleDefinition> GetRoundingRuleDefinitions(int planId, int companyId);

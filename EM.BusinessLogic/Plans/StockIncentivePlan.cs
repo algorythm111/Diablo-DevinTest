@@ -172,7 +172,7 @@ namespace EM.BusinessLogic.Plans
 
         private void CorrectNamingLevel()
         {
-            GrantNumberLevel = GrantNamingRules.Any(x => x.NextNumber != 0) ? GrantNumberLevel.OptionType : GrantNumberLevel.Plan;
+            GrantNumberLevel = GrantNamingRules.Any(x => x.NextNumber > 0) ? GrantNumberLevel.OptionType : GrantNumberLevel.Plan;
             GrantNumberPrefixLevel = GrantNamingRules.Any(x => !string.IsNullOrEmpty(x.Prefix)) ? GrantNumberLevel.OptionType : GrantNumberLevel.Plan;
             GrantNumberSuffixLevel = GrantNamingRules.Any(x => !string.IsNullOrEmpty(x.Suffix)) ? GrantNumberLevel.OptionType : GrantNumberLevel.Plan;
         }

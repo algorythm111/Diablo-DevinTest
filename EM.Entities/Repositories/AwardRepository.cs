@@ -2058,32 +2058,6 @@ namespace EM.Entities.Repositories
                     parameters);
 
                 nextNum = p4.Value?.ToString() ?? "";
-
-                // get the optional prefix/suffix to the number
-                //var plan = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => new
-                //{
-                //    x.GRANTNBRPREFIXLOCATION,
-                //    x.GRANTNBRSUFFIXLOCATION,
-                //    x.GRANTNBRPREFIX,
-                //    x.GRANTNBRSUFFIX
-                //}).First();
-                //if (plan.GRANTNBRPREFIXLOCATION == "P")
-                //{
-                //    nextNum = (plan.GRANTNBRPREFIX ?? "") + nextNum;
-                //}
-                //if (plan.GRANTNBRSUFFIXLOCATION == "P")
-                //{
-                //    nextNum = nextNum + (plan.GRANTNBRSUFFIX ?? "");
-                //}
-
-                //var prov = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(
-                //        x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE == awardCode).Select(x => new { x.GRANTNBRPREFIX, x.GRANTNBRSUFFIX }).FirstOrDefault();
-                //if (prov != null)
-                //{
-                //    if (plan.GRANTNBRPREFIXLOCATION == "O") nextNum = (prov.GRANTNBRPREFIX ?? "") + nextNum;
-                //    if (plan.GRANTNBRSUFFIXLOCATION == "O") nextNum = nextNum + (prov.GRANTNBRSUFFIX ?? "");
-                //}
-
             }
             else
             {

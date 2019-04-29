@@ -182,7 +182,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<GrantNamingRuleDTO>>))]
         public HttpResponseMessage GetPlanGrantNamingRules(int planId)
         {
-            var rules = _planRepository.GetPlanGrantNamingRules(planId, SessionVars.CompanyID);
+            var rules = _planRepository.GetPlanOptionGrantNamingRules(planId, SessionVars.CompanyID);
             var dtos = Mapper.Map<List<GrantNamingRuleDTO>>(rules);
             var response = Request.CreateResponseMessage(dtos);
             return response;

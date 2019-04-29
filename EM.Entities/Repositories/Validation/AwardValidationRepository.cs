@@ -192,7 +192,6 @@ namespace EM.Entities.Repositories.Validation
                                         VestingStartDate = g.VESTINGSTARTDATE
                                         
                                     }).ToList();
-
                     //Deduct one from grantnumber automatically incremented by create temp grant
                     foreach (var entity in entities)
                     {
@@ -201,6 +200,8 @@ namespace EM.Entities.Repositories.Validation
                                 x =>
                                     x.OPTIONTYPECODE.Trim() == entity.OptionTypeCode &&
                                     x.STOCKOPTIONPLANID == entity.StockOptionPlanId);
+                        // must reload context since SP updates the nextnum context is no longer valid after the initial load from db
+                        context.Entry(nextGrantNumEntity).Reload();
                         if (nextGrantNumEntity != null)
                         {
                             nextGrantNumEntity.LASTMODDATETIME = DateTime.Now;

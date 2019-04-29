@@ -16,6 +16,7 @@ namespace EM.Tests.RepositoryTests
     public class PlanRepositoryTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPlanListTest()
         {
             int companyId = 106371; // abcc
@@ -33,6 +34,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPlanTest()
         {
             int companyId = 106371; // abcc sample
@@ -60,12 +62,13 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPlanGrantNamingRulesTest()
         {
             int companyId = 153774; // QA-Diablo Unit Test Only
             int planId = 75252; // General Test Plan
 
-            var rules = PlanRepository.GetPlanGrantNamingRules(planId, companyId);
+            var rules = PlanRepository.GetPlanOptionGrantNamingRules(planId, companyId);
             Assert.NotEmpty(rules);
             Assert.Equal(true,rules.Any(x=>x.AwardType == AwardType.ISO));
             Assert.Equal(true, rules.Any(x => x.AwardType == AwardType.PNQ));
@@ -76,6 +79,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPlanProvisionsTest()
         {
             int companyId = 153774; // QA-Diablo Unit Test Only
@@ -94,6 +98,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetFairMarketValueDefinitionsTest()
         {
             int companyId = 106371; // abcc sample
@@ -107,6 +112,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetRoundingRuleDefinitionsTest()
         {
             int companyId = 106371; // abcc sample
@@ -119,6 +125,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPlanTaxPaymentConfigurationsTest()
         {
             //int companyId = 100943; // abc sample
@@ -148,6 +155,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPlanDividendEquivalentConfigurationsTest()
         {
             //TODO - stage data for testing 
@@ -165,6 +173,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPlanTerminationConfigurationsTest()
         {
             //TODO - stage data for testing 
@@ -183,6 +192,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPlanExercisePaymentShareElectionConfigurationsTest()
         {
             //TODO - stage data for testing 
@@ -198,6 +208,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPlanReserveShareParametersTest()
         {
             //TODO - stage data for testing 
@@ -214,6 +225,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPlanReserveSharesTest()
         {
             //TODO - stage data for testing 
@@ -227,6 +239,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void UpdatePlanDontBreakAnythingTest()
         {
             // using an existing plan that SHOULD NOT BE CHANGED BY OTHER TESTS
@@ -243,7 +256,7 @@ namespace EM.Tests.RepositoryTests
 
             // reload the data to make sure nothing broke
             var plan = PlanRepository.GetPlan(planId, companyId);
-            var rules = PlanRepository.GetPlanGrantNamingRules(planId, companyId);
+            var rules = PlanRepository.GetPlanOptionGrantNamingRules(planId, companyId);
             var provisions = PlanRepository.GetPlanProvisions(planId, companyId);
             var fmvs = PlanRepository.GetFairMarketValueDefinitions(planId, companyId);
             var roundings = PlanRepository.GetRoundingRuleDefinitions(planId, companyId);
@@ -304,9 +317,9 @@ namespace EM.Tests.RepositoryTests
             //Assert.Equal(referencePlan.GrantNamingRules.Count, plan.GrantNamingRules.Count); // need to fix staged data.
             Assert.Equal(referencePlan.PlanProvisions.Count, plan.PlanProvisions.Count);
             Assert.Equal(referencePlan.ReserveSharesParameters.Count, plan.ReserveSharesParameters.Count);
-            Assert.Equal(referencePlan.RoundingRuleDefinitions.Count, plan.RoundingRuleDefinitions.Count);
+            Assert.Equal(referencePlan.RoundingRuleDefinitions.Count, plan.RoundingRuleDefinitions.Count);  // need to fix staged data
             Assert.Equal(referencePlan.TaxPaymentConfigurations.Count, plan.TaxPaymentConfigurations.Count);
-            Assert.Equal(referencePlan.TerminationConfigurations.Count, plan.TerminationConfigurations.Count);
+            Assert.Equal(referencePlan.TerminationConfigurations.Count, plan.TerminationConfigurations.Count); // need to fix staged data
 
             AssertHelper.PropertyValuesAreEquals(referencePlan.ReleaseTerm, plan.ReleaseTerm);
 
@@ -393,6 +406,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreatePlanTest()
         {
             var setup = new SessionScaffolder();
@@ -527,6 +541,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetFactoredSharesTest()
         {
             //int companyId = 106371; // abcc sample
