@@ -22,7 +22,7 @@ using Microsoft.Owin.Security.OAuth;
 using Owin;
 using SimpleInjector;
 using SimpleInjector.Integration.WebApi;
-
+using SimpleInjector.Lifestyles;
 
 [assembly: OwinStartup("SECURE", typeof(Startup))]
 namespace EM.Services
@@ -125,7 +125,7 @@ namespace EM.Services
             log.Debug("Registering IOC");
             // register IOC
             var container = new Container();
-            container.Options.DefaultScopedLifestyle = new WebApiRequestLifestyle();
+            container.Options.DefaultScopedLifestyle = new AsyncScopedLifestyle();
 
             // connection
             container.Register<IOracleContext, OracleContext>(Lifestyle.Scoped);
