@@ -19,7 +19,9 @@
         vm.toggleAllText = "Collapse All";
         vm.isEsppRole = false;
 
-        if (userProfile.roleId === roleEnum.ESPP_Plan_Admin) {
+        if ((userProfile.roleId === roleEnum.ESPP_Plan_Admin) ||
+            (userProfile.roleId === roleEnum.ESPP_Plan_Admin_AS) ||
+            (userProfile.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS)) {
             vm.isEsppRole = true;
         }
 
