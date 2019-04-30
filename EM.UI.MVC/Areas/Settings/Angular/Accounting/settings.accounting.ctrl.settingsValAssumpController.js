@@ -1,8 +1,8 @@
 ﻿(function () {
     angular.module('settings.accounting').controller('settingsValAssumpController', ctrlFn);
 
-    ctrlFn.$inject = ["accountingSvc", "$scope", "$timeout"];
-    function ctrlFn(accountingSvc, $scope, $timeout) {
+    ctrlFn.$inject = ["accountingSvc", "$scope", "$timeout", "roleEnum"];
+    function ctrlFn(accountingSvc, $scope, $timeout, roleEnum) {
         var vm = this;
 
         accountingSvc.isInitialized.initialized = true;
@@ -17,6 +17,12 @@
         vm.peerGroupProfile = {};
         vm.peerGroupProfile.open = true;
         vm.toggleAllText = "Collapse All";
+        vm.isEsppRole = false;
+
+        if (userProfile.roleId === roleEnum.ESPP_Plan_Admin) {
+            vm.isEsppRole = true;
+        }
+
         $timeout(function() {
             vm.toggleAll();
         },0);

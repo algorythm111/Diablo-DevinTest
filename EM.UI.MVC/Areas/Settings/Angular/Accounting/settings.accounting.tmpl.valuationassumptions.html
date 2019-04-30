@@ -9,7 +9,7 @@
         <uib-accordion close-others="false">
             <!-- Basic information -->
             <!-- Expected Term --->
-            <uib-accordion-group class="card card-default" is-open="ctrl.expectedTermSection.open">
+            <uib-accordion-group class="card card-default" is-open="ctrl.expectedTermSection.open" ng-if="!ctrl.isEsppRole">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Expected Term</span>
                     <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.expectedTermSection.open, 'glyphicon-chevron-right': !ctrl.expectedTermSection.open}"></i>
