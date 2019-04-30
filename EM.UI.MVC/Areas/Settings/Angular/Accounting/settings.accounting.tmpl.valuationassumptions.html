@@ -164,7 +164,7 @@
             </uib-accordion-group>
 
             <!-- Volatility Rates -->
-            <uib-accordion-group class="card card-default" is-open="ctrl.volatilitiesSection.open">
+            <uib-accordion-group class="card card-default" is-open="ctrl.volatilitiesSection.open" ng-if="!ctrl.isEsppRole">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Volatility Percentage</span>
                     <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.volatilitiesSection.open, 'glyphicon-chevron-right': !ctrl.volatilitiesSection.open}"></i>
