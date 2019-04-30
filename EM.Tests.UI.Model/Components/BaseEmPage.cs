@@ -61,7 +61,7 @@ namespace EM.Tests.UI.Model.Components
         public IList<IWebElement> LabelElements => labelElements;
         public IList<IWebElement> ButtonElements => buttonElements;
 
-        public T EnterValue(IWebElement element, string value)
+        protected T EnterValue(IWebElement element, string value)
         {
             element.Set(value);
             return (T)this;
@@ -73,38 +73,38 @@ namespace EM.Tests.UI.Model.Components
         //    return (T)this;
         //}
 
-        public decimal GetDecimal(IWebElement element)
+        protected decimal GetDecimal(IWebElement element)
         {
             return decimal.Parse(element.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
         }
 
-        public T EnterDecimal(IWebElement element, decimal value)
+        protected T EnterDecimal(IWebElement element, decimal value)
         {
             return EnterValue(element, value.ToString("F"));
         }
 
-        public DateTime GetDate(IWebElement element)
+        protected DateTime GetDate(IWebElement element)
         {
             return DiabloHelper.ParseDate(element.Value());
         }
 
-        public DateTime? GetNullableDate(IWebElement element)
+        protected DateTime? GetNullableDate(IWebElement element)
         {
             string value = element.Value();
             return value == "" ? (DateTime?)null : DiabloHelper.ParseDate(value);
         }
 
-        public T EnterDate(IWebElement element, DateTime value)
+        protected T EnterDate(IWebElement element, DateTime value)
         {
             return EnterValue(element, DiabloHelper.Date(value));
         }
 
-        public bool GetCheckBoxSelected(IWebElement element)
+        protected bool GetCheckBoxSelected(IWebElement element)
         {
             return new CheckboxElement(element).Selected;
         }
 
-        public T SetCheckBoxSelected(IWebElement element, bool value)
+        protected T SetCheckBoxSelected(IWebElement element, bool value)
         {
             new CheckboxElement(element).SetSelect(value);
             return (T)this;

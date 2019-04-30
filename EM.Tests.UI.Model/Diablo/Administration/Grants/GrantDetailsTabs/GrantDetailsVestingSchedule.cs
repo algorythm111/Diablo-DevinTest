@@ -82,7 +82,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             }
             if (ScheduleDates.Count == 0)
             {
-                UnableToLoadMessage = "[GrandDetailsVestingScheduleL] Impossible number of ScheduleDates";
+                UnableToLoadMessage = "[GrandDetailsVestingScheduleL] The list of schedule dates is empty";
                 return false;
             }
             if (DiabloHelper.IsSpinnerDisplayed(driver))

@@ -621,6 +621,34 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(alert.MessageText, Is.EqualTo("There are no shares to cancel."));
         }
 
+        [TestCase(41817, AwardType.RSA)]
+        [TestCase(41827, AwardType.RSU)]
+        public void DontAllowCancellationBeforeScheduleDate(int tc, AwardType awardType)
+        {
+            int numSharesGranted = 1000;
+            var awardDate = DateTime.Today.AddMonths(-30);
+            var newVestingScheduleDate = awardDate.AddMonths(14);
+            var cancellationDate = awardDate.AddMonths(13);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.FourYear25, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease, awardDate, awardDate.AddMonths(18));
+
+            var vestingSchedulePage = new GrantDetailsVestingSchedule(Driver, awardType, award.Id, SecuredPage).Load();
+
+            var newVestingScheduleModal = vestingSchedulePage.MaintenanceActions.NewVestingSchedule();
+            newVestingScheduleModal.EnterDate(newVestingScheduleDate);
+            newVestingScheduleModal.Save();
+
+            var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+            cancellationPage.EnterCancellationDate(cancellationDate);
+            var alert = cancellationPage.CancellationActions.ProcessCancellationsExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo("Cancellation date should be greater than or equal to Vesting schedule as of date."));
+        }
+
         public enum SharesVestedAtCancellation
         {
             None,
