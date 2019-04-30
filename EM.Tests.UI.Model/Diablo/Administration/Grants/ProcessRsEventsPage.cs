@@ -197,6 +197,15 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             return ViewRecords();
         }
 
+        public ProcessRsEventsPage ViewRecords(string grantNumber, RsEventTypes eventType, DateTime startDate, DateTime endDate)
+        {
+            SelectEventType(eventType);
+            EnterGrantNumber(grantNumber);
+            SetVestDateRanges(startDate, endDate);
+
+            return ViewRecords();
+        }
+
         public Alert ViewRecordsExpectingError()
         {
             viewButton.Click();
@@ -289,6 +298,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
         public EquityTransactionsList Process(string grantNumber, RsEventTypes eventType)
         {
             ViewRecords(grantNumber, eventType);
+            return ProcessAllRecords();
+        }
+
+        public EquityTransactionsList Process(string grantNumber, RsEventTypes eventType, DateTime startDate, DateTime endDate)
+        {
+            ViewRecords(grantNumber, eventType, startDate, endDate);
             return ProcessAllRecords();
         }
 

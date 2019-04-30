@@ -19,9 +19,11 @@ using NUnit.Framework;
 using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.Tests.UI.Model.Components;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 
 namespace EM.Tests.UI.Admin.Grants
@@ -554,6 +556,45 @@ namespace EM.Tests.UI.Admin.Grants
                     Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EquivalentTo(new[] { numSharesToCancel }), "SHARES CANCELLED");
                 Assert.That(cancellationsPage.Items.Select(x => x.ReasonAsEnum), Is.All.EqualTo(CancellationReason.Performance), "REASON");
             });
+        }
+
+        [TestCase(41814, AwardType.RSA)]
+        [TestCase(41824, AwardType.RSA)]
+        public void CancelMultipleTranchesAfterRelease(int tc, AwardType awardType)
+        {
+            int numSharesGranted = 1000;
+            var awardDate = DateTime.Today.AddMonths(-15);
+            int numSharesToCancel1 = 150;
+            int numSharesToCancel2 = 100;
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, TestData.VestingTemplateId.FourYear25, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease, awardDate, DateTime.Today);
+
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
+            grantDetailsPage.Load();
+            var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+            cancellationPage.EnterCancellationDate(DateTime.Today.AddDays(7));
+            cancellationPage.Items[1].EnterCancel(numSharesToCancel1);
+            cancellationPage.Items[2].EnterCancel(numSharesToCancel2);
+
+            var cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(new[] { numSharesToCancel1, numSharesToCancel2 }));
+
+            var expectedSharesCancelled = numSharesToCancel1 + numSharesToCancel2;
+            var expectedSharesIssued = awardType == AwardType.RSA
+                ? numSharesGranted - expectedSharesCancelled
+                : numSharesGranted / 4;
+
+            var transactionPage = GrantDetailsTabBar.OpenTransactions();
+            var securityTransactionRows = transactionPage.SecurityTransactionsGrid.GetData().AsEnumerable();
+            var sharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueType>("Type") == IssueType.RestrictedStock && r.EnumField<IssueStatus>("Status") == IssueStatus.Active).Select(r => r.DecimalField("Shares Issued"));
+            var sharesPurchased = securityTransactionRows.Where(r => r.EnumField<IssueType>("Type") == IssueType.Purchase && r.EnumField<IssueStatus>("Status") == IssueStatus.Active).Select(r => r.DecimalField("Shares Issued"));
+            Assert.That(sharesIssued, Is.EqualTo(new[] { expectedSharesIssued }));
+            Assert.That(sharesPurchased, Is.EqualTo(new[] { expectedSharesCancelled }));
         }
 
         public enum SharesVestedAtCancellation
