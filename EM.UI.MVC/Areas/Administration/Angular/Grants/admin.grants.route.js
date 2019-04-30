@@ -35,6 +35,9 @@
                         templateUrl: '/EM/Areas/Administration/Angular/Grants/admin.grants.tmpl.createCancellation.html',
                         controller: 'adminGrantsCreateNewCancellationController as ctrl'
                     }
+                },
+                onEnter: function () {
+                    currentContext.set("ADMINISTRATION.GRANTS.GRANTDETAILS.CANCELLATIONS.NEWCANCELLATION");
                 }
             });
 
