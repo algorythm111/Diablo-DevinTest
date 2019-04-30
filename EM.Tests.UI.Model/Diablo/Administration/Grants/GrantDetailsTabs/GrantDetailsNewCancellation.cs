@@ -186,6 +186,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
                 return new GrantDetailsCancellations(driver).Load();
             }
 
+            public Alert ProcessCancellationsExpectingError()
+            {
+                Alert.CloseAll(driver);
+                ClickOnAction(ActionOptions.ProcessCancellations);
+                Alert.WaitSpinning(driver);
+                return new Alert(driver).ExpectingError().Load();
+            }
+
             public GrantDetailsCancellations Exit()
             {
                 ClickOnAction(ActionOptions.ExitWithoutSaving);

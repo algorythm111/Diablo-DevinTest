@@ -598,6 +598,29 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(sharesPurchased.Sum(), Is.EqualTo(expectedSharesPurchased));
         }
 
+        [TestCase(41818, AwardType.RSA)]
+        [TestCase(41828, AwardType.RSU)]
+        public void ErrorMessageWhenNoSharesToCancel(int tc, AwardType awardType)
+        {
+            int numSharesGranted = 1000;
+            var awardDate = DateTime.Today.AddMonths(-15);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, TestData.VestingTemplateId.FourYear25, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease, awardDate, DateTime.Today);
+
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
+            grantDetailsPage.Load();
+            var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+            Assert.That(cancellationPage.Items.Select(x => x.Cancel), Has.All.Zero);
+
+            var alert = cancellationPage.CancellationActions.ProcessCancellationsExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo("There are no shares to cancel."));
+        }
+
         public enum SharesVestedAtCancellation
         {
             None,
