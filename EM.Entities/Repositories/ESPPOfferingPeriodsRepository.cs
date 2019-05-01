@@ -561,7 +561,8 @@ namespace EM.Entities.Repositories
             election.RefundTransactionId = 0;
 
             // set grant date and FMV
-            enrollment.GrantDate = enrollment.AsOfDate; // grant date is enrollment date
+            var ppId = context.Database.SqlQuery<decimal>("select pkg_espp_utilities.F_GET_PPID_CLOSEST_TO(:inDate,:inofferingperiodid) from dual", enrollment.AsOfDate, offeringPeriodId).FirstOrDefault();
+            enrollment.GrantDate = context.Database.SqlQuery<DateTime>("select pkg_espp_utilities.F_GET_GRANT_DATE(:InPurchasePeriodID, :InEquityholderID, :InProposedEnrollDate) from dual", ppId, enrollment.Equityholder.EquityHolderId, enrollment.AsOfDate).FirstOrDefault();
             enrollment.FairMarketValueAtGrant = _awardRepository.GetMarketPrice(enrollment.PlanId, enrollment.AsOfDate, "EGRANTPRICE");
 
             if (!offeringPeriod.UseCertentForEligibility)
