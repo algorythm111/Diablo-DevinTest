@@ -3973,6 +3973,7 @@ namespace EM.Entities.Repositories
                                    InterestStartDate = entity.INTERESTSTARTDATE,
                                    IssueDate = entity.ISSUEDATE,
                                    IssueTypeCode = translator.TranslateIssueType(entity.ISSUETYPECODE),
+                                   SecurityHolderCategory = GetSecurityHolderCategory(entity),
                                    SecurityName = entity.EmsSeedCapital.SecurityName,
                                    SeedCapital = _seedCapRepo.GetSeedCapital(entity.SEEDCAPITALID.ToInt(), companyId),
                                    SeedCapitalId = entity.SEEDCAPITALID,
@@ -4084,6 +4085,21 @@ namespace EM.Entities.Repositories
                 return RoleEnum.Undefined;
             }
         }
+
+        private string GetSecurityHolderCategory(EMS_SEEDCAPITAL_SECURITY_ISSUE entity)
+        {
+            if (entity == null || entity.EMS_EQUITYHOLDER == null || entity.EMS_EQUITYHOLDER.SECURITYHOLDERCATEGORYID == null) {
+                return string.Empty;
+            }
+
+            var categoryValue = context.BS__LOOKUP_VALUES.AsNoTracking()
+                .Where(lv => lv.LOOKUPID == entity.EMS_EQUITYHOLDER.SECURITYHOLDERCATEGORYID.Value)
+                .Select(lv => lv.VALUE)
+                .FirstOrDefault();
+
+            return string.IsNullOrWhiteSpace(categoryValue) ? string.Empty : categoryValue;
+        }
+
         #endregion Seed Capital
     }
 }

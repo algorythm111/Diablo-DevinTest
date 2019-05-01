@@ -57,6 +57,7 @@ namespace EM.DTO.Transactions
         public decimal? EstimatedConversionSharesToMaturityDate { get; set; }
         public decimal? ConversionAmountToDate { get; set; }
         public decimal? ConversionAmountToMaturityDate { get; set; }
+        public string SecurityHolderCategory { get; set; }
         public SecurityDTO Security { get; set; }
         public SeedCapitalDto SeedCapital { get; set; }
     }

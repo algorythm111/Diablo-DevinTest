@@ -90,21 +90,26 @@
 
     function createColumnDefinitions(uiGridConstants) {
         return [
-            { displayName: "NAME", field: "equityHolder.displayName", visible: true },
             {
-                defaultSort: { direction: uiGridConstants.ASC, priority: 0 },
+                displayName: "NAME",
+                field: "registeredName",
+                name: "equityHolderName",
+                visible: true
+            },
+            {
                 displayName: "PARTICIPANT ID",
                 field: "equityHolder.equityHolderCode",
-                type: "numberStr",
+                name: "equityHolderCode",
                 visible: true
             },
             { displayName: "SEED CAPITAL ID", field: "debtIdNumber", visible: true },
             {
                 cellClass: "grid-align-number-right",
-                cellFilter: "customCurrency: debtIssued || 2",
+                cellFilter: "customCurrency:debtIssued || 2",
                 displayName: "PRINCIPAL ISSUED",
                 field: "debtIssued",
                 headerCellClass: "grid-align-number-right-header",
+                name: "principalIssued",
                 type: "number",
                 visible: true
             },
@@ -113,15 +118,35 @@
                 cellFilter: "date:'MM/dd/yyyy'",
                 displayName: "ISSUE DATE",
                 field: "issueDate",
+                name: "issueDate",
+                sort: { direction: uiGridConstants.DESC, priority: 0 },
                 type: "date",
                 visible: true
             },
             {
+                displayName: "ISSUE STATUS",
+                field: "status",
+                filter: { type: "select" },
+                filterCellFiltered: true,
+                name: "issueStatus",
+                visible: true
+            },
+            {
+                displayName: "SECURITY HOLDER CATEGORY",
+                field: "securityHolderCategory",
+                filter: { type: "select" },
+                filterCellFiltered: true,
+                name: "securityHolderCategory",
+                visible: false
+            },
+            {
                 cellClass: "grid-align-number-right",
-                cellFilter: "customCurrency: interestAccruedToDate || 2",
+                cellFilter: "customCurrency:interestAccruedToDate || 2",
                 displayName: "INTEREST ACCRUED",
                 field: "interestAccruedToDate",
                 headerCellClass: "grid-align-number-right-header",
+                name: "interestAccruedToDate",
+                type: "number",
                 visible: true
             },
             {
@@ -129,70 +154,147 @@
                 cellFilter: "date:'MM/dd/yyyy'",
                 displayName: "INTEREST START DATE",
                 field: "interestStartDate",
+                name: "interestStartDate",
                 type: "date",
                 visible: true
             },
             {
                 cellClass: "grid-align-number-right",
-                cellFilter: "customCurrency: cashResidual || 2",
-                displayName: "CONVERSION RESIDUAL",
-                field: "cashResidual",
-                filter: { type: "select" },
-                headerCellClass: "grid-align-number-right-header",
-                visible: false
-            },
-            {
-                cellClass: "grid-align-number-right",
-                cellFilter: "customCurrency: interestPaid || 2",
+                cellFilter: "customCurrency:interestPaid || 2",
                 displayName: "INTEREST PAID IN CASH",
                 field: "interestPaid",
                 headerCellClass: "grid-align-number-right-header",
-                visible: false
-            },
-            { displayName: "ISSUE STATUS", field: "status", filter: { type: "select" }, visible: true },
-            { displayName: "SECURITY HOLDER CATEGORY", field: "securityHolderCategory", filter: { type: "select" }, visible: false },
-            {
-                cellClass: "grid-align-number-right",
-                cellFilter: "customCurrency: debtConverted || 2",
-                displayName: "DEBT CONVERTED",
-                field: "debtConverted",
-                headerCellClass: "grid-align-number-right-header",
+                name: "interestPaid",
                 type: "number",
                 visible: false
             },
-            { displayName: "CONVERSION SECURITY", field: "conversionSecurityName", visible: true },
+            {
+                displayName: "SECURITY NAME",
+                field: "securityName",
+                name: "securityName",
+                visible: true
+            },
+            {
+                displayName: "CONVERSION SECURITY",
+                field: "conversionSecurityName",
+                name: "conversionSecurityName",
+                visible: true
+            },
             {
                 cellClass: "grid-align-number-right",
                 cellFilter: "percentage",
                 displayName: "INTEREST RATE",
                 field: "interestRate",
+                headerCellClass: "grid-align-number-right-header",
+                name: "interestRate",
                 visible: true
             },
             {
                 cellClass: "grid-align-number-right",
-                cellFilter: "customCurrency: totalConversionAmount || 2",
+                cellFilter: "customCurrency:conversion.totalConversionAmount || 2",
                 displayName: "TOTAL CONVERSION AMOUNT",
-                field: "totalConversionAmount",
+                field: "conversion.totalConversionAmount",
                 headerCellClass: "grid-align-number-right-header",
+                name: "totalConversionAmount",
                 type: "number",
-                visible: true
+                visible: false
             },
             {
                 displayName: "FRACTIONAL SHARE PAYOUT TYPE",
                 field: "fractionalSharePayoutMethod",
                 filter: { type: "select" },
+                filterCellFiltered: true,
+                name: "fractionalSharePayoutMethod",
                 visible: true
             },
             {
                 cellClass: "grid-align-number-right",
-                cellFilter: "customCurrency: estimatedConversionSharesToDate || 2",
+                cellFilter: "number",
                 displayName: "ESTIMATED CONVERSION SHARES",
                 field: "estimatedConversionSharesToDate",
                 headerCellClass: "grid-align-number-right-header",
+                name: "estimatedConversionSharesToDate",
                 type: "number",
                 visible: true
             },
-            { displayName: "SECURITY NAME", field: "securityName", visible: true }
+            {
+                cellClass: "grid-align-center",
+                cellFilter: "friendlyBoolFilter",
+                displayName: "WARRANT COVERAGE",
+                field: "warrantCoverage",
+                filter: { type: "select" },
+                filterCellFiltered: true,
+                name: "warrantCoverage",
+                visible: true
+            },
+            {
+                cellClass: "grid-align-number-right",
+                cellFilter: "percentage",
+                displayName: "WARRANT COVERAGE %",
+                field: "warrantCoveragePercentage",
+                headerCellClass: "grid-align-number-right-header",
+                name: "warrantCoveragePercentage",
+                visible: true
+            },
+            {
+                cellClass: "grid-align-center",
+                cellFilter: "friendlyBoolFilter",
+                displayName: "EVENT INTEREST OVERRIDE",
+                field: "conversion.eventInterestOverride",
+                filterCellFiltered: true,
+                filter: { type: "select" },
+                name: "eventInterestOverride",
+                visible: true
+            },
+            {
+                cellClass: "grid-align-number-right",
+                cellFilter: "number",
+                displayName: "TOTAL SHARES CONVERTED",
+                field: "conversion.totalSharesConverted",
+                headerCellClass: "grid-align-number-right-header",
+                name: "totalSharesConverted",
+                type: "number",
+                visible: false
+            },
+            {
+                cellClass: "grid-align-number-right",
+                cellFilter: "customCurrency:conversion.conversionInterest || 2",
+                displayName: "INTEREST CONVERTED",
+                field: "conversion.conversionInterest",
+                headerCellClass: "grid-align-number-right-header",
+                name: "conversionInterest",
+                type: "number",
+                visible: false
+            },
+            {
+                cellClass: "grid-align-number-right",
+                cellFilter: "customCurrency:conversion.conversionResidual || 2",
+                displayName: "CONVERSION RESIDUAL",
+                field: "conversion.conversionResidual",
+                headerCellClass: "grid-align-number-right-header",
+                name: "conversionResidual",
+                type: "number",
+                visible: false
+            },
+            {
+                cellClass: "grid-align-center",
+                cellFilter: "date:'MM/dd/yyyy'",
+                displayName: "EVENT DATE",
+                field: "conversion.createdDate",
+                name: "eventDate",
+                type: "date",
+                visible: false
+            },
+            {
+                cellClass: "grid-align-number-right",
+                cellFilter: "customCurrency:conversion.discountPurchasePrice || 2",
+                displayName: "PRICE PER SHARE",
+                field: "conversion.discountPurchasePrice",
+                headerCellClass: "grid-align-number-right-header",
+                name: "discountPurchasePrice",
+                type: "number",
+                visible: false
+            }
         ];
     }
 

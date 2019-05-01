@@ -7,7 +7,7 @@
     var constants = {
         calculateAccruedInterestApi: "/em/api/seedcapital/transactions/calculate/interest/:id",
         createConversionTransactionApi: "/em/api/seedcapital/conversion",
-        seedCapitalIssuancesApi: "/em/api/seedcapital/transactions",
+        seedCapitalIssuancesApi: "/em/api/seedcapital/transactionsAndOptions",
         seedCapitalOptionsApi: "/em/api/seedcapital/options"
     };
 

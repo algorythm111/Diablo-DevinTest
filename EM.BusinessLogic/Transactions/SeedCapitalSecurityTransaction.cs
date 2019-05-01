@@ -59,6 +59,7 @@ namespace EM.BusinessLogic.Transactions
         public string RegisteredName { get; set; }
         public DateTime? RepaymentDate { get; set; }
         public Security Security { get; set; }
+        public string SecurityHolderCategory { get; set; }
         public SecurityTransaction SecurityTransaction { get; set; }
         public SeedCapital SeedCapital { get; set; }
         public decimal SeedCapitalId { get; set; }
