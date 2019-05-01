@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Data.Entity;
+using System.Linq;
 
 namespace EM.Entities.Repositories
 {
@@ -41,7 +43,13 @@ namespace EM.Entities.Repositories
             return context.Database.Connection.State == System.Data.ConnectionState.Open;
         }
 
+        public bool EntityAddedOrHasChanges<T>(T entity)
+        {
+            //call before save context to determine if there are changes, this will include Added and Modified states
+            var hasChanges = context.ChangeTracker.Entries().ToList().Where(x => x.Entity.GetType() == entity.GetType()).Any(e => e.State != EntityState.Unchanged);
 
+            return hasChanges;
+        }
 
     }
 }

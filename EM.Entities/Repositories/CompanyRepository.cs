@@ -824,39 +824,41 @@ namespace EM.Entities.Repositories
                 entity.MINIMUMNONSALEEXERCISESPREAD = company.FixExerciseSettings.NonSale_MinTransactionSpreadAmt;
                 entity.ALLOWSDSFIXELECTEDMKTCLOSED = company.FixExerciseSettings.AllowElectionSDSFixOrdersWhenExchClosed ? "Y" : "N";
                 entity.DEUPRECISION = company.DeuPrecision;
-
-                result.RecordsChanged += context.SaveChanges();
-
-                // random tables
-                //if (!createNew)
+                if (EntityAddedOrHasChanges<BS__EMS_COMPANY>(entity))
                 {
-                    decimal newContactId = 0;
-                    UpdateContact(company.Id, company.PrimaryContactInfo, createNew, out newContactId);
-                    if (newContactId != 0)
-                    {
-                        entity.PRIMARYCONTACTID = newContactId;
-                    }
-                    result.RecordsChanged += context.SaveChanges();
-                    UpdateCompanyExtended(company, createNew);
-                    UpdateDateFormat(company, createNew);
-                    UpdateCurrency(company);
-                    UpdateFtpProfile(company, createNew);
-                    UpdateParticipantPortalMessage(company, createNew);
-                    UpdateUserDefinedLabels(company, createNew);
-                    //UpdateBoxApiKey(company);
-                    UpdateBrokerList(company);
+                    entity.LASTMODDATETIME = DateTime.Now;
                 }
-
-
+                // must save here before saving the contact to create the id for the FK
+                result.RecordsChanged += context.SaveChanges();
+                
+                decimal newContactId = 0;
+                UpdateContact(company.Id, company.PrimaryContactInfo, createNew, out newContactId);
+                if (newContactId != 0)
+                {
+                    entity.PRIMARYCONTACTID = newContactId;
+                }
+                if (EntityAddedOrHasChanges<BS__EMS_COMPANY>(entity))
+                {
+                    entity.LASTMODDATETIME = DateTime.Now;
+                }
+                result.RecordsChanged += context.SaveChanges();
+                
+                UpdateCompanyExtended(company, createNew);
+                UpdateDateFormat(company, createNew);
+                UpdateCurrency(company);
+                UpdateFtpProfile(company, createNew);
+                UpdateParticipantPortalMessage(company, createNew);
+                UpdateUserDefinedLabels(company, createNew);
+                //UpdateBoxApiKey(company);
+                UpdateBrokerList(company);
 
 
                 try
                 {
+                    // saves for methods called, those with lastmoddatetime updated in method
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
                     result.CreatedIds.Add(entity.COMPANYID.ToInt());
-
-
                 }
                 catch (Exception ex)
                 {
@@ -1236,7 +1238,10 @@ namespace EM.Entities.Repositories
 
                 UpdateBrokerRelations(entity.COMPANYBROKERID, cb);
                 //UpdateLimitOrder(entity.COMPANYBROKERID, cb);
-
+                if (EntityAddedOrHasChanges<EMS_COMPANY_BROKER>(entity))
+                {
+                    entity.LASTMODDATETIME = DateTime.Now;
+                }
                 companyIds.Add(entity.COMPANYBROKERID);
             }
 
@@ -1310,6 +1315,15 @@ namespace EM.Entities.Repositories
             nonSect16.FAFACILITATESNONSDSEXERCISE = companyBroker.NonSection16FAFacilitatesNonSDS ? "Y" : "N";
             nonSect16.CSRFACILITATESSDSEXERCISE = companyBroker.NonSection16BrokerSDS ? "Y" : "N";
             nonSect16.CSRFACILITATESNONSDSEXERCISE = companyBroker.NonSection16BrokerNonSDS ? "Y" : "N";
+
+            if (EntityAddedOrHasChanges<EMS_COMP_BROKER_REL_SETTING>(sect16))
+            {
+                sect16.LASTMODDATETIME = DateTime.Now;
+            }
+            if (EntityAddedOrHasChanges<EMS_COMP_BROKER_REL_SETTING>(nonSect16))
+            {
+                nonSect16.LASTMODDATETIME = DateTime.Now;
+            }
         }
 
         /// <summary>
@@ -1332,9 +1346,14 @@ namespace EM.Entities.Repositories
                     context.BS__LOOKUP_VALUES.Add(entity);
                 }
                 entity.VALUE = company.Currency;
+                if (EntityAddedOrHasChanges<BS__LOOKUP_VALUE>(entity))
+                {
+                    entity.LASTMODDATETIME = DateTime.Now;
+                }
             }
             return;
         }
+
         /// <summary>
         /// creates or updates lookup value table for dateformat for specified company
         /// </summary>
@@ -1354,7 +1373,12 @@ namespace EM.Entities.Repositories
                 context.BS__LOOKUP_VALUES.Add(entity);
             }
             entity.DESCRIPTION = DateFormatTranslator.TranslateDateFormat(company.DateFormat);
+            if (EntityAddedOrHasChanges<BS__LOOKUP_VALUE>(entity))
+            {
+                entity.LASTMODDATETIME = DateTime.Now;
+            }
         }
+
         /// <summary>
         /// Creates or updates Participant portal message for the current company
         /// </summary>
@@ -1377,9 +1401,13 @@ namespace EM.Entities.Repositories
                 }
 
                 entity.MESSAGE = company.ParticipantPortalConfiguration.ParticipantPortalMessage ?? " ";
-                entity.LASTMODDATETIME = DateTime.Now;
+                if (EntityAddedOrHasChanges<EMS_PARTICIPANT_HOME_PAGE_MSG>(entity))
+                {
+                    entity.LASTMODDATETIME = DateTime.Now;
+                }
             }
         }
+
         /// <summary>
         /// Creates or updates Grant/Participant user defined labels 
         /// </summary>
@@ -1513,6 +1541,11 @@ namespace EM.Entities.Repositories
             entity.CITY = contact.Address.City;
             entity.STATE = contact.Address.State;
             entity.ZIPCODE = contact.Address.PostalCode;
+
+            if (EntityAddedOrHasChanges<BS__EMS_CONTACT_INFO>(entity))
+            {
+                entity.LASTMODDATETIME = DateTime.Now;
+            }
         }
         /// <summary>
         /// Creates or Updates Company Extended table based on received company object
@@ -1713,6 +1746,11 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_SF_CONVERSIONSECURITY = pc.SFConversionSecurity ? "Y" : "N";
             entity.PPT_PC_SF_CONVERTED = pc.SFConverted ? "Y" : "N";
             entity.PPT_PC_SF_CONVERSIONDATE = pc.SFConversionDate ? "Y" : "N";
+
+            if (EntityAddedOrHasChanges<EMS_COMPANY_EXTENDED>(entity))
+            {
+                entity.LASTMODDATETIME = DateTime.Now;
+            }
         }
         /// <summary>
         /// Receives an anonymous type entity and builds up a new Dashboard Settings
