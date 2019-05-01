@@ -352,6 +352,7 @@
     <Compile Include="Functions\F_WRAP_PPT_EXER_COST_Convention.cs" />
     <Compile Include="Functions\F_WRAP_TAX_TRANS_TYPE_CODE_Convention.cs" />
     <Compile Include="Helpers\ConnectorEnumTranslator.cs" />
+    <Compile Include="Helpers\ReflectionHelper.cs" />
     <Compile Include="Helpers\SeedCapitalEnumExtensions.cs" />
     <Compile Include="Helpers\DividendEnumTranslator.cs" />
     <Compile Include="Helpers\DividendsAccrualFrequencyTypeTranslator.cs" />

@@ -2606,7 +2606,26 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("equityHolder.displayName") && filters["equityHolder.displayName"].Count > 0)
             {
                 var searchItem = filters["equityHolder.displayName"].FirstOrDefault()?.ToLower();
-                predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
+
+                // if there is a comma, we will assume <lastname>, <firstname> pattern for the search, if there is a space we will assume <firstname> <lastname>
+                var commaSeparatedSearch = searchItem.Split(',');
+                var spaceSeparatedSearch = searchItem.Split(' ');
+                if (commaSeparatedSearch.Length == 2)
+                {
+                    var firstName = commaSeparatedSearch[1].Trim();
+                    var lastName = commaSeparatedSearch[0].Trim();
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName));
+                }
+                else if (spaceSeparatedSearch.Length == 2)
+                {
+                    var firstName = spaceSeparatedSearch[0].Trim();
+                    var lastName = spaceSeparatedSearch[1].Trim();
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName));
+                }
+                else
+                {
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
+                }
             }
             if (filters.ContainsKey("equityHolder.equityHolderCode") && filters["equityHolder.equityHolderCode"].Count > 0)
             {
@@ -2952,7 +2971,26 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("equityHolder.displayName") && filters["equityHolder.displayName"].Count > 0)
             {
                 var searchItem = filters["equityHolder.displayName"].FirstOrDefault()?.ToLower();
-                predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
+
+                // if there is a comma, we will assume <lastname>, <firstname> pattern for the search, if there is a space we will assume <firstname> <lastname>
+                var commaSeparatedSearch = searchItem.Split(',');
+                var spaceSeparatedSearch = searchItem.Split(' ');
+                if (commaSeparatedSearch.Length == 2)
+                {
+                    var firstName = commaSeparatedSearch[1].Trim();
+                    var lastName = commaSeparatedSearch[0].Trim();
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName));
+                }
+                else if (spaceSeparatedSearch.Length == 2)
+                {
+                    var firstName = spaceSeparatedSearch[0].Trim();
+                    var lastName = spaceSeparatedSearch[1].Trim();
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(firstName) && x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(lastName));
+                }
+                else
+                {
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
+                }
             }
             if (filters.ContainsKey("equityHolder.equityHolderCode") && filters["equityHolder.equityHolderCode"].Count > 0)
             {
@@ -5835,15 +5873,15 @@ namespace EM.Entities.Repositories
             var combinedEntities = new List<AwardAndOption>();
             combinedEntities.AddRange(optionEntities);
             combinedEntities.AddRange(awardEntities);
-            var type = typeof(AwardAndOption);
-            var sortProperty = type.GetProperty(GetPropertyNameFromColumn(sortColumn));
+            var sortProperty = GetPropertyNameFromColumn(sortColumn);
+
             if (sortDescending)
             {
-                combinedEntities = combinedEntities.OrderByDescending(x => sortProperty.GetValue(x, null)).ToList();
+                combinedEntities = combinedEntities.OrderByDescending(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList();
             }
             else
             {
-                combinedEntities = combinedEntities.OrderBy(x => sortProperty.GetValue(x, null)).ToList();
+                combinedEntities = combinedEntities.OrderBy(x => ReflectionHelper.GetPropertyValue(x, sortProperty)).ToList();
             }
             if (loadAll)
             {
@@ -5890,6 +5928,7 @@ namespace EM.Entities.Repositories
                 award.GrantDate = entity.GrantDate;
                 award.VestingStartDate = entity.VestingStartDate;
                 award.VestingStopDate = entity.VestingStopDate;
+                award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartType);
                 award.SuspenseEffectiveDate = entity.SuspenseEffectiveDate;
                 award.SuspenseReleaseDate = entity.SuspenseReleaseDate;
                 award.ShareBalance = entity.ShareBalance;
@@ -6106,7 +6145,7 @@ namespace EM.Entities.Repositories
                 },
                 CompanyId = x.COMPANYID,
                 PlanId = x.STOCKOPTIONPLANID,
-                ExpenseStartType = null,
+                ExpenseStartType = x.EXPENSINGSTARTDATEFLAG,
                 PerfAwardTypeCode = x.PERFAWARDTYPEID,
                 PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                 VestingScheduleId = x.VESTINGSCHEDULEID,

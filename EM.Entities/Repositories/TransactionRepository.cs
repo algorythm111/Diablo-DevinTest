@@ -112,6 +112,7 @@ namespace EM.Entities.Repositories
                 var transaction = new ExerciseAndEvent();
                 transaction.Id = entity.Id;
                 transaction.SequenceNumber = entity.SequenceNumber;
+                transaction.ClientSequenceNumber = entity.ClientSequenceNumber;
                 transaction.EquityHolder = entity.EquityHolder;
                 transaction.GrantNumber = entity.GrantNumber;
                 transaction.GrantDate = entity.GrantDate;
@@ -167,6 +168,7 @@ namespace EM.Entities.Repositories
                     {
                         Id = (int)x.RSTAXABLEEVENTID,
                         SequenceNumber = null,
+                        ClientSequenceNumber = null,
                         EquityHolder = new EquityHolder
                         {
                             EquityHolderCode = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.EQUITYHOLDERCODE),
@@ -206,6 +208,7 @@ namespace EM.Entities.Repositories
                     {
                         Id = (int)x.EXERCISEID,
                         SequenceNumber = x.EXERCISESEQUENCENO,
+                        ClientSequenceNumber = x.CLIENTSEQUENCENO,
                         EquityHolder = new EquityHolder
                         {
                             EquityHolderCode = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID).Max(y => y.EQUITYHOLDERCODE),
@@ -236,6 +239,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "sequenceNumber") return x => new {x.SequenceNumber};
             if (sortCol == "equityHolder.displayName") return x => new {x.EquityHolder.LastName};
             if (sortCol == "equityHolder.equityHolderCode") return x => new { x.EquityHolder.EquityHolderCode };
+            if (sortCol == "clientSequenceNumber") return x => new { x.ClientSequenceNumber };
             if (sortCol == "grantNumber") return x => new { x.GrantNumber };
             if (sortCol == "awardType") return x => new { x.AwardTypeString };
             if (sortCol == "grantDate") return x => new { x.GrantDate };
@@ -353,6 +357,12 @@ namespace EM.Entities.Repositories
             {
                 var searchItems = filters["sequenceNumber"].Select(x => x.ToDecimal()).ToList();
                 predicate = predicate.And(x => searchItems.Contains(x.EXERCISESEQUENCENO));
+            }
+
+            if (filters.ContainsKey("clientSequenceNumber") && filters["clientSequenceNumber"].Count > 0)
+            {
+                var searchItem = filters["clientSequenceNumber"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => x.CLIENTSEQUENCENO != null && x.CLIENTSEQUENCENO.ToLower().Contains(searchItem));
             }
 
             if (filters.ContainsKey("equityHolder.displayName") && filters["equityHolder.displayName"].Count > 0)
@@ -1417,8 +1427,8 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<EMS_RS_TAXABLE_EVENT>();
             var awardTrans = new AwardEnumTranslator();
             var transTrans = new TransactionEnumTranslator();
-            // in case of sequence number we just return false because sequence number is just for exercises
-            if (filters.ContainsKey("sequenceNumber") )
+            // in case of sequence number or client sequence number we just return false because these are just for exercises
+            if (filters.ContainsKey("sequenceNumber") || filters.ContainsKey("clientSequenceNumber"))
             {
                 predicate = predicate.And(x => x.RSTAXABLEEVENTID == -1);
             }

@@ -69,7 +69,8 @@
         vm.serverFilters = defer.promise;
 
         vm.columnDefs = [
-            {field: "sequenceNumber", displayName: "SEQUENCE NUMBER", visible: false},
+            { field: "sequenceNumber", displayName: "SEQUENCE NUMBER", visible: false},
+            { field: "clientSequenceNumber", displayName: "Client Exercise ID", visible: false },
             { field: 'equityHolder.displayName', displayName: 'NAME', visible:true },
             { field: 'equityHolder.equityHolderCode',displayName: 'PARTICIPANT ID', visible: true },
             { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
