@@ -43,7 +43,7 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <div class="checkbox checkbox-primary">
-                            <input type="checkbox" id="textitem.isFICAMedicare" ng-model="ctrl.taxItem.isficaMedicare" />
+                            <input type="checkbox" id="textitem.isFICAMedicare" ng-model="ctrl.taxItem.isFICAMedicare" />
                             <label for="textitem.isFICAMedicare" class="form-label">FICA Medicare</label>
                         </div>
                     </div>
@@ -181,10 +181,10 @@
                 </div>
                 <div class="col-sm-3 ">
                     <div class="form-group">
-                        <label class="form-label" ng-if="ctrl.taxItem.isficaMedicare">
+                        <label class="form-label" ng-if="ctrl.taxItem.isFICAMedicare">
                             MIN ANNUAL TOTAL COMPENSATION
                         </label>
-                        <label class="form-label" ng-if="!ctrl.taxItem.isficaMedicare">
+                        <label class="form-label" ng-if="!ctrl.taxItem.isFICAMedicare">
                             MIN ANNUAL SUPPLEMENTAL COMPENSATION
                         </label>
                         <input type="number" ng-model="ctrl.taxItem.minAnnualSupplementalCompensation" class="input-sm form-control" min="0" id="taxItem.MinAnnualSupplementalCompensation"
@@ -193,10 +193,10 @@
                 </div>
                 <div class="col-sm-3 ">
                     <div class="form-group">
-                        <label class="form-label" ng-if="ctrl.taxItem.isficaMedicare">
+                        <label class="form-label" ng-if="ctrl.taxItem.isFICAMedicare">
                             MAX ANNUAL TOTAL COMPENSATION
                         </label>
-                        <label class="form-label" ng-if="!ctrl.taxItem.isficaMedicare">
+                        <label class="form-label" ng-if="!ctrl.taxItem.isFICAMedicare">
                             MAX ANNUAL SUPPLEMENTAL COMPENSATION
                         </label>
                         <input type="number" ng-model="ctrl.taxItem.maxAnnualSupplementalCompensation" min="{{ctrl.taxItem.minAnnualSupplementalCompensation || 0}}"

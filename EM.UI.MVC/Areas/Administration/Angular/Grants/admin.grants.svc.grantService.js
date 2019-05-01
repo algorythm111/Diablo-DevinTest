@@ -453,7 +453,7 @@
                         vestingSchedule.shares = itemSchedule.shares;
                         vestingSchedule.vestingStart = itemSchedule.vestingStart;
                         vestingSchedule.isOriginal = itemSchedule.isOriginal;
-                        vestingSchedule.isgaapModified = itemSchedule.isgaapModified;
+                        vestingSchedule.isGAAPModified = itemSchedule.isGAAPModified;
                         vestingSchedule.isisoNonComplicance = itemSchedule.isisoNonComplicance;
                         vestingSchedule.isAwardLocked = itemSchedule.isAwardLocked;
                         vestingSchedule.isPerformanceStockOptionsLocked = itemSchedule.isPerformanceStockOptionsLocked;
