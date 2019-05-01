@@ -216,6 +216,8 @@
             });
             vm.options.conversionSecuritiesList = vm.seedCapSvc.objectConvertToArray(results.optionsPromise.conversionSecurities);
             vm.options.grantPkgCodes = results.optionsPromise.grantPackageCodes;
+            // sort alphabetically
+            vm.options.grantPkgCodes = _.sortBy(vm.options.grantPkgCodes);
             vm.options.equityHolders = results.optionsPromise.equityHolders;
             //online acceptance options
             vm.options.grantPkgCodesList = vm.seedCapSvc.objectConvertToArray(results.optionsPromise.grantPackageCodes);

@@ -195,6 +195,8 @@
                 });
 
                 var gpcItems = gatewaySvc.propToArray(result.grantPackageCodes);
+                //sort alphabetically
+                gpcItems = _.sortBy(gpcItems, 'value');
                 gpcItems.forEach(function (item) {
                     item.id = parseInt(item.id);
                     me.awardOptions.grantPackageCodes.push(item);
