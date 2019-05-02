@@ -707,6 +707,37 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(cancellationsPage.Items, Is.Empty);
         }
 
+        [TestCase(41823, AwardType.RSA)]
+        [TestCase(41833, AwardType.RSU)]
+        public void CancellationFieldValidation(int tc, AwardType awardType)
+        {
+            var awardDate = DateTime.Today.AddMonths(-5);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, TestData.VestingTemplateId.OneYear, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var cancellationsPage = new GrantDetailsCancellations(Driver, awardType, award.Id, SecuredPage).Load();
+            var cancellationPage = cancellationsPage.NewCancellation();
+
+            cancellationPage.EnterCancellationDate("99/1/3000");
+            Assert.That(cancellationPage.IsCancellationDateInvalid, Is.True);
+            cancellationPage.EnterCancellationDate("x");
+            Assert.That(cancellationPage.IsCancellationDateInvalid, Is.True);
+
+            cancellationPage.Items.First().EnterCancel("x");
+            Assert.That(cancellationPage.Items.First().IsCancelInvalid, Is.True);
+
+            cancellationPage.EnterCancellationPercentage("x");
+            Assert.That(cancellationPage.CancellationPercentage, Is.Null);
+
+            cancellationPage.Items.First().EnterCancel(1);
+            var alert = cancellationPage.CancellationActions.ProcessCancellationsExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo("Fix all the issues on the webpage before continuing."));
+
+            cancellationPage.CancellationActions.Exit().Actions.ExitWithoutSaving();
+        }
+
         public enum SharesVestedAtCancellation
         {
             None,

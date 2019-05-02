@@ -78,6 +78,11 @@ namespace EM.Tests.UI.Model.Components
             return decimal.Parse(element.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
         }
 
+        protected decimal? GetNullableDecimal(IWebElement element)
+        {
+            return element.Value() == "" ? (decimal?)null : GetDecimal(element);
+        }
+
         protected T EnterDecimal(IWebElement element, decimal value)
         {
             return EnterValue(element, value.ToString("F"));

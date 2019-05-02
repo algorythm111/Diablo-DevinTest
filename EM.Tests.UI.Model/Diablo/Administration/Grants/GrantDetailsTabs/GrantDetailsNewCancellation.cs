@@ -94,18 +94,20 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public decimal SharesGranted => GetDecimal(sharesGranted);
 
         public DateTime CancellationDate => DiabloHelper.ParseDate(cancellationDate.Value());
+        public bool IsCancellationDateInvalid => DiabloHelper.IsInvalid(cancellationDate);
         public DateTime EffectiveDate => DiabloHelper.ParseDate(effectiveDate.Value());
-        public decimal CancellationPercentage => decimal.Parse(cancelPercentage.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
+        public decimal? CancellationPercentage => GetNullableDecimal(cancelPercentage);
         public bool IsCancellationPercentageInvalid => DiabloHelper.IsInvalid(cancelPercentage);
-        public void EnterCancellationDate(DateTime value)
+        public void EnterCancellationDate(string value)
         {
             cancellationDate.Set(value);
             cancellationDate.SendKeys(Keys.Tab);
             driver.WaitForPendingRequestsAndDigestCycle();
-
         }
+        public void EnterCancellationDate(DateTime value) => EnterCancellationDate(DiabloHelper.Date(value));
         public void EnterEffectiveDate(DateTime value) => effectiveDate.Set(value);
         public void EnterCancellationPercentage(decimal value) => cancelPercentage.Set(value.ToString());
+        public void EnterCancellationPercentage(string value) => cancelPercentage.Set(value);
 
         public void ApplyPercentage()
         {
@@ -170,8 +172,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             public decimal Unvested => decimal.Parse(unvested.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
             public decimal ContinueToVest => decimal.Parse(continueToVest.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
             public decimal Cancel => decimal.Parse(cancel.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
+            public bool IsCancelInvalid => DiabloHelper.IsInvalid(cancel);
             public bool CancelEnabled => cancel.IsEnabled();
             public void EnterCancel(decimal value) => cancel.Set(value.ToString());
+            public void EnterCancel(string value) => cancel.Set(value);
             public CancellationReason? CancellationReason => cancellationReason.Value().GetNullableValueFromDescription<CancellationReason>();
             public bool CancellationReasonEnabled => cancellationReason.IsEnabled();
             public void SelectCancellationReason(CancellationReason value) => cancellationReason.Set(value.GetDescription());
