@@ -307,7 +307,7 @@ namespace EM.Entities.Repositories
                 {
                     var dm = new ESPPMilestone();
                     dm.Category = "O";
-                    dm.Name = "Reminder to create OP and enrollment period to roll forward enrollments from OP - " + item.OFFERINGPERIODNUM;
+                    dm.Name = "Reminder to create OP and enrollment period to roll forward enrollments from OP " + item.OFFERINGPERIODNUM;
                     dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                     dm.PPEPId = null;
                     dm.MilestoneDate = item.OFFERINGENDDATE;
@@ -324,7 +324,7 @@ namespace EM.Entities.Repositories
                     {
                         var dm = new ESPPMilestone();
                         dm.Category = "O";
-                        dm.Name = "Reminder to create enrollment period in OP - " + nextOP.OFFERINGPERIODNUM +" to roll forward enrollments from OP - " + item.OFFERINGPERIODNUM;
+                        dm.Name = "Reminder to create enrollment period in OP " + nextOP.OFFERINGPERIODNUM +" to roll forward enrollments from OP - " + item.OFFERINGPERIODNUM;
                         dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                         dm.PPEPId = null;
                         dm.MilestoneDate = item.OFFERINGENDDATE;
