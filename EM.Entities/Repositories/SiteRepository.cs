@@ -327,7 +327,7 @@ namespace EM.Entities.Repositories
                         dm.Name = "Reminder to create enrollment period in OP - " + nextOP.OFFERINGPERIODNUM +" to roll forward enrollments from OP - " + item.OFFERINGPERIODNUM;
                         dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                         dm.PPEPId = null;
-                        dm.MilestoneDate = item.OFFERINGBEGINDATE;
+                        dm.MilestoneDate = item.OFFERINGENDDATE;
                         if (dm.MilestoneDate >= today)
                         {
                             dashboardMessages.Add(dm);
