@@ -297,7 +297,7 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            var Ops = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.OFFERINGBEGINDATE >= today && x.OFFERINGBEGINDATE <= enddate && x.ROLLFORWARDON == "E")
+            var Ops = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.OFFERINGBEGINDATE <= today && x.OFFERINGBEGINDATE <= enddate && x.ROLLFORWARDON == "E")
                  .Select(x => new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGBEGINDATE, x.OFFERINGENDDATE, x.ESPPPLANID }).ToList();
             foreach (var item in Ops)
             {
@@ -310,7 +310,7 @@ namespace EM.Entities.Repositories
                     dm.Name = "Reminder to create OP and enrollment period to roll forward enrollments from OP - " + item.OFFERINGPERIODNUM;
                     dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                     dm.PPEPId = null;
-                    dm.MilestoneDate = item.OFFERINGBEGINDATE;
+                    dm.MilestoneDate = item.OFFERINGENDDATE;
                     if (dm.MilestoneDate >= today)
                     {
                         dashboardMessages.Add(dm);
