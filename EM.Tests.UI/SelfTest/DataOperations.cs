@@ -17,10 +17,13 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using EM.BusinessLogic.Lookup;
 using EM.Entities.Enums;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 
 namespace EM.Tests.UI.SelfTest
 {
@@ -518,6 +521,48 @@ namespace EM.Tests.UI.SelfTest
                     ApiClient.SaveLookup(lookup);
                 }
             }
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
+        public void SerializeAllDtoClasses()
+        {
+            var jsonSerializerSettings = new JsonSerializerSettings
+            {
+                ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                Formatting = Formatting.Indented
+            };
+
+            var outputFileName = Path.Combine(EnvironmentManager.Instance.CurrentDirectory, "SerializedDto.txt");
+            var outputLines = new List<string>();
+
+            var assembly = Assembly.Load("EM.DTO");
+            foreach (Type type in assembly.GetTypes())
+            {
+                Debug.WriteLine(type.Name);
+                if (!type.ContainsGenericParameters && type.Name.ToUpper().EndsWith("DTO"))
+                {
+                    var obj = Activator.CreateInstance(type);
+
+                    var errorsProperty = type.GetProperty("Errors");
+                    if (errorsProperty != null && errorsProperty.PropertyType.IsAssignableFrom(typeof(List<string>)))
+                    {
+                        errorsProperty.SetValue(obj, new List<string>());
+                    }
+
+                    try
+                    {
+                        string serialized = JsonConvert.SerializeObject(obj, jsonSerializerSettings);
+                        outputLines.Add($"[{type.Name}]{Environment.NewLine}{serialized}{Environment.NewLine}");
+                    }
+                    catch (Exception ex)
+                    {
+                        outputLines.Add($"[{type.Name}]{Environment.NewLine}{ex}{Environment.NewLine}");
+                    }
+                }
+            }
+
+            File.WriteAllLines(outputFileName, outputLines);
         }
 
         [Test]
