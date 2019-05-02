@@ -649,6 +649,64 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(alert.MessageText, Is.EqualTo("Cancellation date should be greater than or equal to Vesting schedule as of date."));
         }
 
+        [TestCase(41836, AwardType.RSA)]
+        [TestCase(41835, AwardType.RSU)]
+        public void CancellationApplyPercentage(int tc, AwardType awardType)
+        {
+            var numSharesGranted = 1000m;
+            var percentage1 = 25m;
+            var percentage2 = 25.98567m;
+            var percentage3 = 50m;
+            var awardDate = DateTime.Today.AddMonths(-15);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, TestData.VestingTemplateId.FourYear25, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease, awardDate, DateTime.Today);
+
+            new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+
+            cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, percentage1);
+            var expectedSharesToCancel1 = Math.Round(numSharesGranted / 4 * percentage1 / 100m, MidpointRounding.AwayFromZero);
+            Assert.That(cancellationPage.Items.Select(x => x.Cancel), Is.EqualTo(new[] { 0, expectedSharesToCancel1, expectedSharesToCancel1, expectedSharesToCancel1 }));
+
+            cancellationPage.EnterCancellationPercentage(percentage2);
+            cancellationPage.ApplyPercentage();
+            var expectedSharesToCancel2 = Math.Round(numSharesGranted / 4 * percentage2 / 100m, MidpointRounding.AwayFromZero);
+            Assert.That(cancellationPage.Items.Select(x => x.Cancel), Is.EqualTo(new[] { 0, expectedSharesToCancel2, expectedSharesToCancel2, expectedSharesToCancel2 }));
+
+            cancellationPage.EnterCancellationPercentage(125);
+            Assert.That(cancellationPage.IsCancellationPercentageInvalid, Is.True);
+
+            cancellationPage.EnterCancellationPercentage(100);
+            cancellationPage.ApplyPercentage();
+            Assert.That(cancellationPage.Items.Select(x => x.Cancel), Is.EqualTo(new[] { 0, numSharesGranted / 4, numSharesGranted / 4, numSharesGranted / 4 }));
+
+            cancellationPage.Items[2].EnterCancel(150);
+
+            cancellationPage.EnterCancellationPercentage(percentage3);
+            cancellationPage.ApplyPercentage();
+            var expectedSharesToCancel3 = Math.Round(numSharesGranted / 4 * percentage3 / 100m, MidpointRounding.AwayFromZero);
+            Assert.That(cancellationPage.Items.Select(x => x.Cancel), Is.EqualTo(new[] { 0, expectedSharesToCancel3, expectedSharesToCancel3, expectedSharesToCancel3 }));
+
+            cancellationPage.ApplyPercentage(DateTime.Today.AddYears(-1), DateTime.Today.AddYears(-1), percentage3);
+            Assert.That(cancellationPage.Items.Select(x => x.Cancel), Is.EqualTo(new[] { 0, expectedSharesToCancel3, expectedSharesToCancel3, expectedSharesToCancel3 }));
+
+            var cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(new[] { expectedSharesToCancel3, expectedSharesToCancel3, expectedSharesToCancel3 }));
+            cancellationsPage.Items.Last().DeleteCancellation();
+            cancellationsPage.Items.Last().DeleteCancellation();
+            cancellationsPage.Items.Last().DeleteCancellation();
+            cancellationsPage.Actions.SaveAndExit();
+
+            cancellationsPage = new GrantDetailsCancellations(Driver, awardType, award.Id, SecuredPage).Load();
+            Assert.That(cancellationsPage.CancelledAsDecimal, Is.Zero);
+            Assert.That(cancellationsPage.Items, Is.Empty);
+        }
+
         public enum SharesVestedAtCancellation
         {
             None,

@@ -96,6 +96,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public DateTime CancellationDate => DiabloHelper.ParseDate(cancellationDate.Value());
         public DateTime EffectiveDate => DiabloHelper.ParseDate(effectiveDate.Value());
         public decimal CancellationPercentage => decimal.Parse(cancelPercentage.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
+        public bool IsCancellationPercentageInvalid => DiabloHelper.IsInvalid(cancelPercentage);
         public void EnterCancellationDate(DateTime value)
         {
             cancellationDate.Set(value);
@@ -119,6 +120,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             EnterCancellationPercentage(percentage);
             ApplyPercentage();
         }
+
+        //public Alert ApplyPercentageExpectingError()
+        //{
+        //    applyChanges.Click();
+        //    return new Alert(driver).ExpectingError().Load();
+        //}
 
         public class Item : BaseComponent
         {
