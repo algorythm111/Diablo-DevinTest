@@ -298,10 +298,10 @@ namespace EM.Entities.Repositories
             }
 
             var Ops = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.OFFERINGBEGINDATE >= today && x.OFFERINGBEGINDATE <= enddate && x.ROLLFORWARDON == "E")
-                 .Select(x => new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGBEGINDATE, x.OFFERINGENDDATE }).ToList();
+                 .Select(x => new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGBEGINDATE, x.OFFERINGENDDATE, x.ESPPPLANID }).ToList();
             foreach (var item in Ops)
             {
-                var nextOP = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.OFFERINGBEGINDATE > item.OFFERINGENDDATE).FirstOrDefault();
+                var nextOP = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.ESPPPLANID == item.ESPPPLANID && x.OFFERINGBEGINDATE > item.OFFERINGENDDATE).FirstOrDefault();
 
                 if (nextOP is null)
                 {
