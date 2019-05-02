@@ -348,6 +348,10 @@ namespace EM.Entities.Repositories
                 {
                     websiteSession.SECURITYLEVEL = 10;
                 }
+                else if (role.ROLENAME == "Partner API")
+                {
+                    websiteSession.SECURITYLEVEL = 2;
+                }
             }
 
             if (websiteSession.LOGFLAG == "Y") websiteSession.LOGFLAG = "N";
