@@ -36,25 +36,23 @@
             return vm.$state.includes(constants.states.conversionConfim);
         };
 
-        vm.convertIssuance = function(redirectToTransactionOnSuccess) {
+        vm.convertIssuance = function(redirectToTransactionsViewOnSuccess) {
             uiAlertsService.clearAlerts();
 
             if (vm.validator.context.isValid()) {
-                vm.uiAlertsService.createSavingAlert();
+                uiAlertsService.createSavingAlert();
                 vm.validator.context.persistTabErrors = false;
                 vm.service.convertSelectedIssuances()
                     .then(function(result) {
-                        if (redirectToTransactionOnSuccess) {
-                            var transactionId = angular.isDefined(result) && angular.isDefined(result.createdIds) && result.createdIds.length > 0
-                                                    ? result.createdIds[0]
-                                                    : 0,
-                                location = transactionId > 0
-                                               ? "/EM/Administration/Transactions/Index#/Transactions/SecurityTransactions/" + transactionId +"/Details"
-                                               : "/EM/Administration/Transactions/Index#/Transactions/SecurityTransactions";
-                            $window.location.href = location;
-                        } else {
-                            $window.location.href = "/em/Administration/Transactions/Index#/Transactions/SeedCapital";
-                        }
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createSavedAlert();
+                        $window.location.href = redirectToTransactionsViewOnSuccess
+                                                ? "/EM/Administration/Transactions/Index#/Transactions/SecurityTransactions"
+                                                : "/EM/Administration/Transactions/Index#/Transactions/SeedCapital";
+                    })
+                    .catch(function(error) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert(error);
                     });
             } else {
                 vm.validator.context.persistTabErrors = true;

@@ -2,9 +2,9 @@
     "use strict";
 
     angular.module("admin.transactions").service("seedCapGateway", GatewayFn);
-    GatewayFn.$inject = ["$resource", "gatewaySvc", "$q"];
+    GatewayFn.$inject = ["$resource", "gatewaySvc"];
 
-    function GatewayFn($resource, gatewaySvc, $q) {
+    function GatewayFn($resource, gatewaySvc) {
         this.gateway = gatewaySvc;
         this.propToArray = this.gateway.propToArray;
 
@@ -29,43 +29,37 @@
         };
 
         vm.getSeedCapOptions = function() {
-            var optionsResource = gatewaySvc
-                .createResource("/em/api/seedcapital/options");
+            var optionsResource = gatewaySvc.createResource("/em/api/seedcapital/options");
             return optionsResource.query().$promise;
         };
 
         vm.getSeedCapTransaction = function(transId) {
-            var seedCapTransactionResource = gatewaySvc
-                .createResourceWithParams("/em/api/seedcapital/transactions/:transId", { transId: transId });
+            var seedCapTransactionResource = gatewaySvc.createResourceWithParams("/em/api/seedcapital/transactions/:transId", { transId: transId });
             return seedCapTransactionResource.query().$promise;
         };
 
         vm.getSeedCapConversion = function (transId) {
-            var seedCapConversionResource =
-                gatewaySvc.createResourceWithParams("/em/api/seedcapital/conversion/:transId", { transId: transId });
+            var seedCapConversionResource = gatewaySvc.createResourceWithParams("/em/api/seedcapital/conversion/:transId", { transId: transId });
             return seedCapConversionResource.query().$promise;
         };
 
         vm.saveSeedCapTransaction = function(transaction, transId) {
-            var saveResource = gatewaySvc
-                .createResourceWithParams("/em/api/seedcapital/transactions/:transId", { transId: transId });
+            var saveResource = gatewaySvc.createResourceWithParams("/em/api/seedcapital/transactions/:transId", { transId: transId });
             return saveResource.update(transId, transaction).$promise;
         };
 
         vm.activateSeedCapital = function(transId) {
-            var activatePromise =
-                gatewaySvc.createResourceWithParams("/em/api/seedcapital/transactions/:id/activate", { id: transId });
+            var activatePromise = gatewaySvc.createResourceWithParams("/em/api/seedcapital/transactions/:id/activate", { id: transId });
             return activatePromise.update().$promise;
         };
 
         vm.deleteIssuance = function(transId) {
-            var deleteIssuancePromise =
-                gatewaySvc.createResourceWithParams('/em/api/seedcapital/transactions/:id/delete', { id: transId });
+            var deleteIssuancePromise = gatewaySvc.createResourceWithParams("/em/api/seedcapital/transactions/:id/delete", { id: transId });
             return deleteIssuancePromise.delete(transId).$promise;
         };
 
-        vm.reverseConvertedIssuancePromise = function(issuanceId) {
-            return gatewaySvc.createResourceWithParams("/em/api/seedcapital/conversion/:id", { id: issuanceId })
+        vm.reverseConvertedIssuancesPromise = function(issuanceIds) {
+            return gatewaySvc.createResourceWithParams("/em/api/seedcapital/conversions", { ids: issuanceIds })
                 .delete().$promise;
         };
     }

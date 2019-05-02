@@ -194,13 +194,13 @@
                     conversionSecurityId: model.conversionSecurity.id,
                     debtIssued: participant.debtIssued,
                     debtMaturityDate: isSecurityTypeSafe ? null : new Date(model.securityIssued.debtMaturityDate),
-                    discountPercentage: model.discountPercentage,
+                    discountPercentage: participant.discountPercentage,
                     equityHolderId: participant.id,
-                    errorInfo: null, // TODO
+                    errorInfo: null,
                     grantActionSetupCode: model.grantActionSetupCode,
                     grantPkgCode: model.grantPackageCode,
                     interestPaymentMethod: isSecurityTypeSafe ? null : model.securityIssued.interestPaymentMethod,
-                    interestRate: isSecurityTypeSafe ? null : model.interestRate,
+                    interestRate: isSecurityTypeSafe ? null : participant.interestRate,
                     interestRateVariesOverTime: isSecurityTypeSafe
                                                     ? false
                                                     : model.securityIssued.interestRateVariesOverTime,

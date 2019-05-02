@@ -56,6 +56,10 @@
             return deleteIssuancePromise;
         };
 
+        vm.reverseConvertedIssuances = function(issuanceIds) {
+            return vm.seedCapGateway.reverseConvertedIssuancesPromise(issuanceIds);
+        };
+
         vm.objectConvertToArray = function (object) {
             var result = [], property;
             if (typeof object === "undefined" || object === null) {
@@ -72,10 +76,6 @@
                 }
             }
             return result;
-        };
-
-        vm.reverseConvertedIssuance = function(id) {
-            return vm.seedCapGateway.reverseConvertedIssuancePromise(id);
         };
     }
 })();

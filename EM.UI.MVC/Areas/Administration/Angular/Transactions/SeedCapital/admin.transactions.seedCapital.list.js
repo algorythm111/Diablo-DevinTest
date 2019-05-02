@@ -215,9 +215,8 @@
          */
         function reverseSeedCapitalConversions(issuances) {
             var conversionsToReverse = vm.selectedIssuances.filter(function(issuance) {
-                    return typeof issuance.status === "string" && issuance.status === "Converted";
-                }),
-                reverseConversionPromises = [];
+                return typeof issuance.status === "string" && issuance.status === "Converted";
+            });
 
             uiAlertsService.clearAlerts();
 
@@ -233,38 +232,33 @@
             vm.service.isGridLoading.active = true;
 
             uiAlertsService.addNewAlert({
-                type: "info",
-                message: "Reversing " + conversionsToReverse.length + " converted issuance(s)..."
-            });
-            
-            issuances.forEach(function(issuance) {
-                reverseConversionPromises.push(vm.service.reverseConvertedIssuance(issuance.id));
+                message: "Reversing " + conversionsToReverse.length + " converted issuance(s)...",
+                type: "info"
             });
 
-            $q.all(reverseConversionPromises)
+            var issuanceIds = issuances.map(function(issuance) {
+                return issuance.id;
+            });
+
+            vm.service.reverseConvertedIssuances(issuanceIds)
                 .then(function(result) {
                     var alert = { type: "success" },
-                        successfullReversionCount = result.length;
+                        // for each successfull conversion record that was reversed 3 records
+                        // will have been changed in the database; hence the math here:
+                        successfullReversionCount = result.recordsChanged / 3;
 
                     uiAlertsService.clearAlerts();
 
                     if (successfullReversionCount === 0) {
                         alert.message = "None of the selected issuances were reversed";
                     } else if (successfullReversionCount !== conversionsToReverse.length) {
-                        alert.message = successfullReversionCount + " out of " + conversionsToReverse.length +
-                            " converted issuances were reversed";
+                        alert.message = successfullReversionCount + " out of " +
+                            conversionsToReverse.length + " converted issuances were reversed";
                     } else {
                         alert.message = "Selected converted issuances successfully reversed";
                     }
 
                     uiAlertsService.addNewAlert(alert);
-
-                    // TODO revisit what to do following successfull reversion... reload state, refresh list, etc.
-                    // temporary manually status change until list page API/query performance improves
-                    issuances.forEach(function(issuance) {
-                        issuance.status = "Active";
-                    });
-
                     vm.callingDataPagerDirFn();
                 })
                 .catch(function(error) {
@@ -394,6 +388,14 @@
                 filterCellFiltered: true,
                 name: "issueStatus",
                 visible: true
+            },
+            {
+                displayName: "SECURITY HOLDER CATEGORY",
+                field: "securityHolderCategory",
+                filter: { type: "select" },
+                filterCellFiltered: true,
+                name: "securityHolderCategory",
+                visible: false
             },
             {
                 cellClass: "grid-align-number-right",

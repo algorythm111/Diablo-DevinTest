@@ -142,31 +142,47 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Handles HTTP POST requests to create a new seed capital conversion entity.
+        /// Handles HTTP POST requests to create one or more new seed capital conversion entities.
         /// </summary>
-        /// <param name="model">An <see cref="SeedCapitalConversionDto"/> instance containing the data
-        /// used to create the new conversion.</param>
+        /// <param name="models">A collection of <see cref="SeedCapitalConversionDto"/> instances containing the
+        /// data representing one or more issuances to convert.</param>
         /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation notifications
         /// from the client. This value will be provided by the ASP.NET pipeline automatically.</param>
         /// <returns>A <see cref="Task"/> representing the asynchronous create operation.</returns>
         /// <response code="200">OK</response>
         /// <response code="400">The request body contained invalid data.</response>
         [HttpPost]
-        [Route("conversion")]
+        [Route("conversions")]
         [ResponseType(typeof(ISaveResult))]
-        public async Task<IHttpActionResult> CreateSeedCapitalConversion(SeedCapitalConversionDto model,
+        public async Task<IHttpActionResult> CreateSeedCapitalConversions(SeedCapitalConversionDto[] models,
             CancellationToken token)
         {
-            var conversion = Mapper.Map<SeedCapitalConversion>(model);
-            conversion.CompanyId = SessionVars.CompanyID;
-            var result = await conversion.SaveAsync(_seedCapitalRepository, SessionVars.UserID,
-                SessionVars.RoleID, SessionVars.CompanyID, token);
-
-            if (result.Successful) {
-                return Ok(result);
+            if (!models.Any()) {
+                return BadRequest("The request contained no transaction data to convert");
             }
 
-            return ResponseMessage(Request.CreateResponse(HttpStatusCode.BadRequest, result));
+            ISaveResult metaResult = new SaveResult();
+
+            foreach (var model in models) {
+                var conversion = Mapper.Map<SeedCapitalConversion>(model);
+                conversion.CompanyId = SessionVars.CompanyID;
+
+                var result = await conversion.SaveAsync(_seedCapitalRepository, SessionVars.UserID,
+                    SessionVars.RoleID, SessionVars.CompanyID, token);
+
+                metaResult.CreatedIds.AddRange(result.CreatedIds);
+                metaResult.RecordsChanged += result.RecordsChanged;
+
+                metaResult.Errors = metaResult.Errors.Union(result.Errors).ToList();
+                metaResult.Messages = metaResult.Messages.Union(result.Messages).ToList();
+                metaResult.Warnings = metaResult.Warnings.Union(result.Warnings).ToList();
+            }
+
+            if (metaResult.Successful) {
+                return Ok(metaResult);
+            }
+
+            return ResponseMessage(Request.CreateResponse(HttpStatusCode.BadRequest, metaResult));
         }
 
         /// <summary>
@@ -215,25 +231,41 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Deletes a Seed Capital conversion with the specified unique ID.
+        /// Deletes one or more Seed Capital conversion entities.
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="ids">An array of <see cref="int"/> values representing the unique identifiers
+        /// of the conversions to reverse.</param>
         /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation notifications
         /// from the client.</param>
         /// <returns>A <see cref="Task"/> representing the asynchronous create operation.</returns>
         [HttpDelete]
-        [Route("conversion/{id:int}")]
+        [Route("conversions")]
         [ResponseType(typeof(ISaveResult))]
-        public async Task<IHttpActionResult> DeleteSeedCapitalConversion(int id, CancellationToken token)
+        public async Task<IHttpActionResult> DeleteSeedCapitalConversions([FromUri] int[] ids, CancellationToken token)
         {
-            var result = await _seedCapitalRepository.ReverseSeedCapitalConversionAsync(id,
-                SessionVars.CompanyID, token);
-
-            if (result.Successful) {
-                return Ok(result);
+            if (ids == null || !ids.Any()) {
+                return BadRequest("Request body contains no converted transactions to reverse");
             }
 
-            return ResponseMessage(Request.CreateResponse(HttpStatusCode.BadRequest, result));
+            ISaveResult metaResult = new SaveResult();
+
+            foreach (var id in ids) {
+                var result = await _seedCapitalRepository.ReverseSeedCapitalConversionAsync(id,
+                    SessionVars.CompanyID, token);
+
+                metaResult.CreatedIds.AddRange(result.CreatedIds);
+                metaResult.RecordsChanged += result.RecordsChanged;
+
+                metaResult.Errors = metaResult.Errors.Union(result.Errors).ToList();
+                metaResult.Messages = metaResult.Messages.Union(result.Messages).ToList();
+                metaResult.Warnings = metaResult.Warnings.Union(result.Warnings).ToList();
+            }
+
+            if (metaResult.Successful) {
+                return Ok(metaResult);
+            }
+
+            return ResponseMessage(Request.CreateResponse(HttpStatusCode.BadRequest, metaResult));
         }
 
         /// <summary>
@@ -249,7 +281,7 @@ namespace EM.Services.Controllers
         {
             ISaveResult result;
             var         transaction = _transactionRepository.GetSeedCapitalSecurityTransaction(SessionVars.CompanyID, id);
-            
+
             if (transaction.Status == SeedCapitalSecurityIssueStatus.Converted) {
                 var conversionResult = await _seedCapitalRepository.ReverseSeedCapitalConversionAsync(id,
                     SessionVars.CompanyID, token);

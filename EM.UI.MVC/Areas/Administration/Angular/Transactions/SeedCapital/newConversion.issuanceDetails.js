@@ -49,7 +49,7 @@
                                   ? issuance.discountPercentage / 100
                                   : 0;
         this.equityHolderName = issuance.equityHolder.displayName;
-        this.equityHolderId = issuance.equityHolder.id;
+        this.equityHolderId = issuance.equityHolderId > 0 ? issuance.equityHolderId : issuance.equityHolder.id;
         this.id = issuance.id;
         this.interestAccruedToDate = this.isSafeSecurityType() ? null : interestAccruedToDate;
         this.interestRate = this.isSafeSecurityType() ? null : issuance.interestRate;
