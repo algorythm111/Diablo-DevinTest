@@ -13,7 +13,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         #region Elements
 #pragma warning disable 649
 
-        [FindsBy(How = How.CssSelector, Using = "[ng-if='!ctrl.data.schedule.isisoNonComplicance']")]
+        [FindsBy(How = How.CssSelector, Using = "[ng-if='!ctrl.data.schedule.isISONonComplicance']")]
         private IWebElement isoNonComplience;
 
         [FindsBy(How = How.Id)]

@@ -493,7 +493,7 @@ namespace EM.Tests.UI.Reports
             var participantDetailsEmpl = ParticipantDetailsTabBar.OpenEmployment();
             participantDetailsEmpl.SelectDepartment(lookup.Value);
             participantDetailsEmpl.EnterDepartmentAsOfDate(departmentAsOfDate);
-            ParticipantDetailsActions.SaveAndContinue();
+            ParticipantDetailsActions.Save();
 
             var report = ReportsManager.RunStandard(ReportsEnum.DepartmentAssignments);
             var table = report.Tables.First();

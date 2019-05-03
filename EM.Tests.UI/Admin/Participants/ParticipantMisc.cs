@@ -323,7 +323,7 @@ namespace EM.Tests.UI.Admin.Participants
 
             profile.Load();
             profile.EnterStatusAsOf(newTerminationDate);
-            ParticipantDetailsActions.SaveAndContinue();
+            ParticipantDetailsActions.Save();
 
             profile.Reload();
             Assert.That(profile.EquityHolderStatus, Is.EqualTo(EquityHolderStatus.Terminated));
@@ -389,7 +389,7 @@ namespace EM.Tests.UI.Admin.Participants
 
             var profile = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage).Reload();
             profile.Terminate(date, termReason);
-            profile.Actions.SaveAndContinue();
+            profile.Actions.Save();
 
             profile.Reload();
             Assert.That(profile.EquityHolderStatus, Is.EqualTo(EquityHolderStatus.Terminated));

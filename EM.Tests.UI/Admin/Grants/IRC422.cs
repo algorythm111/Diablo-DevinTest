@@ -409,7 +409,9 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Enter a termination date as of current date
             participantDetails.Load();
-            participantDetails.Terminate(DateTime.Today, TermReason.Voluntary);
+            participantDetails.SelectTerminationType(TermReason.Voluntary);
+            participantDetails.EnterStatusAsOf(DateTime.Today);
+            participantDetails.Actions.Save();
 
             GrantsList.Load();
             GrantsList.Grid.FilterReset(isoGrantFilter);
