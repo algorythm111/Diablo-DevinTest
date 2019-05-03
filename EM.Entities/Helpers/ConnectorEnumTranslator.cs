@@ -30,6 +30,7 @@ namespace EM.Entities.Helpers
             if (code == "Transforming") return TransferStatus.InProgress;
             if (code == "WaitingCache") return TransferStatus.InProgress;
             if (code == "WaitingDependency") return TransferStatus.Waiting;
+            if (code == "WaitingDelayed") return TransferStatus.Waiting;
             throw new ArgumentException("Cannot translate " + code + " to a TransferStatus enum");
         }
 

@@ -73,6 +73,10 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             code = "WaitingDependency";
             result = translator.TranslateTransferStatus(code);
             Assert.Equal(TransferStatus.Waiting, result);
+
+            code = "WaitingDelayed";
+            result = translator.TranslateTransferStatus(code);
+            Assert.Equal(TransferStatus.Waiting, result);
         }
 
         [Fact]

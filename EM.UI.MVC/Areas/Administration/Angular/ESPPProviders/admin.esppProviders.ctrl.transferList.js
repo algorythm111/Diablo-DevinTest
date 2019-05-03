@@ -28,14 +28,15 @@
             'Started': 4,
             'WaitingDependency': 5,
             'WaitingCache': 6,
-            'Pending': 7,
-            'Transforming': 8,
-            'PreImporting': 9,
-            'Importing': 10,
-            'Retry': 11,
-            'Complete': 12,
-            'Completed': 13,
-            '': 14 };
+            'WaitingDelayed': 7,
+            'Pending': 8,
+            'Transforming': 9,
+            'PreImporting': 10,
+            'Importing': 11,
+            'Retry': 12,
+            'Complete': 13,
+            'Completed': 14,
+            '': 15 };
 
         me.companyListPromise = me.providerService.getEsppCompanyList();
         me.companyListPromise.then(function (result) {
