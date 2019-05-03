@@ -2122,14 +2122,19 @@ namespace EM.Tests.UI.TestBase
 
         public SaveResult DeleteSeedCapitalConversion(int id)
         {
-            string path = $"/EM/api/seedcapital/conversion/{id}";
+            string path = $"/EM/api/seedcapital/conversions?ids={id}";
             return MakeApiCall<SaveResult>(HttpMethod.Delete, path);
+        }
+
+        public SaveResult CreateSeedCapitalConversions(List<SeedCapitalConversion> seedCapitalConversions)
+        {
+            const string path = "/EM/api/seedcapital/conversions";
+            return MakeApiCall<SaveResult, SaveResult, List<SeedCapitalConversion>, List<SeedCapitalConversionDto>>(HttpMethod.Post, path, seedCapitalConversions);
         }
 
         public SaveResult CreateSeedCapitalConversion(SeedCapitalConversion seedCapitalConversion)
         {
-            const string path = "/EM/api/seedcapital/conversion";
-            return MakeApiCall<SaveResult, SaveResult, SeedCapitalConversion, SeedCapitalConversionDto>(HttpMethod.Post, path, seedCapitalConversion);
+            return CreateSeedCapitalConversions(new List<SeedCapitalConversion> { seedCapitalConversion });
         }
 
         #endregion
