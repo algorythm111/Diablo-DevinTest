@@ -51,7 +51,7 @@ namespace EM.Tests.UI.Espp
             Assert.True(NavBar.EsppSalariesDisplayed);
             Assert.True(NavBar.EsppForfeiturePercentageDisplayed);
             Assert.True(NavBar.EsppVolatilityRateDisplayed);
-            Assert.True(NavBar.EsppLookupsDisplayed);
+            //Assert.True(NavBar.EsppLookupsDisplayed);
             Assert.True(NavBar.SecuritiesDisplayed);
             Assert.True(NavBar.UtilitiesDisplayed);
 
@@ -213,11 +213,11 @@ namespace EM.Tests.UI.Espp
             NavBar.EsppVolatilityRate();
         }
 
-        [Test]
-        public void EsppNavBarSettingsLookupTables()
-        {
-            NavBar.EsppLookupTables();
-        }
+        //[Test]
+        //public void EsppNavBarSettingsLookupTables()
+        //{
+        //    NavBar.EsppLookupTables();
+        //}
 
         [Test]
         public void EsppNavBarSettingsSecurities()
@@ -229,7 +229,7 @@ namespace EM.Tests.UI.Espp
         [Priority(2)]
         public void EsppNavBarSettingsUtilities_TC34762()
         {
-            NavBar.UtilitiesExpectingImporterTemplates();
+            NavBar.UtilitiesExpectingLookupTables();
         }
 
         [Test]

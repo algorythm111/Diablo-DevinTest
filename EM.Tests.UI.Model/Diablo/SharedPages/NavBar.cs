@@ -662,6 +662,11 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return ExpandSettings().OpenUtilitiesExpectingImporterTemplates();
         }
 
+        public LookupTablesList UtilitiesExpectingLookupTables()
+        {
+            return ExpandSettings().OpenUtilitiesExpectingLookupTables();
+        }
+
         public EmHelpPage Help()
         {
             return ExpandHelp().OpenHelp();
