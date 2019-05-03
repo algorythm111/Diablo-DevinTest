@@ -380,5 +380,81 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             SecurityTransactionsList.FilterByParticipant(equityHolder.EquityHolderCode);
             Assert.That(SecurityTransactionsList.Grid.Count, Is.EqualTo(0));
         }
+
+        [TestCase(SecurityType.ConvertibleDebt)]
+        [TestCase(SecurityType.Safe)]
+        public void CreateAndReverseMultipleSeedCapitalConversions(SecurityType securityType)
+        {
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
+
+            var equityHolderNamePrefix = GetNextName();
+
+            var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, securityType, TestData.SecurityId.AwardShares, GetNextName());
+            seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
+
+            var equityHolder1 = EquityHolderFactory.CreateEquityHolder(CompanyId, equityHolderNamePrefix + "A");
+            equityHolder1.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder1);
+
+            var equityHolder2 = EquityHolderFactory.CreateEquityHolder(CompanyId, equityHolderNamePrefix + "B");
+            equityHolder2.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder2);
+
+            // Create two seed capital issuances for two different equity holders
+            var issuance1 = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital, equityHolder1.Id, GetNextName());
+            issuance1.Id = TestTemporaryEntities.CreateSeedCapitalIssuance(issuance1);
+
+            var issuance2 = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital, equityHolder2.Id, GetNextName());
+            issuance2.Id = TestTemporaryEntities.CreateSeedCapitalIssuance(issuance2);
+
+            // Activate the issuances 
+            SeedCapitalTransactionsList.Reload();
+            SeedCapitalTransactionsList.Grid.FilterReset(SeedCapitalTransactionsList.Column.ParticipantId, equityHolderNamePrefix);
+            Assert.That(SeedCapitalTransactionsList.Grid.Count, Is.EqualTo(2));
+            SeedCapitalTransactionsList.Grid.SelectAll();
+            SeedCapitalTransactionsList.Actions.ActivateSelectedPendingAndConfirm();
+
+            // Select both issuances and convert them to stock
+            var newSeedCapitalConversionIssuance = SeedCapitalTransactionsList.Actions.ConvertToStock();
+            newSeedCapitalConversionIssuance.SelectByParticipantCode(equityHolder1.EquityHolderCode, equityHolder2.EquityHolderCode);
+
+            var newSeedCapitalConversionDetails = newSeedCapitalConversionIssuance.Next();
+            Assert.That(newSeedCapitalConversionDetails.Items, Has.Exactly(2).Items);
+            Assert.That(newSeedCapitalConversionDetails.Items.Select(x => x.Name), Is.EquivalentTo(new[] { equityHolder1.DisplayName, equityHolder2.DisplayName }));
+            newSeedCapitalConversionDetails.Items[0].EnterConversionDate(DateTime.Today);
+            newSeedCapitalConversionDetails.Items[1].EnterConversionDate(DateTime.Today);
+
+            var newSeedCapitalConversionConfirm = newSeedCapitalConversionDetails.Next();
+            Assert.That(newSeedCapitalConversionConfirm.Items, Has.Exactly(2).Items);
+            Assert.That(newSeedCapitalConversionConfirm.Items.Select(x => x.EquityHolderName), Is.EquivalentTo(new[] { equityHolder1.DisplayName, equityHolder2.DisplayName }));
+
+            // There should be two conversions in the security transaction list
+            var securityTransactionList = newSeedCapitalConversionConfirm.Convert();
+            securityTransactionList.FilterByParticipant(equityHolderNamePrefix);
+            Assert.That(securityTransactionList.Grid.Count, Is.EqualTo(2));
+            Assert.That(securityTransactionList.Grid.GetColumnOfEnums<IssueType>(SecurityTransactionsList.Column.IssueType),
+                Has.All.EqualTo(IssueType.ConversionSecurity));
+
+            // Issuance statuses should change to Converted
+            SeedCapitalTransactionsList.Reload();
+            SeedCapitalTransactionsList.Grid.FilterReset(SeedCapitalTransactionsList.Column.ParticipantId, equityHolderNamePrefix);
+            Assert.That(SeedCapitalTransactionsList.Grid.Count, Is.EqualTo(2));
+            Assert.That(SeedCapitalTransactionsList.Grid.GetColumnOfEnums<SeedCapitalSecurityIssueStatus>(SeedCapitalTransactionsList.Column.IssueStatus),
+                Has.All.EqualTo(SeedCapitalSecurityIssueStatus.Converted));
+
+            // Select both issuances and reverse the conversion
+            SeedCapitalTransactionsList.Grid.SelectAll();
+            SeedCapitalTransactionsList.Actions.ReverseConversionAndConfirm();
+
+            // Issuance statuses should change back to Active
+            SeedCapitalTransactionsList.Grid.FilterReset(SeedCapitalTransactionsList.Column.ParticipantId, equityHolderNamePrefix);
+            Assert.That(SeedCapitalTransactionsList.Grid.Count, Is.EqualTo(2));
+            Assert.That(SeedCapitalTransactionsList.Grid.GetColumnOfEnums<SeedCapitalSecurityIssueStatus>(SeedCapitalTransactionsList.Column.IssueStatus),
+                Has.All.EqualTo(SeedCapitalSecurityIssueStatus.Active));
+
+            // Security transactions should be deleted
+            SecurityTransactionsList.Reload();
+            SecurityTransactionsList.FilterByParticipant(equityHolderNamePrefix);
+            Assert.That(SecurityTransactionsList.Grid.Count, Is.Zero);
+        }
     }
 }
