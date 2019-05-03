@@ -1,8 +1,7 @@
-﻿using System.Linq;
-using EM.BusinessLogic.Common.Validation;
+﻿using EM.BusinessLogic.Common.Validation;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
-using System;
+using EM.BusinessLogic.Equityholders.Enums;
 
 namespace EM.BusinessLogic.Equityholders.Validation
 {
@@ -27,6 +26,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
             RuleFor(x => x.EquityHolderInfo).SetValidator(new EquityHolderInfoValidator());
             RuleFor(x => x.ResidentialAddress).SetValidator(new AddressValidator());
             RuleFor(x => x.BusinessAddress).SetValidator(new AddressValidator());
+            RuleFor(x => x).Must(x => ValidateTermination(repo, x)).WithMessage("Termination date cannot be prior to any cancellation as of date.");
         }
 
 
@@ -41,6 +41,15 @@ namespace EM.BusinessLogic.Equityholders.Validation
             int companyId, int equityHolderId)
         {
             return repo.IsUniqueEquityholderCode(equityholderCode, companyId, equityHolderId);
+        }
+
+        private bool ValidateTermination(IEquityHolderValidationRepository repo, EquityHolder equityHolder)
+        {
+            if (equityHolder.EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)
+            {
+                return repo.IsTerminationDateBeforeCancellationDateForGrant(equityHolder);
+            }
+            return true;
         }
     }
 }

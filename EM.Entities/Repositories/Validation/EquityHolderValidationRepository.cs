@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Validation;
 
 namespace EM.Entities.Repositories.Validation
@@ -23,6 +24,33 @@ namespace EM.Entities.Repositories.Validation
                         x.EQUITYHOLDERCODE == equityholderCode && x.COMPANYID == companyId &&
                         x.EQUITYHOLDERID != equityHolderId).ToList().Count;
             return count == 0;
+        }
+
+        public bool IsTerminationDateBeforeCancellationDateForGrant(EquityHolder equityHolder)
+        {
+            var eqh = context.EMS_EQUITYHOLDERS.FirstOrDefault(a =>
+                a.COMPANYID == equityHolder.CompanyId && a.EQUITYHOLDERID == equityHolder.Id &&
+                a.EMS_EQUITYHOLDER_DATA.Any());
+
+            var data = eqh?.EMS_EQUITYHOLDER_DATA.ToList()[eqh.EMS_EQUITYHOLDER_DATA.Count - 1];
+
+            if (data != null && data.STATUSCODE.Equals("T")) return true;
+
+            var awardResult = context.EMS_RS_AWARDS.Any(a =>
+                a.COMPANYID == equityHolder.CompanyId && a.EQUITYHOLDERID == equityHolder.Id &&
+                a.EMS_RS_AWARD_CANCELLATION.Any(c =>
+                    c.CANCELLATIONDATE > equityHolder.EquityHolderCompanyInfo.TerminationDate));
+
+            if (awardResult) return false;
+
+            var optionResult = context.BS__EMS_OPTION_GRANTS.Any(a =>
+                a.COMPANYID == equityHolder.CompanyId && a.EQUITYHOLDERID == equityHolder.Id &&
+                a.EMS_OPTION_CANCELLATION.Any(c =>
+                    c.TRANSACTIONDATE > equityHolder.EquityHolderCompanyInfo.TerminationDate));
+
+            if (optionResult) return false;
+
+            return true;
         }
     }
 }
