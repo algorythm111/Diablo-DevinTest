@@ -3700,7 +3700,7 @@ namespace EM.Entities.Repositories
                 address.AddressLine3 = entity.ADDRESSLINE3;
                 address.AddressLine4 = entity.ADDRESSLINE4;
                 address.City = entity.CITY;
-                address.State = context.BS__LOOKUP_VALUES.Where(x => x.VALUE == entity.STATEORPROVINCECODE && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.State)
+                address.State = context.BS__LOOKUP_VALUES.Where(x => x.VALUE.Equals(entity.STATEORPROVINCECODE, StringComparison.OrdinalIgnoreCase) && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.State)
                         .Select(y => y.DESCRIPTION).FirstOrDefault();
                 address.District = entity.DISTRICTORREGION;
                 address.PostalCode = entity.POSTALCODE;

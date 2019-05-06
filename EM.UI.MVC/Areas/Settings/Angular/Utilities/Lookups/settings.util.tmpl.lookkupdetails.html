@@ -39,7 +39,7 @@
                         </label>
                         <input type="text" class="form-control input-sm"
                                ng-model="ctrl.lookupService.lookupDetail.value"
-                               ng-disabled="[6, 16, 21].indexOf(ctrl.lookupService.lookupDetail.categorySelection) >= 0  || (ctrl.lookupService.lookupDetail.categorySelection == 1 && (ctrl.lookupService.lookupDetail.stateCountrySelection == undefined || ctrl.lookupService.lookupDetail.stateCountrySelection.value == 'United States'))"
+                               ng-disabled="[6, 16, 21].indexOf(ctrl.lookupService.lookupDetail.categorySelection) >= 0  || ctrl.disableLookupValue || (ctrl.lookupService.lookupDetail.categorySelection == 1 && (ctrl.lookupService.lookupDetail.stateCountrySelection == undefined || ctrl.lookupService.lookupDetail.stateCountrySelection.value == 'United States'))"
                                id="lookupValue" name="lookupValue" required element-modifier="inputValModifier" />
                     </div>
                 </div>
@@ -51,7 +51,7 @@
                         <input type="text" class="form-control input-sm" 
                                ng-model="ctrl.lookupService.lookupDetail.description" 
                                ng-disabled="[6, 16].indexOf(ctrl.lookupService.lookupDetail.categorySelection) >= 0  || (ctrl.lookupService.lookupDetail.categorySelection == 1 && (ctrl.lookupService.lookupDetail.stateCountrySelection == undefined || ctrl.lookupService.lookupDetail.stateCountrySelection.value == 'United States'))"
-                               id="lookupdescription" name="lookupdescription"
+                               id="lookupdescription" name="lookupdescription" required
                                element-modifier="inputValModifier" />
                     </div>
                 </div>

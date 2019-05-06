@@ -11,6 +11,7 @@
         vm.lookupValueId = $stateParams.id;
         vm.lookupService = lookupSvc;
         vm.valSvc = validationService;
+        vm.disableLookupValue = false;
 
         uiAlertsService.clearAlerts();
 
@@ -249,20 +250,20 @@
         $scope.$watch(function () {
             return vm.lookupService.lookupDetail.categorySelection;
         }, function () {
-            if (((vm.lookupService.lookupDetail.categorySelection === 1 || vm.lookupService.lookupDetail.categorySelection === 6 || vm.lookupService.lookupDetail.categorySelection === 16) &&
-                    vm.lookupService.lookupDetail.lookupValueId) ||
-                (vm.lookupService.lookupDetail.categorySelection === 21 &&
-                    !vm.lookupService.lookupDetail.lookupValueId)) {
+            if ((vm.lookupService.lookupDetail.categorySelection === 1 || vm.lookupService.lookupDetail.categorySelection === 6 || vm.lookupService.lookupDetail.categorySelection === 16) &&
+                    vm.lookupService.lookupDetail.lookupValueId) {
+                vm.disableLookupValue = true;
+            } else if (vm.lookupService.lookupDetail.categorySelection === 21 && !vm.lookupService.lookupDetail.lookupValueId) {
                 vm.actionList.forEach(function (item) {
-                    if (item.displayName === 'SAVE' || item.displayName === 'SAVE & EXIT') {
-                        item.disabled = true;
-                    }
+                   if (item.displayName === 'SAVE' || item.displayName === 'SAVE & EXIT') {
+                       item.disabled = true;
+                   }
 
-                    if (vm.lookupService.lookupDetail.categorySelection === 21) {
-                        if (item.displayName === 'DELETE LOOKUP') {
+                   if (vm.lookupService.lookupDetail.categorySelection === 21) {
+                       if (item.displayName === 'DELETE LOOKUP') {
                             item.disabled = true;
-                        }
-                    }
+                       }
+                   }
 
                 });
             } else {
