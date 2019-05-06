@@ -427,7 +427,7 @@
         me.runStandardReport = function () {
 
             var filterObj = getCleanFilters();
-
+            
             var filter = _.find(filterObj.filters, function (f) { return f.filterCode === "ReportType" });
             if (filter != undefined)
                 me.reportFormat = filter.reportFilterItems[0].id;
@@ -579,7 +579,7 @@
                             var filterItem = {
                                 id: 0,
                                 isSelected: false,
-                                value: filter.selectedFilterItems
+                                value: filter.selectedFilterItems.constructor !== Array ? filter.selectedFilterItems : ""
                             };
                             filter.reportFilterItems.push(filterItem);
                         } else if (filter.filterType === "CheckboxDropDown" ||
