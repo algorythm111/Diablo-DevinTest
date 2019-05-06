@@ -293,6 +293,8 @@ namespace EM.Entities.Repositories
                     a => a.COMPANYID == companyId && a.GRANTPACKAGECODEID == grantPackageCodeId && new decimal?[] { 1, 2, 3 }.Contains(a.GRANTACTIONSTATUSCODE));
             grantPackage.GrantPackageAwardCount.NumberOfAwards =
                 context.EMS_RS_AWARDS.Count(a => a.COMPANYID == companyId && a.GRANTPACKAGECODEID == grantPackageCodeId && new decimal?[] { 1, 2, 3 }.Contains(a.GRANTACTIONSTATUSCODE));
+            grantPackage.GrantPackageAwardCount.NumberOfSeedCapitalIssuances =
+                context.EMS_SEEDCAPITAL_SEC_ISSUE.Count(sc => sc.COMPANYID == companyId && sc.GRANTPKGCODE == grantPackageCodeId && new decimal?[] { 1, 2, 3 }.Contains(sc.GRANTACTIONSTATUSCODE));
             return grantPackage;
         }
 

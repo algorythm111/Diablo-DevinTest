@@ -15,6 +15,7 @@ namespace EM.DTO.Communications
     {
         public int NumberOfOptions { get; set; }
         public int NumberOfAwards { get; set; }
+        public int NumberOfSeedCapitalIssuances { get; set; }
         public bool GrantPackageAccepted { get; set; }
     }
 

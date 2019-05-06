@@ -55,7 +55,15 @@
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="raagp">RESTRICTED AWARDS ACCEPTED GRANT PACKAGE</label>
-                                        <input type="text" id="raagp" name="raagp" class="form-control input-sm" ng-model="ctrl.packageCodeDocuments.grantPackageAwardCount.numberOfAwards" readonly/>
+                                        <input type="text" id="raagp" name="raagp" class="form-control input-sm" ng-model="ctrl.packageCodeDocuments.grantPackageAwardCount.numberOfAwards" readonly />
+                                    </div>
+                                </div>
+
+                                <!-- Restricted Awards Accepted Grant Package -->
+                                <div class="col-sm-3" ng-if="ctrl.packageCodeDocuments.grantPackageAwardCount.numberOfSeedCapitalIssuances > 0">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="raagp">Seed Capital Accepted Grant Package</label>
+                                        <input type="text" id="scagp" name="raagp" class="form-control input-sm" ng-model="ctrl.packageCodeDocuments.grantPackageAwardCount.numberOfSeedCapitalIssuances" readonly />
                                     </div>
                                 </div>
 
