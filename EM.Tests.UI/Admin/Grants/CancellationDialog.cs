@@ -738,6 +738,41 @@ namespace EM.Tests.UI.Admin.Grants
             cancellationPage.CancellationActions.Exit().Actions.ExitWithoutSaving();
         }
 
+        [TestCase(41815, AwardType.RSA)]
+        [TestCase(41825, AwardType.RSU)]
+        public void CancellationAfterAcceleration(int tc, AwardType awardType)
+        {
+            int numSharesGranted = 1000;
+            var awardDate = DateTime.Today.AddMonths(-15);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, TestData.VestingTemplateId.FourYear25, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease, awardDate, DateTime.Today);
+
+            var grantVestingSchedulePage = new GrantDetailsVestingSchedule(Driver, awardType, award.Id, SecuredPage).Load();
+            var modifyVestingScheduleModal = grantVestingSchedulePage.MaintenanceActions.ModifyVestingSchedule();
+            modifyVestingScheduleModal.AddRows(1);
+            modifyVestingScheduleModal.Segments[4].EnterVestDate(modifyVestingScheduleModal.Segments[3].VestDateAsDateTime);
+            modifyVestingScheduleModal.Segments[3].EnterVestDate(modifyVestingScheduleModal.Segments[2].VestDateAsDateTime);
+            modifyVestingScheduleModal.Segments[2].EnterVestDate(modifyVestingScheduleModal.Segments[1].VestDateAsDateTime);
+            modifyVestingScheduleModal.Segments[1].EnterVestDate(DateTime.Today);
+            modifyVestingScheduleModal.Segments[1].EnterShares(50);
+            modifyVestingScheduleModal.Segments[2].EnterShares(200);
+            modifyVestingScheduleModal.Save();
+
+            var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+            cancellationPage.EnterCancellationDate(DateTime.Today);
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled),
+                Is.EqualTo(new[] { false, false, true, true, true }));
+
+            cancellationPage.EnterCancellationDate(DateTime.Today.AddDays(-1));
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled),
+                Is.EqualTo(new[] { false, true, true, true, true }));
+        }
+
         public enum SharesVestedAtCancellation
         {
             None,
