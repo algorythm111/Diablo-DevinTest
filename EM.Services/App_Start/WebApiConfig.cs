@@ -54,6 +54,9 @@ namespace EM.Services
             // this will log all unhandled exceptions (does not handle them though)
             config.Filters.Add(new ExceptionLoggingFilter());
 
+            // this will log model errors (before passing the models to the controller)
+            config.Filters.Add(new ModelErrorLoggingFilter());
+
             // this will convert dates passed through url to utc
             config.ParameterBindingRules.Add(typeof(DateTime), des => new DateTimeParameterBinding(des));
             config.ParameterBindingRules.Add(typeof(DateTime?), des => new DateTimeParameterBinding(des));
