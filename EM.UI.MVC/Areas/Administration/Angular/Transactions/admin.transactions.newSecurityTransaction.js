@@ -164,8 +164,8 @@
             { field: 'equityHolderCompanyInfo.ownershipPercent', displayName: 'OWNERSHIP PERCENT', type: 'number', visible: false, name: 'equityHolderCompanyInfo.ownershipPercent' }
         ];
 
-        vm.dataPager = function (pageSize, pageNum, asOfdate) {
-            var promise = vm.transactionSvc.getSecurityOwners(pageNum, pageSize);
+        vm.dataPager = function (pageSize, pageNum, asOfDate, filters, sort) {
+            var promise = vm.transactionSvc.getSecurityOwners(pageNum, pageSize, asOfDate, filters, sort);
             return promise;
         }
 

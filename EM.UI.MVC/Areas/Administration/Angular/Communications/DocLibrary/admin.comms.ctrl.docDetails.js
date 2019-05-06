@@ -338,7 +338,7 @@
         ];
         
         function getParticipantsDataPager() {
-            return function (pageSize, pageNum, theDate) {
+            return function (pageSize, pageNum, theDate, filters) {
                 if (angular.isUndefined(theDate)) {
                     if (angular.isUndefined(me.asOfDate)) {
                         theDate = new Date();
@@ -347,6 +347,9 @@
                     }
                 }
                 var filterifiedObj = me.filterifySvc.filterify(me.pss);
+                for (var attrname in filters) {
+                    filterifiedObj[attrname] = filters[attrname];
+                }
                 var promise = me.docLibSvc.searchParticipants(pageSize, pageNum, theDate, JSON.stringify(filterifiedObj));
 
                 return promise;

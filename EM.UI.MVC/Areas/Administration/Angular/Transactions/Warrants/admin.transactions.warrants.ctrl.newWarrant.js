@@ -101,8 +101,8 @@
         ];
 
 
-        vm.dataPager = function (pageSize, pageNum, asOfdate) {
-            var promise = vm.transactionSvc.getSecurityOwners(pageNum, pageSize);
+        vm.dataPager = function (pageSize, pageNum, asOfDate, filters, sort) {
+            var promise = vm.transactionSvc.getSecurityOwners(pageNum, pageSize, asOfDate, filters, sort);
             return promise;
         }
         var securitiesOptionPromise = vm.transactionSvc.getSecurityList();
