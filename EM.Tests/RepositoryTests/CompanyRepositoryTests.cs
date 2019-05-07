@@ -115,25 +115,27 @@ namespace EM.Tests.RepositoryTests
         [Fact]
         public void UpdateCompany()
         {
+            var userId = SessionScaffolder.GetUserId("ENGR");
             int companyId = 153535;
             var company = CompanyRepository.GetCompanyById(companyId);
             var initialWs = company.WebAddress;
             company.WebAddress = "www.diablo.com";
 
-            var result = CompanyRepository.Update(company);
+            var result = CompanyRepository.Update(company, userId);
             company = CompanyRepository.GetCompanyById(companyId);
 
             Assert.NotEqual(initialWs, company.WebAddress);
             company.WebAddress = initialWs;
 
-            result = CompanyRepository.Update(company);
+            result = CompanyRepository.Update(company, userId);
         }
 
         [Fact]
         public void CreateCompany()
         {
+            var userId = SessionScaffolder.GetUserId("ENGR");
             Company company = CreateTestCompany();
-            var creationResult = CompanyRepository.Create(company);
+            var creationResult = CompanyRepository.Create(company, userId);
             Assert.True(creationResult.Successful);
 
             try

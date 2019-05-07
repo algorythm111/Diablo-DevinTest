@@ -17,8 +17,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         Address GetCompanyAddress(int companyId);
 
-        ISaveResult Create(Company company);
-        ISaveResult Update(Company company);
+        ISaveResult Create(Company company, int userId);
+        ISaveResult Update(Company company, int userId);
 
         ISaveResult Delete(int companyId);
         CompanyOptions GetCompanyOptions(int companyId, bool hasSeedCapitalSetup);

@@ -504,12 +504,12 @@ namespace EM.Entities.Repositories
             return new Address();
         }
 
-        public ISaveResult Create(Company company)
+        public ISaveResult Create(Company company, int userId)
         {
             var result = new SaveResult();
             try
             {
-                result = PersistCompany(company, true);
+                result = PersistCompany(company, userId, true);
             }
             catch (Exception ex)
             {
@@ -521,12 +521,12 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public ISaveResult Update(Company company)
+        public ISaveResult Update(Company company, int userId)
         {
             var result = new SaveResult();
             try
             {
-                result = PersistCompany(company, false);
+                result = PersistCompany(company, userId, false);
             }
             catch (Exception ex)
             {
@@ -709,7 +709,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
-        private SaveResult PersistCompany(Company company, bool createNew)
+        private SaveResult PersistCompany(Company company, int userId, bool createNew)
         {
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
@@ -824,33 +824,35 @@ namespace EM.Entities.Repositories
                 entity.MINIMUMNONSALEEXERCISESPREAD = company.FixExerciseSettings.NonSale_MinTransactionSpreadAmt;
                 entity.ALLOWSDSFIXELECTEDMKTCLOSED = company.FixExerciseSettings.AllowElectionSDSFixOrdersWhenExchClosed ? "Y" : "N";
                 entity.DEUPRECISION = company.DeuPrecision;
-                if (EntityAddedOrHasChanges<BS__EMS_COMPANY>(entity))
+                if (EntityAddedOrHasChanges(entity))
                 {
                     entity.LASTMODDATETIME = DateTime.Now;
+                    entity.LASTMODUSERID = userId;
                 }
                 // must save here before saving the contact to create the id for the FK
                 result.RecordsChanged += context.SaveChanges();
                 
                 decimal newContactId = 0;
-                UpdateContact(company.Id, company.PrimaryContactInfo, createNew, out newContactId);
+                UpdateContact(company.Id, company.PrimaryContactInfo, userId, createNew, out newContactId);
                 if (newContactId != 0)
                 {
                     entity.PRIMARYCONTACTID = newContactId;
                 }
-                if (EntityAddedOrHasChanges<BS__EMS_COMPANY>(entity))
+                if (EntityAddedOrHasChanges(entity))
                 {
                     entity.LASTMODDATETIME = DateTime.Now;
+                    entity.LASTMODUSERID = userId;
                 }
                 result.RecordsChanged += context.SaveChanges();
                 
-                UpdateCompanyExtended(company, createNew);
-                UpdateDateFormat(company, createNew);
-                UpdateCurrency(company);
+                UpdateCompanyExtended(company, userId, createNew);
+                UpdateDateFormat(company, userId, createNew);
+                UpdateCurrency(company, userId);
                 UpdateFtpProfile(company, createNew);
-                UpdateParticipantPortalMessage(company, createNew);
+                UpdateParticipantPortalMessage(company, userId, createNew);
                 UpdateUserDefinedLabels(company, createNew);
                 //UpdateBoxApiKey(company);
-                UpdateBrokerList(company);
+                UpdateBrokerList(company, userId);
 
 
                 try
@@ -1185,11 +1187,13 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region company object methods
+
         /// <summary>
         /// 
         /// </summary>
         /// <param name="company"></param>
-        private void UpdateBrokerList(Company company)
+        /// <param name="userId"></param>
+        private void UpdateBrokerList(Company company, int userId)
         {
             var companyIds = new List<decimal>();
             foreach (var cb in company.CompanyBrokers)
@@ -1236,11 +1240,12 @@ namespace EM.Entities.Repositories
                 entity.SUPPORTFIXSELLREMAININGFLAG = cb.SupportFixSellRemaining ? "Y" : "N";
                 entity.SUPPORTFIXSELLTOCOVERFLAG = cb.SupportFixSellToCover ? "Y" : "N";
 
-                UpdateBrokerRelations(entity.COMPANYBROKERID, cb);
+                UpdateBrokerRelations(entity.COMPANYBROKERID, cb, userId);
                 //UpdateLimitOrder(entity.COMPANYBROKERID, cb);
-                if (EntityAddedOrHasChanges<EMS_COMPANY_BROKER>(entity))
+                if (EntityAddedOrHasChanges(entity))
                 {
                     entity.LASTMODDATETIME = DateTime.Now;
+                    entity.LASTMODUSERID = userId;
                 }
                 companyIds.Add(entity.COMPANYBROKERID);
             }
@@ -1271,7 +1276,8 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyBrokerId"></param>
         /// <param name="companyBroker"></param>
-        private void UpdateBrokerRelations(decimal companyBrokerId, CompanyBrokerSettings companyBroker)
+        /// <param name="userId"></param>
+        private void UpdateBrokerRelations(decimal companyBrokerId, CompanyBrokerSettings companyBroker, int userId)
         {
             EMS_COMP_BROKER_REL_SETTING sect16;
             EMS_COMP_BROKER_REL_SETTING nonSect16;
@@ -1316,13 +1322,15 @@ namespace EM.Entities.Repositories
             nonSect16.CSRFACILITATESSDSEXERCISE = companyBroker.NonSection16BrokerSDS ? "Y" : "N";
             nonSect16.CSRFACILITATESNONSDSEXERCISE = companyBroker.NonSection16BrokerNonSDS ? "Y" : "N";
 
-            if (EntityAddedOrHasChanges<EMS_COMP_BROKER_REL_SETTING>(sect16))
+            if (EntityAddedOrHasChanges(sect16))
             {
                 sect16.LASTMODDATETIME = DateTime.Now;
+                sect16.LASTMODUSERID = userId;
             }
-            if (EntityAddedOrHasChanges<EMS_COMP_BROKER_REL_SETTING>(nonSect16))
+            if (EntityAddedOrHasChanges(nonSect16))
             {
                 nonSect16.LASTMODDATETIME = DateTime.Now;
+                nonSect16.LASTMODUSERID = userId;
             }
         }
 
@@ -1330,7 +1338,8 @@ namespace EM.Entities.Repositories
         /// Updates currency for company
         /// </summary>
         /// <param name="company"></param>
-        private void UpdateCurrency(Company company)
+        /// <param name="userId"></param>
+        private void UpdateCurrency(Company company, int userId)
         {
             BS__LOOKUP_VALUE entity;
             if (company.Currency != null)
@@ -1346,20 +1355,22 @@ namespace EM.Entities.Repositories
                     context.BS__LOOKUP_VALUES.Add(entity);
                 }
                 entity.VALUE = company.Currency;
-                if (EntityAddedOrHasChanges<BS__LOOKUP_VALUE>(entity))
+                if (EntityAddedOrHasChanges(entity))
                 {
                     entity.LASTMODDATETIME = DateTime.Now;
+                    entity.LASTMODUSERID = userId;
                 }
             }
             return;
         }
 
         /// <summary>
-        /// creates or updates lookup value table for dateformat for specified company
+        /// creates or updates lookup value table for date format for specified company
         /// </summary>
         /// <param name="company"></param>
+        /// <param name="userId"></param>
         /// <param name="createNew"></param>
-        private void UpdateDateFormat(Company company, bool createNew)
+        private void UpdateDateFormat(Company company, int userId, bool createNew)
         {
             var entity = context.BS__LOOKUP_VALUES.FirstOrDefault(lv => lv.COMPANYID == company.Id && lv.LOOKUPCATEGORYID == 25 && lv.VALUE == "DATE");
             if (entity == null)
@@ -1373,9 +1384,10 @@ namespace EM.Entities.Repositories
                 context.BS__LOOKUP_VALUES.Add(entity);
             }
             entity.DESCRIPTION = DateFormatTranslator.TranslateDateFormat(company.DateFormat);
-            if (EntityAddedOrHasChanges<BS__LOOKUP_VALUE>(entity))
+            if (EntityAddedOrHasChanges(entity))
             {
                 entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
             }
         }
 
@@ -1383,8 +1395,9 @@ namespace EM.Entities.Repositories
         /// Creates or updates Participant portal message for the current company
         /// </summary>
         /// <param name="company"></param>
+        /// <param name="userId"></param>
         /// <param name="createNew"></param>
-        private void UpdateParticipantPortalMessage(Company company, bool createNew)
+        private void UpdateParticipantPortalMessage(Company company, int userId, bool createNew)
         {
             if (company.ParticipantPortalConfiguration.ParticipantPortalMessage != null)
             {
@@ -1401,9 +1414,10 @@ namespace EM.Entities.Repositories
                 }
 
                 entity.MESSAGE = company.ParticipantPortalConfiguration.ParticipantPortalMessage ?? " ";
-                if (EntityAddedOrHasChanges<EMS_PARTICIPANT_HOME_PAGE_MSG>(entity))
+                if (EntityAddedOrHasChanges(entity))
                 {
                     entity.LASTMODDATETIME = DateTime.Now;
+                    entity.LASTMODUSERID = userId;
                 }
             }
         }
@@ -1511,13 +1525,14 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// Create or update Contact Info based on primarycontactinfo
+        /// Create or update Contact Info based on primary contact info
         /// </summary>
         /// <param name="contact"></param>
+        /// <param name="userId"></param>
         /// <param name="createNew"></param>
         /// <param name="companyId"></param>
         /// <param name="newContactId"></param>
-        private void UpdateContact(int companyId, ContactInfo contact, bool createNew, out decimal newContactId)
+        private void UpdateContact(int companyId, ContactInfo contact, int userId, bool createNew, out decimal newContactId)
         {
             newContactId = 0;
             BS__EMS_CONTACT_INFO entity = context.BS__EMS_CONTACT_INFO.FirstOrDefault(x => x.COMPANYID == companyId && x.CONTACTINFOID == contact.Id);
@@ -1542,17 +1557,20 @@ namespace EM.Entities.Repositories
             entity.STATE = contact.Address.State;
             entity.ZIPCODE = contact.Address.PostalCode;
 
-            if (EntityAddedOrHasChanges<BS__EMS_CONTACT_INFO>(entity))
+            if (EntityAddedOrHasChanges(entity))
             {
                 entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
             }
         }
+
         /// <summary>
         /// Creates or Updates Company Extended table based on received company object
         /// </summary>
         /// <param name="company"></param>
+        /// <param name="userId"></param>
         /// <param name="createNew"></param>
-        private void UpdateCompanyExtended(Company company, bool createNew)
+        private void UpdateCompanyExtended(Company company, int userId, bool createNew)
         {
             EMS_COMPANY_EXTENDED entity;
             if (createNew)
@@ -1571,7 +1589,7 @@ namespace EM.Entities.Repositories
                 entity = context.EMS_COMPANY_EXTENDED.FirstOrDefault(x => x.COMPANYID == company.Id);
                 if (entity == null)
                 {
-                    UpdateCompanyExtended(company, true);
+                    UpdateCompanyExtended(company, userId, true);
                     return;
                 }
             }
@@ -1747,9 +1765,10 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_SF_CONVERTED = pc.SFConverted ? "Y" : "N";
             entity.PPT_PC_SF_CONVERSIONDATE = pc.SFConversionDate ? "Y" : "N";
 
-            if (EntityAddedOrHasChanges<EMS_COMPANY_EXTENDED>(entity))
+            if (EntityAddedOrHasChanges(entity))
             {
                 entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
             }
         }
         /// <summary>

@@ -117,7 +117,7 @@ namespace EM.Services.Controllers
                 return CreateErrorResponse(errors);
             }
 
-            var result = _companyRepository.Create(company);
+            var result = _companyRepository.Create(company, SessionVars.UserID);
             return !result.Successful
                 ? CreateErrorResponse(result.Errors.ToList())
                 : Request.CreateResponseMessage(result);
@@ -151,7 +151,7 @@ namespace EM.Services.Controllers
                 return CreateErrorResponse(errors);
             }
 
-            var result = _companyRepository.Update(company);
+            var result = _companyRepository.Update(company, SessionVars.UserID);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();

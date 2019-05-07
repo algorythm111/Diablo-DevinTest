@@ -8,7 +8,6 @@ using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Plans.Enums;
 using EM.Entities;
-using EM.Entities.Companies;
 
 namespace EM.Tests.DataGeneration
 {
@@ -100,11 +99,11 @@ namespace EM.Tests.DataGeneration
             company.PrimaryContactInfo.Address.State = "AZ";
             company.PrimaryContactInfo.Address.PostalCode = "12345";
             company.SecondaryContactInfo = company.PrimaryContactInfo;
-            
 
-            var result = _companyRepo.Create(company);
+
+            var result = _companyRepo.Create(company, 0);
             company.Id = result.CreatedIds.First();
-            _companyRepo.Update(company);
+            _companyRepo.Update(company, 0);
 
             //var rolemap = new BS__EMS_COMPANY_ROLE();
             //rolemap.ROLEID = 22;
