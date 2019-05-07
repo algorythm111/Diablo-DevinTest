@@ -69,7 +69,7 @@
                     <div class="col-sm-3" ng-repeat="plan in ctrl.perfcycle.appliesToPlans track by $index">
                         <div class="form form-group">
                             <label class="control-label" for="appliesToPlans{{::$index}}">Plan {{$index + 1}}</label>
-                            <input type="text" id="appliesToPlans{{::$index}}" name="appliesToPlans{{::$index}}" class="form-control input-sm" ng-model="plan.value" readonly/>
+                            <input type="text" id="appliesToPlans{{::$index}}" name="appliesToPlans{{::$index}}" class="form-control input-sm" ng-model="plan" readonly/>
                         </div>
                     </div>
 

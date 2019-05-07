@@ -59,8 +59,13 @@
                 vm.perfcycle.cycleStartDate = new Date(vm.perfcycle.cycleStartDate);
                 vm.perfcycle.model = "Banking without Carry-Forward";
                 vm.perfcycle.cycleScheduleName = result.cycleScheduleName;
-                vm.perfcycle.appliesToPlans = gatewaySvc.propToArray(result.stockOptionPlans);
-
+                vm.perfcycle.appliesToPlans = [];
+                for (var prop in result.stockOptionPlans) {
+                    if (result.stockOptionPlans.hasOwnProperty(prop)) {
+                        vm.perfcycle.appliesToPlans.push(result.stockOptionPlans[prop]);
+                    }
+                }
+                
                 vm.isInitialized = true;
 
             });

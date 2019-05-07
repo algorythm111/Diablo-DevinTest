@@ -449,7 +449,7 @@
                         ];
                     }
                     else if (filter.filterType === "Checkbox") {
-                        filter.selectedFilterItems = criteriaFilterItems[0].value === "True";
+                        filter.selectedFilterItems = criteriaFilterItems[0] && criteriaFilterItems[0].value ? criteriaFilterItems[0].value.toLowerCase() === "true" : false;
                     }
                     else if (filter.filterType === "Text") {
                         filter.selectedFilterItems = criteriaFilterItems[0].value;
