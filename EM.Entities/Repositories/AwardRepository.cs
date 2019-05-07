@@ -272,6 +272,33 @@ namespace EM.Entities.Repositories
             return awards.FirstOrDefault();
         }
 
+        public ISaveResult UpdateDatePerformanceFactorApplied(BasicVestingSegment vestingSegment, int userId)
+        {
+            List<BasicVestingSegment> vestingSegments = new List<BasicVestingSegment>();
+            var result = new SaveResult();
+            try
+            {
+                var entity = context.BS__EMS_VESTING_SCHED_SEGMENTS
+                    .FirstOrDefault(a => a.VESTINGSCHEDULEID == vestingSegment.Id && a.SEGMENTID == vestingSegment.SegmentNumber 
+                    &&  a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(c => c.VESTINGSCHEDULEID == vestingSegment.Id).Max(b => b.ASOFDATE));
+                
+                if (entity != null)
+                {
+                    entity.DATEPERFORMANCEFACTORAPPLIED = vestingSegment.DatePerformanceFactorApplied?.Add(DateTime.Now.TimeOfDay);
+                    entity.LASTMODUSERID = userId;
+                    entity.LASTMODDATETIME = DateTime.Now;
+                }
+
+                context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Problem saving performance cycle segment - date performance factor applied." + ex.Message);
+                result.Errors.Add("Problem saving performance cycle segment.");
+            }
+            return result;
+        }
+
         public IRestrictedAward GetPerformanceRestrictedAwardForCancellation(int companyId, int awardId, DateTime cancellationDate)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -5756,6 +5783,12 @@ namespace EM.Entities.Repositories
                                     ? schedule.VestingSegments.Max(a => a.VestDate)
                                     : schedule.VestingSegments.Where(a => a.VestDate == segment.CycleEndDate)
                                         .Select(a => a.VestDate)
+                                        .FirstOrDefault();
+                                segment.DatePerformanceFactorApplied = performanceRestrictedAward.PerformanceAwardType ==
+                                                                       PerformanceAwardType.Banking
+                                    ? schedule.VestingSegments.Max(a => a.DatePerformanceFactorApplied)
+                                    : schedule.VestingSegments.Where(a => a.VestDate == segment.CycleEndDate)
+                                        .Select(a => a.DatePerformanceFactorApplied)
                                         .FirstOrDefault();
                             });
                         }

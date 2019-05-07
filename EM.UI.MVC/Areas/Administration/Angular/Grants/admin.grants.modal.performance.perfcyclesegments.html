@@ -1,0 +1,117 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Performance Cycle Segments</h3>
+    <div class="row">
+        <modal-alert class="borderless"></modal-alert>
+    </div>
+</div>
+<!--this is the modal that opens for performance cycle segments-->
+    <div class="card" ng-form="updatePerformanceCycleSegmentForm">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="control-label" for="ticker">CYCLE NUMBER</label>
+                        <input type="text" name="ticker" id="ticker" class="form-control input-sm" readonly ng-value="ctrl.pcs.cycleNumber" />
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="control-label" for="ticker">CYCLE BEGIN DATE</label>
+                        <input type="text" name="ticker" id="ticker" class="form-control input-sm" readonly ng-value="ctrl.pcs.cycleBeginDate" />
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="control-label" for="ticker">CYCLE END DATE</label>
+                        <input type="text" name="ticker" id="ticker" class="form-control input-sm" readonly ng-value="ctrl.pcs.cycleEndDate" />
+                    </div>
+                </div>
+                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB'">
+                    <div class="form-group">
+                        <label class="control-label" for="vestingDate">VESTING DATE</label>
+                        <input type="text" id="vestingDate" name="vestingDate" class="form-control input-sm" readonly ng-value="ctrl.pcs.vestDate" />
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="control-label" for="cycleLength">CYCLE LENGTH</label>
+                        <input type="text" id="cycleLength" name="cycleLength" class="form-control input-sm" readonly ng-value="ctrl.pcs.cycleLength" />
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="control-label" for="percentSharesGranted">% OF GRANTED SHARES</label>
+                        <input type="text" id="percentSharesGranted" name="percentSharesGranted" class="form-control input-sm" readonly ng-value="ctrl.pcs.percentSharesGranted" />
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="cycleTargetShares">CYCLE TARGET SHARES</label>
+                        <input type="text" id="cycleTargetShares" name="cycleTargetShares" class="form-control input-sm" readonly ng-value="ctrl.pcs.cycleTargetShares" />
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="cycleSharesCancelled">CYCLE SHARES CANCELLED</label>
+                        <input type="text" id="cycleSharesCancelled" name="cycleSharesCancelled" class="form-control input-sm" readonly ng-value="ctrl.pcs.cycleSharesCancelled" />
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="cycleIncrementalShares">CYCLE INCREMENTAL SHARES</label>
+                        <input type="text" id="cycleIncrementalShares" name="cycleIncrementalShares" class="form-control input-sm" readonly ng-value="ctrl.pcs.cycleIncrementalShares" />
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="bankedSharesForCycle">BANKED SHARES FOR CYCLE</label>
+                        <input type="text" id="bankedSharesForCycle" name="bankedSharesForCycle" class="form-control input-sm" readonly ng-value="ctrl.pcs.bankedSharesForCycle" />
+                    </div>
+                </div>
+                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB'">
+                    <div class="form form-group">
+                        <label class="control-label" for="deuCycleTargetShares">CYCLE TARGET DEUs</label>
+                        <input type="text" id="deuCycleTargetShares" name="deuCycleTargetShares" class="form-control input-sm" readonly ng-value="ctrl.pcs.deuCycleTargetShares" />
+                    </div>
+                </div>
+                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB'">
+                    <div class="form form-group">
+                        <label class="control-label" for="deuCycleSharesCancelled">CYCLE DEUs CANCELLED</label>
+                        <input type="text" id="deuCycleSharesCancelled" name="deuCycleSharesCancelled" class="form-control input-sm" readonly ng-value="ctrl.pcs.deuCycleSharesCancelled" />
+                    </div>
+                </div>
+                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB'">
+                    <div class="form form-group">
+                        <label class="control-label" for="deuCycleIncrementalShares">CYCLE INCREMENTAL DEUs</label>
+                        <input type="text" id="deuCycleIncrementalShares" name="deuCycleIncrementalShares" class="form-control input-sm" readonly ng-value="ctrl.pcs.deuCycleIncrementalShares" />
+                    </div>
+                </div>
+                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType == 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB'">
+                    <div class="form form-group">
+                        <label class="control-label" for="deuBankedSharesForCycle">BANKED DEUs FOR CYCLE</label>
+                        <input type="text" id="deuBankedSharesForCycle" name="deuBankedSharesForCycle" class="form-control input-sm" readonly ng-value="ctrl.pcs.deuBankedSharesForCycle" />
+                    </div>
+                </div>
+                <!--show date picker if vesting applied (we have a date), otherwise show the readonly textbox-->
+                <div class="col-sm-4" ng-if="ctrl.pcs.datePerformanceFactorApplied !== ''">
+                    <div class="form form-group">
+                        <label for="datePerformanceFactorApplied">DATE PERFORMANCE FACTOR APPLIED</label>
+                        <date-picker-input input-id="datePerformanceFactorApplied" input-name="datePerformanceFactorApplied" date-model="ctrl.pcs.datePerformanceFactorApplied"></date-picker-input>
+                    </div>
+                </div>
+                <div class="col-sm-4" ng-if="ctrl.pcs.datePerformanceFactorApplied === ''">
+                    <div class="form form-group">
+                        <label class="control-label" for="datePerformanceFactorApplied">DATE PERFORMANCE FACTOR APPLIED</label>
+                        <input type="text" id="datePerformanceFactorApplied" name="datePerformanceFactorApplied" class="form-control input-sm" readonly ng-value="ctrl.pcs.datePerformanceFactorApplied" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button class="btn btn-primary" type="button" ng-click="ctrl.saveAndClose()">
+            SAVE
+        </button>
+        <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">CANCEL</button>
+    </div>

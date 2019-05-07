@@ -21,6 +21,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
+using EM.Services.Mappings.FromDTO.Awards;
 using FluentValidation.Results;
 using Newtonsoft.Json;
 
@@ -2799,6 +2800,33 @@ namespace EM.Services.Controllers
             return ProcessResponse(result);
         }
 
+        #region Update vesting schedule
+
+        [HttpPut]
+        [Route("vestingschedules/dateperformancefactor/{vestingScheduleId:int}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateDatePerformanceFactorApplied(BasicVestingSegmentDTO basicVestingSegmentDTO, int vestingScheduleId)
+        {
+            BasicVestingSegment basicVestingSegment;
+            try
+            {
+                basicVestingSegment = Mapper.Map<BasicVestingSegment>(basicVestingSegmentDTO);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unable to map basic vesting segment DTO", ex);
+                var errResult = new SaveResult();
+                errResult.AddError("Error during saving due to invalid fields");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = basicVestingSegment.UpdateDatePerformanceFactorApplied(_awardRepository, _validationRepository, SessionVars.UserID);
+            return !result.Successful
+                ? CreateErrorResponse(result.Errors.ToList())
+                : Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        #endregion
 
         #endregion pnq vesting events
 

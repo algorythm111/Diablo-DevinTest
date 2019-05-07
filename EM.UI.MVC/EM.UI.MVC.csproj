@@ -344,6 +344,8 @@
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.tmpl.administration.html" />
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.tmpl.profile.html" />
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.modal.editNotification.html" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.performance.perfcyclesegments.html" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.perfCycleSegmentDetails.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.cancellationNotification.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.employmentRelationConfirmController.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.cancellationNotificaton.html" />

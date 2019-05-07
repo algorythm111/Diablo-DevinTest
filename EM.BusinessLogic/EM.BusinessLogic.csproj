@@ -156,6 +156,8 @@
     <Compile Include="Awards\StockOptionCancellation.cs" />
     <Compile Include="Awards\RestrictedAwardCancellation.cs" />
     <Compile Include="Awards\BaseCancellation.cs" />
+    <Compile Include="Awards\BasicVestingSegment.cs" />
+    <Compile Include="Awards\Validation\BasicVestingSegmentValidator.cs" />
     <Compile Include="Awards\Validation\CancellationSegmentValidator.cs" />
     <Compile Include="Awards\Validation\CancellationValidator.cs" />
     <Compile Include="Awards\Validation\DeuCancellationValidator.cs" />

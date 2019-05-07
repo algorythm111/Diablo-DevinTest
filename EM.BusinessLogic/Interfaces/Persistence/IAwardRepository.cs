@@ -26,6 +26,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IRestrictedAward GetRestrictedAward(int companyId, int awardId);
         List<IPerformanceRestrictedAward> GetPerformanceRestrictedAwards(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         IPerformanceRestrictedAward GetPerformanceRestrictedAward(int companyId, int awardId);
+        ISaveResult UpdateDatePerformanceFactorApplied(BasicVestingSegment vestingSegment, int userId);
         decimal GetOptionsSharesOutstandingOnDate(int companyId, decimal awardId, DateTime asOfDate);
         decimal GetAwardSharesOutstandingOnDate(int companyId, decimal awardId, DateTime asOfDate);
         List<IStockOption> GetStockOptionsForEquityHolder(int companyId, int equityHolderId);

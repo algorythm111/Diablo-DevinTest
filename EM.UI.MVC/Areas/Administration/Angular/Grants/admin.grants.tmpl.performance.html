@@ -132,10 +132,10 @@
                     <div class="row">
                         <p class="left-buffer">Performance Cycle Segments</p>
                         <div ng-if="ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB'">
-                            <grant-list options="ctrl.cycleGridOptionsWithDEU" customclass="grant-detail-column-wrap"></grant-list>
+                            <grant-list options="ctrl.cycleGridOptionsWithDEU" onclickfunc="ctrl.onClickPerfCycleSegment" customclass="grant-detail-column-wrap"></grant-list>
                         </div>
                         <div ng-if="ctrl.grantService.grant.awardType !== 'PSUM' && ctrl.grantService.grant.awardType !== 'PSUB' && ctrl.grantService.grant.awardType !== 'CPSUM' && ctrl.grantService.grant.awardType !== 'CPSUB'">
-                            <grant-list options="ctrl.cycleGridOptionsWithoutDEU" customclass="grant-detail-column-wrap"></grant-list>
+                            <grant-list options="ctrl.cycleGridOptionsWithoutDEU" onclickfunc="ctrl.onClickPerfCycleSegment" customclass="grant-detail-column-wrap"></grant-list>
                         </div>
                     </div>
 

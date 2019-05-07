@@ -1,35 +1,35 @@
 ﻿(function () {
     angular.module('admin.grants').controller('adminGrantsPerformanceController', ctrlFn);
 
-    ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$localStorage", "$timeout"];
-    function ctrlFn(grantService, grantValidationService, $scope, validationService, $localStorage, $timeout) {
-        var me = this;
-        me.grantService = grantService;
+    ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$localStorage", "$timeout", "uiAlertsService", "$uibModal"];
+    function ctrlFn(grantService, grantValidationService, $scope, validationService, $localStorage, $timeout, uiAlertsService, $uibModal) {
+        var vm = this;
+        vm.grantService = grantService;
         var precision = $localStorage.userProfileLocal.deuPrecision;
-        me.YNValues = [{ value: true, label: 'Yes' }, { value: false, label: 'No' }];
+        vm.YNValues = [{ value: true, label: 'Yes' }, { value: false, label: 'No' }];
 
         // accordion controls
 
-        me.performanceSection = { open: true };
-        me.toggleAllText = "Collapse All";
-        me.toggleAll = function () {
-            if (me.toggleAllText === "Collapse All") {
-                me.performanceSection.open = false;
-                me.toggleAllText = "Expand All";
+        vm.performanceSection = { open: true };
+        vm.toggleAllText = "Collapse All";
+        vm.toggleAll = function () {
+            if (vm.toggleAllText === "Collapse All") {
+                vm.performanceSection.open = false;
+                vm.toggleAllText = "Expand All";
             } else {
-                me.performanceSection.open = true;
-                me.toggleAllText = "Collapse All";
+                vm.performanceSection.open = true;
+                vm.toggleAllText = "Collapse All";
             }
         }
 
         // grid options
-        me.cycleGridOptionsWithDEU = {};
-        me.cycleGridOptionsWithoutDEU = {};
-        me.metricGridOptionsWithDEU = {};
-        me.metricGridOptionsWithoutDEU = {};
+        vm.cycleGridOptionsWithDEU = {};
+        vm.cycleGridOptionsWithoutDEU = {};
+        vm.metricGridOptionsWithDEU = {};
+        vm.metricGridOptionsWithoutDEU = {};
 
         // for cycle
-        me.cycleGridOptionsWithDEU.columnDefs = [
+        vm.cycleGridOptionsWithDEU.columnDefs = [
             {
                 field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-center', minWidth: 100
             },
@@ -71,10 +71,13 @@
             },
             {
                 field: "deuBankedSharesForCycle", displayName: "Banked DEUs for Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
+            },
+            {
+                field: "datePerformanceFactorApplied", displayName: "Date Performance Factor Applied", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "string", cellClass: 'grid-align-center', minWidth: 100
             }
         ];
 
-        me.cycleGridOptionsWithoutDEU.columnDefs = [
+        vm.cycleGridOptionsWithoutDEU.columnDefs = [
             {
                 field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', type: "number", minWidth: 100
             },
@@ -101,11 +104,14 @@
             },
             {
                 field: "bankedSharesForCycle", displayName: "Banked Shares For Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+            },
+            {
+                field: "datePerformanceFactorApplied", displayName: "Date Performance Factor Applied", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "string", cellClass: 'grid-align-center', minWidth: 100
             }
         ];
 
         // For Metric
-        me.metricGridOptionsWithDEU.columnDefs = [
+        vm.metricGridOptionsWithDEU.columnDefs = [
             {
                 field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-center', minWidth: 100
             },
@@ -150,7 +156,7 @@
             }
         ];
 
-        me.metricGridOptionsWithoutDEU.columnDefs = [
+        vm.metricGridOptionsWithoutDEU.columnDefs = [
             {
                 field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-center', minWidth: 100
             },
@@ -186,14 +192,14 @@
             }
         ];
 
-        me.expandBody = function () {
-            if (me.performanceSection.open) {
-                me.toggleAllText = "Collapse All";
+        vm.expandBody = function () {
+            if (vm.performanceSection.open) {
+                vm.toggleAllText = "Collapse All";
                 $scope.$emit("expandPerformanceBody");
             } else {
-                me.performanceSection.open = true;
+                vm.performanceSection.open = true;
                 $timeout(function() {
-                        me.expandBody();
+                        vm.expandBody();
                     },
                     800);
             }
@@ -209,11 +215,11 @@
         function adjustDataForProfile() {
 
             // building cycle metric objects all at once
-            if (me.grantService.grant.awardType) { // do not do anything if data is not ready
-                var cycleSegments = me.grantService.grant.performanceCycleSegments;
+            if (vm.grantService.grant.awardType) { // do not do anything if data is not ready
+                var cycleSegments = vm.grantService.grant.performanceCycleSegments;
                 if (cycleSegments) {
                     var metricSegments = [];
-                    var vestingStartDate = me.grantService.grant.vestingStartDate;
+                    var vestingStartDate = vm.grantService.grant.vestingStartDate;
 
                     cycleSegments.forEach(function (cycleSegment) {
 
@@ -238,11 +244,11 @@
                             metricSegments.push(tempMetricSegment);
                         });
                     });
-                    me.cycleGridOptionsWithDEU.data = cycleSegments;
-                    me.cycleGridOptionsWithoutDEU.data = cycleSegments;
+                    vm.cycleGridOptionsWithDEU.data = cycleSegments;
+                    vm.cycleGridOptionsWithoutDEU.data = cycleSegments;
 
-                    me.metricGridOptionsWithDEU.data = metricSegments;
-                    me.metricGridOptionsWithoutDEU.data = metricSegments;
+                    vm.metricGridOptionsWithDEU.data = metricSegments;
+                    vm.metricGridOptionsWithoutDEU.data = metricSegments;
                 }
             }
 
@@ -250,6 +256,70 @@
 
         // calling this function for the case we switch to Performance tab
         adjustDataForProfile();
+
+        // update performance cycle segment detail changes
+        vm.saveDetailChanges = function (rowEntity) {
+            uiAlertsService.clearAlerts();
+            uiAlertsService.createSavingAlert();
+            var asOfDate;
+            vm.grantService.grant.vestingSchedules.forEach(function(item) {
+                //get the latest asOfDate
+                if (!asOfDate) {
+                    asOfDate = item.vestingStart;
+                } else if (asOfDate < item.vestingStart) {
+                    asOfDate = item.vestingStart;
+                }
+            });
+            var detail = {
+                    asOfDate: asOfDate,
+                    segmentNumber: rowEntity.cycleNumber,
+                    datePerformanceFactorApplied: new Date(rowEntity.datePerformanceFactorApplied),
+                    vestDate: rowEntity.vestDate,
+                    id: vm.grantService.grant.vestingScheduleId
+            };
+            var savePromise = vm.grantService.updateVestingSchedPromise(detail, vm.grantService.grant.vestingScheduleId);
+            savePromise.then(function (result) {
+                if (result.successful) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createSavedAlert();
+                }
+                window.location.reload(true);
+            });
+            savePromise.catch(function (err) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
+                vm.isInitialized = true;
+            });
+        };
+
+        // this is where performance cycle segments opens the detail modal
+        vm.onClickPerfCycleSegment = function (rowEntity) {
+            uiAlertsService.clearAlerts();
+
+            if (rowEntity &&
+                rowEntity.companyName === "Total" &&
+                rowEntity.number === null &&
+                rowEntity.tickerSymbol === null) {
+                return;
+            }
+            var perfCycleSegment = window.angular.copy(rowEntity);
+            var modalPromise = $uibModal.open({
+                templateUrl:
+                    "/em/Areas/Administration/Angular/Grants/admin.grants.modal.performance.perfcyclesegments.html",
+                controller: "adminGrantsPerfCycleSegmentDetailsController",
+                controllerAs: 'ctrl',
+                size: 'lg',
+                resolve: {
+                    perfCycleSegment: function () {
+                        return perfCycleSegment;
+                    }
+                }
+            });
+            modalPromise.result.then(function (perfCycleSegment) {
+                vm.isInitialized = false;
+                vm.saveDetailChanges(perfCycleSegment);
+            });
+        };
 
         // calling this function for the case we refresh the page whille we are in Performance tab
         $scope.$on('grantDataReady', function () {
@@ -271,9 +341,6 @@
         $scope.$on('manualValidation', function () {
             validationService.setFormDirty($scope.detailForm.performanceForm);
         });
-
-       
-
     }
 
 })();

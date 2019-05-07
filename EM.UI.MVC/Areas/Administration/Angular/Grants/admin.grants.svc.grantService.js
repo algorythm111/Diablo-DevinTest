@@ -3,160 +3,160 @@
 
     svcFn.$inject = ["grantGateway", "gatewaySvc", "$q"];
     function svcFn(grantGateway, gatewaySvc, $q) {
-        var me = this;
-        me.grant = {};
-        me.grantId = 0;
-        me.isInitialized = { intialized: false };
-        me.isAward = false;
-        me.isPerformanceAward = false;
-        me.isOption = false;
-        me.isPerformanceOption = false;
-        me.assignAwardType = setAwardType;
-        me.initialize = initFn;
-        me.loadOptions = initOptionsFn;
-        me.isLoadingDetails = true;
-        me.isLoadingGrid = { active: true };
-        me.awardOptions = {
+        var vm = this;
+        vm.grant = {};
+        vm.grantId = 0;
+        vm.isInitialized = { intialized: false };
+        vm.isAward = false;
+        vm.isPerformanceAward = false;
+        vm.isOption = false;
+        vm.isPerformanceOption = false;
+        vm.assignAwardType = setAwardType;
+        vm.initialize = initFn;
+        vm.loadOptions = initOptionsFn;
+        vm.isLoadingDetails = true;
+        vm.isLoadingGrid = { active: true };
+        vm.awardOptions = {
             plans: [], vestingTemplates: [], singleSegmentVestingTemplates: [], grantPackageCodes: [], performanceSchedules: [],
             awardLabels: [], grantTypes: [], grantActionSetup: [], performanceTypes: [], RSEventTypes: [],
             performanceEventTypes: [], divEquivalentConfigs: []
         };
-        me.grantPackageModels = {};
-        me.retirementEligibilityDateHolder = null;
+        vm.grantPackageModels = {};
+        vm.retirementEligibilityDateHolder = null;
 
         //setting fixed options
-        me.awardOptions.grantTypes = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "CRSU", "PSS", "PSU", "CPSU", "PNQ"];
-        me.awardOptions.grantActionSetup = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required", "Acceptance Enforced"];
-        me.awardOptions.specialInstructions = ["None", "Bypass", "No Reporting", "Special Process"];
-        me.awardOptions.performanceTreatmentTypes = ["Market", "Performance"];
-        me.awardOptions.cancellationReasons = ["Termination", "Performance", "Expiration", "Modification"];
-        me.awardOptions.terminationActions = ["Forfeit", "Accelerate", "Continue Vest"];
-        me.awardOptions.performanceAwardTypes = ["Multiplier", "Banking"];
-        me.awardOptions.isoddSources = ["At Exercise (SDS)", "At Exercise (WHTC)", "At Exercise (SDS/WHTC)", "Sale", "Gift", "Other"];
+        vm.awardOptions.grantTypes = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "CRSU", "PSS", "PSU", "CPSU", "PNQ"];
+        vm.awardOptions.grantActionSetup = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required", "Acceptance Enforced"];
+        vm.awardOptions.specialInstructions = ["None", "Bypass", "No Reporting", "Special Process"];
+        vm.awardOptions.performanceTreatmentTypes = ["Market", "Performance"];
+        vm.awardOptions.cancellationReasons = ["Termination", "Performance", "Expiration", "Modification"];
+        vm.awardOptions.terminationActions = ["Forfeit", "Accelerate", "Continue Vest"];
+        vm.awardOptions.performanceAwardTypes = ["Multiplier", "Banking"];
+        vm.awardOptions.isoddSources = ["At Exercise (SDS)", "At Exercise (WHTC)", "At Exercise (SDS/WHTC)", "Sale", "Gift", "Other"];
 
-        me.schedule = {};
+        vm.schedule = {};
 
         // new grant variables
-        me.totalAvailableRows = 0;
-        me.currentDisplayedRows = [];
-        me.preselectedGrantees = { rows: [] };
-        me.isGranteeListTouched = false;
+        vm.totalAvailableRows = 0;
+        vm.currentDisplayedRows = [];
+        vm.preselectedGrantees = { rows: [] };
+        vm.isGranteeListTouched = false;
         // entry point init
         createDefaultGrant();
 
         // get participant list
-        me.getParticipantList = function (pageSize, pageNum, asOfDate, filters, sort) {
+        vm.getParticipantList = function (pageSize, pageNum, asOfDate, filters, sort) {
             var participantListPromise = grantGateway.getParticipantListPromise(pageSize, pageNum, asOfDate, filters, sort);
             return participantListPromise;
         }
 
-        me.getResidenceAddressHistory = function (equityHolderId) {
+        vm.getResidenceAddressHistory = function (equityHolderId) {
             var getPromise = grantGateway.getResidenceAddressHistory(equityHolderId);
             return getPromise;
         }
 
         // get performance cycle list 
-        me.getPerfcycleParameters = function () {
+        vm.getPerfcycleParameters = function () {
             var getPromise = grantGateway.getPerfcycleParameters();
             return getPromise;
         }
 
-        me.getDocuments = function (grantPackageCodeId) {
+        vm.getDocuments = function (grantPackageCodeId) {
             var getPromise = grantGateway.getDocuments(grantPackageCodeId);
             return getPromise;
         }
 
-        me.getDocumentFile = function (documentId, viewGrantPackage, grantId, grantType) {
+        vm.getDocumentFile = function (documentId, viewGrantPackage, grantId, grantType) {
             var getPromise = grantGateway.getDocumentFile(documentId, viewGrantPackage, grantId, grantType);
             return getPromise;
         }
 
-        me.initializeForNewGrant = function () {
+        vm.initializeForNewGrant = function () {
             initOptionsFn();
             createDefaultGrant();
             //set the following properties to empty for required field validations
-            me.grant.planId = "";
-            me.grant.vestingTemplateId = "";
+            vm.grant.planId = "";
+            vm.grant.vestingTemplateId = "";
         };
 
-        me.initForRSViewProcessEvents = function () {
-            me.isInitialized.intialized = false;
+        vm.initForRSViewProcessEvents = function () {
+            vm.isInitialized.intialized = false;
 
-            me.processAward = {};
+            vm.processAward = {};
 
             var getOptionPromise = grantGateway.getEventOptionsForRS();
             getOptionPromise.then(function (result) {
                 var eventItems = gatewaySvc.propToArray(result.eventTypes);
                 eventItems.forEach(function (item) {
                     item.id = item.id;
-                    me.awardOptions.RSEventTypes.push(item);
+                    vm.awardOptions.RSEventTypes.push(item);
                 });
 
-                me.isInitialized.intialized = true;
+                vm.isInitialized.intialized = true;
 
             });
         }
 
-        me.initForPerformanceEvents = function () {
-            me.isInitialized.intialized = false;
+        vm.initForPerformanceEvents = function () {
+            vm.isInitialized.intialized = false;
 
-            me.processPerformanceAward = {};
-            me.selectedEventType = "";
-            me.selectedModel = null;
-            me.performanceFactor = null;
+            vm.processPerformanceAward = {};
+            vm.selectedEventType = "";
+            vm.selectedModel = null;
+            vm.performanceFactor = null;
 
-            me.processPerfAwardFilters = {};
+            vm.processPerfAwardFilters = {};
 
             // for Performance NQ Vesting (1), vest with release (2), vest with deferral (3), CPSU Payout with Release 
-            me.vestBeginDate = new Date("1/1/1990");
-            me.vestEndDate = new Date();
+            vm.vestBeginDate = new Date("1/1/1990");
+            vm.vestEndDate = new Date();
             
             // for Performance Banking (0), vest with deferral, vest with release, CPSU Payout with Release (4), deferred release (5)
-            me.grantTypes = "";
+            vm.grantTypes = "";
 
             // for Performance Banking
-            me.beginDate = new Date("1/1/1990");
-            me.endDate = new Date();
+            vm.beginDate = new Date("1/1/1990");
+            vm.endDate = new Date();
 
             // for performance view records
-            me.perfGrantNumber = null;
+            vm.perfGrantNumber = null;
 
             var getOptionPromise = grantGateway.getEventTypesForPerf();
             getOptionPromise.then(function (result) {
                 var eventItems = gatewaySvc.propToArray(result.eventTypes);
                 eventItems.forEach(function (item) {
                     item.id = Number(item.id);
-                    me.awardOptions.performanceEventTypes.push(item);
+                    vm.awardOptions.performanceEventTypes.push(item);
                 });
 
                 var modelItems = gatewaySvc.propToArray(result.performanceModel);
-                me.awardOptions.performanceAwardTypes = [];
+                vm.awardOptions.performanceAwardTypes = [];
                 modelItems.forEach(function (item) {
                     item.id = Number(item.id);
-                    me.awardOptions.performanceAwardTypes.push(item);
+                    vm.awardOptions.performanceAwardTypes.push(item);
                 });
 
-                me.isInitialized.intialized = true;
+                vm.isInitialized.intialized = true;
 
             });
         }
 
-        me.getAwardSharesOutstanding = function (awardId, asOfDate) {
+        vm.getAwardSharesOutstanding = function (awardId, asOfDate) {
             var sharesOutstandingPromise = grantGateway.getAwardSharesOutstanding(awardId, asOfDate);
             return sharesOutstandingPromise;
         };
 
-        me.getOptionsSharesOutstanding = function (awardId, asOfDate) {
+        vm.getOptionsSharesOutstanding = function (awardId, asOfDate) {
             var sharesOutstandingPromise = grantGateway.getOptionsSharesOutstanding(awardId, asOfDate);
             return sharesOutstandingPromise;
         };
 
-        me.getMarketPrice = function (asOfDate, stockOptionPlanId, grantType) {
+        vm.getMarketPrice = function (asOfDate, stockOptionPlanId, grantType) {
             var marketPricePromise = grantGateway.getMarketPrice(asOfDate, stockOptionPlanId, grantType);
             return marketPricePromise;
         };
 
-        me.getPlan = function (planId) {
+        vm.getPlan = function (planId) {
             var getPromise = grantGateway.getPlan(planId);
             return getPromise;
         }
@@ -166,31 +166,31 @@
             var optionsPromise = grantGateway.getAwardOptions();
             optionsPromise.then(function (result) {
 
-                me.awardOptions.plans = [];
-                me.awardOptions.vestingTemplates = [];
-                me.awardOptions.singleSegmentVestingTemplates = [];
-                me.awardOptions.nonBankingVestingTemplates = []; // vesting templates for cancel/replace grant page, for non-banking performance grant type 
-                me.awardOptions.grantPackageCodes = [];
-                me.awardOptions.performanceSchedules = [];
-                me.awardOptions.cancelReplacePerformanceSchedules = []; // used to store the performance schedules for cancel/replace 
-                me.awardOptions.awardLabels = [];
+                vm.awardOptions.plans = [];
+                vm.awardOptions.vestingTemplates = [];
+                vm.awardOptions.singleSegmentVestingTemplates = [];
+                vm.awardOptions.nonBankingVestingTemplates = []; // vesting templates for cancel/replace grant page, for non-banking performance grant type 
+                vm.awardOptions.grantPackageCodes = [];
+                vm.awardOptions.performanceSchedules = [];
+                vm.awardOptions.cancelReplacePerformanceSchedules = []; // used to store the performance schedules for cancel/replace 
+                vm.awardOptions.awardLabels = [];
 
                 var planItems = gatewaySvc.propToArray(result.plans);
                 planItems.forEach(function (item) {
                     item.id = parseInt(item.id);
-                    me.awardOptions.plans.push(item);
+                    vm.awardOptions.plans.push(item);
                 });
-                me.awardOptions.vestingTemplates = result.vestingTemplates;
+                vm.awardOptions.vestingTemplates = result.vestingTemplates;
 
                 // this will be overridden by singleSegmentVestingTemplates if performance grant type is banking, so deep copy it.
-                me.awardOptions.nonBankingVestingTemplates = angular.copy(result.vestingTemplates);
+                vm.awardOptions.nonBankingVestingTemplates = angular.copy(result.vestingTemplates);
 
-                me.awardOptions.vestingTemplates.forEach(function (template) {
+                vm.awardOptions.vestingTemplates.forEach(function (template) {
 
                     if (template.vestingTemplateSegments &&
                         template.vestingTemplateSegments.length === 1 &&
                         template.vestingTemplateSegments[0].vestFrequency === 'Once at End') {
-                        me.awardOptions.singleSegmentVestingTemplates.push(template);
+                        vm.awardOptions.singleSegmentVestingTemplates.push(template);
                     }
                 });
 
@@ -199,96 +199,106 @@
                 gpcItems = _.sortBy(gpcItems, 'value');
                 gpcItems.forEach(function (item) {
                     item.id = parseInt(item.id);
-                    me.awardOptions.grantPackageCodes.push(item);
+                    vm.awardOptions.grantPackageCodes.push(item);
                 });
                 var perfItems = result.performanceSchedules;
                 perfItems.forEach(function (item) {
                     item.id = parseInt(item.id);
                     item.value = item.cycleScheduleName;
-                    me.awardOptions.performanceSchedules.push(item);
+                    vm.awardOptions.performanceSchedules.push(item);
                 });
 
-                me.awardOptions.cancelReplacePerformanceSchedules = angular.copy(me.awardOptions.performanceSchedules);
-                me.awardOptions.awardLabels = result.awardLabels;
-                me.isLoadingDetails = false;
+                vm.awardOptions.cancelReplacePerformanceSchedules = angular.copy(vm.awardOptions.performanceSchedules);
+                vm.awardOptions.awardLabels = result.awardLabels;
+                vm.isLoadingDetails = false;
             });
             return optionsPromise;
         }
 
         function initFn() {
 
-            if (me.isInitialized.initialized === true) {
+            if (vm.isInitialized.initialized === true) {
                 return null;
             }
 
             initOptionsFn();
             var dataPromises = {};
-            if (me.isPerformanceAward) {
+            if (vm.isPerformanceAward) {
 
-                dataPromises.grant = grantGateway.getPerformanceAward(me.grantId);
-                dataPromises.taxableEvents = grantGateway.getTaxableEvents(me.grantId);
-                dataPromises.securityTransactions = grantGateway.getSecurityTransactions(me.grantId);
-                dataPromises.dividendEquivalents = grantGateway.getDividendEquivalents(me.grantId);
+                dataPromises.grant = grantGateway.getPerformanceAward(vm.grantId);
+                dataPromises.taxableEvents = grantGateway.getTaxableEvents(vm.grantId);
+                dataPromises.securityTransactions = grantGateway.getSecurityTransactions(vm.grantId);
+                dataPromises.dividendEquivalents = grantGateway.getDividendEquivalents(vm.grantId);
 
-            } else if (me.isAward) {
+            } else if (vm.isAward) {
 
-                dataPromises.grant = grantGateway.getAward(me.grantId);
-                dataPromises.taxableEvents = grantGateway.getTaxableEvents(me.grantId);
-                dataPromises.securityTransactions = grantGateway.getSecurityTransactions(me.grantId);
-                dataPromises.dividendEquivalents = grantGateway.getDividendEquivalents(me.grantId);
+                dataPromises.grant = grantGateway.getAward(vm.grantId);
+                dataPromises.taxableEvents = grantGateway.getTaxableEvents(vm.grantId);
+                dataPromises.securityTransactions = grantGateway.getSecurityTransactions(vm.grantId);
+                dataPromises.dividendEquivalents = grantGateway.getDividendEquivalents(vm.grantId);
 
-            } else if (me.isPerformanceOption) {
+            } else if (vm.isPerformanceOption) {
 
-                dataPromises.grant = grantGateway.getPerformanceGrant(me.grantId);
-                dataPromises.exercises = grantGateway.getExercises(me.grantId);
+                dataPromises.grant = grantGateway.getPerformanceGrant(vm.grantId);
+                dataPromises.exercises = grantGateway.getExercises(vm.grantId);
 
-            } else if (me.isOption) {
+            } else if (vm.isOption) {
 
-                dataPromises.grant = grantGateway.getGrant(me.grantId);
-                dataPromises.exercises = grantGateway.getExercises(me.grantId);
-                dataPromises.isodds = grantGateway.getISODDs(me.grantId);
+                dataPromises.grant = grantGateway.getGrant(vm.grantId);
+                dataPromises.exercises = grantGateway.getExercises(vm.grantId);
+                dataPromises.isodds = grantGateway.getISODDs(vm.grantId);
 
             } else {
                 // default empty object
                 createDefaultGrant();
-                me.isInitialized.initialized = true;
+                vm.isInitialized.initialized = true;
                 return null;
             }
 
             $q.all(dataPromises).then(function (results) {
 
                 // store grant
-                me.grant = results.grant;
-                me.grant.cancellations.forEach(function (item) {
+                vm.grant = results.grant;
+                vm.grant.cancellations.forEach(function (item) {
                     item.cancellationDate = new Date(item.cancellationDate);
                     item.systemEntryDate = new Date(item.systemEntryDate);
                     item.effectiveDate = new Date(item.effectiveDate);
                 });
-                me.grant.accountingCreateDate = new Date(me.grant.accountingCreateDate);
-                me.grant.grantDate = new Date(me.grant.grantDate);
-                if (me.grant.grantActionStatusChangedByDate) {
-                    me.grant.grantActionStatusChangedByDate = moment(new Date(me.grant.grantActionStatusChangedByDate)).format('MM/DD/YYYY h:mm a');
+                if (vm.grant.performanceCycleSegments) {
+                    vm.grant.performanceCycleSegments.forEach(function (item) {
+                        if (item.datePerformanceFactorApplied) {
+                            item.datePerformanceFactorApplied = moment(new Date(item.datePerformanceFactorApplied)).format('MM/DD/YYYY');
+                        } else {
+                            item.datePerformanceFactorApplied = "";
+                        }
+
+                    });
                 }
-                if (me.grant.grantActionDate) {
-                    me.grant.grantActionDate = new Date(me.grant.grantActionDate);
+                vm.grant.accountingCreateDate = new Date(vm.grant.accountingCreateDate);
+                vm.grant.grantDate = new Date(vm.grant.grantDate);
+                if (vm.grant.grantActionStatusChangedByDate) {
+                    vm.grant.grantActionStatusChangedByDate = moment(new Date(vm.grant.grantActionStatusChangedByDate)).format('MM/DD/YYYY h:mm a');
                 }
-                if (me.grant.exerciseExpirationDate) {
-                    me.grant.exerciseExpirationDate = new Date(me.grant.exerciseExpirationDate);
+                if (vm.grant.grantActionDate) {
+                    vm.grant.grantActionDate = new Date(vm.grant.grantActionDate);
                 }
-                if (!me.grant.dividendEquivalentType) {
-                    me.grant.dividendEquivalentType = 'N/A';
+                if (vm.grant.exerciseExpirationDate) {
+                    vm.grant.exerciseExpirationDate = new Date(vm.grant.exerciseExpirationDate);
+                }
+                if (!vm.grant.dividendEquivalentType) {
+                    vm.grant.dividendEquivalentType = 'N/A';
                 }
 
-                if (['CPSU', 'CPSUM', 'CPSUB', 'CRSU', 'PSU', 'PSUM', 'PSUB', 'RSU'].indexOf(me.grant.awardType) >= 0) {
-                    var promise = grantGateway.getDividendEquivalentOptions(me.grant.planId);
+                if (['CPSU', 'CPSUM', 'CPSUB', 'CRSU', 'PSU', 'PSUM', 'PSUB', 'RSU'].indexOf(vm.grant.awardType) >= 0) {
+                    var promise = grantGateway.getDividendEquivalentOptions(vm.grant.planId);
                     promise.then(function(divConfig) {
                         var awardType;
-                        if (me.grant.awardType === 'CPSUM' || me.grant.awardType === 'CPSUB') {
+                        if (vm.grant.awardType === 'CPSUM' || vm.grant.awardType === 'CPSUB') {
                             awardType = 'CPSU';
-                        } else if (me.grant.awardType === 'PSUM' || me.grant.awardType === 'PSUB') {
+                        } else if (vm.grant.awardType === 'PSUM' || vm.grant.awardType === 'PSUB') {
                             awardType = 'PSU';
                         } else {
-                            awardType = me.grant.awardType;
+                            awardType = vm.grant.awardType;
                         }
                         var planDivEquiSetting = _.find(divConfig.data,
                             function(item) { return item.awardType === awardType; });
@@ -296,24 +306,24 @@
                             var divOptions = [];
                             if (planDivEquiSetting.dividendEquivalentType === 'N/A') {
                                 divOptions.push('N/A');
-                                if (me.grant.dividendEquivalentType !== planDivEquiSetting.dividendEquivalentType) {
-                                    divOptions.push(me.grant.dividendEquivalentType);
+                                if (vm.grant.dividendEquivalentType !== planDivEquiSetting.dividendEquivalentType) {
+                                    divOptions.push(vm.grant.dividendEquivalentType);
                                 }
                             } else if (planDivEquiSetting.dividendEquivalentType === 'Cash') {
                                 divOptions.push('N/A');
-                                if (me.grant.dividendEquivalentType === 'Either Cash Or Stock') {
+                                if (vm.grant.dividendEquivalentType === 'Either Cash Or Stock') {
                                     divOptions.push('Either Cash Or Stock');
                                 }
                                 divOptions.push('Cash');
-                                if (me.grant.dividendEquivalentType === 'Stock') {
+                                if (vm.grant.dividendEquivalentType === 'Stock') {
                                     divOptions.push('Stock');
                                 }
                             } else if (planDivEquiSetting.dividendEquivalentType === 'Stock') {
                                 divOptions.push('N/A');
-                                if (me.grant.dividendEquivalentType === 'Either Cash Or Stock') {
+                                if (vm.grant.dividendEquivalentType === 'Either Cash Or Stock') {
                                     divOptions.push('Either Cash Or Stock');
                                 }
-                                if (me.grant.dividendEquivalentType === 'Cash') {
+                                if (vm.grant.dividendEquivalentType === 'Cash') {
                                     divOptions.push('Cash');
                                 }
                                 divOptions.push('Stock');
@@ -324,22 +334,22 @@
                                 divOptions.push('Stock');
                             }
 
-                            me.awardOptions.divEquivalentConfigs = divOptions;
+                            vm.awardOptions.divEquivalentConfigs = divOptions;
                         }
                     });
                 } else {
-                    me.awardOptions.divEquivalentConfigs = [];
-                    me.awardOptions.divEquivalentConfigs.push('N/A');
+                    vm.awardOptions.divEquivalentConfigs = [];
+                    vm.awardOptions.divEquivalentConfigs.push('N/A');
                 }
 
                 // If there are no grant code labels then defines the default labels 
-                if (me.grant.grantCodes) {
+                if (vm.grant.grantCodes) {
                     var grantCodes = [];
                     for (var i = 1; i <= 10; i++) {
                         var grantItem = null;
-                        for (var k = 0; k < me.grant.grantCodes.length; k++) {
-                            if (me.grant.grantCodes[k].objectKey && me.grant.grantCodes[k].objectKey.indexOf("GRANTCODE" + i) > -1) {
-                                grantItem = me.grant.grantCodes[k];
+                        for (var k = 0; k < vm.grant.grantCodes.length; k++) {
+                            if (vm.grant.grantCodes[k].objectKey && vm.grant.grantCodes[k].objectKey.indexOf("GRANTCODE" + i) > -1) {
+                                grantItem = vm.grant.grantCodes[k];
                                 break;
                             }
                         }
@@ -348,83 +358,83 @@
                         }
                         grantCodes.push(grantItem);
                     }
-                    me.grant.grantCodes = grantCodes;
+                    vm.grant.grantCodes = grantCodes;
                 }
 
-                if (me.grant.optionExpirationDate) {
-                    me.grant.optionExpirationDate = new Date(me.grant.optionExpirationDate);
+                if (vm.grant.optionExpirationDate) {
+                    vm.grant.optionExpirationDate = new Date(vm.grant.optionExpirationDate);
                 }
-                if (me.grant.systemEntryDate) {
-                    me.grant.systemEntryDate = new Date(me.grant.systemEntryDate);
+                if (vm.grant.systemEntryDate) {
+                    vm.grant.systemEntryDate = new Date(vm.grant.systemEntryDate);
                 }
-                if (me.grant.vestingStartDate) {
-                    me.grant.vestingStartDate = new Date(me.grant.vestingStartDate);
+                if (vm.grant.vestingStartDate) {
+                    vm.grant.vestingStartDate = new Date(vm.grant.vestingStartDate);
                 }
-                if (me.grant.filingDate83b) {
-                    me.grant.filingDate83b = new Date(me.grant.filingDate83b);
+                if (vm.grant.filingDate83b) {
+                    vm.grant.filingDate83b = new Date(vm.grant.filingDate83b);
                 }
-                if (me.grant.retirementEligibilityDate) {
-                    //me.retirementEligibilityDateHolder = angular.copy(new Date(me.grant.retirementEligibilityDate));
-                    me.grant.retirementEligibilityDate = new Date(me.grant.retirementEligibilityDate);
+                if (vm.grant.retirementEligibilityDate) {
+                    //vm.retirementEligibilityDateHolder = angular.copy(new Date(vm.grant.retirementEligibilityDate));
+                    vm.grant.retirementEligibilityDate = new Date(vm.grant.retirementEligibilityDate);
                 }
-                //} else if (me.grant.equityHolder.retirementEligibilityDate) {
-                    //me.retirementEligibilityDateHolder = angular.copy(new Date(me.grant.equityHolder.retirementEligibilityDate););
-                //    me.grant.retirementEligibilityDate = angular
-                //        .copy(new Date(me.grant.equityHolder.retirementEligibilityDate));
+                //} else if (vm.grant.equityHolder.retirementEligibilityDate) {
+                    //vm.retirementEligibilityDateHolder = angular.copy(new Date(vm.grant.equityHolder.retirementEligibilityDate););
+                //    vm.grant.retirementEligibilityDate = angular
+                //        .copy(new Date(vm.grant.equityHolder.retirementEligibilityDate));
                 //}
-                if (me.grant.suspenseEffectiveDate) {
-                    me.grant.suspenseEffectiveDate = new Date(me.grant.suspenseEffectiveDate);
+                if (vm.grant.suspenseEffectiveDate) {
+                    vm.grant.suspenseEffectiveDate = new Date(vm.grant.suspenseEffectiveDate);
                 }
-                if (me.grant.suspenseReleaseDate) {
-                    me.grant.suspenseReleaseDate = new Date(me.grant.suspenseReleaseDate);
+                if (vm.grant.suspenseReleaseDate) {
+                    vm.grant.suspenseReleaseDate = new Date(vm.grant.suspenseReleaseDate);
                 }
-                if (me.grant.releaseDateAfterDeferral) {
-                    me.grant.releaseDateAfterDeferral = new Date(me.grant.releaseDateAfterDeferral);
+                if (vm.grant.releaseDateAfterDeferral) {
+                    vm.grant.releaseDateAfterDeferral = new Date(vm.grant.releaseDateAfterDeferral);
                 }
-                if (me.grant.equityHolder.equityHolderCompanyInfo.terminationDate) {
-                    me.grant.equityHolder.equityHolderCompanyInfo.terminationDate = new Date(me.grant.equityHolder.equityHolderCompanyInfo.terminationDate);
+                if (vm.grant.equityHolder.equityHolderCompanyInfo.terminationDate) {
+                    vm.grant.equityHolder.equityHolderCompanyInfo.terminationDate = new Date(vm.grant.equityHolder.equityHolderCompanyInfo.terminationDate);
                 }
-                if (me.grant.equityHolder.equityHolderCompanyInfo.hireDate) {
-                    me.grant.equityHolder.equityHolderCompanyInfo.hireDate = new Date(me.grant.equityHolder.equityHolderCompanyInfo.hireDate);
+                if (vm.grant.equityHolder.equityHolderCompanyInfo.hireDate) {
+                    vm.grant.equityHolder.equityHolderCompanyInfo.hireDate = new Date(vm.grant.equityHolder.equityHolderCompanyInfo.hireDate);
                 }
 
                 // rearrange termination overrides 
-                if (me.grant.planProvisionOverride.terminationOverrides) {
+                if (vm.grant.planProvisionOverride.terminationOverrides) {
                     var newTerms = [];
-                    var voluntaryIndex = _.findIndex(me.grant.planProvisionOverride.terminationOverrides, { terminationType: 'Voluntary' });
-                    var involuntaryIndex = _.findIndex(me.grant.planProvisionOverride.terminationOverrides, { terminationType: 'Involuntary' });
-                    var causeIndex = _.findIndex(me.grant.planProvisionOverride.terminationOverrides, { terminationType: 'For Cause' });
-                    var retirementIndex = _.findIndex(me.grant.planProvisionOverride.terminationOverrides, { terminationType: 'Retirement' });
-                    var disabilityIndex = _.findIndex(me.grant.planProvisionOverride.terminationOverrides, { terminationType: 'Disability' });
-                    var deathIndex = _.findIndex(me.grant.planProvisionOverride.terminationOverrides, { terminationType: 'Death' });
-                    newTerms.push(me.grant.planProvisionOverride.terminationOverrides[voluntaryIndex]);
-                    newTerms.push(me.grant.planProvisionOverride.terminationOverrides[involuntaryIndex]);
-                    newTerms.push(me.grant.planProvisionOverride.terminationOverrides[causeIndex]);
-                    newTerms.push(me.grant.planProvisionOverride.terminationOverrides[retirementIndex]);
-                    newTerms.push(me.grant.planProvisionOverride.terminationOverrides[disabilityIndex]);
-                    newTerms.push(me.grant.planProvisionOverride.terminationOverrides[deathIndex]);
-                    me.grant.planProvisionOverride.terminationOverrides = newTerms;
+                    var voluntaryIndex = _.findIndex(vm.grant.planProvisionOverride.terminationOverrides, { terminationType: 'Voluntary' });
+                    var involuntaryIndex = _.findIndex(vm.grant.planProvisionOverride.terminationOverrides, { terminationType: 'Involuntary' });
+                    var causeIndex = _.findIndex(vm.grant.planProvisionOverride.terminationOverrides, { terminationType: 'For Cause' });
+                    var retirementIndex = _.findIndex(vm.grant.planProvisionOverride.terminationOverrides, { terminationType: 'Retirement' });
+                    var disabilityIndex = _.findIndex(vm.grant.planProvisionOverride.terminationOverrides, { terminationType: 'Disability' });
+                    var deathIndex = _.findIndex(vm.grant.planProvisionOverride.terminationOverrides, { terminationType: 'Death' });
+                    newTerms.push(vm.grant.planProvisionOverride.terminationOverrides[voluntaryIndex]);
+                    newTerms.push(vm.grant.planProvisionOverride.terminationOverrides[involuntaryIndex]);
+                    newTerms.push(vm.grant.planProvisionOverride.terminationOverrides[causeIndex]);
+                    newTerms.push(vm.grant.planProvisionOverride.terminationOverrides[retirementIndex]);
+                    newTerms.push(vm.grant.planProvisionOverride.terminationOverrides[disabilityIndex]);
+                    newTerms.push(vm.grant.planProvisionOverride.terminationOverrides[deathIndex]);
+                    vm.grant.planProvisionOverride.terminationOverrides = newTerms;
                 }
 
 
                 // store taxableEvent
                 if (results.taxableEvents) {
-                    me.grant.taxableEvents = results.taxableEvents.data;
+                    vm.grant.taxableEvents = results.taxableEvents.data;
                 }
 
                 // store security transaction
                 if (results.securityTransactions) {
-                    me.grant.securityTransactions = results.securityTransactions.data;
+                    vm.grant.securityTransactions = results.securityTransactions.data;
                 }
 
                 // store dividend 
                 if (results.dividendEquivalents) {
-                    me.grant.dividendEquivalents = results.dividendEquivalents.data;
+                    vm.grant.dividendEquivalents = results.dividendEquivalents.data;
                 }
 
                 // store exercise
                 if (results.exercises) {
-                    me.grant.exercises = results.exercises.data;
+                    vm.grant.exercises = results.exercises.data;
                 }
 
                 // store ISODDs
@@ -434,19 +444,19 @@
                         item.exerciseDate = item.exerciseDate ? new Date(item.exerciseDate) : null;
                         item.dispositionDate = item.dispositionDate ? new Date(item.dispositionDate) : null;
                     });
-                    me.grant.isoDisqualifyingDispositions = results.isodds.data;
+                    vm.grant.isoDisqualifyingDispositions = results.isodds.data;
 
                 }
 
-                me.grant.originaVestingTemplateId = angular.copy(me.grant.vestingTemplateId);
+                vm.grant.originaVestingTemplateId = angular.copy(vm.grant.vestingTemplateId);
 
-                if (me.grant.vestingSchedules) {
+                if (vm.grant.vestingSchedules) {
 
-                    me.schedule.effectiveDate = new Date();
-                    me.schedule.awardNumber = me.grant.awardNumber;
-                    me.schedule.vestingSchedules = [];
+                    vm.schedule.effectiveDate = new Date();
+                    vm.schedule.awardNumber = vm.grant.awardNumber;
+                    vm.schedule.vestingSchedules = [];
 
-                    me.grant.vestingSchedules.forEach(function (itemSchedule) {
+                    vm.grant.vestingSchedules.forEach(function (itemSchedule) {
                         var vestingSchedule = {};
                         vestingSchedule.id = itemSchedule.id;
                         vestingSchedule.awardId = itemSchedule.awardId;
@@ -474,35 +484,35 @@
                                 vestingSchedule.vestingSegments.push(segment);
                             });
                         }
-                        me.schedule.vestingSchedules.push(vestingSchedule);
+                        vm.schedule.vestingSchedules.push(vestingSchedule);
                     });
                 }
 
                 // set up data for vesting templates 
-                if (me.grant.performanceAwardType) {
+                if (vm.grant.performanceAwardType) {
 
-                    if (me.grant.performanceAwardType === 'Banking' || me.grant.awardType === 'PNQ') {
-                        me.awardOptions.vestingTemplates = angular.copy(me.awardOptions.singleSegmentVestingTemplates);
+                    if (vm.grant.performanceAwardType === 'Banking' || vm.grant.awardType === 'PNQ') {
+                        vm.awardOptions.vestingTemplates = angular.copy(vm.awardOptions.singleSegmentVestingTemplates);
                     }
-                    else if (me.grant.performanceAwardType === 'Multiplier') {
-                        me.grant.originialPerformanceScheduleId = me.grant.performanceScheduleId;
+                    else if (vm.grant.performanceAwardType === 'Multiplier') {
+                        vm.grant.originialPerformanceScheduleId = vm.grant.performanceScheduleId;
 
-                        me.awardOptions.performanceSchedules = angular.copy(me.awardOptions.vestingTemplates);
-                        me.grant.performanceScheduleId = me.grant.vestingTemplateId;
+                        vm.awardOptions.performanceSchedules = angular.copy(vm.awardOptions.vestingTemplates);
+                        vm.grant.performanceScheduleId = vm.grant.vestingTemplateId;
 
-                        me.awardOptions.performanceSchedules.forEach(function (performanceSchedule) {
+                        vm.awardOptions.performanceSchedules.forEach(function (performanceSchedule) {
                             performanceSchedule.value = performanceSchedule.scheduleName;
                         });
-                        me.awardOptions.performanceSchedules.unshift({ id: 0, value: "-- Custom --", scheduleName: "-- Custom --" });
+                        vm.awardOptions.performanceSchedules.unshift({ id: 0, value: "-- Custom --", scheduleName: "-- Custom --" });
                     }
                 }
 
-                var customTemplates = _.any(me.awardOptions.vestingTemplates, function(item){return item.id === 0;});
-                if (me.grant.vestingTemplateId === 0 && !customTemplates) {
-                    me.awardOptions.vestingTemplates.unshift({ id: 0, value: "-- Custom --", scheduleName: "-- Custom --" });
+                var customTemplates = _.any(vm.awardOptions.vestingTemplates, function(item){return item.id === 0;});
+                if (vm.grant.vestingTemplateId === 0 && !customTemplates) {
+                    vm.awardOptions.vestingTemplates.unshift({ id: 0, value: "-- Custom --", scheduleName: "-- Custom --" });
                 }
 
-                me.isInitialized.initialized = true;
+                vm.isInitialized.initialized = true;
             });
 
 
@@ -510,81 +520,81 @@
         }
 
         function createDefaultGrant() {
-            me.grant = {};
-            me.grant.accountingCreateDate = null;
-            me.grant.awardComment = '';
-            me.grant.awardLabels = [];
-            me.grant.awardNumber = '';
-            me.grant.awardProcessingDefaults = [];
-            me.grant.awardStatus = "Pending";
-            me.grant.awardSuspensionType = "None";
-            me.grant.awardType = null;
-            me.grant.cancelledShares = 0;
-            me.grant.deferCertificateUntilPurchase = false;
-            me.grant.dividendEquivalentType = '';
-            //me.grant.companyId = x; // do we need this?
-            me.grant.employeeAwardAccountingMethod = "Fixed";
-            me.grant.equityHolder = {};
-            me.grant.exerciseRequiresApproval = false;
-            me.grant.exercisableSharesVested = 0;
-            me.grant.expenseOverrides = [];
-            me.grant.expenseStartType = "Grant Date";
-            me.grant.fairValueOverrides = [];
-            me.grant.filingDate83b = null;
-            me.grant.fmVatGrant = 0;
-            me.grant.forfeitureRateOverrides = [];
-            me.grant.grantActionSetup = "None";
-            me.grant.grantActionStatus = "None";
-            me.grant.grantDate = null;
-            me.grant.grantPackageCode = "";
-            me.grant.grantPrice = 0;
-            me.grant.grantStatus = "Pending";
-            me.grant.id = 0;
-            me.grant.grantIdModified = 0;
-            me.grant.incrementalShares = 0;
-            me.grant.linkedGAAPModifiedCancelledOptions = [];
-            me.grant.linkedCancelledGrant = "";
-            me.grant.linkedRegrant = "";
-            me.grant.marketPrice = 0;
-            me.grant.marketPriceAtAward = 0;
-            me.grant.minimumPerformanceFactor = 0;
-            me.grant.maximumPerformanceFactor = 150;
-            me.grant.opted83bElection = false;
-            me.grant.optionExpirationDate = null;
-            me.grant.performanceMetricSegments = [];
-            me.grant.performanceSchedule = null;
-            me.grant.performanceTreatmentType = "";
-            me.grant.planId = 0;
-            me.grant.planProvisionOverride = {
+            vm.grant = {};
+            vm.grant.accountingCreateDate = null;
+            vm.grant.awardComment = '';
+            vm.grant.awardLabels = [];
+            vm.grant.awardNumber = '';
+            vm.grant.awardProcessingDefaults = [];
+            vm.grant.awardStatus = "Pending";
+            vm.grant.awardSuspensionType = "None";
+            vm.grant.awardType = null;
+            vm.grant.cancelledShares = 0;
+            vm.grant.deferCertificateUntilPurchase = false;
+            vm.grant.dividendEquivalentType = '';
+            //vm.grant.companyId = x; // do we need this?
+            vm.grant.employeeAwardAccountingMethod = "Fixed";
+            vm.grant.equityHolder = {};
+            vm.grant.exerciseRequiresApproval = false;
+            vm.grant.exercisableSharesVested = 0;
+            vm.grant.expenseOverrides = [];
+            vm.grant.expenseStartType = "Grant Date";
+            vm.grant.fairValueOverrides = [];
+            vm.grant.filingDate83b = null;
+            vm.grant.fmVatGrant = 0;
+            vm.grant.forfeitureRateOverrides = [];
+            vm.grant.grantActionSetup = "None";
+            vm.grant.grantActionStatus = "None";
+            vm.grant.grantDate = null;
+            vm.grant.grantPackageCode = "";
+            vm.grant.grantPrice = 0;
+            vm.grant.grantStatus = "Pending";
+            vm.grant.id = 0;
+            vm.grant.grantIdModified = 0;
+            vm.grant.incrementalShares = 0;
+            vm.grant.linkedGAAPModifiedCancelledOptions = [];
+            vm.grant.linkedCancelledGrant = "";
+            vm.grant.linkedRegrant = "";
+            vm.grant.marketPrice = 0;
+            vm.grant.marketPriceAtAward = 0;
+            vm.grant.minimumPerformanceFactor = 0;
+            vm.grant.maximumPerformanceFactor = 150;
+            vm.grant.opted83bElection = false;
+            vm.grant.optionExpirationDate = null;
+            vm.grant.performanceMetricSegments = [];
+            vm.grant.performanceSchedule = null;
+            vm.grant.performanceTreatmentType = "";
+            vm.grant.planId = 0;
+            vm.grant.planProvisionOverride = {
                 allowEarlyExercise: false,
                 requireExerciseApproval: false,
                 terminationOverrides: []
             };
-            me.grant.purchasePrice = 0;
-            me.grant.releaseAtTermination = false;
-            me.grant.releaseDateAfterDeferral = null;
-            me.grant.retirementEligibilityDate = null;
-            me.grant.servicePeriodOverrides = [];
-            me.grant.shareBalance = 0;
-            me.grant.sharesCancelled = 0;
-            me.grant.sharesGranted = 0;
-            me.grant.sharesCancelledDueToPerformance = 0;
-            me.grant.sharesScheduledToVest = 0;
-            me.grant.sharesWithheldForTaxes = 0;
-            me.grant.specialInstructions = "None";
-            me.grant.supportsEarlyExercise = false;
-            me.grant.suspenseEffectiveDate = null;
-            me.grant.suspenseReleaseDate = null;
-            me.grant.systemEntryDate = new Date();
-            me.grant.targetSharesGranted = 0;
-            me.grant.treatmentOfUnvestedSharesOnTerm = {};
-            me.grant.vestingScheduleId = 0;
-            me.grant.vestingStartDate = null;
-            me.grant.vestingTemplateId = 0;
-            me.grant.performanceAwardType = ""; // for new grant
-            me.grant.validationMessage = "";
-            me.grant.originalSharesGranted = 0;
-            me.grant.originalSharesAwarded = 0;
+            vm.grant.purchasePrice = 0;
+            vm.grant.releaseAtTermination = false;
+            vm.grant.releaseDateAfterDeferral = null;
+            vm.grant.retirementEligibilityDate = null;
+            vm.grant.servicePeriodOverrides = [];
+            vm.grant.shareBalance = 0;
+            vm.grant.sharesCancelled = 0;
+            vm.grant.sharesGranted = 0;
+            vm.grant.sharesCancelledDueToPerformance = 0;
+            vm.grant.sharesScheduledToVest = 0;
+            vm.grant.sharesWithheldForTaxes = 0;
+            vm.grant.specialInstructions = "None";
+            vm.grant.supportsEarlyExercise = false;
+            vm.grant.suspenseEffectiveDate = null;
+            vm.grant.suspenseReleaseDate = null;
+            vm.grant.systemEntryDate = new Date();
+            vm.grant.targetSharesGranted = 0;
+            vm.grant.treatmentOfUnvestedSharesOnTerm = {};
+            vm.grant.vestingScheduleId = 0;
+            vm.grant.vestingStartDate = null;
+            vm.grant.vestingTemplateId = 0;
+            vm.grant.performanceAwardType = ""; // for new grant
+            vm.grant.validationMessage = "";
+            vm.grant.originalSharesGranted = 0;
+            vm.grant.originalSharesAwarded = 0;
         }
 
         function setAwardType(awardType) {
@@ -642,352 +652,352 @@
         }
 
         function updateGrantSettings(isAward, isPerformanceAward, isOption, isPerformanceOption) {
-            me.isAward = isAward;
-            me.isPerformanceAward = isPerformanceAward;
-            me.isOption = isOption;
-            me.isPerformanceOption = isPerformanceOption;
+            vm.isAward = isAward;
+            vm.isPerformanceAward = isPerformanceAward;
+            vm.isOption = isOption;
+            vm.isPerformanceOption = isPerformanceOption;
         }
 
         // create new stock options
-        me.createISO = function (newGrantDTO, isValidateOnly, isCancelReplace, alsoValidateIRC422) {
+        vm.createISO = function (newGrantDTO, isValidateOnly, isCancelReplace, alsoValidateIRC422) {
             var createPromise = grantGateway.createISO(newGrantDTO, isValidateOnly, isCancelReplace, alsoValidateIRC422);
             return createPromise;
         }
 
-        me.createNQSO = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createNQSO = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createNQSO(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
-        me.createSSAR = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createSSAR = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createSSAR(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
-        me.createCSAR = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createCSAR = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createCSAR(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
         // create new restricted awards
-        me.createRSU = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createRSU = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createRSU(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
-        me.createRSA = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createRSA = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createRSA(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
-        me.createRSP = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createRSP = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createRSP(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
-        me.createCRSU = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createCRSU = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createCRSU(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
         // create new performance awards
-        me.createCPSUB = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createCPSUB = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createCPSUB(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
-        me.createCPSUM = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createCPSUM = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createCPSUM(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
-        me.createPSSB = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createPSSB = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createPSSB(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
-        me.createPSSM = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createPSSM = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createPSSM(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
-        me.createPSUB = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createPSUB = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createPSUB(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
-        me.createPSUM = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createPSUM = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createPSUM(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
         // Delete grants
-        me.deleteOption = function (grantId) {
+        vm.deleteOption = function (grantId) {
             var deletePromise = grantGateway.deleteOption(grantId);
             return deletePromise;
         }
 
-        me.deletePerformanceOption = function (grantId) {
+        vm.deletePerformanceOption = function (grantId) {
             var deletePromise = grantGateway.deletePerformanceOption(grantId);
             return deletePromise;
         }
 
-        me.deleteRestrictedAward = function (grantId) {
+        vm.deleteRestrictedAward = function (grantId) {
             var deletePromise = grantGateway.deleteRestrictedAward(grantId);
             return deletePromise;
         }
 
-        me.deletePerformanceAward = function (grantId) {
+        vm.deletePerformanceAward = function (grantId) {
             var deletePromise = grantGateway.deletePerformanceAward(grantId);
             return deletePromise;
         }
 
         // create performance options
-        me.createPNQ = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+        vm.createPNQ = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createPromise = grantGateway.createPNQ(newGrantDTO, isValidateOnly, isCancelReplace);
             return createPromise;
         }
 
         // isodd CRUD
-        me.createISODD = function (awardId, isoddDTO) {
+        vm.createISODD = function (awardId, isoddDTO) {
             var createPromise = grantGateway.createISODD(awardId, isoddDTO);
             return createPromise;
         }
 
-        me.getISODDs = function (awardId) {
+        vm.getISODDs = function (awardId) {
             var getPromise = grantGateway.getISODDs(awardId);
             return getPromise;
         }
 
-        me.updateISODD = function (awardId, isoddId, isoddDTO) {
+        vm.updateISODD = function (awardId, isoddId, isoddDTO) {
             var updatePromise = grantGateway.updateISODD(awardId, isoddId, isoddDTO);
             return updatePromise;
         }
 
-        me.deleteISODD = function (awardId, isoddId) {
+        vm.deleteISODD = function (awardId, isoddId) {
             var deletePromise = grantGateway.deleteISODD(awardId, isoddId);
             return deletePromise;
         }
 
         // grant udpate functions
         // performance option update
-        me.updatePNQ = function (grantId, pnqObj) {
+        vm.updatePNQ = function (grantId, pnqObj) {
             var updatePromise = grantGateway.updatePNQ(grantId, pnqObj);
             return updatePromise;
         }
 
         // restricted awards update
-        me.updateRSU = function (grantId, rsuObj) {
+        vm.updateRSU = function (grantId, rsuObj) {
             var updatePromise = grantGateway.updateRSU(grantId, rsuObj);
             return updatePromise;
         }
 
-        me.updateRSA = function (grantId, rsaObj) {
+        vm.updateRSA = function (grantId, rsaObj) {
             var updatePromise = grantGateway.updateRSA(grantId, rsaObj);
             return updatePromise;
         }
 
-        me.updateRSP = function (grantId, rspObj) {
+        vm.updateRSP = function (grantId, rspObj) {
             var updatePromise = grantGateway.updateRSP(grantId, rspObj);
             return updatePromise;
         }
 
-        me.updateCRSU = function (grantId, crsuObj) {
+        vm.updateCRSU = function (grantId, crsuObj) {
             var updatePromise = grantGateway.updateCRSU(grantId, crsuObj);
             return updatePromise;
         }
 
         // performance award update
-        me.updateCPSUB = function (grantId, cpsubObj) {
+        vm.updateCPSUB = function (grantId, cpsubObj) {
             var updatePromise = grantGateway.updateCPSUB(grantId, cpsubObj);
             return updatePromise;
         }
 
-        me.updateCPSUM = function (grantId, cpsumObj) {
+        vm.updateCPSUM = function (grantId, cpsumObj) {
             var updatePromise = grantGateway.updateCPSUM(grantId, cpsumObj);
             return updatePromise;
         }
 
-        me.updatePSSB = function (grantId, pssbObj) {
+        vm.updatePSSB = function (grantId, pssbObj) {
             var updatePromise = grantGateway.updatePSSB(grantId, pssbObj);
             return updatePromise;
         }
 
-        me.updatePSSM = function (grantId, pssmObj) {
+        vm.updatePSSM = function (grantId, pssmObj) {
             var updatePromise = grantGateway.updatePSSM(grantId, pssmObj);
             return updatePromise;
         }
 
-        me.updatePSUB = function (grantId, psubObj) {
+        vm.updatePSUB = function (grantId, psubObj) {
             var updatePromise = grantGateway.updatePSUB(grantId, psubObj);
             return updatePromise;
         }
 
-        me.updatePSUM = function (grantId, psumObj) {
+        vm.updatePSUM = function (grantId, psumObj) {
             var updatePromise = grantGateway.updatePSUM(grantId, psumObj);
             return updatePromise;
         }
 
         // options update 
-        me.updateISO = function (grantId, isoObj) {
+        vm.updateISO = function (grantId, isoObj) {
             var updatePromise = grantGateway.updateISO(grantId, isoObj);
             return updatePromise;
         }
 
-        me.updateNQSO = function (grantId, nqsoObj) {
+        vm.updateNQSO = function (grantId, nqsoObj) {
             var updatePromise = grantGateway.updateNQSO(grantId, nqsoObj);
             return updatePromise;
         }
 
-        me.updateSSAR = function (grantId, ssarObj) {
+        vm.updateSSAR = function (grantId, ssarObj) {
             var updatePromise = grantGateway.updateSSAR(grantId, ssarObj);
             return updatePromise;
         }
 
-        me.updateCSAR = function (grantId, csarObj) {
+        vm.updateCSAR = function (grantId, csarObj) {
             var updatePromise = grantGateway.updateCSAR(grantId, csarObj);
             return updatePromise;
         }
 
         // Cancellations
-        me.cancelOptions = function (grantId, cancellationDate) {
+        vm.cancelOptions = function (grantId, cancellationDate) {
             var cancelPromise = grantGateway.cancelOptions(grantId, cancellationDate);
             return cancelPromise;
         }
 
-        me.cancelPerformanceOptions = function (grantId, cancellationDate) {
+        vm.cancelPerformanceOptions = function (grantId, cancellationDate) {
             var cancelPerformanceOptions = grantGateway.cancelPerformanceOptions(grantId, cancellationDate);
             return cancelPerformanceOptions;
         }
 
-        me.cancelRestrictedAwards = function (grantId, sharesToCancel, cancellationDate) {
+        vm.cancelRestrictedAwards = function (grantId, sharesToCancel, cancellationDate) {
             var cancelRestrictedAwards = grantGateway.cancelRestrictedAwards(grantId, sharesToCancel, cancellationDate);
             return cancelRestrictedAwards;
         }
 
-        me.cancelPerformanceAwards = function (grantId, sharesToCancel, cancellationDate) {
+        vm.cancelPerformanceAwards = function (grantId, sharesToCancel, cancellationDate) {
             var cancelPerformanceAwards = grantGateway.cancelPerformanceAwards(grantId, sharesToCancel, cancellationDate);
             return cancelPerformanceAwards;
         }
 
-        me.modifyVestingSchedule = function (schedule) {
+        vm.modifyVestingSchedule = function (schedule) {
             var modifyPromise = grantGateway.modifyVestingSchedule(schedule);
             return modifyPromise;
         }
 
-        me.createNewVestingSchedule = function (schedule) {
+        vm.createNewVestingSchedule = function (schedule) {
             var createNewSchedulePromise = grantGateway.createNewVestingSchedule(schedule);
             return createNewSchedulePromise;
         }
 
-        me.deleteVestingSchedule = function (vestingScheduleid, vestingStart) {
+        vm.deleteVestingSchedule = function (vestingScheduleid, vestingStart) {
             var deletePromise = grantGateway.deleteVestingSchedule(vestingScheduleid, vestingStart);
             return deletePromise;
         }
 
         // activate RS and Options
-        me.activateAllRS = function () {
+        vm.activateAllRS = function () {
             var activatePromise = grantGateway.activateAllRS();
             return activatePromise;
         }
 
-        me.activateAllOptions = function () {
+        vm.activateAllOptions = function () {
             var activatePromise = grantGateway.activateAllOptions();
             return activatePromise;
         }
 
-        me.activateRS = function (grantId) {
+        vm.activateRS = function (grantId) {
             var activatePromise = grantGateway.activateRS(grantId);
             return activatePromise;
         }
 
-        me.activateOption = function (grantId) {
+        vm.activateOption = function (grantId) {
             var activatePromise = grantGateway.activateOption(grantId);
             return activatePromise;
         }
 
         // view/process event for RS
-        me.getEventOptionsForRS = function () {
+        vm.getEventOptionsForRS = function () {
             var getPromise = grantGateway.getEventOptionsForRS();
             return getPromise;
         }
 
-        me.getAwardsForRs = function (eventFilters) {
+        vm.getAwardsForRs = function (eventFilters) {
             var getPromise = grantGateway.getAwardsForRS(eventFilters);
             return getPromise;
         }
 
-        me.processAwardsForRS = function (processInterimSelectedAward) {
+        vm.processAwardsForRS = function (processInterimSelectedAward) {
             var savePromise = grantGateway.processAwardsForRS(processInterimSelectedAward);
             return savePromise;
         }
 
-        //me.deleteEventsForRS = function (awardTypeCode, fromDate, toDate, grantPackageCodeId, dateType) {
+        //vm.deleteEventsForRS = function (awardTypeCode, fromDate, toDate, grantPackageCodeId, dateType) {
         //    var deletePromise = grantGateway.deleteEventsForRS(awardTypeCode, fromDate, toDate, grantPackageCodeId, dateType);
         //    return deletePromise;
         //}
 
         // view/process event for performance
-        me.getEventTypesForPerf = function () {
+        vm.getEventTypesForPerf = function () {
             var getPromise = grantGateway.getEventTypesForPerf();
             return getPromise;
         }
 
-        me.getRecordsForPerfEvents = function (processPerfAwardFilters) {
+        vm.getRecordsForPerfEvents = function (processPerfAwardFilters) {
             var getPromise = grantGateway.getRecordsForPerfEvents(processPerfAwardFilters);
             return getPromise;
         }
 
-        me.processPerfEvents = function (processPerformanceAward, performanceEventType, performanceAwardType, performanceFactor) {
+        vm.processPerfEvents = function (processPerformanceAward, performanceEventType, performanceAwardType, performanceFactor) {
             var getPromise = grantGateway.processPerfEvents(processPerformanceAward, performanceEventType, performanceAwardType, performanceFactor);
             return getPromise;
         }
 
-        me.deleteTaxableEvents = function (taxableEventId) {
+        vm.deleteTaxableEvents = function (taxableEventId) {
             var deletePromise = grantGateway.deleteTaxableEvents(taxableEventId);
             return deletePromise;
         }
 
-        me.deleteExercise = function (exerciseId) {
+        vm.deleteExercise = function (exerciseId) {
             var deletePromise = grantGateway.deleteExercise(exerciseId);
             return deletePromise;
         };
 
         // update grant status 
-        me.updateGrantActionStatusForRs = function (awardId, specialInstructionsCode, statusCode) {
+        vm.updateGrantActionStatusForRs = function (awardId, specialInstructionsCode, statusCode) {
             var putPromise = grantGateway.updateGrantActionStatusForRs(awardId, specialInstructionsCode, statusCode);
             return putPromise;
         }
 
-        me.updateGrantActionStatusForOption = function (grantId, specialInstructionsCode, statusCode) {
+        vm.updateGrantActionStatusForOption = function (grantId, specialInstructionsCode, statusCode) {
             var putPromise = grantGateway.updateGrantActionStatusForOption(grantId, specialInstructionsCode, statusCode);
             return putPromise;
         }
 
-        me.getGrantPackageResponseForOption = function (grantId) {
+        vm.getGrantPackageResponseForOption = function (grantId) {
             var getPromise = grantGateway.getGrantPackageResponseForOption(grantId);
             return getPromise;
         }
 
-        me.getGrantPackageResponseForRs = function (awardId) {
+        vm.getGrantPackageResponseForRs = function (awardId) {
             var getPromise = grantGateway.getGrantPackageResponseForRs(awardId);
             return getPromise;
         }
 
 
         // delete grant function switcher
-        me.deleteMethodCaller = function (grantee) {
+        vm.deleteMethodCaller = function (grantee) {
             switch (grantee.awardType) {
                 case 'ISO':
                 case 'NQSO':
                 case 'SSAR':
                 case 'CSAR':
-                    return me.deleteOption(grantee.id);
+                    return vm.deleteOption(grantee.id);
                 case 'RSA':
                 case 'RSP':
                 case 'RSU':
                 case 'CRSU':
-                    return me.deleteRestrictedAward(grantee.id);
+                    return vm.deleteRestrictedAward(grantee.id);
                 case 'PSS':
                 case 'PSSM':
                 case 'PSSB':
@@ -997,112 +1007,118 @@
                 case 'CPSU':
                 case 'CPSUM':
                 case 'CPSUB':
-                    return me.deletePerformanceAward(grantee.id);
+                    return vm.deletePerformanceAward(grantee.id);
                 case 'PNQ':
-                    return me.deletePerformanceOption(grantee.id);
+                    return vm.deletePerformanceOption(grantee.id);
             }
             return null;
         };
 
         // update grant function switcher
-        me.updateMethodCaller = function (grantId, grantObj) {
+        vm.updateMethodCaller = function (grantId, grantObj) {
             switch (grantObj.awardType) {
                 case 'ISO':
-                    return me.updateISO(grantId, grantObj);
+                    return vm.updateISO(grantId, grantObj);
                 case 'NQSO':
-                    return me.updateNQSO(grantId, grantObj);
+                    return vm.updateNQSO(grantId, grantObj);
                 case 'SSAR':
-                    return me.updateSSAR(grantId, grantObj);
+                    return vm.updateSSAR(grantId, grantObj);
                 case 'CSAR':
-                    return me.updateCSAR(grantId, grantObj);
+                    return vm.updateCSAR(grantId, grantObj);
                 case 'RSA':
-                    return me.updateRSA(grantId, grantObj);
+                    return vm.updateRSA(grantId, grantObj);
                 case 'RSP':
-                    return me.updateRSP(grantId, grantObj);
+                    return vm.updateRSP(grantId, grantObj);
                 case 'RSU':
-                    return me.updateRSU(grantId, grantObj);
+                    return vm.updateRSU(grantId, grantObj);
                 case 'CRSU':
-                    return me.updateCRSU(grantId, grantObj);
+                    return vm.updateCRSU(grantId, grantObj);
                 case 'PSSM':
-                    return me.updatePSSM(grantId, grantObj);
+                    return vm.updatePSSM(grantId, grantObj);
                 case 'PSSB':
-                    return me.updatePSSB(grantId, grantObj);
+                    return vm.updatePSSB(grantId, grantObj);
                 case 'PSUM':
-                    return me.updatePSUM(grantId, grantObj);
+                    return vm.updatePSUM(grantId, grantObj);
                 case 'PSUB':
-                    return me.updatePSUB(grantId, grantObj);
+                    return vm.updatePSUB(grantId, grantObj);
                 case 'CPSUM':
-                    return me.updateCPSUM(grantId, grantObj);
+                    return vm.updateCPSUM(grantId, grantObj);
                 case 'CPSUB':
-                    return me.updateCPSUB(grantId, grantObj);
+                    return vm.updateCPSUB(grantId, grantObj);
                 case 'PNQ':
-                    return me.updatePNQ(grantId, grantObj);
+                    return vm.updatePNQ(grantId, grantObj);
             }
             return null;
         };
 
-        me.getGrantPriceForISO = function (models) {
+        vm.getGrantPriceForISO = function (models) {
             var postPromise = grantGateway.getGrantPriceForISO(models);
             return postPromise;
         };
 
-        me.propToArray = function (objects) {
+        vm.propToArray = function (objects) {
             return gatewaySvc.propToArray(objects);
         };
 
-        me.isOptionGrant = function(grantType) {
+        vm.isOptionGrant = function(grantType) {
             return ["ISO", "PNQ", "NQSO", "SSAR", "CSAR"].indexOf(grantType) > -1;
         }
 
         // deu vesting schedule
-        me.getDEUVestingScheduleDetails = function(divEquivId) {
+        vm.getDEUVestingScheduleDetails = function(divEquivId) {
             var getPromise = grantGateway.getDEUVestingScheduleDetails(divEquivId);
             return getPromise;
         }
 
-        me.getDEVestingSegments = function(divEquivId, asOfDate, deVestingSegments) {
+        vm.getDEVestingSegments = function(divEquivId, asOfDate, deVestingSegments) {
             var getPromise = grantGateway.getDEVestingSegments(divEquivId, asOfDate, deVestingSegments);
             return getPromise;
         };
 
         //get deu cancellation details for cancellation screen
-        me.getDeuCancellationDetails = function(awardId, asOfDate) {
+        vm.getDeuCancellationDetails = function(awardId, asOfDate) {
             var getPromise = grantGateway.getDeuCancellationDetails(awardId, asOfDate);
             return getPromise;
         };
 
-        me.updateDEVestingSegments = function (divEquivId, asOfDate, deVestingSegments) {
+        vm.updateDEVestingSegments = function (divEquivId, asOfDate, deVestingSegments) {
             var putPromise = grantGateway.updateDEVestingSegments(divEquivId, asOfDate, deVestingSegments);
             return putPromise;
         }
 
 
-        me.getAvailableSharesToCancelForAwards = function (awardId, cancellationDate) {
+        vm.getAvailableSharesToCancelForAwards = function (awardId, cancellationDate) {
             var promise = grantGateway.getAvailableSharesToCancelForAwards(awardId, cancellationDate);
             return promise;
         };
 
 
-        me.cancelAward = function(awardId, cancellation) {
+        vm.cancelAward = function(awardId, cancellation) {
             var promise = grantGateway.cancelAward(awardId, cancellation);
             return promise;
         };
 
 
-        me.cancelPerformanceAward = function(awardId, cancellation) {
+        vm.cancelPerformanceAward = function(awardId, cancellation) {
             var promise = grantGateway.cancelPerformanceAward(awardId, cancellation);
             return promise;
         };
 
 
-        me.cancelOption = function(grantId, cancellation) {
+        vm.cancelOption = function(grantId, cancellation) {
             var promise = grantGateway.cancelOption(grantId, cancellation);
             return promise;
         };
 
 
-        me.cancelPerformanceOption = function(grantId, cancellation) {
+        vm.cancelPerformanceOption = function(grantId, cancellation) {
             var promise = grantGateway.cancelPerformanceOption(grantId, cancellation);
+            return promise;
+        };
+
+        // performance cycle segment
+        vm.updateVestingSchedPromise = function(vestSchedObj, vestingSchedId) {
+            var promise = grantGateway.updateVestingSchedPromise(vestSchedObj, vestingSchedId);
             return promise;
         };
 
@@ -1110,24 +1126,24 @@
         // build data for the view grant package modal page.
         // It is to make the data independent in the modal so that any unsaved change in the grant detail will bind
         // to the fields in the modal.
-        me.buildModelsForViewPackageModal = function () {
-            var price = me.grant.marketPriceAtAward;
+        vm.buildModelsForViewPackageModal = function () {
+            var price = vm.grant.marketPriceAtAward;
 
             return {
 
-                displayName: me.grant.equityHolder.displayName,
-                equityHolderCode: me.grant.equityHolder.equityHolderCode,
-                awardNumber: me.grant.awardNumber,
-                awardType: me.grant.awardType,
-                grantDate: me.grant.grantDate,
-                grantPrice: price || price === 0 ? price : me.grant.grantPrice,
-                sharesGranted: me.grant.sharesGranted,
-                grantActionSetup: me.grant.grantActionSetup,
-                grantActionStatus: me.grant.grantActionStatus,
-                grantActionStatusChangedBy: me.grant.grantActionStatusChangedBy,
-                grantActionStatusChangedByName: me.grant.grantActionStatusChangedByName,
-                grantActionStatusChangedByDate: me.grant.grantActionStatusChangedByDate,
-                specialInstructions: me.grant.specialInstructions,
+                displayName: vm.grant.equityHolder.displayName,
+                equityHolderCode: vm.grant.equityHolder.equityHolderCode,
+                awardNumber: vm.grant.awardNumber,
+                awardType: vm.grant.awardType,
+                grantDate: vm.grant.grantDate,
+                grantPrice: price || price === 0 ? price : vm.grant.grantPrice,
+                sharesGranted: vm.grant.sharesGranted,
+                grantActionSetup: vm.grant.grantActionSetup,
+                grantActionStatus: vm.grant.grantActionStatus,
+                grantActionStatusChangedBy: vm.grant.grantActionStatusChangedBy,
+                grantActionStatusChangedByName: vm.grant.grantActionStatusChangedByName,
+                grantActionStatusChangedByDate: vm.grant.grantActionStatusChangedByDate,
+                specialInstructions: vm.grant.specialInstructions,
                 shouldUpdatePackageData: false
 
             }
@@ -1135,7 +1151,7 @@
         }
 
         // returning a new isodd
-        me.getEmptyISODD = function () {
+        vm.getEmptyISODD = function () {
 
             return {
                 exerciseSequenceNumber: null,

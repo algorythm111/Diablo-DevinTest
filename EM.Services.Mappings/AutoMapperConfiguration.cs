@@ -680,6 +680,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromPerformanceCycleParameterDTOProfile());
                 config.AddProfile(new FromStockOptionCancellationDTOProfile());
                 config.AddProfile(new FromVestingScheduleSegmentDTOProfile());
+                config.AddProfile(new FromBasicVestingSegmentDTOProfile());
                 config.AddProfile(new FromVestingScheduleDTOProfile());
                 config.AddProfile(new FromRestrictedAwardCancellationDTOProfile());
                 config.AddProfile(new FromVestingTemplateSegmentDTOProfile());
