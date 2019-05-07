@@ -34,6 +34,7 @@ namespace EM.Tests.UI.Admin.Communications
             {
                 NewLookup.Load().SelectLookupCategory(LookupCategories.GrantPackageCode);
                 NewLookup.EnterLookupValue(grantPackageCodeName);
+                NewLookup.EnterLookupDescription(grantPackageCodeName);
                 LookupDetailsActions.SaveAndExit();
 
                 var grantManager = new GrantManager(Driver, SecuredPage)

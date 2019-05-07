@@ -59,6 +59,7 @@ namespace EM.Tests.UI.Settings.Utilities
             var district = districts.Skip(2).First();
             NewLookup.SelectLookupDistricts(district);
             NewLookup.EnterLookupValue(testValue);
+            NewLookup.EnterLookupDescription(testValue);
             var list = LookupDetailsActions.SaveAndExit();
             list.SelectCategory(LookupCategories.Districts);
             list.Grid.FilterReset("LOOKUP VALUE", testValue);

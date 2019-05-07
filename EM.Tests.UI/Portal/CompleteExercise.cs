@@ -335,8 +335,8 @@ namespace EM.Tests.UI.Portal
             }
             ApiClient.UpdatePlan(plan).CheckSuccess();
 
-            var date = DateTime.Today.AddDays(-7);
-            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneMonth, TestData.PerformanceCycleId.OneMonthCycle, date);
+            var date = DateTime.Today.AddMonths(-2);
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle, date);
             award.AwardNumber = GetNextName();
             ((IStockOption)award).GrantPrice = 10;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);

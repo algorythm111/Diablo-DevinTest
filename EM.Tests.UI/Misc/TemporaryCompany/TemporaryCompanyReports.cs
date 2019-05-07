@@ -275,7 +275,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 
             row = overridesPage.ServicePeriodGrid.GetData().Rows[0];
             Assert.That(row.DateField("As of Date"), Is.EqualTo(spoAsOfDate));
-            Assert.That(row.DateField("Service Period Begin Date"), Is.EqualTo(spoExpectedBeginDate));
+            Assert.That(row.DateField("Service Period Begin Date"), Is.EqualTo(spoExpectedBeginDate).Within(TimeSpan.FromDays(1)));
             Assert.That(row.DateField("Service Period End Date"), Is.EqualTo(spoEndDate));
             Assert.That(row.BooleanField("Recognize Unamortized Expense Straightline from the As of Date"), Is.True);
 
@@ -290,7 +290,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                     Assert.That(rows.Single(r => r.StringField("PARAMNAME") == "Award Number").StringField("PARAMVALUE"), Does.StartWith(award.AwardNumber), "Award Number");
                     var servicePeriodOverrideRow = rows.Last(r => r.StringField("CATEGORY") == "SERVICE PERIOD OVERRIDE");
                     Assert.That(servicePeriodOverrideRow.DateField("PARAMNAME"), Is.EqualTo(spoAsOfDate));
-                    Assert.That(servicePeriodOverrideRow.DateField("PARAMVALUE"), Is.EqualTo(spoExpectedBeginDate));
+                    Assert.That(servicePeriodOverrideRow.DateField("PARAMVALUE"), Is.EqualTo(spoExpectedBeginDate).Within(TimeSpan.FromDays(1)));
                     Assert.That(servicePeriodOverrideRow.DateField("PARAMVALUE2"), Is.EqualTo(spoEndDate));
                 });
             }
