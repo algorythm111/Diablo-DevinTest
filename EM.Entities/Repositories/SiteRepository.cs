@@ -213,7 +213,7 @@ namespace EM.Entities.Repositories
                 dm.Category = "E";
                 dm.Name = "Enrollment Period Begin date for OP " + item.OFFERINGPERIODNUM;
                 if (item.PURCHASEPERIODNUM != null)
-                    dm.Name = ", PP " + item.PURCHASEPERIODNUM;
+                    dm.Name = dm.Name + ", PP " + item.PURCHASEPERIODNUM;
                 dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                 dm.PPEPId = (int)item.ENROLLMENTPERIODID;
                 dm.MilestoneDate = item.ENROLLMENTBEGINDATE;
