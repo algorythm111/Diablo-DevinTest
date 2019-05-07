@@ -781,6 +781,37 @@ namespace EM.Tests.UI.Admin.Grants
             }
         }
 
+        [TestCase(41822, AwardType.RSA)]
+        [TestCase(41832, AwardType.RSU)]
+        public void DontAllowCancellationBeforeVestingScheduleAsOfDate(int tc, AwardType awardType)
+        {
+            int numSharesGranted = 1000;
+            var awardDate = DateTime.Today.AddMonths(-13);
+            var cancellationDate = DateTime.Today;
+            var vestingScheduleAsOfDate = DateTime.Today.AddDays(7);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, TestData.VestingTemplateId.FourYear25, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease, awardDate, DateTime.Today);
+
+            var grantVestingSchedulePage = new GrantDetailsVestingSchedule(Driver, awardType, award.Id, SecuredPage).Load();
+            grantVestingSchedulePage.MaintenanceActions.NewVestingSchedule().EnterDate(vestingScheduleAsOfDate).Save();
+            var modifyVestingScheduleModal = grantVestingSchedulePage.MaintenanceActions.ModifyVestingSchedule();
+            modifyVestingScheduleModal.Segments[1].EnterVestDate(awardDate.AddMonths(13)).EnterShares(100);
+            modifyVestingScheduleModal.Segments[2].EnterVestDate(awardDate.AddMonths(25)).EnterShares(100);
+            modifyVestingScheduleModal.Segments[3].EnterVestDate(awardDate.AddMonths(37));
+            modifyVestingScheduleModal.Save();
+
+            var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+            cancellationPage.EnterCancellationDate(cancellationDate);
+            cancellationPage.Items[1].EnterCancel(1);
+            var alert = cancellationPage.CancellationActions.ProcessCancellationsExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo("Cancellation date should be greater than or equal to Vesting schedule as of date."));
+        }
+
         public enum SharesVestedAtCancellation
         {
             None,
