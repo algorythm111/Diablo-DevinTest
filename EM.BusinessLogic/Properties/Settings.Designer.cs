@@ -42,15 +42,5 @@ namespace EM.BusinessLogic.Properties {
                 return ((string)(this["EM_BusinessLogic_xiGlobalHistorical_XigniteGlobalHistorical"]));
             }
         }
-        
-        [global::System.Configuration.ApplicationScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
-        [global::System.Configuration.DefaultSettingValueAttribute("https://www.xignite.com/xGlobalHistorical.asmx")]
-        public string EM_BusinessLogic_xGlobalHistoricalV2_XigniteGlobalHistorical {
-            get {
-                return ((string)(this["EM_BusinessLogic_xGlobalHistoricalV2_XigniteGlobalHistorical"]));
-            }
-        }
     }
 }
