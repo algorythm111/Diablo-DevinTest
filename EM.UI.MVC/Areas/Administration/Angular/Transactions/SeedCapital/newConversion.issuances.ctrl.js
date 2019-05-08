@@ -209,7 +209,7 @@
             },
             {
                 cellClass: "grid-align-number-right",
-                cellFilter: "number",
+                cellFilter: "floorNumber:estimatedConversionSharesToDate",
                 displayName: "ESTIMATED CONVERSION SHARES",
                 field: "estimatedConversionSharesToDate",
                 headerCellClass: "grid-align-number-right-header",
