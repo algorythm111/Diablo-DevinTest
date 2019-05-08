@@ -27,7 +27,7 @@ namespace EM.Tests.UI.Misc
             var dashboard = new DashboardPage(Driver, securedPage).Load();
 
             // The tag should be present if and only if it's a BAML environment
-            var tagRegex = new Regex(@"<meta +http-equiv *= *""X-UA-Compatible"" +content *= *""IE=9; *IE=10; *IE=11; *IE=edge"" */>");
+            var tagRegex = new Regex(@"<meta +http-equiv *= *""X-UA-Compatible"" +content *= *""IE=9; *IE=10; *IE=11; *IE=edge"" */?>");
             if (EnvironmentManager.Instance.IsBaml)
                 Assert.That(tagRegex.IsMatch(Driver.PageSource), Is.True);
             else

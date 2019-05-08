@@ -342,7 +342,7 @@ namespace EM.Tests.UI.Admin.Communications
         {
             var category = DocumentCategory.VestExerciseRelease;
             var effectiveDate = new DateTime(2017, 7, 15);
-            var planName = TestData.PlanName.OptionPlan;
+            var planName = FixtureEntityBin.Plan.BusinessObject.PlanName;
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
