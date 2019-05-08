@@ -4950,6 +4950,16 @@ namespace EM.Entities.Repositories
                         stockOption.VestingSchedules = GetVestingSchedule(stockOption.VestingScheduleId,
                             VestGrantType.PerformanceStockOptions, awardId.Value, stockOption.AwardType,
                             stockOption.PerformanceScheduleId);
+
+                        var schedule = stockOption.VestingSchedules.FirstOrDefault(a => a.VestingStart == stockOption.VestingSchedules.Max(b => b.VestingStart));
+                        if (schedule != null)
+                        {
+                            stockOption.PerformanceCycleSegments.ForEach(segment =>
+                            {
+                                segment.VestDate = schedule.VestingSegments.Max(a => a.VestDate);
+                                segment.AccountingEffectiveDate = schedule.VestingSegments.Max(a => a.DatePerformanceFactorApplied);
+                            });
+                        }
                     }
                     else
                     {
@@ -5784,7 +5794,7 @@ namespace EM.Entities.Repositories
                                     : schedule.VestingSegments.Where(a => a.VestDate == segment.CycleEndDate)
                                         .Select(a => a.VestDate)
                                         .FirstOrDefault();
-                                segment.DatePerformanceFactorApplied = performanceRestrictedAward.PerformanceAwardType ==
+                                segment.AccountingEffectiveDate = performanceRestrictedAward.PerformanceAwardType ==
                                                                        PerformanceAwardType.Banking
                                     ? schedule.VestingSegments.Max(a => a.DatePerformanceFactorApplied)
                                     : schedule.VestingSegments.Where(a => a.VestDate == segment.CycleEndDate)

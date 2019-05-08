@@ -1,8 +1,8 @@
 ﻿(function () {
     angular.module('admin.grants').controller('adminGrantsPerformanceController', ctrlFn);
 
-    ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$localStorage", "$timeout", "uiAlertsService", "$uibModal"];
-    function ctrlFn(grantService, grantValidationService, $scope, validationService, $localStorage, $timeout, uiAlertsService, $uibModal) {
+    ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$localStorage", "$timeout", "uiAlertsService", "$uibModal", "$confirm"];
+    function ctrlFn(grantService, grantValidationService, $scope, validationService, $localStorage, $timeout, uiAlertsService, $uibModal, $confirm) {
         var vm = this;
         vm.grantService = grantService;
         var precision = $localStorage.userProfileLocal.deuPrecision;
@@ -73,7 +73,7 @@
                 field: "deuBankedSharesForCycle", displayName: "Banked DEUs for Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
             },
             {
-                field: "datePerformanceFactorApplied", displayName: "Date Performance Factor Applied", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "string", cellClass: 'grid-align-center', minWidth: 100
+                field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "string", cellClass: 'grid-align-center', minWidth: 100
             }
         ];
 
@@ -106,7 +106,7 @@
                 field: "bankedSharesForCycle", displayName: "Banked Shares For Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
             },
             {
-                field: "datePerformanceFactorApplied", displayName: "Date Performance Factor Applied", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "string", cellClass: 'grid-align-center', minWidth: 100
+                field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "string", cellClass: 'grid-align-center', minWidth: 100
             }
         ];
 
@@ -271,11 +271,11 @@
                 }
             });
             var detail = {
-                    asOfDate: asOfDate,
-                    segmentNumber: rowEntity.cycleNumber,
-                    datePerformanceFactorApplied: new Date(rowEntity.datePerformanceFactorApplied),
-                    vestDate: rowEntity.vestDate,
-                    id: vm.grantService.grant.vestingScheduleId
+                asOfDate: asOfDate,
+                segmentNumber: vm.grantService.grant.performanceAwardType === 'Banking' ? 1 : rowEntity.cycleNumber,
+                datePerformanceFactorApplied: new Date(rowEntity.accountingEffectiveDate),
+                vestDate: rowEntity.vestDate,
+                id: vm.grantService.grant.vestingScheduleId
             };
             var savePromise = vm.grantService.updateVestingSchedPromise(detail, vm.grantService.grant.vestingScheduleId);
             savePromise.then(function (result) {
@@ -283,12 +283,11 @@
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createSavedAlert();
                 }
-                window.location.reload(true);
+                $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
             });
             savePromise.catch(function (err) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(err);
-                vm.isInitialized = true;
             });
         };
 
@@ -296,32 +295,35 @@
         vm.onClickPerfCycleSegment = function (rowEntity) {
             uiAlertsService.clearAlerts();
 
-            if (rowEntity &&
-                rowEntity.companyName === "Total" &&
-                rowEntity.number === null &&
-                rowEntity.tickerSymbol === null) {
+            if (rowEntity && !rowEntity.accountingEffectiveDate) {
                 return;
             }
-            var perfCycleSegment = window.angular.copy(rowEntity);
-            var modalPromise = $uibModal.open({
-                templateUrl:
-                    "/em/Areas/Administration/Angular/Grants/admin.grants.modal.performance.perfcyclesegments.html",
-                controller: "adminGrantsPerfCycleSegmentDetailsController",
-                controllerAs: 'ctrl',
-                size: 'lg',
-                resolve: {
-                    perfCycleSegment: function () {
-                        return perfCycleSegment;
+            $confirm({
+                    text:
+                        'Accounting adjustments will occur on the date entered in Accounting Effective Date field.  This date can only be edited after the vesting event has been processed, and must be on or after the vesting date. Continue?'
+                },
+                { size: 'sm' }).then(function() {
+                var perfCycleSegment = window.angular.copy(rowEntity);
+                var modalPromise = $uibModal.open({
+                    templateUrl:
+                        "/em/Areas/Administration/Angular/Grants/admin.grants.modal.performance.perfcyclesegments.html",
+                    controller: "adminGrantsPerfCycleSegmentDetailsController",
+                    controllerAs: 'ctrl',
+                    size: 'sm',
+                    resolve: {
+                        perfCycleSegment: function () {
+                            return perfCycleSegment;
+                        }
                     }
-                }
-            });
-            modalPromise.result.then(function (perfCycleSegment) {
-                vm.isInitialized = false;
-                vm.saveDetailChanges(perfCycleSegment);
+                });
+                modalPromise.result.then(function (perfCycleSegment) {
+                    vm.grantService.isInitialized.initialized = false;
+                    vm.saveDetailChanges(perfCycleSegment);
+                });
             });
         };
 
-        // calling this function for the case we refresh the page whille we are in Performance tab
+        // calling this function for the case we refresh the page while we are in Performance tab
         $scope.$on('grantDataReady', function () {
             adjustDataForProfile();
         });

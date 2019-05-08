@@ -22,7 +22,7 @@ namespace EM.DTO.Awards
         public List<PerformanceMetricSegmentDTO> PerformanceMetricSegments { get; set; }
         public string Unit { get; set; }
         public int Time { get; set; }
-        public DateTime? DatePerformanceFactorApplied { get; set; }
+        public DateTime? AccountingEffectiveDate { get; set; }
 
         public PerformanceCycleSegmentDTO()
         {

@@ -8,6 +8,7 @@
     function ctrlFn(perfCycleSegment, validationService, $uibModalInstance, modalAlertService, $scope, grantService) {
         var vm = this;
         vm.pcs = angular.copy(perfCycleSegment);
+        vm.pcs.vestDate = new Date(vm.pcs.vestDate);
         vm.grantService = grantService;
         vm.valSvc = validationService;
         vm.alerts = [];
@@ -16,19 +17,29 @@
             updatePerformanceCycleSegmentForm: true
         };
 
-        if (vm.pcs.datePerformanceFactorApplied) {
-            vm.pcs.datePerformanceFactorApplied = new Date(vm.pcs.datePerformanceFactorApplied);
-        } else {
-            vm.pcs.datePerformanceFactorApplied = "";
+        if (vm.pcs.accountingEffectiveDate) {
+            vm.pcs.accountingEffectiveDate = new Date(vm.pcs.accountingEffectiveDate);
         }
 
         vm.saveAndClose = function () {
+
+            var alert = {};
+            modalAlertService.clearAlerts();
+
+            if (vm.pcs.accountingEffectiveDate && vm.pcs.vestDate > vm.pcs.accountingEffectiveDate) {
+                alert = {
+                    type: 'danger',
+                    message: 'Accounting Effective Date should be greater than or equal to Vest Date. The Vest Date is ' + vm.pcs.vestDate.toLocaleDateString() + '.'
+            };
+                modalAlertService.addNewAlert(alert);
+                return;
+            }
+
             var isValid = vm.validationContext.updatePerformanceCycleSegmentForm;
             if (isValid) {
                 $uibModalInstance.close(vm.pcs);
             } else {
-                modalAlertService.clearAlerts();
-                var alert = {
+                alert = {
                     type: 'danger',
                     message: 'Please fix all the issues before updating Performance Cycle Segment.'
                 };

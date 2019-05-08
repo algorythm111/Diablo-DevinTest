@@ -1,11 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.Awards.Validation;
-using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
 
 namespace EM.BusinessLogic.Awards
@@ -28,7 +24,7 @@ namespace EM.BusinessLogic.Awards
         public decimal DEUBankedSharesForCycle { get; set; }
         public string Unit { get; set; }
         public int Time { get; set; }
-        public DateTime? DatePerformanceFactorApplied { get; set; }
+        public DateTime? AccountingEffectiveDate { get; set; }
         public List<PerformanceMetricSegment> PerformanceMetricSegments { get; set; }
 
         public PerformanceCycleSegment()
