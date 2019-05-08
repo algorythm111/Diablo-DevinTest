@@ -51,7 +51,7 @@
                         <input type="text" class="form-control input-sm" 
                                ng-model="ctrl.lookupService.lookupDetail.description" 
                                ng-disabled="[6, 16].indexOf(ctrl.lookupService.lookupDetail.categorySelection) >= 0  || (ctrl.lookupService.lookupDetail.categorySelection == 1 && (ctrl.lookupService.lookupDetail.stateCountrySelection == undefined || ctrl.lookupService.lookupDetail.stateCountrySelection.value == 'United States'))"
-                               id="lookupdescription" name="lookupdescription" required
+                               id="lookupdescription" name="lookupdescription"  ng-required="ctrl.lookupService.lookupDetail.categorySelection == 1"
                                element-modifier="inputValModifier" />
                     </div>
                 </div>
