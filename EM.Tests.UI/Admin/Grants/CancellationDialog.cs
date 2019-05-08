@@ -812,6 +812,44 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(alert.MessageText, Is.EqualTo("Cancellation date should be greater than or equal to Vesting schedule as of date."));
         }
 
+        [Test]
+        public void ChangingCancellationDate_TC41834()
+        {
+            var awardType = AwardType.RSU;
+            var numSharesGranted = 1000m;
+            var awardDate = DateTime.Today.AddMonths(-30);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.FourYear25, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease, awardDate, awardDate.AddMonths(15));
+
+            var cancellationPage = new GrantDetailsCancellations(Driver, awardType, award.Id, SecuredPage).Load().NewCancellation();
+
+            cancellationPage.EnterCancellationDate(DateTime.Today);
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled),
+                Is.EqualTo(new[] { false, false, true, true }));
+
+            cancellationPage.EnterCancellationDate(DateTime.Today.AddYears(-1));
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled),
+                Is.EqualTo(new[] { false, true, true, true }));
+
+            cancellationPage.EnterEffectiveDate(DateTime.Today.AddYears(-2));
+            cancellationPage.Items[1].EnterCancel(numSharesGranted / 4);
+            var alert = cancellationPage.CancellationActions.ProcessCancellationsExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo("Effective date should be greater than or equal to Cancellation date."));
+
+            cancellationPage.EnterEffectiveDate(DateTime.Today);
+            cancellationPage.EnterCancellationDate(DateTime.Today.AddYears(-2));
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled),
+                Is.EqualTo(new[] { false, true, true, true }));
+
+            cancellationPage.Items[1].EnterCancel(100);
+            cancellationPage.CancellationActions.ProcessCancellations();
+        }
+
         public enum SharesVestedAtCancellation
         {
             None,
