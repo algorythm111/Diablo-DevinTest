@@ -78,7 +78,7 @@ namespace EM.Entities.Repositories
             "ACCT019",
             "CAP001",
             "CAP002",
-            "CAP003",
+//            "CAP003",
             "ACT007",
             "ACCT010",
             "ACCT002",
@@ -4772,9 +4772,9 @@ namespace EM.Entities.Repositories
                 IVBRepository vbReport;
                 switch (result.Report.ReportCode)
                 {
-                    case "CAP003":
-                        vbReport = new StockLedgerRepository();
-                        break;
+                    //case "CAP003":
+                    //    vbReport = new StockLedgerRepository();
+                        //break;
                     case "CAP002":
                         vbReport = new CapitalizationSummaryRepository();
                         break;
@@ -4825,11 +4825,11 @@ namespace EM.Entities.Repositories
 
                     switch (result.Report.ReportCode)
                     {
-                        case "CAP003":
-                            result.StringData = getStockLedgerFileString(result, delimiter);
-                            result.Report.CsvFileName = "StockLedger.csv";
-                            result.Report.TxtFileName = "StockLedger.txt";
-                            break;
+                        //case "CAP003":
+                        //    result.StringData = getStockLedgerFileString(result, delimiter);
+                        //    result.Report.CsvFileName = "StockLedger.csv";
+                        //    result.Report.TxtFileName = "StockLedger.txt";
+                        //    break;
                         case "CAP001":
                             result.StringData = getOwnershipPercentFileString(result, delimiter);
                             result.Report.CsvFileName = "OwnershipPercentReport.csv";

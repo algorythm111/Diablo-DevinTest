@@ -24,7 +24,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private string _apiPath;
         private string _bearerToken;
-        private static readonly List<string> VbReports = new List<string>{"ACCT006","ACCT007","ACCT009","ACCT019","CAP001","CAP002","CAP003","ACT007"
+        private static readonly List<string> VbReports = new List<string>{"ACCT006","ACCT007","ACCT009","ACCT019","CAP001","CAP002","ACT007"
 ,"ACCT010","ACCT002","ACT_PARTSTMT_RS","ACT_PARTSTMT_COMP_EMP","ACT_PARTSTMT_RS_EMP","ACT009","CE-CAPITALIZATION-OLD","USER10003174","USER10004668"
 ,"ACT_PARTSTMT_EX_EMP","ACT_PARTSTMT_COMP","OPT_GRT_TIMING","PART_SUMMARY","ACT_PARTSTMT_EX","ACT_PARTSTMT_EX_EMP","LEG001"};
 
