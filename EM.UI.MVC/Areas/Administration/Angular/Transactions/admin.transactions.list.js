@@ -70,11 +70,11 @@
 
         vm.columnDefs = [
             { field: "sequenceNumber", displayName: "SEQUENCE NUMBER", visible: false},
-            { field: "clientSequenceNumber", displayName: "Client Exercise ID", visible: false },
             { field: 'equityHolder.displayName', displayName: 'NAME', visible:true },
             { field: 'equityHolder.equityHolderCode',displayName: 'PARTICIPANT ID', visible: true },
             { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
             { field: 'awardType', displayName: 'GRANT TYPE', filter: { type: 'select' }, visible: true },
+            { field: "clientSequenceNumber", displayName: "CLIENT EXERCISE ID", visible: false },
             { field: 'grantDate', displayName: 'GRANT DATE', type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'grantPrice', displayName: 'GRANT PRICE', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
             { field: 'sharesGranted', displayName: 'SHARES GRANTED', cellFilter: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true },

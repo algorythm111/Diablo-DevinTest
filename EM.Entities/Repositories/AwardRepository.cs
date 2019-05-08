@@ -2918,9 +2918,10 @@ namespace EM.Entities.Repositories
                 // not for grants
                 predicate = predicate.And(x => 1 == 2);//Do Not include options when looking for RS Awards
             }
-            if (filters.ContainsKey("performanceType") && filters["performanceType"].Count > 0)
+            if (filters.ContainsKey("performanceTreatmentType") && filters["performanceTreatmentType"].Count > 0)
             {
-                var searchItem = filters["performanceType"].FirstOrDefault().ToInt();
+                var awardTranslator = new AwardEnumTranslator();
+                var searchItem = awardTranslator.TranslatePerformanceTreatmentType(filters["performanceTreatmentType"].FirstOrDefault());
                 predicate = predicate.And(x => x.PERFTREATMENTTYPEID == searchItem);
             }
             if (filters.ContainsKey("minimumPerformanceFactor") && filters["minimumPerformanceFactor"].Count > 0)
@@ -3295,8 +3296,15 @@ namespace EM.Entities.Repositories
             }
             if (filters.ContainsKey("releaseAtTermination") && filters["releaseAtTermination"].Count > 0)
             {
-                var searchItem = filters["releaseAtTermination"].FirstOrDefault();
-                predicate = predicate.And(x => x.RELEASEATTERMINATIONFLAG == searchItem);
+                var searchItems = filters["releaseAtTermination"].ToList();
+                var modifiedSearchItems = new List<string>();
+                foreach (string item in searchItems)
+                {
+                    string newItem = item.Equals("Yes", StringComparison.InvariantCultureIgnoreCase) ? "Y" : "N";
+                    modifiedSearchItems.Add(newItem);
+                }
+                predicate = predicate.And(x => modifiedSearchItems.Contains(x.RELEASEATTERMINATIONFLAG));
+
             }
             if (filters.ContainsKey("opted83bElection") && filters["opted83bElection"].Count > 0)
             {
@@ -3310,9 +3318,10 @@ namespace EM.Entities.Repositories
                 var endDate = filters["filingDate83b"][1].ToDateTime().Date;
                 predicate = predicate.And(x => x.ELECTION83BFILINGDATE >= startDate && x.ELECTION83BFILINGDATE <= endDate);
             }
-            if (filters.ContainsKey("performanceType") && filters["performanceType"].Count > 0)
+            if (filters.ContainsKey("performanceTreatmentType") && filters["performanceTreatmentType"].Count > 0)
             {
-                var searchItem = filters["performanceType"].FirstOrDefault().ToInt();
+                var awardTranslator = new AwardEnumTranslator();
+                var searchItem = awardTranslator.TranslatePerformanceTreatmentType(filters["performanceTreatmentType"].FirstOrDefault());
                 predicate = predicate.And(x => x.PERFTREATMENTTYPEID == searchItem);
             }
             if (filters.ContainsKey("minimumPerformanceFactor") && filters["minimumPerformanceFactor"].Count > 0)
@@ -6041,6 +6050,7 @@ namespace EM.Entities.Repositories
                     perfOption.ShareBalance = Math.Max(0,
                         perfOption.SharesGranted - perfOption.ExercisedShares.ToDecimal() - perfOption.CancelledShares);
                     perfOption.PerformanceSchedule = entity.PerformanceSchedule;
+                    perfOption.PerformanceTreatmentType = awardTranslator.TranslatePerformanceTreatmentType(entity.PerfTreatmentTypeId.ToInt());
                 }
                 if (perfAward != null)
                 {
@@ -6049,6 +6059,7 @@ namespace EM.Entities.Repositories
                     perfAward.MaximumPerformanceFactor = entity.MaximumPerformanceFactor.ToDecimal();
                     perfAward.SharesWithheldForTaxes = entity.SharesWithheldForTaxes.ToDecimal();
                     perfAward.PerformanceSchedule = entity.PerformanceSchedule;
+                    perfAward.PerformanceTreatmentType = awardTranslator.TranslatePerformanceTreatmentType(entity.PerfTreatmentTypeId.ToInt());
                 }
                 awardAndOptions.Add(award);
             }
@@ -6100,6 +6111,7 @@ namespace EM.Entities.Repositories
                     PlanId = x.STOCKOPTIONPLANID,
                     ExpenseStartType = x.EXPENSINGSTARTDATEFLAG,
                     PerfAwardTypeCode = null,
+                    PerfTreatmentTypeId = x.PERFTREATMENTTYPEID,
                     PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                     VestingScheduleId = x.VESTINGSCHEDULEID,
                     VestingTemplateId = x.VESTINGTEMPLATEID,
@@ -6190,6 +6202,7 @@ namespace EM.Entities.Repositories
                 PlanId = x.STOCKOPTIONPLANID,
                 ExpenseStartType = x.EXPENSINGSTARTDATEFLAG,
                 PerfAwardTypeCode = x.PERFAWARDTYPEID,
+                PerfTreatmentTypeId = x.PERFTREATMENTTYPEID,
                 PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                 VestingScheduleId = x.VESTINGSCHEDULEID,
                 VestingTemplateId = x.VESTINGTEMPLATEID,

@@ -365,6 +365,13 @@
                         } else {
                             me.awardsLoaded += 1;
                         }
+
+                        // can't use the friendlyBoolFilter here because sometimes the columns are blank (which the filter equivalates to 'NO" but we need to show up blank)
+                        if (typeof row.releaseAtTermination === "boolean" && row.releaseAtTermination) {
+                            row.releaseAtTermination = "Yes";
+                        } else if (typeof row.releaseAtTermination === "boolean" && !row.releaseAtTermination) {
+                            row.releaseAtTermination = "No";
+                        }
                     });
                     deferredValue.resolve(result);
             });
@@ -399,6 +406,14 @@
         filterOptionsObj.push({
             id: "expenseStartType",
             value: ["Grant Date", "Vesting Start Date"]
+        });
+        filterOptionsObj.push({
+            id: "releaseAtTermination",
+            value: ["No", "Yes"]
+        });
+        filterOptionsObj.push({
+            id: "performanceTreatmentType",
+            value: ["Market", "Performance"]
         });
         defer.resolve(filterOptionsObj);
         //var awardOptionsPromise = me.pptGateway.getOptions();
@@ -448,10 +463,10 @@
             { field: 'planProvisionOverride.requireExerciseApproval', displayName: 'REQUIRE EXERCISE APPROVAL', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
             { field: 'marketPriceAtAward', displayName: 'MARKET PRICE AT GRANT', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
             { field: 'releaseDateAfterDeferral', displayName: 'RELEASE DATE AFTER DEFERRAL', visible: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'releaseAtTermination', displayName: 'RELEASE AT TERMINATION', visible: false },
+            { field: 'releaseAtTermination', displayName: 'RELEASE AT TERMINATION', visible: false, filter: { type: 'select' } },
             { field: 'opted83bElection', displayName: 'OPTED 83B ELECTION', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
             { field: 'filingDate83b ', displayName: '83B FILING DATE', visible: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'performanceType', displayName: 'PERFORMANCE TYPE', visible: false },
+            { field: 'performanceTreatmentType', displayName: 'PERFORMANCE TYPE', visible: false, filter: { type: 'select' } },
             { field: 'minimumPerformanceFactor', displayName: 'MIN PERF FACTOR', visible: false, type: 'number' },
             { field: 'maximumPerformanceFactor', displayName: 'MAX PERF FACTOR', visible: false, type: 'number' },
             { field: 'performanceSchedule', displayName: 'PERFORMANCE SCHEDULE', visible: false },

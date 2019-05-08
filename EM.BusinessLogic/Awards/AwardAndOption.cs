@@ -50,6 +50,7 @@ namespace EM.BusinessLogic.Awards
         public decimal CancelledShares { get; set; }
         public bool VisibleToParticipant { get; set; }
         public decimal? PerfAwardTypeCode { get; set; }
+        public decimal? PerfTreatmentTypeId { get; set; }
         public string Prefix { get; set; }
         public bool ShowPrefix => !string.IsNullOrEmpty(Prefix);
         public string Suffix { get; set; }

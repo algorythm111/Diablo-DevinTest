@@ -240,6 +240,14 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        public int TranslatePerformanceTreatmentType(String perfTreatmentType)
+        {
+            if (string.IsNullOrEmpty(perfTreatmentType) || perfTreatmentType.Equals("None", StringComparison.InvariantCultureIgnoreCase)) return 0;
+            if (perfTreatmentType.Equals("Performance", StringComparison.InvariantCultureIgnoreCase)) return 1;
+            if (perfTreatmentType.Equals("Market", StringComparison.InvariantCultureIgnoreCase)) return 2;
+            throw new ArgumentException("Unsupported value for " + perfTreatmentType);
+        }
+
         public GrantStatus TranslateAwardStatus(string code)
         {
             if (code.ToUpper().Trim() == "R") return GrantStatus.Repriced;
