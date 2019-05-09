@@ -427,10 +427,10 @@
                 me.contactOptions.workAddressStates = angular.copy(addressStates);
                 me.contactOptions.workAddressDistricts = angular.copy(addressDistricts);
                 me.contactOptions.workAddressCountries = angular.copy(addressCountries);
+                me.updateDropdownsBasedOnSelection();
 
                 deferred.resolve();
                 return deferred.promise;
-                //vm.updateDropdownsBasedOnSelection();
             }, function () {
                 deferred.reject();
                 return deferred.promise;
