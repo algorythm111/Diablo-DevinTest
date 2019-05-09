@@ -19,14 +19,12 @@
         vm.service = seedCapSvc;
         vm.callingDataPagerDirFn = null;
 
-        // TODO Adjust 'safeForReadOnly' properties as appropriate
         vm.actionButtonItems = [
             { action: newIssuance, displayName: "New Seed Capital Issuance", safeForReadOnly: false },
             { action: activateSelectedPending, disabled: true, displayName: "Activate Selected Pending", safeForReadOnly: false },
             { action: convertToStock, disabled: false, displayName: "Convert to Stock", safeForReadOnly: false },
             { action: reverseConversions, disabled: true, displayName: "Reverse Conversion", safeForReadOnly: false },
-            { action: interestPayout, disabled: true, displayName: "Interest Payout", safeForReadOnly: false },
-            { action: processCashRepayment, disabled: true, displayName: "Process Cash Repayment", safeForReadOnly: false },
+            { action: issuancePayments, disabled: true, displayName: "Payments", safeForReadOnly: false },
             { action: deleteSelected, disabled: false, displayName: "Delete Selected", safeForReadOnly: false }
         ];
         vm.columnDefinitions = createColumnDefinitions(uiGridConstants);
@@ -45,14 +43,13 @@
 
         function activateSelectedPending() {
             $confirm({ text: "Activate all the selected pending seed capital issuance(s)?" }, { size: "sm" }).then(function () {
-
                 uiAlertsService.clearAlerts();
                 vm.service.isGridLoading.active = true;
                 var pendingselectedIssuances = [];
                 var alert = {
-                    type: "info",
-                    message: "Activating all selected pending seed capital issuances..."
-                }
+                    message: "Activating all selected pending seed capital issuances...",
+                    type: "info"
+                };
 
                 vm.selectedIssuances.forEach(function (issuance) {
                     if (issuance.status === "Pending") {
@@ -71,10 +68,11 @@
 
                 var activatePromises = [];
                 pendingselectedIssuances.forEach(function (issuance) {
-                        activatePromises.push(vm.service.activateSeedCapital(issuance.id));
+                    activatePromises.push(vm.service.activateSeedCapital(issuance.id));
                 });
 
-                $q.all(activatePromises).then(function(results) {
+                $q.all(activatePromises)
+                    .then(function(results) {
                         var successfulCount = 0;
 
                         results.forEach(function(result) {
@@ -100,7 +98,6 @@
                         uiAlertsService.createErrorAlert(err);
                         vm.service.isGridLoading.active = false;
                     });
-
             });
         }
 
@@ -113,8 +110,8 @@
 
             originalData.forEach(function(item) {
                 item.estimatedConversionSharesToDate = angular.isDefined(item.estimatedConversionSharesToDate)
-                                                       ? Math.floor(item.estimatedConversionSharesToDate)
-                                                       : null;
+                    ? Math.floor(item.estimatedConversionSharesToDate)
+                    : null;
                 if (angular.isDefined(item.conversion) && item.conversion !== null) {
                     item.conversion.createdDate = new Date(item.conversion.createdDate);
                 }
@@ -129,6 +126,10 @@
             return vm.selectedIssuances;
         }
 
+        function issuancePayments() {
+            // TODO
+        }
+
         function deleteSelected() {
             vm.$confirm({ text: "Selected issuance(s) will be deleted. This cannot be reversed." }, { size: "sm" })
                 .then(function() {
@@ -136,9 +137,9 @@
                     vm.service.isGridLoading.active = true;
 
                     var alert = {
-                        type: "info",
-                        message: "Deleting " + vm.selectedIssuances.length + " Issuance(s)..."
-                    }
+                        message: "Deleting " + vm.selectedIssuances.length + " Issuance(s)...",
+                        type: "info"
+                    };
                     uiAlertsService.addNewAlert(alert);
 
                     var promises = [];
@@ -175,35 +176,12 @@
                 });
         }
 
-        function interestPayout() {
-            vm.$confirm({ text: "Interest payout placholder" }, { size: "sm" })
-                .then(function() {
-                    // TODO
-                }).catch(function(error) {
-                    // TODO
-                }).finally(function() {
-                    // TODO
-                });
-        }
-
         function newIssuance() {
             $window.location.href = "/EM/Administration/Transactions/SeedCapital#/Issuance/Participants";
         }
 
-        function processCashRepayment() {
-            vm.$confirm({ text: "Process Cash Repayment placeholder" }, { size: "sm" })
-                .then(function() {
-                    // TODO
-                }).catch(function(error) {
-                    // TODO
-                }).finally(function() {
-                    // TODO
-                });
-        }
-
         function reverseConversions() {
-            vm.$confirm({ text: "Selected converted issuance(s) will be reversed. This cannot be undone." },
-                    { size: "sm" })
+            vm.$confirm({ text: "Selected converted issuance(s) will be reversed. This cannot be undone." }, { size: "sm" })
                 .then(function() {
                     reverseSeedCapitalConversions(vm.selectedIssuances);
                 });
@@ -276,10 +254,10 @@
             }
 
             return issuances.filter(function(issuance) {
-                    return typeof issuance.status === "string" &&
-                        issuance.status !== null &&
-                        issuance.status.toLowerCase().trim() === "pending";
-                }).length === 0;
+                return typeof issuance.status === "string" &&
+                    issuance.status !== null &&
+                    issuance.status.toLowerCase().trim() === "pending";
+            }).length === 0;
         }
 
         function shouldDisableReverseConversionAction(issuances) {
@@ -288,10 +266,10 @@
             }
 
             return issuances.filter(function(issuance) {
-                    return typeof issuance.status === "string" && 
-                        issuance.status !== null &&
-                        issuance.status.toLowerCase().trim() === "converted";
-                }).length === 0;
+                return typeof issuance.status === "string" && 
+                    issuance.status !== null &&
+                    issuance.status.toLowerCase().trim() === "converted";
+            }).length === 0;
         }
 
         //#endregion
@@ -312,13 +290,13 @@
                 }
                 // get all only from the Transactions.SeedCapital state
                 return vm.service.getSeedCapitalTransactionsAndOptions(pageSize, pageNumber, dateFilter, filters, sort);
-            }
+            };
         } else {
             // prevents getting all transactions again after loading the details (Transactions.SeedCapital.Details)
             vm.dataPager = function() {
                 var def = $q.defer();
                 return def.promise;
-            }
+            };
         }
 
         $scope.$watch(getSelectedIssuances, function(newValue, oldValue) {
@@ -499,8 +477,8 @@
                 cellFilter: "friendlyBoolFilter",
                 displayName: "EVENT INTEREST OVERRIDE",
                 field: "conversion.eventInterestOverride",
-                filterCellFiltered: true,
                 filter: { type: "select" },
+                filterCellFiltered: true,
                 name: "eventInterestOverride",
                 visible: true
             },
