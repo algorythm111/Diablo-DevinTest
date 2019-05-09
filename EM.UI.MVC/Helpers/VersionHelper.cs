@@ -16,30 +16,20 @@ namespace EM.UI.MVC.Helpers
 
         public string GetVersionInfo()
         {
-            string versionInfo = UserCache.GetCachedItem("versioninfo");
-            if (string.IsNullOrEmpty(versionInfo))
-            {
-                HttpStatusCode code;
-                var data = _api.GetData<string>("home/getversioninfo",null, out code);
-                if (data == null) return "";
-                versionInfo = string.Format(" -- BE: {0}", data);
-                UserCache.CacheItem("versioninfo", versionInfo, new TimeSpan(1, 0, 0, 0));
-            }
-
+            string versionInfo = "";
+            HttpStatusCode code;
+            var data = _api.GetData<string>("home/getversioninfo",null, out code);
+            if (data == null) return "";
+            versionInfo = string.Format(" -- BE: {0}", data);
             return versionInfo;
         }
 
         public async Task<string> GetVersionInfoAsync(CancellationToken cancelToken = new CancellationToken())
         {
-            string versionInfo = UserCache.GetCachedItem("versioninfo");
-            if (string.IsNullOrEmpty(versionInfo))
-            {
-                var data = await _api.GetDataAsync<string>("home/getversioninfo", cancelToken: cancelToken);
-                if (data.Data == null) return "";
-                versionInfo = string.Format(" -- BE: {0}", data.Data);
-                UserCache.CacheItem("versioninfo",versionInfo, new TimeSpan(1,0,0,0));
-            }
-            
+            string versionInfo = "";
+            var data = await _api.GetDataAsync<string>("home/getversioninfo", cancelToken: cancelToken);
+            if (data.Data == null) return "";
+            versionInfo = string.Format(" -- BE: {0}", data.Data);                     
             return versionInfo;
         }
     }

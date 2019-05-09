@@ -44,31 +44,35 @@ namespace EM.UI.MVC.Controllers
             }
 
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var helper = new VersionHelper(api);
+            LoginUserViewModel model = new LoginUserViewModel();
+            var versionTask = helper.GetVersionInfoAsync(sourceToken.Token).ConfigureAwait(false);
+
+            var feVersion = ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"];
+            if (string.IsNullOrEmpty(feVersion)) feVersion = "";
+            string backendVersion = await versionTask;
+            if (string.IsNullOrEmpty(backendVersion))
+            {
+                return View("ServerError");
+            }
+
+            string displayVersion = string.Format("FE: {0}", feVersion) + " " + backendVersion;
+            model.VersionInfo = displayVersion;
 
             // we need to see if we should use the "sys" look or the "new" look for the login sequence. 
             // after the login, the database will handle if the UX is turned on/off for a role/company
             var useNewLook = await ShouldUseNewLook();
             if (useNewLook)
             {
-                return View("SignIn", new LoginUserViewModel());
+                return View("SignIn", model);
             }
 
             log.Debug("Loading login page");
-            LoginUserViewModel model = new LoginUserViewModel();
             
             var cssHelper = new CustomCSSHelper(api);
-            var helper = new VersionHelper(api);
             var cssTask = cssHelper.GetCustomCSSAsync(sourceToken.Token).ConfigureAwait(false);
-            var versionTask = helper.GetVersionInfoAsync(sourceToken.Token).ConfigureAwait(false);
             model.CustomCSS = await cssTask ?? new List<string>();
-            string backendVersion = await versionTask ?? "";
             if (!string.IsNullOrEmpty(community)) model.CommunityReturnURL = community;
-
-            // get front end version from web.config
-            var feVersion = ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"];
-            if (string.IsNullOrEmpty(feVersion)) feVersion = "";
-            string displayVersion = string.Format("FE: {0}", feVersion) + " " + backendVersion;
-            model.VersionInfo = displayVersion;
 
             log.Debug("Login page has loaded");
             return View("legacyLogin", model);

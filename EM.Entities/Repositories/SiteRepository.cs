@@ -494,7 +494,7 @@ namespace EM.Entities.Repositories
         public string GetVersionInfo()
         {
             var appVersion = context.EMS_APP_VERSIONS.FirstOrDefault(a => a.RECTYPE == "B"
-                && a.INSTALL_DATE == context.EMS_APP_VERSIONS.Where(c => c.RECTYPE == "B").Max(b => b.INSTALL_DATE));
+                && a.INSTALL_DATE == context.EMS_APP_VERSIONS.Where(c => c.RECTYPE == "B" && !c.RELEASE_VERSION.ToUpper().Contains("AHMODS")).Max(b => b.INSTALL_DATE));
             return appVersion == null ? string.Empty : appVersion.RELEASE_VERSION;
         }
 

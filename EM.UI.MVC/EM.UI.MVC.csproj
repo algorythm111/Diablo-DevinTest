@@ -2478,6 +2478,7 @@
       <SubType>Designer</SubType>
     </None>
     <Content Include="Scripts\jquery-2.1.4.min.map" />
+    <Content Include="Views\Account\ServerError.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />

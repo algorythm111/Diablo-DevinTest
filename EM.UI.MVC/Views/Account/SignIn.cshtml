@@ -9,6 +9,11 @@
     var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
         "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
     var isBamlEnv = companyName.ToLower() == "baml";
+    var versionInfo = "";
+    if (Model != null)
+    {
+        versionInfo = Model.VersionInfo;
+    }
 }
 
 <!DOCTYPE html>
@@ -53,7 +58,7 @@
                                 </div>
                             </form>
                             <div class="text-center login-content-text">
-                                <p class="login-content-text">Current Version - @ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"]</p>
+                                <p class="login-content-text">Versions: @versionInfo</p>
                                 @*<small>Current Version - @ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"]</small><br/>*@
                                 @if (colorScheme.ToLower().Contains("non-prod") || isBamlEnv)
                                 {
@@ -65,8 +70,7 @@
                     </div>
 
                 </div>
-
-
+            
                 <div class="row-spacer"></div>
 
             </div><!-- container -->
