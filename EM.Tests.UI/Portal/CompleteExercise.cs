@@ -7,13 +7,11 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Users;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
 using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs;
-using EM.Tests.UI.Model.Extensions;
 using EM.Tests.UI.Model.Portal.ElectWizard;
 using EM.Tests.UI.TestBase;
 using EM.Utilities.Extensions;
@@ -23,6 +21,13 @@ using OpenQA.Selenium.Support.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Db;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Extensions;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Portal
 {

@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.Plans;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Settings.Plans;
 using EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs;
 using EM.Tests.UI.TestBase;
@@ -8,6 +7,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Settings.Plans
 {

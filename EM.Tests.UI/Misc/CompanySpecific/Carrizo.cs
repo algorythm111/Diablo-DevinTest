@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 
 namespace EM.Tests.UI.Misc.CompanySpecific

@@ -2,6 +2,7 @@
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.Tests.Core;
 
 namespace EM.Tests.UI.Portal2.Dashboard
 {

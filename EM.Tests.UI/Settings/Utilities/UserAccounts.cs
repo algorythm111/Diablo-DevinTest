@@ -1,10 +1,13 @@
 ﻿using EM.BusinessLogic.Equityholders;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Settings.Utilities.UserAccounts;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.IO;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Settings.Utilities
 {

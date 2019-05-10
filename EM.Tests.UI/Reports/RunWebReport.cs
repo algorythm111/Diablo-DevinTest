@@ -5,6 +5,8 @@ using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using System;
+using EM.Tests.Core;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Reports
 {

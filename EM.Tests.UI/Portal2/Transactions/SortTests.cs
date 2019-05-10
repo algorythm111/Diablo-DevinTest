@@ -2,6 +2,8 @@
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Db;
 
 namespace EM.Tests.UI.Portal2.Transactions
 {

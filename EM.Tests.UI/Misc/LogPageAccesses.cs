@@ -2,6 +2,8 @@
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.Tests.Core;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Misc
 {

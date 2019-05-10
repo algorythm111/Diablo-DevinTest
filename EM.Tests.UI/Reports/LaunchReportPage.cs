@@ -1,7 +1,9 @@
-﻿using EM.Tests.UI.Model.Diablo.Enums;
+﻿using EM.Tests.Core;
+using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Reports.ReportLaunch;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Reports
 {

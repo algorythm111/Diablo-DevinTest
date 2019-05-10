@@ -1,5 +1,4 @@
 ﻿using EM.Tests.UI.Model.Components;
-using EM.Tests.UI.Model.Components.Configuration;
 using EM.Tests.UI.Model.Diablo.Login;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
@@ -12,6 +11,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
 
 namespace EM.Tests.UI.SelfTest
 {

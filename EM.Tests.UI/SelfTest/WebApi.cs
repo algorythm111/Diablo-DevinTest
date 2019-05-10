@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.Entities.Results;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.TestBase;
@@ -10,6 +9,11 @@ using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 
 namespace EM.Tests.UI.SelfTest
 {

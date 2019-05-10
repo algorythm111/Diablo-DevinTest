@@ -169,7 +169,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             public DateTime VestDate => DiabloHelper.ParseDate(vestDate.Value());
             public decimal Vested => decimal.Parse(vested.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
             public decimal Cancelled => decimal.Parse(cancelled.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
-            public decimal Unvested => decimal.Parse(unvested.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
+            public decimal Unvested => decimal.Parse(unvested.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands | NumberStyles.AllowLeadingSign);
             public decimal ContinueToVest => decimal.Parse(continueToVest.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
             public decimal Cancel => decimal.Parse(cancel.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
             public bool IsCancelInvalid => DiabloHelper.IsInvalid(cancel);

@@ -5,6 +5,9 @@ using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.WebApi;
 
 namespace EM.Tests.UI.Api
 {

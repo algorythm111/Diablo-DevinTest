@@ -9,7 +9,6 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Administration.Communication.OGC;
@@ -27,7 +26,12 @@ using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Transactions
 {

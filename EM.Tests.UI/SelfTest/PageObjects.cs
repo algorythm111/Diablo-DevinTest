@@ -4,7 +4,6 @@ using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
@@ -21,6 +20,10 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using EM.Tests.Core;
+using EM.Tests.Core.Db;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 using static EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs.PlanDetailsTermination;
 
 namespace EM.Tests.UI.SelfTest

@@ -6,13 +6,17 @@ using EM.Utilities.Extensions;
 using System;
 using NUnit.Framework;
 using EM.BusinessLogic.Equityholders;
-using EM.Tests.UI.Factory;
 using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Plans;
 using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Taxes;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Portal
 {

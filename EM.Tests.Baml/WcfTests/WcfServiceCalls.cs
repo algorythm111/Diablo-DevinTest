@@ -1,18 +1,17 @@
 ﻿using System;
 using System.Linq;
 using System.ServiceModel;
-using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.Tests.Baml.RetrieveMerrillInfoReference;
-using EM.Tests.UI.Factory;
-using EM.Tests.UI.Model.Components;
-using EM.Tests.UI.TestBase;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Factory;
 using NUnit.Framework;
 
 namespace EM.Tests.Baml.WcfTests
 {
-    public class WcfServiceCalls : BaseWebDriverTest
+    public class WcfServiceCalls : BaseEmTest
     {
         const int COMPANYID = 664690;
         const string Channel = "Web";

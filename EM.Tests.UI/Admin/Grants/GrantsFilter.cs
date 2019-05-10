@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Administration.Grants;
 using EM.Tests.UI.Model.Diablo.SharedPages;
@@ -10,8 +9,11 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.GrantsList;
 using static EM.Tests.UI.Model.Diablo.SharedPages.UiGrid;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Grants
 {

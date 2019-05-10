@@ -9,7 +9,13 @@ using System;
 using System.Data;
 using System.IO;
 using System.Linq;
-using EM.Tests.UI.Factory;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Db;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Espp
 {

@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.ESPP.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
@@ -11,6 +10,10 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 
 namespace EM.Tests.UI.SelfTest
 {

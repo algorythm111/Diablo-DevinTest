@@ -2,7 +2,6 @@
 using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Administration.EsppDispositions;
 using EM.Tests.UI.Model.Diablo.Enums;
@@ -12,6 +11,10 @@ using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Espp
 {

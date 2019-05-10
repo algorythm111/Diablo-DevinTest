@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.Plans.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs;
@@ -11,6 +10,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Settings.Securities
 {

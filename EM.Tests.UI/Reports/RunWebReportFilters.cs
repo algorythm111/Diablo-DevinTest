@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
@@ -16,6 +15,11 @@ using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Reports
 {

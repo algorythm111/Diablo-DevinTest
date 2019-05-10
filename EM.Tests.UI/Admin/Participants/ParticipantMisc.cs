@@ -4,7 +4,6 @@ using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Flows;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
@@ -17,7 +16,12 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 using static EM.Tests.UI.Model.Diablo.Administration.Participants.ParticipantsList;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Participants
 {

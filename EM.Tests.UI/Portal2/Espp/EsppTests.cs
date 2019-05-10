@@ -1,8 +1,8 @@
 ﻿using EM.BusinessLogic.Securities.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Linq;
+using EM.Tests.Core.Factory;
 
 namespace EM.Tests.UI.Portal2.Espp
 {

@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using EM.Tests.Core.Enums;
 
 namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.LookupTables
 {

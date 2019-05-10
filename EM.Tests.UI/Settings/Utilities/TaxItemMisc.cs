@@ -1,13 +1,16 @@
 ﻿using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 using static EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems.TaxItemDetail;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Settings.Utilities
 {

@@ -3,10 +3,12 @@ using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Users;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 
 namespace EM.Tests.UI.Admin.Transactions.TaxPayment
 {

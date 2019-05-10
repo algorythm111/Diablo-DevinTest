@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.Securities.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Linq;
 using EM.BusinessLogic.ESPP.Enums;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Factory;
 
 namespace EM.Tests.UI.Api
 {

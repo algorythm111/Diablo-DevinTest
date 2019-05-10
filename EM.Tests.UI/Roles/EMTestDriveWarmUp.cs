@@ -24,6 +24,7 @@ using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using OpenQA.Selenium.Support.UI;
 using System;
+using EM.Tests.Core.Enums;
 
 namespace EM.Tests.UI.Roles
 {

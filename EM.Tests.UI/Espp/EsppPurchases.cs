@@ -2,7 +2,6 @@
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.SharedPages;
@@ -11,6 +10,10 @@ using NUnit.Framework;
 using System;
 using System.Diagnostics;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Espp
 {

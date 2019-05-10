@@ -1,12 +1,14 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Users;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Login;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 
 namespace EM.Tests.UI.Portal2.Header
 {

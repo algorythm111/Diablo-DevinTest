@@ -104,7 +104,6 @@
     <Compile Include="Diablo\Administration\Transactions\NewSeedCapitalIssuanceParticipant.cs" />
     <Compile Include="Diablo\Administration\Transactions\Tabs\SeedCapitalTransactionsList.cs" />
     <Compile Include="Diablo\Administration\Transactions\Tabs\SeedCapitalTransactionsListActions.cs" />
-    <Compile Include="Diablo\Enums\DateRange.cs" />
     <Compile Include="Diablo\Enums\EsppLookupCategory.cs" />
     <Compile Include="Diablo\Exceptions\AlertException.cs" />
     <Compile Include="Diablo\Help\EmHelpPage.cs" />
@@ -123,7 +122,6 @@
     <Compile Include="Diablo\SharedPages\TimePickerElement.cs" />
     <Compile Include="Diablo\SupportModal.cs" />
     <Compile Include="Diablo\TitleBar.cs" />
-    <Compile Include="Extensions\StringExtensions.cs" />
     <Compile Include="Legacy\BaseLegacyPage.cs" />
     <Compile Include="Legacy\Exceptions\AuthorizationFailedException.cs" />
     <Compile Include="Legacy\LegacyCompanyDetail.cs" />
@@ -150,9 +148,7 @@
     <Compile Include="Portal2\Tabset.cs" />
     <Compile Include="Portal2\Table.cs" />
     <Compile Include="Portal\BasePortalPage.cs" />
-    <Compile Include="Components\Configuration\TestingEnvironmentsSection.cs" />
     <Compile Include="Components\DataRowCollectionExtensions.cs" />
-    <Compile Include="Components\Configuration\EnvironmentManager.cs" />
     <Compile Include="Components\DataRowExtensions.cs" />
     <Compile Include="Components\DefaultWaitExtensions.cs" />
     <Compile Include="Components\BasePage.cs" />
@@ -216,7 +212,6 @@
     <Compile Include="Diablo\Administration\Transactions\TransferSharesPage.cs" />
     <Compile Include="Diablo\Administration\Transactions\WarrantExerciseModal.cs" />
     <Compile Include="Diablo\Enums\DocumentCategory.cs" />
-    <Compile Include="Diablo\Enums\LookupCategories.cs" />
     <Compile Include="Diablo\Enums\PerformanceTreatmentType.cs" />
     <Compile Include="Diablo\Exceptions\EntityNotFoundException.cs" />
     <Compile Include="Diablo\Exceptions\EquityHolderNotFoundException.cs" />
@@ -259,8 +254,6 @@
     <Compile Include="Diablo\SharedPages\SessionTimeout.cs" />
     <Compile Include="Diablo\SharedPages\Popover.cs" />
     <Compile Include="Diablo\Typeahead.cs" />
-    <Compile Include="Extensions\AwardExtensions.cs" />
-    <Compile Include="Extensions\AwardTypeExtensions.cs" />
     <Compile Include="Legacy\LegacyReportBuilder.cs" />
     <Compile Include="Misc\ContactUs.cs" />
     <Compile Include="Misc\Sas70Home.cs" />
@@ -297,6 +290,7 @@
     <Compile Include="Portal\Documents\FormViewer.cs" />
     <Compile Include="Portal\Portfolio\GrantAccept.cs" />
     <Compile Include="Portal\Portfolio\GrantDetails.cs" />
+    <Compile Include="Portal\WelcomeModal.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Diablo\Administration\Communication\DocumentLibrary\DocumentLibrary.cs" />
     <Compile Include="Diablo\Administration\Communication\DocumentLibrary\DocumentDetails.cs" />
@@ -402,7 +396,6 @@
     <Compile Include="Diablo\Administration\Transactions\Details\TransactionDetails.cs" />
     <Compile Include="Diablo\Administration\Transactions\TransactionDetailsTabBar.cs" />
     <Compile Include="Diablo\DashboardPage.cs" />
-    <Compile Include="Diablo\Enums\LoginRole.cs" />
     <Compile Include="Diablo\Help\NewExperResource.cs" />
     <Compile Include="Diablo\Login\ChangePasswordModal.cs" />
     <Compile Include="Diablo\Login\LoginPage.cs" />
@@ -415,7 +408,6 @@
     <Compile Include="Portal\Portfolio\PortfolioPage.cs" />
     <Compile Include="Portal\Shares\SharesIssued.cs" />
     <Compile Include="Portal\Transactions\PortalTransactions.cs" />
-    <Compile Include="Portal\WelcomeModal.cs" />
     <Compile Include="Diablo\Reports\BatchQueueActions.cs" />
     <Compile Include="Diablo\Reports\BatchAdminActions.cs" />
     <Compile Include="Diablo\Reports\BatchDetailsActions.cs" />
@@ -496,7 +488,6 @@
     <Compile Include="Diablo\Settings\Utilities\VestingTemplates\VestingTemplateDetailsActions.cs" />
     <Compile Include="Diablo\Settings\Utilities\VestingTemplates\VestingTemplatesListActions.cs" />
     <Compile Include="Diablo\Settings\Utilities\VestingTemplates\VestingTemplatesList.cs" />
-    <Compile Include="Diablo\Enums\TermReason.cs" />
     <Compile Include="Diablo\SharedPages\MultiSelectPopup.cs" />
     <Compile Include="Diablo\SharedPages\NavBar.cs" />
     <Compile Include="Diablo\SharedPages\RadioButton.cs" />
@@ -524,15 +515,23 @@
       <Project>{8149EE10-AA21-4EDD-AB3A-B1FDD39304FC}</Project>
       <Name>EM.Entities</Name>
     </ProjectReference>
+    <ProjectReference Include="..\EM.Tests.Core\EM.Tests.Core.csproj">
+      <Project>{B16364D0-3BCB-448E-8C72-D76A6882A784}</Project>
+      <Name>EM.Tests.Core</Name>
+    </ProjectReference>
     <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <None Include="app.config" />
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Components\Configuration\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

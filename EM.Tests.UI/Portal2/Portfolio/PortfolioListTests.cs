@@ -2,11 +2,12 @@
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Plans.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
 
 namespace EM.Tests.UI.Portal2.Portfolio
 {

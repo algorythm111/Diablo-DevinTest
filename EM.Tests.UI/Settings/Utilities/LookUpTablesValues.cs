@@ -4,7 +4,10 @@ using EM.Tests.UI.Model.Diablo.Settings.Utilities.LookupTables;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
 using static EM.Tests.UI.Model.Diablo.Settings.Utilities.LookupTables.LookupTablesList;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Settings.Utilities
 {

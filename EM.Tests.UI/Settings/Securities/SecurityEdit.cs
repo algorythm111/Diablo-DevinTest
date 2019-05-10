@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.Securities.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Exceptions;
 using EM.Tests.UI.Model.Diablo.Settings.Securities;
 using EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs;
@@ -8,6 +7,9 @@ using NUnit.Framework;
 using OpenQA.Selenium.Support.UI;
 using System;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Settings.Securities
 {

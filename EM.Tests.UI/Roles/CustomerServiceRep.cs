@@ -1,10 +1,13 @@
-﻿using EM.Tests.UI.Factory;
-using EM.Tests.UI.Model.Diablo.Enums;
+﻿using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Portal;
 using EM.Tests.UI.TestBase;
 using EM.Utilities.Extensions;
 using NUnit.Framework;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Roles
 {

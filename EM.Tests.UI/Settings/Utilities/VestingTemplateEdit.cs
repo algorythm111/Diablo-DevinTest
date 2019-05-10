@@ -1,11 +1,14 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Common.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Settings.Utilities.VestingTemplates;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
+using Assert = NUnit.Framework.Assert;
+using TestContext = NUnit.Framework.TestContext;
 
 namespace EM.Tests.UI.Settings.Utilities
 {

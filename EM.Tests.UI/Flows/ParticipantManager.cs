@@ -1,4 +1,5 @@
-﻿using EM.Tests.UI.Model.Components;
+﻿using EM.Tests.Core;
+using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Administration.Participants;
 using EM.Tests.UI.Model.Diablo.Administration.Participants.NewParticipant;

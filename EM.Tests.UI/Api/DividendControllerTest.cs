@@ -3,12 +3,14 @@ using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Dividends.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.Entities.Results;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Factory;
 
 namespace EM.Tests.UI.Api
 {

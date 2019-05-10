@@ -4,11 +4,11 @@ using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Taxes.Enums;
-using EM.Tests.UI.Factory;
-using EM.Tests.UI.Model.Extensions;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.Tests.Core.Extensions;
+using EM.Tests.Core.Factory;
 
 namespace EM.Tests.UI.Portal2.Portfolio
 {

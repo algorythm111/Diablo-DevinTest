@@ -1,7 +1,9 @@
-﻿using EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs;
+﻿using EM.Tests.Core;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using static EM.Tests.UI.Model.Diablo.SharedPages.UiGrid;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Transactions
 {

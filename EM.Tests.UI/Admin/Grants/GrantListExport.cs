@@ -5,6 +5,8 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using EM.Tests.Core;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Grants
 {

@@ -7,7 +7,6 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs;
@@ -16,7 +15,10 @@ using EM.Utilities.Extensions;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
+using Assert = NUnit.Framework.Assert;
 using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
 
 namespace EM.Tests.UI.Settings.Plans

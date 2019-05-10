@@ -1,10 +1,10 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Equityholders;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Tests.Core.Factory;
 
 namespace EM.Tests.UI.Portal2.Dashboard
 {

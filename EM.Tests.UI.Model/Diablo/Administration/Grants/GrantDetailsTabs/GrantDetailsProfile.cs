@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using EM.Tests.Core.Enums;
 using static System.Globalization.NumberStyles;
 
 namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs

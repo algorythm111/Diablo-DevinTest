@@ -5,7 +5,6 @@ using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Transactions.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Flows;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo;
@@ -15,13 +14,17 @@ using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs;
-using EM.Tests.UI.Model.Extensions;
 using EM.Tests.UI.TestBase;
 using EM.Utilities.Extensions;
 using NUnit.Framework;
 using System;
 using System.Data;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Extensions;
+using EM.Tests.Core.Factory;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Grants
 {

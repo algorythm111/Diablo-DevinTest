@@ -1,9 +1,10 @@
 ﻿using EM.BusinessLogic.Users;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
 
 namespace EM.Tests.UI.Portal
 {

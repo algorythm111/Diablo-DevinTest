@@ -1,5 +1,4 @@
-﻿using EM.Tests.UI.Factory;
-using EM.Tests.UI.Flows;
+﻿using EM.Tests.UI.Flows;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Exceptions;
@@ -9,6 +8,10 @@ using NUnit.Framework;
 using System;
 using System.Data;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Misc
 {

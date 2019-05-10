@@ -5,7 +5,6 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions;
@@ -28,6 +27,11 @@ using EM.Tests.UI.Model.Diablo.Administration.Grants;
 using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
 using System.Diagnostics;
 using EM.BusinessLogic.Enums;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Misc.TemporaryCompany
 {

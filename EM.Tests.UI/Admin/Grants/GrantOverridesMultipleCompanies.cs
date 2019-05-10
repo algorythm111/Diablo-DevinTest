@@ -3,7 +3,6 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Securities;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
 using EM.Tests.UI.Model.Diablo.Enums;
@@ -12,6 +11,12 @@ using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Grants
 {

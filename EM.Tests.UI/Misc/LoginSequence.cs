@@ -13,7 +13,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Db;
+using EM.Tests.Core.Enums;
 using static EM.Tests.UI.Model.Diablo.Login.SecuredPage;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Misc
 {

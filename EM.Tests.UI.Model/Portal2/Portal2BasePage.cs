@@ -2,6 +2,7 @@
 using OpenQA.Selenium;
 using System;
 using System.Reflection;
+using EM.Tests.Core.Configuration;
 
 namespace EM.Tests.UI.Model.Portal2
 {

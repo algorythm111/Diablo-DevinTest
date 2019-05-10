@@ -9,6 +9,7 @@ using OpenQA.Selenium.Support.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Tests.Core.Enums;
 
 namespace EM.Tests.UI.Model.Diablo.Login
 {

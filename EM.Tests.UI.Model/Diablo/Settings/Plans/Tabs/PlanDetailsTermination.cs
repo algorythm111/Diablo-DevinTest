@@ -9,6 +9,7 @@ using OpenQA.Selenium.Support.PageObjects;
 using OpenQA.Selenium.Support.UI;
 using System;
 using System.Text.RegularExpressions;
+using EM.Tests.Core.Enums;
 
 namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
 {

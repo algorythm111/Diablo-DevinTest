@@ -8,6 +8,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Misc.CompanySpecific
 {

@@ -17,7 +17,12 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Db;
+using EM.Tests.Core.Enums;
 using EM.Tests.UI.Model.Diablo.SharedPages;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Misc
 {

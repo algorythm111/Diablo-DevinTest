@@ -10,7 +10,6 @@ using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Flows;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Enums;
@@ -26,6 +25,9 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Settings.Plans
 {

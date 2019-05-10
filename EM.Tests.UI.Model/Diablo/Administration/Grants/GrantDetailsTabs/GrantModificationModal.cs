@@ -3,12 +3,12 @@ using EM.BusinessLogic.Plans.Enums;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.SharedPages;
-using EM.Tests.UI.Model.Extensions;
 using EM.Utilities.Extensions;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
 using OpenQA.Selenium.Support.UI;
 using System;
+using EM.Tests.Core.Extensions;
 
 namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 {

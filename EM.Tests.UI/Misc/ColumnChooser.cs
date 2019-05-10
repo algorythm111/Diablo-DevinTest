@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Administration.Grants;
 using EM.Tests.UI.Model.Diablo.Administration.Participants;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs;
@@ -9,7 +8,11 @@ using EM.Tests.UI.TestBase;
 using EM.Utilities.Extensions;
 using NUnit.Framework;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Factory;
 using EM.Tests.UI.Model.Components;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Misc
 {

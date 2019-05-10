@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Enums;
-using EM.Tests.UI.Factory;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 

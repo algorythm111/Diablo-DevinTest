@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Taxes.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Administration.Grants;
 using EM.Tests.UI.Model.Portal;
 using EM.Tests.UI.Model.Portal.Portfolio;
@@ -13,6 +12,9 @@ using OpenQA.Selenium.Support.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 
 namespace EM.Tests.UI.Admin.Transactions.TaxPayment

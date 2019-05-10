@@ -4,6 +4,8 @@ using EM.Tests.UI.Model.Portal2;
 using EM.Tests.UI.TestBase;
 using OpenQA.Selenium;
 using System;
+using EM.Tests.Core;
+using EM.Tests.Core.WebApi;
 
 namespace EM.Tests.UI.Portal2
 {

@@ -1,9 +1,11 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.Tests.UI.Model.Diablo.Settings.Utilities.PerformanceCycles;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.TestBase;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
 using NUnit.Framework;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Settings.Utilities
 {

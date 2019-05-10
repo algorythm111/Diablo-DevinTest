@@ -1,5 +1,4 @@
 ﻿using EM.Tests.UI.Model.Components;
-using EM.Tests.UI.Model.Components.Configuration;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Administration.Communication;
 using EM.Tests.UI.Model.Diablo.Administration.Communication.DocumentLibrary;
@@ -45,6 +44,11 @@ using EM.Tests.UI.Model.Diablo.SharedPages;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Db;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.WebApi;
 
 namespace EM.Tests.UI.TestBase
 {

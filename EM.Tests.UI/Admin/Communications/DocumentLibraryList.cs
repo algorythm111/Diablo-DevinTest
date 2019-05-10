@@ -1,5 +1,6 @@
 ﻿using EM.Entities.Enums;
-using EM.Tests.UI.Factory;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Administration.Communication.DocumentLibrary;
 using EM.Tests.UI.Model.Diablo.Enums;

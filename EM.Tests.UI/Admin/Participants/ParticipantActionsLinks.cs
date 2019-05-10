@@ -1,8 +1,10 @@
-﻿using EM.Tests.UI.Model.Diablo.Administration.Grants;
+﻿using EM.Tests.Core;
+using EM.Tests.UI.Model.Diablo.Administration.Grants;
 using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Participants
 {

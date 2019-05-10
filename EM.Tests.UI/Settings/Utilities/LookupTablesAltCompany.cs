@@ -5,6 +5,10 @@ using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Diagnostics;
 using System.Threading.Tasks;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Enums;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Settings.Utilities
 {

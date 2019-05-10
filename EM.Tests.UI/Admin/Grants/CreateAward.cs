@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Plans.Enums;
 using EM.Entities.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Flows;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Administration.Grants;
@@ -21,6 +20,10 @@ using System.Collections.Generic;
 using EM.Tests.UI.Model.Components;
 using EM.BusinessLogic.Awards.Helpers;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Grants
 {

@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Equityholders;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;

@@ -6,7 +6,6 @@ using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions;
 using EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems;
@@ -16,9 +15,13 @@ using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 using static EM.Tests.UI.Model.Diablo.Administration.Transactions.TransactionDetails;
 using static EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems.TaxItemDetail;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Settings.Utilities
 {

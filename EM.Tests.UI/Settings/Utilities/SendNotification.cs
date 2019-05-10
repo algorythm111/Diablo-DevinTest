@@ -5,6 +5,7 @@ using OpenQA.Selenium.Support.UI;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Linq;
+using EM.Tests.Core;
 
 namespace EM.Tests.UI.Settings.Utilities
 {

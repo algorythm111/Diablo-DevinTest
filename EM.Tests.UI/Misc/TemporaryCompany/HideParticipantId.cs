@@ -2,7 +2,6 @@
 using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Administration.Participants;
 using EM.Tests.UI.TestBase;
@@ -15,9 +14,16 @@ using System.Threading.Tasks;
 using EM.Tests.UI.Model.Components;
 using static EM.Tests.UI.Model.Diablo.SharedPages.UiGrid;
 using System.Data;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Db;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 using EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods;
 using EM.Tests.UI.Model.Diablo.Administration.EsppDispositions;
 using EM.Tests.UI.Model.Diablo.Administration.EsppTransactions;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Misc.TemporaryCompany
 {

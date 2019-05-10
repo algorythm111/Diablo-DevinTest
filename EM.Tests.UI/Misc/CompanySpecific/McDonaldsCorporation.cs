@@ -10,7 +10,10 @@ using System.Threading.Tasks;
 using static EM.Tests.UI.Model.Diablo.SharedPages.UiGrid;
 using EM.Tests.UI.Model.Diablo.Administration.Grants;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
 using EM.Tests.UI.Model.Diablo;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Misc.CompanySpecific
 {

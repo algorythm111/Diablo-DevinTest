@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.SharedPages;
-using EM.Tests.UI.Model.Extensions;
 using EM.Utilities.Extensions;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
@@ -10,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using EM.Tests.Core.Extensions;
 
 namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
 {

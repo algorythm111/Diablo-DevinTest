@@ -1,4 +1,5 @@
-﻿using EM.Tests.UI.TestBase;
+﻿using EM.Tests.Core;
+using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 
 namespace EM.Tests.UI.Misc

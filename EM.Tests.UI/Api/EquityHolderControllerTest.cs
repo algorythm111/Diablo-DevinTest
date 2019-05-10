@@ -1,10 +1,13 @@
 ﻿using EM.BusinessLogic.Equityholders;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 
 namespace EM.Tests.UI.Api
 {

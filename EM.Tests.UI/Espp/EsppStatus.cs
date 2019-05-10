@@ -5,6 +5,8 @@ using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Enums;
 
 namespace EM.Tests.UI.Espp
 {

@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
@@ -13,7 +12,9 @@ using System.Threading.Tasks;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs;
 using EM.Tests.UI.Model.Diablo.Administration.Grants;
 using EM.BusinessLogic.Awards;
-using EM.Tests.UI.Model.Extensions;
+using EM.Tests.Core;
+using EM.Tests.Core.Extensions;
+using EM.Tests.Core.Factory;
 using OpenQA.Selenium;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions;
 using EM.Tests.UI.Model.Diablo.SharedPages;

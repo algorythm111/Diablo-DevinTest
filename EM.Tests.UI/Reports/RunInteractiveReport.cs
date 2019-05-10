@@ -3,6 +3,9 @@ using EM.Tests.UI.Model.Diablo.Reports.ReportLaunch;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Db;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Reports
 {

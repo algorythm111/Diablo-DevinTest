@@ -5,6 +5,7 @@ using NUnit.Framework.Internal;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Tests.Core.Configuration;
 
 namespace EM.Tests.UI.TestBase
 {

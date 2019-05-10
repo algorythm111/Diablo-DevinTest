@@ -4,7 +4,6 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Reports.Enums;
 using EM.Entities.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Enums;
@@ -17,6 +16,10 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Settings.Accounting
 {

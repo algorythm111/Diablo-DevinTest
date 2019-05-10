@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Awards.Helpers;
 using EM.Tests.UI.Model.Diablo.Administration.Grants;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions;
-using EM.Tests.UI.Model.Extensions;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using System;
@@ -10,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.Tests.Core.Extensions;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 
 namespace EM.Tests.UI.Flows

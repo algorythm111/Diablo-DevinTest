@@ -1,9 +1,10 @@
-﻿using EM.Tests.UI.Factory;
-using EM.Tests.UI.Model.Components;
+﻿using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Enums;
 using NUnit.Framework;
 using System.IO;
 using System.Linq;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Factory;
 
 namespace EM.Tests.UI.Portal2.Documents
 {

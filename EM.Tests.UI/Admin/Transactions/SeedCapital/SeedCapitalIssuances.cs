@@ -1,5 +1,4 @@
-﻿using EM.Tests.UI.Factory;
-using EM.Tests.UI.Model.Components;
+﻿using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
@@ -11,6 +10,11 @@ using EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Securities.Enums;
 using System.Globalization;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Db;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions.Details;
 
 namespace EM.Tests.UI.Admin.Transactions.SeedCapital

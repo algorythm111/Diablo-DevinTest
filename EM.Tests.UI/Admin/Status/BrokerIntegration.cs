@@ -8,7 +8,10 @@ using System;
 using System.Data;
 using System.IO;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
 using static EM.Tests.UI.Model.Diablo.SharedPages.UiGrid;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Status
 {

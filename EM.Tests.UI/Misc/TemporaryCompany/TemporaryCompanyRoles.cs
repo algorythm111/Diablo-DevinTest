@@ -1,9 +1,7 @@
 ﻿using EM.BusinessLogic.Home;
 using EM.BusinessLogic.Home.Enums;
 using EM.Entities.Helpers;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
-using EM.Tests.UI.Model.Components.Configuration;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Login;
@@ -12,6 +10,12 @@ using NUnit.Framework;
 using System;
 using System.Data;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Db;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Misc.TemporaryCompany
 {

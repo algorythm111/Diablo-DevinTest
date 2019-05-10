@@ -3,12 +3,14 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Common.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.Entities.Results;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Factory;
 
 namespace EM.Tests.UI.Api
 {

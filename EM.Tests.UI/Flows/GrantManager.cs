@@ -11,6 +11,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using System;
 using System.Collections.Generic;
+using EM.Tests.Core;
 
 namespace EM.Tests.UI.Flows
 {

@@ -3,6 +3,7 @@ using EM.Tests.UI.Model.Diablo.Login;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
 using System;
+using EM.Tests.Core.Enums;
 
 namespace EM.Tests.UI.Model.Legacy
 {

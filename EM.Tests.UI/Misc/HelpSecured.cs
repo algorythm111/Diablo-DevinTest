@@ -1,4 +1,5 @@
-﻿using EM.Tests.UI.Model.Diablo.Login;
+﻿using EM.Tests.Core;
+using EM.Tests.UI.Model.Diablo.Login;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 

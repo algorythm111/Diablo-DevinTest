@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Equityholders;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
 using EM.Tests.UI.Model.Diablo.Administration.Grants;
 using EM.Tests.UI.TestBase;
@@ -15,9 +14,12 @@ using EM.Tests.UI.Model.Components;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
 using EM.Tests.UI.Model.Diablo.Enums;
-using EM.Tests.UI.Model.Extensions;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans;
+using EM.Tests.Core;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Extensions;
+using EM.Tests.Core.Factory;
 
 namespace EM.Tests.UI.Admin.Grants
 {

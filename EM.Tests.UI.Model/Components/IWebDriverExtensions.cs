@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Web;
+using EM.Tests.Core.Configuration;
 
 namespace EM.Tests.UI.Model.Components
 {

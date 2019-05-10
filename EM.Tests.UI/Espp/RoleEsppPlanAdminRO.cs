@@ -1,11 +1,12 @@
 ﻿using EM.BusinessLogic.Securities.Enums;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
 
 namespace EM.Tests.UI.Espp
 {

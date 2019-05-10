@@ -4,7 +4,9 @@ using log4net;
 using NUnit.Framework;
 using System;
 using System.Net.Http;
-using static EM.Tests.UI.TestBase.WebApiClient;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.WebApi;
 
 namespace EM.Tests.UI.Api
 {
@@ -26,7 +28,7 @@ namespace EM.Tests.UI.Api
                 AutomaticDecompression = System.Net.DecompressionMethods.GZip,
             };
 
-            client = new HttpClient(new LoggingHandler(HttpClientHandler))
+            client = new HttpClient(new WebApiClient.LoggingHandler(HttpClientHandler))
             {
                 BaseAddress = new Uri(EnvironmentManager.Instance.BaseUrl),
             };

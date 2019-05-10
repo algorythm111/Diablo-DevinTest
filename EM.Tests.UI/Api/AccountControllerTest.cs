@@ -3,6 +3,7 @@ using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Collections.Generic;
+using EM.Tests.Core.Configuration;
 
 namespace EM.Tests.UI.Api
 {

@@ -4,6 +4,9 @@ using NUnit.Framework;
 using OpenQA.Selenium.Support.Extensions;
 using System;
 using System.Drawing;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Misc
 {

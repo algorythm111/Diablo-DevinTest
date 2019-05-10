@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Users;
-using EM.Tests.UI.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.TestBase;
@@ -9,6 +8,12 @@ using NUnit.Framework;
 using System;
 using System.Globalization;
 using System.Linq;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Db;
+using EM.Tests.Core.Enums;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 
 namespace EM.Tests.UI.Portal2
 {
