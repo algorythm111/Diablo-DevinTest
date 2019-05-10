@@ -3,7 +3,7 @@ param
     [String]$url,
     [int]$delay_in_seconds = 5,
     [int]$timeout_in_seconds = 300,
-    [regex]$regex = [regex]"(?<=Current Version - )([\d\.])+"
+    [regex]$regex = [regex]"(?<=Versions: FE: )([\d\.])+"
 )
 
 if (([string]::IsNullOrEmpty($url))) {
