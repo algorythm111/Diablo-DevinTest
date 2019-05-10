@@ -52,6 +52,7 @@
                                     @Html.PasswordFor(m => m.Password, new { @class = "form-control", @placeholder = "password", @id = "loginPassword" })
                                 </div>
                                 @Html.HiddenFor(x => x.CommunityReturnURL)
+                                @Html.HiddenFor(x => x.VersionInfo)
                                 <input type="submit" value="LOG IN" name="LoginSubmit:Login" class="btn btn-default btn-block login-btn" id="loginSubmitAction" />
                                 <div class="text-left">
                                     <input type="submit" value="Forgot your password?" name="LoginSubmit:Forgot" class="btn btn-link login-btn-link" id="loginForgotPasswordAction" formnovalidate="formnovalidate" />
