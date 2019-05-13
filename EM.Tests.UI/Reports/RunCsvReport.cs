@@ -390,7 +390,7 @@ namespace EM.Tests.UI.Reports
         [TestCase(ReportsEnum.AccountingEntriesRSbyAwardType, null)] // Bug 34812:UX - 500 error when running Accounting Entries RS report
         [TestCase(ReportsEnum.Rule701OptionDetailReport, "NAME")]
         [TestCase(ReportsEnum.ParticipantSummary, null)] // Bug 33610:UX - Participant Summary report does not respect the REPORT PARAMETERS ON CSV company setting
-        [TestCase(ReportsEnum.StockLedger, "Registered Name")] // Bug 30372:UX - Stock Ledger report has duplicated column names
+        [TestCase(ReportsEnum.StockLedger, "ORIGREGISTEREDNAME")] // Bug 30372:UX - Stock Ledger report has duplicated column names
         [TestCase(ReportsEnum.OwnershipPercentSummaryReport, "Stock Owner")]
 
         [TestCase(ReportsEnum.PortfolioStatement, null/*, Ignore = "Bug 30376:UX - Some reports not opening Report Type CSV"*/)]
@@ -471,7 +471,7 @@ namespace EM.Tests.UI.Reports
             FixtureEntityBin.IsoExercise.BusinessObject.GetType();
 
             var dsv = ReportsManager.RunDsv(ReportsEnum.StockLedger, ReportResponseFormat.Csv);
-            var certificates = dsv.DataTable.AsEnumerable().Select(r => r.Field<string>("Certificate Number"));
+            var certificates = dsv.DataTable.AsEnumerable().Select(r => r.Field<string>("ORIGCERT"));
             Assert.That(certificates, Is.Not.Empty.And.All.Not.Empty);
         }
 
@@ -491,7 +491,7 @@ namespace EM.Tests.UI.Reports
             using (var csv = ReportsManager.RunCsv(ReportsEnum.StockLedger))
             {
                 var row = csv.AsEnumerable().Single(r => r.Field<string>("ID") == equityHolder.EquityHolderCode);
-                Assert.That(row["Shares Issued"], Is.EqualTo(sharesGranted.ToString()));
+                Assert.That(row["ORIGSHARES"], Is.EqualTo(sharesGranted.ToString()));
             }
         }
         /*
