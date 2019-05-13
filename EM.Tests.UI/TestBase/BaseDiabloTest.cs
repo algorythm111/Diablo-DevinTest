@@ -304,11 +304,15 @@ namespace EM.Tests.UI.TestBase
 
         private SecuredPage.LoginType GetLoginType(int rolesCount, int companyCount, Version Version)
         {
-            var loginType = SecuredPage.LoginType.MultiRoleMultiCompany;
-            if (Version > new Version(17, 8, 0, 28))
+            SecuredPage.LoginType loginType;
+            //if (Version > new Version(17, 8, 0, 28))
             {
-                if (rolesCount == 1 && companyCount == 1) loginType = SecuredPage.LoginType.SingleRoleSingleCompany;
-                if (rolesCount > 1 && companyCount == 1) loginType = SecuredPage.LoginType.MultiRoleSingleCompany;
+                if (rolesCount == 1 && companyCount == 1)
+                    loginType = SecuredPage.LoginType.SingleRoleSingleCompany;
+                else if (rolesCount > 1 && companyCount == 1)
+                    loginType = SecuredPage.LoginType.MultiRoleSingleCompany;
+                else
+                    loginType = SecuredPage.LoginType.MultiRoleMultiCompany;
             }
             return loginType;
         }

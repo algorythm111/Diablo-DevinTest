@@ -2542,7 +2542,7 @@ namespace EM.Tests.Core.WebApi
             string requestVerificationToken = inputTagMatches[0].Groups["token"].Value;
 
             // Find version
-            string versionPattern = @"(?<=Current Version - )([\d\.])+";
+            string versionPattern = @"(?<=Versions: FE: )([\d\.])+";
             Regex versionRegex = new Regex(versionPattern, RegexOptions.Compiled | RegexOptions.Singleline | RegexOptions.IgnoreCase);
             MatchCollection versionMatches = versionRegex.Matches(loginPageHtml);
             if (versionMatches.Count > 0)
