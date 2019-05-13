@@ -75,7 +75,7 @@
                         me.caseId = "SC" + result;
                         me.chatScreenPop = "CaseSearch";
                     } else {
-                        me.chatScreenPop = "NewCasePOP";
+                        me.chatScreenPop = "NewCaseCallID";
                     }
                     // Gets the full name of the user
                     var userNamePromise = gatewaySvc.createResource('/em/api/account/name').query().$promise;
