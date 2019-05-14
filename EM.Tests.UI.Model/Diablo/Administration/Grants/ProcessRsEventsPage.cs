@@ -262,6 +262,20 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             return SetGrantDateRanges(startDate == null ? null : DiabloHelper.Date(startDate.Value), endDate == null ? null : DiabloHelper.Date(endDate.Value));
         }
 
+        public ProcessRsEventsPage SetDeferredReleaseDateRanges(string startDate, string endDate)
+        {
+            if (startDate != null)
+                deferredReleaseDateStart.WaitDisplayed().Set(startDate);
+            if (endDate != null)
+                deferredReleaseDateEnd.WaitDisplayed().Set(endDate);
+            return this;
+        }
+
+        public ProcessRsEventsPage SetDeferredReleaseDateRanges(DateTime? startDate, DateTime? endDate)
+        {
+            return SetDeferredReleaseDateRanges(startDate == null ? null : DiabloHelper.Date(startDate.Value), endDate == null ? null : DiabloHelper.Date(endDate.Value));
+        }
+
         public ProcessRsEventsPage EnterOverrideEventDate(string value)
         {
             overrideEventDate.Set(value);

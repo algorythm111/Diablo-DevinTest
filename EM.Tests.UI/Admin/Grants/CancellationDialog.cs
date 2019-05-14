@@ -10,6 +10,7 @@ using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Administration.Grants;
 using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
 using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.TestBase;
 using EM.Utilities.Extensions;
@@ -851,6 +852,52 @@ namespace EM.Tests.UI.Admin.Grants
 
             cancellationPage.Items[1].EnterCancel(100);
             cancellationPage.CancellationActions.ProcessCancellations();
+        }
+
+        [Test]
+        public void CancellationBeforeDeferral_TC41837()
+        {
+            var numSharesGranted = 1000m;
+            var awardDate = DateTime.Today.AddYears(-6);
+            var deferralDate = DateTime.Today.AddMonths(-4);
+            var cancellationDate = DateTime.Today.AddMonths(-8);
+            var sharesToCancel = 100;
+
+            var award = AwardFactory.CreateRSU(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award.ReleaseDateAfterDeferral = deferralDate;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var cancellationPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load().NewCancellation();
+            cancellationPage.EnterCancellationDate(cancellationDate);
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled), Has.All.False);
+
+            cancellationPage.EnterCancellationDate(awardDate);
+            cancellationPage.Items[0].EnterCancel(sharesToCancel);
+            cancellationPage.CancellationActions.ProcessCancellations();
+
+            ProcessRsEventsPage.Load();
+            ProcessRsEventsPage.Process(award.AwardNumber, RsEventTypes.VestWithDeferral);
+
+            ProcessRsEventsPage.Load();
+            ProcessRsEventsPage.SelectEventType(RsEventTypes.DeferredRelease);
+            ProcessRsEventsPage.EnterGrantNumber(award.AwardNumber);
+            ProcessRsEventsPage.SetDeferredReleaseDateRanges(awardDate, deferralDate.AddDays(-2));
+            ProcessRsEventsPage.ViewRecordsOrNoRecords();
+            Assert.That(ProcessRsEventsPage.NoRecordsDisplayed, Is.True);
+
+            ProcessRsEventsPage.Reset();
+            ProcessRsEventsPage.SelectEventType(RsEventTypes.DeferredRelease);
+            ProcessRsEventsPage.EnterGrantNumber(award.AwardNumber);
+            ProcessRsEventsPage.SetDeferredReleaseDateRanges(deferralDate.AddDays(-1), deferralDate.AddDays(1));
+            ProcessRsEventsPage.ViewRecords();
+            Assert.That(ProcessRsEventsPage.Grid.Count, Is.EqualTo(4));
+
+            var transactionList = ProcessRsEventsPage.ProcessAllRecords();
+            transactionList.FilterByGrantNumberAndTransactionType(award.AwardNumber, TransactionType.RSTaxAtRelease);
+            Assert.That(transactionList.Grid.Count, Is.EqualTo(4));
+            Assert.That(transactionList.Grid.GetColumnOfDecimals(EquityTransactionsList.Column.EventShares).Sum(), Is.EqualTo(numSharesGranted - sharesToCancel));
         }
 
         public enum SharesVestedAtCancellation
