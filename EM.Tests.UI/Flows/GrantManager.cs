@@ -197,7 +197,7 @@ namespace EM.Tests.UI.Flows
 
         private GrantManager FillPerformanceFields<T>(T details) where T : NewGrantDetailsPageL<T>
         {
-            if (PerformanceTreatmentType == null) details.SelectAnyPerformanceThreatmentType();
+            if (PerformanceTreatmentType == null) details.SelectAnyPerformanceTreatmentType();
             else details.SelectPerformanceTreatmentType(PerformanceTreatmentType);
 
             if (AwardType != AwardType.PNQ)

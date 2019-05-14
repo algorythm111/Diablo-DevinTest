@@ -160,7 +160,7 @@ namespace EM.Tests.UI.Admin.Grants
         [Priority(2)]
         public void GrantOverridesFairValueOverrideTrancheDateFit_TC36907()
         {
-            var expectedVisileHeaders = new[]
+            var expectedVisibleHeaders = new[]
             {
                 "As of Date",
                 "Fair Value",
@@ -173,7 +173,7 @@ namespace EM.Tests.UI.Admin.Grants
             };
             grantDetailsOverrides.Load();
             grantDetailsOverrides.FairValuesGrid.ScrollToCenter();
-            Assert.That(grantDetailsOverrides.FairValuesGrid.HeaderVisibleInViewport, Is.EquivalentTo(expectedVisileHeaders));
+            Assert.That(grantDetailsOverrides.FairValuesGrid.HeaderVisibleInViewport, Is.EquivalentTo(expectedVisibleHeaders));
         }
     }
 }

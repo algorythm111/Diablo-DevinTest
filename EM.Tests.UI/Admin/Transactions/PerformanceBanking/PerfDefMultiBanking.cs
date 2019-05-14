@@ -63,8 +63,8 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(grantDetailsTransactions.TaxableEventsGrid.Count, Is.Zero);
 
             // Process vest with Deferral and then Deferred Release
-            ProcessPerformanceEvents.Load().VestWithDeferalMultiplier(award.AwardNumber, performanceFactor);
-            ProcessPerformanceEvents.Load().DefferedRelease(award.AwardNumber);
+            ProcessPerformanceEvents.Load().VestWithDeferralMultiplier(award.AwardNumber, performanceFactor);
+            ProcessPerformanceEvents.Load().DeferredRelease(award.AwardNumber);
 
             grantDetailsProfile.Load();
             // Assert.AreEqual(100, int.Parse(grantProfilePage.VestedBalance)); // TODO what is expected value?

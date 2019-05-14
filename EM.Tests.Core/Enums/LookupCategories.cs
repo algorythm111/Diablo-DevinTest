@@ -26,7 +26,7 @@ namespace EM.Tests.Core.Enums
         ExercisePackageCode = 30,
 
         [Description("Experience Groups")]
-        ExpirienceGroups = 20,
+        ExperienceGroups = 20,
 
         [Description("Grant Package Code")]
         GrantPackageCode = 29,

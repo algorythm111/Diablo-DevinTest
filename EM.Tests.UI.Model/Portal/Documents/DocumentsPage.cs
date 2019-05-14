@@ -45,7 +45,7 @@ namespace EM.Tests.UI.Model.Portal.Documents
         private IWebElement holdingStatmentlink;
 
         [FindsBy(How = How.CssSelector, Using = "div[ng-if*='taxStatements']")]
-        private IWebElement taxStaments;
+        private IWebElement taxStatements;
 
         [FindsBy(How = How.CssSelector, Using = "[ng-if='company.showRptRsuStatement'] a")]
         private IWebElement rsAwardStatementlink;
@@ -163,7 +163,7 @@ namespace EM.Tests.UI.Model.Portal.Documents
         public string EndDateMessage => endDateMessage.Text;
 
 
-        public bool HoldingStatmentDisplayed()
+        public bool HoldingStatementDisplayed()
         {
             return holdingStatmentlink.IsDisplayed();
         }
@@ -173,9 +173,9 @@ namespace EM.Tests.UI.Model.Portal.Documents
         }
 
 
-        public bool TaxStamentsDisplayed()
+        public bool TaxStatementsDisplayed()
         {
-            return taxStaments.IsDisplayed();
+            return taxStatements.IsDisplayed();
         }
 
         public bool StartDateMessageDisplayed => startDateMessage.IsDisplayed();

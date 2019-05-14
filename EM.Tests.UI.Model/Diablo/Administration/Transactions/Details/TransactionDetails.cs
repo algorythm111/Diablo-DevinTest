@@ -552,7 +552,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         {
             ClickAddTaxItem();
             Alert.WaitSpinning(driver);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new TransactionDetails(driver).Load();
         }
 

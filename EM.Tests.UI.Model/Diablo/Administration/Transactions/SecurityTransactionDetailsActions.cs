@@ -26,7 +26,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         {
             ClickOnAction(ActionOptions.SaveANDExit);
             var securityTransactionsListPage = new SecurityTransactionsList(driver).Load();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return securityTransactionsListPage;
         }
 

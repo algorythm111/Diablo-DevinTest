@@ -60,7 +60,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
 
         public PlanDetailsTermination OpenTermination()
         {
-            ClickTabByText(PlanTabsEnum.Termnation.GetDescription());
+            ClickTabByText(PlanTabsEnum.Termination.GetDescription());
             return new PlanDetailsTermination(driver, null, null).Load();
         }
 
@@ -79,7 +79,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
             [Description("Transactions")]
             Transactions,
             [Description("Termination")]
-            Termnation
+            Termination
         }
     }
 }

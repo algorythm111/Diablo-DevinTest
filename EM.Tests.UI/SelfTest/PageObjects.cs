@@ -194,7 +194,7 @@ namespace EM.Tests.UI.SelfTest
 
 
         [Test]
-        public void CanFetchLongListOfVestringSegments()
+        public void CanFetchLongListOfVestingSegments()
         {
             var p = new GrantDetailsVestingSchedule(Driver, "ISO", "7615531", SecuredPage).Load();
             var s = p.GetSegments();

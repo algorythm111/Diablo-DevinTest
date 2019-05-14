@@ -18,7 +18,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings
         public EsppSalariesDetail Save()
         {
             ClickOnAction(ActionOptions.Save);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new EsppSalariesDetail(driver).Load();
         }
 

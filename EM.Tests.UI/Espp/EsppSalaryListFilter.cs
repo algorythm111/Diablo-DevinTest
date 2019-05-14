@@ -30,7 +30,7 @@ namespace EM.Tests.UI.Espp
             equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
 
-            payrollData = EsppFactory.CraeteESPPEquityholderPayrollData(equityHolder, annualSalary);
+            payrollData = EsppFactory.CreateESPPEquityholderPayrollData(equityHolder, annualSalary);
             payrollData.Id = EsppFixtureTemporaryEntities.CreateEspPayrollData(payrollData);
         }
 

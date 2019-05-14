@@ -506,7 +506,7 @@ namespace EM.Tests.UI.Reports
             var hireDate = DiabloHelper.ParseDate((string)row["Hire Date"]);
             var termDate = DiabloHelper.ParseDate((string)row["Term Date"]);
             var department = (string)row["Department"];
-            var assigmentDate = DiabloHelper.ParseDate((string)row["Assignment Date"]);
+            var assignmentDate = DiabloHelper.ParseDate((string)row["Assignment Date"]);
 
             Assert.Multiple(() =>
             {
@@ -514,7 +514,7 @@ namespace EM.Tests.UI.Reports
                 Assert.That(hireDate, Is.EqualTo(equityHolder.AsOfDate));
                 Assert.That(termDate, Is.EqualTo(terminationDate));
                 Assert.That(department, Is.EqualTo(lookup.Value));
-                Assert.That(assigmentDate, Is.EqualTo(departmentAsOfDate));
+                Assert.That(assignmentDate, Is.EqualTo(departmentAsOfDate));
             });
         }
 

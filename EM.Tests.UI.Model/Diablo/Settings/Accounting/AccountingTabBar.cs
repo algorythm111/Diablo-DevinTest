@@ -16,7 +16,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         {
             public const string AccountingSetup = "Accounting Setup";
             public const string CorporateTaxEntities = "Corporate Tax Entities";
-            public const string EstimstedForfeitures = "Estimated Forfeitures";
+            public const string EstimatedForfeitures = "Estimated Forfeitures";
             public const string FiscalPeriodSetup = "Fiscal Period Setup";
             public const string PerformanceSettings = "Performance Settings";
             public const string ValuationAssumptions = "Valuation Assumptions";
@@ -51,7 +51,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
 
         public EstimatedForfeitures OpenEstimatedForfeituresTab()
         {
-            ClickTabByText(Tab.EstimstedForfeitures);
+            ClickTabByText(Tab.EstimatedForfeitures);
             return new EstimatedForfeitures(driver, null).Load();
         }
 

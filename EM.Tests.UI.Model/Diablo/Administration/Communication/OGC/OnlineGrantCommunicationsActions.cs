@@ -30,7 +30,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.DocumentLibrary
         public OnlineGrantCommunications ReleaseGrantsInPackageForViewing()
         {
             ClickOnAction(ActionOptions.ReleaseGrantsInPackageForViewing);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             driver.WaitForDiabloSpinner(2, 30);
             return new OnlineGrantCommunications(driver).Load();
         }
@@ -38,7 +38,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.DocumentLibrary
         public OnlineGrantCommunications UnreleaseAllGrantsInPackage()
         {
             ClickOnAction(ActionOptions.UnreleaseAllGrantsInPackage);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             driver.WaitForDiabloSpinner(2, 30);
             return new OnlineGrantCommunications(driver).Load();
         }

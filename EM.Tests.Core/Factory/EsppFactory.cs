@@ -290,7 +290,7 @@ namespace EM.Tests.Core.Factory
             return disposition;
         }
 
-        public static ESPPEquityholderPayrollData CraeteESPPEquityholderPayrollData(EquityHolder EquityHolder, decimal annualSalary = 100000, ESPPEquityholderPayPeriod payPeriodFrequency = 0)
+        public static ESPPEquityholderPayrollData CreateESPPEquityholderPayrollData(EquityHolder EquityHolder, decimal annualSalary = 100000, ESPPEquityholderPayPeriod payPeriodFrequency = 0)
         {
             return new ESPPEquityholderPayrollData()
             {

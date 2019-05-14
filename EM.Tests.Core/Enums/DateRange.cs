@@ -7,13 +7,13 @@ namespace EM.Tests.Core.Enums
         [Description("Monthly")]
         Monthly = 'm',
 
-        [Description("Quartetly")]
-        Quartetly = 'q',
+        [Description("Quarterly")]
+        Quarterly = 'q',
 
         [Description("Yearly")]
         Yearly = 'y',
 
-        [Description("Exect Dates")]
-        ExectDates = 'e',
+        [Description("Exact Dates")]
+        ExactDates = 'e',
     }
 }

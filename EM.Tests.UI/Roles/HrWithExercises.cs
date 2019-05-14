@@ -155,7 +155,7 @@ namespace EM.Tests.UI.Roles
 
         [Test]
         [Priority(1)]
-        public void RoleHrWithExercisesExersiseDetailsTabsAndMenu()
+        public void RoleHrWithExercisesExerciseDetailsTabsAndMenu()
         {
             var transactionDetails = FixtureEntityBin.IsoExercise.TransactionDetails.Load();
 

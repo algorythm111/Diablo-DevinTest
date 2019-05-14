@@ -191,14 +191,14 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
         public ReportsLoader Save()
         {
             btnSaveAs.Click();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return this;
         }
 
         public ReportsLoader SaveAsNew()
         {
             btnSaveAsNew.Click();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return this;
         }
     }

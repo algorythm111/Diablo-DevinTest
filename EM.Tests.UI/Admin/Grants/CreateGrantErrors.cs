@@ -99,7 +99,7 @@ namespace EM.Tests.UI.Admin.Grants
                 .SelectPlan(plan.PlanName)
                 .EnterGrantDate(DiabloHelper.Today())
                 .SelectVestingTemplate(TestData.VestingTemplateName.OneMonth)
-                .SelectPerformanceThreatmentType(PerformanceTreatmentType.Market)
+                .SelectPerformanceTreatmentType(PerformanceTreatmentType.Market)
                 .EnterMaximumPerfFactor(maxPerformanceFactor.ToString());
             if (type == AwardType.PNQ)
                 basic.EnterGrantPrice("1");
@@ -144,7 +144,7 @@ namespace EM.Tests.UI.Admin.Grants
                 .SelectPlan(plan.PlanName)
                 .EnterGrantDate(DiabloHelper.Date(DateTime.Today.AddMonths(-3)))
                 .SelectVestingTemplate(TestData.VestingTemplateName.OneMonth)
-                .SelectPerformanceThreatmentType(PerformanceTreatmentType.Market)
+                .SelectPerformanceTreatmentType(PerformanceTreatmentType.Market)
                 .SelectPerformanceCycle(performanceCycle.CycleScheduleName)
                 .EnterGrantPrice("1");
 
@@ -247,7 +247,7 @@ namespace EM.Tests.UI.Admin.Grants
                 basic.EnterGrantPrice(1);
             if (awardType.IsPerformance())
             {
-                basic.SelectPerformanceThreatmentType(PerformanceTreatmentType.Market);
+                basic.SelectPerformanceTreatmentType(PerformanceTreatmentType.Market);
                 if (awardType.IsBankingModel())
                     basic.SelectPerformanceCycle(cycleName);
                 else

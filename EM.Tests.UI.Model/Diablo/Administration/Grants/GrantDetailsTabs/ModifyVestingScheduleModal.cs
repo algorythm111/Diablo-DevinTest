@@ -14,7 +14,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 #pragma warning disable 649
 
         [FindsBy(How = How.CssSelector, Using = "[ng-if='!ctrl.data.schedule.isISONonComplicance']")]
-        private IWebElement isoNonComplience;
+        private IWebElement isoNonCompliance;
 
         [FindsBy(How = How.Id)]
         private IWebElement idnumber;
@@ -48,8 +48,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         {
         }
 
-        public bool IsIsoNonComplience => isoNonComplience.IsDisplayed();
-        public string IsoNonComplienceMessage => isoNonComplience.Value();
+        public bool IsIsoNonCompliance => isoNonCompliance.IsDisplayed();
+        public string IsoNonComplianceMessage => isoNonCompliance.Value();
 
         public string IdNumber => idnumber.Value();
         public string Shares => sharesgranted.Value();
@@ -84,7 +84,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public GrantDetailsVestingSchedule Save()
         {
             ClickSave();
-            new Alert(driver).ExpectingSucccess().Load(); // added 3/1/2018
+            new Alert(driver).ExpectingSuccess().Load(); // added 3/1/2018
             return new GrantDetailsVestingSchedule(driver).Load();
         }
 

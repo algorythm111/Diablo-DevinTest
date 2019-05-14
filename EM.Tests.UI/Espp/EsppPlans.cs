@@ -83,7 +83,7 @@ namespace EM.Tests.UI.Espp
             var planName = GetNextName();
             var planNumber = StaticRandom.GetInt(1000, 100000);
             var planEffectiveOn = DateTime.Today;
-            var planExpieresOn = DateTime.Today.AddDays(1);
+            var planExpiresOn = DateTime.Today.AddDays(1);
             var offeringPeriodDuration = 1;
             var discountRate = 1;
             var purchasePeriodDuration = 1;
@@ -93,7 +93,7 @@ namespace EM.Tests.UI.Espp
             NewEsppPlanProfile.EnterPlanNumber(planNumber);
             NewEsppPlanProfile.SelectSecurity(security.SecurityName);
             NewEsppPlanProfile.EnterEffectiveOn(planEffectiveOn);
-            NewEsppPlanProfile.EnterExpiresOn(planExpieresOn);
+            NewEsppPlanProfile.EnterExpiresOn(planExpiresOn);
             NewEsppPlanProfile.EnterOfferingDuration(offeringPeriodDuration);
             NewEsppPlanProfile.SelectOfferingPeriodUnitsDay();
             NewEsppPlanProfile.EnterDiscountRate(discountRate);

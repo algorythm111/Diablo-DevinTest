@@ -168,7 +168,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
         public SecurityDetailPrices AddNew()
         {
             ClickAddNew();
-            new Alert(driver).ExpectingSucccess("New price not added").Load();
+            new Alert(driver).ExpectingSuccess("New price not added").Load();
             return new SecurityDetailPrices(driver).Load();
         }
 
@@ -193,7 +193,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
         {
             DeleteSelected().Ok();
             DiabloHelper.WaitForUniversalSpinner(driver);
-            return new Alert(driver).ExpectingSucccess("Price not deleted").Load();
+            return new Alert(driver).ExpectingSuccess("Price not deleted").Load();
         }
 
         public SecurityDetailPrices FilterByDate(DateTime from, DateTime to)

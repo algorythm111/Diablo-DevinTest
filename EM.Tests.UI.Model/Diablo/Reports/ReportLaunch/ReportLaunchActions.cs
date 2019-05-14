@@ -16,7 +16,7 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
         public ReportsLauncher RunStandard()
         {
             return ReportsLauncher.Launch(driver,
-                () => ClickOnAction(ActionOptions.RunStandart));
+                () => ClickOnAction(ActionOptions.RunStandard));
         }
 
         public DsvReport RunStandard(ReportResponseFormat reportResponseFormat)
@@ -26,7 +26,7 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
 
         public string RunStandardExpectingDownload()
         {
-            return WebDriverDownloader.GetInstance(driver).InvokeDownload(() => ClickOnAction(ActionOptions.RunStandart));
+            return WebDriverDownloader.GetInstance(driver).InvokeDownload(() => ClickOnAction(ActionOptions.RunStandard));
         }
 
         public ReportsLoader RunInteractive()
@@ -42,9 +42,9 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
         }
 
         [Obsolete]
-        public void RunStandartWithoutPopupInvocation()
+        public void RunStandardWithoutPopupInvocation()
         {
-            ClickOnAction(ActionOptions.RunStandart);
+            ClickOnAction(ActionOptions.RunStandard);
         }
     }
 }

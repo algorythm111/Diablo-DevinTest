@@ -189,13 +189,13 @@ namespace EM.Tests.UI.Admin.Transactions
         public void ExerciseNqso(int TC, ExerciseStatus exerciseStatus, string awardPaymentMethod, int fmvDelta,
             string taxPaymentMethod, decimal? salePrice, bool attestation, decimal? fmvForSharePayment)
         {
-            int sharesToExersice = 10;
+            int sharesToExercise = 10;
             decimal fmv = award.GrantPrice + fmvDelta;
 
             grantDetailsProfile.Load();
             var exercisePage = GrantDetailsActions.NewOptionExercise();
             exercisePage.EnterExerciseDate(DateTime.Today);
-            exercisePage.EnterSharesToExercise(sharesToExersice);
+            exercisePage.EnterSharesToExercise(sharesToExercise);
             exercisePage.SelectExerciseMode(exerciseStatus);
             if (awardPaymentMethod != null) exercisePage.SelectGrantPricePaymentMethod(awardPaymentMethod);
             exercisePage.EnterFmvForExerciseDate(fmv);
@@ -214,7 +214,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 if (taxPaymentMethod != null) Assert.That(details.TaxPaymentMethod, Is.EqualTo(taxPaymentMethod));
                 Assert.That(details.FmvOnExerciseDateAsDecimal, Is.EqualTo(fmv));
                 Assert.That(details.GrantPriceMethod, Is.EqualTo(SoePayments.CashlessConvert(awardPaymentMethod)));
-                Assert.That(details.SharesExercisedAsInt, Is.EqualTo(sharesToExersice));
+                Assert.That(details.SharesExercisedAsInt, Is.EqualTo(sharesToExercise));
                 if (salePrice != null) Assert.That(details.SalePriceAsDecimal, Is.EqualTo(salePrice));
 
                 if (fmvForSharePayment != null)

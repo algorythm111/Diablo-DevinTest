@@ -19,7 +19,7 @@ namespace EM.Tests.Core.Factory
                 AwardId = stockOption.Id,
                 ExerciseDate = stockOption.VestingStopDate,
                 SharesToExercise = stockOption.ExercisableShares,
-                ExerciseStatus = ExerciseStatus.Transacted, // Transacted (defautl for SOA) - saves the exercise and includes it in reports and share balances
+                ExerciseStatus = ExerciseStatus.Transacted, // Transacted (default for SOA) - saves the exercise and includes it in reports and share balances
                 AwardPaymentMethod = AwardPaymentMethod.CashCheck,
                 TaxPaymentMethod = TaxPaymentMethod.CashCheck,
                 FMVforExerciseDate = 50m,

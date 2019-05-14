@@ -148,7 +148,7 @@ namespace EM.Tests.UI.Roles
 
         [Test]
         [Priority(1)]
-        public void RoleHrAdminExersiseDetailsTabsAndActions_TC28562()
+        public void RoleHrAdminExerciseDetailsTabsAndActions_TC28562()
         {
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);

@@ -21,7 +21,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status
         {
             ClickOnAction(ActionOptions.ProcessApprovals);
             driver.WaitForDiabloSpinner();
-            new Alert(driver).ExpectingSucccess().Load().Close();
+            new Alert(driver).ExpectingSuccess().Load().Close();
         }
 
         public void ExportSelected()

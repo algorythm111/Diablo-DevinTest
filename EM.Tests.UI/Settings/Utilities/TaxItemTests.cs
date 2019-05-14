@@ -36,13 +36,13 @@ namespace EM.Tests.UI.Settings.Utilities
         [TestCase(20189, AwardType.RSA, 0)]
         [TestCase(20190, AwardType.ISO, 0)]
         [TestCase(20191, AwardType.NQSO, 0)]
-        public void TaxItemAnnualSuppCommpensation(int TC, AwardType awardType, decimal YTDAmount)
+        public void TaxItemAnnualSuppCompensation(int TC, AwardType awardType, decimal YTDAmount)
         {
             var country = TestData.Country.UnitedStates;
             var state = TestData.State.Colorado;
             var taxRateAsOf = new DateTime(2000, 1, 1);
             var rate = 5m;
-            var salaryLimmit = 10000m;
+            var salaryLimit = 10000m;
             var addressType = AddressType.Residential;
             var awardDate = new DateTime(2015, 1, 8);
             var vestDate = new DateTime(2016, 1, 8);
@@ -52,7 +52,7 @@ namespace EM.Tests.UI.Settings.Utilities
             var price = 60;
 
             // Create TaxItem
-            var taxItem = TaxItemFactory.CreateTaxItem(country, state, GetNextName()).AddRate(taxRateAsOf, rate, salaryLimmit);
+            var taxItem = TaxItemFactory.CreateTaxItem(country, state, GetNextName()).AddRate(taxRateAsOf, rate, salaryLimit);
             taxItem.RoundingRule = RoundingRule.Standard54;
             taxItem.Id = TestTemporaryEntities.CreateTaxItem(taxItem);
 
@@ -109,7 +109,7 @@ namespace EM.Tests.UI.Settings.Utilities
 
             var details = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber);
             var taxRecord = details.TaxItems.Single(x => x.Item == taxItem.Name);
-            var maxTaxAmount = 0.01m * rate * salaryLimmit - YTDAmount;
+            var maxTaxAmount = 0.01m * rate * salaryLimit - YTDAmount;
             var expectedTaxAmount = Math.Min(maxTaxAmount, 0.01m * rate * details.OrdinaryIncomeAsDecimal);
             Assert.That(taxRecord.RateAmountAsDecimal, Is.EqualTo(expectedTaxAmount));
         }
@@ -150,9 +150,9 @@ namespace EM.Tests.UI.Settings.Utilities
             // Open the participant details and set the YTD withholding amount
             var participantDetailsTax = new ParticipantDetailsTax(Driver, equityHolder.Id.ToString(), SecuredPage);
             participantDetailsTax.Load().Add(2017, taxItem.Name, ytdTaxWithholding);
-            var contaxt = ParticipantDetailsTabBar.OpenContact();
-            contaxt.EnterWorkAddress1(address).SelectWorkState(state).SelectWorkCountry(country).EnterWorkAddressAsOf("1/1/2001");
-            contaxt.EnterHomeAddress1(address).SelectHomeState(state).SelectHomeCountry(country).EnterResidentialAddressAsOf("1/1/2001");
+            var contact = ParticipantDetailsTabBar.OpenContact();
+            contact.EnterWorkAddress1(address).SelectWorkState(state).SelectWorkCountry(country).EnterWorkAddressAsOf("1/1/2001");
+            contact.EnterHomeAddress1(address).SelectHomeState(state).SelectHomeCountry(country).EnterResidentialAddressAsOf("1/1/2001");
             ParticipantDetailsActions.Save();
 
             // Complete an exercise

@@ -24,14 +24,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         public Alert Save()
         {
             ClickOnAction(ActionOptions.Save);
-            return new Alert(driver).ExpectingSucccess().Load();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
 
         // Bug 32114:UX - New Security Transaction Actions Save And Exit does not return to Security Transactions list
         public SecurityTransactionsList SaveAndExit()
         {
             ClickOnAction(ActionOptions.SaveANDExit);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new SecurityTransactionsList(driver).Load();
         }
 

@@ -153,7 +153,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
             {
                 ClickOnAction(ActionOptions.ProcessSecurityTransfer);
                 var newPage = new SecurityTransactionDetails(driver).Load();
-                new Alert(driver).ExpectingSucccess().Load();
+                new Alert(driver).ExpectingSuccess().Load();
                 return newPage;
             }
 

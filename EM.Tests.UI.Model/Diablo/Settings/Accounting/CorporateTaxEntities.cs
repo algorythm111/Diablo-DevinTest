@@ -99,7 +99,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public CorporateTaxEntities DeleteSelectedAndConfirm()
         {
             DeleteSelected().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new CorporateTaxEntities(driver).Load();
         }
 
@@ -138,7 +138,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public CorporateTaxEntities AddNew()
         {
             ClickAddNew();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new CorporateTaxEntities(driver).Load();
         }
 

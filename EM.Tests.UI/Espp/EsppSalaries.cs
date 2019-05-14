@@ -54,7 +54,7 @@ namespace EM.Tests.UI.Espp
             EsppTestTemporaryEntities.QueueDisposal(c =>
             {
                 var f = new Dictionary<string, List<string>>() { { "equityholderCode", new List<string>() { equityHolder.EquityHolderCode } }, };
-                foreach (var payrollData in c.GetEsppPayrollDatas(f))
+                foreach (var payrollData in c.GetEsppPayrollDataList(f))
                 {
                     c.DeleteEsppPayrollData(payrollData.Id).CheckSuccess();
                 }
@@ -75,7 +75,7 @@ namespace EM.Tests.UI.Espp
         [Priority(2)]
         public void EsppSalaryDelete_TC36237()
         {
-            var model = EsppFactory.CraeteESPPEquityholderPayrollData(equityHolder);
+            var model = EsppFactory.CreateESPPEquityholderPayrollData(equityHolder);
             model.Id = EsppApiClient.CreateEspPayrollData(model).CreatedId();
 
             var filter = new Dictionary<string, string[]>()
@@ -97,7 +97,7 @@ namespace EM.Tests.UI.Espp
 
         [Test]
         [Priority(2)]
-        public void EsppNewSalaryFitlerByFirstName_TC33683()
+        public void EsppNewSalaryFilterByFirstName_TC33683()
         {
             NewSalary.Reload();
             var matches = NewSalary.EquityHolderId.EnterText(equityHolder.FirstName);
@@ -108,7 +108,7 @@ namespace EM.Tests.UI.Espp
 
         [Test]
         [Priority(2)]
-        public void EsppNewSalaryFitlerByLastName_TC33683()
+        public void EsppNewSalaryFilterByLastName_TC33683()
         {
             NewSalary.Reload();
             var matches = NewSalary.EquityHolderId.EnterText(equityHolder.LastName);
@@ -121,7 +121,7 @@ namespace EM.Tests.UI.Espp
 
         [Test]
         [Priority(2)]
-        public void EsppNewSalaryFitlerByCode_TC33683()
+        public void EsppNewSalaryFilterByCode_TC33683()
         {
             NewSalary.Reload();
             var matches = NewSalary.EquityHolderId.EnterText(equityHolder.EquityHolderCode);
@@ -134,7 +134,7 @@ namespace EM.Tests.UI.Espp
 
         [Test]
         [Priority(2)]
-        public void EsppNewSalaryFitlerByOwnerName_TC33683()
+        public void EsppNewSalaryFilterByOwnerName_TC33683()
         {
             NewSalary.Reload();
             var matches = NewSalary.EquityHolderId.EnterText(equityHolder.OwnerName);

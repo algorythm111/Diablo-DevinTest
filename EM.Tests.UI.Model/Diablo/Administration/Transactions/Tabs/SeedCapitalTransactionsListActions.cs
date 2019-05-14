@@ -30,7 +30,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
         public SeedCapitalTransactionsList ActivateSelectedPendingAndConfirm()
         {
             ActivateSelectedPending().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new SeedCapitalTransactionsList(driver).Load();
         }
 

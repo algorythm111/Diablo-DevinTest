@@ -17,7 +17,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         public bool ExerciseDetailsDisplayed => IsDisplayedByUiSref("Transactions.EquityTransactions.Details.DetailsTab");
         public bool OrderDetailsDisplayed => IsDisplayedByUiSref("Transactions.EquityTransactions.Details.OrdersTab");
 
-        public TransactionDetails ExeriseDetails()
+        public TransactionDetails ExerciseDetails()
         {
             ClickTabByText(Tab.ExerciseDetails);
             return new TransactionDetails(driver, null, -1, TransactionDetailsType.Detail).Load();

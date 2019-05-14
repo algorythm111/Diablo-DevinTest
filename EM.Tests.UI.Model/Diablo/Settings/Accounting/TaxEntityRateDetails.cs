@@ -128,7 +128,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         {
             addNewButton.Click();
             driver.WaitForDiabloSpinner();
-            return new Alert(driver).ExpectingSucccess("Tax Entry Rate not saved").Load();
+            return new Alert(driver).ExpectingSuccess("Tax Entry Rate not saved").Load();
         }
 
         public Alert DeleteSelectedClick()

@@ -43,7 +43,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
         public GrantsList DeleteSelectedAndConfirm()
         {
             DeleteSelected().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             var grantsList = new GrantsList(driver, null).Load();
             grantsList.Grid.WaitForFilterRefresh();
             return grantsList;
@@ -58,7 +58,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
         public GrantsList ActivateSelectedPendingAndConfirm()
         {
             ActivateSelectedPending().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new GrantsList(driver).Load();
         }
 

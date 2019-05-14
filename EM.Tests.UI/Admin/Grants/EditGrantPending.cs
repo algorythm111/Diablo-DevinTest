@@ -84,7 +84,7 @@ namespace EM.Tests.UI.Admin.Grants
         /// saved
         /// </summary>
         [Test]
-        public void CannotSaveGrantWhenCommentExceedsLimmit_TC15805()
+        public void CannotSaveGrantWhenCommentExceedsLimit_TC15805()
         {
             page.EnterGrantComment(new string('*', 251));
             var alert = GrantDetailsActions.SaveExpectingError();

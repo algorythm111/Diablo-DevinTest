@@ -99,7 +99,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantDetails.Load().IsoTaxAsNqso.Select();
             var exercisableShares = grantDetails.ExercisableShares;
             GrantDetailsActions.Save();
-            var exerciseDetails = ExerciseAndOpenTransation(grantDetails, exercisableShares);
+            var exerciseDetails = ExerciseAndOpenTransaction(grantDetails, exercisableShares);
             exerciseDetails.AddTaxItem(TestData.TaxItem.Federal, TaxItemType.Rate, 20);
             var totalTaxesDue = exerciseDetails.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Total Taxes Due").CashValueAsDecimal;
             Assert.That(totalTaxesDue, Is.GreaterThan(0));
@@ -115,11 +115,11 @@ namespace EM.Tests.UI.Admin.Grants
             grantDetails.Load().IsoTaxAsNqso.Deselect();
             var exercisableShares = grantDetails.ExercisableShares;
             GrantDetailsActions.Save();
-            var exerciseDetails = ExerciseAndOpenTransation(grantDetails, exercisableShares);
+            var exerciseDetails = ExerciseAndOpenTransaction(grantDetails, exercisableShares);
             Assert.That(exerciseDetails.TaxItems, Is.Empty);
         }
 
-        private TransactionDetails ExerciseAndOpenTransation(GrantDetailsProfile grantProfile, string exercisableShares)
+        private TransactionDetails ExerciseAndOpenTransaction(GrantDetailsProfile grantProfile, string exercisableShares)
         {
             grantProfile.Load();
             var grantNumber = grantProfile.GrantNumber;

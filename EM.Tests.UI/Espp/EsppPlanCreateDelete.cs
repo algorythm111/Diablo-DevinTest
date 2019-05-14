@@ -59,7 +59,7 @@ namespace EM.Tests.UI.Espp
             string planName = GetNextName();
             int planNumber = StaticRandom.GetInt(1000, 100000);
             DateTime planEffectiveOn = DateTime.Today.AddYears(-10);
-            DateTime planExpieresOn = DateTime.Today.AddYears(10);
+            DateTime planExpiresOn = DateTime.Today.AddYears(10);
             const int offeringPeriodDuration = 24;
             const decimal discountRate = 1;
             const int purchasePeriodDuration = 6;
@@ -73,7 +73,7 @@ namespace EM.Tests.UI.Espp
             NewEsppPlanProfile.EnterPlanNumber(planNumber);
             NewEsppPlanProfile.SelectSecurity(security.SecurityName);
             NewEsppPlanProfile.EnterEffectiveOn(planEffectiveOn);
-            NewEsppPlanProfile.EnterExpiresOn(planExpieresOn);
+            NewEsppPlanProfile.EnterExpiresOn(planExpiresOn);
             NewEsppPlanProfile.EnterOfferingDuration(offeringPeriodDuration);
             NewEsppPlanProfile.SelectOfferingPeriodUnitsMonth();
             NewEsppPlanProfile.EnterDiscountRate(discountRate);
@@ -130,7 +130,7 @@ namespace EM.Tests.UI.Espp
             string planName = GetNextName();
             int planNumber = StaticRandom.GetInt(1000, 100000);
             DateTime planEffectiveOn = DateTime.Today.AddYears(-10);
-            DateTime planExpieresOn = DateTime.Today.AddYears(10);
+            DateTime planExpiresOn = DateTime.Today.AddYears(10);
             const int offeringPeriodDuration = 24;
             const decimal discountRate = 1;
             const int purchasePeriodDuration = 6;
@@ -142,7 +142,7 @@ namespace EM.Tests.UI.Espp
             NewEsppPlanProfile.EnterPlanNumber(planNumber);
             NewEsppPlanProfile.SelectSecurity(security.SecurityName);
             NewEsppPlanProfile.EnterEffectiveOn(planEffectiveOn);
-            NewEsppPlanProfile.EnterExpiresOn(planExpieresOn);
+            NewEsppPlanProfile.EnterExpiresOn(planExpiresOn);
             NewEsppPlanProfile.EnterOfferingDuration(offeringPeriodDuration);
             NewEsppPlanProfile.SelectOfferingPeriodUnitsMonth();
             NewEsppPlanProfile.EnterDiscountRate(discountRate);
@@ -161,7 +161,7 @@ namespace EM.Tests.UI.Espp
             Assert.That(profile.PlanName, Is.EqualTo(planName));
             Assert.That(profile.PlanNumberAsInt, Is.EqualTo(planNumber));
             Assert.That(profile.EffectiveOnAsDateTime, Is.EqualTo(planEffectiveOn));
-            Assert.That(profile.ExpiresOnAsDateTime, Is.EqualTo(planExpieresOn));
+            Assert.That(profile.ExpiresOnAsDateTime, Is.EqualTo(planExpiresOn));
             Assert.That(profile.OfferingDurationAsInt, Is.EqualTo(offeringPeriodDuration));
             Assert.That(profile.DiscountRateAsDecimal, Is.EqualTo(discountRate));
             Assert.That(profile.PpDurationAsInt, Is.EqualTo(purchasePeriodDuration));

@@ -82,7 +82,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         {
             takeGrantActionForParticiapnt.Click();
             DiabloHelper.WaitForUniversalSpinner(driver);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new ViewGrantPackageModal(driver).Load();
         }
 

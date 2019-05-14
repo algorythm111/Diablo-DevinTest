@@ -96,7 +96,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         public EnrollmentProfile Save()
         {
             ClickSave();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new EnrollmentProfile(driver).Load();
         }
 

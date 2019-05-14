@@ -172,7 +172,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var fmv = 25;
 
             var page = NewDividend.Reload();
-            page.EnterIdentifier(date).EnterRecordDate(date).EnterPamentIssueDate(date);
+            page.EnterIdentifier(date).EnterRecordDate(date).EnterPaymentIssueDate(date);
             page.TypeDividend.Select();
             page.EnterDeclarationDate(date);
 
@@ -247,7 +247,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var date = "12/01/2016";
 
             var page = NewDividend.Reload();
-            page.EnterIdentifier(date).EnterRecordDate(date).EnterPamentIssueDate(date);
+            page.EnterIdentifier(date).EnterRecordDate(date).EnterPaymentIssueDate(date);
             page.TypeDeu.Select();
             page.EnterDeclarationDate(date);
             page.SelectDeuGrantType(award);
@@ -298,7 +298,7 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Reload();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(award.VestingStartDate.AddMonths(1));
-            NewDividend.EnterPamentIssueDate(award.VestingStartDate.AddMonths(1));
+            NewDividend.EnterPaymentIssueDate(award.VestingStartDate.AddMonths(1));
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
             NewDividend.EnterAmount(0.5m);
@@ -306,8 +306,8 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.SelectDeuPlan(plan.PlanName);
 
             // Open the preview page and check the grid hreaders
-            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            var headers = dividentPreviewPage.Grid.Headers;
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            var headers = dividendPreviewPage.Grid.Headers;
             Assert.That(headers, Does.Contain(NewDividendPreview.Column.Name));
             Assert.That(headers, Does.Contain(NewDividendPreview.Column.ParticipantId));
             Assert.That(headers, Does.Contain(NewDividendPreview.Column.GrantType));
@@ -352,7 +352,7 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Reload();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(award.VestingStartDate.AddMonths(1));
-            NewDividend.EnterPamentIssueDate(award.VestingStartDate.AddMonths(1));
+            NewDividend.EnterPaymentIssueDate(award.VestingStartDate.AddMonths(1));
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
             NewDividend.EnterAmount(amountPerUnit);
@@ -360,10 +360,10 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.SelectDeuPlan(plan.PlanName);
 
             // Open the preview page and verify the cash value
-            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            Assert.That(dividentPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(award.SharesGranted));
-            Assert.That(dividentPreviewPage.TotalCashValueAsDecimal, Is.EqualTo(expectedCashValue));
-            Assert.That(dividentPreviewPage.TotalDivDeSharesOrUnitsAsDecimal, Is.EqualTo(expectedDeShares));
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            Assert.That(dividendPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(award.SharesGranted));
+            Assert.That(dividendPreviewPage.TotalCashValueAsDecimal, Is.EqualTo(expectedCashValue));
+            Assert.That(dividendPreviewPage.TotalDivDeSharesOrUnitsAsDecimal, Is.EqualTo(expectedDeShares));
         }
 
         [Test]
@@ -565,7 +565,7 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Reload();
             NewDividend.EnterIdentifier(deIdentifier);
             NewDividend.EnterRecordDate(award.VestingStartDate.AddMonths(1));
-            NewDividend.EnterPamentIssueDate(award.VestingStartDate.AddMonths(1));
+            NewDividend.EnterPaymentIssueDate(award.VestingStartDate.AddMonths(1));
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuPlan(plan.PlanName);
 
@@ -588,8 +588,8 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Finish creating the DEU
             NewDividend.EnterCashPaymentAmountPerUnit(35);
-            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            var summaryPage = dividentPreviewPage.ProcessAll();
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            var summaryPage = dividendPreviewPage.ProcessAll();
 
             // Find the created DEU in the list on the summary page
             summaryPage.Grid.FilterReset(Column.DivDeIdentifier, deIdentifier);
@@ -635,7 +635,7 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Load();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(dividendDateAfterCancellation);
-            NewDividend.EnterPamentIssueDate(dividendDateAfterCancellation);
+            NewDividend.EnterPaymentIssueDate(dividendDateAfterCancellation);
             NewDividend.TypeDividend.Select();
             NewDividend.EnterDeclarationDate(dividendDateAfterCancellation);
             NewDividend.AppliesToGrant.Select();
@@ -646,15 +646,15 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.EnterCashAmount(0.25m);
 
             // Open preview and check that the cancelled award does not appear
-            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
-            Assert.That(dividentPreviewPage.Grid.IsEmpty());
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            dividendPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
+            Assert.That(dividendPreviewPage.Grid.IsEmpty());
 
             // Start creating a DEU for a date before cancellation
             NewDividend.Load();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(dividendDateBeforeCancellation);
-            NewDividend.EnterPamentIssueDate(dividendDateBeforeCancellation);
+            NewDividend.EnterPaymentIssueDate(dividendDateBeforeCancellation);
             NewDividend.TypeDividend.Select();
             NewDividend.EnterDeclarationDate(dividendDateBeforeCancellation);
             NewDividend.AppliesToGrant.Select();
@@ -665,9 +665,9 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.EnterCashAmount(0.25m);
 
             // Open preview and check that the (not yet cancelled) award appears in the list
-            dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
-            Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
+            dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            dividendPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1));
         }
 
         [Test]
@@ -706,7 +706,7 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Reload();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(deuDate);
-            NewDividend.EnterPamentIssueDate(deuDate);
+            NewDividend.EnterPaymentIssueDate(deuDate);
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
             NewDividend.EnterAmount(0.25m);
@@ -714,9 +714,9 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.SelectDeuPlan(plan.PlanName);
 
             // Open preview and check that the award does not appear (since it's forfeited)
-            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
-            Assert.That(dividentPreviewPage.Grid.IsEmpty());
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            dividendPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
+            Assert.That(dividendPreviewPage.Grid.IsEmpty());
 
             // Un-terminate the participant
             var statusHistoryDialog = participantDetailsPage.Load().OpenStatusHistory();
@@ -735,7 +735,7 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Load();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(deuDate);
-            NewDividend.EnterPamentIssueDate(deuDate);
+            NewDividend.EnterPaymentIssueDate(deuDate);
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
             NewDividend.EnterAmount(0.25m);
@@ -743,9 +743,9 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.SelectDeuPlan(plan.PlanName);
 
             // Open preview and check that the award appears (since it continues to vest)
-            dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
-            Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
+            dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            dividendPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1));
         }
 
         [Test]
@@ -781,22 +781,22 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Reload();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(deuDate);
-            NewDividend.EnterPamentIssueDate(deuDate);
+            NewDividend.EnterPaymentIssueDate(deuDate);
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuCashPaymentMethod();
             NewDividend.EnterCashPaymentAmountPerUnit(0.25m);
             NewDividend.SelectDeuPlan(plan.PlanName);
 
             // Open preview and check that the award does not appear
-            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
-            Assert.That(dividentPreviewPage.Grid.IsEmpty());
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            dividendPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
+            Assert.That(dividendPreviewPage.Grid.IsEmpty());
 
             // Start creating a DEU paid in stock
             NewDividend.Reload();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(deuDate);
-            NewDividend.EnterPamentIssueDate(deuDate);
+            NewDividend.EnterPaymentIssueDate(deuDate);
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
             NewDividend.EnterAmount(0.25m);
@@ -804,9 +804,9 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.SelectDeuPlan(plan.PlanName);
 
             // Open preview and check that the award appears in the list
-            dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            dividentPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
-            Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
+            dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            dividendPreviewPage.Grid.FilterReset(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1));
         }
 
         [ExcludeBrowser(Browser.Firefox)]
@@ -843,7 +843,7 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Reload();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(deuDate);
-            NewDividend.EnterPamentIssueDate(deuDate);
+            NewDividend.EnterPaymentIssueDate(deuDate);
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
             NewDividend.EnterAmount(0.25m);
@@ -851,14 +851,14 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.SelectDeuPlan(plan.PlanName);
 
             // Open preview and check that the two awards appear in the list
-            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            var awardNumbers = dividentPreviewPage.Grid.GetColumn(NewDividendPreview.Column.GrantNumber);
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            var awardNumbers = dividendPreviewPage.Grid.GetColumn(NewDividendPreview.Column.GrantNumber);
             Assert.That(awardNumbers, Has.Exactly(2).Items);
             Assert.That(awardNumbers, Does.Contain(award1.AwardNumber));
             Assert.That(awardNumbers, Does.Contain(award2.AwardNumber));
 
             // Export data and verify values in the CSV file
-            dividentPreviewPage.Grid.SelectAll();
+            dividendPreviewPage.Grid.SelectAll();
             var exportedData = NewDividendPreviewActions.ExportSelected();
             Assert.That(exportedData.Rows, Has.Exactly(2).Items);
             var row1 = exportedData.Select($"[Grant Number] = '{award1.AwardNumber}'").Single();
@@ -969,7 +969,7 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Load();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(recordDate);
-            NewDividend.EnterPamentIssueDate(paymentDate);
+            NewDividend.EnterPaymentIssueDate(paymentDate);
             NewDividend.TypeDeu.Select();
             NewDividend.CalculateCashDesOnVestedOnly.Select();
             NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
@@ -1015,16 +1015,16 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Reload();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(deuDate);
-            NewDividend.EnterPamentIssueDate(deuDate);
+            NewDividend.EnterPaymentIssueDate(deuDate);
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuCashPaymentMethod();
             NewDividend.EnterCashPaymentAmountPerUnit(0.25m);
             NewDividend.SelectDeuPlan(plan.PlanName);
 
             // Open preview and check the fields
-            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            Assert.That(dividentPreviewPage.TotalDivDetoBeProcesseedAsInteger, Is.EqualTo(1));
-            Assert.That(dividentPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(expectedUnvestedShares));
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            Assert.That(dividendPreviewPage.TotalDivDeToBeProcessedAsInteger, Is.EqualTo(1));
+            Assert.That(dividendPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(expectedUnvestedShares));
         }
 
         [Test]
@@ -1054,14 +1054,14 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(truncatedDividendName, Is.EqualTo(overlyLongDividendName.Substring(0, characterLimit)));
 
             NewDividend.EnterRecordDate(DateTime.Today);
-            NewDividend.EnterPamentIssueDate(DateTime.Today);
+            NewDividend.EnterPaymentIssueDate(DateTime.Today);
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuCashPaymentMethod();
             NewDividend.EnterCashPaymentAmountPerUnit(0.35m);
             NewDividend.SelectDeuPlan(plan.PlanName);
-            var dividentPreviewPage = NewDividend.Actions.PreviewDividendDeuCreation();
-            Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
-            dividentPreviewPage.ProcessAll();
+            var dividendPreviewPage = NewDividend.Actions.PreviewDividendDeuCreation();
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1));
+            dividendPreviewPage.ProcessAll();
 
             TestTemporaryEntities.QueueDividendEquivalentDeletion(truncatedDividendName);
 
@@ -1085,7 +1085,7 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Reload();
             NewDividend.EnterIdentifier(dividendIdentifier);
             NewDividend.EnterRecordDate(date);
-            NewDividend.EnterPamentIssueDate(date);
+            NewDividend.EnterPaymentIssueDate(date);
             NewDividend.TypeDividend.Select();
             NewDividend.EnterDeclarationDate(date);
             NewDividend.AppliesToGrant.Select();
@@ -1105,18 +1105,18 @@ namespace EM.Tests.UI.Admin.Transactions
                 NewDividend.CalculationPriceUnderlyingSharesPurchasePrice.Select();
             }
 
-            var dividentPreviewPage = NewDividend.Actions.PreviewDividendDeuCreation();
-            Assert.That(dividentPreviewPage.Grid.Count, Is.Positive);
+            var dividendPreviewPage = NewDividend.Actions.PreviewDividendDeuCreation();
+            Assert.That(dividendPreviewPage.Grid.Count, Is.Positive);
 
-            var planNameAndAwardNumberList = dividentPreviewPage.Grid.GetData().AsEnumerable().Select(r => new Tuple<string, string>(r.StringField(NewDividendPreview.Column.StockIncentivePlan), r.StringField(NewDividendPreview.Column.GrantNumber)));
+            var planNameAndAwardNumberList = dividendPreviewPage.Grid.GetData().AsEnumerable().Select(r => new Tuple<string, string>(r.StringField(NewDividendPreview.Column.StockIncentivePlan), r.StringField(NewDividendPreview.Column.GrantNumber)));
             var hasDuplicates = planNameAndAwardNumberList.Count() != new HashSet<Tuple<string, string>>(planNameAndAwardNumberList).Count();
             Assert.That(hasDuplicates, Is.False, "The award list has duplicate rows");
 
-            dividentPreviewPage.Grid.FilterBy(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
-            Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
+            dividendPreviewPage.Grid.FilterBy(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1));
 
-            dividentPreviewPage.Grid.SelectAllWhere(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
-            dividentPreviewPage.Actions.ProcessSelected();
+            dividendPreviewPage.Grid.SelectAllWhere(NewDividendPreview.Column.GrantNumber, award.AwardNumber);
+            dividendPreviewPage.Actions.ProcessSelected();
 
             TestTemporaryEntities.QueueDividendDeletion(dividendIdentifier);
 
@@ -1143,8 +1143,8 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Create a DEU
             NewDividend.Reload();
-            var dividentPreviewPage = NewDividend.CreateCashDividend(dividendName, DateTime.Today, DateTime.Today, DateTime.Today, TestData.SecurityName.OptionShares, 2.5m, 33);
-            dividentPreviewPage.ProcessParticipant(equityHolder.LastName);
+            var dividendPreviewPage = NewDividend.CreateCashDividend(dividendName, DateTime.Today, DateTime.Today, DateTime.Today, TestData.SecurityName.OptionShares, 2.5m, 33);
+            dividendPreviewPage.ProcessParticipant(equityHolder.LastName);
 
             // Find the created DEU on the Summary page
             DividendsAndDeusSummary.Load();

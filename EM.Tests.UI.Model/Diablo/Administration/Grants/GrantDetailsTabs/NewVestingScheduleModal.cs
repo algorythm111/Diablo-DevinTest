@@ -37,7 +37,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public GrantDetailsVestingSchedule Save()
         {
             ClickSave();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new GrantDetailsVestingSchedule(driver).Load();
         }
 

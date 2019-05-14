@@ -176,7 +176,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         {
             ClickAddNew();
             driver.WaitForDiabloSpinner();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new FiscalPeriodSetup(driver, null).Load();
         }
 

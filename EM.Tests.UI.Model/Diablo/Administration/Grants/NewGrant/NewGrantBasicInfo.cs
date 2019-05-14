@@ -167,8 +167,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
         public decimal PriceAsDecimal => decimal.Parse(Price);
         public string SharesGranted => sharesGranted.Value();
         public decimal SharesGrantedAsDecimal => decimal.Parse(SharesGranted);
-        public string ReleaseDateAfterDeferal => releaseDateAfterDeferral.Value();
-        public DateTime ReleaseDateAfterDeferalAsDateTime => DiabloHelper.ParseDate(ReleaseDateAfterDeferal);
+        public string ReleaseDateAfterDeferral => releaseDateAfterDeferral.Value();
+        public DateTime ReleaseDateAfterDeferralAsDateTime => DiabloHelper.ParseDate(ReleaseDateAfterDeferral);
 
         public CheckboxElement ReleaseAtTermination => new CheckboxElement(releaseAtTermination);
 
@@ -510,16 +510,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
         }
 
 
-        public NewGrantBasicInfo SelectPerformanceThreatmentType(string value)
+        public NewGrantBasicInfo SelectPerformanceTreatmentType(string value)
         {
             new SelectElement(performanceTreatmentType).SelectByText(value);
-            return this;
-        }
-
-        [Obsolete]
-        public NewGrantBasicInfo SelectPerformanceThreatmentType(PerformanceTreatmentType value)
-        {
-            new SelectElement(performanceTreatmentType).SelectByTextContaining(value.GetDescription());
             return this;
         }
 
@@ -530,7 +523,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
             return this;
         }
 
-        public NewGrantBasicInfo SelectAnyPerformanceThreatmentType()
+        public NewGrantBasicInfo SelectAnyPerformanceTreatmentType()
         {
             new SelectElement(performanceTreatmentType).SelectAny();
             return this;

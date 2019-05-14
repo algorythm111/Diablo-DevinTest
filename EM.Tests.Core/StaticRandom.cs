@@ -27,7 +27,7 @@ namespace EM.Tests.Core
         }
 
         /// <summary>
-        /// Random int conversted to string. [minValue, maxValue)
+        /// Random int converted to string. [minValue, maxValue)
         /// </summary>
         /// <param name="minValue">The inclusive lower bound of the random number returned.</param>
         /// <param name="maxValue">The exclusive upper bound of the random number returned. Must be >= minValue</param>

@@ -131,9 +131,9 @@ namespace EM.Tests.UI.Admin.Grants
             // Add three overrides
             grantDetailsProfile1.Load();
             var grantOverridesPage = GrantDetailsTabBar.OpenOverrides();
-            grantOverridesPage.AddExpence(grantDate.AddMonths(2), 100, 100, 100);
-            grantOverridesPage.AddExpence(grantDate.AddMonths(4), 150, 150, 150);
-            grantOverridesPage.AddExpence(grantDate.AddMonths(6), 200, 200, 200);
+            grantOverridesPage.AddExpense(grantDate.AddMonths(2), 100, 100, 100);
+            grantOverridesPage.AddExpense(grantDate.AddMonths(4), 150, 150, 150);
+            grantOverridesPage.AddExpense(grantDate.AddMonths(6), 200, 200, 200);
             GrantDetailsActions.SaveAndExit();
 
             // Delete two of the three overrides
@@ -141,7 +141,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantOverridesPage = GrantDetailsTabBar.OpenOverrides();
             grantOverridesPage.ExpenseGrid.SelectRow(0);
             grantOverridesPage.ExpenseGrid.SelectRow(2);
-            grantOverridesPage.DeleteSelectedExpence();
+            grantOverridesPage.DeleteSelectedExpense();
             GrantDetailsActions.SaveAndExit();
 
             // Verify only one override remains
@@ -153,9 +153,9 @@ namespace EM.Tests.UI.Admin.Grants
             // Add three overrides
             grantDetailsProfile2.Load();
             grantOverridesPage = GrantDetailsTabBar2.OpenOverrides();
-            grantOverridesPage.AddExpence(grantDate.AddMonths(2), 100, 100, 100);
-            grantOverridesPage.AddExpence(grantDate.AddMonths(4), 150, 150, 150);
-            grantOverridesPage.AddExpence(grantDate.AddMonths(6), 200, 200, 200);
+            grantOverridesPage.AddExpense(grantDate.AddMonths(2), 100, 100, 100);
+            grantOverridesPage.AddExpense(grantDate.AddMonths(4), 150, 150, 150);
+            grantOverridesPage.AddExpense(grantDate.AddMonths(6), 200, 200, 200);
             GrantDetailsActions2.SaveAndExit();
 
             // Delete all overrides 
@@ -164,7 +164,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantOverridesPage.ExpenseGrid.SelectRow(0);
             grantOverridesPage.ExpenseGrid.SelectRow(1);
             grantOverridesPage.ExpenseGrid.SelectRow(2);
-            grantOverridesPage.DeleteSelectedExpence();
+            grantOverridesPage.DeleteSelectedExpense();
             GrantDetailsActions2.SaveAndExit();
 
             // Verify no overrides remain

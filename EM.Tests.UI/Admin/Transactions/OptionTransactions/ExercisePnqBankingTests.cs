@@ -57,7 +57,7 @@ namespace EM.Tests.UI.Admin.Transactions
             string awardPaymentMethod, string taxPaymentMethod, decimal? salePrice)
         {
             DateTime exerciseDate = DateTime.Today;
-            int sharesToExersice = 10;
+            int sharesToExercise = 10;
             decimal fmvForExerciseDate = award.GrantPrice + fmvDelta;
 
             ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, performanceFactor);
@@ -66,7 +66,7 @@ namespace EM.Tests.UI.Admin.Transactions
             grantDetailsProfile.Load();
             var exercisePage = GrantDetailsActions.NewOptionExercise();
             exercisePage.EnterExerciseDate(exerciseDate);
-            exercisePage.EnterSharesToExercise(sharesToExersice);
+            exercisePage.EnterSharesToExercise(sharesToExercise);
             exercisePage.SelectExerciseMode(exerciseStatus);
             exercisePage.EnterFmvForExerciseDate(fmvForExerciseDate);
             exercisePage.SelectGrantPricePaymentMethod(awardPaymentMethod);
@@ -81,7 +81,7 @@ namespace EM.Tests.UI.Admin.Transactions
             if (taxPaymentMethod != null) Assert.That(details.TaxPaymentMethod, Is.EqualTo(taxPaymentMethod));
             Assert.That(details.FmvOnExerciseDateAsDecimal, Is.EqualTo(fmvForExerciseDate));
             Assert.That(details.GrantPriceMethod, Is.EqualTo(SoePayments.CashlessConvert(awardPaymentMethod)));
-            Assert.That(details.SharesExercisedAsInt, Is.EqualTo(sharesToExersice));
+            Assert.That(details.SharesExercisedAsInt, Is.EqualTo(sharesToExercise));
         }
     }
 }

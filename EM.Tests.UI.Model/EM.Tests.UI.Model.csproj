@@ -167,9 +167,9 @@
     <Compile Include="Diablo\Administration\Dispositions\EsppDispositionsDetail.cs" />
     <Compile Include="Diablo\Administration\Dispositions\EsppDispositionList.cs" />
     <Compile Include="Diablo\Administration\EsppEnrollments\EsppEnrollmentList.cs" />
-    <Compile Include="Diablo\Administration\EsppNotifications\EsppNotificationCernterHistory.cs" />
-    <Compile Include="Diablo\Administration\EsppNotifications\EsppNotificationCernterAdministration.cs" />
-    <Compile Include="Diablo\Administration\EsppNotifications\EsppNotificationCernterProfile.cs" />
+    <Compile Include="Diablo\Administration\EsppNotifications\EsppNotificationCenterHistory.cs" />
+    <Compile Include="Diablo\Administration\EsppNotifications\EsppNotificationCenterAdministration.cs" />
+    <Compile Include="Diablo\Administration\EsppNotifications\EsppNotificationCenterProfile.cs" />
     <Compile Include="Diablo\Administration\EsppNotifications\EsppNotificationCenterTabBar.cs" />
     <Compile Include="Diablo\Administration\EsppTransactions\EsppTransactionList.cs" />
     <Compile Include="Diablo\Administration\Grants\AwardsOutsidePerformanceFactorRangeModal.cs" />

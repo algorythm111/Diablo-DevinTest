@@ -57,7 +57,7 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
         {
             ctrlRun.Click();
             WaitForClose();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new ReportLaunchPage(driver).Load();
         }
 

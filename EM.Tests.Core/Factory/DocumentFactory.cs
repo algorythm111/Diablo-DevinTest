@@ -29,13 +29,13 @@ namespace EM.Tests.Core.Factory
             return document;
         }
 
-        public static Document CreatePublicDocument(string documentName, string desccription, int categoryId, DateTime? effectiveDate = null)
+        public static Document CreatePublicDocument(string documentName, string description, int categoryId, DateTime? effectiveDate = null)
         {
             return new Document
             {
                 Category = new DocumentCategory { Id = categoryId },
                 DocumentName = documentName,
-                DocumentDescription = desccription,
+                DocumentDescription = description,
                 EffectiveDate = effectiveDate ?? DateTime.Today,
                 PublicFlag = true,
             };

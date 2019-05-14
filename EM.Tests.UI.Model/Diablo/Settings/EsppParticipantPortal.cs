@@ -84,7 +84,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings
         public EsppParticipantPortal Save()
         {
             saveBtn.Click();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new EsppParticipantPortal(driver).Load();
         }
     }

@@ -18,22 +18,22 @@ namespace EM.Tests.UI.Model.Diablo.Administration.EsppNotifications
         public bool AdministrationDisplayed => IsDisplayedByUiSref("Administration");
         public bool HistoryDisplayed => IsDisplayedByUiSref("History");
 
-        public EsppNotificationCernterProfile OpenProfile()
+        public EsppNotificationCenterProfile OpenProfile()
         {
             ClickTabByText(TAB_PROFILE);
-            return new EsppNotificationCernterProfile(driver).Load();
+            return new EsppNotificationCenterProfile(driver).Load();
         }
 
-        public EsppNotificationCernterAdministration OpenAdministration()
+        public EsppNotificationCenterAdministration OpenAdministration()
         {
             ClickTabByText(TAB_ADMINISTRATION);
-            return new EsppNotificationCernterAdministration(driver).Load();
+            return new EsppNotificationCenterAdministration(driver).Load();
         }
 
-        public EsppNotificationCernterHistory OpenHistory()
+        public EsppNotificationCenterHistory OpenHistory()
         {
             ClickTabByText(TAB_HISTORY);
-            return new EsppNotificationCernterHistory(driver).Load();
+            return new EsppNotificationCenterHistory(driver).Load();
         }
     }
 }

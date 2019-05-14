@@ -113,7 +113,7 @@ namespace EM.Tests.UI.Model.Portal2
             public decimal ContributionElection => decimal.Parse(ContributionElectionAsString.Replace(CultureInfo.CurrentCulture.NumberFormat.PercentSymbol, ""));
             public decimal ContributionBalance => decimal.Parse(ContributionBalanceAsString, NumberStyles.Currency);
 
-            public EsppEnrollModal ChangeWithdrow()
+            public EsppEnrollModal ChangeWithdraw()
             {
                 action.Click();
                 return new EsppEnrollModal(driver).Load();

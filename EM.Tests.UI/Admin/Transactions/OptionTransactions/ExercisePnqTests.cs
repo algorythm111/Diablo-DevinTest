@@ -62,10 +62,10 @@ namespace EM.Tests.UI.Admin.Transactions
         [SetUp]
         public void SetUp()
         {
-            var exersises = ApiClient.GetExercisesForOption(award.Id);
-            foreach (var exersise in exersises)
+            var exercises = ApiClient.GetExercisesForOption(award.Id);
+            foreach (var exercise in exercises)
             {
-                ApiClient.DeleteExercise(exersise.Id).CheckSuccess();
+                ApiClient.DeleteExercise(exercise.Id).CheckSuccess();
             }
         }
 

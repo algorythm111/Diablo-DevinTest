@@ -78,7 +78,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication
         public NotificationsDashboard Save()
         {
             saveDashboardSetting.ScrollIntoView(false).Click();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new NotificationsDashboard(driver).Load();
         }
 

@@ -80,7 +80,7 @@ namespace EM.Tests.UI.Settings.Plans
             var newPlanName = GetNextName();
             var newEffectiveDate = DateTime.Today.AddDays(-10);
             var newReserveShareAsOfDate = DateTime.Now.AddMonths(-1);
-            var newReserverShares = 2000000;
+            var newReserveShares = 2000000;
 
             // Edit plan
             details.EnterPlanName(newPlanName);
@@ -88,7 +88,7 @@ namespace EM.Tests.UI.Settings.Plans
             details.EnterEffectiveOn(newEffectiveDate);
             page.EnterExpiresInYears("20");
             page.EnterPlanNumber("202");
-            NewPlanGeneral.AddReserveShares(newReserveShareAsOfDate, newReserverShares, newPlanName);
+            NewPlanGeneral.AddReserveShares(newReserveShareAsOfDate, newReserveShares, newPlanName);
             var list = PlanDetailsActions.SaveAndExit();
 
             list.Grid.FilterBy(PlansList.Column.PlanName, newPlanName);
@@ -97,7 +97,7 @@ namespace EM.Tests.UI.Settings.Plans
             Assert.That(row[PlansList.Column.PlanName], Is.EqualTo(newPlanName));
             Assert.That(row[PlansList.Column.SecurityName], Is.EqualTo(securityName));
             Assert.That(DiabloHelper.ParseDate(row[PlansList.Column.EffectiveDate]), Is.EqualTo(newEffectiveDate));
-            Assert.That(int.Parse(row[PlansList.Column.CurrentReserveShares], NumberStyles.Number), Is.EqualTo(newReserverShares));
+            Assert.That(int.Parse(row[PlansList.Column.CurrentReserveShares], NumberStyles.Number), Is.EqualTo(newReserveShares));
         }
 
         [Test]

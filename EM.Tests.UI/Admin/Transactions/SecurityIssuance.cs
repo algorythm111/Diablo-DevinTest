@@ -887,8 +887,8 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(SecurityTransactionsList.Grid.GetRow(0)[SecurityTransactionsList.Column.Status], Is.EqualTo(IssueStatus.Active.GetDescription()));
 
             SecurityTransactionsList.FilterByParticipantAndType(equityHolder.EquityHolderCode, IssueType.Dividend);
-            var dididendTransactionStatuses = SecurityTransactionsList.Grid.GetData().AsEnumerable().Select(r => (string)r[SecurityTransactionsList.Column.Status]);
-            Assert.That(dididendTransactionStatuses, Is.EquivalentTo(new[] { IssueStatus.Active.GetDescription(), IssueStatus.Transferred.GetDescription() }));
+            var dividendTransactionStatuses = SecurityTransactionsList.Grid.GetData().AsEnumerable().Select(r => (string)r[SecurityTransactionsList.Column.Status]);
+            Assert.That(dividendTransactionStatuses, Is.EquivalentTo(new[] { IssueStatus.Active.GetDescription(), IssueStatus.Transferred.GetDescription() }));
 
             SecurityTransactionsList.FilterByParticipantAndType(equityHolder2.EquityHolderCode, IssueType.TransferredShares);
             Assert.That(SecurityTransactionsList.Grid.Count, Is.EqualTo(1));

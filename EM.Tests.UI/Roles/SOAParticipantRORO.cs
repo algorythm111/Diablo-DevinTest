@@ -453,8 +453,8 @@ namespace EM.Tests.UI.Roles
 
             var tab5 = SecurityDetailsTabBar.OpenBlackoutPeriods();
             tab5.Actions.Load();
-            Assume.That(tab5.Actions.AddBlackoutPeriodDispayed, Is.False, "Bug 35464:UX - Add and Delete Blackout Perdiod actions should be disabled for Read Only roles");
-            Assume.That(tab5.Actions.DeleteSelectedDispayed, Is.False, "Bug 35464:UX - Add and Delete Blackout Perdiod actions should be disabled for Read Only roles");
+            Assume.That(tab5.Actions.AddBlackoutPeriodDisplayed, Is.False, "Bug 35464:UX - Add and Delete Blackout Perdiod actions should be disabled for Read Only roles");
+            Assume.That(tab5.Actions.DeleteSelectedDisplayed, Is.False, "Bug 35464:UX - Add and Delete Blackout Perdiod actions should be disabled for Read Only roles");
         }
 
 
@@ -602,8 +602,8 @@ namespace EM.Tests.UI.Roles
             Assert.Throws<NoSuchElementException>(() => page.ClickAddNewExpectedVestFactor());
             Assert.Throws<NoSuchElementException>(() => page.ClickDeleteSelectedExpectedVestFactor());
 
-            Assert.Throws<NoSuchElementException>(() => page.ClickAddNewEpsPerformaceFactor());
-            Assert.Throws<NoSuchElementException>(() => page.ClickDeleteSelectedPerformaceFactor());
+            Assert.Throws<NoSuchElementException>(() => page.ClickAddNewEpsPerformanceFactor());
+            Assert.Throws<NoSuchElementException>(() => page.ClickDeleteSelectedPerformanceFactor());
 
             Assert.Throws<NoSuchElementException>(() => page.ClickAddNewPerformanceFlag());
             Assert.Throws<NoSuchElementException>(() => page.ClickDeleteSelectedPerformanceFlag());

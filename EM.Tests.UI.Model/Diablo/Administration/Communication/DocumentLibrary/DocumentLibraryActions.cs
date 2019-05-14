@@ -39,7 +39,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.DocumentLibrary
         public DocumentLibrary DeleteSelectedAndConfirm()
         {
             DeleteSelected().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new DocumentLibrary(driver).Load();
         }
 

@@ -34,7 +34,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             ClickOnAction(ActionOptions.Save);
             Alert.WaitSpinning(driver);
             driver.WaitForDiabloSpinner();
-            return new Alert(driver).ExpectingSucccess().Load();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
 
         /// <summary>
@@ -70,7 +70,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public Alert SaveAndConfirm()
         {
             SaveExpectingConfirm().Ok();
-            return new Alert(driver).ExpectingSucccess().Load();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
 
         /// <summary>

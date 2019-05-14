@@ -58,7 +58,7 @@ namespace EM.Tests.UI.Settings.Plans
             detailsPage.EnterMarketPrice(50);
             detailsPage.EnterGrantDate(DiabloHelper.Today());
             psuDetailsPage.SelectPerformanceAwardType(PerformanceAwardType.Multiplier);
-            psuDetailsPage.SelectPerformanceThreatmentType(PerformanceTreatmentType.Market);
+            psuDetailsPage.SelectPerformanceTreatmentType(PerformanceTreatmentType.Market);
             psuDetailsPage.EnterMetricName("metric");
             psuDetailsPage.EnterMinimumPerfFactor(10);
             psuDetailsPage.EnterMaximumPerfFactor(maximumPerfFactor);

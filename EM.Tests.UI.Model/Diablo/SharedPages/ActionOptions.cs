@@ -63,7 +63,7 @@
         internal static readonly string RevealPasswords = "REVEAL PASSWORDS";
         internal static readonly string RunHandsFree = "RUN HANDS-FREE";
         internal static readonly string RunInteractive = "RUN INTERACTIVE";
-        internal static readonly string RunStandart = "RUN STANDARD";
+        internal static readonly string RunStandard = "RUN STANDARD";
         internal static readonly string Save = "SAVE";
         internal static readonly string SaveAndRecalculate = "SAVE & RECALCULATE";
         internal static readonly string SaveAndDontRecalculate = "SAVE & DON'T RECALCULATE";

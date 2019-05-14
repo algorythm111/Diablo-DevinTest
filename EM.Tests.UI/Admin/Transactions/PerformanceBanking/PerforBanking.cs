@@ -605,7 +605,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
         [Test]
         [Priority(1)]
-        public void ExersisePnqShares_TC16189()
+        public void ExercisePnqShares_TC16189()
         {
             var date = DateTime.Now.AddMonths(-1).AddDays(-7);
             var grantNumber = GetNextName();

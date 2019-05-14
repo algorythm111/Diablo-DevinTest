@@ -127,7 +127,7 @@ namespace EM.Tests.UI.Espp
         [Priority(2)]
         public void EsppNavBarAdministrationNotificationCenterProfile_TC32098()
         {
-            EsppNotificationCernterAdministration.Load();
+            EsppNotificationCenterAdministration.Load();
             EsppNotificationCenterTabBar.OpenProfile();
         }
 
@@ -143,7 +143,7 @@ namespace EM.Tests.UI.Espp
         [Priority(2)]
         public void EsppNavBarAdministrationNotificationCenterHistory_TC32098()
         {
-            EsppNotificationCernterAdministration.Load();
+            EsppNotificationCenterAdministration.Load();
             EsppNotificationCenterTabBar.OpenHistory();
         }
 
@@ -193,7 +193,7 @@ namespace EM.Tests.UI.Espp
         }
 
         [Test]
-        public void EsppNavBarSettingsPatricipantPortalConfig()
+        public void EsppNavBarSettingsParticipantPortalConfig()
         {
             NavBar.EsppParticipantPortal();
         }

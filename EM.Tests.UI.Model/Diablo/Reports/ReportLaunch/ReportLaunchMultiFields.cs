@@ -8,7 +8,7 @@
         public const string BranchOrLocation = "BRANCH/LOCATION:";
         public const string Country = "COUNTRY:";
         public const string Department = "DEPARTMENT:";
-        public const string ExpirienceGroup = "EXPERIENCE GROUP:";
+        public const string ExperienceGroup = "EXPERIENCE GROUP:";
         public const string FairValue = "FAIR VALUE:";
         public const string FasParameters = "FAS PARAMETERS:";
         public const string Frequency = "FREQUENCY";
@@ -21,7 +21,7 @@
         public const string Plan = "PLAN:";
         public const string Section = "SECTION:";
         public const string State = "STATE:";
-        public const string Subsidary = "SUBSIDIARY:";
+        public const string Subsidiary = "SUBSIDIARY:";
         public const string TaxEntity = "TAX ENTITY:";
         public const string Title = "TITLE:";
         public const string EsppPlan = "ESPP PLAN:";

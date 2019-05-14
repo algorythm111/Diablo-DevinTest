@@ -38,7 +38,7 @@ namespace EM.Tests.UI.Admin.Grants
         public void OneTimeSetUp()
         {
             var perfCycleId = ApiClient.GetPerformanceCycleParameters().Single(x => x.CycleScheduleName == TestData.PerformanceCycleName.OneMonthCycle).Id;
-            var vestingTemlateId = ApiClient.GetVestingTemplates().Single(x => x.ScheduleName == TestData.VestingTemplateName.OneMonth).Id;
+            var vestingTemplateId = ApiClient.GetVestingTemplates().Single(x => x.ScheduleName == TestData.VestingTemplateName.OneMonth).Id;
 
             equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
@@ -55,7 +55,7 @@ namespace EM.Tests.UI.Admin.Grants
                 GrantPrice = 100,
                 PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceScheduleId = perfCycleId,
-                VestingTemplateId = vestingTemlateId,
+                VestingTemplateId = vestingTemplateId,
                 AwardNumber = StaticRandom.GetString(),
             };
 

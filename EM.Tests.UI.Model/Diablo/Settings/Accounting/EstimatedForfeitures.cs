@@ -164,7 +164,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public EstimatedForfeitures AddNew()
         {
             ClickAddNew();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             driver.WaitForPendingRequestsAndDigestCycle(TimeSpan.FromSeconds(30));
             return new EstimatedForfeitures(driver).Load();
         }
@@ -205,7 +205,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public EstimatedForfeitures DeleteSelectedAndConfirm()
         {
             DeleteSelected().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             driver.WaitForPendingRequestsAndDigestCycle(TimeSpan.FromSeconds(15));
             return new EstimatedForfeitures(driver).Load();
         }

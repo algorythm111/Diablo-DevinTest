@@ -485,11 +485,11 @@ namespace EM.Tests.UI.Admin.Transactions.TaxPayment
             else
             {
                 if (isPerformance)
-                    ProcessPerformanceEvents.Load().VestWithDeferalMultiplier(awardNumber, 100);
+                    ProcessPerformanceEvents.Load().VestWithDeferralMultiplier(awardNumber, 100);
                 else
                     ProcessRsEventsPage.Load().Process(awardNumber, RsEventTypes.VestWithDeferral);
                 if (isPerformance)
-                    ProcessPerformanceEvents.Load().DefferedRelease(awardNumber);
+                    ProcessPerformanceEvents.Load().DeferredRelease(awardNumber);
                 else
                     ProcessRsEventsPage.Load().Process(awardNumber, RsEventTypes.DeferredRelease);
             }

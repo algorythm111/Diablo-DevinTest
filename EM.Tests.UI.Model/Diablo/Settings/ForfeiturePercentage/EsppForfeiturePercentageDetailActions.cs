@@ -19,7 +19,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.ForfeiturePercentage
         {
             ClickOnAction(ActionOptions.Save);
             DiabloHelper.WaitForUniversalSpinner(driver);
-            return new Alert(driver).ExpectingSucccess().Load();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
 
         public Alert SaveExpectingError()

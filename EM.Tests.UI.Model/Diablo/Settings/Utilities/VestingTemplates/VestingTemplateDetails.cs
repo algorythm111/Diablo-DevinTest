@@ -118,12 +118,12 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.VestingTemplates
             return this;
         }
 
-        public VestingTemplateDetails Add(int number, CommonDateType unit, VestFrequency freqency, decimal percentage)
+        public VestingTemplateDetails Add(int number, CommonDateType unit, VestFrequency frequency, decimal percentage)
         {
             var segment = Segments.Last();
             segment.EnterNumber(number.ToString());
             segment.SelectUnit(unit);
-            segment.SelectFrequency(freqency);
+            segment.SelectFrequency(frequency);
             segment.EnterVestingPercent(percentage.ToString());
             return this;
         }

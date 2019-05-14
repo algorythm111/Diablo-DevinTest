@@ -38,9 +38,9 @@ namespace EM.Tests.UI.Portal2.Espp
             Assert.That(Page.Espp.Rows.First().OfferingNumber, Is.EqualTo(offeringPeriod.OfferingPeriodNumber));
             Assert.That(Page.Espp.Rows.First().Status, Is.EqualTo(enrollment.Status));
 
-            Page.Espp.Rows.First().ChangeWithdrow().Enroll();
-            Page.Espp.Rows.First().ChangeWithdrow().Close();
-            Page.Espp.Rows.First().ChangeWithdrow().X();
+            Page.Espp.Rows.First().ChangeWithdraw().Enroll();
+            Page.Espp.Rows.First().ChangeWithdraw().Close();
+            Page.Espp.Rows.First().ChangeWithdraw().X();
         }
     }
 }

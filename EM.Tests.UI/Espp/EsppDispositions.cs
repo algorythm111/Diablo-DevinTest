@@ -125,7 +125,7 @@ namespace EM.Tests.UI.Espp
 
             esppDispositionsDetail.Load();
             esppDispositionsDetail.EnterBrokerFee(brokerFee);
-            esppDispositionsDetail.EnterCommision(commission);
+            esppDispositionsDetail.EnterCommission(commission);
             esppDispositionsDetail.EnterSecFee(secFee);
             esppDispositionsDetail.EnterTransactionFee(transactionFee);
 
@@ -167,7 +167,7 @@ namespace EM.Tests.UI.Espp
 
         [Test]
         [Priority(2)]
-        public void EsppDispositionInternationalDispostionsToShowCorectStatus_TC36288()
+        public void EsppDispositionInternationalDispositionsToShowCorrectStatus_TC36288()
         {
             Assert.That(plan.Qualified423Plan, Is.EqualTo('B'));
 

@@ -178,15 +178,15 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
             return EnterRecordDate(DiabloHelper.Date(value));
         }
 
-        public NewDividend EnterPamentIssueDate(string value)
+        public NewDividend EnterPaymentIssueDate(string value)
         {
             paymentDate.Set(value);
             return this;
         }
 
-        public NewDividend EnterPamentIssueDate(DateTime value)
+        public NewDividend EnterPaymentIssueDate(DateTime value)
         {
-            return EnterPamentIssueDate(DiabloHelper.Date(value));
+            return EnterPaymentIssueDate(DiabloHelper.Date(value));
         }
 
         public CheckboxElement TypeDeu => new CheckboxElement(DividendEquivalent);
@@ -466,7 +466,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         {
             EnterIdentifier(identifier);
             EnterRecordDate(recordDate);
-            EnterPamentIssueDate(paymentDate);
+            EnterPaymentIssueDate(paymentDate);
             TypeDeu.Select();
 
             if (calculateCashDesOnVestedOnly) CalculateCashDesOnVestedOnly.Select();
@@ -483,7 +483,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         {
             EnterIdentifier(identifier);
             EnterRecordDate(recordDate);
-            EnterPamentIssueDate(paymentDate);
+            EnterPaymentIssueDate(paymentDate);
             TypeDeu.Select();
 
             SelectDeuCashPaymentMethod();
@@ -500,7 +500,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         {
             EnterIdentifier(identifier);
             EnterRecordDate(recordDate);
-            EnterPamentIssueDate(paymentDate);
+            EnterPaymentIssueDate(paymentDate);
             TypeDividend.Select();
             EnterDeclarationDate(declarationDate);
             AppliesToSecurity.Select();
@@ -518,7 +518,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         {
             EnterIdentifier(identifier);
             EnterRecordDate(recordDate);
-            EnterPamentIssueDate(paymentDate);
+            EnterPaymentIssueDate(paymentDate);
             TypeDividend.Select();
             EnterDeclarationDate(declarationDate);
 

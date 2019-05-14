@@ -39,7 +39,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
         [Test]
         [Priority(2)]
-        public void ColumsInGridOnNewOptionExercisePage_TC22947()
+        public void ColumnsInGridOnNewOptionExercisePage_TC22947()
         {
             var award = AwardFactory.CreateAward(AwardType.NQSO, FixtureEntityBin.EquityHolder.BusinessObject.Id);
             award = TestTemporaryEntities.CreateAndGetAward(award);

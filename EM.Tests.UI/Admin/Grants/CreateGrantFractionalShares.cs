@@ -178,8 +178,8 @@ namespace EM.Tests.UI.Admin.Grants
             var grantDetailsProfile = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage);
 
             // Process vest with Deferral and then Deferred Release
-            ProcessPerformanceEvents.Load().VestWithDeferalMultiplier(award.AwardNumber, performanceFactor);
-            ProcessPerformanceEvents.Load().DefferedRelease(award.AwardNumber);
+            ProcessPerformanceEvents.Load().VestWithDeferralMultiplier(award.AwardNumber, performanceFactor);
+            ProcessPerformanceEvents.Load().DeferredRelease(award.AwardNumber);
 
             grantDetailsProfile.Load();
             //Assume.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted - cancelledShares).Within(1e-8), "VestedBalance / User Story 39502: Fractional shares");

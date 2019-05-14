@@ -57,7 +57,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         private IWebElement addExpenseButton;
 
         [FindsBy(How = How.CssSelector, Using = "[ng-click='ctrl.deleteExpenseOverride()']")]
-        private IWebElement deleteSelectedExpence;
+        private IWebElement deleteSelectedExpense;
 
         [FindsBy(How = How.CssSelector, Using = "[options='ctrl.expenseGridOptions'] > div")]
         private IWebElement expenseOverridesGrid;
@@ -247,26 +247,26 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             return this;
         }
 
-        private GrantDetailsOverrides AddExpence()
+        private GrantDetailsOverrides AddExpense()
         {
             addExpenseButton.Click();
             return this;
         }
 
-        public GrantDetailsOverrides DeleteSelectedExpence()
+        public GrantDetailsOverrides DeleteSelectedExpense()
         {
-            deleteSelectedExpence.Click();
+            deleteSelectedExpense.Click();
             return this;
         }
 
-        // TODO Why ceExpence is mandatory parameter? It is possible to save expence override with only expence to date OR only vested expence
-        public GrantDetailsOverrides AddExpence(DateTime date, decimal ceExpense, decimal? expenceToDate = null, decimal? vestedExpence = null)
+        // TODO Why ceExpense is mandatory parameter? It is possible to save expense override with only expense to date OR only vested expense
+        public GrantDetailsOverrides AddExpense(DateTime date, decimal ceExpense, decimal? expenseToDate = null, decimal? vestedExpense = null)
         {
             EnterExpenseAsOfDate(DiabloHelper.Date(date));
             EnterExpanseCeExpenseToDate(ceExpense.ToString(DiabloHelper.CULTURE));
-            if (expenceToDate != null) EnterExpanseToDate(((decimal)expenceToDate).ToString(DiabloHelper.CULTURE));
-            if (vestedExpence != null) EnterExpanseVested(((decimal)vestedExpence).ToString(DiabloHelper.CULTURE));
-            return AddExpence();
+            if (expenseToDate != null) EnterExpanseToDate(((decimal)expenseToDate).ToString(DiabloHelper.CULTURE));
+            if (vestedExpense != null) EnterExpanseVested(((decimal)vestedExpense).ToString(DiabloHelper.CULTURE));
+            return AddExpense();
         }
 
         // Section Fair Value Overrides

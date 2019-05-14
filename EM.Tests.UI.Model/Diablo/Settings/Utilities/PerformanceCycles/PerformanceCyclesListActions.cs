@@ -31,7 +31,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.PerformanceCycles
         public PerformanceCyclesList DeleteSelectedAndConfirm()
         {
             DeleteSelected().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new PerformanceCyclesList(driver, null).Load();
         }
 

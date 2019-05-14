@@ -54,7 +54,7 @@ namespace EM.Tests.UI.Portal
 
             //Test "View" links are enable
             Assert.True(Portal.Documents.PortfolioStatementDisplayed);
-            Assert.True(Portal.Documents.HoldingStatmentDisplayed());
+            Assert.True(Portal.Documents.HoldingStatementDisplayed());
             Assert.True(Portal.Documents.RsAwardStatementDisplayed());
             Assert.True(Portal.Documents.ExerciseStatementDisplayed);
 
@@ -68,7 +68,7 @@ namespace EM.Tests.UI.Portal
             //Test "view" links are disable
             Assert.That(Portal.Documents.EndDateMessage, Is.EqualTo("End Date is not formmatted correctly"));
             Assert.False(Portal.Documents.PortfolioStatementDisplayed);
-            Assert.False(Portal.Documents.HoldingStatmentDisplayed());
+            Assert.False(Portal.Documents.HoldingStatementDisplayed());
             Assert.False(Portal.Documents.RsAwardStatementDisplayed());
             Assert.False(Portal.Documents.ExerciseStatementDisplayed);
 
@@ -76,7 +76,7 @@ namespace EM.Tests.UI.Portal
             Portal.Documents.FromStatement = _reportfromdate;
             Portal.Documents.ToStatement = _reporttodate;
             Assert.True(Portal.Documents.PortfolioStatementDisplayed);
-            Assert.True(Portal.Documents.HoldingStatmentDisplayed());
+            Assert.True(Portal.Documents.HoldingStatementDisplayed());
             Assert.True(Portal.Documents.RsAwardStatementDisplayed());
             Assert.True(Portal.Documents.ExerciseStatementDisplayed);
             Assert.False(Portal.Documents.StartDateMessageDisplayed);

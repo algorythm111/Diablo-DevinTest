@@ -663,7 +663,7 @@ namespace EM.Tests.UI.Admin.Transactions
             if (awardType.IsPerformance())
             {
                 ProcessPerformanceEvents.Reload();
-                ProcessPerformanceEvents.VestWithDeferalMultiplier(award.AwardNumber, 100);
+                ProcessPerformanceEvents.VestWithDeferralMultiplier(award.AwardNumber, 100);
             }
             else
             {

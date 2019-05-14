@@ -174,7 +174,7 @@ namespace EM.Tests.UI.Admin.Transactions
         [Priority(1)]
         [TestCase(30487, "GrantType")]
         [TestCase(30488, "Plan")]
-        public void DeuSharesPaidEqualToCashPerShareDevidedByCalculationPrice(int TC, string option)
+        public void DeuSharesPaidEqualToCashPerShareDividedByCalculationPrice(int TC, string option)
         {
             var identifier = GetNextName();
             var awardDate = DateTime.Now.AddMonths(-6);
@@ -190,7 +190,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var page = NewDividend.Load();
             page.EnterIdentifier(identifier);
             page.EnterRecordDate(recordDate);
-            page.EnterPamentIssueDate(paymentIssueDate);
+            page.EnterPaymentIssueDate(paymentIssueDate);
             page.TypeDeu.Select();
 
             if (option == "GrantType") page.SelectDeuGrantType("RSU");

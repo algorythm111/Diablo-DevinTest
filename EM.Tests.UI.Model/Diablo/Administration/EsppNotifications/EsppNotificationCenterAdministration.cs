@@ -6,7 +6,7 @@ using OpenQA.Selenium.Support.UI;
 
 namespace EM.Tests.UI.Model.Diablo.Administration.EsppNotifications
 {
-    public class EsppNotificationCernterAdministration : BaseEmPage<EsppNotificationCernterAdministration>
+    public class EsppNotificationCenterAdministration : BaseEmPage<EsppNotificationCenterAdministration>
     {
         private const string PATH = "/em/Administration/ESPPNotifications/Index";
         private const string FRAGMENT = "/Administration";
@@ -23,10 +23,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.EsppNotifications
         private readonly ILoadableComponent parentPage;
         public UiGrid Grid;
 
-        public EsppNotificationCernterAdministration(IWebDriver driver)
+        public EsppNotificationCenterAdministration(IWebDriver driver)
             : this(driver, null) { }
 
-        public EsppNotificationCernterAdministration(IWebDriver driver, ILoadableComponent parentPage)
+        public EsppNotificationCenterAdministration(IWebDriver driver, ILoadableComponent parentPage)
             : base(driver)
         {
             this.parentPage = parentPage;
@@ -51,7 +51,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.EsppNotifications
 
             if (DiabloHelper.IsSpinnerDisplayed(driver))
             {
-                UnableToLoadMessage = "[EsppNotificationCernterAdministration] Spinner is displayed";
+                UnableToLoadMessage = "[EsppNotificationCenterAdministration] Spinner is displayed";
                 return false;
             }
 

@@ -15,8 +15,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
 
         public static class Column
         {
-            public static readonly string OwrnerName = "OWNER NAME";
-            public static readonly string UnderliyingSecurity = "UNDERLYING SECURITY";
+            public static readonly string OwnerName = "OWNER NAME";
+            public static readonly string UnderlyingSecurity = "UNDERLYING SECURITY";
             public static readonly string Shares = "SHARES";
             public static readonly string IssueDate = "ISSUE DATE";
             public static readonly string ExpirationDate = "EXPIRATION DATE";
@@ -76,8 +76,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
         {
             var filters = new Dictionary<string, string[]>()
             {
-                { Column.OwrnerName, new [] { participantLastName } },
-                { Column.UnderliyingSecurity, new [] { securityName } },
+                { Column.OwnerName, new [] { participantLastName } },
+                { Column.UnderlyingSecurity, new [] { securityName } },
                 { Column.Shares, new [] { shares } },
             };
 

@@ -148,7 +148,7 @@ namespace EM.Tests.UI.Admin.Grants
                 .EnterVestingStartDate(vestStart)
                 .EnterSharesGranted(shares)
                 .EnterPrice(price)
-                .SelectPerformanceThreatmentType(perfTreatmentType)
+                .SelectPerformanceTreatmentType(perfTreatmentType)
                 .SelectPerformanceAwardType(perfAwardType)
                 .EnterMetricName(metric)
                 .Next();
@@ -179,7 +179,7 @@ namespace EM.Tests.UI.Admin.Grants
                 .EnterVestingStartDate(vestStart)
                 .EnterSharesGranted(shares)
                 .EnterPrice(price)
-                .SelectPerformanceThreatmentType(perfTreatmentType)
+                .SelectPerformanceTreatmentType(perfTreatmentType)
                 .SelectPerformanceCycle(cycle)
                 .SelectVestingTemplate(vestTempl)
                 .Next();

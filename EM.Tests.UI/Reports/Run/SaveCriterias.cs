@@ -68,8 +68,8 @@ namespace EM.Tests.UI.Reports
             values.Add(ReportLaunchMultiFields.ParticipantEmploymentInfo, "Director");
             values.Add(ReportLaunchMultiFields.State, TestData.State.California);
             values.Add(ReportLaunchMultiFields.Country, TestData.Country.UnitedStates);
-            values.Add(ReportLaunchMultiFields.Subsidary, "CUK");
-            values.Add(ReportLaunchMultiFields.ExpirienceGroup, "Bad");
+            values.Add(ReportLaunchMultiFields.Subsidiary, "CUK");
+            values.Add(ReportLaunchMultiFields.ExperienceGroup, "Bad");
             values.Add(ReportLaunchMultiFields.Plan, "Award Plan");
             values.Add(ReportLaunchMultiFields.GrantType, "CRSU");
             values.Add(ReportLaunchMultiFields.Department, "Empire");
@@ -297,7 +297,7 @@ namespace EM.Tests.UI.Reports
 
         [TestCase(18188, "Summ QE dates", ReportResponseFormat.Html, true, AccStandard.IFRS, false)]//TODO incorrect implementation
         [TestCase(18190, "Tab-Del specific dates", ReportResponseFormat.Txt, false, AccStandard.FAS, true)]//TODO incorrect implementation
-        public void AllAwardsExpenseAccrualSubsidiary(int tc, string tcDesc, ReportResponseFormat type, bool? isSum, AccStandard standart, bool status)
+        public void AllAwardsExpenseAccrualSubsidiary(int tc, string tcDesc, ReportResponseFormat type, bool? isSum, AccStandard standard, bool status)
         {
             var cName = "Expense Accrual Summ QE dates";
             ReportTitle = "All Awards - Expense Accrual - by Subsidiary";
@@ -308,10 +308,10 @@ namespace EM.Tests.UI.Reports
             var report = ReportsList.Load().Open(ReportTitle);
             report.FillMandatoryFields(cName, type, ReportFrom, ReportTo, ReportPeriod, isSum);
             report.RetirementEligibleAwardsOnly.SetSelect(status);
-            report.SelectAccountingStandard(standart);
+            report.SelectAccountingStandard(standard);
             report.RefreshPageAndSelectReportCriteria(cName);
             Assert.That(report.RetirementEligibleAwardsOnly.Selected, Is.EqualTo(status));
-            Assert.That(report.AccountingStandard, Is.EqualTo(standart.ToString()));
+            Assert.That(report.AccountingStandard, Is.EqualTo(standard.ToString()));
             ValidateMandatoryFields(report, cName, type, ReportFrom, ReportTo, ReportPeriod, null, null, isSum);
         }
 
@@ -346,7 +346,7 @@ namespace EM.Tests.UI.Reports
 
         [TestCase(18195, "Web No FAS", ReportResponseFormat.Html, PeriodType.ExactDates, false, AccStandard.FAS, false)]//TODO incorrect implementation
         [TestCase(18196, "Tab-Del with IFRS", ReportResponseFormat.Txt, PeriodType.Yearly, true, AccStandard.IFRS, true)]//TODO incorrect implementation
-        public void RSExpAccrWebNoRetirementEligibilityFAS(int tc, string cNam, ReportResponseFormat type, string period, bool? isSum, AccStandard standart, bool status)
+        public void RSExpAccrWebNoRetirementEligibilityFAS(int tc, string cNam, ReportResponseFormat type, string period, bool? isSum, AccStandard standard, bool status)
         {
             ReportTitle = "Restricted Stock - Expense Accrual - by Award Type";
             ReportFrom = DiabloHelper.Date(DateTime.Now.AddYears(-4).AddMonths(-6));
@@ -357,12 +357,12 @@ namespace EM.Tests.UI.Reports
             if (tc == 18195)
                 report.SetAwardDatesRange(DiabloHelper.Date(DateTime.Now.AddYears(-4).AddMonths(-6)), DiabloHelper.Date(DateTime.Now.AddYears(-1).AddMonths(-1)));
             report.RetirementEligibleAwardsOnly.SetSelect(status);
-            report.SelectAccountingStandard(standart);
+            report.SelectAccountingStandard(standard);
             report.RefreshPageAndSelectReportCriteria(cNam);
             if (tc == 18195)
                 VerifyAwardDatesRange(report, DateTime.Now.AddYears(-4).AddMonths(-6), DateTime.Now.AddYears(-1).AddMonths(-1));
             Assert.That(report.RetirementEligibleAwardsOnly.Selected, Is.EqualTo(status));
-            Assert.That(report.AccountingStandard, Is.EqualTo(standart.ToString()));
+            Assert.That(report.AccountingStandard, Is.EqualTo(standard.ToString()));
             ValidateMandatoryFields(report, cNam, type, ReportFrom, ReportTo, period, null, null, isSum);
         }
 
@@ -431,7 +431,7 @@ namespace EM.Tests.UI.Reports
         [TestCase(18234, "Hide FAS and All FV", ReportResponseFormat.Html, PeriodType.Yearly, false, AccStandard.FAS, true)]
         [TestCase(18235, "No Hide, IFRS, and fv=0", ReportResponseFormat.Csv, PeriodType.ExactDates, false, AccStandard.IFRS, false)]
         [TestCase(18236, "No Hide, FAS and All FV", ReportResponseFormat.Html, PeriodType.Yearly, false, AccStandard.IFRS, false)]
-        public void OptionGrantsExpenseAccrualAwardType(int tc, string cName, ReportResponseFormat type, string period, bool? isUsm, AccStandard standart, bool? status)
+        public void OptionGrantsExpenseAccrualAwardType(int tc, string cName, ReportResponseFormat type, string period, bool? isUsm, AccStandard standard, bool? status)
         {
             if (18206 < tc && tc < 18211)
                 ReportTitle = "Option Grants - Expense Accrual - by Award Type";
@@ -453,7 +453,7 @@ namespace EM.Tests.UI.Reports
                     report.SetHideNoActivityChbx((bool)status);
                 else
                     report.RetirementEligibleAwardsOnly.SetSelect((bool)status);
-            report.SelectAccountingStandard(standart);
+            report.SelectAccountingStandard(standard);
             report.RefreshPageAndSelectReportCriteria(cName);
             if (tc == 18208)
                 VerifyAwardDatesRange(report, DateTime.Now.AddYears(-4).AddMonths(-6), DateTime.Now.AddYears(-1).AddMonths(-1));
@@ -462,7 +462,7 @@ namespace EM.Tests.UI.Reports
                     Assert.That(report.HideNoActivityChbx.Selected, Is.EqualTo(status));
                 else
                     Assert.That(report.RetirementEligibleAwardsOnly.Selected, Is.EqualTo(status));
-            Assert.That(report.AccountingStandard, Is.EqualTo(standart.ToString()));
+            Assert.That(report.AccountingStandard, Is.EqualTo(standard.ToString()));
             ValidateMandatoryFields(report, cName, type, ReportFrom, ReportTo, period, null, null, isUsm);
         }
 
@@ -473,7 +473,7 @@ namespace EM.Tests.UI.Reports
         [TestCase(18237, ReportsEnum.DisclosureOptionDetail, ReportResponseFormat.Html, PeriodType.Quarterly, true, "FAS", "-- All --")]
         [TestCase(18238, ReportsEnum.DisclosureOptionDetail, ReportResponseFormat.Csv, PeriodType.ExactDates, false, "IFRS", "Include Awards when FV = 0")]
         [TestCase(18239, ReportsEnum.DisclosureOptionDetail, ReportResponseFormat.Html, PeriodType.Yearly, false, "FAS", "-- All --")]
-        public void DisclosureReport(int tc, ReportsEnum reportsEnum, ReportResponseFormat type, string period, bool hide, string standart, string fv)
+        public void DisclosureReport(int tc, ReportsEnum reportsEnum, ReportResponseFormat type, string period, bool hide, string standard, string fv)
         {
             const bool isSummary = false;
             var criteriaName = GetNextName().ToLower();
@@ -484,7 +484,7 @@ namespace EM.Tests.UI.Reports
             graph.Filters.Add(ReportFilterFactory.ReportType(type));
             graph.Filters.Add(ReportFilterFactory.ReportDateRange(reportFrom, reportTo));
             graph.Filters.Add(ReportFilterFactory.MonthQuarter(period));
-            graph.Filters.Add(ReportFilterFactory.AcctStandard(standart));
+            graph.Filters.Add(ReportFilterFactory.AcctStandard(standard));
             graph.Filters.Add(ReportFilterFactory.FairValue(fv));
 
             var page = ReportsManager.Load(reportsEnum);
@@ -498,7 +498,7 @@ namespace EM.Tests.UI.Reports
             page.Reload();
             page.SelectCriteriaId(criteriaName);
             Assert.That(page.HideNoActivityChbx.Selected, Is.EqualTo(hide));
-            Assert.That(page.AccountingStandard, Is.EqualTo(standart));
+            Assert.That(page.AccountingStandard, Is.EqualTo(standard));
             Assert.That(page.ReportTypeAsEnum, Is.EqualTo(type));
             Assert.That(page.ReportDateRangeFrom, Is.EqualTo(reportFrom).Within(TimeSpan.FromDays(1)));
             Assert.That(page.ReportDateRangeTo, Is.EqualTo(reportTo).Within(TimeSpan.FromDays(1)));

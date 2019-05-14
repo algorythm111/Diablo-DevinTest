@@ -35,7 +35,7 @@ namespace EM.Tests.UI.Portal2
         [TestCase("Wizard", "AADAMS4")]  // Z-Corporation
         [TestCase("Wizard", "bblock4")]  // AAA Demo Company
         [TestCase("Wizard", "DLAFORET")] // Upland Software, Inc.
-        public void LoginAsCutomerServiceRep(string loginId, string proxyLoginId)
+        public void LoginAsCustomerServiceRep(string loginId, string proxyLoginId)
         {
             var password = Db.GetPassword(loginId);
             var user = Db.ActivateUser(loginId);

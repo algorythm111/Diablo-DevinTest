@@ -328,10 +328,10 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return new EsppEnrollmentList(driver).Load();
         }
 
-        public EsppNotificationCernterProfile OpenEsppNotifications()
+        public EsppNotificationCenterProfile OpenEsppNotifications()
         {
             notifications.Click();
-            return new EsppNotificationCernterProfile(driver).Load();
+            return new EsppNotificationCenterProfile(driver).Load();
         }
 
         public GrantsList OpenGrants()
@@ -557,7 +557,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return ExpandAdministration().OpenEnrollmentList();
         }
 
-        public EsppNotificationCernterProfile EsppNotifications()
+        public EsppNotificationCenterProfile EsppNotifications()
         {
             return ExpandAdministration().OpenEsppNotifications();
         }

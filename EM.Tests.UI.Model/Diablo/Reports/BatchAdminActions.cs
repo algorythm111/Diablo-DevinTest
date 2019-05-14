@@ -51,7 +51,7 @@ namespace EM.Tests.UI.Model.Diablo.Reports
         public BatchList DeleteSelectedAndConfirm()
         {
             DeleteSelected().Ok();
-            new Alert(driver).ExpectingSucccess("Batch not deleted").Load();
+            new Alert(driver).ExpectingSuccess("Batch not deleted").Load();
             return new BatchList(driver).Load();
         }
 

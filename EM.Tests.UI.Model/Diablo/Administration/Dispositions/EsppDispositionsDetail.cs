@@ -207,15 +207,15 @@ namespace EM.Tests.UI.Model.Diablo.Administration.EsppDispositions
         }
 
 
-        public EsppDispositionsDetail EnterCommision(string value)
+        public EsppDispositionsDetail EnterCommission(string value)
         {
             commission.Set(value);
             return this;
         }
 
-        public EsppDispositionsDetail EnterCommision(decimal value)
+        public EsppDispositionsDetail EnterCommission(decimal value)
         {
-            return EnterCommision(value.ToString());
+            return EnterCommission(value.ToString());
         }
 
         public EsppDispositionsDetail EnterSecFee(string value)

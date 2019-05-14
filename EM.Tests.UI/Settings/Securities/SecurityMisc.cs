@@ -117,7 +117,7 @@ namespace EM.Tests.UI.Settings.Securities
             decimal conversionFactorPostSplit = 2;
             decimal conversionFactorPreSplit = 1;
             var fractionalShareRounding = RoundingRule.Up;
-            var stockPriceRouning = RoundingRule.Up;
+            var stockPriceRounding = RoundingRule.Up;
             int priceRoundingPrecision = 6;
             var declarationDate = new DateTime(2016, 1, 15);
             var payableDate = new DateTime(2016, 1, 15);
@@ -188,7 +188,7 @@ namespace EM.Tests.UI.Settings.Securities
             splitEditModal.SetConversionFactorPostSplit(conversionFactorPostSplit);
             splitEditModal.SetConversionFactorPreSplit(conversionFactorPreSplit);
             splitEditModal.SelectFractionalSharesRoundingRule(fractionalShareRounding);
-            splitEditModal.SelectStockPriceRoundingRule(stockPriceRouning);
+            splitEditModal.SelectStockPriceRoundingRule(stockPriceRounding);
             splitEditModal.SetPriceRoundingPrecision(priceRoundingPrecision);
             splitEditModal.SetDeclarationDate(declarationDate);
             splitEditModal.SetPayableDate(payableDate);
@@ -250,7 +250,7 @@ namespace EM.Tests.UI.Settings.Securities
                 Assert.That(splitDetailsModal.ConversionFactorPostSplitAsDecimal, Is.EqualTo(conversionFactorPostSplit));
                 Assert.That(splitDetailsModal.ConversionFactorPreSplitAsDecimal, Is.EqualTo(conversionFactorPreSplit));
                 Assert.That(splitDetailsModal.FractionalSharesRoundingRule, Is.EqualTo(fractionalShareRounding));
-                Assert.That(splitDetailsModal.StockPriceRoundingRule, Is.EqualTo(stockPriceRouning));
+                Assert.That(splitDetailsModal.StockPriceRoundingRule, Is.EqualTo(stockPriceRounding));
                 Assert.That(splitDetailsModal.PriceRoundingPrecisionAsInt, Is.EqualTo(priceRoundingPrecision));
                 Assert.That(splitDetailsModal.DeclarationDateAsDateTime, Is.EqualTo(declarationDate));
                 Assert.That(splitDetailsModal.PayableDateAsDateTime, Is.EqualTo(payableDate));

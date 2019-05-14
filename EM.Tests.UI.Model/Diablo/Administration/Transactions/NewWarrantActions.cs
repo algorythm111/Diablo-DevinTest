@@ -20,7 +20,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         {
             ClickOnAction(ActionOptions.Save);
             Warrants warrantsPage = new Warrants(driver).Load();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return warrantsPage;
         }        
 

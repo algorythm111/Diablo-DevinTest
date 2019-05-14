@@ -115,7 +115,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication
         {
             ctrlSaveOrUpdate.Click();
             WaitForClose(60);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new CustomNotifications(driver).Load();
         }
 

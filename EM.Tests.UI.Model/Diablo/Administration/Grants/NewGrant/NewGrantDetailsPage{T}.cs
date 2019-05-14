@@ -245,7 +245,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
             return (T)this;
         }
 
-        public T SelectAnyPerformanceThreatmentType()
+        public T SelectAnyPerformanceTreatmentType()
         {
             new SelectElement(performanceTreatmentType).SelectAny();
             return (T)this;

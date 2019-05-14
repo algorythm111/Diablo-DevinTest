@@ -347,7 +347,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             var orderDetailsPage = TransactionDetailsTabBar.OrderDetails();
             Assert.That(orderDetailsPage.SettlementDateAsDateTime, Is.EqualTo(settlementDate));
             transactionDetailsPage.EnterSettlementDate(newSettlementDate);
-            transactionDetailsPage = TransactionDetailsTabBar.ExeriseDetails();
+            transactionDetailsPage = TransactionDetailsTabBar.ExerciseDetails();
             Assert.That(transactionDetailsPage.SettlementDateAsDateTime, Is.EqualTo(newSettlementDate));
 
             transactionDetailsPage.Actions.RecalculateAndSave();
@@ -980,8 +980,8 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             Assert.That(totalGrantPrice, Is.EqualTo(expectedTotalGrantPrice), "Total Grant Price");
             Assert.That(transactionPage.TotalGrantPriceAsDecimal, Is.EqualTo(expectedTotalGrantPrice), "Total Grant Price");
 
-            var feesAndComissions = transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Fees and Commissions").CashValueAsDecimal;
-            var expectedFeeInShares = grantRounding == RoundingRule.Up ? Math.Ceiling(feesAndComissions / fmv) : Math.Floor(feesAndComissions / fmv);
+            var feesAndCommissions = transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Fees and Commissions").CashValueAsDecimal;
+            var expectedFeeInShares = grantRounding == RoundingRule.Up ? Math.Ceiling(feesAndCommissions / fmv) : Math.Floor(feesAndCommissions / fmv);
             var expectedExerciseCostInShares = grantRounding == RoundingRule.Up ? Math.Ceiling(expectedTotalGrantPrice / fmv) : Math.Floor(expectedTotalGrantPrice / fmv);
             var expectedTransactionCostInShares = expectedFeeInShares + expectedExerciseCostInShares;
 

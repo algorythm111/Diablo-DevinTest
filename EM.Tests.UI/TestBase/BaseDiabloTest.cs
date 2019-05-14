@@ -230,9 +230,9 @@ namespace EM.Tests.UI.TestBase
 
         // ESPP Notification Center
         public EsppNotificationCenterTabBar EsppNotificationCenterTabBar { get; private set; }
-        public EsppNotificationCernterProfile EsppNotificationCernterProfile { get; private set; }
-        public EsppNotificationCernterAdministration EsppNotificationCernterAdministration { get; private set; }
-        public EsppNotificationCernterHistory EsppNotificationCernterHistory { get; private set; }
+        public EsppNotificationCenterProfile EsppNotificationCenterProfile { get; private set; }
+        public EsppNotificationCenterAdministration EsppNotificationCenterAdministration { get; private set; }
+        public EsppNotificationCenterHistory EsppNotificationCenterHistory { get; private set; }
 
         // ESPP Offering Periods
         public OfferingPeriodsList OfferingPeriodsList { get; private set; }
@@ -504,9 +504,9 @@ namespace EM.Tests.UI.TestBase
                 NewEsppVolatilityRate = new EsppVolatilityRate(Driver, -1, SecuredPage);
                 EsppForfeiturePercentageList = new EsppForfeiturePercentageList(Driver, SecuredPage);
                 EsppNotificationCenterTabBar = new EsppNotificationCenterTabBar(Driver);
-                EsppNotificationCernterProfile = new EsppNotificationCernterProfile(Driver, SecuredPage);
-                EsppNotificationCernterAdministration = new EsppNotificationCernterAdministration(Driver, SecuredPage);
-                EsppNotificationCernterHistory = new EsppNotificationCernterHistory(Driver, SecuredPage);
+                EsppNotificationCenterProfile = new EsppNotificationCenterProfile(Driver, SecuredPage);
+                EsppNotificationCenterAdministration = new EsppNotificationCenterAdministration(Driver, SecuredPage);
+                EsppNotificationCenterHistory = new EsppNotificationCenterHistory(Driver, SecuredPage);
                 NewEsppDisposition = new EsppDispositionsDetail(Driver, -1, SecuredPage);
                 NewForfeiturePercentage = new EsppForfeiturePercentageDetail(Driver, SecuredPage);
                 EsppVolatilityRateList = new EsppVolatilityRateList(Driver, SecuredPage);

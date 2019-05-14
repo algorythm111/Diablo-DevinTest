@@ -76,7 +76,7 @@ namespace EM.Tests.UI.Admin.Grants
             foreach (var item in list)
             {
                 DateTime date = DateTime.Now.AddDays(item * (-1));
-                overridesPage.AddExpence(date, item * 100);
+                overridesPage.AddExpense(date, item * 100);
                 if (isOption)
                     overridesPage.AddOptionFairValue(date, date, item * 5);
                 else
@@ -97,7 +97,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Delete 1 record from each Override type
             overridesPage.ExpenseGrid.SelectRow(0);
-            overridesPage.DeleteSelectedExpence();
+            overridesPage.DeleteSelectedExpense();
             if (isOption)
             {
                 overridesPage.FairValuesGrid.SelectRow(0);
@@ -182,20 +182,20 @@ namespace EM.Tests.UI.Admin.Grants
 
             int awardId = CreateAward(awardType);
             overridesPage = new GrantDetailsOverrides(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Load();
-            overridesPage.AddExpence(today, oldCEExpenseToDate, oldExpenseToDate, oldVestedExpense);
+            overridesPage.AddExpense(today, oldCEExpenseToDate, oldExpenseToDate, oldVestedExpense);
             GrantDetailsActions.Save();
             overridesPage.Reload();
             Assert.That(overridesPage.ExpenseGrid.Count, Is.EqualTo(1));
 
-            overridesPage.AddExpence(today, newCEExpenseToDate, newExpenseToDate, newVestedExpense);
+            overridesPage.AddExpense(today, newCEExpenseToDate, newExpenseToDate, newVestedExpense);
             new Alert(Driver).ExpectingWarning().Load().Close();
             Assert.That(overridesPage.ExpenseGrid.Count, Is.EqualTo(1));
 
             overridesPage.ExpenseGrid.SelectRow(0);
-            overridesPage.DeleteSelectedExpence();
+            overridesPage.DeleteSelectedExpense();
             Assert.That(overridesPage.ExpenseGrid.Count, Is.EqualTo(0));
 
-            overridesPage.AddExpence(today, newCEExpenseToDate, newExpenseToDate, newVestedExpense);
+            overridesPage.AddExpense(today, newCEExpenseToDate, newExpenseToDate, newVestedExpense);
             GrantDetailsActions.Save();
             overridesPage.Reload();
             Assert.That(overridesPage.ExpenseGrid.Count, Is.EqualTo(1));
@@ -348,23 +348,23 @@ namespace EM.Tests.UI.Admin.Grants
             var oldExpectedTerm = 150;
             var oldMarketPriceAtGrant = 120;
             var oldRiskFreeInterestRate = 15;
-            var oldDividentRate = 5;
+            var oldDividendRate = 5;
 
             var newFairValue = oldFairValue + (fieldToChange == FairValueOverrideFieldToChange.FairValue ? 1 : 0);
             var newVolatilityRate = oldVolatilityRate + (fieldToChange == FairValueOverrideFieldToChange.Price ? 1 : 0);
             var newExpectedTerm = oldExpectedTerm + (fieldToChange == FairValueOverrideFieldToChange.FairValue ? 1 : 0);
             var newMarketPriceAtGrant = oldMarketPriceAtGrant + (fieldToChange == FairValueOverrideFieldToChange.Price ? 1 : 0);
             var newRiskFreeInterestRate = oldRiskFreeInterestRate + (fieldToChange == FairValueOverrideFieldToChange.FairValue ? 1 : 0);
-            var newDividentRate = oldDividentRate + (fieldToChange == FairValueOverrideFieldToChange.Price ? 1 : 0);
+            var newDividendRate = oldDividendRate + (fieldToChange == FairValueOverrideFieldToChange.Price ? 1 : 0);
 
             int awardId = CreateAward(awardType);
             overridesPage = new GrantDetailsOverrides(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Load();
-            overridesPage.AddOptionFairValue(today, trancheDate, oldDividentRate, oldFairValue, oldVolatilityRate, oldExpectedTerm, oldMarketPriceAtGrant, oldRiskFreeInterestRate);
+            overridesPage.AddOptionFairValue(today, trancheDate, oldDividendRate, oldFairValue, oldVolatilityRate, oldExpectedTerm, oldMarketPriceAtGrant, oldRiskFreeInterestRate);
             GrantDetailsActions.Save();
             overridesPage.Reload();
             Assert.That(overridesPage.FairValuesGrid.Count, Is.EqualTo(1));
 
-            overridesPage.AddOptionFairValue(today, trancheDate, newDividentRate, newFairValue, newVolatilityRate, newExpectedTerm, newMarketPriceAtGrant, newRiskFreeInterestRate);
+            overridesPage.AddOptionFairValue(today, trancheDate, newDividendRate, newFairValue, newVolatilityRate, newExpectedTerm, newMarketPriceAtGrant, newRiskFreeInterestRate);
             new Alert(Driver).ExpectingWarning().Load().Close();
             Assert.That(overridesPage.FairValuesGrid.Count, Is.EqualTo(1));
 
@@ -372,7 +372,7 @@ namespace EM.Tests.UI.Admin.Grants
             overridesPage.DeleteSelectedFairValue();
             Assert.That(overridesPage.FairValuesGrid.Count, Is.EqualTo(0));
 
-            overridesPage.AddOptionFairValue(today, trancheDate, newDividentRate, newFairValue, newVolatilityRate, newExpectedTerm, newMarketPriceAtGrant, newRiskFreeInterestRate);
+            overridesPage.AddOptionFairValue(today, trancheDate, newDividendRate, newFairValue, newVolatilityRate, newExpectedTerm, newMarketPriceAtGrant, newRiskFreeInterestRate);
             GrantDetailsActions.Save();
             overridesPage.Reload();
             Assert.That(overridesPage.FairValuesGrid.Count, Is.EqualTo(1));
@@ -385,7 +385,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(decimal.Parse(data.Rows[0].Field<string>("Expected Term")), Is.EqualTo(newExpectedTerm));
             Assert.That(decimal.Parse(data.Rows[0].Field<string>("Market Price")), Is.EqualTo(newMarketPriceAtGrant));
             Assert.That(decimal.Parse(data.Rows[0].Field<string>("Risk Free Rate")), Is.EqualTo(newRiskFreeInterestRate));
-            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Dividend Rate")), Is.EqualTo(newDividentRate));
+            Assert.That(decimal.Parse(data.Rows[0].Field<string>("Dividend Rate")), Is.EqualTo(newDividendRate));
             Assert.That(DiabloHelper.ParseDate(data.Rows[0].Field<string>("Tranche Date")), Is.EqualTo(trancheDate));
         }
 
@@ -475,7 +475,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Check that expense override cells are not editable
 
-            overridesPage.AddExpence(today, 100, 200, 300);
+            overridesPage.AddExpense(today, 100, 200, 300);
             Assert.That(overridesPage.ExpenseGrid.Count, Is.EqualTo(1));
 
             Assert.That(overridesPage.ExpenseGrid.IsEditable("As Of Date", 0), Is.False);
@@ -485,7 +485,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             Driver.ScrollToTop();
             overridesPage.ExpenseGrid.SelectRow(0);
-            overridesPage.DeleteSelectedExpence();
+            overridesPage.DeleteSelectedExpense();
             Assert.That(overridesPage.ExpenseGrid.Count, Is.EqualTo(0));
 
             // Check that forfeiture rate override cells are not editable

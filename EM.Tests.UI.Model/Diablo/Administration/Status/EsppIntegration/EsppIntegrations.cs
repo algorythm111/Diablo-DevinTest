@@ -13,7 +13,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.EsppIntegration
 
         public static class Column
         {
-            public const string SchduleName = "SCHEDULE NAME";
+            public const string ScheduleName = "SCHEDULE NAME";
         }
 
         private ILoadableComponent parentPage;

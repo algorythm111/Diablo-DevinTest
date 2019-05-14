@@ -18,13 +18,13 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
         public bool SummaryDisplayed => IsDisplayedByUiSref("Transactions.Dividends.Summary");
         public bool DetailDisplayed => IsDisplayedByUiSref("Transactions.Dividends.Detail");
 
-        public DividendsAndDeusSummary OpenDevidendsSummary()
+        public DividendsAndDeusSummary OpenDividendsSummary()
         {
             ClickTabByText("Summary");
             return new DividendsAndDeusSummary(driver).Load();
         }
 
-        public DividendsAndDeusDetail OpenDevidendsDetail()
+        public DividendsAndDeusDetail OpenDividendsDetail()
         {
             ClickTabByText("Detail");
             return new DividendsAndDeusDetail(driver).Load();

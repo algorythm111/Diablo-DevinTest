@@ -98,7 +98,7 @@ namespace EM.Tests.UI.Misc
         }
 
         [Test]
-        public void NavBarAdministrationDevidendsAndDEUs()
+        public void NavBarAdministrationDividendsAndDEUs()
         {
             NavBar.Transactions();
             TransactionsTabBar.OpenDividendsAndDeus();
@@ -106,20 +106,20 @@ namespace EM.Tests.UI.Misc
 
         [Test]
         // Bug 28905:UX - Unauthorized error show up when opening Dividends and DEUs Detail page -- fixed
-        public void NavBarAdministrationDevidendsAndDEUsSummaryTab()
+        public void NavBarAdministrationDividendsAndDEUsSummaryTab()
         {
             DashboardPage.Load();
             DividendsAndDeusDetail.Load();
-            DividendsAndDeusTabBar.OpenDevidendsSummary();
+            DividendsAndDeusTabBar.OpenDividendsSummary();
         }
 
         [Test]
         // Bug 28905:UX - Unauthorized error show up when opening Dividends and DEUs Detail page -- fixed
-        public void NavBarAdministrationDevidendsAndDEUsDetailTab()
+        public void NavBarAdministrationDividendsAndDEUsDetailTab()
         {
             DashboardPage.Load();
             DividendsAndDeusSummary.Load();
-            DividendsAndDeusTabBar.OpenDevidendsDetail();
+            DividendsAndDeusTabBar.OpenDividendsDetail();
         }
 
         [Test]

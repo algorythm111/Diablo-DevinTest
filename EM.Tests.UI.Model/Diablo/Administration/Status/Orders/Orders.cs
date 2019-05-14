@@ -64,7 +64,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.Orders
 
             if (!gridContainer.Displayed)
             {
-                UnableToLoadMessage = "[Orders] gridContainer is not dispayed";
+                UnableToLoadMessage = "[Orders] gridContainer is not displayed";
                 return false;
             }
 

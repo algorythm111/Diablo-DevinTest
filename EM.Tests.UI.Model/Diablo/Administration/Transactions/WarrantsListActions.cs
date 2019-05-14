@@ -31,7 +31,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         public Warrants DeleteSelectedAndConfirm()
         {
             DeleteSelected().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new Warrants(driver).Load();
         }
 

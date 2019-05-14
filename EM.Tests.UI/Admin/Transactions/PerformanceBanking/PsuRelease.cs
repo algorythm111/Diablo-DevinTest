@@ -106,7 +106,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Complete a deferred release
             VestWithDeferral(award.AwardType, award.AwardNumber, 100);
-            ProcessPerformanceEvents.Load().DefferedRelease(award.AwardNumber);
+            ProcessPerformanceEvents.Load().DeferredRelease(award.AwardNumber);
 
             // Open transaction and verify that the tax payment method is correct
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.RSTaxAtRelease);
@@ -195,7 +195,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Complete a vesting event
             VestWithDeferral(award.AwardType, award.AwardNumber, performanceFactor);
-            ProcessPerformanceEvents.Load().DefferedRelease(award.AwardNumber);
+            ProcessPerformanceEvents.Load().DeferredRelease(award.AwardNumber);
 
             // Open transaction and verify that the number of released shares is correct
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.RSTaxAtDeferral);
@@ -230,15 +230,15 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Reload();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(award.VestingStartDate.AddMonths(1));
-            NewDividend.EnterPamentIssueDate(award.VestingStartDate.AddMonths(1));
+            NewDividend.EnterPaymentIssueDate(award.VestingStartDate.AddMonths(1));
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
             NewDividend.EnterAmount(deAmountPerUnit);
             NewDividend.EnterFmvForExerciseDate(deFmv);
             NewDividend.SelectDeuPlan(plan.PlanName);
-            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            Assert.That(dividentPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesGranted));
-            dividentPreviewPage.ProcessAll();
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            Assert.That(dividendPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesGranted));
+            dividendPreviewPage.ProcessAll();
 
             // Complete a release event
             ProcessPerformanceEvents.Load().VestWithReleaseMultiplier(award.AwardNumber, performanceFactor);
@@ -266,21 +266,21 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open cancellations page in the grant profile
             new GrantDetailsProfile(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
-            var canlellationItems = grantCancellationsPage.Items;
+            var cancellationItems = grantCancellationsPage.Items;
 
             // If performance factor is less than 100%, a cancellation record should be created
             if (performanceFactor < 100)
             {
                 var expectedSharesCancelled = sharesGranted - expectedSharesReleased;
                 var expectedDESharesCancelled = (deAmountPerUnit * sharesGranted) / deFmv - expectedDeShares;
-                Assert.That(canlellationItems, Has.Exactly(1).Items);
-                Assert.That(canlellationItems.Single().SharesCancelled, Is.EqualTo(expectedSharesCancelled));
-                Assert.That(canlellationItems.Single().DeSharesCancelled, Is.EqualTo(expectedDESharesCancelled));
-                Assert.That(canlellationItems.Single().Reason, Is.EqualTo("Performance"));
+                Assert.That(cancellationItems, Has.Exactly(1).Items);
+                Assert.That(cancellationItems.Single().SharesCancelled, Is.EqualTo(expectedSharesCancelled));
+                Assert.That(cancellationItems.Single().DeSharesCancelled, Is.EqualTo(expectedDESharesCancelled));
+                Assert.That(cancellationItems.Single().Reason, Is.EqualTo("Performance"));
             }
             else
             {
-                Assert.That(canlellationItems, Is.Empty);
+                Assert.That(cancellationItems, Is.Empty);
             }
         }
 
@@ -319,15 +319,15 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Reload();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(award.VestingStartDate.AddMonths(1));
-            NewDividend.EnterPamentIssueDate(award.VestingStartDate.AddMonths(1));
+            NewDividend.EnterPaymentIssueDate(award.VestingStartDate.AddMonths(1));
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
             NewDividend.EnterAmount(deAmountPerUnit);
             NewDividend.EnterFmvForExerciseDate(deFmv);
             NewDividend.SelectDeuPlan(plan.PlanName);
-            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            Assert.That(dividentPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesGranted));
-            dividentPreviewPage.ProcessAll();
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            Assert.That(dividendPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesGranted));
+            dividendPreviewPage.ProcessAll();
 
             // Complete a release event for both tranches
             ProcessPerformanceEvents.Load().VestWithReleaseMultiplier(award.AwardNumber, performanceFactor);
@@ -401,24 +401,24 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open cancellations page in the grant profile
             new GrantDetailsProfile(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
-            var canlellationItems = grantCancellationsPage.Items;
+            var cancellationItems = grantCancellationsPage.Items;
 
             // If performance factor is less than 100%, two cancellation records should be created
             if (performanceFactor < 100)
             {
                 var expectedSharesCancelled = sharesGranted / numTranches - expectedSharesReleasedPerTranche;
                 var expectedDESharesCancelled = deAmountPerUnit * sharesGranted / deFmv / numTranches - expectedDeSharesPerTranche;
-                Assert.That(canlellationItems, Has.Exactly(2).Items);
-                Assert.That(canlellationItems.First().SharesCancelled, Is.EqualTo(expectedSharesCancelled));
-                Assert.That(canlellationItems.First().DeSharesCancelled, Is.EqualTo(expectedDESharesCancelled));
-                Assert.That(canlellationItems.First().Reason, Is.EqualTo("Performance"));
-                Assert.That(canlellationItems.Last().SharesCancelled, Is.EqualTo(expectedSharesCancelled));
-                Assert.That(canlellationItems.Last().DeSharesCancelled, Is.EqualTo(expectedDESharesCancelled));
-                Assert.That(canlellationItems.Last().Reason, Is.EqualTo("Performance"));
+                Assert.That(cancellationItems, Has.Exactly(2).Items);
+                Assert.That(cancellationItems.First().SharesCancelled, Is.EqualTo(expectedSharesCancelled));
+                Assert.That(cancellationItems.First().DeSharesCancelled, Is.EqualTo(expectedDESharesCancelled));
+                Assert.That(cancellationItems.First().Reason, Is.EqualTo("Performance"));
+                Assert.That(cancellationItems.Last().SharesCancelled, Is.EqualTo(expectedSharesCancelled));
+                Assert.That(cancellationItems.Last().DeSharesCancelled, Is.EqualTo(expectedDESharesCancelled));
+                Assert.That(cancellationItems.Last().Reason, Is.EqualTo("Performance"));
             }
             else
             {
-                Assert.That(canlellationItems, Is.Empty);
+                Assert.That(cancellationItems, Is.Empty);
             }
         }
 
@@ -485,7 +485,7 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Reload();
             NewDividend.EnterIdentifier(GetNextName());
             NewDividend.EnterRecordDate(award.VestingStartDate.AddMonths(1));
-            NewDividend.EnterPamentIssueDate(award.VestingStartDate.AddMonths(1));
+            NewDividend.EnterPaymentIssueDate(award.VestingStartDate.AddMonths(1));
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
             NewDividend.EnterAmount(deAmountPerUnit);
@@ -526,16 +526,16 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.Reload();
             NewDividend.EnterIdentifier(dividendName);
             NewDividend.EnterRecordDate(award.VestingStartDate.AddMonths(1));
-            NewDividend.EnterPamentIssueDate(award.VestingStartDate.AddMonths(1));
+            NewDividend.EnterPaymentIssueDate(award.VestingStartDate.AddMonths(1));
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
             NewDividend.EnterAmount(0.5m);
             NewDividend.EnterFmvForExerciseDate(5);
             NewDividend.SelectDeuPlan(plan.PlanName);
-            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
-            Assert.That(dividentPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesGranted));
-            dividentPreviewPage.ProcessAll();
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1));
+            Assert.That(dividendPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesGranted));
+            dividendPreviewPage.ProcessAll();
 
             // Find the created DEU on the Summary page
             DividendsAndDeusSummary.Grid.FilterReset();
@@ -652,11 +652,11 @@ namespace EM.Tests.UI.Admin.Transactions
             if (awardType.IsBankingModel())
             {
                 ProcessPerformanceEvents.Load().PerformanceBanking(awardNumber, performanceFactor);
-                ProcessPerformanceEvents.Load().VestWithDeferalBanking(awardNumber);
+                ProcessPerformanceEvents.Load().VestWithDeferralBanking(awardNumber);
             }
             else
             {
-                ProcessPerformanceEvents.Load().VestWithDeferalMultiplier(awardNumber, performanceFactor);
+                ProcessPerformanceEvents.Load().VestWithDeferralMultiplier(awardNumber, performanceFactor);
             }
         }
     }

@@ -213,15 +213,15 @@ namespace EM.Tests.UI.Model.Portal
             return this.Load();
         }
 
-        public ExerciseWizardStep3 EnterctSurrenderedShares(string value)
+        public ExerciseWizardStep3 EnterSurrenderedShares(string value)
         {
             ctl00_Main_txtSurrenderedShares.Set(value);
             return this;
         }
 
-        public ExerciseWizardStep3 EnterctSurrenderedShares(int value)
+        public ExerciseWizardStep3 EnterSurrenderedShares(int value)
         {
-            return EnterctSurrenderedShares(value.ToString());
+            return EnterSurrenderedShares(value.ToString());
         }
 
         public ExerciseWizardStep3 EnterFmvForSharePayment(string value)

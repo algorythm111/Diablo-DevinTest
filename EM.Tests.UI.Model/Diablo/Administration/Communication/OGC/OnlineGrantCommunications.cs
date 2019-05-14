@@ -132,7 +132,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.OGC
         public void ResetSelectedGrantStatus()
         {
             resetSelectedGrantStatus.Click();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             driver.WaitForDiabloSpinner(2, 30);
         }
 

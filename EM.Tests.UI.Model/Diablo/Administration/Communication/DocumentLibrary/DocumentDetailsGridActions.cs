@@ -18,7 +18,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.DocumentLibrary
         public DocumentDetails AddSelected()
         {
             ClickOnAction(ActionOptions.AddSelected);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new DocumentDetails(driver).Load();
         }
 

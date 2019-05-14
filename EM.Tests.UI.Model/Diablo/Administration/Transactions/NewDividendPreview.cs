@@ -133,8 +133,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         public string Rate => rate.Value();
         public decimal RateAsDecimal => decimal.Parse(Rate);
         public string CashPerShare => cashPerShare.Value();
-        public string TotalDivDetoBeProcesseed => totalDivDetoBeProcesseed.Value();
-        public int TotalDivDetoBeProcesseedAsInteger => int.Parse(TotalDivDetoBeProcesseed);
+        public string TotalDivDeToBeProcessed => totalDivDetoBeProcesseed.Value();
+        public int TotalDivDeToBeProcessedAsInteger => int.Parse(TotalDivDeToBeProcessed);
         public string TotalSharesOrrUnitHeldCash => totalSharesOrrUnitHeldCash.Value();
         public decimal TotalSharesOrrUnitHeldCashAsDecimal => decimal.Parse(TotalSharesOrrUnitHeldCash);
 

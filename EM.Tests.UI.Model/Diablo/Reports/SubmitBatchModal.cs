@@ -107,7 +107,7 @@ namespace EM.Tests.UI.Model.Diablo.Reports
         public BatchList Submit()
         {
             ClickSubmit();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new BatchList(driver).Load();
         }
 

@@ -15,7 +15,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.LookupTables
         public LookupDetails Save()
         {
             ClickOnAction(ActionOptions.Save);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new LookupDetails(driver).Load();
         }
 

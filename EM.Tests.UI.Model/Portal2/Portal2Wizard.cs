@@ -227,7 +227,7 @@ namespace EM.Tests.UI.Model.Portal2
         }
 
         // buttons
-        public void Cance()
+        public void Cancel()
         {
             backbtn.Click();
             throw new NotImplementedException();

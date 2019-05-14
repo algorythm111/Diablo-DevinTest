@@ -92,49 +92,49 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
 
 
         [FindsBy(How = How.Id, Using = "CSARYears")]
-        private IWebElement CsarExiresInYear;
+        private IWebElement CsarExpiresInYear;
 
         [FindsBy(How = How.Id, Using = "CSARMonths")]
-        private IWebElement CsarExiresInMonths;
+        private IWebElement CsarExpiresInMonths;
 
         [FindsBy(How = How.Id, Using = "CSARDays")]
-        private IWebElement CsarExiresInDays;
+        private IWebElement CsarExpiresInDays;
 
         [FindsBy(How = How.Id, Using = "ISOYears")]
-        private IWebElement IsoExiresInYear;
+        private IWebElement IsoExpiresInYear;
 
         [FindsBy(How = How.Id, Using = "ISOMonths")]
-        private IWebElement IsoExiresInMonths;
+        private IWebElement IsoExpiresInMonths;
 
         [FindsBy(How = How.Id, Using = "ISODays")]
-        private IWebElement IsoExiresInDays;
+        private IWebElement IsoExpiresInDays;
 
         [FindsBy(How = How.Id, Using = "NQSOYears")]
-        private IWebElement NqsoExiresInYear;
+        private IWebElement NqsoExpiresInYear;
 
         [FindsBy(How = How.Id, Using = "NQSOMonths")]
-        private IWebElement NqsoExiresInMonths;
+        private IWebElement NqsoExpiresInMonths;
 
         [FindsBy(How = How.Id, Using = "NQSODays")]
-        private IWebElement NqsoExiresInDays;
+        private IWebElement NqsoExpiresInDays;
 
         [FindsBy(How = How.Id, Using = "PNQYears")]
-        private IWebElement PnqExiresInYear;
+        private IWebElement PnqExpiresInYear;
 
         [FindsBy(How = How.Id, Using = "PNQMonths")]
-        private IWebElement PnqExiresInMonths;
+        private IWebElement PnqExpiresInMonths;
 
         [FindsBy(How = How.Id, Using = "PNQDays")]
-        private IWebElement PnqExiresInDays;
+        private IWebElement PnqExpiresInDays;
 
         [FindsBy(How = How.Id, Using = "SSARYears")]
-        private IWebElement SsarExiresInYear;
+        private IWebElement SsarExpiresInYear;
 
         [FindsBy(How = How.Id, Using = "SSARMonths")]
-        private IWebElement SsarExiresInMonths;
+        private IWebElement SsarExpiresInMonths;
 
         [FindsBy(How = How.Id, Using = "SSARDays")]
-        private IWebElement SsarExiresInDays;
+        private IWebElement SsarExpiresInDays;
 
         #endregion
 
@@ -664,99 +664,99 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
 
         public PlanDetailsGeneral EnterCsarExpiresInYears(string value)
         {
-            CsarExiresInYear.Set(value);
+            CsarExpiresInYear.Set(value);
             return this;
         }
 
-        public PlanDetailsGeneral EnterCsarExiresInMonths(string value)
+        public PlanDetailsGeneral EnterCsarExpiresInMonths(string value)
         {
-            CsarExiresInMonths.Set(value);
+            CsarExpiresInMonths.Set(value);
             return this;
         }
 
         public PlanDetailsGeneral EnterCsarExpiresInDays(string value)
         {
-            CsarExiresInDays.Set(value);
+            CsarExpiresInDays.Set(value);
             return this;
         }
 
         public PlanDetailsGeneral EnterIsoExpiresInYears(string value)
         {
-            IsoExiresInYear.Set(value);
+            IsoExpiresInYear.Set(value);
             return this;
         }
 
-        public PlanDetailsGeneral EnterIsoExiresInMonths(string value)
+        public PlanDetailsGeneral EnterIsoExpiresInMonths(string value)
         {
-            IsoExiresInMonths.Set(value);
+            IsoExpiresInMonths.Set(value);
             return this;
         }
 
         public PlanDetailsGeneral EnterIsoExpiresInDays(string value)
         {
-            IsoExiresInDays.Set(value);
+            IsoExpiresInDays.Set(value);
             return this;
         }
 
         public PlanDetailsGeneral EnterNqsoExpiresInYears(string value)
         {
-            NqsoExiresInYear.Set(value);
+            NqsoExpiresInYear.Set(value);
             return this;
         }
 
-        public PlanDetailsGeneral EnterNqsoExiresInMonths(string value)
+        public PlanDetailsGeneral EnterNqsoExpiresInMonths(string value)
         {
-            NqsoExiresInMonths.Set(value);
+            NqsoExpiresInMonths.Set(value);
             return this;
         }
 
         public PlanDetailsGeneral EnterNqsoExpiresInDays(string value)
         {
-            NqsoExiresInDays.Set(value);
+            NqsoExpiresInDays.Set(value);
             return this;
         }
 
         public PlanDetailsGeneral EnterPnqExpiresInYears(string value)
         {
-            PnqExiresInYear.Set(value);
+            PnqExpiresInYear.Set(value);
             return this;
         }
 
-        public PlanDetailsGeneral EnterPnqExiresInMonths(string value)
+        public PlanDetailsGeneral EnterPnqExpiresInMonths(string value)
         {
-            PnqExiresInMonths.Set(value);
+            PnqExpiresInMonths.Set(value);
             return this;
         }
 
         public PlanDetailsGeneral EnterPnqExpiresInDays(string value)
         {
-            PnqExiresInDays.Set(value);
+            PnqExpiresInDays.Set(value);
             return this;
         }
 
 
         public PlanDetailsGeneral EnterSsarExpiresInYears(string value)
         {
-            SsarExiresInYear.Set(value);
+            SsarExpiresInYear.Set(value);
             return this;
         }
 
-        public PlanDetailsGeneral EnterSsarExiresInMonths(string value)
+        public PlanDetailsGeneral EnterSsarExpiresInMonths(string value)
         {
-            SsarExiresInMonths.Set(value);
+            SsarExpiresInMonths.Set(value);
             return this;
         }
 
         public PlanDetailsGeneral EnterSsarExpiresInDays(string value)
         {
-            SsarExiresInDays.Set(value);
+            SsarExpiresInDays.Set(value);
             return this;
         }
 
         public PlanDetailsGeneral EnterCsarExpiresIn(string years, string months, string days)
         {
             EnterCsarExpiresInYears(years);
-            EnterCsarExiresInMonths(months);
+            EnterCsarExpiresInMonths(months);
             EnterCsarExpiresInDays(days);
             return this;
         }
@@ -764,7 +764,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         public PlanDetailsGeneral EnterIsoExpiresIn(string years, string months, string days)
         {
             EnterIsoExpiresInYears(years);
-            EnterIsoExiresInMonths(months);
+            EnterIsoExpiresInMonths(months);
             EnterIsoExpiresInDays(days);
             return this;
         }
@@ -772,7 +772,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         public PlanDetailsGeneral EnterNqsoExpiresIn(string years, string months, string days)
         {
             EnterNqsoExpiresInYears(years);
-            EnterNqsoExiresInMonths(months);
+            EnterNqsoExpiresInMonths(months);
             EnterNqsoExpiresInDays(days);
             return this;
         }
@@ -780,7 +780,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         public PlanDetailsGeneral EnterPnqExpiresIn(string years, string months, string days)
         {
             EnterPnqExpiresInYears(years);
-            EnterPnqExiresInMonths(months);
+            EnterPnqExpiresInMonths(months);
             EnterPnqExpiresInDays(days);
             return this;
         }
@@ -788,7 +788,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         public PlanDetailsGeneral EnterSsarExpiresIn(string years, string months, string days)
         {
             EnterSsarExpiresInYears(years);
-            EnterSsarExiresInMonths(months);
+            EnterSsarExpiresInMonths(months);
             EnterSsarExpiresInDays(days);
             return this;
         }

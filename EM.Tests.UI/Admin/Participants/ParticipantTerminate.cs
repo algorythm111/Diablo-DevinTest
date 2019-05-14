@@ -237,7 +237,7 @@ namespace EM.Tests.UI.Admin.Participants
         [TestCase(TermReason.DueToDisability)]
         [TestCase(TermReason.DueToRetirement)]
         [Priority(1)]
-        public void PerticipantTerminateCheckRecord_TC36081(TermReason termReason)
+        public void ParticipantTerminateCheckRecord_TC36081(TermReason termReason)
         {
             var eqhDataBeforeTermination = Db.Database.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolder.Id).ToList();
             Assert.That(eqhDataBeforeTermination.Select(x => x.LASTMODUSERID), Is.Not.Empty.And.All.Not.Null.And.All.GreaterThan(0));

@@ -214,7 +214,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants
             return this;
         }
 
-        public ParticipantsBulkEditModal SelectDepartiment(string value)
+        public ParticipantsBulkEditModal SelectDepartment(string value)
         {
             department.Set(value);
             return this;

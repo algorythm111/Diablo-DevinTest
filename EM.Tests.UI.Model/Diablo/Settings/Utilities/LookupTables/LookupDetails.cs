@@ -230,7 +230,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.LookupTables
         public LookupDetails AddAllCountriesAndConfirm()
         {
             AddAllCountries().Ok();
-            new Alert(driver, TimeSpan.FromMinutes(3)).ExpectingSucccess().Load();
+            new Alert(driver, TimeSpan.FromMinutes(3)).ExpectingSuccess().Load();
             return this;
         }
 

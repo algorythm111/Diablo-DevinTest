@@ -58,7 +58,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.OGC
             WaitForClose();
             driver.WaitForDiabloSpinner();
             Alert.WaitSpinning(driver);
-            return new Alert(driver).ExpectingSucccess().Load();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
 
         public Alert Send(string from, string subject, string text)

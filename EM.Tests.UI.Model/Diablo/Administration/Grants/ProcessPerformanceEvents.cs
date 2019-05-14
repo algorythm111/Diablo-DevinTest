@@ -399,7 +399,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             return ViewRecordsAndProcess(awardNumber);
         }
 
-        public EquityTransactionsList VestWithDeferalBanking(string awardNumber)
+        public EquityTransactionsList VestWithDeferralBanking(string awardNumber)
         {
             SelectEventType(PerformanceEventType.VestWithDeferral);
             SelectPerformanceModel(PerformanceAwardType.Banking);
@@ -408,7 +408,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             return ViewRecordsAndProcess(awardNumber);
         }
 
-        public EquityTransactionsList VestWithDeferalMultiplier(string awardNumber, decimal performance)
+        public EquityTransactionsList VestWithDeferralMultiplier(string awardNumber, decimal performance)
         {
             SelectEventType(PerformanceEventType.VestWithDeferral);
             SelectPerformanceModel(PerformanceAwardType.Multiplier);
@@ -437,7 +437,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             return ViewRecordsAndProcess(awardNumber);
         }
 
-        public EquityTransactionsList DefferedRelease(string awardNumber)
+        public EquityTransactionsList DeferredRelease(string awardNumber)
         {
             SelectEventType(PerformanceEventType.DeferredRelease);
             return ViewRecordsAndProcess(awardNumber);

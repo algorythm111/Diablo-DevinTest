@@ -19,13 +19,13 @@ namespace EM.Tests.UI.Portal2.Contact
             ApiClient.UpdateCompany(company).CheckSuccess();
 
             Page.Contact.Reload();
-            Assert.That(Page.Contact.CompanyDisplayeLine1, Is.EqualTo(company.ParticipantPortalConfiguration.DisplayLine1));
-            Assert.That(Page.Contact.CompanyDisplayeLine2, Is.EqualTo(company.ParticipantPortalConfiguration.DisplayLine2));
-            Assert.That(Page.Contact.CompanyDisplayeLine3, Is.EqualTo(company.ParticipantPortalConfiguration.DisplayLine3));
+            Assert.That(Page.Contact.CompanyDisplayedLine1, Is.EqualTo(company.ParticipantPortalConfiguration.DisplayLine1));
+            Assert.That(Page.Contact.CompanyDisplayedLine2, Is.EqualTo(company.ParticipantPortalConfiguration.DisplayLine2));
+            Assert.That(Page.Contact.CompanyDisplayedLine3, Is.EqualTo(company.ParticipantPortalConfiguration.DisplayLine3));
         }
 
         [Test]
-        public void BrokerInfromation()
+        public void BrokerInformation()
         {
             // TODO
         }

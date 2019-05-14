@@ -96,16 +96,16 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
         public decimal ConversionFactorPostSplitAsDecimal => decimal.Parse(ConversionFactorPostSplit);
         public string ConversionFactorPreSplit => conversionFactorPreSplit.Value();
         public decimal ConversionFactorPreSplitAsDecimal => decimal.Parse(ConversionFactorPreSplit);
-        public bool DractionalShareRoundingDownSelected => fractionalShareRoundingDown.Selected;
-        public bool DractionalShareRoundingUpSelected => fractionalShareRoundingUp.Selected;
-        public bool DractionalShareRoundingStandard54Selected => fractionalShareRoundingStandard54.Selected;
+        public bool FractionalShareRoundingDownSelected => fractionalShareRoundingDown.Selected;
+        public bool FractionalShareRoundingUpSelected => fractionalShareRoundingUp.Selected;
+        public bool FractionalShareRoundingStandard54Selected => fractionalShareRoundingStandard54.Selected;
         public RoundingRule FractionalSharesRoundingRule
         {
             get
             {
-                if (DractionalShareRoundingDownSelected) return RoundingRule.Down;
-                if (DractionalShareRoundingUpSelected) return RoundingRule.Up;
-                if (DractionalShareRoundingStandard54Selected) return RoundingRule.Standard54;
+                if (FractionalShareRoundingDownSelected) return RoundingRule.Down;
+                if (FractionalShareRoundingUpSelected) return RoundingRule.Up;
+                if (FractionalShareRoundingStandard54Selected) return RoundingRule.Standard54;
                 throw new InvalidOperationException();
             }
         }

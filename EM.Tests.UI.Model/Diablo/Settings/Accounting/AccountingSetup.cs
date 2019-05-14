@@ -49,7 +49,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         private IWebElement periodEndDate;
 
         [FindsBy(How = How.Id)]
-        private IWebElement tansactionDate;
+        private IWebElement transactionDate;
 
         [FindsBy(How = How.Id)]
         private IWebElement defaultEffectiveTaxRate;
@@ -108,7 +108,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public AccountingSetup SaveChanges()
         {
             ClickSaveChanges();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new AccountingSetup(driver).Load();
         }
 
@@ -176,7 +176,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
                     periodEndDate.Click();
                     break;
                 case DTAReversalCalculation.TaxRateAsOfTransactionDate:
-                    tansactionDate.Click();
+                    transactionDate.Click();
                     break;
             }
             return this;

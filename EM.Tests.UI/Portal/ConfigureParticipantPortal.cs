@@ -221,7 +221,7 @@ namespace EM.Tests.UI.Portal
             CompanyActions.Save().Close();
 
             Portal.Documents.Reload();
-            Assert.True(Portal.Documents.HoldingStatmentDisplayed());
+            Assert.True(Portal.Documents.HoldingStatementDisplayed());
         }
 
         [Test]
@@ -234,7 +234,7 @@ namespace EM.Tests.UI.Portal
             CompanyActions.Save().Close();
 
             Portal.Documents.Reload();
-            Assert.False(Portal.Documents.HoldingStatmentDisplayed());
+            Assert.False(Portal.Documents.HoldingStatementDisplayed());
         }
 
         // RestrictedBasedAwardTransaction
@@ -306,7 +306,7 @@ namespace EM.Tests.UI.Portal
             CompanyActions.Save().Close();
 
             Portal.Documents.Reload();
-            Assert.True(Portal.Documents.TaxStamentsDisplayed());
+            Assert.True(Portal.Documents.TaxStatementsDisplayed());
         }
 
         [Test]
@@ -320,7 +320,7 @@ namespace EM.Tests.UI.Portal
             CompanyActions.Save().Close();
 
             Portal.Documents.Reload();
-            Assert.False(Portal.Documents.TaxStamentsDisplayed());
+            Assert.False(Portal.Documents.TaxStatementsDisplayed());
         }
 
         // Dashboard

@@ -24,7 +24,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.VestingTemplates
         public VestingTemplatesList DeleteSelectedAndConfirm()
         {
             DeleteSelected().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new VestingTemplatesList(driver).Load();
         }
 

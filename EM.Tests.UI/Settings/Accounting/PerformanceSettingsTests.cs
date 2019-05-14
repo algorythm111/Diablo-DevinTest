@@ -66,7 +66,7 @@ namespace EM.Tests.UI.Settings.Accounting
             PerformanceSettings.EnterEpfPerformanceFactor(performanceFactor1);
             PerformanceSettings.EnterEpfPlan(plan.PlanName);
             PerformanceSettings.EnterEpfGrantPackageCode("");
-            PerformanceSettings.AddNewEpsPerformaceFactor();
+            PerformanceSettings.AddNewEpsPerformanceFactor();
 
             TestTemporaryEntities.QueueDisposal(c => c.DeleteExpectedPerformanceFactor(AwardType.PSU, grantDate, asOfDate, null, null, planId));
 
@@ -79,7 +79,7 @@ namespace EM.Tests.UI.Settings.Accounting
             Assert.That(PerformanceSettings.EpfGrid.Count, Is.EqualTo(1));
             int columnIndex = PerformanceSettings.EpfGrid.ColumnIndex("EPS Performance Factor");
             PerformanceSettings.EpfGrid.Set(columnIndex, 0, performanceFactor2);
-            new Alert(Driver).ExpectingSucccess().Load();
+            new Alert(Driver).ExpectingSuccess().Load();
 
             reportRow = LoadCommonEquivalentsDetailReportRowForAward(award.AwardNumber);
             Assert.That(reportRow.StringField("EPF"), Is.EqualTo(performanceFactor2));
@@ -106,7 +106,7 @@ namespace EM.Tests.UI.Settings.Accounting
             PerformanceSettings.EnterEpfPerformanceFactor(performanceFactor);
             PerformanceSettings.EnterEpfPlan(TestData.PlanName.OptionPlan);
             PerformanceSettings.EnterEpfGrantPackageCode("");
-            PerformanceSettings.AddNewEpsPerformaceFactor();
+            PerformanceSettings.AddNewEpsPerformanceFactor();
 
             PerformanceSettings.EpfGrid.FilterReset();
             PerformanceSettings.EpfGrid.FilterBy("Award Number", award.AwardNumber);
@@ -125,7 +125,7 @@ namespace EM.Tests.UI.Settings.Accounting
 
             PerformanceSettings.Load().ExpandAll();
             PerformanceSettings.EpfGrid.SelectAllWhere("Award Number", award.AwardNumber);
-            PerformanceSettings.DeleteSelectedPerformaceFactorAndConfirm();
+            PerformanceSettings.DeleteSelectedPerformanceFactorAndConfirm();
         }
 
         [TestCase(18137, AwardType.PNQ)]
@@ -152,7 +152,7 @@ namespace EM.Tests.UI.Settings.Accounting
             PerformanceSettings.EnterEpfPerformanceFactor(performanceFactor);
             PerformanceSettings.EnterEpfPlan(planName);
             PerformanceSettings.EnterEpfGrantPackageCode(grantPackageCode);
-            PerformanceSettings.AddNewEpsPerformaceFactor();
+            PerformanceSettings.AddNewEpsPerformanceFactor();
 
             TestTemporaryEntities.QueueDisposal(c => c.DeleteExpectedPerformanceFactor(awardType, grantDate, asOfDate, grantPackageCode, performanceFactor, planId));
 
@@ -199,7 +199,7 @@ namespace EM.Tests.UI.Settings.Accounting
             PerformanceSettings.EpfGrid.FilterReset("Grant Package Code", grantPackageCode);
             Assert.That(PerformanceSettings.EpfGrid.Count, Is.EqualTo(1));
             PerformanceSettings.EpfGrid.SelectAll();
-            PerformanceSettings.DeleteSelectedPerformaceFactorAndConfirm();
+            PerformanceSettings.DeleteSelectedPerformanceFactorAndConfirm();
 
             PerformanceSettings.Reload().ExpandAll();
             if (!PerformanceSettings.EpfGrid.IsFilterDisplayed("Grant Package Code"))

@@ -32,7 +32,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public GrantDetailsVestingSchedule DeleteAndConfirm()
         {
             DeleteSchedule().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new GrantDetailsVestingSchedule(driver).Load();
         }
     }

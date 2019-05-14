@@ -137,7 +137,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         {
             DeleteTaxableEvents().Ok();
             driver.WaitForDiabloSpinner();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return this;
         }
 

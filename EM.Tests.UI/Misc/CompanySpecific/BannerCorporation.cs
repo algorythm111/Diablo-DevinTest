@@ -29,15 +29,15 @@ namespace EM.Tests.UI.Misc.CompanySpecific
             NewDividend.Reload();
             NewDividend.EnterIdentifier(dividendName);
             NewDividend.EnterRecordDate(new DateTime(2018, 7, 10));
-            NewDividend.EnterPamentIssueDate(new DateTime(2018, 7, 19));
+            NewDividend.EnterPaymentIssueDate(new DateTime(2018, 7, 19));
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuCashPaymentMethod();
             NewDividend.SelectDeuGrantType(AwardType.PSU);
             NewDividend.EnterCashPaymentAmountPerUnit(0.35m);
             NewDividend.SelectDeuPlan("Banner Corporation; 2014 Omnibus Incentive Plan");
-            var dividentPreviewPage = NewDividend.Actions.PreviewDividendDeuCreation();
-            Assert.That(dividentPreviewPage.Grid.Count, Is.Positive);
-            dividentPreviewPage.ProcessAll();
+            var dividendPreviewPage = NewDividend.Actions.PreviewDividendDeuCreation();
+            Assert.That(dividendPreviewPage.Grid.Count, Is.Positive);
+            dividendPreviewPage.ProcessAll();
 
             // Find the created DEU on the Summary page
             DividendsAndDeusSummary.Grid.FilterReset();

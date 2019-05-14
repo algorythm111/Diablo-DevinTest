@@ -14,7 +14,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems
         public TaxItemDetail Save()
         {
             ClickOnAction(ActionOptions.Save);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new TaxItemDetail(driver).Load();
         }
 

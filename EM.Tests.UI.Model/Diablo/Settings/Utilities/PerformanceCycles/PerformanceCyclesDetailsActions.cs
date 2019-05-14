@@ -15,7 +15,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.PerformanceCycles
         public Alert Save()
         {
             ClickOnAction(ActionOptions.SaveAndExit);
-            return new Alert(driver).ExpectingSucccess().Load();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
 
         public PerformanceCyclesList SaveAndExit()

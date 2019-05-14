@@ -151,7 +151,7 @@ namespace EM.Tests.UI.Settings.Accounting
             ValuationAssumptions.SetPeerGroupProfileWeightingPercent(0, 100);
 
             // Wait for the alert and reload the page
-            new Alert(Driver).ExpectingSucccess().Load();
+            new Alert(Driver).ExpectingSuccess().Load();
             ValuationAssumptions.Reload();
             ValuationAssumptions.PeerGroupProfileGrid.LogRowData();
 

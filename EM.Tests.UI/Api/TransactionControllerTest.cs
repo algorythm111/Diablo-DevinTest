@@ -32,7 +32,7 @@ namespace EM.Tests.UI.Api
         }
 
         [Test]
-        public void Api_TransactionController_CreateAndDeleteExersise()
+        public void Api_TransactionController_CreateAndDeleteExercise()
         {
             var holderId = TestData.EquityHolderId.Lcalresien;
             var holder = ApiClient.GetEquityHolder(holderId);

@@ -283,7 +283,7 @@ namespace EM.Tests.UI.Misc
             PerformanceSettings.EnterEpfGrantDate("1/1/2016");
             PerformanceSettings.EnterEpfAsOfDate("1/1/2016");
             PerformanceSettings.EnterEpfPerformanceFactor(performanceFactor);
-            PerformanceSettings.ClickAddNewEpsPerformaceFactor();
+            PerformanceSettings.ClickAddNewEpsPerformanceFactor();
 
             // Log in to the second CompanyName.
             SecuredPage.Login(Username, Password, Role, Company2Name);
@@ -295,7 +295,7 @@ namespace EM.Tests.UI.Misc
             PerformanceSettings.EnterEpfGrantDate("1/1/2016");
             PerformanceSettings.EnterEpfAsOfDate("1/1/2016");
             PerformanceSettings.EnterEpfPerformanceFactor(performanceFactor);
-            PerformanceSettings.ClickAddNewEpsPerformaceFactor();
+            PerformanceSettings.ClickAddNewEpsPerformanceFactor();
 
             // Log in back to the first CompanyName.
             SecuredPage.Login(Username, Password, Role, CompanyName);
@@ -307,7 +307,7 @@ namespace EM.Tests.UI.Misc
             PerformanceSettings.EpfGrid.FilterBy(EPSPerformanceFactorColumnName, performanceFactor);
             Assert.That(PerformanceSettings.EpfGrid.Count, Is.EqualTo(1));
             PerformanceSettings.EpfGrid.SelectRow(0);
-            PerformanceSettings.DeleteSelectedPerformaceFactorAndConfirm();
+            PerformanceSettings.DeleteSelectedPerformanceFactorAndConfirm();
 
             // Log in back to the second CompanyName.
             SecuredPage.Login(Username, Password, Role, Company2Name);
@@ -323,7 +323,7 @@ namespace EM.Tests.UI.Misc
 
             // Delete the fiscal period.
             PerformanceSettings.EpfGrid.SelectRow(0);
-            PerformanceSettings.DeleteSelectedPerformaceFactorAndConfirm();
+            PerformanceSettings.DeleteSelectedPerformanceFactorAndConfirm();
         }
 
         [Test]

@@ -29,7 +29,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.ForfeiturePercentage
         public EsppForfeiturePercentageList DeleteSelectedAndConfirm()
         {
             DeleteSelected().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new EsppForfeiturePercentageList(driver).Load();
         }
 

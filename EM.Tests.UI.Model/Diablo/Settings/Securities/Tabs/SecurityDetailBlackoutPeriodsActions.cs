@@ -15,8 +15,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
             : base(driver) { }
 
 
-        public bool AddBlackoutPeriodDispayed => IsDisplayedByText(ActionOptions.AddBlackoutPeriod);
-        public bool DeleteSelectedDispayed => IsDisplayedByText(ActionOptions.DeleteSelected);
+        public bool AddBlackoutPeriodDisplayed => IsDisplayedByText(ActionOptions.AddBlackoutPeriod);
+        public bool DeleteSelectedDisplayed => IsDisplayedByText(ActionOptions.DeleteSelected);
 
         public BlackoutPeriodModal AddBlackoutPeriod()
         {

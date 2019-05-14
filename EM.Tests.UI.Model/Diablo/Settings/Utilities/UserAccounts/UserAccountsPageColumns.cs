@@ -5,7 +5,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.UserAccounts
     [Obsolete("Use UserAccountsList.Column")]
     public static class UserAccountsPageColumns
     {
-        public const string AccounDisabled ="ACCOUNT DISABLED";
+        public const string AccountDisabled ="ACCOUNT DISABLED";
         public const string EquityHolderCode = "EQUITYHOLDER CODE";
         public const string LastLogin = "LAST LOGIN";
         public const string LoginId = "LOGINID";

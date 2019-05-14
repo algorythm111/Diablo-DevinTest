@@ -201,7 +201,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public void AddNewExpectedVestFactor()
         {
             ClickAddNewExpectedVestFactor();
-            new Alert(driver).ExpectingSucccess().Load().Close();
+            new Alert(driver).ExpectingSuccess().Load().Close();
             driver.WaitForDiabloSpinner();
         }
 
@@ -236,7 +236,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         {
             deleteSelectedExpectedVestFactor.Click();
             new ConfirmDialog(driver).Load().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
         }
 
         public DataTable ExportSelectedExpectedVestFactors()
@@ -245,29 +245,29 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
             return DiabloHelper.CsvToDataTable(file);
         }
 
-        public void ClickAddNewEpsPerformaceFactor()
+        public void ClickAddNewEpsPerformanceFactor()
         {
             createExpectedPerformanceFactor.Click();
         }
 
-        public PerformanceSettings AddNewEpsPerformaceFactor()
+        public PerformanceSettings AddNewEpsPerformanceFactor()
         {
             createExpectedPerformanceFactor.ScrollToCenter();
             createExpectedPerformanceFactor.Click();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new PerformanceSettings(driver).Load();
         }
 
-        public void ClickDeleteSelectedPerformaceFactor()
+        public void ClickDeleteSelectedPerformanceFactor()
         {
             deleteSelectedExpectedPerformanceFactor.Click();
         }
 
-        public void DeleteSelectedPerformaceFactorAndConfirm()
+        public void DeleteSelectedPerformanceFactorAndConfirm()
         {
-            ClickDeleteSelectedPerformaceFactor();
+            ClickDeleteSelectedPerformanceFactor();
             new ConfirmDialog(driver).Load().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
         }
 
         public void ClickAddNewPerformanceFlag()

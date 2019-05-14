@@ -52,7 +52,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 
             Alert.WaitSpinning(driver);
             driver.WaitForDiabloSpinner(2, 15);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
 
             var warrantDetails = new WarrantDetails(driver).Load();
 

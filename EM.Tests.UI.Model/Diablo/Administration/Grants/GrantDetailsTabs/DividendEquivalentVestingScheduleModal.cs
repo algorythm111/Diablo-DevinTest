@@ -95,7 +95,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         {
             saveVestingScheduleButton.ClickOnceReady();
             WaitForClose();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new GrantDetailsTransactions(driver).Load();
         }
 

@@ -86,7 +86,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return true;
         }
 
-        public Alert ExpectingSucccess(string errorMessage = null)
+        public Alert ExpectingSuccess(string errorMessage = null)
         {
             expectingSuccess = true;
             message = errorMessage;

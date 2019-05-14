@@ -30,7 +30,7 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
         private IWebElement reportTitle;
 
         [FindsBy(How = How.Id, Using = "Include Grants:cb")]
-        private IWebElement incudeGrants;
+        private IWebElement includeGrants;
 
         [FindsBy(How = How.XPath, Using = "//div[@class='card-heading']")]
         private IWebElement formHeader;
@@ -461,7 +461,7 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
         public Alert SaveReportParameters()
         {
             ClickSaveReportParameters();
-            return new Alert(driver).ExpectingSucccess().Load();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
 
         [Obsolete]
@@ -700,7 +700,7 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
             return AddReportFilter(ReportFilterFactory.TaxEntity(values));
         }
 
-        public CheckboxElement IncludeGrantsBox => new CheckboxElement(incudeGrants);
+        public CheckboxElement IncludeGrantsBox => new CheckboxElement(includeGrants);
 
         public string EquityHolderId => equityHolderId.Value();
 
@@ -771,7 +771,7 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
         {
             saveCategorization.Click();
             Alert.WaitSpinning(driver);
-            return new Alert(driver).ExpectingSucccess().Load();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
 
         public Alert SaveCategorization(bool favorite, string frequency, string audience)

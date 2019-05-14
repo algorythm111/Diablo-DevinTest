@@ -148,8 +148,8 @@ namespace EM.Tests.UI.Admin.Transactions
             award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
 
             ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, 100);
-            ProcessPerformanceEvents.Load().VestWithDeferalBanking(award.AwardNumber);
-            var page = ProcessPerformanceEvents.Load().DefferedRelease(award.AwardNumber);
+            ProcessPerformanceEvents.Load().VestWithDeferralBanking(award.AwardNumber);
+            var page = ProcessPerformanceEvents.Load().DeferredRelease(award.AwardNumber);
 
             page.FilterByGrantNumber(award.AwardNumber);
             Assert.True("Deferred Release" == page.Grid.GetRow(0)["EVENT TYPE"] || "Deferred Release" == page.Grid.GetRow(1)["EVENT TYPE"]);

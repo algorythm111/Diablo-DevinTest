@@ -1,36 +1,33 @@
 ﻿using EM.Tests.UI.Model.Components;
-using EM.Tests.UI.Model.Diablo.SharedPages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
 using OpenQA.Selenium.Support.UI;
 
 namespace EM.Tests.UI.Model.Diablo.Administration.EsppNotifications
 {
-    public class EsppNotificationCernterHistory : BaseEmPage<EsppNotificationCernterHistory>
+    public class EsppNotificationCenterProfile : BaseEmPage<EsppNotificationCenterProfile>
     {
         private const string PATH = "/em/Administration/ESPPNotifications/Index";
-        private const string FRAGMENT = "/History";
+        private const string FRAGMENT = "/Profile";
 
         #region Elements
 #pragma warning disable 649
 
-        [FindsBy(How = How.ClassName, Using = "ui-grid-container")]
-        private IWebElement gridContainer;
+        [FindsBy(How = How.Id)]
+        private IWebElement defaultFromAddress;
 
 #pragma warning restore 649
         #endregion
 
         private readonly ILoadableComponent parentPage;
-        public UiGrid Grid;
 
-        public EsppNotificationCernterHistory(IWebDriver driver)
+        public EsppNotificationCenterProfile(IWebDriver driver)
             : this(driver, null) { }
 
-        public EsppNotificationCernterHistory(IWebDriver driver, ILoadableComponent parentPage)
+        public EsppNotificationCenterProfile(IWebDriver driver, ILoadableComponent parentPage)
             : base(driver)
         {
             this.parentPage = parentPage;
-            Grid = new UiGrid(driver, gridContainer);
         }
 
         protected override void ExecuteLoad()
@@ -40,18 +37,17 @@ namespace EM.Tests.UI.Model.Diablo.Administration.EsppNotifications
                 parentPage.Load();
                 driver.Open(PATH, FRAGMENT);
             }
-            Grid.Load();
         }
 
         protected override bool EvaluateLoadedStatus()
         {
             this.PathEqual(PATH);
             this.FragmentEqual(FRAGMENT);
-            this.ElementDisplayed(gridContainer);
+            this.ElementDisplayed(defaultFromAddress);
 
             if (DiabloHelper.IsSpinnerDisplayed(driver))
             {
-                UnableToLoadMessage = "[EsppNotificationCernterHistory] Spinner is displayed";
+                UnableToLoadMessage = "[EsppNotificationCenterProfile] Spinner is displayed";
                 return false;
             }
 

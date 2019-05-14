@@ -124,15 +124,15 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
             return EnterAmount(value.ToString());
         }
 
-        public ParticipantDetailsCompensation EnterSuplementalAmount(string value)
+        public ParticipantDetailsCompensation EnterSupplementalAmount(string value)
         {
             ytdsuppamount.Set(value);
             return this;
         }
 
-        public ParticipantDetailsCompensation EnterSuplementalAmount(decimal value)
+        public ParticipantDetailsCompensation EnterSupplementalAmount(decimal value)
         {
-            return EnterSuplementalAmount(value.ToString());
+            return EnterSupplementalAmount(value.ToString());
         }
 
         public void ClickSet()
@@ -151,7 +151,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
         {
             EnterTaxYear(year);
             EnterAmount(ytd);
-            EnterSuplementalAmount(supp);
+            EnterSupplementalAmount(supp);
             return Set();
         }
 

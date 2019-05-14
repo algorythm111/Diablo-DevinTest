@@ -256,9 +256,9 @@ namespace EM.Tests.UI.Admin.Transactions
             ApiClient.SubmitNewExercise(exerciseSubmission);
 
             EquityTransactionsList.Reload();
-            var cusomizeColumnsDialog = EquityTransactionsList.Grid.CustomizeColumns();
-            cusomizeColumnsDialog.MakeAllColumnsSelected();
-            cusomizeColumnsDialog.Ok();
+            var customizeColumnsDialog = EquityTransactionsList.Grid.CustomizeColumns();
+            customizeColumnsDialog.MakeAllColumnsSelected();
+            customizeColumnsDialog.Ok();
 
             EquityTransactionsList.FilterByGrantNumber(nqso.AwardNumber);
             Assert.That(EquityTransactionsList.Grid.Count, Is.EqualTo(1));

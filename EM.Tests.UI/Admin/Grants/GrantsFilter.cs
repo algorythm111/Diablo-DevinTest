@@ -256,7 +256,7 @@ namespace EM.Tests.UI.Admin.Grants
 
         [Test]
         [Priority(3)]
-        public void GrantListFitlerByParticipantId_TC18057()
+        public void GrantListFilterByParticipantId_TC18057()
         {
             TestSingleInputFilter(Column.ParticipantId);
         }

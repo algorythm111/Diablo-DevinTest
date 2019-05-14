@@ -50,8 +50,8 @@ namespace EM.Tests.UI.Roles
             newCompany.EnterClientCompanyId(clientCompanyId);
             newCompany.EntertFiscalYearEnd(fiscalYearEnd);
             newCompany.EnterEffectiveTaxRate(effectiveTaxRate);
-            newCompany.EntertPrimaryContactFirstName(primaryContactFirstName);
-            newCompany.EntertPrimaryContactLastName(primaryContactLastName);
+            newCompany.EnterPrimaryContactFirstName(primaryContactFirstName);
+            newCompany.EnterPrimaryContactLastName(primaryContactLastName);
             newCompany.SaveAndExit();
 
             TestTemporaryEntities.QueueDisposal(c =>

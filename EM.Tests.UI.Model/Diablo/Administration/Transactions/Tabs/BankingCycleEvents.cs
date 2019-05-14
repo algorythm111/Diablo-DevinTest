@@ -78,7 +78,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
             Grid.FilterReset(EquityTransactionsColumns.GrantNumber, awardNumber);
             int numSelected = Grid.SelectAllWhereEquals(EquityTransactionsColumns.GrantNumber, awardNumber);
             new EquityTransactionsActions(driver).DeleteSelectedAction().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return numSelected;
         }
 

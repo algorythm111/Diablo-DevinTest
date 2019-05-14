@@ -263,7 +263,7 @@ namespace EM.Tests.UI.Model.Portal2
             public decimal Unvested => decimal.Parse(UnvestedAsString);
             public decimal Exercised => decimal.Parse(ExercisedAsString);
             public decimal Exercisable => decimal.Parse(ExercisableAsString);
-            public decimal Exerciseprice => decimal.Parse(ExercisepriceAsString, NumberStyles.Currency);
+            public decimal ExercisePrice => decimal.Parse(ExercisepriceAsString, NumberStyles.Currency);
 
             public Portal2Wizard Exercise()
             {

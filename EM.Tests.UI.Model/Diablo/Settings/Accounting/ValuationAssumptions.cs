@@ -112,7 +112,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         private IWebElement deleteSelectedTickers;
 
         [FindsBy(How = How.CssSelector, Using = "accounting-list[options='ctrl.peerGroupProfileGridOptions'] .ui-grid-contents-wrapper")]
-        private IWebElement peerGroupProgileGrid;
+        private IWebElement peerGroupProfileGrid;
 
 
         // Peer Group Volatility Rate
@@ -155,7 +155,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
             this.parentPage = parentPage;
 
             VolatilityRateGrid = new UiGrid(driver, volatilityRateGrid);
-            PeerGroupProfileGrid = new UiGrid(driver, peerGroupProgileGrid);
+            PeerGroupProfileGrid = new UiGrid(driver, peerGroupProfileGrid);
             ExpectedTermGrid = new UiGrid(driver, expectedTermGrid);
             PeerGroupVolatilityRateGrid = new UiGrid(driver, pgvGrid);
         }
@@ -272,7 +272,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public ValuationAssumptions AddNewExpectedTerm()
         {
             createExpectedTerm.Click();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
 
             return new ValuationAssumptions(driver).Load();
         }
@@ -403,7 +403,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public void AddNewDividendYield()
         {
             createDividendRate.Click();
-            new Alert(driver).ExpectingSucccess().Load().Close();
+            new Alert(driver).ExpectingSuccess().Load().Close();
             driver.WaitForDiabloSpinner();
         }
 
@@ -415,7 +415,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public void AddNewVolatilityRate()
         {
             createVolatilityRate.Click();
-            new Alert(driver).ExpectingSucccess().Load().Close();
+            new Alert(driver).ExpectingSuccess().Load().Close();
             driver.WaitForDiabloSpinner();
         }
 
@@ -479,7 +479,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         {
             addPeerGroupProfileTicker.Click();
             Alert.WaitSpinning(driver);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             driver.WaitForPendingRequestsAndDigestCycle(TimeSpan.FromSeconds(15));
             driver.WaitForDiabloSpinner();
             return this;
@@ -586,7 +586,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         {
             ClickCalculateAddPeerGroupVolatility();
             driver.WaitForDiabloSpinner();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             driver.WaitForPendingRequestsAndDigestCycle(TimeSpan.FromSeconds(30));
         }
 

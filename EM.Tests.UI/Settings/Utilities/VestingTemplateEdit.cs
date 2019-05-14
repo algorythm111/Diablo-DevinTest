@@ -30,14 +30,14 @@ namespace EM.Tests.UI.Settings.Utilities
         public void VestingTemplateUpdate_TC18059()
         {
             var newName = GetNextName();
-            var newDecription = GetNextName();
+            var newDescription = GetNextName();
             var newNumber = TestContext.CurrentContext.Random.Next(5, 20);
             var newUnit = CommonDateType.Days;
             var newFrequency = VestFrequency.Periodically;
 
             vestingTemplateDetails.Reload();
             vestingTemplateDetails.EnterTemplateName(newName);
-            vestingTemplateDetails.EnterDescription(newDecription);
+            vestingTemplateDetails.EnterDescription(newDescription);
             var vestingScheduleSegment = vestingTemplateDetails.Segments.First();
             vestingScheduleSegment.EnterNumber(newNumber);
             vestingScheduleSegment.SelectUnit(newUnit);
@@ -46,7 +46,7 @@ namespace EM.Tests.UI.Settings.Utilities
 
             vestingTemplateDetails = VestingTemplatesList.Load().FilterByName(newName).Open();
             Assert.That(vestingTemplateDetails.TemplateName, Is.EqualTo(newName));
-            Assert.That(vestingTemplateDetails.Description, Is.EqualTo(newDecription));
+            Assert.That(vestingTemplateDetails.Description, Is.EqualTo(newDescription));
             Assert.That(vestingTemplateDetails.Segments, Has.Exactly(1).Items);
             Assert.That(vestingTemplateDetails.Segments.Single().PeriodicUnitsAsInt, Is.EqualTo(newNumber));
             Assert.That(vestingTemplateDetails.Segments.Single().UnitAsCommonDateType, Is.EqualTo(newUnit));

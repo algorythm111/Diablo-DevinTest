@@ -19,7 +19,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         public Alert Save()
         {
             ClickOnAction(ActionOptions.Save);
-            return new Alert(driver).ExpectingSucccess().Load();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
 
         public Alert SaveExpectingError()

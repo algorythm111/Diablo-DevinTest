@@ -760,7 +760,7 @@ namespace EM.Tests.UI.Admin.Grants
 
         [Test]
         [Priority(1)]
-        public void CreateGrantWithMarketPriceFromSecurityAndDifferentFrantPrice_TC30514()
+        public void CreateGrantWithMarketPriceFromSecurityAndDifferentGrantPrice_TC30514()
         {
             var awardDate = new DateTime(2017, 12, 1);
             var grantPrice = 25;

@@ -27,7 +27,7 @@ namespace EM.Tests.UI.Admin.Transactions
         {
             var holder = ApiClient.GetEquityHolder(TestData.EquityHolderId.Bmann);
             var plan = TestData.PlanId.OptionPlan;
-            var vestingTemlate = ApiClient.GetVestingTemplates().Single(x => x.ScheduleName == TestData.VestingTemplateName.And50).Id;
+            var vestingTemplate = ApiClient.GetVestingTemplates().Single(x => x.ScheduleName == TestData.VestingTemplateName.And50).Id;
             var date = DateTime.Now.AddMonths(-3);
 
             // Create PSSM 
@@ -38,7 +38,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 AccountingCreateDate = date,
                 EquityHolder = holder,
                 PlanId = plan,
-                VestingTemplateId = vestingTemlate,
+                VestingTemplateId = vestingTemplate,
                 PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceAwardType = PerformanceAwardType.Multiplier,
                 MetricName = "Metric",
@@ -58,7 +58,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 AccountingCreateDate = date,
                 EquityHolder = holder,
                 PlanId = plan,
-                VestingTemplateId = vestingTemlate,
+                VestingTemplateId = vestingTemplate,
                 PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceAwardType = PerformanceAwardType.Multiplier,
                 MetricName = "Metric",

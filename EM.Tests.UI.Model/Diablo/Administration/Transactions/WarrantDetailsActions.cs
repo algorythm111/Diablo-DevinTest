@@ -20,7 +20,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         public Alert Save()
         {
             ClickOnAction(ActionOptions.Save);
-            return new Alert(driver).ExpectingSucccess().Load();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
 
         public void SaveAndExit()

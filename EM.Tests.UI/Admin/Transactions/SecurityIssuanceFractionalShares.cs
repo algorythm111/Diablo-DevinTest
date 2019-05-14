@@ -154,10 +154,10 @@ namespace EM.Tests.UI.Admin.Transactions
             {
                 var row1 = reportData.AsEnumerable().Single(r => (string)r["Owner ID"] == equityHolder1.EquityHolderCode);
                 var row2 = reportData.AsEnumerable().Single(r => (string)r["Owner ID"] == equityHolder2.EquityHolderCode);
-                var sharesOwnedByEquiltyHolder1 = decimal.Parse((string)row1["Vested/Owned Option Shares"]);
-                var sharesOwnedByEquiltyHolder2 = decimal.Parse((string)row2["Vested/Owned Option Shares"]);
-                Assert.That(sharesOwnedByEquiltyHolder2, Is.EqualTo(sharesTransferred).Within(1e-8));
-                Assume.That(sharesOwnedByEquiltyHolder1, Is.EqualTo(sharesIssued - sharesTransferred).Within(1e-8), "Bug 36312: Ownership Percent Summary Report doesn't take repurchased RSA shares into account");
+                var sharesOwnedByEquityHolder1 = decimal.Parse((string)row1["Vested/Owned Option Shares"]);
+                var sharesOwnedByEquityHolder2 = decimal.Parse((string)row2["Vested/Owned Option Shares"]);
+                Assert.That(sharesOwnedByEquityHolder2, Is.EqualTo(sharesTransferred).Within(1e-8));
+                Assume.That(sharesOwnedByEquityHolder1, Is.EqualTo(sharesIssued - sharesTransferred).Within(1e-8), "Bug 36312: Ownership Percent Summary Report doesn't take repurchased RSA shares into account");
             }
         }
     }

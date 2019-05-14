@@ -108,7 +108,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems
         public TaxItemTransactions SaveTransactions()
         {
             ClickSaveTransactions();
-            new Alert(driver).ExpectingSucccess("Transactions not saved").Load();
+            new Alert(driver).ExpectingSuccess("Transactions not saved").Load();
             return new TaxItemTransactions(driver).Load();
         }
 

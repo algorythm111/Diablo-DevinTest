@@ -93,7 +93,7 @@ namespace EM.Tests.UI.Admin.Participants
 
         [Test]
         [Priority(4)]
-        public void ChangeParticpantStatusNonEmployeeUseAsOfDateThenTestListPage_TC15744()
+        public void ChangeParticipantStatusNonEmployeeUseAsOfDateThenTestListPage_TC15744()
         {
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
@@ -118,7 +118,7 @@ namespace EM.Tests.UI.Admin.Participants
 
         [Test]
         [Priority(2)]
-        public void ParticipantUpdateWitholdingTaxItemsForIndividual_TC15748()
+        public void ParticipantUpdateWithholdingTaxItemsForIndividual_TC15748()
         {
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
@@ -423,7 +423,7 @@ namespace EM.Tests.UI.Admin.Participants
             var modal = ParticipantDetailsActions.SaveExpectingConfirm();
             Assert.That(modal.ModalTitle, Is.EqualTo("Active ISO's Warning"));
             modal.CtrlOk();
-            new Alert(Driver).ExpectingSucccess().Load();
+            new Alert(Driver).ExpectingSuccess().Load();
 
             grantDetailsProfile.Load();
             Assert.That(grantDetailsProfile.AwardType, Is.EqualTo(AwardType.NQSO));

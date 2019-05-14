@@ -37,7 +37,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.VestingTemplates
         public VestingTemplatesList SaveAndRecalculateAndConfirm()
         {
             SaveAndRecalculate().Ok();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new VestingTemplatesList(driver).Load();
         }
 
@@ -50,7 +50,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.VestingTemplates
         public VestingTemplatesList SaveAndExit()
         {
             ClickOnAction(ActionOptions.SaveAndExit);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new VestingTemplatesList(driver).Load();
         }
 

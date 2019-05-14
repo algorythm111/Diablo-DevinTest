@@ -166,8 +166,8 @@ namespace EM.Tests.UI.Roles
             Assert.Throws<NoSuchElementException>(() => page.ClickAddNewExpectedVestFactor());
             Assert.Throws<NoSuchElementException>(() => page.ClickDeleteSelectedExpectedVestFactor());
 
-            Assert.Throws<NoSuchElementException>(() => page.ClickAddNewEpsPerformaceFactor());
-            Assert.Throws<NoSuchElementException>(() => page.ClickDeleteSelectedPerformaceFactor());
+            Assert.Throws<NoSuchElementException>(() => page.ClickAddNewEpsPerformanceFactor());
+            Assert.Throws<NoSuchElementException>(() => page.ClickDeleteSelectedPerformanceFactor());
 
             Assert.Throws<NoSuchElementException>(() => page.ClickAddNewPerformanceFlag());
             Assert.Throws<NoSuchElementException>(() => page.ClickDeleteSelectedPerformanceFlag());

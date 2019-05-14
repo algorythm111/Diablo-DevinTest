@@ -1467,7 +1467,7 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<SaveResult, SaveResult, ESPPEquityholderPayrollData, ESPPEquityholderPayrollDataDTO>(HttpMethod.Post, path, model);
         }
 
-        public List<ESPPEquityholderPayrollData> GetEsppPayrollDatas(Dictionary<string, List<string>> filters = null)
+        public List<ESPPEquityholderPayrollData> GetEsppPayrollDataList(Dictionary<string, List<string>> filters = null)
         {
             const int pageSize = 100;
             string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters, jsonSerializerSettings));

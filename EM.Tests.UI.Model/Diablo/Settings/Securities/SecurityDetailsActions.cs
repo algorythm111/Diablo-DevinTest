@@ -33,7 +33,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities
             ClickOnAction(ActionOptions.Save);
             Alert.WaitSpinning(driver);
             DiabloHelper.WaitForUniversalSpinner(driver);
-            return new Alert(driver).ExpectingSucccess("Security not saved").Load();
+            return new Alert(driver).ExpectingSuccess("Security not saved").Load();
         }
 
         public SecurityDetailGeneral SaveNew()

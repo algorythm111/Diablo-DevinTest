@@ -23,7 +23,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public Alert ProcessAdjustment()
         {
             processAdjustment.Click();
-            var alert = new Alert(driver).ExpectingSucccess("IRC 422 not adjusted").Load();
+            var alert = new Alert(driver).ExpectingSuccess("IRC 422 not adjusted").Load();
             driver.WaitForDiabloSpinner(2, 30);
             driver.WaitForPendingRequestsAndDigestCycle(TimeSpan.FromSeconds(30));
             return alert;

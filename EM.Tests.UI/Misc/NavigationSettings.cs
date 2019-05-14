@@ -37,7 +37,7 @@ namespace EM.Tests.UI.Misc
         }
 
         [Test]
-        public void NavBarSettingsCompanyConfgureParticipantPortal()
+        public void NavBarSettingsCompanyConfigureParticipantPortal()
         {
             NavBar.Company();
             CompanyTabBar.OpenConfigureParticipantPortal();

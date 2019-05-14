@@ -18,14 +18,14 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Company
         public Alert Save()
         {
             ClickOnAction(ActionOptions.Save);
-            return new Alert(driver).ExpectingSucccess().Load();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
 
         public T Save<T>() where T : LoadableComponent<T>
         {
             ClickOnAction(ActionOptions.Save);
             Alert.WaitSpinning(driver);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return LoadPage<T>();
         }
 

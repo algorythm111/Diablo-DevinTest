@@ -57,7 +57,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
             ClickOnAction(ActionOptions.DeleteSelected);
             new ConfirmDialog(driver).Load().Ok();
             driver.WaitForDiabloSpinner(2, 30);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
         }
 
         public void ExportSelected()

@@ -288,13 +288,13 @@ namespace EM.Tests.UI.Model.Legacy
         }
 
         // Primary Contact    
-        public LegacyCompanyDetail EntertPrimaryContactFirstName(string value)
+        public LegacyCompanyDetail EnterPrimaryContactFirstName(string value)
         {
             txtPCFirstName.Set(value);
             return this;
         }
 
-        public LegacyCompanyDetail EntertPrimaryContactLastName(string value)
+        public LegacyCompanyDetail EnterPrimaryContactLastName(string value)
         {
             txtPCLastName.Set(value);
             return this;

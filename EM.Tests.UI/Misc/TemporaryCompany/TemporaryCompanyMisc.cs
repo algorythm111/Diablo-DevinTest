@@ -372,7 +372,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             NewDividend.Reload();
             NewDividend.EnterIdentifier(dividendName);
             NewDividend.EnterRecordDate(divDate);
-            NewDividend.EnterPamentIssueDate(divDate);
+            NewDividend.EnterPaymentIssueDate(divDate);
             if (isDividend)
             {
                 NewDividend.TypeDividend.Select();
@@ -408,18 +408,18 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             }
 
             // Open the preview page and check the values measured in shares
-            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
             if (payment == DividendEquivalentType.Cash)
-                Assert.That(dividentPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesGranted).Within(0.001));
+                Assert.That(dividendPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesGranted).Within(0.001));
             else
-                Assert.That(dividentPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesGranted).Within(0.001));
-            Assert.That(dividentPreviewPage.Grid.Count, Is.EqualTo(1));
-            var gridRow = dividentPreviewPage.Grid.GetData().Rows[0];
+                Assert.That(dividendPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesGranted).Within(0.001));
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1));
+            var gridRow = dividendPreviewPage.Grid.GetData().Rows[0];
             Assert.That(gridRow.DecimalField(NewDividendPreview.Column.SharesUnitsHeld), Is.EqualTo(sharesGranted).Within(0.001));
             decimal actualDeShares = 0m;
             if (payment == DividendEquivalentType.Stock)
             {
-                actualDeShares = dividentPreviewPage.TotalDivDeSharesOrUnitsAsDecimal;
+                actualDeShares = dividendPreviewPage.TotalDivDeSharesOrUnitsAsDecimal;
                 Assume.That(actualDeShares, Is.EqualTo(expectedDeShares).Within(0.001), "User Story 35719: IS4954: UX - Fractional Shares");
                 if (isDividend)
                 {
@@ -432,7 +432,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             }
 
             // Process the dividend/DEU
-            dividentPreviewPage.ProcessAll();
+            dividendPreviewPage.ProcessAll();
 
             // Process Vest with Release
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease);
@@ -447,7 +447,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 
             // Check the values in the dividend details
             var dividendDetailPage = DividendsAndDeusSummary.OpenFirst();
-            gridRow = dividentPreviewPage.Grid.GetData().Rows[0];
+            gridRow = dividendPreviewPage.Grid.GetData().Rows[0];
             Assert.That(gridRow.DecimalField(DividendDEUDetail.Column.SharesUnitsHeld), Is.EqualTo(sharesGranted).Within(0.001));
             if (payment == DividendEquivalentType.Stock)
             {
@@ -525,7 +525,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             NewDividend.Reload();
             NewDividend.EnterIdentifier(dividendName);
             NewDividend.EnterRecordDate(divDate);
-            NewDividend.EnterPamentIssueDate(divDate);
+            NewDividend.EnterPaymentIssueDate(divDate);
             NewDividend.TypeDeu.Select();
             NewDividend.SelectDeuPaymentMethod(DividendEquivalentType.Stock);
             NewDividend.EnterAmount(amountPerUnit);
@@ -533,8 +533,8 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             NewDividend.SelectDeuPlan(plan.PlanName);
 
             // Process the dividend/DEU
-            var dividentPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
-            dividentPreviewPage.ProcessAll();
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+            dividendPreviewPage.ProcessAll();
 
             // Terminate the participant
             var participantDetailsPage = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
@@ -554,7 +554,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             DividendsAndDeusSummary.Load();
             DividendsAndDeusSummary.Grid.FilterBy(DividendsAndDeusSummary.Column.DivDeIdentifier, dividendName);
             var dividendDetailPage = DividendsAndDeusSummary.OpenFirst();
-            Assert.That(dividentPreviewPage.Grid.GetColumnOfDecimals(DividendDEUDetail.Column.CancelledDeShares).Single(), Is.EqualTo(expectedDeShares).Within(1e-6));
+            Assert.That(dividendPreviewPage.Grid.GetColumnOfDecimals(DividendDEUDetail.Column.CancelledDeShares).Single(), Is.EqualTo(expectedDeShares).Within(1e-6));
         }
 
         [Test]

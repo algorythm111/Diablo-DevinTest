@@ -165,7 +165,7 @@ namespace EM.Tests.UI.Roles
         [Test]
         [Priority(1)]
         // Bug 30224:UX - UE when logging in as HR Admin Read Only or HR with Exercises Read Only // fixed?
-        public void RoleHrAdminReadOnlyExersiseDetailsTabsAndMenu_TC28747()
+        public void RoleHrAdminReadOnlyExerciseDetailsTabsAndMenu_TC28747()
         {
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);

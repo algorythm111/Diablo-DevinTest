@@ -25,7 +25,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
         public Alert Save()
         {
             ClickOnAction(ActionOptions.Save);
-            var alert = new Alert(driver).ExpectingSucccess().Load();
+            var alert = new Alert(driver).ExpectingSuccess().Load();
             // new WebDriverWait(Driver, TimeSpan.FromSeconds(15)).Until(d => !DiabloHelper.IsSpinnerDisplayed(d));
             DiabloHelper.WaitForUniversalSpinner(driver, 0);
             return alert;
@@ -38,7 +38,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
             var confirmation = new TerminationConfirmationModal(driver).Load();
             confirmation.Continue();
 
-            var alert = new Alert(driver).ExpectingSucccess().Load();
+            var alert = new Alert(driver).ExpectingSuccess().Load();
             DiabloHelper.WaitForUniversalSpinner(driver, 0);
             return alert;
         }

@@ -22,7 +22,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         IWebElement rateAmount;
 
         [FindsBy(How = How.CssSelector, Using = "input[ng-model='taxItem.annualSalaryLimit']")]
-        IWebElement anualSalaryLimit;
+        IWebElement annualSalaryLimit;
 
         [FindsBy(How = How.CssSelector, Using = "input[ng-model='taxItem.additionalTax']")]
         IWebElement additionalTax;
@@ -57,7 +57,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         public string AppliesTo => appliesTo.Value();
         public string RateAmount => rateAmount.Value();
         public decimal RateAmountAsDecimal => decimal.Parse(RateAmount.Replace("%", ""));
-        public string AnualSalaryLimit => anualSalaryLimit.Value();
+        public string AnnualSalaryLimit => annualSalaryLimit.Value();
         public string AdditionalTax => additionalTax.Value();
         public decimal AdditionalTaxAsDecimal => decimal.Parse(AdditionalTax);
 
@@ -92,7 +92,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
             ClickDelete();
             Alert.WaitSpinning(driver);
             DiabloHelper.WaitForUniversalSpinner(driver);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new TransactionDetails(driver).Load();
         }
 

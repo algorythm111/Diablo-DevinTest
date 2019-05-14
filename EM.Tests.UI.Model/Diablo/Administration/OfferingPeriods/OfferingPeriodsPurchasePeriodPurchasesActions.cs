@@ -30,7 +30,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         public OfferingPeriodsPurchasePeriodPurchases ApproveProcessPurchase()
         {
             ClickOnAction(ActionOptions.ApproveProcessPurchase);
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new OfferingPeriodsPurchasePeriodPurchases(driver).Load();
         }
 
@@ -46,7 +46,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
             new ConfirmDialog(driver).Load().Ok();
 
             driver.WaitForDiabloSpinner();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
             return new OfferingPeriodsPurchasePeriodPurchases(driver).Load();
         }
         public void ExportSelected()

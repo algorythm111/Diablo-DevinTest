@@ -276,14 +276,14 @@ namespace EM.Tests.UI.Admin.Grants
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Complete Vest with Deferral
-            ProcessPerformanceEvents.Reload().VestWithDeferalMultiplier(award.AwardNumber, 100);
+            ProcessPerformanceEvents.Reload().VestWithDeferralMultiplier(award.AwardNumber, 100);
 
             // Terminate the participant
             var participantDetailsPage = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage).Load();
             participantDetailsPage.Terminate(terminationDate, TermReason.ForCause);
 
             // Complete Deferred Release
-            ProcessPerformanceEvents.Load().DefferedRelease(award.AwardNumber);
+            ProcessPerformanceEvents.Load().DeferredRelease(award.AwardNumber);
         }
 
 

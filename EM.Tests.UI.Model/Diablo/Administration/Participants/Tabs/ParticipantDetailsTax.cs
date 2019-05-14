@@ -139,7 +139,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
         public ParticipantDetailsTax Add()
         {
             ClickAdd();
-            new Alert(driver).ExpectingSucccess("Tax Withholding item not saved").Load();
+            new Alert(driver).ExpectingSuccess("Tax Withholding item not saved").Load();
             return this;
         }
 

@@ -94,7 +94,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var newDividend = NewDividend.Load();
             newDividend.EnterIdentifier(testObjectName);
             newDividend.EnterRecordDate(divDate);
-            newDividend.EnterPamentIssueDate(divDate);
+            newDividend.EnterPaymentIssueDate(divDate);
             newDividend.TypeDividend.Select();
             newDividend.EnterDeclarationDate(divDate);
 
@@ -170,7 +170,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var newDividend = NewDividend.Load();
             newDividend.EnterIdentifier(GetNextName());
             newDividend.EnterRecordDate(divDate);
-            newDividend.EnterPamentIssueDate(divDate);
+            newDividend.EnterPaymentIssueDate(divDate);
             newDividend.TypeDividend.Select();
             newDividend.EnterDeclarationDate(divDate);
             newDividend.SelectDividendAppliesTo(DividendAppliesTo.Grant);

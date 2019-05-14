@@ -80,7 +80,7 @@ namespace EM.Tests.UI.Admin.Grants
             var newDate = segment.VestDateAsDateTime.AddDays(1);
             segment.EnterVestDate(newDate);
             modifyVestingScheduleModal.Save();
-            var alert = new Alert(Driver).ExpectingSucccess().Load();
+            var alert = new Alert(Driver).ExpectingSuccess().Load();
             Assert.That(alert.MessageText, Does.Contain("Saved"));
             Assert.That(page.ScheduleDatesAsDateTime, Does.Contain(newVestingDate));
 
@@ -113,8 +113,8 @@ namespace EM.Tests.UI.Admin.Grants
 
             if (new[] { AwardType.PSSB, AwardType.CPSUB }.Contains(awardType))
             {
-                Assert.True(modal.IsIsoNonComplience, "IsIsoNonComplience");
-                Assert.That(modal.IsoNonComplienceMessage, Is.EqualTo("MODIFICATION OF THE VESTING SCHEDULE IS PROHIBITED."));
+                Assert.True(modal.IsIsoNonCompliance, "IsIsoNonCompliance");
+                Assert.That(modal.IsoNonComplianceMessage, Is.EqualTo("MODIFICATION OF THE VESTING SCHEDULE IS PROHIBITED."));
                 return;
             }
 

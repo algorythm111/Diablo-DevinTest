@@ -79,7 +79,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         {
             ClickSaveAndClose();
             driver.WaitForDiabloSpinner();
-            new Alert(driver).ExpectingSucccess().Load();
+            new Alert(driver).ExpectingSuccess().Load();
         }
 
         public string SharesAvailableToCancel => sharesAvailableToCancel.Value();
