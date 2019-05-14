@@ -102,6 +102,8 @@ namespace EM.Tests.Core.WebApi
 
             loggingHandler = new LoggingHandler(httpClientHandler);
 
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls | SecurityProtocolType.Tls12;
+
             client = new HttpClient(loggingHandler)
             {
                 BaseAddress = new Uri(EnvironmentManager.Instance.BaseApiUrl),
@@ -1656,7 +1658,7 @@ namespace EM.Tests.Core.WebApi
         public LookupCategoryDomain GetLookupCategory(string category)
         {
             var id = GetLookupCategories().Single(x => x.Category == category).Id;
-            return GetLookupCategory((int) id);
+            return GetLookupCategory((int)id);
         }
 
         public List<LookupCategoryDomain> GetLookupCategories()
