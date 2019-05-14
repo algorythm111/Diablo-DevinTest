@@ -14,31 +14,15 @@ using NUnit.Framework;
 
 namespace EM.Tests.Baml.WcfTests
 {
-    public class BamlWcfMisc : BaseEmTest
+    public class BamlWcfMisc : BaseBamlWcfTest
     {
-        private const int COMPANYID = 664690;
-        private const string Channel = "Web";
         private const string ActiveOfferingPeriodNumber = "OFR201901";
         private const int ActiveOfferingPeriodId = 551642;
-
-        string ClientCompanyId;
-        ESPPOfferingPeriod activeOfferingPeriod;
-
-        RetrieveMerrillInfoClient bamlClient;
-
-        public BamlWcfMisc() : base(COMPANYID)
-        {
-            var binding = new WSHttpBinding(EnvironmentManager.Instance.TestingEnvironment.BindingConfiguration);
-            var endpointAddress = new EndpointAddress(EnvironmentManager.Instance.TestingEnvironment.EndpointAddress);
-            bamlClient = new RetrieveMerrillInfoClient(binding, endpointAddress);
-        }
+        private ESPPOfferingPeriod activeOfferingPeriod;
 
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
-            var company = ApiClient.GetCompany(CompanyId);
-            ClientCompanyId = company.ClientCompanyId;
-
             activeOfferingPeriod = EsppApiClient.GetOfferingPeriod(ActiveOfferingPeriodId);
         }
 
@@ -127,20 +111,11 @@ namespace EM.Tests.Baml.WcfTests
         [Test]
         public void GetHolderAccountWithTemporaryOfferingPeriod()
         {
-            var offeringPeriodNumber = StaticRandom.GetInt(100, 1000);
-
-            // Create Security
-            var security = SecurityFactory.CreateSecurity(CompanyId);
-            security.SecurityName = GetNextName();
-            security.Id = TestTemporaryEntities.CreateSecurity(security);
+            var offeringPeriodNumber = StaticRandom.GetInt(10000, 100000);
 
             // Create EquityHolder
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
-
-            // Create ESPPPlan
-            var plan = EsppFactory.CreateEsppPlan(security.Id, GetNextName());
-            plan.Id = EsppTestTemporaryEntities.CreateEsppPlan(plan);
 
             // Create OfferingPeriod
             var offeringPeriod = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
@@ -176,7 +151,5 @@ namespace EM.Tests.Baml.WcfTests
 
             Assert.That(awards.Select(a => a.AwardID), Does.Contain(offeringPeriodNumber));
         }
-
-        private int NumericPortion(string s) => int.Parse(string.Join("", s.Where(char.IsDigit)));
     }
 }
