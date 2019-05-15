@@ -4555,9 +4555,16 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<ESPP_ELIGIBILITY>();
             if (filters != null)
             {
-                if (filters.ContainsKey("equityHolder.displayName"))
+                if (filters.ContainsKey("equityholdercode"))
                 {
-                    var searchItem = filters["equityHolder.displayName"].FirstOrDefault();
+                    var searchItem = filters["equityholdercode"].FirstOrDefault();
+                    predicate = predicate.And(x =>
+                        x.EQUITYHOLDERCODE.ToLower().Contains(searchItem.ToLower()));
+                }
+
+                if (filters.ContainsKey("ownerName"))
+                {
+                    var searchItem = filters["ownerName"].FirstOrDefault();
 
                     if (searchItem.Contains(","))
                     {
@@ -4574,37 +4581,36 @@ namespace EM.Entities.Repositories
 
                 }
 
-                if (filters.ContainsKey("equityHolder.equityHolderCode"))
+                if (filters.ContainsKey("enrollmentPeriod.enrollmentNumber"))
                 {
-                    var searchItem = filters["equityHolder.equityHolderCode"].FirstOrDefault();
-                    predicate = predicate.And(x =>
-                        x.EQUITYHOLDERCODE.ToLower().Contains(searchItem.ToLower()));
+                    var searchItem = (decimal?)filters["enrollmentPeriod.enrollmentNumber"].FirstOrDefault().ToDecimal();
+                    predicate = predicate.And(x => x.ENROLLMENTNUMBER == searchItem);
                 }
 
-                if (filters.ContainsKey("equityHolder.equityHolderCompanyInfo.hireDate") && filters["equityHolder.equityHolderCompanyInfo.hireDate"].Count == 2)
+                if (filters.ContainsKey("hireDate") && filters["hireDate"].Count == 2)
                 {
-                    if (filters["equityHolder.equityHolderCompanyInfo.hireDate"][0] != "")
+                    if ((filters["hireDate"][0] != "") && (filters["hireDate"][0] != null))
                     {
-                        var startDate = filters["equityHolder.equityHolderCompanyInfo.hireDate"][0].ToDateTime();
+                        var startDate = filters["hireDate"][0].ToDateTime();
                         predicate = predicate.And(x => x.HIREDATE >= startDate);
                     }
-                    if (filters["equityHolder.equityHolderCompanyInfo.hireDate"][1] != "")
+                    if ((filters["hireDate"][1] != "") && (filters["hireDate"][1] != null))
                     {
-                        var endDate = filters["equityHolder.equityHolderCompanyInfo.hireDate"][1].ToDateTime();
+                        var endDate = filters["hireDate"][1].ToDateTime();
                         predicate = predicate.And(x => x.HIREDATE <= endDate);
                     }
                 }
 
-                if (filters.ContainsKey("equityHolder.dateOfBirth") && filters["equityHolder.dateOfBirth"].Count == 2)
+                if (filters.ContainsKey("birthDate") && filters["birthDate"].Count == 2)
                 {
-                    if (filters["equityHolder.dateOfBirth"][0] != "")
+                    if ((filters["birthDate"][0] != "") && (filters["birthDate"][0] != null))
                     {
-                        var startDate = filters["equityHolder.dateOfBirth"][0].ToDateTime();
+                        var startDate = filters["birthDate"][0].ToDateTime();
                         predicate = predicate.And(x => x.BIRTHDATE >= startDate);
                     }
-                    if (filters["equityHolder.dateOfBirth"][1] != "")
+                    if ((filters["birthDate"][1] != "") && (filters["birthDate"][1] != null))
                     {
-                        var endDate = filters["equityHolder.dateOfBirth"][1].ToDateTime();
+                        var endDate = filters["birthDate"][1].ToDateTime();
                         predicate = predicate.And(x => x.BIRTHDATE <= endDate);
                     }
                 }

@@ -18,7 +18,7 @@
         vm.serverFilters = defer.promise;
         var filterOptionsObj = [];
         filterOptionsObj.push({
-            id: 'eligibilityStatus', value: ['Eligible to Enroll', 'Not Eligible to Enroll', 'Eligible to Enroll And Make Elections']
+            id: 'eligibilityStatus', value: ['1 - Eligible to enroll in OP', '2 - Not Eligible to enroll in OP', '3 - Eligible to enroll & make Distrib. Elections']
         });
         defer.resolve(filterOptionsObj);
 
