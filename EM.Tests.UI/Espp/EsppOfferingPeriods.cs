@@ -9,9 +9,11 @@ using EM.Tests.UI.Model.Diablo.SharedPages;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Threading.Tasks;
 using EM.Tests.Core;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
@@ -944,6 +946,48 @@ namespace EM.Tests.UI.Espp
             var row = enrollmentPage.Grid.GetData().AsEnumerable().Single(r => r.DateField("ELECTION DATE") == endDate);
             Assert.That(row.StringField("ELECTION TYPE"), Is.EqualTo(expectedElectionType));
             Assert.That(row.EnumField<ElectionSource>("ELECTION SOURCE"), Is.EqualTo(ElectionSource.UserInterface));
+        }
+
+        [Test]
+        public void DeletingMultipleOfferingPeriodsSimultaneously()
+        {
+            var plan1 = EsppFactory.CreateEsppPlan(FixtureEntityBin.Security.Id);
+            plan1.Id = EsppTestTemporaryEntities.CreateEsppPlan(plan1);
+
+            var plan2 = EsppFactory.CreateEsppPlan(FixtureEntityBin.Security.Id);
+            plan2.Id = EsppTestTemporaryEntities.CreateEsppPlan(plan2);
+
+            var exceptions = new ConcurrentQueue<Exception>();
+            Parallel.ForEach(new[] { plan1, plan2 },
+                plan =>
+                {
+                    try
+                    {
+                        var offeringPeriod = EsppFactory.CreateOfferingPeriod(plan);
+                        offeringPeriod.Id = EsppApiClient.CreateOfferingPeriod(offeringPeriod).CreatedId();
+
+                        //var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+                        //equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+                        var enrollmentPeriod = EsppFactory.CreateEnrollmentPeriod(offeringPeriod, GetNextName());
+                        enrollmentPeriod.Id = EsppApiClient.CreateEnrollmentPeriod(offeringPeriod.Id, enrollmentPeriod).CreatedId();
+
+                        //var eligibility = EsppFactory.CreateEligibility(equityHolder, offeringPeriod.Id, enrollmentPeriod.Id, enrollmentPeriod.EnrollmentNumber);
+                        //EsppTestTemporaryEntities.CreateEligibility(eligibility);
+
+                        //var enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, equityHolder);
+                        //enrollment.Id = EsppTestTemporaryEntities.CreateEnrollment(offeringPeriod.Id, enrollment);
+
+                        EsppApiClient.DeleteOfferingPeriod(offeringPeriod.Id);
+                    }
+                    catch (Exception exc)
+                    {
+                        exceptions.Enqueue(exc);
+                    }
+                });
+
+            if (exceptions.Any())
+                throw new InconclusiveException(new AggregateException(exceptions).ToString());
         }
     }
 }

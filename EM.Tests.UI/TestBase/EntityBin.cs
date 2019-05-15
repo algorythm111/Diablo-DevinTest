@@ -103,6 +103,8 @@ namespace EM.Tests.UI.TestBase
             public SecurityDetailSplits SecurityDetailSplits => lazySecurityDetailSplits.Value;
             public SecurityDetailAuthorizedShares SecurityDetailAuthorizedShares => lazySecurityDetailAuthorizedShares.Value;
             public SecurityDetailBlackoutPeriods SecurityDetailBlackoutPeriods => lazySecurityDetailBlackoutPeriods.Value;
+            public int Id => BusinessObject.Id;
+            public string SecurityName => BusinessObject.SecurityName;
 
             private Lazy<Security> lazyBusinessObject;
             private Lazy<SecurityDetailGeneral> lazySecurityDetailGeneral;

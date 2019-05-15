@@ -168,7 +168,7 @@ namespace EM.Tests.Baml.WcfLoadTests
             Assert.AreEqual(false, SystemError);
         }
 
-        [TestMethod]
+        //[TestMethod]
         [Ignore]
         public void GetPurchaseActivityForAllParticipants()
         {

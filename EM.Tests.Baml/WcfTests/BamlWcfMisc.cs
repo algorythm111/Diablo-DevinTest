@@ -120,6 +120,7 @@ namespace EM.Tests.Baml.WcfTests
             // Create OfferingPeriod
             var offeringPeriod = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
             offeringPeriod.OfferingPeriodNumber = StaticRandom.GetLowercaseLatinLetters(6) + offeringPeriodNumber.ToString();
+            offeringPeriod.UseCertentForEligibility = false;
             offeringPeriod.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod);
 
             // Create EnrollmentPeriod
