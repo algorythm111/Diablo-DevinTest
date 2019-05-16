@@ -968,6 +968,35 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(new[] { sharesToCancel, sharesToCancel }));
         }
 
+        [Test]
+        [Category(TestCategory.Unstable)]
+        public void VestWithDeferralAfterCancellation_TC41840()
+        {
+            var numSharesGranted = 1000m;
+            var awardDate = DateTime.Today.AddYears(-6);
+            var deferralDate = DateTime.Today.AddMonths(-4);
+            var cancellationDate = awardDate.AddMonths(8);
+            var sharesToCancel = 75;
+
+            var award = AwardFactory.CreateRSU(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award.ReleaseDateAfterDeferral = deferralDate;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var cancellationPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load().NewCancellation();
+            cancellationPage.EnterCancellationDate(cancellationDate);
+            cancellationPage.Items[0].EnterCancel(sharesToCancel);
+            cancellationPage.CancellationActions.ProcessCancellations();
+
+            ProcessRsEventsPage.Load();
+            ProcessRsEventsPage.Process(award.AwardNumber, RsEventTypes.VestWithDeferral, awardDate, awardDate.AddMonths(15));
+
+            var cancellationsPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            Assert.That(cancellationsPage.Items, Has.One.Items);
+            Assert.That(cancellationsPage.Items.Single().DeleteCancellationEnabled, Is.False);
+        }
+
         [TestCase(41820, AwardType.RSA)]
         [TestCase(41830, AwardType.RSU)]
         [Category(TestCategory.Unstable)]
