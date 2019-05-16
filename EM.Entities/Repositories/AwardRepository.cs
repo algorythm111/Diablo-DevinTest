@@ -633,7 +633,7 @@ namespace EM.Entities.Repositories
                     cancelEntity.VESTDATE = c.VestDate;
                     cancelEntity.VESTASOFDATE = cancellation.VestingAsOfdate;
                     cancelEntity.CANCTRANSACTIONNUMBER = transactionNumber;
-                    cancelEntity.CANCELLATIONCOMMENT = null;
+                    cancelEntity.CANCELLATIONCOMMENT = "Manual Cancellation";
                     cancelEntity.SYSENTRYDATE = DateTime.Now;
 
                     context.EMS_OPTION_CANCELLATIONS.Add(cancelEntity);
@@ -904,7 +904,7 @@ namespace EM.Entities.Repositories
                     cancelEntity.VESTDATE = c.VestDate;
                     cancelEntity.VESTASOFDATE = cancellation.VestingAsOfdate;
                     cancelEntity.CANCTRANSACTIONNUMBER = transactionNumber;
-                    cancelEntity.CANCELLATIONCOMMENT = null;
+                    cancelEntity.CANCELLATIONCOMMENT = "Manual Cancellation";
                     cancelEntity.SYSENTRYDATE = DateTime.Now;
 
                     context.EMS_RS_AWARD_CANCELLATIONS.Add(cancelEntity);
@@ -3783,10 +3783,6 @@ namespace EM.Entities.Repositories
                 var currentCancelIds = model.Cancellations.Select(x => (decimal)x.Id).ToList();
                 if (currentCancelIds.Any())
                 {
-                    var deadCancels =
-                        context.EMS_OPTION_CANCELLATIONS.Where(
-                            x => !currentCancelIds.Contains(x.TRANSACTIONID) && x.GRANTID == model.Id);
-                    context.EMS_OPTION_CANCELLATIONS.RemoveRange(deadCancels);
                     var existingCancels =
                         context.EMS_OPTION_CANCELLATIONS.Where(
                             x => currentCancelIds.Contains(x.TRANSACTIONID) && x.GRANTID == model.Id).ToList();
@@ -3806,6 +3802,11 @@ namespace EM.Entities.Repositories
                     }
                     context.SaveChanges();
                 }
+
+                var deadCancels =
+                    context.EMS_OPTION_CANCELLATIONS.Where(
+                        x => !currentCancelIds.Contains(x.TRANSACTIONID) && x.GRANTID == model.Id).ToList();
+                context.EMS_OPTION_CANCELLATIONS.RemoveRange(deadCancels);
 
                 // save overrides
                 if (!createNew)
