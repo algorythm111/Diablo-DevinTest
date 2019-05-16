@@ -928,6 +928,46 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(new[] { sharesToCancel }));
         }
 
+        [Test]
+        public void CancellationAfterDeletingVestWithDeferral_TC41839()
+        {
+            var numSharesGranted = 1000m;
+            var awardDate = DateTime.Today.AddYears(-6);
+            var deferralDate = DateTime.Today.AddMonths(-4);
+            var cancellationDate = awardDate.AddMonths(1);
+            var sharesToCancel = 100;
+
+            var award = AwardFactory.CreateRSU(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award.ReleaseDateAfterDeferral = deferralDate;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            ProcessRsEventsPage.Load();
+            ProcessRsEventsPage.Process(award.AwardNumber, RsEventTypes.VestWithDeferral, awardDate, awardDate.AddMonths(15));
+
+            var cancellationPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load().NewCancellation();
+            cancellationPage.EnterCancellationDate(cancellationDate);
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled), Is.EqualTo(new[] { false, true, true, true }));
+
+            cancellationPage.Items[1].EnterCancel(sharesToCancel);
+            var cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(new[] { sharesToCancel }));
+
+            EquityTransactionsList.Load();
+            EquityTransactionsList.FilterByGrantNumber(award.AwardNumber);
+            EquityTransactionsList.Grid.SelectAll();
+            EquityTransactionsList.Actions.DeleteSelectedAndConfirm();
+
+            cancellationPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load().NewCancellation();
+            cancellationPage.EnterCancellationDate(cancellationDate);
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled), Is.EqualTo(new[] { true, true, true, true }));
+
+            cancellationPage.Items[0].EnterCancel(sharesToCancel);
+            cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(new[] { sharesToCancel, sharesToCancel }));
+        }
+
         [TestCase(41820, AwardType.RSA)]
         [TestCase(41830, AwardType.RSU)]
         [Category(TestCategory.Unstable)]
