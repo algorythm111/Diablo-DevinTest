@@ -900,6 +900,72 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(transactionList.Grid.GetColumnOfDecimals(EquityTransactionsList.Column.EventShares).Sum(), Is.EqualTo(numSharesGranted - sharesToCancel));
         }
 
+        [TestCase(41820, AwardType.RSA)]
+        [TestCase(41830, AwardType.RSU)]
+        [Category(TestCategory.Unstable)]
+        public void AccelerationAfterCancellation(int tc, AwardType awardType)
+        {
+            var numSharesGranted = 1000m;
+            var numSharesPerTranche = numSharesGranted / 4;
+            var cancellationPercentage = 25;
+            var numSharesToCancelPerTranche = Math.Round(numSharesPerTranche * cancellationPercentage / 100, MidpointRounding.AwayFromZero);
+            var awardDate = DateTime.Today.AddMonths(-15);
+            var cancellationDate = awardDate.AddMonths(10);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, TestData.VestingTemplateId.FourYear25, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease, awardDate, DateTime.Today);
+
+            var cancellationPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load().NewCancellation();
+            cancellationPage.ApplyPercentage(cancellationDate, cancellationDate, cancellationPercentage);
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled),
+                Is.EqualTo(new[] { false, true, true, true }));
+            Assert.That(cancellationPage.Items.Select(x => x.Cancel),
+                Is.EqualTo(new[] { 0, numSharesToCancelPerTranche, numSharesToCancelPerTranche, numSharesToCancelPerTranche }));
+
+            var cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled),
+                Is.EqualTo(new[] { numSharesToCancelPerTranche, numSharesToCancelPerTranche, numSharesToCancelPerTranche }));
+
+            var vestingSchedulePage = new GrantDetailsVestingSchedule(Driver, awardType, award.Id, SecuredPage).Load();
+            var newVestingScheduleModal = vestingSchedulePage.MaintenanceActions.NewVestingSchedule();
+            newVestingScheduleModal.EnterDate(awardDate.AddMonths(11));
+            var alert = newVestingScheduleModal.SaveExpectingError();
+            Assert.That(alert.MessageText, Does.Contain("The system has detected a vest tranche is processed on or after the new As Of Date"));
+
+            newVestingScheduleModal = vestingSchedulePage.MaintenanceActions.NewVestingSchedule();
+            newVestingScheduleModal.EnterDate(awardDate.AddMonths(13));
+            newVestingScheduleModal.Save();
+
+            var modifyVestingScheduleModal = vestingSchedulePage.MaintenanceActions.ModifyVestingSchedule();
+            modifyVestingScheduleModal.Segments[2].EnterShares(1);
+            modifyVestingScheduleModal.Segments[1].EnterShares(numSharesGranted - numSharesPerTranche - 2);
+            Assert.That(modifyVestingScheduleModal.Segments[3].SharesAsDecimal, Is.EqualTo(1));
+            modifyVestingScheduleModal.Save();
+
+            cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled),
+                Is.EqualTo(new[] { false, true, false, false }));
+            Assert.That(cancellationPage.Items.Select(x => x.Cancelled),
+                Is.EqualTo(new[] { 0, numSharesToCancelPerTranche, numSharesToCancelPerTranche, numSharesToCancelPerTranche }));
+            Assert.That(cancellationPage.Items.Select(x => x.Unvested),
+                Is.EqualTo(new[] { 0, numSharesGranted - numSharesPerTranche - numSharesToCancelPerTranche - 2, 1 - numSharesToCancelPerTranche, 1 - numSharesToCancelPerTranche }));
+
+            cancellationsPage = GrantDetailsTabBar.OpenCancellations();
+            cancellationsPage.Items[2].DeleteCancellation();
+            cancellationsPage.Actions.Save();
+
+            cancellationPage = cancellationsPage.NewCancellation();
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled),
+                Is.EqualTo(new[] { false, true, false, true }));
+
+            cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, 25);
+            cancellationPage.CancellationActions.ProcessCancellations();
+        }
+
         public enum SharesVestedAtCancellation
         {
             None,
