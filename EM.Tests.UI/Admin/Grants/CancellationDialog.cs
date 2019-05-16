@@ -23,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using EM.Tests.Core;
+using EM.Tests.Core.Enums;
 using EM.Tests.Core.Extensions;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
@@ -964,6 +965,51 @@ namespace EM.Tests.UI.Admin.Grants
 
             cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, 25);
             cancellationPage.CancellationActions.ProcessCancellations();
+        }
+
+        [TestCase(41821, AwardType.RSA)]
+        [TestCase(41831, AwardType.RSU)]
+        public void CancellationAfterTermination(int tc, AwardType awardType)
+        {
+            int numSharesGranted = 1000;
+            var awardDate = DateTime.Today.AddMonths(-30);
+            var terminationDate = awardDate.AddMonths(14);
+            var cancellationDate = awardDate.AddMonths(16);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.FourYear25, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+            award.SetTerminationOverride(TerminationType.Voluntary, TerminationAction.Forfeit, TerminationExercisePeriod.Days, 0);
+            ApiClient.UpdateAward(award);
+
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease, awardDate, awardDate.AddMonths(18));
+
+            var participantDetailsProfile = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
+            participantDetailsProfile.Load().Terminate(terminationDate, TermReason.Voluntary);
+
+            var cancellationPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load().NewCancellation();
+            cancellationPage.EnterCancellationDate(cancellationDate);
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled), Has.All.False);
+            Assert.That(cancellationPage.Items.Select(x => x.Cancelled), Is.EqualTo(new[] { 0, numSharesGranted / 4, numSharesGranted / 4, numSharesGranted / 4 }));
+
+            var statusHistoryDialog = participantDetailsProfile.Load().OpenStatusHistory();
+            statusHistoryDialog.Items.Last().Delete();
+            statusHistoryDialog.Save();
+
+            cancellationPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load().NewCancellation();
+            cancellationPage.EnterCancellationDate(cancellationDate);
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled), Is.EqualTo(new[] { false, true, true, true }));
+
+            cancellationPage.Items[1].EnterCancel(100);
+            cancellationPage.Items[2].EnterCancel(100);
+            cancellationPage.Items[3].EnterCancel(100);
+            var cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(new[] { 100, 100, 100 }));
         }
 
         public enum SharesVestedAtCancellation
