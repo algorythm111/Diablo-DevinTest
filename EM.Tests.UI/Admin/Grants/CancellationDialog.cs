@@ -1108,6 +1108,46 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(new[] { 100, 100, 100 }));
         }
 
+        [TestCase(41855, AwardType.PSUM)]
+        [TestCase(41856, AwardType.PSSM)]
+        public void CancellationBeforeMultiplierVesting(int tc, AwardType awardType)
+        {
+            var numSharesGranted = 1000m;
+            var awardDate = DateTime.Today.AddMonths(-30);
+            var cancellationDate = awardDate.AddMonths(1);
+            var cancellationPercentage = 10;
+            var numSharesPerTranche = numSharesGranted / 4;
+            var performanceFactor = 70;
+            var expectedBankedSharesPerCycle = Math.Round(numSharesPerTranche * (100 - cancellationPercentage) * performanceFactor / 10000m, MidpointRounding.AwayFromZero);
+            var expectedCancelledSharesPerCycle = Math.Round(numSharesPerTranche * (100 - cancellationPercentage) / 100m, MidpointRounding.AwayFromZero) - expectedBankedSharesPerCycle;
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan,
+                TestData.VestingTemplateId.FourYear25, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var cancellationPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load().NewCancellation();
+            cancellationPage.ApplyPercentage(cancellationDate, cancellationDate, cancellationPercentage);
+            var cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled),
+                Has.Exactly(4).Items.And.All.EqualTo(numSharesPerTranche * cancellationPercentage / 100m));
+
+            var awardProfilePage = GrantDetailsTabBar.OpenProfile();
+            Assert.That(awardProfilePage.CancelledSharesAsDecimal, Is.EqualTo(numSharesGranted * cancellationPercentage / 100m));
+            Assert.That(awardProfilePage.VestedBalanceAsDecimal, Is.EqualTo(numSharesGranted * (100 - cancellationPercentage) / 100m / 2));
+            Assert.That(awardProfilePage.OutstandingSharesAsDecimal, Is.EqualTo(numSharesGranted * (100 - cancellationPercentage) / 100m / 2));
+
+            ProcessPerformanceEvents.Load().VestWithReleaseMultiplier(award.AwardNumber, performanceFactor, awardDate, DateTime.Today);
+
+            var awardPerformancePage = new GrantDetailsPerformance(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            Assert.That(awardPerformancePage.ActualSharesEarnedAsDecimal, Is.EqualTo(expectedBankedSharesPerCycle * 2));
+            Assert.That(awardPerformancePage.CycleSegmentRows.Select(r => r.CycleSharesCancelled),
+                Is.EqualTo(new[] { expectedCancelledSharesPerCycle, expectedCancelledSharesPerCycle, 0, 0 }));
+            Assert.That(awardPerformancePage.CycleSegmentRows.Select(r => r.BankedSharesForCycle),
+                Is.EqualTo(new[] { expectedBankedSharesPerCycle, expectedBankedSharesPerCycle, 0, 0 }));
+        }
+
         public enum SharesVestedAtCancellation
         {
             None,
