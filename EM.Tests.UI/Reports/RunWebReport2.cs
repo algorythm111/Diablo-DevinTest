@@ -26,7 +26,7 @@ namespace EM.Tests.UI.Reports
 
             var equityHolder = FixtureEntityBin.EquityHolder.BusinessObject;
             var plan = FixtureEntityBin.Plan.BusinessObject;
-            var vestingTemplate = FixtureEntityBin.VestingTemplate.BusinessObject;
+            var vestingTemplate = FixtureEntityBin.VestingTemplateCliff.BusinessObject;
 
             var award = AwardFactory.CreateRSA(equityHolder.Id, plan.Id, vestingTemplate.Id, awardDate);
             award.AwardNumber = GetNextName();
@@ -95,7 +95,7 @@ namespace EM.Tests.UI.Reports
             var award = AwardFactory.CreateNQSO(
                 FixtureEntityBin.EquityHolder.BusinessObject.Id,
                 FixtureEntityBin.Plan.BusinessObject.Id,
-                FixtureEntityBin.VestingTemplate.BusinessObject.Id,
+                FixtureEntityBin.VestingTemplateCliff.BusinessObject.Id,
                 DateTime.Today.AddYears(-4));
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 

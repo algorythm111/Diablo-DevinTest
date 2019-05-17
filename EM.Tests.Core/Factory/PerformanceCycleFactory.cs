@@ -72,14 +72,24 @@ namespace EM.Tests.Core.Factory
             return cycleParameter;
         }
 
+        public static PerformanceCycleParameter CreatePerformanceCycleOneMonth(int planId, string planName, string name = null)
+        {
+            return CreatePerformanceCycleSingleMetricSingleSegment(planId, planName, 1, "Month(s)", name);
+        }
+
         public static PerformanceCycleParameter CreatePerformanceCycleOneMonth(StockIncentivePlan plan, string name = null)
         {
-            return CreatePerformanceCycleSingleMetricSingleSegment(plan.Id, plan.PlanName, 1, "Month(s)", name);
+            return CreatePerformanceCycleOneMonth(plan.Id, plan.PlanName, name);
+        }
+
+        public static PerformanceCycleParameter CreatePerformanceCycleOneYear(int planId, string planName, string name = null)
+        {
+            return CreatePerformanceCycleSingleMetricSingleSegment(planId, planName, 1, "Year(s)", name);
         }
 
         public static PerformanceCycleParameter CreatePerformanceCycleOneYear(StockIncentivePlan plan, string name = null)
         {
-            return CreatePerformanceCycleSingleMetricSingleSegment(plan.Id, plan.PlanName, 1, "Year(s)", name);
+            return CreatePerformanceCycleOneYear(plan.Id, plan.PlanName, name);
         }
 
         public static PerformanceCycleParameter CreatePerformanceCycleFourQuartersTwoMetrics(StockIncentivePlan plan, DateTime? cycleStartDate = null, string cycleScheduleName = null)

@@ -170,7 +170,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
-            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id, DateTime.Today.AddYears(-2));
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateCliff.BusinessObject.Id, DateTime.Today.AddYears(-2));
             award.AwardNumber = GetNextName();
             award.SharesGranted = 1000;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);

@@ -41,8 +41,13 @@ namespace EM.Tests.UI.TestBase
         public EquityHolderBin EquityHolder { get; }
         public SecurityBin Security { get; }
         public PlanBin Plan { get; }
-        public VestingTemplateBin VestingTemplate { get; }
-        public PerformanceCycleBin PerformanceCycle { get; }
+        public VestingTemplateBin VestingTemplateCliff { get; }
+        public VestingTemplateBin VestingTemplateOneMonth { get; }
+        public VestingTemplateBin VestingTemplateOneYear { get; }
+        public VestingTemplateBin VestingTemplateFourYear25 { get; }
+        public PerformanceCycleBin PerformanceCycleCliff { get; }
+        public PerformanceCycleBin PerformanceCycleOneMonth { get; }
+        public PerformanceCycleBin PerformanceCycleOneYear { get; }
         public IsoBin Iso { get; }
         public IsoExerciseBin IsoExercise { get; }
         public RsaBin Rsa { get; }
@@ -61,19 +66,33 @@ namespace EM.Tests.UI.TestBase
             EquityHolder = new EquityHolderBin(driver, securedPage, temporaryEntities, companyId);
             Security = new SecurityBin(driver, securedPage, temporaryEntities, companyId);
             Plan = new PlanBin(driver, securedPage, temporaryEntities, companyId, Security);
-            VestingTemplate = new VestingTemplateBin(driver, securedPage, temporaryEntities);
-            PerformanceCycle = new PerformanceCycleBin(driver, securedPage, temporaryEntities, Plan);
 
-            Iso = new IsoBin(driver, securedPage, temporaryEntities, EquityHolder, Plan, VestingTemplate);
+            VestingTemplateCliff = new VestingTemplateBin(driver, securedPage, temporaryEntities,
+                () => VestingTemplateFactory.CreateOneDay());
+            VestingTemplateOneMonth = new VestingTemplateBin(driver, securedPage, temporaryEntities,
+                () => VestingTemplateFactory.CreateOneMonth());
+            VestingTemplateOneYear = new VestingTemplateBin(driver, securedPage, temporaryEntities,
+                () => VestingTemplateFactory.CreateYears(100));
+            VestingTemplateFourYear25 = new VestingTemplateBin(driver, securedPage, temporaryEntities,
+                () => VestingTemplateFactory.CreateYears(25, 25, 25, 25));
+
+            PerformanceCycleCliff = new PerformanceCycleBin(driver, securedPage, temporaryEntities, Plan,
+                (planId, planName) => PerformanceCycleFactory.PerformanceCycle(planId, planName));
+            PerformanceCycleOneMonth = new PerformanceCycleBin(driver, securedPage, temporaryEntities, Plan,
+                (planId, planName) => PerformanceCycleFactory.CreatePerformanceCycleOneMonth(planId, planName));
+            PerformanceCycleOneYear = new PerformanceCycleBin(driver, securedPage, temporaryEntities, Plan,
+                (planId, planName) => PerformanceCycleFactory.CreatePerformanceCycleOneYear(planId, planName));
+
+            Iso = new IsoBin(driver, securedPage, temporaryEntities, EquityHolder, Plan, VestingTemplateCliff);
             IsoExercise = new IsoExerciseBin(driver, securedPage, temporaryEntities, Iso);
 
-            Rsa = new RsaBin(driver, securedPage, temporaryEntities, EquityHolder, Plan, VestingTemplate);
+            Rsa = new RsaBin(driver, securedPage, temporaryEntities, EquityHolder, Plan, VestingTemplateCliff);
             RsaRsEvent = new RsaRsEventBin(driver, securedPage, temporaryEntities, Rsa);
 
-            Rsu = new RsuBin(driver, securedPage, temporaryEntities, EquityHolder, Plan, VestingTemplate);
+            Rsu = new RsuBin(driver, securedPage, temporaryEntities, EquityHolder, Plan, VestingTemplateCliff);
             RsuRsEvent = new RsuRsEventBin(driver, securedPage, temporaryEntities, Rsu);
 
-            Pssm = new PssmBin(driver, securedPage, temporaryEntities, EquityHolder, Plan, VestingTemplate);
+            Pssm = new PssmBin(driver, securedPage, temporaryEntities, EquityHolder, Plan, VestingTemplateCliff);
             PssmEvent = new PssmEventBin(driver, securedPage, temporaryEntities, Pssm);
 
             Warrant = new WarrantBin(driver, securedPage, temporaryEntities, EquityHolder, Security);
@@ -239,18 +258,27 @@ namespace EM.Tests.UI.TestBase
         {
             public VestingTemplate BusinessObject => lazyBusinessObject.Value;
 
+            public int Id => BusinessObject.Id;
+            public string ScheduleName => BusinessObject.ScheduleName;
+
             private Lazy<VestingTemplate> lazyBusinessObject;
-            private Lazy<VestingTemplateDetails> laztVestingTemplateDetails;
+            private Lazy<VestingTemplateDetails> lazyVestingTemplateDetails;
+
             public VestingTemplateBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities)
+                : this(driver, securedPage, temporaryEntities, () => VestingTemplateFactory.CreateOneDay())
+            {
+            }
+
+            public VestingTemplateBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, Func<VestingTemplate> vestingTemplateCreator)
             {
                 lazyBusinessObject = new Lazy<VestingTemplate>(() =>
                 {
-                    var vestingTemplate = VestingTemplateFactory.CreateOneDay();
+                    var vestingTemplate = vestingTemplateCreator();
                     vestingTemplate.Id = temporaryEntities.CreateVestingTemplate(vestingTemplate);
                     return vestingTemplate;
                 });
 
-                laztVestingTemplateDetails = new Lazy<VestingTemplateDetails>(() =>
+                lazyVestingTemplateDetails = new Lazy<VestingTemplateDetails>(() =>
                     new VestingTemplateDetails(driver, securedPage, BusinessObject.Id.ToString()));
             }
         }
@@ -259,14 +287,24 @@ namespace EM.Tests.UI.TestBase
         {
             public PerformanceCycleParameter BusinessObject => lazyBusinessObject.Value;
 
+            public int Id => BusinessObject.Id;
+            public string CycleScheduleName => BusinessObject.CycleScheduleName;
+
             private Lazy<PerformanceCycleParameter> lazyBusinessObject;
             private Lazy<PerformanceCyclesDetails> lazyPerformanceCyclesDetails;
 
             public PerformanceCycleBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, PlanBin planBin)
+                : this(driver, securedPage, temporaryEntities, planBin,
+                (planId, planName) => PerformanceCycleFactory.PerformanceCycle(planId, planName))
+            {
+            }
+
+            public PerformanceCycleBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, PlanBin planBin, Func<int, string, PerformanceCycleParameter> performanceCycleCreator)
             {
                 lazyBusinessObject = new Lazy<PerformanceCycleParameter>(() =>
                 {
-                    var cycle = PerformanceCycleFactory.PerformanceCycle(planBin.BusinessObject.Id, planBin.BusinessObject.PlanName);
+                    var cycle = performanceCycleCreator(planBin.BusinessObject.Id, planBin.BusinessObject.PlanName);
+                    PerformanceCycleFactory.PerformanceCycle(planBin.BusinessObject.Id, planBin.BusinessObject.PlanName);
                     cycle.Id = temporaryEntities.CreatePerformanceCycleParameter(cycle);
                     return cycle;
                 });

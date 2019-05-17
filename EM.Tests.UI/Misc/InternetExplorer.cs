@@ -28,7 +28,7 @@ namespace EM.Tests.UI.Misc
         {
             var awardDate = DateTime.Today;
             var planName = FixtureEntityBin.Plan.BusinessObject.PlanName;
-            var vestingTemplateName = FixtureEntityBin.VestingTemplate.BusinessObject.ScheduleName;
+            var vestingTemplateName = FixtureEntityBin.VestingTemplateCliff.BusinessObject.ScheduleName;
             var sharesGranted = 100;
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);

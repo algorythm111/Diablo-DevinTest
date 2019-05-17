@@ -185,8 +185,8 @@ namespace EM.Tests.UI.Reports
             var reportResponseFormat = ReportResponseFormat.Csv;
             var equityHolderId = FixtureEntityBin.EquityHolder.BusinessObject.Id;
             int planId = FixtureEntityBin.Plan.BusinessObject.Id;
-            int vestingTemplateId = FixtureEntityBin.VestingTemplate.BusinessObject.Id;
-            int cycleId = FixtureEntityBin.PerformanceCycle.BusinessObject.Id;
+            int vestingTemplateId = FixtureEntityBin.VestingTemplateCliff.BusinessObject.Id;
+            int cycleId = FixtureEntityBin.PerformanceCycleCliff.BusinessObject.Id;
 
             var award = AwardFactory.CreateAward(awardType, equityHolderId, planId, vestingTemplateId, cycleId);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
@@ -312,15 +312,15 @@ namespace EM.Tests.UI.Reports
             equityHolderActive.Id = TestTemporaryEntities.CreateEquityHolder(equityHolderActive);
             equityHolderLeave.Id = TestTemporaryEntities.CreateEquityHolder(equityHolderLeave);
 
-            var awardActive = AwardFactory.CreateNQSO(equityHolderActive.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id, equityHolderActive.AsOfDate.AddMonths(1));
+            var awardActive = AwardFactory.CreateNQSO(equityHolderActive.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplateCliff.BusinessObject.Id, equityHolderActive.AsOfDate.AddMonths(1));
             awardActive.AwardNumber = GetNextName();
             awardActive = TestTemporaryEntities.CreateAndGetAward(awardActive, true);
 
-            var awardTerminated = AwardFactory.CreateNQSO(equityHolderTerminated.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id, equityHolderTerminated.AsOfDate.AddMonths(1));
+            var awardTerminated = AwardFactory.CreateNQSO(equityHolderTerminated.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplateCliff.BusinessObject.Id, equityHolderTerminated.AsOfDate.AddMonths(1));
             awardTerminated.AwardNumber = GetNextName();
             awardTerminated = TestTemporaryEntities.CreateAndGetAward(awardTerminated, true);
 
-            var awardLeave = AwardFactory.CreateNQSO(equityHolderLeave.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id, equityHolderLeave.AsOfDate.AddMonths(1));
+            var awardLeave = AwardFactory.CreateNQSO(equityHolderLeave.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplateCliff.BusinessObject.Id, equityHolderLeave.AsOfDate.AddMonths(1));
             awardLeave.AwardNumber = GetNextName();
             awardLeave = TestTemporaryEntities.CreateAndGetAward(awardLeave, true);
 
@@ -346,7 +346,7 @@ namespace EM.Tests.UI.Reports
             FixtureEntityBin.IsoExercise.BusinessObject.GetType();
             FixtureEntityBin.RsuRsEvent.BusinessObject.GetType();
 
-            var award = AwardFactory.CreateISO(FixtureEntityBin.EquityHolder.BusinessObject.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id);
+            var award = AwardFactory.CreateISO(FixtureEntityBin.EquityHolder.BusinessObject.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplateCliff.BusinessObject.Id);
             award = TestTemporaryEntities.CreateAndGetAward(award);
 
             var page = ReportsManager.Load(report);

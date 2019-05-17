@@ -63,7 +63,7 @@ namespace EM.Tests.UI.Admin.Communications
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create Award
-            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id, awardDate: date);
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateCliff.BusinessObject.Id, awardDate: date);
             award.AwardNumber = GetNextName();
             award.GrantPackageCode = grantPackageCode;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
@@ -113,7 +113,7 @@ namespace EM.Tests.UI.Admin.Communications
             var account = TestTemporaryEntities.CreatePortalUser(equityHolder);
 
             // Create Award
-            var award = AwardFactory.CreateNQSO(equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id, awardDate: DateTime.Today);
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplateCliff.BusinessObject.Id, awardDate: DateTime.Today);
             award.AwardNumber = GetNextName();
             award.GrantPackageCode = grantPackageCode;
             award.GrantActionSetup = GrantActionSetup.Acknowledgement;

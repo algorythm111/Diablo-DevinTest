@@ -174,7 +174,7 @@ namespace EM.Tests.UI.Admin.Status
             var equityHolder = FixtureEntityBin.EquityHolder.BusinessObject;
             var plan = ApiClient.GetPlan(FixtureEntityBin.Plan.BusinessObject.Id);
 
-            var award = AwardFactory.CreatePSSM(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id, DateTime.Today.AddMonths(-2));
+            var award = AwardFactory.CreatePSSM(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateCliff.BusinessObject.Id, DateTime.Today.AddMonths(-2));
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 

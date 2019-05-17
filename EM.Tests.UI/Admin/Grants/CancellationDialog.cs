@@ -874,7 +874,7 @@ namespace EM.Tests.UI.Admin.Grants
             cancellationPage.EnterCancellationDate(cancellationDate);
             Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled), Has.All.False);
 
-            cancellationPage.EnterCancellationDate(awardDate);
+            cancellationPage.EnterCancellationDate(awardDate.AddMonths(1));
             cancellationPage.Items[0].EnterCancel(sharesToCancel);
             cancellationPage.CancellationActions.ProcessCancellations();
 

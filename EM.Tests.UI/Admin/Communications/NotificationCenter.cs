@@ -173,7 +173,7 @@ namespace EM.Tests.UI.Admin.Communications
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create an award
-            var award = AwardFactory.CreateNQSO(equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id);
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplateCliff.BusinessObject.Id);
             award.AwardNumber = GetNextName();
             award.GrantPrice = 2;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);

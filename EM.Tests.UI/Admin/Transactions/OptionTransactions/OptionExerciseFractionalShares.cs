@@ -310,64 +310,6 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             Assert.That(transactionPage.SurrenderedShares, Is.EqualTo(sharesToSurrender).Within(threeDigitsPrecision));
         }
 
-        [TestCase(AwardType.NQSO)]
-        [TestCase(AwardType.PNQ)]
-        public void SellToCoverFractionalShares(AwardType awardType)
-        {
-            var sharesGranted = StaticRandom.GetDecimal(50, 100);
-            var sharesToExercise = StaticRandom.GetDecimal(30, sharesGranted);
-            var fmv = 33;
-
-            // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.AddAllAllowedPaymentAndShareElectionMethods();
-            plan.Id = TestTemporaryEntities.CreatePlan(plan);
-
-            var planEntity = Db.Database.BS__EMS_STOCK_OPTION_PLANS.Single(p => p.STOCKOPTIONPLANID == plan.Id);
-            planEntity.SHAREPRECISION = 8;
-            Db.Database.SaveChanges();
-
-            // Create a participant
-            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
-            equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
-
-            // Create a grant with a fractional number of shares, all vested 
-            var grant = (IStockOption)AwardFactory.CreateAward(
-                awardType, equityHolder.Id, TestData.PlanId.OptionPlan,
-                TestData.VestingTemplateId.OneMonth, TestData.PerformanceCycleId.OneMonthCycle,
-                DateTime.Today.AddMonths(-2));
-            grant.AwardNumber = GetNextName();
-            grant.SetSharesGranted(sharesGranted);
-            grant.GrantPrice = 5;
-            grant = TestTemporaryEntities.CreateAndGetAward(grant, true);
-
-            // Process vesting for PNQ
-            if (awardType == AwardType.PNQ)
-            {
-                ProcessPerformanceEvents.Load().PerformanceBanking(grant.AwardNumber, 100);
-                ProcessPerformanceEvents.Load().PerformanceNqVesting(grant.AwardNumber);
-            }
-
-            // Exercise a fractional number of shares
-            NewOptionExercisePage.Load();
-            NewOptionExercisePage.SetParticipant(equityHolder.EquityHolderCode);
-            NewOptionExercisePage.SelectGrant(grant.AwardNumber);
-            NewOptionExercisePage.SelectExerciseMode(ExerciseStatus.Modeled);
-            NewOptionExercisePage.SelectGrantPricePaymentMethod(AwardPaymentMethod.SellToCover);
-            NewOptionExercisePage.SelectTaxesDuePaymentMethod(TaxPaymentMethod.SellToCover);
-            NewOptionExercisePage.EnterExerciseDate(DateTime.Today);
-            NewOptionExercisePage.EnterSharesToExercise(sharesToExercise);
-            NewOptionExercisePage.EnterFmvForExerciseDate(fmv);
-            NewOptionExercisePage.EnterSalePrice(fmv);
-            var transactionPage = NewOptionExercisePage.SaveExercise();
-
-            // Check fields in the exercise details
-            var expectedSharesSold = transactionPage.TotalGrantPriceAsDecimal / fmv;
-            var sharesSold = transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Shares Sold").ShareValueAsDecimal;
-            Assert.That(sharesSold, Is.EqualTo(expectedSharesSold).Within(1));
-            Assume.That(sharesSold, Is.EqualTo(expectedSharesSold), "Fractional Shares");
-        }
-
         [Test]
         public void FractionalDisqualifyingDisposition()
         {

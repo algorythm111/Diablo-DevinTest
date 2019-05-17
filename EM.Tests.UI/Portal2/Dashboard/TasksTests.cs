@@ -52,7 +52,7 @@ namespace EM.Tests.UI.Portal2.Dashboard
             // You have not accepted Grant No. | Accept
 
             var plan = TestEntity.Plan.BusinessObject;
-            var vestingSchedule = TestEntity.VestingTemplate.BusinessObject;
+            var vestingSchedule = TestEntity.VestingTemplateCliff.BusinessObject;
             var grantPackageCode = TestEntity.GrantPackageCode.BusinessObject;
 
             var award = AwardFactory.CreateISO(EquityHolder.Id, plan.Id, vestingSchedule.Id);

@@ -37,7 +37,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             CompanyGeneral.EnterParticipantUDFs(participantCodeNames);
             CompanyGeneral.Actions.Save();
 
-            var award = AwardFactory.CreateNQSO(FixtureEntityBin.EquityHolder.BusinessObject.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplate.BusinessObject.Id, DateTime.Today);
+            var award = AwardFactory.CreateNQSO(FixtureEntityBin.EquityHolder.BusinessObject.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplateCliff.BusinessObject.Id, DateTime.Today);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
