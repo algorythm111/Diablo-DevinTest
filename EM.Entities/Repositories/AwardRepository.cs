@@ -284,7 +284,7 @@ namespace EM.Entities.Repositories
                 
                 if (entity != null)
                 {
-                    entity.DATEPERFORMANCEFACTORAPPLIED = vestingSegment.DatePerformanceFactorApplied?.Add(DateTime.Now.TimeOfDay);
+                    entity.DATEPERFORMANCEFACTORAPPLIED = vestingSegment.DatePerformanceFactorApplied?.Date;
                     entity.LASTMODUSERID = userId;
                     entity.LASTMODDATETIME = DateTime.Now;
                 }
@@ -4967,7 +4967,7 @@ namespace EM.Entities.Repositories
                             stockOption.PerformanceCycleSegments.ForEach(segment =>
                             {
                                 segment.VestDate = schedule.VestingSegments.Max(a => a.VestDate);
-                                segment.AccountingEffectiveDate = schedule.VestingSegments.Max(a => a.DatePerformanceFactorApplied);
+                                segment.AccountingEffectiveDate = schedule.VestingSegments.Max(a => a.DatePerformanceFactorApplied?.Date);
                             });
                         }
                     }
@@ -5806,9 +5806,9 @@ namespace EM.Entities.Repositories
                                         .FirstOrDefault();
                                 segment.AccountingEffectiveDate = performanceRestrictedAward.PerformanceAwardType ==
                                                                        PerformanceAwardType.Banking
-                                    ? schedule.VestingSegments.Max(a => a.DatePerformanceFactorApplied)
+                                    ? schedule.VestingSegments.Max(a => a.DatePerformanceFactorApplied?.Date)
                                     : schedule.VestingSegments.Where(a => a.VestDate == segment.CycleEndDate)
-                                        .Select(a => a.DatePerformanceFactorApplied)
+                                        .Select(a => a.DatePerformanceFactorApplied?.Date)
                                         .FirstOrDefault();
                             });
                         }

@@ -29,7 +29,7 @@
             if (vm.pcs.accountingEffectiveDate && vm.pcs.vestDate > vm.pcs.accountingEffectiveDate) {
                 alert = {
                     type: 'danger',
-                    message: 'Accounting Effective Date should be greater than or equal to Vest Date. The Vest Date is ' + vm.pcs.vestDate.toLocaleDateString() + '.'
+                    message: 'Accounting Effective Date should be greater than or equal to Vest Date. The Vest Date is ' + vm.pcs.vestDate.toLocaleDateString() +  '.'
             };
                 modalAlertService.addNewAlert(alert);
                 return;
