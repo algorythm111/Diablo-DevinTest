@@ -76,22 +76,26 @@ namespace EM.Tests.UI.Settings.Accounting
         public void FiscalPeriodSearchFieldsTest_TC18043()
         {
             FiscalPeriodSetup.Reload();
+
             var expectedResult = "Month2";
             FiscalPeriodSetup.Grid.FilterBy(FiscalPeriodSetup.Column.Code, expectedResult);
             var actualResult = FiscalPeriodSetup.Grid.GetEditableGridCellValue(0, FiscalPeriodSetup.Column.Code);
-            Assert.True("Month2".ToLower() == actualResult.ToLower(), $"Expected Result = {expectedResult}, Actual Result = {actualResult}");
+            Assert.That(actualResult, Is.EqualTo(expectedResult).IgnoreCase);
+
             expectedResult = "07/01/2013";
             FiscalPeriodSetup.Grid.FilterBy(FiscalPeriodSetup.Column.StartDate, expectedResult, "");
             actualResult = FiscalPeriodSetup.Grid.GetEditableGridCellValue(0, FiscalPeriodSetup.Column.StartDate);
-            Assert.True(expectedResult == actualResult, $"Expected Result = {expectedResult}, Actual Result = {actualResult}");
+            Assert.That(actualResult, Is.EqualTo(expectedResult));
+
             expectedResult = "06/30/2014";
             FiscalPeriodSetup.Grid.FilterBy(FiscalPeriodSetup.Column.EndDate, expectedResult, "");
             actualResult = FiscalPeriodSetup.Grid.GetEditableGridCellValue(0, FiscalPeriodSetup.Column.EndDate);
-            Assert.True(expectedResult == actualResult, $"Expected Result = {expectedResult}, Actual Result = {actualResult}");
+            Assert.That(actualResult, Is.EqualTo(expectedResult));
+
             expectedResult = "Monthly";
             FiscalPeriodSetup.Grid.FilterBy(FiscalPeriodSetup.Column.Period, expectedResult);
             actualResult = FiscalPeriodSetup.Grid.GetEditableGridCellValue(0, FiscalPeriodSetup.Column.Period);
-            Assert.True(expectedResult.ToLower() == actualResult.ToLower(), $"Expected Result = {expectedResult}, Actual Result = {actualResult}");
+            Assert.That(actualResult, Is.EqualTo(expectedResult).IgnoreCase);
         }
 
         [Priority(4)]
