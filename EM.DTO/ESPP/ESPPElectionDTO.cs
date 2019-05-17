@@ -28,5 +28,6 @@ namespace EM.DTO.ESPP
         public string PurchasePeriodNumber { get; set; }
         public int PurchasePeriodId { get; set; }
         public string historyDeleted { get; set; }
+        public bool canDelete { get; set; }
     }
 }

@@ -38,6 +38,7 @@ namespace EM.BusinessLogic.ESPP
         public decimal? RolloverAmount { get; set; }
         public decimal? RefundAmount { get; set; }
         public string historyDeleted { get; set; }
+        public bool canDelete { get; set; }
         public ElectionContributionMethod RolloverContributionMethod { get; set; }
         public ISaveResult AddMidCycleElection(int companyId, int offeringPeriodId, int enrollmentId, int userId, int sessionId,
             IESPPOfferingPeriodsRepository repo, IESPPValidationRepository validationRepo, bool isDateChanged, string type)

@@ -3724,6 +3724,68 @@ namespace EM.Entities.Repositories
             }
             return enrollmentPeriods;
         }
+
+        private ESPPEnrollmentPeriod QueryEnrollmentPeriodById(int companyId, int enrollmentPeriodId)
+        {
+            var predicate = PredicateBuilder.True<ESPP_ENROLLMENT_PERIOD>();
+            predicate = predicate.And(x => x.ENROLLMENTPERIODID == enrollmentPeriodId );
+
+            ReadyState();
+            var period = new ESPPEnrollmentPeriod();
+            var entities =
+                context.ESPP_ENROLLMENT_PERIODS.AsExpandable().Where(predicate).Select(x => new
+                {
+                    Id = x.ENROLLMENTPERIODID,
+                    Prefix = x.PREFIX,
+                    Description = x.DESCRIPTION,
+                    EnrollmentBeginDate = x.ENROLLMENTBEGINDATE,
+                    EnrollmentEndDate = x.ENROLLMENTENDDATE,
+                    EnrollmentNumber = x.ENROLLMENTNUMBER,
+                    CloseDayCutOffTime = x.LASTDAYTIME,
+                    PurchasePeriodId = x.PURCHASEPERIODID,
+                    OfferingPeriodId = x.OFFERINGPERIODID,
+                    DateFormat = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 25 && lv.VALUE == "DATE").Max(lv => lv.DESCRIPTION)
+                });
+
+            foreach (var entity in entities)
+            {
+                
+                period.Id = entity.Id.ToInt();
+                period.Prefix = entity.Prefix;
+                period.Description = entity.Description;
+                period.BeginDate = entity.EnrollmentBeginDate;
+                period.EndDate = entity.EnrollmentEndDate.Date;
+                period.EnrollmentNumber = entity.EnrollmentNumber.ToDecimal();
+                period.CloseDayCutOffTime = entity.CloseDayCutOffTime;
+                DateFormatEnum DateFormat = DateFormatTranslator.TranslateDateFormat(entity.DateFormat);
+                if (entity.PurchasePeriodId != null)
+                {
+                    var purchasePeriodEntity = context.ESPP_PURCHASE_PERIODS.Where(y => y.PURCHASEPERIODID == entity.PurchasePeriodId).Select(z => new
+                    {
+                        ppNumber = z.PURCHASEPERIODNUM,
+                        BeginDate = z.PERIODBEGINDATE,
+                        EndDate = z.PERIODENDDATE
+                    }).FirstOrDefault();
+                    if (purchasePeriodEntity != null)
+                    {
+                        period.AppliesToPurchasePeriod = purchasePeriodEntity.ppNumber + " (" +
+                            purchasePeriodEntity.BeginDate.Value.Date.ToString(DateFormat.GetDescription().ToLower().Replace("mm", "MM")) + " - " +
+                            purchasePeriodEntity.EndDate.Value.Date.ToString(DateFormat.GetDescription().ToLower().Replace("mm", "MM")) + ")";
+                    }
+
+                    period.PurchasePeriodId = entity.PurchasePeriodId?.ToInt();
+                }
+                else
+                {
+                    period.AppliesToPurchasePeriod = "Entire Offering Period";
+                }
+
+                period.OfferingPeriodId = entity.OfferingPeriodId.ToInt();                
+            }
+            return period;
+        }
+
+
         public List<ESPPElection> GetOfferingPeriodEnrollmentHistory(int companyId, int offeringPeriodId, int enrollmentId, int pageSize, int pageNum, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var elections = new List<ESPPElection>();
@@ -3848,6 +3910,7 @@ namespace EM.Entities.Repositories
                         WithdrawDate = x.WITHDRAWDATE,
                         FairMarketValueAtGrant = x.FMVATGRANT,
                         Status = x.ENROLLMENTSTATUS,
+                        //PayrollHistInitElection = context.ESPP_PAYROLL_ELECTION_HISTORY.Where(p => p.ENROLLMENTID == x.ENROLLMENTID && p.ASOFDATE >= x.ESPP_OFFERING_PERIO)
                         PayrollElections = context.ESPP_PAYROLL_ELECTIONS.Where(y => y.ENROLLMENTID == x.ENROLLMENTID).OrderBy(z => z.ASOFDATE).ThenBy(z => z.LASTMODDATETIME),                                         
                         EquityholderId = x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                         PlanId = x.ESPP_OFFERING_PERIOD.ESPPPLANID,
@@ -4002,9 +4065,25 @@ namespace EM.Entities.Repositories
                                         x.ASOFDATE == entity.EquityholderData.Max(y => y.ASOFDATE)).Max(x => x.STATUSCODE))
                     }
                 };
-                foreach (var electionEntity in entity.PayrollElections)
+                var enrollmentPeriod = new ESPPEnrollmentPeriod();
+                enrollmentPeriod = QueryEnrollmentPeriodById(companyId, entity.EnrollmentPeriodId.ToInt());
+                 foreach (var electionEntity in entity.PayrollElections)
                 {
                     var election = new ESPPElection();
+                    var intialElectionCount = 0;
+
+                    if (electionEntity.ASOFDATE >= enrollmentPeriod.BeginDate && electionEntity.ASOFDATE <= enrollmentPeriod.EndDate){
+                        intialElectionCount = context.Database.SqlQuery<int>("select count(*) from espp_payroll_election_history h where h.asofdate >= :enrollBeginDate and h.asofdate <= :enrollEndDate " +
+                                           "and h.isdeleted = 'N' and h.enrollmentid = :enrollmentId", enrollmentPeriod.BeginDate, enrollmentPeriod.EndDate, entity.Id.ToInt()).FirstOrDefault();
+
+                    }
+                  
+                    if (intialElectionCount == 1)
+                    {
+                        election.canDelete = false;
+                    }
+                    else { election.canDelete = true; }
+
                     election.ElectionDate = electionEntity.ASOFDATE;
                     election.ElectionAmount = electionEntity.ELECTIONAMT;
                     election.ElectionContributionMethod =

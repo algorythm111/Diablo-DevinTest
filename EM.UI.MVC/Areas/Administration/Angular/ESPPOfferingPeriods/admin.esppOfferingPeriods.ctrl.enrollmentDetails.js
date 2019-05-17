@@ -122,7 +122,6 @@
                     }
                     elections.forEach(function(election) {
                         var electiondate = new Date(election.electionDate);
-                        if (enrollmentEndDate < electiondate) {
                             election.electionType = "";
                             election.electionTypes.forEach(function(electionType) {
                                 election.electionType += electionType + ", ";
@@ -149,13 +148,13 @@
                             {
                                 election.refundAmount = "$" + election.refundAmount;
                                 election.payrollDeduction = null;
-                            }
-                                
-                            midcycleElections.push(election);
                         }
+                                                        
+                        midcycleElections.push(election);
                     });
 
                     // set this for list page
+                    
                     result.data = midcycleElections;
                     result.totalResults = midcycleElections.length;
                     vm.enrollment.status = status;
@@ -163,6 +162,10 @@
                     result.data = [];
                     result.totalResults = 0;
                 }
+
+                result.data.forEach(function (election){
+                    if (!election.canDelete) { election.isCheckboxRemoved = true; }
+                });
 
                 deferredValue.resolve(result);
 
