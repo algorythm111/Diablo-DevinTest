@@ -102,8 +102,6 @@ namespace EM.Tests.Core.WebApi
 
             loggingHandler = new LoggingHandler(httpClientHandler);
 
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls | SecurityProtocolType.Tls12;
-
             client = new HttpClient(loggingHandler)
             {
                 BaseAddress = new Uri(EnvironmentManager.Instance.BaseApiUrl),
