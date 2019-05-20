@@ -1148,6 +1148,111 @@ namespace EM.Tests.UI.Admin.Grants
                 Is.EqualTo(new[] { expectedBankedSharesPerCycle, expectedBankedSharesPerCycle, 0, 0 }));
         }
 
+        [TestCase(41853, AwardType.PSUB)]
+        [TestCase(41854, AwardType.PSSB)]
+        public void CancellationBeforeBanking(int tc, AwardType awardType)
+        {
+            var numSharesGranted = 1000m;
+            var awardDate = DateTime.Today.AddMonths(-30);
+            var cancellationDate = awardDate.AddMonths(1);
+            var cancellationPercentage = 30;
+            var numSharesPerTranche = numSharesGranted / 8;
+            var expectedSharesToCancelManually = numSharesGranted * cancellationPercentage / 100m;
+
+            var performanceFactors = new[] { 60, 115, 107, 85 };
+            var expectedBankedShares = new[]
+            {
+                new[]
+                {
+                    performanceFactors[0],
+                    performanceFactors[0],
+                    performanceFactors[1],
+                    performanceFactors[1]
+                },
+                new[]
+                {
+                    performanceFactors[2],
+                    performanceFactors[2],
+                    performanceFactors[3],
+                    performanceFactors[3]
+                }
+            }.Select(pfs => pfs.Select(pf => numSharesPerTranche + Math.Truncate(numSharesPerTranche * (pf - 100) / 100m)));
+
+            var expectedCancelledShares = expectedBankedShares.Select(pfs => pfs.Select(x => Math.Max(0, numSharesPerTranche - x)));
+            var expectedIncrementalShares = expectedBankedShares.Select(pfs => pfs.Select(x => Math.Max(0, x - numSharesPerTranche)));
+
+            var metrics = new[] { "Goal A", "Goal B", "Goal C", "Goal D" };
+            var performanceMetricSegments = Enumerable.Range(0, 4).Select(i =>
+                new PerformanceMetricSegment
+                {
+                    MetricNumber = i + 1,
+                    MetricName = metrics[i],
+                    PercentOfCycleSegmentShares = 25,
+                    MinimumPerformanceFactor = 10,
+                    MaximumPerformanceFactor = 500
+                }
+            ).ToList();
+
+            var performanceCycleSegments = new[] { 1, 2 }.Select(i =>
+                new PerformanceCycleSegment
+                {
+                    CycleNumber = i,
+                    Time = 6,
+                    Unit = "Month(s)",
+                    PercentSharesGranted = 50,
+                    PerformanceMetricSegments = performanceMetricSegments
+                }
+            );
+
+            var performanceCycle = new PerformanceCycleParameter()
+            {
+                PerformanceAwardType = PerformanceAwardType.Banking,
+                CycleScheduleName = GetNextName(),
+                UseGrantDateForCycleStartFlag = "Y"
+            };
+            performanceCycle.StockOptionPlans.Add(TestData.PlanId.OptionPlan, TestData.PlanName.OptionPlan);
+            performanceCycle.PerformanceCycleSegments.AddRange(performanceCycleSegments);
+
+            performanceCycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(performanceCycle);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan,
+                TestData.VestingTemplateId.OneYear, performanceCycle.Id, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var cancellationPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load().NewCancellation();
+            cancellationPage.ApplyPercentage(cancellationDate, cancellationDate, cancellationPercentage);
+            var cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(new[] { expectedSharesToCancelManually }));
+
+            ProcessPerformanceEvents.Load();
+            ProcessPerformanceEvents.SelectEventType(PerformanceEventType.PerformanceBanking);
+            ProcessPerformanceEvents.EnterPerformanceFactor(60);
+            ProcessPerformanceEvents.ClearCycleDateRange();
+            ProcessPerformanceEvents.ViewRecords();
+
+            ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, new[] { metrics[0], metrics[1] }, performanceFactors[0]);
+            ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, new[] { metrics[2], metrics[3] }, performanceFactors[1]);
+            ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, new[] { metrics[0], metrics[1] }, performanceFactors[2]);
+            ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, new[] { metrics[2], metrics[3] }, performanceFactors[3]);
+
+            ProcessPerformanceEvents.Load().VestWithReleaseBanking(award.AwardNumber);
+
+            var awardPerformancePage = new GrantDetailsPerformance(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            Assert.That(awardPerformancePage.ActualSharesEarnedAsDecimal, Is.EqualTo(expectedBankedShares.Sum(pfs => pfs.Sum()) - expectedSharesToCancelManually));
+            Assert.That(awardPerformancePage.CancelledSharesAsDecimal, Is.EqualTo(expectedCancelledShares.Sum(pfs => pfs.Sum())));
+            Assert.That(awardPerformancePage.IncrementalSharesAsDecimal, Is.EqualTo(expectedIncrementalShares.Sum(pfs => pfs.Sum())));
+            Assert.That(awardPerformancePage.CycleSegmentRows.Select(r => r.BankedSharesForCycle), Is.EqualTo(expectedBankedShares.Select(pfs => pfs.Sum())));
+            Assert.That(awardPerformancePage.CycleSegmentRows.Select(r => r.CycleSharesCancelled), Is.EqualTo(expectedCancelledShares.Select(pfs => pfs.Sum())));
+            Assert.That(awardPerformancePage.CycleSegmentRows.Select(r => r.CycleIncrementalShares), Is.EqualTo(expectedIncrementalShares.Select(pfs => pfs.Sum())));
+            Assert.That(awardPerformancePage.MetricSegmentRows.Select(r => r.MetricCancelledShares), Is.EqualTo(expectedCancelledShares.SelectMany(pfs => pfs)));
+            Assert.That(awardPerformancePage.MetricSegmentRows.Select(r => r.MetricIncrementalShares), Is.EqualTo(expectedIncrementalShares.SelectMany(pfs => pfs)));
+
+            var awardCancellationsPage = GrantDetailsTabBar.OpenCancellations();
+            Assert.That(awardCancellationsPage.Items.Select(r => r.SharesCancelled), Is.EquivalentTo(expectedCancelledShares.SelectMany(x => x).Where(x => x > 0).Concat(new[] { expectedSharesToCancelManually })));
+        }
+
         public enum SharesVestedAtCancellation
         {
             None,

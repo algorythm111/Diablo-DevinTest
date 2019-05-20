@@ -369,6 +369,28 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             return ViewRecordsAndProcess(awardNumber);
         }
 
+        public EquityTransactionsList PerformanceBanking(string awardNumber, string[] metrics, decimal factor)
+        {
+            SelectEventType(PerformanceEventType.PerformanceBanking);
+            EnterPerformanceFactor(factor);
+            ClearCycleDateRange();
+
+            ViewRecords();
+            Grid.FilterReset(Column.GrantNumber, awardNumber);
+            if (Grid.Count == 0)
+            {
+                throw new AwardNotFoundException("[PerformanceBanking] No such grant: GRANT NUMBER = " + awardNumber);
+            }
+            foreach (var metric in metrics)
+            {
+                if (Grid.SelectAllWhereEquals(Column.MetricName, metric) == 0)
+                {
+                    throw new InvalidOperationException("[PerformanceBanking] Metric is not available for processing: " + metric);
+                }
+            }
+            return Actions.ProcessSelectedAndConfirm();
+        }
+
         public EquityTransactionsList PerformanceNqVesting(string awardNumber)
         {
             SelectEventType(PerformanceEventType.PerformanceNqVesting);
