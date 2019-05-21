@@ -128,7 +128,11 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(row.EnumField<GrantActionSetup>(GrantsList.Column.GrantActionSetup), Is.EqualTo(grantActionSetup));
             Assert.That(row.EnumField<SpecialInstructions>(GrantsList.Column.SpecialInstructions), Is.EqualTo(specialInstructions));
             if (awardType.IsPerformance())
-                Assume.That(row.StringField(GrantsList.Column.PerformanceType), Is.EqualTo(performanceTreatmentType), "Bug 32688: UX - IS4632 Grants list displays blank Performance Type column");
+            {
+                Assert.That(row.EnumField<PerformanceTreatmentType>(GrantsList.Column.PerformanceType),
+                    Is.EqualTo(PerformanceTreatmentType.Performance),
+                    "Bug 32688: UX - IS4632 Grants list displays blank Performance Type column");
+            }
         }
 
         /// <summary>

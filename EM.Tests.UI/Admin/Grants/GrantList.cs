@@ -12,6 +12,7 @@ using System;
 using System.Linq;
 using EM.Tests.Core;
 using EM.Tests.Core.Factory;
+using EM.Utilities.Extensions;
 using static EM.Tests.UI.Model.Diablo.SharedPages.UiGrid;
 using Assert = NUnit.Framework.Assert;
 
@@ -165,6 +166,38 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.ParticipantId), Is.EqualTo(new[] { equityHolder.EquityHolderCode }));
             Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantNumber), Is.EqualTo(new[] { award.AwardNumber }));
             Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantPackageCode), Is.EqualTo(new[] { grantPackageCode }));
+        }
+
+        [Test]
+        public void FilterByPerformanceTreatmentType_TC42660()
+        {
+            var awardNamePrefix = GetNextName();
+
+            var equityHolder = FixtureEntityBin.EquityHolder.BusinessObject;
+
+            var award1 = AwardFactory.CreatePSSM(equityHolder.Id, TestData.PlanId.OptionPlan);
+            award1.AwardNumber = awardNamePrefix + "1";
+            award1.PerformanceTreatmentType = PerformanceTreatmentType.Market;
+            award1 = TestTemporaryEntities.CreateAndGetAward(award1);
+
+            var award2 = AwardFactory.CreatePSSM(equityHolder.Id, TestData.PlanId.OptionPlan);
+            award2.AwardNumber = awardNamePrefix + "2";
+            award2.PerformanceTreatmentType = PerformanceTreatmentType.Performance;
+            award2 = TestTemporaryEntities.CreateAndGetAward(award2);
+
+            GrantsList.Load();
+            GrantsList.Grid.CustomizeColumns().MakeColumnsSelected(GrantsList.Column.PerformanceType).Ok();
+            GrantsList.Grid.ScrollToColumn(GrantsList.Column.PerformanceType);
+
+            GrantsList.Grid.FilterReset(GrantsList.Column.GrantNumber, awardNamePrefix);
+            GrantsList.Grid.FilterBy(GrantsList.Column.PerformanceType, PerformanceTreatmentType.Market.GetDescription());
+            Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantNumber), Is.EqualTo(
+                new[] { award1.AwardNumber }));
+
+            GrantsList.Grid.FilterReset(GrantsList.Column.GrantNumber, awardNamePrefix);
+            GrantsList.Grid.FilterBy(GrantsList.Column.PerformanceType, PerformanceTreatmentType.Performance.GetDescription());
+            Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantNumber), Is.EqualTo(
+                new[] { award2.AwardNumber }));
         }
     }
 }
