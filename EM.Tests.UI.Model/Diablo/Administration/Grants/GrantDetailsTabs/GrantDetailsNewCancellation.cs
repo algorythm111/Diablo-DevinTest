@@ -64,12 +64,16 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         [FindsBy(How = How.XPath, Using = "//*[contains(@ng-repeat, 'ctrl.cancellation.vestingSegments')]")]
         private IList<IWebElement> vestingSegments;
 
+        [FindsBy(How = How.XPath, Using = "//*[contains(@ng-repeat, 'deu.vestingSegments')]")]
+        private IList<IWebElement> deuVestingSegments;
+
 #pragma warning restore 649
         #endregion
 
         public GrantDetailsNewCancellationActions CancellationActions { get; }
 
         public IList<Item> Items => vestingSegments.Select(e => new Item(e)).ToList();
+        public IList<Item> DeuItems => deuVestingSegments.Select(e => new Item(e)).ToList();
 
         public GrantDetailsNewCancellation(IWebDriver driver)
             : base(driver)

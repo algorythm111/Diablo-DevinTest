@@ -1152,5 +1152,62 @@ namespace EM.Tests.UI.Admin.Transactions
             DividendsAndDeusSummary.Grid.FilterBy(Column.DivDeIdentifier, dividendName);
             Assert.That(DividendsAndDeusSummary.Grid.Count, Is.EqualTo(1));
         }
+
+        [Test]
+        public void StockDeuVestWithRelease()
+        {
+            var numSharesGranted = 1000m;
+            var sharesPerTranche = numSharesGranted / 4;
+            var deuAmount = 11;
+            var deuFmv = 250;
+            var deuSharesPerTranche = sharesPerTranche * deuAmount / deuFmv;
+            var awardDate = DateTime.Today.AddMonths(-15);
+            var deuDate = awardDate.AddMonths(1);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == AwardType.RSU);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(GetNextName());
+            NewDividend.EnterRecordDate(deuDate);
+            NewDividend.EnterPaymentIssueDate(deuDate);
+            NewDividend.TypeDeu.Select();
+            NewDividend.SelectDeuPlan(plan.PlanName);
+            NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
+            NewDividend.EnterAmount(deuAmount);
+            NewDividend.EnterFmvForExerciseDate(deuFmv);
+            var dividendPreviewPage = NewDividend.Actions.PreviewDividendDeuCreation();
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1));
+            dividendPreviewPage.ProcessAll();
+
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, ProcessRsEventsPage.RsEventTypes.VestWithRelease);
+
+            var transactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("Award Shares Taxed"), Is.EqualTo(
+                new[] { sharesPerTranche, sharesPerTranche, sharesPerTranche, sharesPerTranche }));
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("DE Shares Taxed"), Is.EqualTo(
+                new[] { deuSharesPerTranche, deuSharesPerTranche, deuSharesPerTranche, deuSharesPerTranche }));
+            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals("Shares Awarded"), Is.EqualTo(
+                new[] { deuSharesPerTranche * 4 }));
+
+            var profilePage = new GrantDetailsProfile(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
+            Assert.That(profilePage.VestedReleasedAsDecimal, Is.EqualTo(sharesPerTranche + deuSharesPerTranche));
+            Assert.That(profilePage.CancelledSharesAsDecimal, Is.Zero);
+            Assert.That(profilePage.OutstandingSharesAsDecimal, Is.EqualTo((sharesPerTranche + deuSharesPerTranche) * 3));
+            Assume.That(profilePage.VestedBalanceAsDecimal, Is.EqualTo((sharesPerTranche + deuSharesPerTranche) * 4),
+                "DE shares are double-counted in Vested Shares calculation");
+        }
     }
 }

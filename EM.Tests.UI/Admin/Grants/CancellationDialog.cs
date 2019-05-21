@@ -1253,6 +1253,126 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(awardCancellationsPage.Items.Select(r => r.SharesCancelled), Is.EquivalentTo(expectedCancelledShares.SelectMany(x => x).Where(x => x > 0).Concat(new[] { expectedSharesToCancelManually })));
         }
 
+        [Test]
+        public void PartialCancellationWithDeu_TC41857()
+        {
+            var numSharesGranted = 2000m;
+            var sharesPerTranche = numSharesGranted / 4;
+            var deuAmount = 12;
+            var deuFmv = 25;
+            var deuSharesPerTranche = sharesPerTranche * deuAmount / deuFmv;
+            var cancellationPercentage = 50m;
+            var awardDate = DateTime.Today.AddMonths(-15);
+            var cancellationDate = DateTime.Today.AddMonths(-2);
+            var deuDate = awardDate.AddMonths(1);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == AwardType.RSU);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(GetNextName());
+            NewDividend.EnterRecordDate(deuDate);
+            NewDividend.EnterPaymentIssueDate(deuDate);
+            NewDividend.TypeDeu.Select();
+            NewDividend.SelectDeuPlan(plan.PlanName);
+            NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
+            NewDividend.EnterAmount(deuAmount);
+            NewDividend.EnterFmvForExerciseDate(deuFmv);
+            var dividendPreviewPage = NewDividend.Actions.PreviewDividendDeuCreation();
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1));
+            dividendPreviewPage.ProcessAll();
+
+            var cancellationsPage = new GrantDetailsCancellations(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
+            var cancellationPage = cancellationsPage.NewCancellation();
+            cancellationPage.ApplyPercentage(cancellationDate, cancellationDate, cancellationPercentage);
+            var expectedSharesCancelledPerTranche = sharesPerTranche * cancellationPercentage / 100m;
+            var expectedDeuSharesCancelledPerTranche = deuSharesPerTranche * cancellationPercentage / 100m;
+            Assert.That(cancellationPage.Items.Select(x => x.Cancel), Is.EqualTo(
+                new[] { 0, expectedSharesCancelledPerTranche, expectedSharesCancelledPerTranche, expectedSharesCancelledPerTranche }));
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled), Is.EqualTo(
+                new[] { false, true, true, true }));
+            Assert.That(cancellationPage.DeuItems.Select(x => x.Cancel), Is.EqualTo(
+                new[] { 0, expectedDeuSharesCancelledPerTranche, expectedDeuSharesCancelledPerTranche, expectedDeuSharesCancelledPerTranche }));
+            Assert.That(cancellationPage.DeuItems.Select(x => x.CancelEnabled), Is.EqualTo(
+                new[] { false, true, true, true }));
+
+            cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled),
+                Has.Exactly(3).Items.And.All.EqualTo(expectedSharesCancelledPerTranche));
+            Assert.That(cancellationsPage.Items.Select(x => x.DeSharesCancelled),
+                Has.Exactly(3).Items.And.All.EqualTo(expectedDeuSharesCancelledPerTranche));
+
+            cancellationPage = cancellationsPage.NewCancellation();
+            cancellationPage.ApplyPercentage(cancellationDate, cancellationDate, cancellationPercentage);
+            var expectedSharesCancelledPerTranche2 = sharesPerTranche * cancellationPercentage * (100 - cancellationPercentage) / 10000m;
+            var expectedDeuSharesCancelledPerTranche2 = deuSharesPerTranche * cancellationPercentage * (100 - cancellationPercentage) / 10000m;
+            Assert.That(cancellationPage.Items.Select(x => x.Cancel), Is.EqualTo(
+                new[] { 0, expectedSharesCancelledPerTranche2, expectedSharesCancelledPerTranche2, expectedSharesCancelledPerTranche2 }));
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled), Is.EqualTo(
+                new[] { false, true, true, true }));
+            Assert.That(cancellationPage.DeuItems.Select(x => x.Cancel), Is.EqualTo(
+                new[] { 0, expectedDeuSharesCancelledPerTranche2, expectedDeuSharesCancelledPerTranche2, expectedDeuSharesCancelledPerTranche2 }));
+            Assert.That(cancellationPage.DeuItems.Select(x => x.CancelEnabled), Is.EqualTo(
+                new[] { false, true, true, true }));
+
+            cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EquivalentTo(new[]
+            {
+                expectedSharesCancelledPerTranche, expectedSharesCancelledPerTranche, expectedSharesCancelledPerTranche,
+                expectedSharesCancelledPerTranche2, expectedSharesCancelledPerTranche2, expectedSharesCancelledPerTranche2
+            }));
+            Assert.That(cancellationsPage.Items.Select(x => x.DeSharesCancelled), Is.EquivalentTo(new[]
+            {
+                expectedDeuSharesCancelledPerTranche, expectedDeuSharesCancelledPerTranche, expectedDeuSharesCancelledPerTranche,
+                expectedDeuSharesCancelledPerTranche2, expectedDeuSharesCancelledPerTranche2, expectedDeuSharesCancelledPerTranche2
+            }));
+
+            var expectedSharesReleasedPerTranche = sharesPerTranche * (100 - cancellationPercentage) * (100 - cancellationPercentage) / 10000m;
+            var expectedDeuSharesReleasedPerTranche = deuSharesPerTranche * (100 - cancellationPercentage) * (100 - cancellationPercentage) / 10000m;
+            var expectedDeuSharesCancelled = (deuSharesPerTranche - expectedDeuSharesReleasedPerTranche) * 3;
+
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease);
+
+            var transactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("Award Shares Taxed"), Is.EqualTo(
+                new[] { sharesPerTranche, expectedSharesReleasedPerTranche, expectedSharesReleasedPerTranche, expectedSharesReleasedPerTranche }));
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("DE Shares Taxed"), Is.EqualTo(
+                new[] { deuSharesPerTranche, expectedDeuSharesReleasedPerTranche, expectedDeuSharesReleasedPerTranche, expectedDeuSharesReleasedPerTranche }));
+            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals("Shares Awarded"), Is.EqualTo(
+                new[] { deuSharesPerTranche * 4 }));
+            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals("DE Shares Cancelled"), Is.EqualTo(
+                new[] { expectedDeuSharesCancelled }));
+
+            var profilePage = new GrantDetailsProfile(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
+            Assert.That(profilePage.VestedReleasedAsDecimal, Is.EqualTo(sharesPerTranche + deuSharesPerTranche));
+            Assert.That(profilePage.CancelledSharesAsDecimal, Is.EqualTo(sharesPerTranche * 3 * (cancellationPercentage / 100m + cancellationPercentage * cancellationPercentage / 10000m)));
+            Assert.That(profilePage.OutstandingSharesAsDecimal, Is.EqualTo((expectedSharesReleasedPerTranche + expectedDeuSharesReleasedPerTranche) * 3));
+            Assume.That(profilePage.VestedBalanceAsDecimal, Is.EqualTo(sharesPerTranche + deuSharesPerTranche + (expectedSharesReleasedPerTranche + expectedDeuSharesReleasedPerTranche) * 3),
+                "Bug: DE shares are double-counted in Vested Shares calculation");
+        }
+
+        [Test]
+        public void NewCancellationHelpPage_TC42016()
+        {
+            var award = AwardFactory.CreateRSU(equityHolder.Id, TestData.PlanId.OptionPlan,
+                TestData.VestingTemplateId.FourYear25);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load().NewCancellation();
+            var helpPage = NavBar.Help();
+            Assert.That(helpPage.Title, Is.EqualTo("New Cancellation"));
+        }
+
         public enum SharesVestedAtCancellation
         {
             None,

@@ -169,6 +169,8 @@ namespace EM.Tests.UI.TestBase
             public DividendEquivalents PlanDetailsDividendEquivalents => lazyPlanDetailsDividendEquivalents.Value;
             public PlanDetailsTransactions PlanDetailsTransactions => lazyPlanDetailsTransactions.Value;
             public PlanDetailsTermination PlanDetailsTermination => lazyPlanDetailsTermination.Value;
+            public int Id => BusinessObject.Id;
+            public string PlanName => BusinessObject.PlanName;
 
             private Lazy<StockIncentivePlan> lazyBusinessObject;
             private Lazy<PlanDetailsGeneral> lazyPlanDetailsGeneral;
@@ -219,6 +221,8 @@ namespace EM.Tests.UI.TestBase
             public ParticipantDetailsContact ParticipantDetailsContact => lazyParticipantDetailsContact.Value;
             public ParticipantDetailsCompensation ParticipantDetailsCompensation => lazyParticipantDetailsCompensation.Value;
             public ParticipantDetailsTax ParticipantDetailsTax => lazyParticipantDetailsTax.Value;
+            public int Id => BusinessObject.Id;
+            public string EquityHolderCode => BusinessObject.EquityHolderCode;
 
             private Lazy<EquityHolder> lazyBusinessObject;
             private Lazy<ParticipantDetailsProfile> lazyParticipantDetailsProfile;
@@ -317,6 +321,8 @@ namespace EM.Tests.UI.TestBase
         public class TaxItemBin
         {
             public TaxItem BusinessObject => lazyBusinessObject.Value;
+            public int Id => BusinessObject.Id;
+            public string Name => BusinessObject.Name;
 
             private Lazy<TaxItem> lazyBusinessObject { get; }
             public TaxItemBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities)
