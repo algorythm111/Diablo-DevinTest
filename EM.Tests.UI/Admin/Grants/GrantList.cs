@@ -10,6 +10,7 @@ using NUnit.Framework;
 using OpenQA.Selenium;
 using System;
 using System.Linq;
+using EM.BusinessLogic.Plans.Enums;
 using EM.Tests.Core;
 using EM.Tests.Core.Factory;
 using EM.Utilities.Extensions;
@@ -198,6 +199,35 @@ namespace EM.Tests.UI.Admin.Grants
             GrantsList.Grid.FilterBy(GrantsList.Column.PerformanceType, PerformanceTreatmentType.Performance.GetDescription());
             Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantNumber), Is.EqualTo(
                 new[] { award2.AwardNumber }));
+        }
+
+        [Test]
+        public void ExpenseStartTypeInGrantList_TC42661()
+        {
+            var equityHolder = FixtureEntityBin.EquityHolder.BusinessObject;
+
+            var award = AwardFactory.CreatePSSM(equityHolder.Id, TestData.PlanId.OptionPlan);
+            award.AwardNumber = GetNextName();
+            award.ExpenseStartType = ExpenseStartType.GrantDate;
+            award = TestTemporaryEntities.CreateAndGetAward(award);
+
+            GrantsList.Load();
+            GrantsList.Grid.CustomizeColumns().MakeColumnsSelected(GrantsList.Column.ExpenseStartType).Ok();
+
+            GrantsList.Grid.FilterReset(GrantsList.Column.GrantNumber, award.AwardNumber);
+            GrantsList.Grid.ScrollToColumn(GrantsList.Column.ExpenseStartType);
+            Assert.That(GrantsList.Grid.GetColumnOfEnums<ExpenseStartType>(GrantsList.Column.ExpenseStartType), Is.EqualTo(
+                new[] { ExpenseStartType.GrantDate }));
+
+            var profilePage = GrantsList.Open(0);
+            profilePage.SelectAmortizeExpenseFrom(ExpenseStartType.VestingStartDate);
+            profilePage.Actions.SaveAndExit();
+
+            GrantsList.Load();
+            GrantsList.Grid.FilterReset(GrantsList.Column.GrantNumber, award.AwardNumber);
+            GrantsList.Grid.ScrollToColumn(GrantsList.Column.ExpenseStartType);
+            Assert.That(GrantsList.Grid.GetColumnOfEnums<ExpenseStartType>(GrantsList.Column.ExpenseStartType), Is.EqualTo(
+                new[] { ExpenseStartType.VestingStartDate }));
         }
     }
 }

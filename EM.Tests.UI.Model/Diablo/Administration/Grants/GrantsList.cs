@@ -221,6 +221,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             public const string GrantActionSetup = "GRANT ACTION SETUP";
             public const string SpecialInstructions = "SPECIAL INSTRUCTIONS";
             public const string PerformanceType = "PERFORMANCE TYPE";
+            public const string ExpenseStartType = "EXPENSE START TYPE";
         }
     }
 }
