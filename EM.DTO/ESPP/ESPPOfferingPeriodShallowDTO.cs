@@ -42,7 +42,6 @@ namespace EM.DTO.ESPP
         public int? PurchasePeriodLockoutDays { get; set; }
         public decimal? PurchaseShareLimit { get; set; }
         public decimal? PurchaseTotalCashLimit { get; set; }
-        public int RollFromOfferingPeriodId { get; set; }
         public string RollForwardEnrollments { get; set; }
         public decimal? SingleCashContributionLimit { get; set; }
         public string Status { get; set; }//enum	
