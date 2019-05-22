@@ -107,50 +107,5 @@ namespace EM.Tests.Baml.WcfTests
             Assert.That(ErrorCode, Is.Zero, ErrorDescription);
             Assert.That(SuspendChoice, Is.EqualTo("None"));
         }
-
-        [Test]
-        public void GetHolderAccountWithTemporaryOfferingPeriod()
-        {
-            var offeringPeriodNumber = StaticRandom.GetInt(10000, 100000);
-
-            // Create EquityHolder
-            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
-            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
-
-            // Create OfferingPeriod
-            var offeringPeriod = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
-            offeringPeriod.OfferingPeriodNumber = StaticRandom.GetLowercaseLatinLetters(6) + offeringPeriodNumber.ToString();
-            offeringPeriod.UseCertentForEligibility = false;
-            offeringPeriod.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod);
-
-            // Create EnrollmentPeriod
-            var enrollmentPeriod = EsppFactory.CreateEnrollmentPeriod(offeringPeriod, GetNextName());
-            enrollmentPeriod.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod.Id, enrollmentPeriod);
-
-            // Create Enrollment
-            var enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, equityHolder);
-            enrollment.Id = EsppTestTemporaryEntities.CreateEnrollment(offeringPeriod.Id, enrollment);
-
-            string RequestId = StaticRandom.GetString();
-            int ErrorCode;
-            string ErrorDescription;
-            string SOLTRNInd;
-            bool SystemError;
-            DateTime TimeEnd;
-            DateTime TimeStart;
-            Award[] awards = bamlClient.GetHolderAccount(
-                Channel,
-                ClientCompanyId,
-                equityHolder.EquityHolderCode,
-                ref RequestId,
-                out ErrorCode,
-                out ErrorDescription,
-                out SOLTRNInd,
-                out SystemError,
-                out TimeEnd,
-                out TimeStart);
-
-            Assert.That(awards.Select(a => a.AwardID), Does.Contain(offeringPeriodNumber));
-        }
     }
 }

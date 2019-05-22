@@ -15,6 +15,7 @@ namespace EM.Tests.Baml.WcfTests
     public class BaseBamlWcfTest : BaseEmTest
     {
         private const int CertentAutomationCompanyId = 664690;
+        protected const int SecurityId = 582063;
         protected const string Channel = "Web";
         protected const string PlanName = "Primary ESPP Plan";
 

@@ -126,6 +126,7 @@
     <Compile Include="WcfLoadTests\WcfLoadTestCalls.cs" />
     <Compile Include="WcfLoadTests\WcfLoadTestPlugin.cs" />
     <Compile Include="WcfTests\BamlWcfMisc.cs" />
+    <Compile Include="WcfTests\BamlWcfTemporaryEntities.cs" />
     <Compile Include="WcfTests\BaseBamlWcfTest.cs" />
     <Compile Include="WcfTests\GetOfferingsDetailsTests.cs" />
     <Compile Include="WcfTests\WcfServiceCalls.cs" />
