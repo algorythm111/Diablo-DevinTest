@@ -341,8 +341,7 @@ namespace EM.Tests.UI.Admin.Transactions
             grantDetailsPage.Reload();
             Assert.Multiple(() =>
             {
-                //Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(sharesVested), "Vested Shares");
-                Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(sharesGranted - sharesToCancel), "Vested Shares");
+                Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(sharesVested), "Vested Shares");
                 Assert.That(grantDetailsPage.VestedReleasedAsDecimal, Is.EqualTo(sharesReleased), "Released Shares");
                 Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(sharesToCancel), "Cancelled Shares");
                 Assert.That(grantDetailsPage.OutstandingSharesAsDecimal, Is.EqualTo(sharesOutstanding), "Outstanding Shares");

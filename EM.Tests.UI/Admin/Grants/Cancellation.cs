@@ -1088,25 +1088,16 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(cancellationsPage.Items, Has.Exactly(1).Items);
             Assert.That(cancellationsPage.Items.Single().SharesCancelled, Is.EqualTo(award.GetSharesGranted()));
             Assert.That(cancellationsPage.Items.Single().Reason, Is.EqualTo("Termination"));
+            Assert.That(cancellationsPage.Items.Single().DeleteCancellationEnabled, Is.True);
 
-            // The delete button should be enabled unless the award is an option grant
-            if (awardType.IsOptionGrant())
-            {
-                Assert.That(cancellationsPage.Items.Single().DeleteCancellationEnabled, Is.False);
-            }
-            else
-            {
-                Assert.That(cancellationsPage.Items.Single().DeleteCancellationEnabled, Is.True);
+            // Delete the cancellation and save
+            cancellationsPage.Items.Single().DeleteCancellation();
+            cancellationsPage.Actions.Save();
+            Assert.That(cancellationsPage.CancelledAsDecimal, Is.Zero);
 
-                // Delete the cancellation and save
-                cancellationsPage.Items.Single().DeleteCancellation();
-                cancellationsPage.Actions.Save();
-                Assert.That(cancellationsPage.CancelledAsDecimal, Is.Zero);
-
-                // The number of cancelled shares should return to zero
-                var profilePage = GrantDetailsTabBar.OpenProfile();
-                Assert.That(profilePage.CancelledSharesAsDecimal, Is.Zero);
-            }
+            // The number of cancelled shares should return to zero
+            var profilePage = GrantDetailsTabBar.OpenProfile();
+            Assert.That(profilePage.CancelledSharesAsDecimal, Is.Zero);
         }
 
         [TestCase(AwardType.PSUB)]
@@ -1141,25 +1132,16 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(cancellationsPage.Items, Has.Exactly(1).Items);
             Assert.That(cancellationsPage.Items.Single().SharesCancelled, Is.EqualTo(award.GetSharesGranted()));
             Assert.That(cancellationsPage.Items.Single().Reason, Is.EqualTo("Termination"));
+            Assert.That(cancellationsPage.Items.Single().DeleteCancellationEnabled, Is.True);
 
-            // The delete button should be enabled unless the award is an option grant
-            if (awardType.IsOptionGrant())
-            {
-                Assert.That(cancellationsPage.Items.Single().DeleteCancellationEnabled, Is.False);
-            }
-            else
-            {
-                Assert.That(cancellationsPage.Items.Single().DeleteCancellationEnabled, Is.True);
+            // Delete the cancellation and save
+            cancellationsPage.Items.Single().DeleteCancellation();
+            cancellationsPage.Actions.Save();
+            Assert.That(cancellationsPage.CancelledAsDecimal, Is.Zero);
 
-                // Delete the cancellation and save
-                cancellationsPage.Items.Single().DeleteCancellation();
-                cancellationsPage.Actions.Save();
-                Assert.That(cancellationsPage.CancelledAsDecimal, Is.Zero);
-
-                // The number of cancelled shares should return to zero
-                var profilePage = GrantDetailsTabBar.OpenProfile();
-                Assert.That(profilePage.CancelledSharesAsDecimal, Is.Zero);
-            }
+            // The number of cancelled shares should return to zero
+            var profilePage = GrantDetailsTabBar.OpenProfile();
+            Assert.That(profilePage.CancelledSharesAsDecimal, Is.Zero);
         }
     }
 }
