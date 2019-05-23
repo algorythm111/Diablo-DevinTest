@@ -572,8 +572,9 @@ namespace EM.Tests.UI.Admin.Grants
             GrantsListActions.ActivateSelectedPendingAndConfirm();
 
             // Open the Details page for the new grant
-            GrantsList.FilterBySharesGranted(newSharesGranted.ToString());
-            Assert.That(GrantsList.Grid.Count, Is.EqualTo(1));
+            GrantsList.FilterByParticipantId(equityHolder.EquityHolderCode);
+            GrantsList.Grid.FilterBy(Column.SharesGranted, newSharesGranted.ToString());
+            Assert.That(GrantsList.Grid.Count, Is.EqualTo(1), "GrantsList.Grid.Count");
             grantDetailsPage = GrantsList.Open(0);
 
             // Check the grant status and number of shares

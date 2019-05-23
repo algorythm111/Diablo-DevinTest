@@ -1042,7 +1042,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Verify values in the cancellation table
             Assert.That(cancellationsPage.Items, Has.Exactly(1).Items);
             Assert.That(cancellationsPage.Items.Single().Reason, Is.EqualTo("Performance"));
-            Assert.That(cancellationsPage.Items.Single().DeleteCancellationEnabled, Is.False);
+            Assert.That(cancellationsPage.Items.Single().DeleteCancellationEnabled, Is.False, "DeleteCancellationEnabled");
         }
 
         [TestCase(AwardType.CPSUB)]

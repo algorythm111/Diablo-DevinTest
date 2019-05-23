@@ -170,6 +170,7 @@ namespace EM.Tests.UI.Reports
             reportPage.SelectPlan(plan.PlanName);
             reportPage.SelectPeriod(PeriodType.ExactDates);
             var launcher = ReportLaunchActions.RunStandard();
+            Assert.That(launcher.Tables, Has.One.Items, "launcher.Tables");
 
             var rows = launcher.Tables.Single().Data.AsEnumerable();
             var rsaTotal = rows.Single(r => r.StringField("Award Type") == "RSA Total").DecimalField("Shares Awarded");

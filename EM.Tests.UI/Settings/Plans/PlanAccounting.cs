@@ -375,6 +375,7 @@ namespace EM.Tests.UI.Settings.Plans
             reportLaunchPage.SelectPlan(plan.PlanName);
             reportLaunchPage.SelectReportType(ReportResponseFormat.Csv);
             var report = DiabloHelper.CsvToDataTable(reportLaunchPage.Actions.RunStandardExpectingDownload());
+            Assert.That(report.Rows.Count, Is.EqualTo(1), "report.Rows.Count");
 
             // Fair value should be lower when taking dividends into account
             var fairValue = decimal.Parse(report.AsEnumerable().Single().Field<string>("FAIRVALUE"), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
