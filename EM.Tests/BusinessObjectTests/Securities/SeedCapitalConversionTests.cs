@@ -28,8 +28,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
             ISaveResult result = null;
 
             // Act
-            result = conversion?.Save(_seedCapitalRepository, 123, 22,
-                conversion.EquityHolderId.ToInt(), conversion.CompanyId.ToInt());
+            result = conversion?.Save(_seedCapitalRepository, 123, 22, conversion.CompanyId.ToInt());
 
             // Assert
             Assert.NotNull(conversion);
@@ -49,6 +48,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
                        ConversionDate = DateTime.Now.Date,
                        ConversionInterest = 4356.7891m,
                        ConversionResidual = 45.12m,
+                       ConversionShares = Convert.ToInt32(Math.Floor(104356.7891 / 8.75)),
                        DebtIdNumber = "0001",
                        DiscountPercentage = 0,
                        DiscountPurchasePrice = 8.75m,
@@ -56,7 +56,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
                        PricePerShare = 8.75m,
                        Principal = 100000m,
                        TotalConversionAmount = 104356.7891m,
-                       TotalSharesConverted = Convert.ToInt32(104356.7891 / 8.75)
+                       TotalConversionShares = Convert.ToInt32(Math.Floor(104356.7891 / 8.75))
                    };
         }
 
