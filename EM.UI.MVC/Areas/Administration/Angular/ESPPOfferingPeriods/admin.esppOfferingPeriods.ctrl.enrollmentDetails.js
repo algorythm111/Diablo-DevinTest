@@ -112,14 +112,7 @@
                         status = firstelectionstatus.replace("Payroll Change, ", "");
                     else
                         status = vm.enrollment.status;
-                    if (elections.length == 1 && elections[0].esppContributionStatus == 'Withdraw from Offering Period')
-                    {
-                        var electiondate = new Date(elections[0].electionDate);
-                        if (electiondate <= enrollmentEndDate)
-                        {
-                            elections.shift(); // remove the first one because it does not belong to mid-cycle
-                        }
-                    }
+                    
                     elections.forEach(function(election) {
                         var electiondate = new Date(election.electionDate);
                             election.electionType = "";
