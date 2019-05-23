@@ -1,12 +1,7 @@
 ﻿(function() {
     "use strict";
-
-    seedCapitalListController.$inject = ["seedCapSvc", "uiAlertsService", "uiGridConstants", "$scope", "$window", "$confirm", "$timeout", "$state", "$sessionStorage", "$q"];
-
-    angular.module("admin.transactions")
-        .controller("adminTransactionsSeedCapitalListController", seedCapitalListController);
-
-    function seedCapitalListController(seedCapSvc, uiAlertsService, uiGridConstants, $scope, $window, $confirm, $timeout, $state, $sessionStorage, $q) {
+    
+    function SeedCapitalListController(seedCapSvc, uiAlertsService, uiGridConstants, $scope, $window, $confirm, $timeout, $state, $sessionStorage, $q) {
         var vm = this;
 
         uiAlertsService.clearAlerts();
@@ -76,7 +71,7 @@
                         var successfulCount = 0;
 
                         results.forEach(function(result) {
-                            if (result.successful) successfulCount++;
+                            if (result.successful) { successfulCount++; }
                         });
 
                         if (successfulCount === pendingselectedIssuances.length) {
@@ -150,7 +145,7 @@
                     $q.all(promises).then(function(results) {
                         var successfulCount = 0;
                         results.forEach(function(result) {
-                            if (result.data.successful) successfulCount++;
+                            if (result.data.successful) { successfulCount++; }
                         });
 
                         if (successfulCount === vm.selectedIssuances.length) {
@@ -476,7 +471,7 @@
                 cellClass: "grid-align-center",
                 cellFilter: "friendlyBoolFilter",
                 displayName: "EVENT INTEREST OVERRIDE",
-                field: "conversion.eventInterestOverride",
+                field: "conversion.conversionInterestOverridden",
                 filter: { type: "select" },
                 filterCellFiltered: true,
                 name: "eventInterestOverride",
@@ -486,9 +481,19 @@
                 cellClass: "grid-align-number-right",
                 cellFilter: "number",
                 displayName: "TOTAL SHARES CONVERTED",
-                field: "conversion.totalSharesConverted",
+                field: "conversion.conversionShares",
                 headerCellClass: "grid-align-number-right-header",
-                name: "totalSharesConverted",
+                name: "conversionShares",
+                type: "number",
+                visible: true
+            },
+            {
+                cellClass: "grid-align-number-right",
+                cellFilter: "floorNumber",
+                displayName: "CALCULATED CONVERSION SHARES",
+                field: "conversion.calculatedConversionShares",
+                headerCellClass: "grid-align-number-right-header",
+                name: "calculatedConversionShares",
                 type: "number",
                 visible: true
             },
@@ -535,4 +540,12 @@
     }
 
     //#endregion
+
+    SeedCapitalListController.$inject = [
+        "seedCapSvc", "uiAlertsService", "uiGridConstants", "$scope", "$window",
+        "$confirm", "$timeout", "$state", "$sessionStorage", "$q"
+    ];
+
+    angular.module("admin.transactions").controller("adminTransactionsSeedCapitalListController", SeedCapitalListController);
+
 })();
