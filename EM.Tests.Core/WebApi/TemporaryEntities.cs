@@ -4,8 +4,10 @@ using System.Linq;
 using EM.BusinessLogic.Accounting.PerformanceFactors;
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
 using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Dividends;
+using EM.BusinessLogic.Dividends.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.Lookup;
@@ -298,6 +300,23 @@ namespace EM.Tests.Core.WebApi
             var id = result.CreatedIds.Single();
             QueueDisposal(() => apiClient.DeleteDividendEquivalent(id));
             return id;
+        }
+
+        public int CreateDividendEquivalentForAward(int awardId, string identifier, DateTime date, DividendEquivalentType dividendEquivalentType, decimal amount, decimal fmv)
+        {
+            var deu = new DEU
+            {
+                Identifier = identifier,
+                DividendOrDividendEquivalent = DividendOrDividendEquivalent.DividendEquivalent,
+                FmvForRecordDate = fmv,
+                PaymentAmountPerUnit = amount,
+                RecordDate = date,
+                PaymentDate = date,
+                PaymentMethod = dividendEquivalentType,
+                GrantType = AwardType.ALL,
+            };
+            deu.Transactions = ApiClient.GetDividendEquivalentPreview(deu).Where(x => x.AwardId == awardId).ToList();
+            return CreateDividendEquivalent(deu);
         }
 
         public int CreateDividend(Dividend dividend)

@@ -42,6 +42,9 @@ namespace EM.Tests.UI.Admin.Grants
         {
             equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            FixtureEntityBin.Plan.BusinessObject.SetDividendEquivalentConfiguration(AwardType.RSU, DividendEquivalentType.EitherCashOrStock, DividendEquivalentVestingMethod.EntireSchedule);
+            ApiClient.UpdatePlan(FixtureEntityBin.Plan.BusinessObject);
         }
 
         [Priority(3)]
@@ -563,19 +566,26 @@ namespace EM.Tests.UI.Admin.Grants
             });
         }
 
-        [TestCase(41814, AwardType.RSA, 0, 150, 100, 0)]
-        [TestCase(41824, AwardType.RSU, 0, 150, 100, 0)]
-        [TestCase(41819, AwardType.RSA, 0, 100, 50, 150)]
-        [TestCase(41829, AwardType.RSU, 0, 100, 50, 150)]
-        public void CancelMultipleTranchesAfterRelease(int tc, AwardType awardType, params int[] sharesToCancel)
+        [TestCase(41814, AwardType.RSA, false, 0, 150, 100, 0)]
+        [TestCase(41824, AwardType.RSU, false, 0, 150, 100, 0)]
+        [TestCase(41819, AwardType.RSA, false, 0, 100, 50, 150)]
+        [TestCase(41829, AwardType.RSU, false, 0, 100, 50, 150)]
+        [TestCase(41841, AwardType.RSU, true, 0, 150, 100, 0)]
+        [TestCase(41846, AwardType.RSU, true, 0, 100, 50, 150)]
+        public void CancelMultipleTranchesAfterRelease(int tc, AwardType awardType, bool withDeu, params int[] sharesToCancel)
         {
             int numSharesGranted = 1000;
             var awardDate = DateTime.Today.AddMonths(-15);
 
-            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, TestData.VestingTemplateId.FourYear25, null, awardDate);
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.Id, TestData.VestingTemplateId.FourYear25, null, awardDate);
             award.AwardNumber = GetNextName();
             award.SetSharesGranted(numSharesGranted);
+            if (withDeu)
+                ((RSU)award).DividendEquivalentType = DividendEquivalentType.Stock;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            if (withDeu)
+                TestTemporaryEntities.CreateDividendEquivalentForAward(award.Id, GetNextName(), awardDate.AddDays(3), DividendEquivalentType.Stock, 12, 25m);
 
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease, awardDate, DateTime.Today);
 
@@ -587,12 +597,18 @@ namespace EM.Tests.UI.Admin.Grants
             cancellationPage.Items[2].EnterCancel(sharesToCancel[2]);
             cancellationPage.Items[3].EnterCancel(sharesToCancel[3]);
 
+            if (withDeu)
+                Assert.That(cancellationPage.DeuItems.Select(x => x.Cancel), Is.EqualTo(sharesToCancel.Select(x => x * 12 / 25m)));
+
             var cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
             Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(sharesToCancel.Where(x => x != 0)));
+            if (withDeu)
+                Assert.That(cancellationsPage.Items.Select(x => x.DeSharesCancelled), Is.EqualTo(sharesToCancel.Where(x => x != 0).Select(x => x * 12 / 25m)));
 
-            var expectedSharesIssued = awardType == AwardType.RSA
-                ? numSharesGranted - sharesToCancel.Sum()
-                : numSharesGranted / 4;
+            var expectedSharesIssued =
+                awardType == AwardType.RSA ? numSharesGranted - sharesToCancel.Sum() :
+                withDeu ? numSharesGranted / 4 * (1 + 12 / 25m) :
+                numSharesGranted / 4;
             var expectedSharesPurchased = awardType == AwardType.RSA ? sharesToCancel.Sum() : 0;
 
             var transactionPage = GrantDetailsTabBar.OpenTransactions();
@@ -743,21 +759,29 @@ namespace EM.Tests.UI.Admin.Grants
             cancellationPage.CancellationActions.Exit().Actions.ExitWithoutSaving();
         }
 
-        [TestCase(41815, AwardType.RSA, 50, 0)]
-        [TestCase(41816, AwardType.RSA, 150, 7)]
-        [TestCase(41825, AwardType.RSU, 50, 0)]
-        [TestCase(41826, AwardType.RSU, 150, 7)]
-        public void CancellationAfterAcceleration(int tc, AwardType awardType, decimal sharesToAccelerate, int daysFromCancellation)
+        [TestCase(41815, AwardType.RSA, 50, 0, false)]
+        [TestCase(41816, AwardType.RSA, 150, 7, false)]
+        [TestCase(41825, AwardType.RSU, 50, 0, false)]
+        [TestCase(41826, AwardType.RSU, 150, 7, false)]
+        [TestCase(41842, AwardType.RSU, 50, 0, true)]
+        [TestCase(41843, AwardType.RSU, 150, 7, true)]
+        public void CancellationAfterAcceleration(int tc, AwardType awardType, decimal sharesToAccelerate, int daysFromCancellation, bool withDeu)
         {
             int numSharesGranted = 1000;
             var awardDate = DateTime.Today.AddMonths(-15);
             var cancellationOfSecondTrancheShouldBeEnabled = daysFromCancellation > 0;
             var cancellationDate = DateTime.Today.AddDays(-daysFromCancellation);
+            var sharesToCancel = 100;
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.BusinessObject.Id, TestData.VestingTemplateId.FourYear25, null, awardDate);
             award.AwardNumber = GetNextName();
             award.SetSharesGranted(numSharesGranted);
+            if (withDeu)
+                ((RSU)award).DividendEquivalentType = DividendEquivalentType.Stock;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            if (withDeu)
+                TestTemporaryEntities.CreateDividendEquivalentForAward(award.Id, GetNextName(), awardDate.AddDays(3), DividendEquivalentType.Stock, 12, 25m);
 
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease, awardDate, DateTime.Today);
 
@@ -777,9 +801,17 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled),
                 Is.EqualTo(new[] { false, cancellationOfSecondTrancheShouldBeEnabled, true, true, true }));
 
+            if (withDeu)
+            {
+                Assert.That(cancellationPage.DeuItems.Select(x => x.CancelEnabled),
+                    Is.EqualTo(new[] { false, cancellationOfSecondTrancheShouldBeEnabled, true, true, true }));
+            }
+
             if (cancellationOfSecondTrancheShouldBeEnabled)
             {
-                cancellationPage.Items[1].EnterCancel(sharesToAccelerate);
+                cancellationPage.Items[1].EnterCancel(sharesToCancel);
+                if (withDeu)
+                    cancellationPage.DeuItems[1].EnterCancel(cancellationPage.DeuItems[1].Unvested / 2);
                 var cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
                 Assert.That(cancellationsPage.Items, Has.One.Items);
                 Assert.That(cancellationsPage.Items.Single().CancellationDateAsDateTime, Is.EqualTo(cancellationDate));
