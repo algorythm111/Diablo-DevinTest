@@ -1,10 +1,6 @@
 ﻿(function() {
     "use strict";
 
-    newConversionDetailsController.$inject = ["newConversionService", "$scope", "$state", "$timeout", "issuanceDetails", "validationService"];
-    angular.module("admin.transactions.seedcapital")
-        .controller("newConversionDetailsController", newConversionDetailsController);
-
     var constants = {
         formName: "conversionDetailsForm",
         validationEventName: "manualValidation"
@@ -14,7 +10,7 @@
      * Creates a new instance of the seed capital new conversion controller
      * @constructor
      */
-    function newConversionDetailsController(newConversionService, $scope, $state, $timeout, issuanceDetails, validationService) {
+    function NewConversionDetailsController(newConversionService, $scope, $state, $timeout, issuanceDetails, validationService) {
         this.$scope = $scope;
         this.service = newConversionService;
         this.service.validator.context.activeForm = constants.formName;
@@ -35,7 +31,7 @@
          */
         vm.onConversionDateChange = function(issuance, index) {
             // ignore changes to conversion date if the issuance is a SAFE security type
-            if (issuance.isSafeSecurityType()) {
+            if (issuance.isSafeSecurityType) {
                 return;
             }
 
@@ -125,7 +121,6 @@
         securities.forEach(function(security) {
             if (security.id === id) {
                 securityName = security.value;
-                return;
             }
         });
 
@@ -138,7 +133,6 @@
         securities.forEach(function(kvp) {
             if (kvp.value.id === id) {
                 seedCapital = kvp.value;
-                return;
             }
         });
 
@@ -158,4 +152,8 @@
     }
 
     //#endregion
+
+    NewConversionDetailsController.$inject = ["newConversionService", "$scope", "$state", "$timeout", "issuanceDetails", "validationService"];
+    angular.module("admin.transactions.seedcapital")
+        .controller("newConversionDetailsController", NewConversionDetailsController);
 })();

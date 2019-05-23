@@ -37,7 +37,7 @@
                 </div>
               </div>
 
-              <div class="col-sm-12" ng-repeat="issuance in confirm.service.model.issuanceDetails track by issuance.id">
+              <div class="col-sm-12" ng-repeat="issuance in confirm.service.model.issuanceDetails track by issuance.seedCapitalIssuanceId">
 
                 <div class="col-xs-6 col-md-1 md-col-negmargin-leftright">
                   <div class="md-text-center">
@@ -77,33 +77,37 @@
                 <div class="col-xs-6 col-md-2 md-col-negmargin-leftright">
                   <div class="form-group">
                     <label class="visible-xs visible-sm control-label" for="conversionInterest_{{::$index}}">CONVERSION INTEREST</label>
-                    <input class="form-control input-sm text-right" id="conversionInterest_{{::$index}}" ng-change="confirm.onConversionInterestChange(issuance)"
-                           ng-disabled="issuance.isSafeSecurityType()" ng-model="issuance.conversionInterest" type="number" />
+                    <input class="form-control input-sm text-right" id="conversionInterest_{{::$index}}"
+                           ng-disabled="issuance.isSafeSecurityType" ng-model="issuance.conversionInterest"
+                           ng-model-options="{ debounce: 400, getterSetter: true }"
+                           ng-required="!issuance.isSafeSecurityType" type="number"/>
                   </div>
                 </div>
 
                 <div class="col-xs-6 col-md-2 md-col-negmargin-leftright">
                   <div class="form-group">
                     <label class="visible-xs visible-sm control-label" for="totalConversionAmount_{{::$index}}">TOTAL CONVERSION AMOUNT</label>
-                    <input class="form-control input-sm text-right" disabled id="totalConversionAmount_{{::$index}}" ng-value="issuance.totalConversionAmount() | customCurrency:2" type="text" />
+                    <input class="form-control input-sm text-right" disabled id="totalConversionAmount_{{::$index}}"
+                           ng-value="issuance.totalConversionAmountFixed() | number" type="text" />
                   </div>
                 </div>
 
                 <div class="col-xs-6 col-md-1 md-col-negmargin-leftright">
                   <div class="form-group">
                     <label class="visible-xs visible-sm control-label" for="discountPurchasePrice_{{::$index}}">DISCOUNT PURCHASE PRICE</label>
-                    <input class="form-control input-sm text-right" disabled id="discountPurchasePrice_{{::$index}}" ng-value="issuance.discountPurchasePrice() | customCurrency:2" type="text" />
-
+                    <input class="form-control input-sm text-right" disabled id="discountPurchasePrice_{{::$index}}"
+                           ng-value="issuance.discountPurchasePriceFixed() | number" type="text" />
                   </div>
                 </div>
 
                 <div class="col-xs-6 col-md-1 md-col-negmargin-leftright">
                   <div class="form-group">
                     <label class="visible-xs visible-sm control-label" for="conversionShares_{{::$index}}">CONVERSION SHARES</label>
-                    <input class="form-control input-sm text-right" disabled id="conversionShares_{{::$index}}" ng-value="issuance.conversionShares() | number" type="text" />
+                    <input class="form-control input-sm text-right" id="conversionShares_{{::$index}}" ng-max="Number.MAX_VALUE" ng-min="1"
+                           ng-model="issuance.conversionShares" ng-model-options="{ debounce: 400, getterSetter: true }"
+                           required type="number" />
                   </div>
                 </div>
-
               </div>
             </div>
           </div>

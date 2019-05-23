@@ -17,6 +17,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
         protected override void Configure()
         {
             Mapper.CreateMap<SeedCapitalConversionDto, SeedCapitalConversion>()
+                .Ignore(c => c.ConversionSharesOverridden)
                 .IgnoreAllNonExisting();
         }
     }

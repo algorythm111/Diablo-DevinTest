@@ -12,6 +12,12 @@ namespace EM.Entities.Securities
         public decimal AdditionalConversionCost { get; set; }
         public DateTime? ApprovalDate { get; set; }
         /// <summary>
+        /// The original, system-computed total converted shares value. This value will equal the
+        /// <see cref="TotalSharesConverted"/> if the user doesn't override this value during the
+        /// conversion process.
+        /// </summary>
+        public decimal CalculatedConversionShares { get; set; }
+        /// <summary>
         /// The associated <see cref="BS__EMS_COMPANY"/> entity.
         /// </summary>
         public virtual BS__EMS_COMPANY Company { get; set; }
@@ -41,8 +47,8 @@ namespace EM.Entities.Securities
         /// <summary>
         /// The date this conversion record was created.
         /// This value should never change.
-        /// </summary> 
-        public DateTime CreatedDate { get; /* ReSharper disable once UnusedAutoPropertyAccessor.Local */ private set; }
+        /// </summary>
+        public DateTime CreatedDate { get; private set; }
         public string DebtIdNumber { get; set; }
         public decimal DiscountPercentage { get; set; }
         public decimal DiscountPurchasePrice { get; set; }
@@ -58,6 +64,7 @@ namespace EM.Entities.Securities
         public int Id { get; set; }
         public decimal LastModifiedByRoleId { get; set; }
         public decimal LastModifiedByUserId { get; set; }
+        
         public decimal PricePerShare { get; set; }
         public decimal Principal { get; set; }
         /// <summary>

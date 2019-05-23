@@ -32,6 +32,7 @@ namespace EM.Entities.Securities.Configurations
             // Property mappings
             Property(c => c.AdditionalConversionCost).HasColumnName("ADDITIONALCONVERSIONCOST");
             Property(c => c.ApprovalDate).HasColumnName("APPROVALDATE").IsOptional();
+            Property(c => c.CalculatedConversionShares).HasColumnName("CALCULATEDCONVERSIONSHARES").IsRequired();
             Property(c => c.CompanyId).HasColumnName("COMPANYID").IsRequired();
             Property(c => c.ConversionDate).HasColumnName("CONVERSIONDATE").IsRequired();
             Property(c => c.ConversionInterest).HasColumnName("CONVERSIONINTEREST").IsRequired();
