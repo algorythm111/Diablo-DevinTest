@@ -121,10 +121,12 @@ namespace EM.Tests.Core.Factory
             {
                 AdditionalConversionCost = issuance.AdditionalConversionCost ?? 0,
                 ApprovalDate = DateTime.Today,
+                CalculatedConversionShares = shares,
                 CompanyId = seedCapital.CompanyId,
                 ConversionDate = DateTime.Today,
                 ConversionInterest = interestAccrued,
                 ConversionResidual = conversionAmount - shares * price,
+                ConversionShares = shares,
                 ConversionSecurityId = issuance.ConversionSecurityId,
                 DebtIdNumber = issuance.DebtIdNumber,
                 DiscountPercentage = issuance.DiscountPercentage.Value / 100,
@@ -135,7 +137,8 @@ namespace EM.Tests.Core.Factory
                 SeedCapitalId = issuance.SeedCapitalId,
                 SeedCapitalIssuanceId = issuance.Id,
                 TotalConversionAmount = conversionAmount,
-                TotalSharesConverted = shares
+                TotalConversionInterest = interestAccrued,
+                TotalConversionShares = shares
             };
         }
     }
