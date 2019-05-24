@@ -23,7 +23,6 @@ namespace EM.BusinessLogic.Awards
         public decimal TargetSharesGranted { get; set; } 
         public decimal SharesScheduledToVest { get; set; } 
         public decimal? FinalPerformanceFactor { get; set; }
-        public decimal UnvestedShares { get; set; }
         //public decimal SharesCancelledDueToPerformance { get; set; }
         public decimal SharesCancelledDueToPerformance
             =>
