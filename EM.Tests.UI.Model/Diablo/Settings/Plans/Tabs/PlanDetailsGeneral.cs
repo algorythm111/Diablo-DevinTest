@@ -236,6 +236,9 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
             path = (id != null) ? PATH + "/" + id : PATH;
         }
 
+        public PlanDetailsGeneral(IWebDriver driver, int id, ILoadableComponent parentPage)
+            : this(driver, id.ToString(), parentPage) { }
+
         protected override bool EvaluateLoadedStatus()
         {
             this.PathContains(path);

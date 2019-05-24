@@ -30,6 +30,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         [FindsBy(How = How.XPath, Using = "//h1/a[contains(@href, '/Administration/Grants/Index')]")]
         private IWebElement grants;
 
+        [FindsBy(How = How.CssSelector, Using = ".title-bar h1>a+i+span")]
+        private IWebElement grantNumberInTitle;
+
         // Details
         [FindsBy(How = How.Id, Using = "participant")]
         private IWebElement participant;
@@ -705,6 +708,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         }
         public string Prefix => grantNumberPrefix.Value();
         public string Suffix => grantNumberSuffix.Value();
+
+        public string GrantNumberInTitle =>
+            new Regex(@"Grant Number:\s*(\S+)").Match(grantNumberInTitle.Value()).Groups[1].Value;
+
 
         public string GrantType => grantType.Value();
         public AwardType AwardType => GrantType.GetValueFromDescription<AwardType>();
