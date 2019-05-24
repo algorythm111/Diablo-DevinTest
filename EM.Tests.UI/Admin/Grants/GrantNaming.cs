@@ -1,4 +1,6 @@
-﻿using EM.BusinessLogic.Awards;
+﻿using System;
+using System.Linq;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Plans;
@@ -122,6 +124,43 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(grantProfile.Suffix, Is.EqualTo(planGrantSuffix));
             Assert.That(grantProfile.GrantNumber, Is.EqualTo(expectedGrantNumber2));
             Assert.That(grantProfile.GrantNumberInTitle, Is.EqualTo($"{planGrantPrefix}{expectedGrantNumber2}{planGrantSuffix}"));
+        }
+
+        [Priority(2)]
+        [Test]
+        public void PlanGrantNumberWithMultipleGrants_TC42663()
+        {
+            var planGrantNumber = StaticRandom.GetInt(10000, 100000);
+            var expectedGrantNumber1 = planGrantNumber.ToString();
+            var expectedGrantNumber2 = (planGrantNumber + 1).ToString();
+            var expectedGrantNumber3 = (planGrantNumber + 2).ToString();
+
+            var planDetails = new PlanDetailsGeneral(Driver, plan.Id, SecuredPage).Load();
+            planDetails.ClearGrantNamingBox();
+            planDetails.EnterPlanNumber(planGrantNumber.ToString());
+            PlanDetailsActions.Save();
+
+            var equityHolders = new EquityHolder[3];
+            for (int i = 0; i < 3; i++)
+            {
+                equityHolders[i] = EquityHolderFactory.CreateEquityHolder(CompanyId);
+                equityHolders[i].Id = TestTemporaryEntities.CreateEquityHolder(equityHolders[i]);
+            }
+
+            var newGrantDetailsPage = NewGrantParticipant.Load()
+                .Select(equityHolders.Select(x => x.EquityHolderCode).ToArray())
+                .Next()
+                .EnterGrantDate(DateTime.Today)
+                .SelectPlan(plan.PlanName);
+            newGrantDetailsPage.SelectNqsoGrantType().ClickLoadMarketPrice();
+            newGrantDetailsPage.EnterSharesGranted(75);
+            newGrantDetailsPage.SelectVestingTemplate(TestData.VestingTemplateName.OneMonth);
+            newGrantDetailsPage.Next().Create();
+
+            GrantsList.Load().FilterByPlan(plan.PlanName);
+            Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantNumber), Does.Contain(expectedGrantNumber1));
+            Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantNumber), Does.Contain(expectedGrantNumber2));
+            Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantNumber), Does.Contain(expectedGrantNumber3));
         }
     }
 }
