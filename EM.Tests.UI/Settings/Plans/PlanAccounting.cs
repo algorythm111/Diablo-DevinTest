@@ -201,6 +201,48 @@ namespace EM.Tests.UI.Settings.Plans
                 Assert.That(priorExpense, Is.Not.Zero, "PRIOREXPENSE");
         }
 
+        [TestCase(AwardType.NQSO, ExpenseStartType.GrantDate)]
+        [TestCase(AwardType.ISO, ExpenseStartType.VestingStartDate)]
+        [TestCase(AwardType.PNQ, ExpenseStartType.GrantDate)]
+        [TestCase(AwardType.CPSUM, ExpenseStartType.VestingStartDate)]
+        [TestCase(AwardType.PSSB, ExpenseStartType.GrantDate)]
+        [Priority(2)]
+        public void GrantShouldInheritAmortizeExpenseFrom_TC41741(AwardType awardType, ExpenseStartType expenseStartType)
+        {
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a performance cycle
+            if (awardType.IsBankingModel())
+            {
+                var performanceCycleParameter = PerformanceCycleFactory.CreatePerformanceCycleOneYear(plan.Id, plan.PlanName);
+                performanceCycleParameter.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(performanceCycleParameter);
+            }
+
+            // Open the accounting tab in the the plan profile and set the "Amortize Expense From" option
+            var planAccountingPage = new PlanDetailsAccounting(Driver, plan.Id, SecuredPage).Reload();
+            planAccountingPage.SetAmortizeExpenseFrom(expenseStartType);
+            PlanDetailsActions.Save();
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var grantManager = new GrantManager(Driver, SecuredPage)
+            {
+                Plan = plan.PlanName,
+                EquityHolderCode = equityHolder.EquityHolderCode,
+                VestingTemplate = TestData.VestingTemplateName.OneYear
+            }.Create(awardType);
+
+            // Open award profile and check the Amortize Expense From field
+            var awardProfilePage = grantManager.Open();
+            Assume.That(awardProfilePage.AmortizeExpenseFromAsEnum, Is.EqualTo(expenseStartType), "Bug 33758:UX - IS4759 Expense From setting in Plan not being applied to the grant");
+        }
+
         [ExcludeBrowser(Browser.Firefox)]
         //[TestCase(19707, AwardType.PSSM, ExpenseStartType.GrantDate)]
         //[TestCase(19708, AwardType.PSSM, ExpenseStartType.VestingStartDate)]
