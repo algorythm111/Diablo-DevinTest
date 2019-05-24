@@ -380,13 +380,17 @@
                     }
                 });
                 vm.eventDetails.eventConversionResidual = conversionPromiseData.conversionResidual;
-                vm.eventDetails.totalSharesConverted = conversionPromiseData.totalSharesConverted;
+                vm.eventDetails.totalSharesConverted = conversionPromiseData.conversionShares;
 
                 // set non safe related fields
                 if (vm.options.seedCapitalSecurity.securityType.toLowerCase().trim() !== 'safe') {
                     vm.eventDetails.interestConverted = conversionPromiseData.conversionInterest;
                     vm.eventDetails.interestConvertedOverridden = conversionPromiseData.conversionInterestOverridden;
                 }
+
+                vm.eventDetails.calculatedConversionShares = angular.isNumber(conversionPromiseData.calculatedConversionShares)
+                    ? Math.floor(conversionPromiseData.calculatedConversionShares)
+                    : 0;
             }
         }
 
