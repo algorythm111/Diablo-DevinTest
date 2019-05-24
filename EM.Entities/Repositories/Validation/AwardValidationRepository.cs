@@ -10,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans;
+using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using Oracle.ManagedDataAccess.Client;
@@ -306,9 +307,11 @@ namespace EM.Entities.Repositories.Validation
             var option = baseAward as IStockOption;
             if (option != null)
             {
+                var awardTrans = new AwardEnumTranslator();
+                var code = awardTrans.TranslateAwardType(option.AwardType, "");
                 var entity =
                     context.BS__EMS_OPTION_GRANTS.FirstOrDefault(
-                        a => a.COMPANYID == option.CompanyId && a.GRANTNUMBER.Equals(option.AwardNumber) && a.GRANTID != option.Id);
+                        a => a.COMPANYID == option.CompanyId && a.GRANTNUMBER.Equals(option.AwardNumber) && a.GRANTID != option.Id && a.OPTIONTYPECODE == code);
 
                 return entity == null;
             }

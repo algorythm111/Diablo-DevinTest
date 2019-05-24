@@ -120,38 +120,74 @@
 
         var initializeCancellationDetails = function() {
             if (!angular.isUndefined(me.grantService.grant.cancellations) && me.grantService.grant.cancellations.length > 0) {
-                me.grantService.grant.cancellations.forEach(function (item) {
-                    if (me.baseType() === 'award') {
+                if (me.baseType() === 'award') {
+                    me.grantService.grant.cancellations.forEach(function(item) {
                         var segments = [];
-                        me.grantService.grant.vestingSchedules.forEach(function (schedule) {
-                            schedule.vestingSegments.forEach(function (segment) {
+
+                        me.grantService.grant.vestingSchedules.forEach(function(schedule) {
+                            schedule.vestingSegments.forEach(function(segment) {
                                 segments.push(segment);
                             });
                         });
-                        item.isEventTrue = segments.filter(function (segment) {
+                        item.isEventTrue = segments.filter(function(segment) {
                                 return segment.processed && segment.vestDate === item.vestDateForCancelledShares;
                             }).length >
                             0;
-                    } else if (me.baseType() === 'performance') {
-                        var cycles = [];
-                        me.grantService.grant.performanceCycleSegments.filter(function (cycle) {
-                            cycles.push({
-                                vestDate: cycle.vestDate,
-                                processed: cycle.performanceMetricSegments.filter(function (seg) {
-                                        return seg.processedDate && seg.processedDate !== null;
-                                    }).length >
-                                    0
+                    });
+                } else if (me.baseType() === 'performance' || me.baseType() === 'option') {
+                    var cycles;
+                    if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(me.grantService.grant.awardType) >= 0) {
+                        cycles = [];
+                        me.grantService.grant.performanceCycleSegments.forEach(function(cycle) {
+                            var segments = cycle.performanceMetricSegments.filter(function(seg) {
+                                return seg.processedDate && seg.processedDate !== null && seg.metricCancelledShares && seg.metricCancelledShares > 0;
                             });
+
+                            if (segments && segments.length > 0) {
+                                segments.forEach(function(seg) {
+                                    cycles.push({
+                                        cycleNumber: cycle.cycleNumber,
+                                        metricNumber: seg.metricNumber,
+                                        systemEntryDate: new Date(seg.processedDate).toTimeString(),
+                                        processed: false
+                                    });
+                                });
+                            }
                         });
 
-                        item.isEventTrue = cycles.filter(function (cycle) {
-                                return cycle.processed && cycle.vestDate === item.vestDateForCancelledShares;
-                            }).length >
-                            0;
+                        me.grantService.grant.cancellations.forEach(function (item) {
+                            item.isEventTrue = false;
+                            cycles.forEach(function(cycle) {
+                                if (!item.isEventTrue) {
+                                    if (cycle.systemEntryDate === item.systemEntryDate.toTimeString() && !cycle.processed) {
+                                        cycle.processed = true;
+                                        item.isEventTrue = true;
+                                    }
+                                }
+                            });
+                        });
+                        console.log(cycles);
+                        console.log(me.grantService.grant.cancellations);
                     } else {
-                        item.isEventTrue = false;
+                        me.grantService.grant.cancellations.forEach(function (item) {
+                            cycles = [];
+                            me.grantService.grant.performanceCycleSegments.filter(function (cycle) {
+                                cycles.push({
+                                    vestDate: cycle.vestDate,
+                                    processed: cycle.performanceMetricSegments.filter(function (seg) {
+                                            return seg.processedDate && seg.processedDate !== null;
+                                        }).length >
+                                        0
+                                });
+                            });
+
+                            item.isEventTrue = cycles.filter(function (cycle) {
+                                    return cycle.processed && cycle.vestDate === item.vestDateForCancelledShares;
+                                }).length >
+                                0;
+                        });
                     }
-                });
+                }
             }
         };
 
