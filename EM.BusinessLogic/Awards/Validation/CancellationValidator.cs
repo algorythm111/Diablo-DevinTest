@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.Awards.Validation
 
         private bool CancellationDateAndVestingAsOfDateOk(Cancellation cancellation)
         {
-            return cancellation.CancellationDate > cancellation.VestingAsOfdate;
+            return cancellation.CancellationDate >= cancellation.VestingAsOfdate;
         }
 
         private bool EffectiveDateAndCancellationDateOk(Cancellation cancellation)

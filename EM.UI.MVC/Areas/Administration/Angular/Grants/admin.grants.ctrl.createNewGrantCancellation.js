@@ -62,7 +62,7 @@
 
             vm.cancellationPercentage = vm.cancellationPercentage === null ? 0 : vm.cancellationPercentage;
 
-            //variable to hold deudates
+            //variable to hold deu dates
             var deuDisabled = {};
 
             var isOption = vm.baseType() === 'option' || vm.baseType() === 'performanceOption';
@@ -82,7 +82,7 @@
                 if (isOption) {
                     item.disabled = availableShares <= 0;
                 } else {
-                    item.disabled = item.processed || item.vestDate <= vm.cancellation.cancellationDate;
+                    item.disabled = item.processed || item.vestDate < vm.cancellation.cancellationDate;
                 }
 
 
