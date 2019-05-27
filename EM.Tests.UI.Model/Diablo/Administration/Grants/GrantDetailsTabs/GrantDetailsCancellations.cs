@@ -96,7 +96,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         {
             ElementDisplayed(cancellationDetailCard);
 
-            if (getPath() != null && !driver.CurrentPathEqualsTo(getPath()))
+            if (GetPath() != null && !driver.CurrentPathEqualsTo(GetPath()))
             {
                 UnableToLoadMessage = "invalid path";
                 return false;
@@ -124,14 +124,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 
         protected override void ExecuteLoad()
         {
-            if (parentPage != null && getPath() != null)
+            if (parentPage != null && GetPath() != null)
             {
                 parentPage.Load();
-                driver.Open(getPath(), FRAGMENT);
+                driver.Open(GetPath(), FRAGMENT);
             }
         }
 
-        private string getPath()
+        private string GetPath()
         {
             if (!string.IsNullOrEmpty(type) && !string.IsNullOrEmpty(id))
             {

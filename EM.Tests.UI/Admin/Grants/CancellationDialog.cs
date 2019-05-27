@@ -1539,7 +1539,7 @@ namespace EM.Tests.UI.Admin.Grants
         }
 
         [Test]
-        public void TerminationAfterPartialCancellationWithDeu_TC41858()
+        public void TerminationAfterPartialCancellationWithDeu_TC41858_TC41859_TC41860()
         {
             var numSharesGranted = 2000m;
             var sharesPerTranche = numSharesGranted / 4;
@@ -1587,8 +1587,15 @@ namespace EM.Tests.UI.Admin.Grants
                 expectedDeuSharesCancelledPerTranche2, expectedDeuSharesCancelledPerTranche2, expectedDeuSharesCancelledPerTranche2
             }));
 
-            var participantDetailsProfile = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
-            participantDetailsProfile.Load().Terminate(terminationDate, TermReason.Voluntary);
+            var participantDetailsProfile = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage).Load();
+
+            participantDetailsProfile.SelectStatus(EquityHolderStatus.Terminated);
+            participantDetailsProfile.EnterStatusAsOf(cancellationDate.AddDays(-1));
+            participantDetailsProfile.SelectTerminationType(TermReason.Voluntary);
+            var alert = participantDetailsProfile.Actions.SaveAndContinueExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo("Termination date cannot be prior to any cancellation as of date."));
+
+            participantDetailsProfile.Reload().Terminate(terminationDate, TermReason.Voluntary);
 
             cancellationsPage = new GrantDetailsCancellations(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
 
@@ -1605,6 +1612,22 @@ namespace EM.Tests.UI.Admin.Grants
                 expectedDeuSharesCancelledPerTranche, expectedDeuSharesCancelledPerTranche, expectedDeuSharesCancelledPerTranche,
                 expectedDeuSharesCancelledPerTranche2, expectedDeuSharesCancelledPerTranche2, expectedDeuSharesCancelledPerTranche2,
                 expectedDeuSharesCancelledPerTranche3, expectedDeuSharesCancelledPerTranche3, expectedDeuSharesCancelledPerTranche3
+            }), "DeSharesCancelled");
+
+            var statusHistoryDialog = participantDetailsProfile.Load().OpenStatusHistory();
+            statusHistoryDialog.Items.Last().Delete();
+            statusHistoryDialog.Save();
+
+            cancellationsPage.Load();
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EquivalentTo(new[]
+            {
+                expectedSharesCancelledPerTranche, expectedSharesCancelledPerTranche, expectedSharesCancelledPerTranche,
+                expectedSharesCancelledPerTranche2, expectedSharesCancelledPerTranche2, expectedSharesCancelledPerTranche2
+            }), "SharesCancelled");
+            Assert.That(cancellationsPage.Items.Select(x => x.DeSharesCancelled), Is.EquivalentTo(new[]
+            {
+                expectedDeuSharesCancelledPerTranche, expectedDeuSharesCancelledPerTranche, expectedDeuSharesCancelledPerTranche,
+                expectedDeuSharesCancelledPerTranche2, expectedDeuSharesCancelledPerTranche2, expectedDeuSharesCancelledPerTranche2
             }), "DeSharesCancelled");
         }
 
