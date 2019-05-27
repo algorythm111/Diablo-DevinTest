@@ -1714,6 +1714,58 @@ namespace EM.Tests.UI.Admin.Grants
         }
 
         [Test]
+        public void CancellationOnVestingDate()
+        {
+            var numSharesGranted = 800m;
+            var sharesPerTranche = numSharesGranted / 4;
+            var awardDate = DateTime.Today.AddYears(-5);
+            var cancellationPercentage = 25;
+            var expectedManualCancelledShares = sharesPerTranche * cancellationPercentage / 100m;
+            var expectedCancelledSharesOnTermination = sharesPerTranche - expectedManualCancelledShares;
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateRSU(equityHolder.Id, FixtureEntityBin.Plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var cancellationDate = award.VestingSchedules.Single().VestingSegments[1].VestDate;
+            var terminationDate = award.VestingSchedules.Single().VestingSegments[1].VestDate;
+
+            var cancellationsPage = new GrantDetailsCancellations(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
+            var cancellationPage = cancellationsPage.NewCancellation();
+            cancellationPage.ApplyPercentage(cancellationDate, cancellationDate, cancellationPercentage);
+            Assert.That(cancellationPage.Items.Select(x => x.Cancel), Is.EqualTo(new[]
+            {
+                0, expectedManualCancelledShares, expectedManualCancelledShares, expectedManualCancelledShares
+            }));
+            cancellationPage.CancellationActions.ProcessCancellations();
+
+            var participantDetailsProfile = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage).Load();
+            participantDetailsProfile.Terminate(terminationDate, TermReason.DueToRetirement);
+
+            cancellationsPage = new GrantDetailsCancellations(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EquivalentTo(new[]
+            {
+                expectedManualCancelledShares, expectedManualCancelledShares, expectedManualCancelledShares,
+                expectedCancelledSharesOnTermination, expectedCancelledSharesOnTermination
+            }));
+            Assert.That(cancellationsPage.Items.Select(x => x.DeleteCancellationEnabled), Is.All.True);
+
+            var statusHistoryDialog = participantDetailsProfile.Load().OpenStatusHistory();
+            statusHistoryDialog.Items.Last().Delete();
+            statusHistoryDialog.Save();
+
+            cancellationsPage.Load();
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled), Is.EquivalentTo(new[]
+            {
+                expectedManualCancelledShares, expectedManualCancelledShares, expectedManualCancelledShares
+            }));
+        }
+
+        [Test]
         public void NewCancellationHelpPage_TC42016()
         {
             var award = AwardFactory.CreateRSU(equityHolder.Id, TestData.PlanId.OptionPlan,
