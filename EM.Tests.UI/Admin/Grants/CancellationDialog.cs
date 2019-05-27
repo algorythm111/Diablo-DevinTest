@@ -22,6 +22,7 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Equityholders.Enums;
 using EM.Tests.Core;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.Extensions;
@@ -1654,6 +1655,39 @@ namespace EM.Tests.UI.Admin.Grants
                 new[] { sharesToCancel1, sharesToCancel2, numSharesGranted - sharesToCancel1 - sharesToCancel2 }), "SharesCancelled");
             Assert.That(cancellationsPage.Items.Select(x => x.DeSharesCancelled).ToArray(), Is.EqualTo(
                 new[] { sharesToCancel1, sharesToCancel2, deuShares - sharesToCancel1 - sharesToCancel2 }), "DeSharesCancelled");
+        }
+
+        [Test]
+        public void DontAllowTerminationBeforeCancellation_TC42015()
+        {
+            var numSharesGranted = 500m;
+            var awardDate = DateTime.Today.AddYears(-5);
+            var cancellationDate = awardDate.AddMonths(11);
+            //var terminationDate = cancellationDate.AddDays(3);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateRSU(equityHolder.Id, FixtureEntityBin.Plan.Id, TestData.VestingTemplateId.OneYear, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var cancellationsPage = new GrantDetailsCancellations(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
+
+            var cancellationPage = cancellationsPage.NewCancellation();
+            cancellationPage.ApplyPercentage(cancellationDate, cancellationDate, 25);
+            cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+
+            var participantDetailsProfile = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage).Load();
+            participantDetailsProfile.SelectStatus(EquityHolderStatus.Terminated);
+            participantDetailsProfile.EnterStatusAsOf(cancellationDate.AddDays(-1));
+            participantDetailsProfile.SelectTerminationType(TermReason.Voluntary);
+            var alert = participantDetailsProfile.Actions.SaveAndContinueExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo("Termination date cannot be prior to any cancellation as of date."));
+
+            participantDetailsProfile.EnterStatusAsOf(cancellationDate.AddDays(1));
+            participantDetailsProfile.Actions.SaveAndContinue();
         }
 
         [Test]
