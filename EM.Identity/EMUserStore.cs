@@ -62,7 +62,11 @@ namespace EM.Identity
         public Task<EMUser> FindByNameAsync(string userName)
         {
             string searchName = userName.ToUpper();
-            var userEntity = _context.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID.ToUpper() == searchName);
+            // Due to Unicode to non Unicode conversion this query takes a lot of DB resources, the temporary fix is below.
+            // After 18c upgrade we will need to test and see if that fixes this issue. 
+            // var userEntity = _context.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID.ToUpper() == searchName); 
+            var userEntity = _context.Database.SqlQuery<BS__EMS_USER>($"SELECT * FROM BS__EMS_USER WHERE UPPER(loginid) = '{searchName}'").FirstOrDefault();
+
             if (userEntity == null)
             {
                 return null;
