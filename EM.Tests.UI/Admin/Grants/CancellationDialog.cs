@@ -1116,6 +1116,12 @@ namespace EM.Tests.UI.Admin.Grants
             var cancellationsPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load();
             Assert.That(cancellationsPage.Items, Has.One.Items);
             Assert.That(cancellationsPage.Items.Single().DeleteCancellationEnabled, Is.False);
+
+            ProcessRsEventsPage.Load();
+            ProcessRsEventsPage.Process(award.AwardNumber, RsEventTypes.VestWithDeferral);
+
+            var profilePage = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            Assert.That(profilePage.VestedDeferredAsDecimal, Is.EqualTo(numSharesGranted - sharesToCancel));
         }
 
         [TestCase(41820, AwardType.RSA, false)]
@@ -1776,6 +1782,22 @@ namespace EM.Tests.UI.Admin.Grants
             new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load().NewCancellation();
             var helpPage = NavBar.Help();
             Assert.That(helpPage.Title, Is.EqualTo("New Cancellation"));
+        }
+
+        [TestCase(AwardType.PNQ)]
+        [TestCase(AwardType.PSSB)]
+        [TestCase(AwardType.PSUB)]
+        [TestCase(AwardType.CPSUB)]
+        public void CancellationWarningForBankingAwards_TC42789(AwardType awardType)
+        {
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan,
+                TestData.VestingTemplateId.FourYear25);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var cancellationsPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var dialog = cancellationsPage.ClickNewCancellationExpectingDialog();
+            Assert.That(dialog.ModalBodyText, Does.Contain("Manually cancelled shares will not be considered in the final number of shares earned."));
         }
 
         public enum SharesVestedAtCancellation
