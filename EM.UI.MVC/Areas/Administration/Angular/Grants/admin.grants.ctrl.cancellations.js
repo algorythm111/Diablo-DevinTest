@@ -134,7 +134,7 @@
                             }).length >
                             0;
                     });
-                } else if (me.baseType() === 'performance' || me.baseType() === 'option') {
+                } else if (me.baseType() === 'performance' || (me.baseType() === 'option' && me.grantService.grant.awardType === 'PNQ')) {
                     var cycles;
                     if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(me.grantService.grant.awardType) >= 0) {
                         cycles = [];
@@ -166,8 +166,6 @@
                                 }
                             });
                         });
-                        console.log(cycles);
-                        console.log(me.grantService.grant.cancellations);
                     } else {
                         me.grantService.grant.cancellations.forEach(function (item) {
                             cycles = [];
