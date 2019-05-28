@@ -685,8 +685,7 @@ namespace EM.Tests.UI.Admin.Transactions
             plan.PlanName = GetNextName();
             var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
             deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
-            var terminationConfiguration = plan.TerminationConfigurations.Single(c => c.AwardType == awardType).TerminationConfigurations.Single(c => c.TerminationType == terminationType);
-            terminationConfiguration.TerminationAction = TerminationAction.Forfeit;
+            plan.SetTerminationConfiguration(awardType, terminationType, TerminationAction.Forfeit);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant

@@ -239,6 +239,7 @@
     <Compile Include="Admin\Grants\Termination.cs" />
     <Compile Include="Admin\Grants\TerminationActionOverrides.cs" />
     <Compile Include="Admin\Grants\TerminationSettings.cs" />
+    <Compile Include="Admin\Grants\TerminationSettingsUsingApi.cs" />
     <Compile Include="Admin\Grants\VestingScheduleEdit.cs" />
     <Compile Include="Admin\Grants\VestingSchedules.cs" />
     <Compile Include="Admin\Participants\ParticipantTerminate.cs" />

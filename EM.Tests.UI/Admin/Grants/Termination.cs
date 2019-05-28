@@ -615,13 +615,7 @@ namespace EM.Tests.UI.Admin.Grants
             var terminationDate = DateTime.Today.AddDays(-3);
 
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            foreach (var terminationConfigurations in plan.TerminationConfigurations)
-                foreach (var terminationConfiguration in terminationConfigurations.TerminationConfigurations)
-                {
-                    terminationConfiguration.TerminationAction = TerminationAction.Forfeit;
-                    terminationConfiguration.TerminationExercisePeriod = TerminationExercisePeriod.Months;
-                    terminationConfiguration.TerminationExercisePeriodUnits = 3;
-                }
+            plan.SetTerminationConfigurationForAllGrantTypesAndAllReasons(TerminationAction.Forfeit, TerminationExercisePeriod.Months, 3);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -670,13 +664,7 @@ namespace EM.Tests.UI.Admin.Grants
             var terminationDate = DateTime.Today.AddMonths(-3).AddDays(-3);
 
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            foreach (var terminationConfigurations in plan.TerminationConfigurations)
-                foreach (var terminationConfiguration in terminationConfigurations.TerminationConfigurations)
-                {
-                    terminationConfiguration.TerminationAction = TerminationAction.Forfeit;
-                    terminationConfiguration.TerminationExercisePeriod = TerminationExercisePeriod.Months;
-                    terminationConfiguration.TerminationExercisePeriodUnits = 3;
-                }
+            plan.SetTerminationConfigurationForAllGrantTypesAndAllReasons(TerminationAction.Forfeit, TerminationExercisePeriod.Months, 3);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);

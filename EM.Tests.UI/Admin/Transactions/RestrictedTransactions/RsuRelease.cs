@@ -285,8 +285,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Create a plan
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
             plan.ReleaseTerm.ReleaseTermType = ReleaseTermType.OnTermination;
-            var terminationConfiguration = plan.TerminationConfigurations.Single(c => c.AwardType == AwardType.RSU).TerminationConfigurations.Single(c => c.TerminationType == TerminationType.Involuntary);
-            terminationConfiguration.TerminationAction = TerminationAction.Forfeit;
+            plan.SetTerminationConfiguration(AwardType.RSU, TerminationType.Involuntary, TerminationAction.Forfeit);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create an award

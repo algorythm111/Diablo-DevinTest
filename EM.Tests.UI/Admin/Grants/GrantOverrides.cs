@@ -568,10 +568,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Initially, the action for termination is set to "forfeit in 7 days"
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
             plan.PlanName = GetNextName();
-            var terminationAction = plan.TerminationConfigurations.Single(t => t.AwardType == awardType).TerminationConfigurations.Single(c => c.TerminationType == TerminationType.Disability);
-            terminationAction.TerminationAction = TerminationAction.Forfeit;
-            terminationAction.TerminationExercisePeriod = TerminationExercisePeriod.Days;
-            terminationAction.TerminationExercisePeriodUnits = 7;
+            plan.SetTerminationConfiguration(awardType, TerminationType.Disability, TerminationAction.Forfeit, TerminationExercisePeriod.Days, 7);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create equity holder

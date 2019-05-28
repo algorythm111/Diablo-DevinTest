@@ -473,10 +473,7 @@ namespace EM.Tests.UI.Portal
                 plan.AddAllowedTaxPaymentMethod(awardType, TaxPaymentMethod.CashCheck);
             }
             plan.TerminationConfigurations = new List<AwardTerminationConfiguration> { PlanFactory.AwardTerminationConfiguration(awardType) };
-            var terminationAction = plan.TerminationConfigurations.Single(t => t.AwardType == awardType).TerminationConfigurations.Single(c => c.TerminationType == TerminationType.Involuntary);
-            terminationAction.TerminationAction = TerminationAction.ContinueVest;
-            terminationAction.TerminationExercisePeriod = TerminationExercisePeriod.Months;
-            terminationAction.TerminationExercisePeriodUnits = 24;
+            plan.SetTerminationConfiguration(awardType, TerminationType.Involuntary, TerminationAction.ContinueVest, TerminationExercisePeriod.Months, 24);
             ApiClient.UpdatePlan(plan).CheckSuccess();
 
             var perfCycle = PerformanceCycleFactory.CreatePerformanceCycleOneYear(plan, GetNextName());

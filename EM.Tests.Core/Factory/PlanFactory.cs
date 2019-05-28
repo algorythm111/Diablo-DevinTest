@@ -597,7 +597,7 @@ namespace EM.Tests.Core.Factory
             foreach (var kv in taxPayments)
             {
                 var taxPaymentConfiguration = CreateTaxPaymentConfiguration(kv.Item1, kv.Item2);
-                var c = FindTaxPaymentConfiguration(plan, (AwardType) kv.Item1, (string) kv.Item2);
+                var c = FindTaxPaymentConfiguration(plan, (AwardType)kv.Item1, (string)kv.Item2);
                 if (c != null)
                 {
                     plan.TaxPaymentConfigurations.Remove(c);
@@ -794,6 +794,42 @@ namespace EM.Tests.Core.Factory
             }
 
             return CreateTaxPaymentConfiguration(awardType, taxEvent, taxPaymentMethod);
+        }
+
+        public static void SetTerminationConfiguration(this StockIncentivePlan plan, AwardType awardType, TerminationType terminationType, TerminationAction terminationAction, TerminationExercisePeriod exercisePeriod = TerminationExercisePeriod.Days, int exercisePeriodUnits = 0)
+        {
+            var terminationConfiguration = plan.TerminationConfigurations
+                .Single(t => t.AwardType == awardType.StripPerformanceAwardType())
+                .TerminationConfigurations
+                .Single(c => c.TerminationType == terminationType);
+
+            terminationConfiguration.TerminationAction = terminationAction;
+            terminationConfiguration.TerminationExercisePeriod = exercisePeriod;
+            terminationConfiguration.TerminationExercisePeriodUnits = exercisePeriodUnits;
+        }
+
+        public static void SetTerminationConfigurationForAllReasons(this StockIncentivePlan plan, AwardType awardType, TerminationAction terminationAction, TerminationExercisePeriod exercisePeriod = TerminationExercisePeriod.Days, int exercisePeriodUnits = 0)
+        {
+            var terminationConfigurations = plan.TerminationConfigurations
+                .Single(t => t.AwardType == awardType.StripPerformanceAwardType()).TerminationConfigurations;
+
+            foreach (var terminationConfiguration in terminationConfigurations)
+            {
+                terminationConfiguration.TerminationAction = terminationAction;
+                terminationConfiguration.TerminationExercisePeriod = exercisePeriod;
+                terminationConfiguration.TerminationExercisePeriodUnits = exercisePeriodUnits;
+            }
+        }
+
+        public static void SetTerminationConfigurationForAllGrantTypesAndAllReasons(this StockIncentivePlan plan, TerminationAction terminationAction, TerminationExercisePeriod exercisePeriod = TerminationExercisePeriod.Days, int exercisePeriodUnits = 0)
+        {
+            foreach (var terminationConfigurations in plan.TerminationConfigurations)
+                foreach (var terminationConfiguration in terminationConfigurations.TerminationConfigurations)
+                {
+                    terminationConfiguration.TerminationAction = terminationAction;
+                    terminationConfiguration.TerminationExercisePeriod = exercisePeriod;
+                    terminationConfiguration.TerminationExercisePeriodUnits = exercisePeriodUnits;
+                }
         }
     }
 }

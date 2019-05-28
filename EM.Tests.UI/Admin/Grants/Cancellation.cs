@@ -517,13 +517,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Create a temporary plan
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
             plan.PlanName = GetNextName();
-            foreach (var terminationConfigurations in plan.TerminationConfigurations)
-                foreach (var terminationConfiguration in terminationConfigurations.TerminationConfigurations)
-                {
-                    terminationConfiguration.TerminationAction = TerminationAction.Forfeit;
-                    terminationConfiguration.TerminationExercisePeriod = TerminationExercisePeriod.Months;
-                    terminationConfiguration.TerminationExercisePeriodUnits = 1;
-                }
+            plan.SetTerminationConfigurationForAllGrantTypesAndAllReasons(TerminationAction.Forfeit, TerminationExercisePeriod.Months, 1);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create an award
@@ -721,10 +715,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Create a temporary plan
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
             plan.PlanName = GetNextName();
-            var terminationConfiguration = plan.TerminationConfigurations.Single(c => c.AwardType == awardType).TerminationConfigurations.Single(c => c.TerminationType == terminationType);
-            terminationConfiguration.TerminationAction = TerminationAction.Forfeit;
-            terminationConfiguration.TerminationExercisePeriod = TerminationExercisePeriod.Months;
-            terminationConfiguration.TerminationExercisePeriodUnits = planForfeitInMonths;
+            plan.SetTerminationConfiguration(awardType, terminationType, TerminationAction.Forfeit, TerminationExercisePeriod.Months, planForfeitInMonths);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a temporary participant
@@ -1058,13 +1049,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Create a plan
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
             plan.PlanName = GetNextName();
-            var terminationConfigurations = plan.TerminationConfigurations.Single(tc => tc.AwardType == awardType.StripPerformanceAwardType());
-            foreach (var terminationConfiguration in terminationConfigurations.TerminationConfigurations)
-            {
-                terminationConfiguration.TerminationAction = TerminationAction.Forfeit;
-                terminationConfiguration.TerminationExercisePeriod = TerminationExercisePeriod.Days;
-                terminationConfiguration.TerminationExercisePeriodUnits = 1;
-            }
+            plan.SetTerminationConfigurationForAllReasons(awardType.StripPerformanceAwardType(), TerminationAction.Forfeit, TerminationExercisePeriod.Days, 1);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a temporary participant

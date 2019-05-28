@@ -225,7 +225,7 @@ namespace EM.Tests.Core.WebApi
 
             equityHolder.EquityHolderCompanyInfo.Status = EquityHolderStatus.Terminated;
             equityHolder.EquityHolderCompanyInfo.StatusAsOf = date;
-            equityHolder.EquityHolderCompanyInfo.TerminationType = TermReason.ForCause.GetDescription();
+            equityHolder.EquityHolderCompanyInfo.TerminationType = termReason.GetDescription();
 
             apiClient.UpdateEquityHolder(equityHolder);
         }

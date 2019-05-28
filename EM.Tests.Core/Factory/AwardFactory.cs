@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Utilities.Extensions;
@@ -435,6 +437,13 @@ namespace EM.Tests.Core.Factory
             {
                 throw new ArgumentException();
             }
+        }
+
+        public static IReadOnlyList<BaseCancellation> BaseCancellations(this IAward award)
+        {
+            return award.AwardType.IsOptionGrant()
+                ? ((IStockOption)award).Cancellations.OfType<BaseCancellation>().ToArray()
+                : ((IRestrictedAward)award).Cancellations.OfType<BaseCancellation>().ToArray();
         }
     }
 }

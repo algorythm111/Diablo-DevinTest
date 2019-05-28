@@ -243,12 +243,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             var terminationExercisePeriodDays = 90;
 
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            var terminationConfiguration =
-                plan.TerminationConfigurations.Single(c => c.AwardType == awardType).
-                    TerminationConfigurations.Single(c => c.TerminationType == TerminationType.Involuntary);
-            terminationConfiguration.TerminationAction = TerminationAction.Forfeit;
-            terminationConfiguration.TerminationExercisePeriod = TerminationExercisePeriod.Days;
-            terminationConfiguration.TerminationExercisePeriodUnits = terminationExercisePeriodDays;
+            plan.SetTerminationConfiguration(awardType, TerminationType.Involuntary, TerminationAction.Forfeit, TerminationExercisePeriod.Days, terminationExercisePeriodDays);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var vestingTemplate = ApiClient.GetVestingTemplates().Single(x => x.ScheduleName == TestData.VestingTemplateName.OneYear);
@@ -577,10 +572,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
 
             // Create a plan with exercise period of 90 days
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            var terminationConfiguration = plan.TerminationConfigurations.Single(t => t.AwardType == AwardType.ISO).TerminationConfigurations.Single(c => c.TerminationType == TerminationType.Voluntary);
-            terminationConfiguration.TerminationAction = TerminationAction.Forfeit;
-            terminationConfiguration.TerminationExercisePeriod = TerminationExercisePeriod.Days;
-            terminationConfiguration.TerminationExercisePeriodUnits = 90;
+            plan.SetTerminationConfiguration(AwardType.ISO, TerminationType.Voluntary, TerminationAction.Forfeit, TerminationExercisePeriod.Days, 90);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant located in California (to ensure there will be taxes)
@@ -630,10 +622,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
 
             // Create a plan with exercise period of 24 months
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            var terminationConfiguration = plan.TerminationConfigurations.Single(t => t.AwardType == AwardType.ISO).TerminationConfigurations.Single(c => c.TerminationType == TerminationType.Voluntary);
-            terminationConfiguration.TerminationAction = TerminationAction.ContinueVest;
-            terminationConfiguration.TerminationExercisePeriod = TerminationExercisePeriod.Months;
-            terminationConfiguration.TerminationExercisePeriodUnits = 24;
+            plan.SetTerminationConfiguration(AwardType.ISO, TerminationType.Voluntary, TerminationAction.ContinueVest, TerminationExercisePeriod.Months, 24);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant located in California (to ensure there will be taxes)
@@ -673,10 +662,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
 
             // Create a plan with exercise period of 12 months
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            var terminationConfiguration = plan.TerminationConfigurations.Single(t => t.AwardType == AwardType.ISO).TerminationConfigurations.Single(c => c.TerminationType == TerminationType.Voluntary);
-            terminationConfiguration.TerminationAction = TerminationAction.ContinueVest;
-            terminationConfiguration.TerminationExercisePeriod = TerminationExercisePeriod.Months;
-            terminationConfiguration.TerminationExercisePeriodUnits = 12;
+            plan.SetTerminationConfiguration(AwardType.ISO, TerminationType.Voluntary, TerminationAction.ContinueVest, TerminationExercisePeriod.Months, 12);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant located in California (to ensure there will be taxes)
