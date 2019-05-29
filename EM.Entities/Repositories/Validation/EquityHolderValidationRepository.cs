@@ -32,7 +32,7 @@ namespace EM.Entities.Repositories.Validation
                 a.COMPANYID == equityHolder.CompanyId && a.EQUITYHOLDERID == equityHolder.Id &&
                 a.EMS_EQUITYHOLDER_DATA.Any());
 
-            var data = eqh?.EMS_EQUITYHOLDER_DATA.ToList()[eqh.EMS_EQUITYHOLDER_DATA.Count - 1];
+            var data = eqh?.EMS_EQUITYHOLDER_DATA.OrderBy(a => a.ASOFDATE).ToList()[eqh.EMS_EQUITYHOLDER_DATA.Count - 1];
 
             if (data != null && data.STATUSCODE.Equals("T")) return true;
 
