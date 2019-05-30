@@ -549,5 +549,43 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
 
 
         }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslatePerfOverrideAcctEffectiveDateTypeToEnumTest()
+        {
+            var translator = new AwardEnumTranslator();
+
+            var code = 0;
+            var result = translator.TranslatePerfOverrideAcctEffectiveDateType(code);
+            Assert.Equal(PerformanceOverrideAcctEffectiveDateType.None, result);
+
+            code = 1;
+            result = translator.TranslatePerfOverrideAcctEffectiveDateType(code);
+            Assert.Equal(PerformanceOverrideAcctEffectiveDateType.VestingDate, result);
+
+            code = 2;
+            result = translator.TranslatePerfOverrideAcctEffectiveDateType(code);
+            Assert.Equal(PerformanceOverrideAcctEffectiveDateType.Other, result);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void TranslatePerfOverrideAcctEffectiveDateTypeFromEnumTest()
+        {
+            var translator = new AwardEnumTranslator();
+
+            var code = PerformanceOverrideAcctEffectiveDateType.None;
+            var result = translator.TranslatePerfOverrideAcctEffectiveDateType(code);
+            Assert.Equal(0, result);
+
+            code = PerformanceOverrideAcctEffectiveDateType.VestingDate;
+            result = translator.TranslatePerfOverrideAcctEffectiveDateType(code);
+            Assert.Equal(1, result);
+
+            code = PerformanceOverrideAcctEffectiveDateType.Other;
+            result = translator.TranslatePerfOverrideAcctEffectiveDateType(code);
+            Assert.Equal(2, result);
+        }
     }
 }
