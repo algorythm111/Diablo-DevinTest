@@ -1,19 +1,4 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Collections.Specialized;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Web;
-using AutoMapper;
+﻿using AutoMapper;
 using EM.BusinessLogic.Accounting.PerformanceFactors;
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
 using EM.BusinessLogic.Awards;
@@ -67,6 +52,21 @@ using log4net;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web;
 
 namespace EM.Tests.Core.WebApi
 {
@@ -2392,6 +2392,24 @@ namespace EM.Tests.Core.WebApi
                 ++page;
             }
             return result;
+        }
+
+        /// <summary>
+        /// Gets all the FIX orders for the currently logged in company
+        /// </summary>
+        public List<Order> GetOrders()
+        {
+            var path = $"/EM/api/transaction/orders";
+            return MakeApiCall<List<Order>, List<OrderDTO>>(HttpMethod.Get, path);
+        }
+
+        /// <summary>
+        /// Gets the specified FIX order for the currently logged in company
+        /// </summary>
+        public Order GetOrder(int orderId)
+        {
+            var path = $"/EM/api/transaction/orders/{orderId}";
+            return MakeApiCall<Order, OrderDTO>(HttpMethod.Get, path);
         }
 
         #endregion

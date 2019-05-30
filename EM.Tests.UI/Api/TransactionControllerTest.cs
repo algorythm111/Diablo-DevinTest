@@ -3,16 +3,16 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EM.Tests.Core;
-using EM.Tests.Core.Configuration;
-using EM.Tests.Core.Factory;
-using EM.Tests.Core.WebApi;
 
 namespace EM.Tests.UI.Api
 {
@@ -131,6 +131,12 @@ namespace EM.Tests.UI.Api
 
             var warrant = TransactionFactory.CreateWarrant(equityHolder, TestData.SecurityId.OptionShares, 123);
             warrant.Id = TestTemporaryEntities.CreateWarrant(warrant);
+        }
+
+        [Test]
+        public void Api_TransactionController_GetOrders()
+        {
+            ApiClient.GetOrders();
         }
     }
 }
