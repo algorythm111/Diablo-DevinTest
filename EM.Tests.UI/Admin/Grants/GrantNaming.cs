@@ -134,6 +134,7 @@ namespace EM.Tests.UI.Admin.Grants
             var expectedGrantNumber1 = planGrantNumber.ToString();
             var expectedGrantNumber2 = (planGrantNumber + 1).ToString();
             var expectedGrantNumber3 = (planGrantNumber + 2).ToString();
+            var lastNamePrefix = GetNextName();
 
             var planDetails = new PlanDetailsGeneral(Driver, plan.Id, SecuredPage).Load();
             planDetails.ClearGrantNamingBox();
@@ -143,12 +144,12 @@ namespace EM.Tests.UI.Admin.Grants
             var equityHolders = new EquityHolder[3];
             for (int i = 0; i < 3; i++)
             {
-                equityHolders[i] = EquityHolderFactory.CreateEquityHolder(CompanyId);
+                equityHolders[i] = EquityHolderFactory.CreateEquityHolder(CompanyId, lastNamePrefix + i);
                 equityHolders[i].Id = TestTemporaryEntities.CreateEquityHolder(equityHolders[i]);
             }
 
             var newGrantDetailsPage = NewGrantParticipant.Load()
-                .Select(equityHolders.Select(x => x.EquityHolderCode).ToArray())
+                .SelectMultipleBySubstring(lastNamePrefix)
                 .Next()
                 .EnterGrantDate(DateTime.Today)
                 .SelectPlan(plan.PlanName);

@@ -178,5 +178,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
             }
             return this;
         }
+
+        public NewGrantParticipant SelectMultipleBySubstring(string participantCodeSubstring)
+        {
+            Grid.FilterBy(Column.ParticipantId, participantCodeSubstring);
+            Grid.SelectAll();
+            return this;
+        }
     }
 }
