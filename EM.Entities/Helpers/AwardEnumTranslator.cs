@@ -224,6 +224,22 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        public PerformanceOverrideAcctEffectiveDateType TranslatePerfOverrideAcctEffectiveDateType(int code)
+        {
+            if (code == 0) return PerformanceOverrideAcctEffectiveDateType.None;
+            if (code == 1) return PerformanceOverrideAcctEffectiveDateType.VestingDate;
+            if (code == 2) return PerformanceOverrideAcctEffectiveDateType.Other;
+            throw new ArgumentException("Cannot translate " + code + " to a PerformanceOverrideAcctEffectiveDateType enum");
+        }
+
+        public int TranslatePerfOverrideAcctEffectiveDateType(PerformanceOverrideAcctEffectiveDateType code)
+        {
+            if (code == PerformanceOverrideAcctEffectiveDateType.None) return 0;
+            if (code == PerformanceOverrideAcctEffectiveDateType.VestingDate) return 1;
+            if (code == PerformanceOverrideAcctEffectiveDateType.Other) return 2;
+            throw new ArgumentException("Unsupported value for " + code);
+        }
+
         public PerformanceTreatmentType TranslatePerformanceTreatmentType(int code)
         {
             if (code == 0) return PerformanceTreatmentType.None;

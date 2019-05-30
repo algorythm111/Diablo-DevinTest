@@ -523,82 +523,110 @@
             uiAlertsService.addNewAlert(alert);
 
             me.grantService.processPerformanceAward.awards = $scope.selectedRecords.rows;
-            var savePromise = me.grantService.processPerfEvents(me.grantService.processPerformanceAward, me.grantService.selectedEventType, me.grantService.selectedModel, me.grantService.performanceFactor);
-            savePromise.then(function (result) {
-                if (result.successful) {
-                    alert.type = 'success';
-                    alert.message = 'Processed records sucessfully.';
-                    // totango tracking
-                    if (useTotango) {
-                        totango.track("Processing Tax Events - Performance Awards", totangoModules.grant);
-                    }
-                } else {
-                    alert.type = 'warning';
-                    alert.message = 'Unable to process the selected records.';
-                }
-
-                uiAlertsService.clearAlerts();
-                uiAlertsService.addNewAlert(alert);
-                $scope.selectedRecords.rows = [];
-
-                // set up variables for modal
-                // since the promise result is successful, one of them must be great than 0 and the other two are 0.
-                var eventsProcessedNum;
-                var processedType;
-                var showingExtraInfo = true;
-
-                if (result.taxEventsProcessed) {
-                    eventsProcessedNum = result.taxEventsProcessed;
-                    processedType = 'Tax';
-                } else if (result.bankingEventsProcessed) {
-                    eventsProcessedNum = result.bankingEventsProcessed;
-                    processedType = 'Banking';
-                    showingExtraInfo = false;
-                } else {
-                    eventsProcessedNum = result.performanceNqVestingEventProcessed;
-                    processedType = 'Performance NQ Vesting';
-                    showingExtraInfo = false;
-                }
-
-                // confirmation pop up
-                $uibModal.open({
-                    templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.rsEventConfirm.html',
-                    controller: 'adminGrantsRSEventConfirmController',
-                    controllerAs: 'ctrl',
-                    backdrop: 'static',
-                    keyboard: false,
-                    size: 'sm',
-                    resolve: {
-                        eventType: function () {
-                            return 'PSU';
-                        },
-                        processedType: function () {
-                            return processedType;
-                        },
-                        eventsProcessed: function () {
-                            return eventsProcessedNum;
-                        },
-                        rsuDeferralsProcessed: function () {
-                            return result.rsuDeferralsProcessed;
-                        },
-                        securityIssuesProcessed: function () {
-                            return result.securityIssuesProcessed;
-                        },
-                        showingExtraInfo: function () {
-                            return showingExtraInfo;
+            var validData = true;
+            me.grantService.processPerformanceAward.awards.forEach(function(item) {
+                if (me.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2) {
+                    if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate) {
+                        if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate < new Date(item.vestDate)) {
+                            uiAlertsService.clearAlerts();
+                            var alert = {
+                                type: 'danger',
+                                message: 'Accounting Effective Date should be greater than or equal to Vest Date.'
+                            }
+                            uiAlertsService.addNewAlert(alert);
+                            validData = false;
+                            me.grantService.isInitialized.intialized = true;
                         }
+                    } else {
+                        uiAlertsService.clearAlerts();
+                        var alert = {
+                            type: 'danger',
+                            message: 'Override Date must be selected.'
+                        }
+                        uiAlertsService.addNewAlert(alert);
+                        validData = false;
+                        me.grantService.isInitialized.intialized = true;
                     }
-                });
+                } 
             });
-            savePromise.catch(function (err) {
-                uiAlertsService.clearAlerts(alert);
-                uiAlertsService.createErrorAlert(err);
-                me.grantService.isInitialized.intialized = true;
-            });
+            if (validData) {
+                var savePromise = me.grantService.processPerfEvents(me.grantService.processPerformanceAward, me.grantService.selectedEventType, me.grantService.selectedModel, me.grantService.performanceFactor);
+                savePromise.then(function (result) {
+                    if (result.successful) {
+                        alert.type = 'success';
+                        alert.message = 'Processed records sucessfully.';
+                        // totango tracking
+                        if (useTotango) {
+                            totango.track("Processing Tax Events - Performance Awards", totangoModules.grant);
+                        }
+                    } else {
+                        alert.type = 'warning';
+                        alert.message = 'Unable to process the selected records.';
+                    }
 
-            savePromise.finally(function () {
-                me.grantService.isInitialized.intialized = true;
-            });
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNewAlert(alert);
+                    $scope.selectedRecords.rows = [];
+
+                    // set up variables for modal
+                    // since the promise result is successful, one of them must be great than 0 and the other two are 0.
+                    var eventsProcessedNum;
+                    var processedType;
+                    var showingExtraInfo = true;
+
+                    if (result.taxEventsProcessed) {
+                        eventsProcessedNum = result.taxEventsProcessed;
+                        processedType = 'Tax';
+                    } else if (result.bankingEventsProcessed) {
+                        eventsProcessedNum = result.bankingEventsProcessed;
+                        processedType = 'Banking';
+                        showingExtraInfo = false;
+                    } else {
+                        eventsProcessedNum = result.performanceNqVestingEventProcessed;
+                        processedType = 'Performance NQ Vesting';
+                        showingExtraInfo = false;
+                    }
+
+                    // confirmation pop up
+                    $uibModal.open({
+                        templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.rsEventConfirm.html',
+                        controller: 'adminGrantsRSEventConfirmController',
+                        controllerAs: 'ctrl',
+                        backdrop: 'static',
+                        keyboard: false,
+                        size: 'sm',
+                        resolve: {
+                            eventType: function () {
+                                return 'PSU';
+                            },
+                            processedType: function () {
+                                return processedType;
+                            },
+                            eventsProcessed: function () {
+                                return eventsProcessedNum;
+                            },
+                            rsuDeferralsProcessed: function () {
+                                return result.rsuDeferralsProcessed;
+                            },
+                            securityIssuesProcessed: function () {
+                                return result.securityIssuesProcessed;
+                            },
+                            showingExtraInfo: function () {
+                                return showingExtraInfo;
+                            }
+                        }
+                    });
+                });
+                savePromise.catch(function (err) {
+                    uiAlertsService.clearAlerts(alert);
+                    uiAlertsService.createErrorAlert(err);
+                    me.grantService.isInitialized.intialized = true;
+                });
+
+                savePromise.finally(function () {
+                    me.grantService.isInitialized.intialized = true;
+                });
+            }
         }
 
         $scope.initForViewProcessEvents = function () {

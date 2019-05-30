@@ -1041,6 +1041,7 @@ namespace EM.Entities.Repositories
             var options = new ProcessPerformanceAwardOptions
             {
                 EventTypes = GetPerformanceEventTypes(),
+                OverrideAcctEffectiveDateTypes = GetPerformanceOverrideAcctEffectiveDateTypes(),
                 PerformanceModel = GetPerformanceModelOptions()
             };
 
@@ -2271,6 +2272,19 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
+        /// Get Performance Override Accounting Effective Date Types
+        /// </summary>
+        /// <returns></returns>
+        private Dictionary<int, string> GetPerformanceOverrideAcctEffectiveDateTypes()
+        {
+            var data = Enum.GetValues(typeof(PerformanceOverrideAcctEffectiveDateType))
+                .Cast<PerformanceOverrideAcctEffectiveDateType>()
+                .ToDictionary(k => (int)k, v => (v as Enum).GetDescription());
+
+            return data;
+        }
+
+        /// <summary>
         /// Get PerformanceAwardType enum as Performance Model for Event processing
         /// </summary>
         /// <returns></returns>
@@ -2499,6 +2513,12 @@ namespace EM.Entities.Repositories
                 try
                 {
                     ProcessPerformanceNqVestingEvent(a, userId);
+                    // override if Other or Vesting Date selected
+                    if (processAward.OverrideAcctEffectiveDateType != null)
+                    {
+                        OverrideAccountingEffectiveDate(processAward.OverrideAcctEffectiveDateType.ToInt(), processAward.OverrideAcctEffectiveDate, a, userId, result);
+                    }
+
                     result.PerformanceNqVestingEventProcessed++;
                     result.RecordsChanged++;
                 }
@@ -2510,8 +2530,44 @@ namespace EM.Entities.Repositories
                     result.Errors.Add($"Unable to process awards for grant Id - {a.AwardNumber}");
                 }
             });
-
+            if (processAward.OverrideAcctEffectiveDateType != null)
+            {
+                try
+                {
+                    context.SaveChanges();
+                }
+                catch (Exception e)
+                {
+                    Log.Error(
+                        "Unable to override Accounting Effective Date for event.",
+                        e);
+                    result.Errors.Add("Unable to override Accounting Effective Date");
+                }
+                
+            }
             return result;
+        }
+
+        private void OverrideAccountingEffectiveDate(int overrideAcctEffectiveDateType, DateTime? overrideAccountingEffectiveDate, InterimPerformanceAward award, int userId, SavePerformanceEventsProcessingResult result)
+        {
+            var awardTrans = new AwardEnumTranslator();
+            var overrideType = awardTrans.TranslatePerfOverrideAcctEffectiveDateType(overrideAcctEffectiveDateType);
+
+            DateTime? datePerformanceFactorApplied = overrideType == PerformanceOverrideAcctEffectiveDateType.VestingDate
+                ? award.VestDate
+                : overrideType == PerformanceOverrideAcctEffectiveDateType.Other
+                    ? overrideAccountingEffectiveDate
+                    : null;
+            if (datePerformanceFactorApplied.HasValue)
+            {
+                var awardEntity = context.EMS_RS_AWARDS.AsExpandable().Where(a => a.RSAWARDID == award.Id).FirstOrDefault();
+
+                var segment = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(x =>
+                    x.BS__EMS_VESTING_SCHEDULE.VESTINGSCHEDULEID == awardEntity.VESTINGSCHEDULEID
+                    && x.VESTDATE == award.VestDate).OrderByDescending(x => x.ASOFDATE).FirstOrDefault();
+
+                segment.DATEPERFORMANCEFACTORAPPLIED = datePerformanceFactorApplied;
+            }
         }
 
         /// <summary>
@@ -2619,6 +2675,11 @@ namespace EM.Entities.Repositories
                     {
                         ProcessPerformanceAwardBankingEvent(a, performanceEventType, performanceFactor, companyId, userId);
                         ProcessPerformanceEvents(companyId, userId, a.Id, a.VestDate, a.EventTargetShares, performanceFactor, adj, a.DeuEventShares, deuAdj);
+                        // override if Other or Vesting Date selected
+                        if (processAward.OverrideAcctEffectiveDateType != null)
+                        {
+                            OverrideAccountingEffectiveDate(processAward.OverrideAcctEffectiveDateType.ToInt(), processAward.OverrideAcctEffectiveDate, a, userId, result);
+                        }
                     }
                     else
                     {
@@ -2630,8 +2691,13 @@ namespace EM.Entities.Repositories
                             {
                                 var vestFactor = Math.Round((double)tempVestfactor * 100, 2);
                                 ProcessPerformanceEvents(companyId, userId, a.Id, a.VestDate, sharesVesting, (decimal)vestFactor, a.IncrementalShares, a.DeuEventShares, deuAdj);
+                                // override if Other or Vesting Date selected
+                                if (processAward.OverrideAcctEffectiveDateType != null)
+                                {
+                                    OverrideAccountingEffectiveDate(processAward.OverrideAcctEffectiveDateType.ToInt(), processAward.OverrideAcctEffectiveDate, a, userId, result);
+                                }
 
-                                if(adj < 0)
+                                if (adj < 0)
                                 {
                                     ProcessPerformanceAndCreateRepurchase(a.Id, -1 * adj, a.VestDate, userId, null, null, null);
                                 }
@@ -2651,7 +2717,21 @@ namespace EM.Entities.Repositories
                 }
 
             });
+            if (processAward.OverrideAcctEffectiveDateType != null)
+            {
+                try
+                {
+                    context.SaveChanges();
+                }
+                catch (Exception e)
+                {
+                    Log.Error(
+                        "Unable to override Accounting Effective Date for event.",
+                        e);
+                    result.Errors.Add("Unable to override Accounting Effective Date");
+                }
 
+            }
             return result;
         }
 

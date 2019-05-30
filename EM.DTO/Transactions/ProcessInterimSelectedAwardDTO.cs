@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace EM.DTO.Transactions
 {
-    public class ProcessInterimSelectedAwardDTO
+    public class ProcessInterimSelectedAwardDTO : ProcessOverrideDTO
     {
         public ProcessInterimSelectedAwardDTO()
         {
@@ -12,10 +12,5 @@ namespace EM.DTO.Transactions
 
         public ProcessEventsFiltersDTO EventsFilters { get; set; }
         public List<ProcessSelectedRsAwardDTO> Awards { get; set; }
-
-        public DateTime? OverrideEventDate { get; set; }
-        public decimal? OverrideTaxCompensationFmv { get; set; }
-        public decimal? OverrideWhtcFmv { get; set; }
-
     }
 }

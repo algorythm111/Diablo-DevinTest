@@ -21,6 +21,7 @@
             awardLabels: [], grantTypes: [], grantActionSetup: [], performanceTypes: [], RSEventTypes: [],
             performanceEventTypes: [], divEquivalentConfigs: []
         };
+        
         vm.grantPackageModels = {};
         vm.retirementEligibilityDateHolder = null;
 
@@ -33,7 +34,7 @@
         vm.awardOptions.terminationActions = ["Forfeit", "Accelerate", "Continue Vest"];
         vm.awardOptions.performanceAwardTypes = ["Multiplier", "Banking"];
         vm.awardOptions.isoddSources = ["At Exercise (SDS)", "At Exercise (WHTC)", "At Exercise (SDS/WHTC)", "Sale", "Gift", "Other"];
-
+       
         vm.schedule = {};
 
         // new grant variables
@@ -134,6 +135,13 @@
                 modelItems.forEach(function (item) {
                     item.id = Number(item.id);
                     vm.awardOptions.performanceAwardTypes.push(item);
+                });
+
+                var modelItems = gatewaySvc.propToArray(result.overrideAcctEffectiveDateTypes);
+                vm.awardOptions.overrideAcctEffectiveDateTypes = [];
+                modelItems.forEach(function (item) {
+                    item.id = Number(item.id);
+                    vm.awardOptions.overrideAcctEffectiveDateTypes.push(item);
                 });
 
                 vm.isInitialized.intialized = true;

@@ -317,6 +317,7 @@
     <Compile Include="Transactions\PendingExerciseApprovalDTO.cs" />
     <Compile Include="Transactions\PerformanceAwardTempDataDTO.cs" />
     <Compile Include="Transactions\ProcessEventsFiltersDTO.cs" />
+    <Compile Include="Transactions\ProcessOverrideDTO.cs" />
     <Compile Include="Transactions\ProcessInterimPerformanceAwardDTO.cs" />
     <Compile Include="Transactions\ProcessInterimSelectedAwardDTO.cs" />
     <Compile Include="Transactions\ProcessPerfAwardFiltersDTO.cs" />

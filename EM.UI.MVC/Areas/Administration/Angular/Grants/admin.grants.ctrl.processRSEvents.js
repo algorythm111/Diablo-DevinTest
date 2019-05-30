@@ -198,6 +198,8 @@
                 vm.grantService.processInterimSelectedAward.overrideEventDate = null;
                 vm.grantService.processInterimSelectedAward.overrideTaxCompensationFmv = null;
                 vm.grantService.processInterimSelectedAward.overrideWhtcFmv = null;
+                vm.grantService.processInterimSelectedAward.overrideAcctEffectiveDateType = "";
+                vm.grantService.processInterimSelectedAward.overrideAcctEffectiveDate = null;
 
                 var eventFilters = JSON.stringify(vm.processEventsFilters);
                 var getPromise = vm.grantService.getAwardsForRs(eventFilters);

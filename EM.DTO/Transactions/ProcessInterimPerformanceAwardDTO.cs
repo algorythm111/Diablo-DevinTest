@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace EM.DTO.Transactions
 {
-    public class ProcessInterimPerformanceAwardDTO
+    public class ProcessInterimPerformanceAwardDTO : ProcessOverrideDTO
     {
         public ProcessInterimPerformanceAwardDTO()
         {
@@ -14,9 +14,5 @@ namespace EM.DTO.Transactions
         public List<InterimPerformanceAwardDTO> AwardsOutsideRange { get; set; }
 
         public bool AwardsOutsideRangeFlag { get; set; }
-
-        public DateTime? OverrideEventDate { get; set; }
-        public decimal? OverrideTaxCompensationFmv { get; set; }
-        public decimal? OverrideWhtcFmv { get; set; }
     }
 }

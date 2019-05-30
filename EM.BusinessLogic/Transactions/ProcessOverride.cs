@@ -8,5 +8,7 @@ namespace EM.BusinessLogic.Transactions
         public DateTime? OverrideEventDate { get; set; }
         public decimal? OverrideTaxCompensationFmv { get; set; }
         public decimal? OverrideWhtcFmv { get; set; }
+        public string OverrideAcctEffectiveDateType { get; set; }
+        public DateTime? OverrideAcctEffectiveDate { get; set; }
     }
 }

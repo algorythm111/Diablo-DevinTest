@@ -4,15 +4,11 @@ using System.Collections.Generic;
 namespace EM.DTO.Transactions
 {
 
-    public class ProcessInterimAwardDTO
+    public class ProcessInterimAwardDTO : ProcessOverrideDTO
     {
 
         public List<InterimAwardDTO> Awards { get; set; }
         public List<DateTime> MarketPriceZeros { get; set; }
-
-        public DateTime? OverrideEventDate { get; set; }
-        public decimal? OverrideTaxCompensationFmv { get; set; }
-        public decimal? OverrideWhtcFmv { get; set; }
 
         public string MarketpriceZeroMessage { get; set; }
         public bool IsWithoutMarketPrice { get; set; }

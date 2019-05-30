@@ -524,6 +524,8 @@
     <Compile Include="Securities\Validation\SeedCapitalConversionValidator.cs" />
     <Compile Include="Securities\Validation\SeedCapitalValidator.cs" />
     <Compile Include="Securities\Validation\InterestRateValidator.cs" />
+    <Compile Include="Transactions\Enums\PerformanceOverrideAcctEffectiveDateType.cs" />
+    <Compile Include="Transactions\Enums\PerformanceEventType.cs" />
     <Compile Include="Transactions\Enums\SeedCapitalSecurityIssueStatus.cs" />
     <Compile Include="Transactions\ExerciseAndEvent.cs" />
     <Compile Include="Transactions\Enums\IssueStatus.cs" />
@@ -532,7 +534,6 @@
     <Compile Include="Securities\Enums\MarketPriceTransactionTypes.cs" />
     <Compile Include="Securities\Enums\SplitType.cs" />
     <Compile Include="Transactions\Enums\OrderType.cs" />
-    <Compile Include="Transactions\Enums\PerformanceEventType.cs" />
     <Compile Include="Transactions\Enums\WarrantStatus.cs" />
     <Compile Include="Transactions\FixOrder.cs" />
     <Compile Include="Transactions\GrantTempOptionNum.cs" />
