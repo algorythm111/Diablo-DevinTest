@@ -16,7 +16,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.BrokerIntegration
     public class BrokerIntegrationExportNowModal : Modal<BrokerIntegrationExportNowModal>
     {
         #region Elements
-#pragma warning disable 649
+#pragma warning disable 649, 169
 
         [FindsBy(How = How.CssSelector, Using = ".modal-body #asOfDate")]
         IWebElement asOfDate;
@@ -36,7 +36,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.BrokerIntegration
         [FindsBy(How = How.CssSelector, Using = ".modal-body label[for='includePrevious']")]
         IWebElement includePreviousLabel;
 
-#pragma warning restore 649
+#pragma warning restore 649, 169
         #endregion
 
         public BrokerIntegrationExportNowModal(IWebDriver driver)

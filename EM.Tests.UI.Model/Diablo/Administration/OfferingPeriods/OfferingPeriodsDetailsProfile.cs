@@ -15,7 +15,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         private const string FRAGMENT = "/Profile";
 
         #region Elements
-#pragma warning disable 649
+#pragma warning disable 649, 169
         // Offering Period Profile
         [FindsBy(How = How.Id)]
         private IWebElement optionPlanList;
@@ -85,7 +85,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         [FindsBy(How = How.Id)]
         private IWebElement purchaseAggregateShareLimit;
 
-#pragma warning restore 649
+#pragma warning restore 649, 169
         #endregion
 
         private readonly ILoadableComponent parentPage;

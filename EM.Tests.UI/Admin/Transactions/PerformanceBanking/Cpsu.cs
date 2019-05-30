@@ -30,12 +30,12 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessPerformanceEvents.PerformanceBanking(award.AwardNumber, 100);
             var bankingCycles = TransactionsTabBar.OpenBankingCycleEvents();
             bankingCycles.Grid.FilterReset(new Dictionary<string, string[]>() {
-                { EquityTransactionsColumns.GrantType, new[] { award.AwardType.GetDescription() } },
-                { EquityTransactionsColumns.GrantNumber, new[] { award.AwardNumber } }
+                { EquityTransactionsList.Column.GrantType, new[] { award.AwardType.GetDescription() } },
+                { EquityTransactionsList.Column.GrantNumber, new[] { award.AwardNumber } }
             });
 
             var current = Driver.CurrentWindowHandle;
-            var profile = BankingCycleEvents.Open(EquityTransactionsColumns.GrantNumber, award.AwardNumber);
+            var profile = BankingCycleEvents.Open(EquityTransactionsList.Column.GrantNumber, award.AwardNumber);
             var actualOutstanding = profile.OutstandingSharesAsDecimal;
             var actualVested = profile.VestedBalanceAsDecimal;
             var actualReleased = profile.VestedReleasedAsDecimal;

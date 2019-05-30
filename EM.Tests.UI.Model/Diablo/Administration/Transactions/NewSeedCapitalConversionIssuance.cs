@@ -41,7 +41,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         }
 
         #region  Elements
-#pragma warning disable 649
+#pragma warning disable 649, 169
 
         [FindsBy(How = How.XPath, Using = "//button[contains(@ng-click, 'previousStep()')]")]
         private IWebElement backButton;
@@ -55,7 +55,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         [FindsBy(How = How.ClassName, Using = "ui-grid-container")]
         private IWebElement uiGridContainer;
 
-#pragma warning restore 649
+#pragma warning restore 649, 169
         #endregion
 
         readonly ILoadableComponent parentPage;

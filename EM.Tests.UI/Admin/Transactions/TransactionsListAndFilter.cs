@@ -87,19 +87,19 @@ namespace EM.Tests.UI.Admin.Transactions
         [Test]
         public void EquityTransactionsListFilterByGrantType_TC25369()
         {
-            TestFilter(EquityTransactionsColumns.GrantType, "NQSO");
+            TestFilter(EquityTransactionsList.Column.GrantType, "NQSO");
         }
 
         [Test]
         public void EquityTransactionsListFilterByEventType_TC25369()
         {
-            TestFilter(EquityTransactionsColumns.EventType);
+            TestFilter(EquityTransactionsList.Column.EventType);
         }
 
         [Test]
         public void EquityTransactionsListFilterByParticipantId_TC24296()
         {
-            TestFilter(EquityTransactionsColumns.ParticipantId);
+            TestFilter(EquityTransactionsList.Column.ParticipantId);
         }
 
         [Test]
@@ -156,8 +156,8 @@ namespace EM.Tests.UI.Admin.Transactions
 
             var filters = new Dictionary<string, string[]>()
             {
-                {EquityTransactionsColumns.GrantType, new [] { grantType } },
-                {EquityTransactionsColumns.Status, new [] { status } },
+                {EquityTransactionsList.Column.GrantType, new [] { grantType } },
+                {EquityTransactionsList.Column.Status, new [] { status } },
             };
 
             grid.FilterReset(filters);
@@ -165,8 +165,8 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.Multiple(() =>
             {
                 Assert.That(grid.Count, Is.GreaterThan(0));
-                Assert.That(grid.GetColumn(EquityTransactionsColumns.GrantType), Is.All.EqualTo(grantType));
-                Assert.That(grid.GetColumn(EquityTransactionsColumns.Status), Is.All.EqualTo(status));
+                Assert.That(grid.GetColumn(EquityTransactionsList.Column.GrantType), Is.All.EqualTo(grantType));
+                Assert.That(grid.GetColumn(EquityTransactionsList.Column.Status), Is.All.EqualTo(status));
             });
         }
 
@@ -175,8 +175,8 @@ namespace EM.Tests.UI.Admin.Transactions
         {
             EquityTransactionsList.Grid.FilterReset(new Dictionary<string, string[]>()
             {
-                { EquityTransactionsColumns.ParticipantId, new [] { equityHolder.EquityHolderCode} },
-                { EquityTransactionsColumns.GrantNumber, new [] { award.AwardNumber} },
+                { EquityTransactionsList.Column.ParticipantId, new [] { equityHolder.EquityHolderCode} },
+                { EquityTransactionsList.Column.GrantNumber, new [] { award.AwardNumber} },
 
             });
 
@@ -194,11 +194,11 @@ namespace EM.Tests.UI.Admin.Transactions
         // Bug 37659: UX - endless spinner appears upon sorting the UiGrid
         public void ReturningToListResetsSorting_TC25369()
         {
-            var column = EquityTransactionsColumns.EventType;
+            var column = EquityTransactionsList.Column.EventType;
             var value = "Stock Option Exercise";
 
-            EquityTransactionsList.Grid.SortBy(EquityTransactionsColumns.GrantNumber, UiGrid.SortMode.Ascending);
-            EquityTransactionsList.Grid.FilterBy(EquityTransactionsColumns.ParticipantId, equityHolder.EquityHolderCode);
+            EquityTransactionsList.Grid.SortBy(EquityTransactionsList.Column.GrantNumber, UiGrid.SortMode.Ascending);
+            EquityTransactionsList.Grid.FilterBy(EquityTransactionsList.Column.ParticipantId, equityHolder.EquityHolderCode);
             EquityTransactionsList.Grid.FilterBy(column, value);
             var page = EquityTransactionsList.OpenTransactionDetails();
             var list = page.ToTransactions();
@@ -236,11 +236,11 @@ namespace EM.Tests.UI.Admin.Transactions
 
             EquityTransactionsList.Reload();
             EquityTransactionsList.FilterByGrantNumber(rsa.AwardNumber);
-            var eventSharesColumn = EquityTransactionsList.Grid.GetColumn(EquityTransactionsColumns.EventShares);
+            var eventSharesColumn = EquityTransactionsList.Grid.GetColumn(EquityTransactionsList.Column.EventShares);
             Assert.That(eventSharesColumn, Is.EquivalentTo(new List<string> { rsaShares.ToString() }));
 
             EquityTransactionsList.FilterByGrantNumber(rsu.AwardNumber);
-            eventSharesColumn = EquityTransactionsList.Grid.GetColumn(EquityTransactionsColumns.EventShares);
+            eventSharesColumn = EquityTransactionsList.Grid.GetColumn(EquityTransactionsList.Column.EventShares);
             Assert.That(eventSharesColumn, Is.EquivalentTo(new List<string> { rsuShares.ToString(), rsuShares.ToString() }));
         }
 

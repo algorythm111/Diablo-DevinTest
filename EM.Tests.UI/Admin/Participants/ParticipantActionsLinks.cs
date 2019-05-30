@@ -60,7 +60,7 @@ namespace EM.Tests.UI.Admin.Participants
 
             var transactions = ParticipantDetailsActions.ViewTransactions();
             Assert.That(transactions.Grid.Count, Is.GreaterThan(0));
-            foreach (var actual in transactions.Grid.GetColumn(EquityTransactionsColumns.ParticipantId))
+            foreach (var actual in transactions.Grid.GetColumn(EquityTransactionsList.Column.ParticipantId))
             {
                 Assert.That(actual, Is.EqualTo(expected));
             }

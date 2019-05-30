@@ -135,8 +135,8 @@ namespace EM.Tests.UI.Admin.Transactions
                     Assert.That(transactionDetails.SharesWithheldForTaxesAsInt, Is.EqualTo(20));
                     break;
                 case TransactionDetails.TransactionDetailsType.PerformanceEvent:
-                    Assert.That(transactionDetails.SharesWithheldAsInt, Is.EqualTo(20));
-                    Assert.That(transactionDetails.NetSharesIssuedAsInt, Is.EqualTo(80));
+                    Assert.That(transactionDetails.SharesWithheldAsDecimal, Is.EqualTo(20));
+                    Assert.That(transactionDetails.NetSharesIssuedAsDecimal, Is.EqualTo(80));
                     break;
             }
         }

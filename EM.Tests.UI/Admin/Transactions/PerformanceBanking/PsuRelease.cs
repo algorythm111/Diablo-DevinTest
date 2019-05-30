@@ -643,8 +643,8 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(transactionPage.VestedReleasedAsDecimal, Is.EqualTo(expectedEventShares));
             Assert.That(transactionPage.NetSharesIssuedAsInt, Is.LessThan(expectedEventShares));
             Assert.That(taxesDue, Is.Positive);
-            Assert.That(transactionPage.SharesWithheldAsInt, Is.Positive);
-            Assert.That(transactionPage.SharesWithheldAsInt, Is.EqualTo(taxesDue / transactionPage.FmvOnEventDateAsDecimal).Within(1));
+            Assert.That(transactionPage.SharesWithheldAsDecimal, Is.Positive);
+            Assert.That(transactionPage.SharesWithheldAsDecimal, Is.EqualTo(taxesDue / transactionPage.FmvOnEventDateAsDecimal).Within(1));
         }
 
         private void VestWithDeferral(AwardType awardType, string awardNumber, decimal performanceFactor)

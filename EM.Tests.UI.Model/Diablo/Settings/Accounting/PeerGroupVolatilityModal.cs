@@ -58,6 +58,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
 
         public class Item : BaseEmComponent<Item>
         {
+            #region Elements
+#pragma warning disable 649, 169
             [FindsBy(How = How.CssSelector, Using = "#number[ng-value*='$index']")]
             private IWebElement number;
             [FindsBy(How = How.CssSelector, Using = "#tickerSymbol[ng-model='ticker.tickerSymbol']")]
@@ -72,6 +74,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
             private IWebElement fullVolatility;
             [FindsBy(How = How.CssSelector, Using = "#weightedVolatility[ng-value*='ticker.tickerWeightingPercent']")]
             private IWebElement weightedVolatility;
+#pragma warning restore 649, 169
+            #endregion
 
             public int Number => int.Parse(number.Value());
             public string TickerSymbol => tickerSymbol.Value();

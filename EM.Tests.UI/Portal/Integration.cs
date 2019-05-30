@@ -85,7 +85,7 @@ namespace EM.Tests.UI.Portal
 
             var details = EquityTransactionsList.Load().OpenTransaction(award1Number);
             Assert.That(details.GrantNumber, Is.EqualTo(award1Number));
-            Assert.That(details.SharesExercisedAsInt, Is.EqualTo(sharesToExercise));
+            Assert.That(details.SharesExercisedAsDecimal, Is.EqualTo(sharesToExercise));
         }
     }
 }

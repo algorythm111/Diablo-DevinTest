@@ -20,7 +20,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         private static readonly string FRAGMENT = "/Cancellations/NewCancellation";
 
         #region Elements
-#pragma warning disable 649
+#pragma warning disable 649, 169
 
         // Grant Info
         [FindsBy(How = How.Id)]
@@ -67,7 +67,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         [FindsBy(How = How.XPath, Using = "//*[contains(@ng-repeat, 'deu.vestingSegments')]")]
         private IList<IWebElement> deuVestingSegments;
 
-#pragma warning restore 649
+#pragma warning restore 649, 169
         #endregion
 
         public GrantDetailsNewCancellationActions CancellationActions { get; }
@@ -175,7 +175,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             public decimal Cancelled => decimal.Parse(cancelled.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
             public decimal Unvested => decimal.Parse(unvested.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands | NumberStyles.AllowLeadingSign);
             public decimal ContinueToVest => decimal.Parse(continueToVest.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
-            public decimal Cancel => decimal.Parse(cancel.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
+            public decimal Cancel => decimal.Parse(cancel.Value(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands | NumberStyles.AllowLeadingSign);
             public bool IsCancelInvalid => DiabloHelper.IsInvalid(cancel);
             public bool CancelEnabled => cancel.IsEnabled();
             public void EnterCancel(decimal value) => cancel.Set(value.ToString());

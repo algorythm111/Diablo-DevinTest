@@ -94,26 +94,26 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans
 
         public PlansList SelectPlansByName(string name)
         {
-            Grid.SelectAllWhere(PlansColumns.PlanName, name);
+            Grid.SelectAllWhere(PlansList.Column.PlanName, name);
             return this;
         }
 
         public PlanDetailsGeneral OpenPlan(string name)
         {
-            Grid.FilterReset(PlansColumns.PlanName, name);
-            Grid.ClickRowWhere(PlansColumns.PlanName, name);
+            Grid.FilterReset(PlansList.Column.PlanName, name);
+            Grid.ClickRowWhere(PlansList.Column.PlanName, name);
             return new PlanDetailsGeneral(driver).Load();
         }
 
         public PlansList FilterByName(string value)
         {
-            Grid.FilterReset(PlansColumns.PlanName, value);
+            Grid.FilterReset(PlansList.Column.PlanName, value);
             return this;
         }
 
         public PlansList FilterById(string value)
         {
-            Grid.FilterReset(PlansColumns.Id, value);
+            Grid.FilterReset(PlansList.Column.Id, value);
             return this;
         }
     }

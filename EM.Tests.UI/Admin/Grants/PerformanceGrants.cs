@@ -71,7 +71,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(page.TaxableEventsGrid.Count, Is.EqualTo(1));
             Assert.That(page.SecurityTransactionsGrid.Count, Is.EqualTo(1));
             EquityTransactionsList.Load().FilterByGrantNumber(award.AwardNumber);
-            EquityTransactionsList.Grid.SelectAllWhere(EquityTransactionsColumns.GrantNumber, award.AwardNumber);
+            EquityTransactionsList.Grid.SelectAllWhere(EquityTransactionsList.Column.GrantNumber, award.AwardNumber);
             EquityTransactionsActions.DeleteSelectedAndConfirm();
             page.Load();
             Assert.That(page.TaxableEventsGrid.Count, Is.EqualTo(0));
@@ -100,7 +100,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(grantTransactions.SecurityTransactionsGrid.Count, Is.EqualTo(1));
 
             EquityTransactionsList.Load().FilterByGrantNumber(award.AwardNumber);
-            EquityTransactionsList.Grid.SelectAllWhere(EquityTransactionsColumns.GrantNumber, award.AwardNumber);
+            EquityTransactionsList.Grid.SelectAllWhere(EquityTransactionsList.Column.GrantNumber, award.AwardNumber);
             EquityTransactionsActions.DeleteSelectedAndConfirm();
 
             grantTransactions.Load();

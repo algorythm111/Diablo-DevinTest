@@ -74,7 +74,7 @@ namespace EM.Tests.UI.Model.Portal2
         {
 
             #region Elements
-#pragma warning disable 649
+#pragma warning disable 649, 169
 
             [FindsBy(How = How.XPath, Using = ".//a[contains(@id, 'btn-grant-exercise-')]")]
             private IWebElement btnGrantExercise;
@@ -136,7 +136,7 @@ namespace EM.Tests.UI.Model.Portal2
             [FindsBy(How = How.CssSelector, Using = "td:nth-child(17)")]
             private IWebElement exercisableValue;
 
-#pragma warning restore 649
+#pragma warning restore 649, 169
             #endregion
 
             private readonly IWebDriver driver;
@@ -282,7 +282,7 @@ namespace EM.Tests.UI.Model.Portal2
         {
 
             #region Elements
-#pragma warning disable 649
+#pragma warning disable 649, 169
 
             [FindsBy(How = How.CssSelector, Using = "td:nth-child(1)")]
             private IWebElement grantnumber;
@@ -320,7 +320,7 @@ namespace EM.Tests.UI.Model.Portal2
             [FindsBy(How = How.CssSelector, Using = "td:nth-child(9)")]
             private IWebElement sharescancelled;
 
-#pragma warning restore 649
+#pragma warning restore 649, 169
             #endregion
 
             private readonly IWebDriver driver;

@@ -68,10 +68,10 @@ namespace EM.Tests.UI.Misc
 
             var filter = new Dictionary<string, string[]>
             {
-                { EquityTransactionsColumns.Name, new[] { "A" } },
-                { EquityTransactionsColumns.ParticipantId, new[] { "A" } },
-                { EquityTransactionsColumns.GrantNumber, new[] { grant.AwardNumber } },
-                { EquityTransactionsColumns.GrantType, new[] { "NQSO" } },
+                { EquityTransactionsList.Column.Name, new[] { "A" } },
+                { EquityTransactionsList.Column.ParticipantId, new[] { "A" } },
+                { EquityTransactionsList.Column.GrantNumber, new[] { grant.AwardNumber } },
+                { EquityTransactionsList.Column.GrantType, new[] { "NQSO" } },
             };
 
             new SecuredPage(Driver, Username, Password, Role, CompanyName).Load();
@@ -83,10 +83,10 @@ namespace EM.Tests.UI.Misc
             var transactionsList2 = new EquityTransactionsList(Driver, securedPage2);
             transactionsList2.Load();
 
-            Assert.True(transactionsList2.Grid.IsFilterEmpty(EquityTransactionsColumns.Name));
-            Assert.True(transactionsList2.Grid.IsFilterEmpty(EquityTransactionsColumns.ParticipantId));
-            Assert.True(transactionsList2.Grid.IsFilterEmpty(EquityTransactionsColumns.GrantNumber));
-            Assert.True(transactionsList2.Grid.IsFilterEmpty(EquityTransactionsColumns.GrantType));
+            Assert.True(transactionsList2.Grid.IsFilterEmpty(EquityTransactionsList.Column.Name));
+            Assert.True(transactionsList2.Grid.IsFilterEmpty(EquityTransactionsList.Column.ParticipantId));
+            Assert.True(transactionsList2.Grid.IsFilterEmpty(EquityTransactionsList.Column.GrantNumber));
+            Assert.True(transactionsList2.Grid.IsFilterEmpty(EquityTransactionsList.Column.GrantType));
         }
 
         [Test]

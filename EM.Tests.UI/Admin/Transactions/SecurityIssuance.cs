@@ -1079,8 +1079,8 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open the release transaction and remember the number of shares
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.FullRSTax);
-            var sharesIssued = transactionPage.NetSharesIssuedAsInt;
-            var sharesWithheld = transactionPage.SharesWithheldAsInt;
+            var sharesIssued = transactionPage.NetSharesIssuedAsDecimal;
+            var sharesWithheld = transactionPage.SharesWithheldAsDecimal;
             Assert.That(sharesIssued, Is.GreaterThan(0));
             Assert.That(sharesWithheld, Is.GreaterThan(0));
 
@@ -1092,8 +1092,8 @@ namespace EM.Tests.UI.Admin.Transactions
             transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.FullRSTax);
             transactionPage.AddTaxItem(TestData.TaxItem.Federal, TaxItemType.Rate, 5);
             transactionPage.Actions.Save();
-            var newSharesIssued = transactionPage.NetSharesIssuedAsInt;
-            var newSharesWithheld = transactionPage.SharesWithheldAsInt;
+            var newSharesIssued = transactionPage.NetSharesIssuedAsDecimal;
+            var newSharesWithheld = transactionPage.SharesWithheldAsDecimal;
             Assert.That(newSharesIssued, Is.GreaterThan(0));
             Assert.That(newSharesWithheld, Is.GreaterThan(0));
             Assert.That(newSharesIssued, Is.LessThan(sharesIssued));
@@ -1107,8 +1107,8 @@ namespace EM.Tests.UI.Admin.Transactions
             transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.FullRSTax);
             transactionPage.TaxItems.Single(x => x.Item == TestData.TaxItem.Federal).Delete();
             transactionPage.Actions.Save();
-            Assert.That(transactionPage.NetSharesIssuedAsInt, Is.EqualTo(sharesIssued));
-            Assert.That(transactionPage.SharesWithheldAsInt, Is.EqualTo(sharesWithheld));
+            Assert.That(transactionPage.NetSharesIssuedAsDecimal, Is.EqualTo(sharesIssued));
+            Assert.That(transactionPage.SharesWithheldAsDecimal, Is.EqualTo(sharesWithheld));
 
             // Open the security transaction and check that the number of shares has changed back
             securityTransactionPage = SecurityTransactionsList.Load().FilterByParticipantAndType(equityHolder.EquityHolderCode, IssueType.RestrictedStock).Open(0);

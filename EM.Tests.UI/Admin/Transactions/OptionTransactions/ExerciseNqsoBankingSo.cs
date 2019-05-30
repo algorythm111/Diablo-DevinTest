@@ -72,7 +72,7 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(details.TaxPaymentMethod, Is.EqualTo(taxPaymentMethod));
             Assert.That(details.FmvOnExerciseDateAsDecimal, Is.EqualTo(fmvForExerciseDate));
             Assert.That(details.GrantPriceMethod, Is.EqualTo(SoePayments.CashlessConvert(awardPaymentMethod)));
-            Assert.That(details.SharesExercisedAsInt, Is.EqualTo(sharesToExersice));
+            Assert.That(details.SharesExercisedAsDecimal, Is.EqualTo(sharesToExersice));
         }
     }
 }

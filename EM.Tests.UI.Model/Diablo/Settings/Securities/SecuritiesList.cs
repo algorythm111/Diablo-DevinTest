@@ -80,7 +80,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities
         public SecurityDetailGeneral Open(string securityName)
         {
             FilterBySecurityName(securityName);
-            Grid.ClickRowWhere(SecuritiesColumns.SecurityName, securityName);
+            Grid.ClickRowWhere(SecuritiesList.Column.SecurityName, securityName);
             return new SecurityDetailGeneral(driver).Load();
         }
 
@@ -93,7 +93,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities
         public SecurityDetailSeedCapital OpenSeedCapital(string securityName)
         {
             FilterBySecurityName(securityName);
-            Grid.ClickRowWhere(SecuritiesColumns.SecurityName, securityName);
+            Grid.ClickRowWhere(SecuritiesList.Column.SecurityName, securityName);
             return new SecurityDetailSeedCapital(driver).Load();
         }
 

@@ -40,14 +40,14 @@ namespace EM.Tests.UI.TestBase
             : base(temporaryCompany) { }
 
         [OneTimeSetUp]
-        public void __baseTest_OneTimeSetUp()
+        public void __baseWebDriverTest_OneTimeSetUp()
         {
             lazyDriver = new Lazy<IWebDriver>(InitDriver);
             lazyDriver2 = new Lazy<IWebDriver>(InitDriver);
         }
 
         [OneTimeTearDown]
-        public void __baseTest_OneTimeTearDown()
+        public void __baseWebDriverTest_OneTimeTearDown()
         {
             try
             {
@@ -63,7 +63,7 @@ namespace EM.Tests.UI.TestBase
         }
 
         [SetUp]
-        public void __baseTest_SetUp()
+        public void __baseWebDriverTest_SetUp()
         {
             GetCurrentWindowHandle(lazyDriver, out currentWindowHandle);
             GetCurrentWindowHandle(lazyDriver2, out currentWindowHandle2);
@@ -82,7 +82,7 @@ namespace EM.Tests.UI.TestBase
         /// Take screenshot, save browser and test logs
         /// </summary>
         [TearDown]
-        public void __baseTest_TearDown()
+        public void __baseWebDriverTest_TearDown()
         {
             var name = TestContext.CurrentContext.Test.FullName;
 

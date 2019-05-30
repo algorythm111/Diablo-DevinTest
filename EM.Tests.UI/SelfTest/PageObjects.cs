@@ -242,7 +242,7 @@ namespace EM.Tests.UI.SelfTest
 
             // Verify values on the exercise page
             Assert.That(exercisePage.ExerciseDateAsDateTime, Is.EqualTo(exerciseDate));
-            Assert.That(exercisePage.SharesExercisedAsInt, Is.EqualTo(sharesToExercise));
+            Assert.That(exercisePage.SharesExercisedAsDecimal, Is.EqualTo(sharesToExercise));
             Assert.That(exercisePage.ExerciseStatusAsEnum, Is.EqualTo(exerciseMode));
             Assert.That(exercisePage.FmvOnExerciseDateAsDecimal, Is.EqualTo(fmvForExerciseDate));
             if (paymentMethod != AwardPaymentMethod.FromSaleProceeds)

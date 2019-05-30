@@ -18,7 +18,7 @@ namespace EM.Tests.UI.Model.Portal2
         private static readonly string FRAGMENT_START = "/grants/wizard/";
 
         #region Elements
-#pragma warning disable 649
+#pragma warning disable 649, 169
 
         [FindsBy(How = How.TagName, Using = "app-public-exercise-wizard")]
         private IWebElement appElement;
@@ -101,7 +101,7 @@ namespace EM.Tests.UI.Model.Portal2
         [FindsBy(How = How.CssSelector, Using = "[aria-label='Exercise Option Wizard Actions'] .btn-primary")]
         private IWebElement submitbtn;
 
-#pragma warning restore 649
+#pragma warning restore 649, 169
         #endregion
 
         private readonly ILoadableComponent parentPage;

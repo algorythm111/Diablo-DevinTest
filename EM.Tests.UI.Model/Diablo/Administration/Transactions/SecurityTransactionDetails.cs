@@ -18,7 +18,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         private readonly string FRAGMENT_END = "/Details";
 
         #region Elements
-#pragma warning disable 649
+#pragma warning disable 649, 169
 
         [FindsBy(How = How.CssSelector, Using = "[ui-sref='Transactions.SecurityTransactions']")]
         private IWebElement equityTransactions;
@@ -84,7 +84,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         [FindsBy(How = How.CssSelector, Using = "[ng-form='detailsForm']")]
         private IWebElement formdetailsForm;
 
-#pragma warning restore 649
+#pragma warning restore 649, 169
         #endregion
 
         private readonly ILoadableComponent parentPage;

@@ -24,7 +24,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.EsppLookups
         }
 
         #region Elements
-#pragma warning disable 649
+#pragma warning disable 649, 169
 
         [FindsBy(How = How.CssSelector, Using = "div.master-item")]
         private IList<IWebElement> Categories;
@@ -32,7 +32,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.EsppLookups
         [FindsBy(How = How.ClassName, Using = "ui-grid-contents-wrapper")]
         private IWebElement uiGridContainer;
 
-#pragma warning restore 649
+#pragma warning restore 649, 169
         #endregion
 
         private ILoadableComponent parentPage;

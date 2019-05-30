@@ -422,8 +422,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         public ExerciseStatus ExerciseStatusAsEnum => ExerciseStatus.GetValueFromDescription<ExerciseStatus>();
 
         public string SharesExercised => sharesExercised.Value();
-        [Obsolete]
-        public int SharesExercisedAsInt => int.Parse(SharesExercised);
         public decimal SharesExercisedAsDecimal => decimal.Parse(SharesExercised);
         public TransactionDetails EnterSharesExercised(decimal value)
         {
@@ -652,8 +650,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         public int SharesWithheldForTaxesAsInt => int.Parse(SharesWithheldForTaxes);
 
         public string SharesWithheld => sharesWithHeld.Value();
-        [Obsolete]
-        public int SharesWithheldAsInt => int.Parse(SharesWithheld);
         public decimal SharesWithheldAsDecimal => decimal.Parse(SharesWithheld);
 
         public string SharesWithheldFmvOverride => sharesWithheldFmvOverride.Value();

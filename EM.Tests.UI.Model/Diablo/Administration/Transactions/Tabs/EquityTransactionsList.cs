@@ -93,14 +93,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
             wait.Until(p =>
             {
                 FilterByGrantNumber(grantNumber);
-                var count = Grid.GetColumn(EquityTransactionsColumns.GrantNumber).Count(n => n.Equals(grantNumber));
+                var count = Grid.GetColumn(EquityTransactionsList.Column.GrantNumber).Count(n => n.Equals(grantNumber));
                 wait.Message = $"There are {count} transactions for grant {grantNumber}";
                 if (count == 1) return true;
                 driver.Navigate().Refresh();
                 new EquityTransactionsList(driver).Load();
                 return false;
             });
-            Grid.ClickRowWhere(EquityTransactionsColumns.GrantNumber, grantNumber);
+            Grid.ClickRowWhere(EquityTransactionsList.Column.GrantNumber, grantNumber);
         }
 
         /// <summary>
@@ -166,39 +166,39 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
 
         public EquityTransactionsList FilterByGrantNumber(string grantNumber)
         {
-            Grid.FilterReset(EquityTransactionsColumns.GrantNumber, grantNumber);
+            Grid.FilterReset(EquityTransactionsList.Column.GrantNumber, grantNumber);
             return this;
         }
 
         public EquityTransactionsList FilterByGrantNumberAndTransactionType(string grantNumber, TransactionType transactionType)
         {
-            Grid.FilterReset(EquityTransactionsColumns.GrantNumber, grantNumber);
-            Grid.FilterBy(EquityTransactionsColumns.EventType, transactionType.GetDescription());
+            Grid.FilterReset(EquityTransactionsList.Column.GrantNumber, grantNumber);
+            Grid.FilterBy(EquityTransactionsList.Column.EventType, transactionType.GetDescription());
             return this;
         }
 
         public EquityTransactionsList FilterByName(string name)
         {
-            Grid.FilterReset(EquityTransactionsColumns.Name, name);
+            Grid.FilterReset(EquityTransactionsList.Column.Name, name);
             return this;
         }
 
         public EquityTransactionsList FilterByParticipantId(string participantId)
         {
-            Grid.FilterReset(EquityTransactionsColumns.ParticipantId, participantId);
+            Grid.FilterReset(EquityTransactionsList.Column.ParticipantId, participantId);
             return this;
         }
 
         public EquityTransactionsList FilterByGrantType(string grantType)
         {
-            Grid.FilterReset(EquityTransactionsColumns.GrantType, grantType);
+            Grid.FilterReset(EquityTransactionsList.Column.GrantType, grantType);
             return this;
         }
 
         public int Delete(string awardNumber)
         {
-            Grid.FilterReset(EquityTransactionsColumns.GrantNumber, awardNumber);
-            int numSelected = Grid.SelectAllWhere(EquityTransactionsColumns.GrantNumber, awardNumber);
+            Grid.FilterReset(EquityTransactionsList.Column.GrantNumber, awardNumber);
+            int numSelected = Grid.SelectAllWhere(EquityTransactionsList.Column.GrantNumber, awardNumber);
             new EquityTransactionsActions(driver).DeleteSelectedAction().Ok();
             new Alert(driver).ExpectingSuccess().Load();
             return numSelected;

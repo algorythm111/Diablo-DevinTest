@@ -91,7 +91,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // open transaction
             EquityTransactionsList.Load()
                 .FilterByGrantNumber(grantNumber)
-                .Grid.ClickRowWhere(EquityTransactionsColumns.EventType, "Deferred Release");
+                .Grid.ClickRowWhere(EquityTransactionsList.Column.EventType, "Deferred Release");
             var page = new TransactionDetails(Driver).Load();
 
             // assert

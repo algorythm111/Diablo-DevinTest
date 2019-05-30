@@ -13,7 +13,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.BrokerIntegration
     public class BrokerInterfaceConfigurationModal : Modal<BrokerInterfaceConfigurationModal>
     {
         #region Elements
-#pragma warning disable 649
+#pragma warning disable 649, 169
         [FindsBy(How = How.CssSelector, Using = ".modal-body #automaticApproval")]
         IWebElement automaticApproval;
 
@@ -46,7 +46,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.BrokerIntegration
 
         [FindsBy(How = How.CssSelector, Using = ".modal-body #addFilterBtn")]
         IWebElement addFilterBtn;
-#pragma warning restore 649
+#pragma warning restore 649, 169
         #endregion
 
         public CheckboxElement AutomaticApproval => new CheckboxElement(automaticApproval);

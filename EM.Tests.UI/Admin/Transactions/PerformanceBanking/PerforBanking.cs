@@ -658,7 +658,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Check that the banking event can be selected in the list for deletion
             BankingCycleEvents.Load();
             BankingCycleEvents.Grid.FilterReset();
-            BankingCycleEvents.Grid.FilterBy(EquityTransactionsColumns.GrantNumber, award.AwardNumber);
+            BankingCycleEvents.Grid.FilterBy(EquityTransactionsList.Column.GrantNumber, award.AwardNumber);
             Assert.That(BankingCycleEvents.Grid.Count, Is.EqualTo(1));
             Assert.True(BankingCycleEvents.Grid.IsRowSelectable(0));
 
@@ -669,7 +669,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Check that the banking event cannot be selected for deletion anymore
             BankingCycleEvents.Load();
             BankingCycleEvents.Grid.FilterReset();
-            BankingCycleEvents.Grid.FilterBy(EquityTransactionsColumns.GrantNumber, award.AwardNumber);
+            BankingCycleEvents.Grid.FilterBy(EquityTransactionsList.Column.GrantNumber, award.AwardNumber);
             Assert.That(BankingCycleEvents.Grid.Count, Is.EqualTo(1));
             Assert.False(BankingCycleEvents.Grid.IsRowSelectable(0));
         }

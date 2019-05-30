@@ -13,7 +13,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
     public class ExerciseSummaryModal : Modal<ExerciseSummaryModal>
     {
         #region Elements
-#pragma warning disable 649
+#pragma warning disable 649, 169
 
         [FindsBy(How = How.CssSelector, Using = ".modal-dialog [ng-click='ctrl.print()']")]
         private IWebElement printButton;
@@ -57,7 +57,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         [FindsBy(How = How.CssSelector, Using = ".modal-dialog #grantNumber")]
         private IWebElement grantNumber;
 
-#pragma warning restore 649
+#pragma warning restore 649, 169
         #endregion
 
         public bool PrintButtonEnabled => printButton.IsEnabled();

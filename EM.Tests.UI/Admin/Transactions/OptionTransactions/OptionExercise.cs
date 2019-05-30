@@ -106,7 +106,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
 
             EquityTransactionsList.Load();
             var transactionDetailsPage = EquityTransactionsList.OpenTransaction(grant.AwardNumber);
-            Assert.That(transactionDetailsPage.SharesExercisedAsInt, Is.EqualTo(oldSharesExercised));
+            Assert.That(transactionDetailsPage.SharesExercisedAsDecimal, Is.EqualTo(oldSharesExercised));
             Assert.That(transactionDetailsPage.SalePriceAsDecimal, Is.EqualTo(oldSalePrice));
 
             transactionDetailsPage.EnterSharesExercised(newSharesExercised);
@@ -114,7 +114,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             transactionDetailsPage.Actions.RecalculateAndSave();
 
             transactionDetailsPage.Reload();
-            Assert.That(transactionDetailsPage.SharesExercisedAsInt, Is.EqualTo(newSharesExercised));
+            Assert.That(transactionDetailsPage.SharesExercisedAsDecimal, Is.EqualTo(newSharesExercised));
             Assert.That(transactionDetailsPage.SalePriceAsDecimal, Is.EqualTo(newSalePrice));
         }
 

@@ -16,7 +16,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans
         private const string FRAGMENT = "/ElectionSettings";
 
         #region Elements
-#pragma warning disable 649
+#pragma warning disable 649, 169
 
         // Payroll Deduction Elections
         [FindsBy(How = How.CssSelector, Using = "[ng-model='ctrl.esppPlanService.esppPlanDetail.allowPercentContrib']")]
@@ -73,7 +73,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans
         [FindsBy(How = How.CssSelector, Using = "[ng-model='ctrl.esppPlanService.esppPlanDetail.lockoutPeriodText']")]
         private IWebElement lockoutPeriodText;
 
-#pragma warning restore 649
+#pragma warning restore 649, 169
         #endregion
 
         private readonly ILoadableComponent parentPage;
