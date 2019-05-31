@@ -833,5 +833,41 @@ namespace EM.Tests.UI.Admin.Grants
             var awardProfile = grantManager.Open();
             Assert.That(awardProfile.GrantPackage, Is.EqualTo(grantPackageCode));
         }
+
+        [Test]
+        public void CreateAwardForMultipleParticipants()
+        {
+            var lastNamePrefix = GetNextName();
+            var equityHolders = new EquityHolder[3];
+            for (int i = 0; i < 3; i++)
+            {
+                equityHolders[i] = EquityHolderFactory.CreateEquityHolder(CompanyId, lastNamePrefix + "-" + (i + 1));
+                equityHolders[i].Id = TestTemporaryEntities.CreateEquityHolder(equityHolders[i]);
+            }
+
+            var newGrantParticipantsPage = NewGrantParticipant.Load();
+            newGrantParticipantsPage.Select(equityHolders[0].EquityHolderCode);
+            newGrantParticipantsPage.Select(equityHolders[1].EquityHolderCode);
+            newGrantParticipantsPage.Select(equityHolders[2].EquityHolderCode);
+
+            var newGrantDetailsPage = newGrantParticipantsPage.Next();
+            newGrantDetailsPage.SelectRsuGrantType()
+                .SetMarketPriceAtGrant(price)
+                .EnterSharesGranted(shares);
+
+            var newGrantConfirmationPage = newGrantDetailsPage.SelectPlan(TestData.PlanName.OptionPlan)
+                .EnterGrantDate(grantDate)
+                .SelectVestingTemplate(TestData.VestingTemplateName.FourYear25)
+                .Next();
+            Assume.That(newGrantConfirmationPage.Grantees.Select(x => x.Name),
+                Is.EquivalentTo(equityHolders.Select(x => x.DisplayName)),
+                "Bug 43196: Unable to filter for multiple participants when creating a grant");
+
+            newGrantConfirmationPage.Create();
+            GrantsList.Load();
+            GrantsList.FilterByParticipantId(lastNamePrefix);
+            Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.ParticipantId),
+                Is.EquivalentTo(equityHolders.Select(x => x.EquityHolderCode)));
+        }
     }
 }
