@@ -861,6 +861,8 @@ namespace EM.Tests.UI.Admin.Grants
             modifyVestingScheduleModal.Segments[2].EnterShares(250 - sharesToAccelerate);
             modifyVestingScheduleModal.Save();
 
+            // TODO: Once the bug 33595 is fixed, accelerate DEUs as well
+
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.EnterCancellationDate(cancellationDate);
             Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled),
@@ -1090,7 +1092,6 @@ namespace EM.Tests.UI.Admin.Grants
         }
 
         [Test]
-        [Category(TestCategory.Unstable)]
         public void VestWithDeferralAfterCancellation_TC41840()
         {
             var numSharesGranted = 1000m;
@@ -1118,16 +1119,18 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(cancellationsPage.Items.Single().DeleteCancellationEnabled, Is.False);
 
             ProcessRsEventsPage.Load();
-            ProcessRsEventsPage.Process(award.AwardNumber, RsEventTypes.VestWithDeferral);
+            ProcessRsEventsPage.Process(award.AwardNumber, RsEventTypes.DeferredRelease);
 
             var profilePage = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
-            Assert.That(profilePage.VestedDeferredAsDecimal, Is.EqualTo(numSharesGranted - sharesToCancel));
+            Assert.That(profilePage.VestedDeferredAsDecimal, Is.EqualTo(numSharesGranted / 4 - sharesToCancel), "VestedDeferred");
+            Assert.That(profilePage.VestedBalanceAsDecimal, Is.EqualTo(numSharesGranted - sharesToCancel), "VestedBalance");
+            Assume.That(profilePage.VestedReleasedAsDecimal, Is.EqualTo(numSharesGranted / 4 - sharesToCancel),
+                "VestedReleased / Bug 43123: Incorrect number of vested and released shares in the award profile after deferred release");
         }
 
         [TestCase(41820, AwardType.RSA, false)]
         [TestCase(41830, AwardType.RSU, false)]
         [TestCase(41847, AwardType.RSU, true)]
-        [Category(TestCategory.Unstable)]
         public void AccelerationAfterCancellation(int tc, AwardType awardType, bool withDeu)
         {
             var numSharesGranted = 1000m;
@@ -1220,8 +1223,15 @@ namespace EM.Tests.UI.Admin.Grants
                     Is.EqualTo(new[] { false, true, false, true }));
             }
 
+            var expectedUnvested = new[] { 0, numSharesGranted - numSharesPerTranche - numSharesToCancelPerTranche - 2, 1 - numSharesToCancelPerTranche, 1 };
+            Assert.That(cancellationPage.Items.Select(x => x.Unvested), Is.EqualTo(expectedUnvested));
+
             cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, 25);
-            cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationPage.Items.Select(x => x.Cancel),
+                Is.EqualTo(expectedUnvested.Select(x => Math.Truncate(x * cancellationPercentage / 100m))));
+
+            alert = cancellationPage.CancellationActions.ProcessCancellationsExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo("Fix all the issues on the webpage before continuing."));
         }
 
         [TestCase(41821, AwardType.RSA, false)]
@@ -1365,6 +1375,10 @@ namespace EM.Tests.UI.Admin.Grants
             var expectedCancelledShares = expectedBankedShares.Select(pfs => pfs.Select(x => Math.Max(0, numSharesPerTranche - x)));
             var expectedIncrementalShares = expectedBankedShares.Select(pfs => pfs.Select(x => Math.Max(0, x - numSharesPerTranche)));
 
+            var expectedTotalBankedShares = expectedBankedShares.Sum(pfs => pfs.Sum());
+            var expectedTotalPerformanceCancelledShares = expectedCancelledShares.Sum(pfs => pfs.Sum());
+            var expectedTotalIncrementalShares = expectedIncrementalShares.Sum(pfs => pfs.Sum());
+
             var metrics = new[] { "Goal A", "Goal B", "Goal C", "Goal D" };
             var performanceMetricSegments = Enumerable.Range(0, 4).Select(i =>
                 new PerformanceMetricSegment
@@ -1424,9 +1438,9 @@ namespace EM.Tests.UI.Admin.Grants
             ProcessPerformanceEvents.Load().VestWithReleaseBanking(award.AwardNumber);
 
             var awardPerformancePage = new GrantDetailsPerformance(Driver, award.AwardType, award.Id, SecuredPage).Load();
-            Assert.That(awardPerformancePage.ActualSharesEarnedAsDecimal, Is.EqualTo(expectedBankedShares.Sum(pfs => pfs.Sum()) - expectedSharesToCancelManually));
-            Assert.That(awardPerformancePage.CancelledSharesAsDecimal, Is.EqualTo(expectedCancelledShares.Sum(pfs => pfs.Sum())));
-            Assert.That(awardPerformancePage.IncrementalSharesAsDecimal, Is.EqualTo(expectedIncrementalShares.Sum(pfs => pfs.Sum())));
+            Assert.That(awardPerformancePage.ActualSharesEarnedAsDecimal, Is.EqualTo(expectedTotalBankedShares - expectedSharesToCancelManually));
+            Assert.That(awardPerformancePage.CancelledSharesAsDecimal, Is.EqualTo(expectedTotalPerformanceCancelledShares));
+            Assert.That(awardPerformancePage.IncrementalSharesAsDecimal, Is.EqualTo(expectedTotalIncrementalShares));
             Assert.That(awardPerformancePage.CycleSegmentRows.Select(r => r.BankedSharesForCycle), Is.EqualTo(expectedBankedShares.Select(pfs => pfs.Sum())));
             Assert.That(awardPerformancePage.CycleSegmentRows.Select(r => r.CycleSharesCancelled), Is.EqualTo(expectedCancelledShares.Select(pfs => pfs.Sum())));
             Assert.That(awardPerformancePage.CycleSegmentRows.Select(r => r.CycleIncrementalShares), Is.EqualTo(expectedIncrementalShares.Select(pfs => pfs.Sum())));
@@ -1435,6 +1449,26 @@ namespace EM.Tests.UI.Admin.Grants
 
             var awardCancellationsPage = GrantDetailsTabBar.OpenCancellations();
             Assert.That(awardCancellationsPage.Items.Select(r => r.SharesCancelled), Is.EquivalentTo(expectedCancelledShares.SelectMany(x => x).Where(x => x > 0).Concat(new[] { expectedSharesToCancelManually })));
+
+            var awardProfilePage = GrantDetailsTabBar.OpenProfile();
+            Assume.That(awardProfilePage.VestedReleasedAsDecimal, Is.EqualTo(expectedTotalBankedShares - expectedSharesToCancelManually),
+                "Bug 40887: Release after banking doesn't take manual cancellations into account");
+            Assert.That(awardProfilePage.VestedBalanceAsDecimal, Is.EqualTo(expectedTotalBankedShares - expectedSharesToCancelManually),
+                "Bug 40887: Release after banking doesn't take manual cancellations into account");
+            Assert.That(awardProfilePage.CancelledSharesAsDecimal, Is.EqualTo(
+                expectedTotalPerformanceCancelledShares + expectedSharesToCancelManually));
+            Assert.That(awardProfilePage.OutstandingSharesAsDecimal, Is.Zero);
+
+            var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber);
+            Assert.That(transactionPage.VestedReleasedAsDecimal, Is.EqualTo(expectedTotalBankedShares - expectedSharesToCancelManually),
+                "Bug 40887: Release after banking doesn't take manual cancellations into account");
+
+            GrantsList.Load();
+            GrantsList.Grid.CustomizeColumns().MakeColumnsSelected(GrantsList.Column.CancelledShares).Ok();
+            GrantsList.Grid.ScrollToColumn(GrantsList.Column.CancelledShares);
+            GrantsList.FilterByGrantNumber(award.AwardNumber);
+            Assert.That(GrantsList.Grid.GetColumnOfDecimals(GrantsList.Column.CancelledShares).Single(), Is.EqualTo(
+                expectedTotalPerformanceCancelledShares + expectedSharesToCancelManually));
         }
 
         [Test]

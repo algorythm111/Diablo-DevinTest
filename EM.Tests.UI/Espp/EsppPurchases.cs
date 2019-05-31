@@ -178,6 +178,7 @@ namespace EM.Tests.UI.Espp
             offeringPeriod.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod);
 
             var enrollmentPeriod = EsppFactory.CreateEnrollmentPeriod(offeringPeriod, GetNextName());
+            enrollmentPeriod.EndDate = enrollmentPeriod.BeginDate.AddMonths(3);
             enrollmentPeriod.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod.Id, enrollmentPeriod);
 
             var enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, equityHolder);
@@ -187,7 +188,7 @@ namespace EM.Tests.UI.Espp
 
             const decimal amount = 100;
             const decimal purchasePrice = 19;
-            decimal recediual = amount % purchasePrice;
+            decimal residual = amount % purchasePrice;
 
             foreach (var purchasePeriod in purchasePeriods)
             {
@@ -205,7 +206,7 @@ namespace EM.Tests.UI.Espp
             Assert.That(purchases.Grid.Count, Is.EqualTo(2));
             var row0 = purchases.Grid.GetRow(0);
             Assert.That(row0[OfferingPeriodsPurchasePeriodPurchases.Column.Approved], Is.EqualTo("Total"));
-            Assert.That(decimal.Parse(row0[OfferingPeriodsPurchasePeriodPurchases.Column.TotalContributions]), Is.EqualTo(amount + recediual));
+            Assert.That(decimal.Parse(row0[OfferingPeriodsPurchasePeriodPurchases.Column.TotalContributions]), Is.EqualTo(amount + residual));
             //var row1 = purchases.Grid.GetRow(1);
             //Assert.That(row1[OfferingPeriodsPurchasePeriodPurchases.Column.Approved], Is.EqualTo("No"));
             //Assert.That(decimal.Parse(row1[OfferingPeriodsPurchasePeriodPurchases.Column.TotalContributions]), Is.EqualTo(amount + recediual));
@@ -215,7 +216,7 @@ namespace EM.Tests.UI.Espp
             Assert.That(purchases.Grid.Count, Is.EqualTo(1));
             row0 = purchases.Grid.GetRow(0);
             Assert.That(row0[OfferingPeriodsPurchasePeriodPurchases.Column.Approved], Is.EqualTo("Yes"));
-            Assert.That(decimal.Parse(row0[OfferingPeriodsPurchasePeriodPurchases.Column.TotalContributions]), Is.EqualTo(amount + recediual));
+            Assert.That(decimal.Parse(row0[OfferingPeriodsPurchasePeriodPurchases.Column.TotalContributions]), Is.EqualTo(amount + residual));
         }
 
         [Test]
