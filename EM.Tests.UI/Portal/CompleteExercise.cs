@@ -695,6 +695,40 @@ namespace EM.Tests.UI.Portal
             Assert.That(transactionPage.ExerciseStatusAsEnum, Is.EqualTo(ExerciseStatus.Elected));
         }
 
+        [TestCase(AwardType.NQSO, AwardPaymentMethod.SellAll, TaxPaymentMethod.SellAll)]
+        [TestCase(AwardType.ISO, AwardPaymentMethod.SellToCover, TaxPaymentMethod.SellToCover)]
+        [TestCase(AwardType.NQSO, AwardPaymentMethod.SellToCover, TaxPaymentMethod.CashCheck)]
+        [TestCase(AwardType.NQSO, AwardPaymentMethod.CashCheck, TaxPaymentMethod.SellToCover)]
+        [TestCase(AwardType.SSAR, AwardPaymentMethod.Loan, TaxPaymentMethod.CashCheck)]
+        [TestCase(AwardType.CSAR, AwardPaymentMethod.FromAccount, TaxPaymentMethod.PayrollWithholding)]
+        [TestCase(AwardType.CSAR, AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.Loan)]
+        [TestCase(AwardType.ISO, AwardPaymentMethod.Loan, TaxPaymentMethod.WithholdToCover)]
+        [TestCase(AwardType.ISO, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.StockSwap)]
+        [TestCase(AwardType.NQSO, AwardPaymentMethod.StockSwap, TaxPaymentMethod.PayrollWithholding)]
+        public void ExerciseStatusAfterElectionOnPortal(AwardType awardType, AwardPaymentMethod awardPaymentMethod, TaxPaymentMethod taxPaymentMethod)
+        {
+            var expectedExerciseStatus =
+                awardPaymentMethod == AwardPaymentMethod.SellAll || awardPaymentMethod == AwardPaymentMethod.SellToCover || taxPaymentMethod == TaxPaymentMethod.SellToCover
+                    ? ExerciseStatus.Elected
+                    : ExerciseStatus.Transacted;
+
+            var awardDate = DateTime.Today.AddDays(-2);
+
+            plan.AddAllAllowedPaymentAndShareElectionMethods();
+            ApiClient.UpdatePlan(plan).CheckSuccess();
+
+            var award = (IStockOption)AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, awardDate: awardDate);
+            award.AwardNumber = GetNextName();
+            award.GrantPrice = 1;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            CompleteExerciseOnPortal(awardType, awardPaymentMethod, taxPaymentMethod, award.AwardNumber, equityHolderAccount);
+
+            EquityTransactionsList.Load();
+            var transactionDetailsPage = EquityTransactionsList.OpenTransaction(award.AwardNumber);
+            Assert.That(transactionDetailsPage.ExerciseStatusAsEnum, Is.EqualTo(expectedExerciseStatus));
+        }
+
         private void CompleteExerciseOnPortal(AwardType type, AwardPaymentMethod awardPayment, TaxPaymentMethod taxPayment,
             string awardNumber, UserAccount account, bool withApproval = false)
         {
@@ -726,7 +760,7 @@ namespace EM.Tests.UI.Portal
                 step3.SelectCashless();
             }
 
-            if (awardPayment == AwardPaymentMethod.StockSwap)
+            if (awardPayment == AwardPaymentMethod.StockSwap || taxPayment == TaxPaymentMethod.StockSwap)
             {
                 step3.SelectAttestation();
             }
@@ -746,7 +780,12 @@ namespace EM.Tests.UI.Portal
             {
                 new ApprovalRequiredModal(Driver).Load().Yes();
             }
-            // var transactions = details.Exit();
+
+            //RetryHelper.Instance
+            //    .Try(() => new ExerciseDetail(Driver).Load())
+            //    .WithTimeLimit(TimeSpan.FromSeconds(30))
+            //    .OnTimeout(j => throw new InvalidOperationException($"Exercise status remained 'Modeled' after clicking 'Elect To Exercise'"))
+            //    .Until(p => p.ExerciseStatus != ExerciseStatus.Modeled);
         }
 
         private void ApproveOrDenyExercise(string awardNumber, bool deny)
