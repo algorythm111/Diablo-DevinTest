@@ -17,6 +17,7 @@ using System.Linq;
 using EM.Tests.Core;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
+using EM.Tests.UI.Model.Components;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 using EM.Utilities.Extensions;
 using Assert = NUnit.Framework.Assert;
@@ -121,6 +122,21 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open the release transaction and verify the event date
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.RSTaxAtRelease);
             Assert.That(transactionPage.EventDateAsDateTime, Is.EqualTo(deferralDate));
+
+            awardProfilePage.Reload();
+            Assert.That(awardProfilePage.VestedDeferredAsDecimal, Is.EqualTo(award.SharesGranted));
+            Assert.That(awardProfilePage.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted));
+            Assume.That(awardProfilePage.VestedReleasedAsDecimal, Is.EqualTo(award.SharesGranted), 
+                "Bug 43123: Incorrect number of vested and released shares in the award profile after deferred release");
+
+            var transactionsPage = awardProfilePage.TabBar.OpenTransactions();
+            var taxableEvents = transactionsPage.TaxableEventsGrid.GetData();
+            Assert.That(taxableEvents.Rows.Count, Is.EqualTo(2));
+            Assert.That(taxableEvents.Rows[0].EnumField<TaxEventType>("Event Type"), Is.EqualTo(TaxEventType.VestWithDeferral));
+            Assert.That(taxableEvents.Rows[0].DecimalField("Award Shares Taxed"), Is.EqualTo(award.SharesGranted));
+            Assert.That(taxableEvents.Rows[0].EnumField<TaxEventType>("Event Type"), Is.EqualTo(TaxEventType.DeferredRelease));
+            Assert.That(taxableEvents.Rows[0].DecimalField("Award Shares Taxed"), Is.EqualTo(award.SharesGranted));
+            Assert.That(transactionsPage.SecurityTransactionsGrid.GetColumnOfDecimals("Shares Issued"), Is.EqualTo(new[] { award.SharesGranted }));
         }
 
         [Test]
