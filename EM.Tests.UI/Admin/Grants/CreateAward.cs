@@ -77,7 +77,7 @@ namespace EM.Tests.UI.Admin.Grants
             DateTime accountingStartDate = DateTime.Today.AddYears(-2).AddMonths(4);
             const string vestingTemplateName = TestData.VestingTemplateName.OneMonth;
             const string performanceCycleName = TestData.PerformanceCycleName.OneMonthCycle;
-            const string performanceTreatmentType = TestData.PerformanceBased;
+            const PerformanceTreatmentType performanceTreatmentType = PerformanceTreatmentType.Performance;
             const GrantActionSetup grantActionSetup = GrantActionSetup.AcceptanceRequested;
             const string grantPackageCode = TestData.GrantPackageCode.Officers;
             const SpecialInstructions specialInstructions = SpecialInstructions.NoReporting;
@@ -639,22 +639,22 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(grantDetails.AccountingCreateDateAsDateTime, Is.EqualTo(beforeGrantDate));
         }
 
-        [TestCase(AwardType.PSSM, PerformanceTreatment.Market)]
-        [TestCase(AwardType.PSSB, PerformanceTreatment.Market)]
-        [TestCase(AwardType.PSUM, PerformanceTreatment.Market)]
-        [TestCase(AwardType.PSUB, PerformanceTreatment.Market)]
-        [TestCase(AwardType.CPSUM, PerformanceTreatment.Market)]
-        [TestCase(AwardType.CPSUB, PerformanceTreatment.Market)]
-        [TestCase(AwardType.PNQ, PerformanceTreatment.Market)]
-        [TestCase(AwardType.PSSM, PerformanceTreatment.Performance)]
-        [TestCase(AwardType.PSSB, PerformanceTreatment.Performance)]
-        [TestCase(AwardType.PSUM, PerformanceTreatment.Performance)]
-        [TestCase(AwardType.PSUB, PerformanceTreatment.Performance)]
-        [TestCase(AwardType.CPSUM, PerformanceTreatment.Performance)]
-        [TestCase(AwardType.CPSUB, PerformanceTreatment.Performance)]
-        [TestCase(AwardType.PNQ, PerformanceTreatment.Performance)]
+        [TestCase(AwardType.PSSM, PerformanceTreatmentType.Market)]
+        [TestCase(AwardType.PSSB, PerformanceTreatmentType.Market)]
+        [TestCase(AwardType.PSUM, PerformanceTreatmentType.Market)]
+        [TestCase(AwardType.PSUB, PerformanceTreatmentType.Market)]
+        [TestCase(AwardType.CPSUM, PerformanceTreatmentType.Market)]
+        [TestCase(AwardType.CPSUB, PerformanceTreatmentType.Market)]
+        [TestCase(AwardType.PNQ, PerformanceTreatmentType.Market)]
+        [TestCase(AwardType.PSSM, PerformanceTreatmentType.Performance)]
+        [TestCase(AwardType.PSSB, PerformanceTreatmentType.Performance)]
+        [TestCase(AwardType.PSUM, PerformanceTreatmentType.Performance)]
+        [TestCase(AwardType.PSUB, PerformanceTreatmentType.Performance)]
+        [TestCase(AwardType.CPSUM, PerformanceTreatmentType.Performance)]
+        [TestCase(AwardType.CPSUB, PerformanceTreatmentType.Performance)]
+        [TestCase(AwardType.PNQ, PerformanceTreatmentType.Performance)]
         [Priority(2)]
-        public void CreateAwardWithPerformanceTreatment_TC23718(AwardType awardType, PerformanceTreatment performanceTreatment)
+        public void CreateAwardWithPerformanceTreatment_TC23718(AwardType awardType, PerformanceTreatmentType performanceTreatment)
         {
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
             plan.PlanName = GetNextName();
@@ -673,18 +673,17 @@ namespace EM.Tests.UI.Admin.Grants
                 EquityHolderCode = equityHolder.EquityHolderCode,
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
                 PerformanceCycle = cycle.CycleScheduleName,
-                PerformanceTreatmentType = performanceTreatment.GetDescription()
+                PerformanceTreatmentType = performanceTreatment
             };
             grantManager.Create(awardType);
 
             var awardProfile = grantManager.Open();
-            var expectedPerformanceTreatmentType = performanceTreatment == PerformanceTreatment.Market ? PerformanceTreatmentType.Market : PerformanceTreatmentType.Performance;
             //if (awardType == AwardType.PNQ)
             //{
-            //    Assume.That(awardProfile.PerformanceTypeAsEnum, Is.EqualTo(expectedPerformanceTreatmentType),
+            //    Assume.That(awardProfile.PerformanceTypeAsEnum, Is.EqualTo(performanceTreatment),
             //        "Bug 34428:UX - Unable to change Performance Treatment Type for PNQ grants");
             //}
-            Assert.That(awardProfile.PerformanceTypeAsEnum, Is.EqualTo(expectedPerformanceTreatmentType));
+            Assert.That(awardProfile.PerformanceTypeAsEnum, Is.EqualTo(performanceTreatment));
         }
 
         [TestCase(AwardType.ISO)]

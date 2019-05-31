@@ -135,7 +135,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 Plan = TestData.PlanName.OptionPlan,
                 GrantDate = DiabloHelper.Today(),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 GrantPackageCode = TestData.GrantPackageCode.Officers,
                 GrantActionSetup = "Acceptance Requested",
                 SpecialInstructions = "Bypass",
@@ -158,7 +158,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 Plan = TestData.PlanName.OptionPlan,
                 GrantDate = DiabloHelper.Today(),
                 VestingTemplate = TestData.VestingTemplateName.Cliff5Years,
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceCycle = TestData.PerformanceCycleName.PerformanceVest2
             };
             var details = grant.CreatePnq().Open();
@@ -185,7 +185,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 Plan = TestData.PlanName.OptionPlan,
                 GrantDate = DiabloHelper.Date(DateTime.Now.AddMonths(-2)),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceCycle = TestData.PerformanceCycleName.OneMonthCycle,// from 10 to 9999
                 PerformanceAward = PerformanceAwardType.Banking.ToString()
             };
@@ -225,7 +225,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 Plan = TestData.PlanName.OptionPlan,
                 GrantDate = DiabloHelper.Date(DateTime.Now.AddMonths(-2)),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceCycle = TestData.PerformanceCycleName.OneMonthCycle,// from 25 to 150
                 PerformanceAward = PerformanceAwardType.Banking.ToString()
             };
@@ -267,7 +267,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 Plan = TestData.PlanName.OptionPlan,
                 GrantDate = DiabloHelper.Date(date),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceCycle = OneCycle,
                 PerformanceAward = PerformanceAwardType.Banking.ToString()
             };
@@ -312,7 +312,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 Plan = TestData.PlanName.OptionPlan,
                 GrantDate = DiabloHelper.Date(date),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceCycle = OneCycle,
                 PerformanceAward = PerformanceAwardType.Banking.GetDescription()
             };
@@ -358,7 +358,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 Plan = TestData.PlanName.OptionPlan,
                 GrantDate = DiabloHelper.Date(date),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceCycle = OneCycle,
                 PerformanceAward = PerformanceAwardType.Banking.GetDescription()
             };
@@ -402,7 +402,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 Plan = TestData.PlanName.OptionPlan,
                 GrantDate = DiabloHelper.Date(date),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceCycle = OneCycle,
                 PerformanceAward = PerformanceAwardType.Banking.GetDescription()
             };
@@ -441,7 +441,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 Plan = TestData.PlanName.OptionPlan,
                 GrantDate = DiabloHelper.Date(DateTime.Now.AddMonths(-1)),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceCycle = DoubleCycle,
                 PerformanceAward = PerformanceAwardType.Banking.ToString()
             };
@@ -485,7 +485,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 Plan = TestData.PlanName.OptionPlan,
                 GrantDate = DiabloHelper.Date(DateTime.Now.AddMonths(-1)),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceCycle = DoubleCycle,
                 PerformanceAward = PerformanceAwardType.Banking.ToString()
             };
@@ -532,7 +532,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 Plan = TestData.PlanName.OptionPlan,
                 GrantDate = DiabloHelper.Date(date),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceCycle = DoubleCycle,
                 PerformanceAward = PerformanceAwardType.Banking.ToString()
             };
@@ -573,7 +573,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 Plan = TestData.PlanName.OptionPlan,
                 GrantDate = DiabloHelper.Date(DateTime.Now.AddMonths(-1)),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceCycle = DoubleCycle,
                 PerformanceAward = PerformanceAwardType.Banking.ToString()
             };
@@ -616,7 +616,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 Plan = TestData.PlanName.OptionPlan,
                 GrantDate = DiabloHelper.Date(date),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceCycle = OneCycle,
                 PerformanceAward = PerformanceAwardType.Banking.GetDescription()
             };

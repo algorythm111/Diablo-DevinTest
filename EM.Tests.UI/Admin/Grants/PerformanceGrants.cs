@@ -285,7 +285,7 @@ namespace EM.Tests.UI.Admin.Grants
                 SharesGranted = "1000",
                 GrantDate = DiabloHelper.Date(awardDate),
                 VestingStartDate = DiabloHelper.Date(vestingStartDate),
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceAward = PerformanceAwardType.Multiplier.GetDescription(),
                 MetricName = "4 yr metric",
                 MinimumPerfFactor = "0",
@@ -331,7 +331,7 @@ namespace EM.Tests.UI.Admin.Grants
                 VestingTemplate = TestData.VestingTemplateName.FourYear25,
                 SharesGranted = "1000",
                 GrantDate = DiabloHelper.Date(awardDate),
-                PerformanceTreatmentType = TestData.PerformanceBased,
+                PerformanceTreatmentType = PerformanceTreatmentType.Performance,
                 PerformanceAward = PerformanceAwardType.Multiplier.GetDescription(),
                 MetricName = "4 yr metric",
             };

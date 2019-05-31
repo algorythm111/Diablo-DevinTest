@@ -219,7 +219,7 @@ namespace EM.Tests.UI.Admin.Grants
         [TestCase("PNQ", 15937)]
         public void DefaultWithPerformanceTreatmentTypeMarketBased(string type, int TC)
         {
-            grantManager.PerformanceTreatmentType = TestData.MarketBased;
+            grantManager.PerformanceTreatmentType = PerformanceTreatmentType.Market;
             if (type == "PNQ")
             {
                 grantManager.VestingTemplate = TestData.VestingTemplateName.OneYear;
@@ -233,7 +233,7 @@ namespace EM.Tests.UI.Admin.Grants
         [TestCase("PNQ", 15938)]// "Bad test case": it is impossible to setup Min Max perf factor for PNQ
         public void DefaultWithMiximumMaxPerfFactor(string type, int TC)
         {
-            grantManager.PerformanceTreatmentType = TestData.MarketBased;
+            grantManager.PerformanceTreatmentType = PerformanceTreatmentType.Market;
             grantManager.PerformanceAward = PerformanceAwardType.Multiplier.ToString();
             grantManager.MetricName = "Metric";
             grantManager.MinimumPerfFactor = "25";

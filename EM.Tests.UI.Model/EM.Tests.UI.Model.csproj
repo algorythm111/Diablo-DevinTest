@@ -195,7 +195,6 @@
     <Compile Include="Diablo\Administration\Transactions\TransferSharesPage.cs" />
     <Compile Include="Diablo\Administration\Transactions\WarrantExerciseModal.cs" />
     <Compile Include="Diablo\Enums\DocumentCategory.cs" />
-    <Compile Include="Diablo\Enums\PerformanceTreatmentType.cs" />
     <Compile Include="Diablo\Exceptions\EntityNotFoundException.cs" />
     <Compile Include="Diablo\Exceptions\EquityHolderNotFoundException.cs" />
     <Compile Include="Diablo\Exceptions\AwardNotFoundException.cs" />
@@ -318,7 +317,6 @@
     <Compile Include="Diablo\Administration\Grants\NewGrant\NewGrantParticipant.cs" />
     <Compile Include="Diablo\Administration\Grants\ProcessEventsActions.cs" />
     <Compile Include="Diablo\Administration\Grants\ProcessPerformanceEvents.cs" />
-    <Compile Include="Diablo\Administration\Grants\ProcessRsEventsColumn.cs" />
     <Compile Include="Diablo\Administration\Grants\ProcessRsEventsPage.cs" />
     <Compile Include="Diablo\Administration\OfferingPeriods\OfferingPeriodsList.cs" />
     <Compile Include="Diablo\Administration\Participants\NewParticipant\NewParticipantContact.cs" />
@@ -422,7 +420,6 @@
     <Compile Include="Diablo\Settings\Company\CompanyTabBar.cs" />
     <Compile Include="Diablo\Settings\Plans\EsppPlansList.cs" />
     <Compile Include="Diablo\Settings\Plans\PlansListActions.cs" />
-    <Compile Include="Diablo\Settings\Plans\PlansColumns.cs" />
     <Compile Include="Diablo\Settings\Plans\PlansList.cs" />
     <Compile Include="Diablo\Settings\Plans\Tabs\PlanDetailsAccounting.cs" />
     <Compile Include="Diablo\Settings\Plans\Tabs\PlanDetailsDividentEquivalents.cs" />
@@ -437,7 +434,6 @@
     <Compile Include="Diablo\Settings\Securities\SecuritiesListActions.cs" />
     <Compile Include="Diablo\Settings\Securities\SecuritiesList.cs" />
     <Compile Include="Diablo\Settings\Securities\SecurityDetailsTabBar.cs" />
-    <Compile Include="Diablo\Settings\Securities\SecuritiesColumns.cs" />
     <Compile Include="Diablo\Settings\Securities\Tabs\BlackoutPeriodsEholders.cs" />
     <Compile Include="Diablo\Settings\Securities\Tabs\BlackoutPeriodsGroup.cs" />
     <Compile Include="Diablo\Settings\Securities\Tabs\SecurityDetailBlackoutPeriods.cs" />
@@ -465,7 +461,6 @@
     <Compile Include="Diablo\Settings\Utilities\UserAccounts\SendNotificationModal.cs" />
     <Compile Include="Diablo\Settings\Utilities\UserAccounts\UserAccountsActions.cs" />
     <Compile Include="Diablo\Settings\Utilities\UserAccounts\UserAccountsList.cs" />
-    <Compile Include="Diablo\Settings\Utilities\UserAccounts\UserAccountsPageColumns.cs" />
     <Compile Include="Diablo\Settings\Utilities\UtilitiesTabBar.cs" />
     <Compile Include="Diablo\Settings\Utilities\VestingTemplates\VestingTemplateDetails.cs" />
     <Compile Include="Diablo\Settings\Utilities\VestingTemplates\VestingTemplateDetailsActions.cs" />

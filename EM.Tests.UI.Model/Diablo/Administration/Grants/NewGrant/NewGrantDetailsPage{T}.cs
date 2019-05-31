@@ -241,7 +241,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
 
         public T SelectPerformanceTreatmentType(PerformanceTreatmentType value)
         {
-            new SelectElement(performanceTreatmentType).SelectByTextContaining(value.GetDescription());
+            new SelectElement(performanceTreatmentType).SelectByValue("string:" + value.GetDescription());
             return (T)this;
         }
 

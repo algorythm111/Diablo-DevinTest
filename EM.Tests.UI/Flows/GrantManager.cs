@@ -29,7 +29,7 @@ namespace EM.Tests.UI.Flows
         public string AccountingStartDate { get; set; }
         public string SharesGranted { get; set; }
         public string GrantPrice { get; set; }
-        public string PerformanceTreatmentType { get; set; }
+        public PerformanceTreatmentType? PerformanceTreatmentType { get; set; }
         public string PerformanceAward { get; set; }
         public string PerformanceCycle { get; set; }
         public string MetricName { get; set; }
@@ -198,7 +198,7 @@ namespace EM.Tests.UI.Flows
         private GrantManager FillPerformanceFields<T>(T details) where T : NewGrantDetailsPageL<T>
         {
             if (PerformanceTreatmentType == null) details.SelectAnyPerformanceTreatmentType();
-            else details.SelectPerformanceTreatmentType(PerformanceTreatmentType);
+            else details.SelectPerformanceTreatmentType(PerformanceTreatmentType.Value);
 
             if (AwardType != AwardType.PNQ)
                 details.SelectPerformanceAwardType(PerformanceAward);
