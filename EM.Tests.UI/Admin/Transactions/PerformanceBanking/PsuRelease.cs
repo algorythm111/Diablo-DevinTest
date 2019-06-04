@@ -200,6 +200,13 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open transaction and verify that the number of released shares is correct
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.RSTaxAtDeferral);
             Assert.That(transactionPage.VestedReleasedAsDecimal, Is.EqualTo(expectedSharesReleased));
+
+            var awardProfilePage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            Assert.That(awardProfilePage.VestedDeferredAsDecimal, Is.EqualTo(expectedSharesReleased), "VestedDeferred");
+            Assume.That(awardProfilePage.VestedBalanceAsDecimal, Is.EqualTo(expectedSharesReleased),
+                "VestedBalance / Bug 43123: Incorrect number of vested and released shares in the award profile after deferred release");
+            Assume.That(awardProfilePage.VestedReleasedAsDecimal, Is.EqualTo(expectedSharesReleased),
+                "VestedReleased / Bug 43123: Incorrect number of vested and released shares in the award profile after deferred release");
         }
 
         [TestCase(16343, 100)]
