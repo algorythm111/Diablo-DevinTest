@@ -369,6 +369,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 // TODO: Remove once filtering is fixed
                 if (SecurityTransactionsList.Grid.Count != 1)
                 {
+                    SecurityTransactionsList.Grid.FilterReset();
                     SecurityTransactionsList.Reload();
                     SecurityTransactionsList.Grid.FilterBy(Column.ParticipantId, equityHolder.EquityHolderCode);
                     SecurityTransactionsList.Grid.FilterBy(Column.IssueDate, DiabloHelper.Date(vestingDate1.AddDays(-5)), DiabloHelper.Date(vestingDate1.AddDays(5)));

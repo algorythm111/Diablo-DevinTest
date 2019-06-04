@@ -229,5 +229,41 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(GrantsList.Grid.GetColumnOfEnums<ExpenseStartType>(GrantsList.Column.ExpenseStartType), Is.EqualTo(
                 new[] { ExpenseStartType.VestingStartDate }));
         }
+
+        [Test]
+        public void GrantPriceInGrantList_TC42661()
+        {
+            var equityHolder = FixtureEntityBin.EquityHolder.BusinessObject;
+
+            var award = AwardFactory.CreatePSSM(equityHolder.Id, TestData.PlanId.OptionPlan);
+            award.AwardNumber = GetNextName();
+            award.MarketPriceAtAward = StaticRandom.GetInt(10, 300);
+            award = TestTemporaryEntities.CreateAndGetAward(award);
+
+            var iso = AwardFactory.CreateISO(equityHolder.Id, TestData.PlanId.OptionPlan);
+            iso.AwardNumber = GetNextName();
+            iso.GrantPrice = StaticRandom.GetInt(10, 300);
+            iso = TestTemporaryEntities.CreateAndGetAward(iso);
+
+            GrantsList.Load();
+            GrantsList.Grid.CustomizeColumns().MakeColumnsSelected(GrantsList.Column.GrantPrice).Ok();
+
+            GrantsList.Grid.FilterReset(GrantsList.Column.GrantNumber, award.AwardNumber);
+            GrantsList.Grid.ScrollToColumn(GrantsList.Column.GrantPrice);
+            Assert.That(GrantsList.Grid.GetColumnOfDecimals(GrantsList.Column.GrantPrice), Is.EqualTo(
+                new[] { award.MarketPriceAtAward }));
+
+            var profilePage = GrantsList.Open(0);
+            Assert.That(profilePage.MarketPriceAtGrantAsDecimal, Is.EqualTo(award.MarketPriceAtAward));
+
+            GrantsList.Load();
+            GrantsList.Grid.FilterReset(GrantsList.Column.GrantNumber, iso.AwardNumber);
+            GrantsList.Grid.ScrollToColumn(GrantsList.Column.GrantPrice);
+            Assert.That(GrantsList.Grid.GetColumnOfDecimals(GrantsList.Column.GrantPrice), Is.EqualTo(
+                new[] { iso.GrantPrice }));
+
+            profilePage = GrantsList.Open(0);
+            Assert.That(profilePage.GrantPriceAsDecimal, Is.EqualTo(iso.GrantPrice));
+        }
     }
 }

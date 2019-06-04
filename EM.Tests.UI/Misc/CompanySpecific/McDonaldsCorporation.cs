@@ -13,6 +13,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.Tests.Core;
 using EM.Tests.Core.Enums;
 using EM.Tests.UI.Model.Diablo;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions;
 using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Misc.CompanySpecific
@@ -97,6 +98,60 @@ namespace EM.Tests.UI.Misc.CompanySpecific
             GrantsList.Grid.SortBy(GrantsList.Column.GrantType, SortMode.Descending);
             Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantType), Is.Ordered.Descending);
             Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.GrantType).First(), Is.EqualTo("RSU"));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void GrantListHeadersShouldRemainVisibleWhenScrollingDown_TC42661()
+        {
+            GrantsList.Load();
+            GrantsList.FilterReset();
+            //Assert.That(GrantsList.Grid.TotalCount, Is.GreaterThanOrEqualTo(200));
+
+            GrantsList.Grid.ScrollToBottom();
+            Assert.That(GrantsList.Grid.HeaderVisibleInViewport, Does.Contain(GrantsList.Column.ParticipantId));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void FilteringParticipantsWhenCreatingWarrant_TC42662()
+        {
+            NewWarrant.Load();
+            NewWarrant.Grid.FilterReset();
+            NewWarrant.Grid.SortBy(NewWarrantSelectSecurityOwner.Column.ParticipantsId, SortMode.Descending);
+            var equityHolderCode1 = NewWarrant.Grid.GetColumn(NewWarrantSelectSecurityOwner.Column.ParticipantsId).First();
+            NewWarrant.Grid.SortBy(NewWarrantSelectSecurityOwner.Column.ParticipantsId, SortMode.Ascending);
+            var equityHolderCode2 = NewWarrant.Grid.GetColumn(NewWarrantSelectSecurityOwner.Column.ParticipantsId).First();
+
+            NewWarrant.Reload();
+            NewWarrant.Grid.FilterReset(NewWarrantSelectSecurityOwner.Column.ParticipantsId, equityHolderCode1);
+            Assert.That(NewWarrant.Grid.GetColumn(NewWarrantSelectSecurityOwner.Column.ParticipantsId),
+                Does.Contain(equityHolderCode1));
+
+            NewWarrant.Grid.FilterReset(NewWarrantSelectSecurityOwner.Column.ParticipantsId, equityHolderCode2);
+            Assert.That(NewWarrant.Grid.GetColumn(NewWarrantSelectSecurityOwner.Column.ParticipantsId),
+                Does.Contain(equityHolderCode2));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void FilteringParticipantsWhenCreatingIssuance_TC42662()
+        {
+            NewSecurityTransactionOwner.Load();
+            NewWarrant.Grid.FilterReset();
+            NewWarrant.Grid.SortBy(NewSecurityTransactionOwner.Column.ParticipantId, SortMode.Descending);
+            var equityHolderCode1 = NewWarrant.Grid.GetColumn(NewSecurityTransactionOwner.Column.ParticipantId).First();
+            NewWarrant.Grid.SortBy(NewSecurityTransactionOwner.Column.ParticipantId, SortMode.Ascending);
+            var equityHolderCode2 = NewWarrant.Grid.GetColumn(NewSecurityTransactionOwner.Column.ParticipantId).First();
+
+            NewWarrant.Reload();
+            NewWarrant.Grid.FilterReset(NewSecurityTransactionOwner.Column.ParticipantId, equityHolderCode1);
+            Assert.That(NewWarrant.Grid.GetColumn(NewSecurityTransactionOwner.Column.ParticipantId),
+                Does.Contain(equityHolderCode1));
+
+            NewWarrant.Grid.FilterReset(NewSecurityTransactionOwner.Column.ParticipantId, equityHolderCode2);
+            Assert.That(NewWarrant.Grid.GetColumn(NewSecurityTransactionOwner.Column.ParticipantId),
+                Does.Contain(equityHolderCode2));
         }
     }
 }

@@ -790,7 +790,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         }
 
         /// <summary>
-        /// Get the number of items in the grid
+        /// Get the number of rendered rows in the grid
         /// </summary>
         /// <returns></returns>
         public int Count => GetColumnElements(0).Count;
