@@ -72,7 +72,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
             Accounting,
             [Description("FMV")]
             Fmw,
-            [Description("Rounding")]
+            [Description("Precision/Rounding")]
             Rounding,
             [Description("Dividend Equivalents")]
             DividendEquivalents,

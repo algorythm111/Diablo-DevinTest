@@ -16,8 +16,14 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         [FindsBy(How = How.CssSelector, Using = "[ng-form='roundingForm']")]
         private IWebElement roundingForm;
 
+        [FindsBy(How = How.Id)]
+        private IWebElement sharePrecision;
+
 #pragma warning restore 649
         #endregion
+
+        public int SharePrecision => int.Parse(sharePrecision.Value());
+        public PlanDetailsRounding SetSharePrecision(int value) => EnterValue(sharePrecision, value.ToString());
 
         private ILoadableComponent parentPage;
         private int? id;
