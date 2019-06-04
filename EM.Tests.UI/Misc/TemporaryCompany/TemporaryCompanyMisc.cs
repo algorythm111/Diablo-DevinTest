@@ -335,17 +335,21 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var divDate = awardDate.AddMonths(1);
             var dividendName = GetNextName();
 
-            // Change the DEU precision setting
-            CompanyGeneral.Load();
-            CompanyGeneral.EnterDeuPrecision(6);
-            CompanyActions.SaveAndExit();
-
             // Create a plan
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
             foreach (var deConfiguration in plan.DividendEquivalentConfigurations)
                 deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
+            var planEntity = Db.Database.BS__EMS_STOCK_OPTION_PLANS.Single(p => p.STOCKOPTIONPLANID == plan.Id);
+            planEntity.SHAREPRECISION = 8;
+            Db.Database.SaveChanges();
+
+            // Change the DEU precision setting
+            CompanyGeneral.Load();
+            CompanyGeneral.EnterDeuPrecision(6);
+            CompanyActions.SaveAndExit();
+            
             var vestingTemplateFourYears = VestingTemplateFactory.CreateSingleSegment(BusinessLogic.Common.Enums.CommonDateType.Years, 4, VestFrequency.Periodically);
             vestingTemplateFourYears.Id = TestTemporaryEntities.CreateVestingTemplate(vestingTemplateFourYears);
 
@@ -420,14 +424,14 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             if (payment == DividendEquivalentType.Stock)
             {
                 actualDeShares = dividendPreviewPage.TotalDivDeSharesOrUnitsAsDecimal;
-                Assume.That(actualDeShares, Is.EqualTo(expectedDeShares).Within(0.001), "User Story 35719: IS4954: UX - Fractional Shares");
+                Assert.That(actualDeShares, Is.EqualTo(expectedDeShares).Within(0.001), "TotalDivDeShares");
                 if (isDividend)
                 {
-                    Assume.That(gridRow.DecimalField(NewDividendPreview.Column.SharesPaid), Is.EqualTo(expectedDeShares).Within(0.001), "User Story 35719: IS4954: UX - Fractional Shares");
+                    Assert.That(gridRow.DecimalField(NewDividendPreview.Column.SharesPaid), Is.EqualTo(expectedDeShares).Within(0.001), "SharesPaid");
                 }
                 else
                 {
-                    Assert.That(gridRow.DecimalField(NewDividendPreview.Column.DivDeShares), Is.EqualTo(expectedDeShares).Within(0.001));
+                    Assert.That(gridRow.DecimalField(NewDividendPreview.Column.DivDeShares), Is.EqualTo(expectedDeShares).Within(0.001), "DivDeShares");
                 }
             }
 
@@ -448,14 +452,14 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             // Check the values in the dividend details
             var dividendDetailPage = DividendsAndDeusSummary.OpenFirst();
             gridRow = dividendPreviewPage.Grid.GetData().Rows[0];
-            Assert.That(gridRow.DecimalField(DividendDEUDetail.Column.SharesUnitsHeld), Is.EqualTo(sharesGranted).Within(0.001));
+            Assert.That(gridRow.DecimalField(DividendDEUDetail.Column.SharesUnitsHeld), Is.EqualTo(sharesGranted).Within(0.001), "SharesUnitsHeld");
             if (payment == DividendEquivalentType.Stock)
             {
-                Assert.That(gridRow.DecimalField(DividendDEUDetail.Column.DivDeShares), Is.EqualTo(expectedDeShares).Within(0.001));
+                Assert.That(gridRow.DecimalField(DividendDEUDetail.Column.DivDeShares), Is.EqualTo(expectedDeShares).Within(0.001), "DivDeShares");
                 if (!isDividend)
                 {
-                    Assume.That(gridRow.DecimalField(DividendDEUDetail.Column.VestedDeShares), Is.EqualTo(actualDeShares / 4).Within(0.001), "User Story 35719: IS4954: UX - Fractional Shares");
-                    Assume.That(gridRow.DecimalField(DividendDEUDetail.Column.UnvestedDeShares), Is.EqualTo(actualDeShares * 3 / 4).Within(0.001), "User Story 35719: IS4954: UX - Fractional Shares");
+                    Assert.That(gridRow.DecimalField(DividendDEUDetail.Column.VestedDeShares), Is.EqualTo(actualDeShares / 4).Within(0.001), "VestedDeShares");
+                    Assert.That(gridRow.DecimalField(DividendDEUDetail.Column.UnvestedDeShares), Is.EqualTo(actualDeShares * 3 / 4).Within(0.001), "UnvestedDeShares");
                 }
             }
 
@@ -466,19 +470,19 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                 if (payment == DividendEquivalentType.Stock)
                 {
                     var taxableEventRow = awardTransactionsPage.TaxableEventsGrid.GetData().Rows[0];
-                    Assume.That(taxableEventRow.DecimalField("DE Shares Taxed"), Is.EqualTo(actualDeShares / 4).Within(0.001), "Bug 38808: Fractional dividend equivalents get rounded when processing Vest with Release");
+                    Assert.That(taxableEventRow.DecimalField("DE Shares Taxed"), Is.EqualTo(actualDeShares / 4).Within(0.001), "DE Shares Taxed / Bug 38808: Fractional dividend equivalents get rounded when processing Vest with Release");
                 }
 
                 var dividendRow = awardTransactionsPage.DividendEquivalentsGrid.GetData().Rows[0];
-                Assert.That(dividendRow.DecimalField("Unvested Award Shares on Record Date"), Is.EqualTo(sharesGranted).Within(0.001));
+                Assert.That(dividendRow.DecimalField("Unvested Award Shares on Record Date"), Is.EqualTo(sharesGranted).Within(0.001), "Unvested Award Shares on Record Date");
                 if (payment == DividendEquivalentType.Stock)
                 {
-                    Assert.That(dividendRow.DecimalField("Shares Awarded"), Is.EqualTo(expectedDeShares).Within(0.001));
+                    Assert.That(dividendRow.DecimalField("Shares Awarded"), Is.EqualTo(expectedDeShares).Within(0.001), "Shares Awarded");
                 }
 
                 // Open the transaction details
                 var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.FullRSTax);
-                Assume.That(transactionPage.DeShares, Is.EqualTo(actualDeShares / 4).Within(0.001), "Bug 38808: Fractional dividend equivalents get rounded when processing Vest with Release");
+                Assert.That(transactionPage.DeShares, Is.EqualTo(actualDeShares / 4).Within(0.001), "DeShares / Bug 38808: Fractional dividend equivalents get rounded when processing Vest with Release");
             }
         }
 
@@ -623,8 +627,8 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             // Check fields in the exercise details
             var expectedSharesSold = transactionPage.TotalGrantPriceAsDecimal / fmv;
             var sharesSold = transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Shares Sold").ShareValueAsDecimal;
-            Assert.That(sharesSold, Is.EqualTo(expectedSharesSold).Within(1));
-            Assume.That(sharesSold, Is.EqualTo(expectedSharesSold), "Fractional Shares");
+            //Assert.That(sharesSold, Is.EqualTo(expectedSharesSold).Within(1));
+            Assert.That(sharesSold, Is.EqualTo(expectedSharesSold), "Shares Sold");
         }
     }
 }

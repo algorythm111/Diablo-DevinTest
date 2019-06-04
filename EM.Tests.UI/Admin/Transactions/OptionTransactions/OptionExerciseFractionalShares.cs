@@ -71,10 +71,9 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             NewOptionExercisePage.SelectGrant(grant.AwardNumber);
 
             var grantItem = NewOptionExercisePage.GetGrant(grant.AwardNumber);
-            Assume.That(grantItem.SharesGrantedAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8), "Fractional Shares");
-            Assert.That(grantItem.SharesGrantedAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8));
-            Assert.That(grantItem.SharesVestedAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8));
-            Assert.That(grantItem.SharesExercisableAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8));
+            Assert.That(grantItem.SharesGrantedAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8), "SharesGranted");
+            Assert.That(grantItem.SharesVestedAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8), "SharesVested");
+            Assert.That(grantItem.SharesExercisableAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8), "SharesExercisable");
 
             NewOptionExercisePage.SelectExerciseMode(ExerciseStatus.Transacted);
             if (NewOptionExercisePage.GrantPricePaymentMethodDisplayed)
@@ -95,13 +94,12 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             if (awardType == AwardType.SSAR)
             {
                 decimal expectedAppreciationShares = transactionPage.SarAppreciationValueAsDecimal / transactionPage.SarAppreciationFMVAsDecimal;
-                Assume.That(transactionPage.SarAppreciationSharesAsDecimal, Is.EqualTo(expectedAppreciationShares).Within(threeDigitsPrecision),
-                    "SarAppreciationShares / User Story 35719: IS4954: UX - Fractional Shares");
-                Assert.That(transactionPage.SharesToDistributeAsDecimal, Is.EqualTo(expectedAppreciationShares).Within(threeDigitsPrecision));
+                Assert.That(transactionPage.SarAppreciationSharesAsDecimal, Is.EqualTo(expectedAppreciationShares).Within(threeDigitsPrecision), "SarAppreciationShares");
+                Assert.That(transactionPage.SharesToDistributeAsDecimal, Is.EqualTo(expectedAppreciationShares).Within(threeDigitsPrecision), "SharesToDistribute");
             }
             else if (!awardType.IsCashSettled())
-                Assert.That(transactionPage.SharesToDistributeAsDecimal, Is.EqualTo(sharesToExercise).Within(threeDigitsPrecision));
-            Assert.That(transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Shares Exercised").ShareValueAsDecimal, Is.EqualTo(sharesToExercise).Within(0.00001));
+                Assert.That(transactionPage.SharesToDistributeAsDecimal, Is.EqualTo(sharesToExercise).Within(threeDigitsPrecision), "SharesToDistribute");
+            Assert.That(transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Shares Exercised").ShareValueAsDecimal, Is.EqualTo(sharesToExercise).Within(0.00001), "Shares Exercised");
 
             // Save as Settled in order to produce a security issuance
             transactionPage.Actions.SaveAsSettled();
@@ -160,7 +158,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             var grantPageTransactionsTab = GrantDetailsTabBar.OpenTransactions();
             Assert.That(grantPageTransactionsTab.ExercisesGrid.Count, Is.EqualTo(1));
             var grantTransactionRow = grantPageTransactionsTab.ExercisesGrid.GetData().Rows[0];
-            Assert.That(grantTransactionRow.DecimalField("Shares Exercised"), Is.EqualTo(sharesToExercise).Within(1e-12));
+            Assert.That(grantTransactionRow.DecimalField("Shares Exercised"), Is.EqualTo(sharesToExercise).Within(1e-8));
 
             if (!awardType.IsCashSettled())
             {
@@ -339,9 +337,9 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             // Add a disqualifying disposition and check the number of shares in the grid
             var grantTransactionsPage = new GrantDetailsTransactions(Driver, grant.AwardType, grant.Id, SecuredPage).Load();
             grantTransactionsPage.AddIsoDisqualifyingDisposition(DateTime.Today, 250, sharesToDispose, DispositionSource.Sale);
-            Assert.That(grantTransactionsPage.IsoDisqualifyingDispositionsGrid.GetColumnOfDecimals("Shares Disposed").Single(), Is.EqualTo(sharesToDispose).Within(1e-12));
+            Assert.That(grantTransactionsPage.IsoDisqualifyingDispositionsGrid.GetColumnOfDecimals("Shares Disposed").Single(), Is.EqualTo(sharesToDispose).Within(1e-8));
             grantTransactionsPage.Reload();
-            Assert.That(grantTransactionsPage.IsoDisqualifyingDispositionsGrid.GetColumnOfDecimals("Shares Disposed").Single(), Is.EqualTo(sharesToDispose).Within(1e-12));
+            Assert.That(grantTransactionsPage.IsoDisqualifyingDispositionsGrid.GetColumnOfDecimals("Shares Disposed").Single(), Is.EqualTo(sharesToDispose).Within(1e-8));
         }
     }
 }

@@ -89,13 +89,12 @@ namespace EM.Tests.UI.Admin.Grants
             }
 
             var grantDetailsProfile = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
-            //Assert.Multiple(() =>
-            //{
-            Assume.That(grantDetailsProfile.SharesGrantedAsDecimal, Is.EqualTo(award.SharesGranted).Within(1e-8), "SharesGranted / User Story 39502: Fractional shares");
-            //Assume.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted * Math.Min(1, (decimal)(performanceFactor ?? 100) / 100)).Within(1e-8), "VestedBalance / User Story 39502: Fractional shares");
-            Assume.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(expectedSharesReleased).Within(1e-8), "VestedBalance / User Story 39502: Fractional shares");
-            Assume.That(grantDetailsProfile.VestedReleasedAsDecimal, Is.EqualTo(expectedSharesReleased).Within(1e-8), "VestedReleased / User Story 35719: IS4954: UX - Fractional Shares");
-            //});
+            Assert.Multiple(() =>
+            {
+                Assert.That(grantDetailsProfile.SharesGrantedAsDecimal, Is.EqualTo(award.SharesGranted).Within(1e-8), "SharesGranted");
+                Assert.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(expectedSharesReleased).Within(1e-8), "VestedBalance");
+                Assert.That(grantDetailsProfile.VestedReleasedAsDecimal, Is.EqualTo(expectedSharesReleased).Within(1e-8), "VestedReleased");
+            });
 
             if (awardType.IsPerformance())
             {
@@ -182,9 +181,9 @@ namespace EM.Tests.UI.Admin.Grants
             ProcessPerformanceEvents.Load().DeferredRelease(award.AwardNumber);
 
             grantDetailsProfile.Load();
-            //Assume.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted - cancelledShares).Within(1e-8), "VestedBalance / User Story 39502: Fractional shares");
-            Assume.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted).Within(1e-8), "VestedBalance / User Story 39502: Fractional shares");
-            Assume.That(grantDetailsProfile.VestedDeferredAsDecimal, Is.EqualTo(sharesGranted + incrementalShares - cancelledShares).Within(1e-8), "VestedDeferred / User Story 39502: Fractional shares");
+            //Assert.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted - cancelledShares).Within(1e-8), "VestedBalance");
+            Assert.That(grantDetailsProfile.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted).Within(1e-8), "VestedBalance");
+            Assert.That(grantDetailsProfile.VestedDeferredAsDecimal, Is.EqualTo(sharesGranted + incrementalShares - cancelledShares).Within(1e-8), "VestedDeferred");
             Assert.Multiple(() =>
             {
                 Assert.That(grantDetailsProfile.SharesGrantedAsDecimal, Is.EqualTo(award.SharesGranted).Within(1e-8), "SharesGranted");
@@ -280,7 +279,7 @@ namespace EM.Tests.UI.Admin.Grants
             transactionPage.Actions.Save();
 
             transactionPage.Reload();
-            Assume.That(transactionPage.SharesSoldAsDecimal, Is.EqualTo(sharesSold).Within(1e-8), "$/EM/Features/FractionalShares");
+            Assert.That(transactionPage.SharesSoldAsDecimal, Is.EqualTo(sharesSold).Within(1e-8), "SharesSold");
         }
     }
 }
