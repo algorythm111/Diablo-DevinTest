@@ -231,6 +231,7 @@ namespace EM.Tests.UI.SelfTest
                 LoginRole.DeveloperOperations,
                 LoginRole.EmTestDrive,
                 LoginRole.ESPPPlanAdmin,
+                LoginRole.ESPPReportsOnly,
                 LoginRole.HrAdmin,
                 LoginRole.HrWithExercises,
                 LoginRole.ImplementationAdmin,

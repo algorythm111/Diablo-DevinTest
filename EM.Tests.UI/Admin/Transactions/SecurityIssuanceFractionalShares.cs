@@ -36,11 +36,8 @@ namespace EM.Tests.UI.Admin.Transactions
             // Create a plan
             Plan = PlanFactory.CreateStockIncentivePlan(CompanyId, Security.Id);
             Plan.PlanName = GetNextName();
+            Plan.SharePrecision = 8;
             Plan.Id = TestTemporaryEntities.CreatePlan(Plan);
-
-            var planEntity = Db.Database.BS__EMS_STOCK_OPTION_PLANS.Single(p => p.STOCKOPTIONPLANID == Plan.Id);
-            planEntity.SHAREPRECISION = 8;
-            Db.Database.SaveChanges();
         }
 
         [Test]

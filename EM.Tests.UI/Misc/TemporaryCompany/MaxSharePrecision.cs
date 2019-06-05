@@ -19,9 +19,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
         {
             var sharesGranted = StaticRandom.GetDecimal(50, 100);
 
-            var planEntity = Db.Database.BS__EMS_STOCK_OPTION_PLANS.Single(p => p.STOCKOPTIONPLANID == FixtureEntityBin.Plan.Id);
-            planEntity.SHAREPRECISION = 0;
-            Db.Database.SaveChanges();
+            Assert.That(FixtureEntityBin.Plan.BusinessObject.SharePrecision, Is.Zero);
 
             LoginPage.Load();
 

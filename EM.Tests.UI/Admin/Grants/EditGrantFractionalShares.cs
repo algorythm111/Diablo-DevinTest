@@ -32,11 +32,8 @@ namespace EM.Tests.UI.Admin.Grants
         public void OneTimeSetUp()
         {
             plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.SharePrecision = 8;
             plan.Id = FixtureTemporaryEntities.CreatePlan(plan);
-
-            var planEntity = Db.Database.BS__EMS_STOCK_OPTION_PLANS.Single(p => p.STOCKOPTIONPLANID == plan.Id);
-            planEntity.SHAREPRECISION = 8;
-            Db.Database.SaveChanges();
 
             equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);

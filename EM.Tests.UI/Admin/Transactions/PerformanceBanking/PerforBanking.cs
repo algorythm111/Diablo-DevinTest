@@ -1380,11 +1380,8 @@ namespace EM.Tests.UI.Admin.Transactions
             var performanceCycleId = multiTranche ? (int?)null : TestData.PerformanceCycleId.OneMonthCycle;
 
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.SharePrecision = 6;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
-
-            var planEntity = Db.Database.BS__EMS_STOCK_OPTION_PLANS.Single(p => p.STOCKOPTIONPLANID == plan.Id);
-            planEntity.SHAREPRECISION = 6;
-            Db.Database.SaveChanges();
 
             equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
@@ -1529,8 +1526,9 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.Multiple(() =>
             {
                 Assert.That(awardPage.SharesGrantedAsDecimal, Is.EqualTo(sharesGranted).Within(1e-6), "SharesGranted");
+                Assert.That(awardPage.VestedBalanceAsDecimal, Is.EqualTo(expectedSharesEarned).Within(multiTranche ? 4e-6 : 1e-6), "VestedBalance");
                 //Assert.That(awardPage.VestedBalanceAsDecimal, Is.EqualTo(sharesGranted - expectedCancelledShares).Within(1e-6), "VestedBalance");
-                Assert.That(awardPage.VestedBalanceAsDecimal, Is.EqualTo(sharesGranted).Within(1e-6), "VestedBalance");
+                //Assert.That(awardPage.VestedBalanceAsDecimal, Is.EqualTo(sharesGranted).Within(1e-6), "VestedBalance");
                 Assert.That(awardPage.CancelledSharesAsDecimal, Is.EqualTo(expectedCancelledShares).Within(multiTranche ? 4e-6 : 1e-6), "CancelledShares");
                 if (!awardType.IsCashSettled())
                     Assert.That(awardPage.VestedReleasedAsDecimal, Is.EqualTo(expectedSharesEarned).Within(multiTranche ? 4e-6 : 1e-6), "VestedReleased");
@@ -1561,7 +1559,7 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.Multiple(() =>
             {
                 Assert.That(GrantsList.Grid.GetColumnOfDecimals(GrantsList.Column.SharesGranted).Single(), Is.EqualTo(sharesGranted).Within(1e-6));
-                Assert.That(GrantsList.Grid.GetColumnOfDecimals(GrantsList.Column.SharesVested).Single(), Is.EqualTo(sharesGranted).Within(1e-6));
+                Assert.That(GrantsList.Grid.GetColumnOfDecimals(GrantsList.Column.SharesVested).Single(), Is.EqualTo(expectedSharesEarned).Within(multiTranche ? 4e-6 : 1e-6));
                 if (!awardType.IsCashSettled())
                     Assert.That(GrantsList.Grid.GetColumnOfDecimals(GrantsList.Column.SharesReleased).Single(), Is.EqualTo(expectedSharesEarned).Within(multiTranche ? 4e-6 : 1e-6));
             });
@@ -1590,11 +1588,8 @@ namespace EM.Tests.UI.Admin.Transactions
             var performanceCycleId = TestData.PerformanceCycleId.OneMonthCycle;
 
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.SharePrecision = 8;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
-
-            var planEntity = Db.Database.BS__EMS_STOCK_OPTION_PLANS.Single(p => p.STOCKOPTIONPLANID == plan.Id);
-            planEntity.SHAREPRECISION = 8;
-            Db.Database.SaveChanges();
 
             equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);

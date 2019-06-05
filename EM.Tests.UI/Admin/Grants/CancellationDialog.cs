@@ -360,11 +360,8 @@ namespace EM.Tests.UI.Admin.Grants
             var numSharesToCancel = numSharesGranted / 3;
 
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.SharePrecision = 8;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
-
-            var planEntity = Db.Database.BS__EMS_STOCK_OPTION_PLANS.Single(p => p.STOCKOPTIONPLANID == plan.Id);
-            planEntity.SHAREPRECISION = 8;
-            Db.Database.SaveChanges();
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, null, awardDate);
             award.AwardNumber = GetNextName();

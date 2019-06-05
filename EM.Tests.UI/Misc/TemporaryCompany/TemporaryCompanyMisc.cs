@@ -337,19 +337,17 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 
             // Create a plan
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
+            plan.SharePrecision = 8;
             foreach (var deConfiguration in plan.DividendEquivalentConfigurations)
                 deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
-            var planEntity = Db.Database.BS__EMS_STOCK_OPTION_PLANS.Single(p => p.STOCKOPTIONPLANID == plan.Id);
-            planEntity.SHAREPRECISION = 8;
-            Db.Database.SaveChanges();
 
             // Change the DEU precision setting
             CompanyGeneral.Load();
             CompanyGeneral.EnterDeuPrecision(6);
             CompanyActions.SaveAndExit();
-            
+
             var vestingTemplateFourYears = VestingTemplateFactory.CreateSingleSegment(BusinessLogic.Common.Enums.CommonDateType.Years, 4, VestFrequency.Periodically);
             vestingTemplateFourYears.Id = TestTemporaryEntities.CreateVestingTemplate(vestingTemplateFourYears);
 
@@ -583,12 +581,9 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 
             // Create a plan
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, FixtureEntityBin.Security.Id);
+            plan.SharePrecision = 8;
             plan.AddAllAllowedPaymentAndShareElectionMethods();
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
-
-            var planEntity = Db.Database.BS__EMS_STOCK_OPTION_PLANS.Single(p => p.STOCKOPTIONPLANID == plan.Id);
-            planEntity.SHAREPRECISION = 8;
-            Db.Database.SaveChanges();
 
             // Create a participant
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
