@@ -115,6 +115,32 @@ namespace EM.Tests.UI.Settings.Accounting
         }
 
         [Test]
+        [Priority(2)]
+        public void AddPeerGroupProfile_TC41761()
+        {
+            var ticker = PublicSecurityCode.Google.TickerSymbol;
+            var exchange = StockExchangeName.NASDAQ;
+            var page = ValuationAssumptions.Reload().ExpandAll();
+
+            page.PeerGroupProfileGrid.FilterBy("Ticker", ticker);
+            if (page.PeerGroupProfileGrid.SelectAllWhereEquals("Ticker", ticker) > 0)
+            {
+                page.DeleteSelectedTickersAndConfirm();
+            }
+
+            page.EnterTickerSymbol(ticker);
+            page.SelectStockExchange(exchange);
+            page.AddPeerGroupProfileTicker();
+
+            var rowIndex = page.PeerGroupProfileGrid.IndexOf(r => r[PeerGroupProfileGridColumn.Ticker] == ticker);
+            Assert.That(page.PeerGroupProfileGrid.GetRow(rowIndex)[PeerGroupProfileGridColumn.StockExchange] == exchange);
+
+            page.Reload().ExpandAll();
+            rowIndex = page.PeerGroupProfileGrid.IndexOf(r => r[PeerGroupProfileGridColumn.Ticker] == ticker);
+            Assert.That(page.PeerGroupProfileGrid.GetRow(rowIndex)[PeerGroupProfileGridColumn.StockExchange] == exchange);
+        }
+
+        [Test]
         [Priority(1)]
         public void ExpectErrorWhenAddingPeerGroupProfileWithEmptyTicker_TC27657()
         {
