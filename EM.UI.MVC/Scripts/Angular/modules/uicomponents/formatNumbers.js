@@ -14,20 +14,21 @@
             link: function (scope, element, attrs, modelCtrl) {
                 modelCtrl.$parsers.push(function (formattedInput) {
                     if (formattedInput && formattedInput.slice(-1) != ".") {
-                        var numberParts = formattedInput.toString().replace(/\s+/g, '').split(",").join("").split(".");
+                        var stringInputNoCommas = formattedInput.toString().replace(/\s+/g, '').split(",").join("");
+                        var numberParts = stringInputNoCommas.split(".");
                         var valueBeforeDot = numberParts[0];
                         var valueAfterDot = numberParts[1];
                         var numberValue = Number(valueBeforeDot);
                         var isValid = true;
                         var validationKey = '';
-                        if (isNaN(numberValue) || isNaN(formattedInput) || isNaN(parseFloat(formattedInput))) {
+                        if (isNaN(numberValue) || isNaN(parseFloat(stringInputNoCommas))) {
                             isValid = false;
                             validationKey = 'number';
                         }
-                        if (attrs['min'] && parseFloat(formattedInput) < parseFloat(attrs['min'])) {
+                        if (attrs['min'] && parseFloat(stringInputNoCommas) < parseFloat(attrs['min'])) {
                             isValid = false;
                             validationKey = 'min';
-                        } else if (attrs['max'] && parseFloat(formattedInput) > parseFloat(attrs['max'])) {
+                        } else if (attrs['max'] && parseFloat(stringInputNoCommas) > parseFloat(attrs['max'])) {
                             isValid = false;
                             validationKey = 'max';
                         }

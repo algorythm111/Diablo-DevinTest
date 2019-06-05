@@ -92,6 +92,9 @@
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNewAlert(alert);
 
+                    // reload the user profile to update max share precision for the session
+                    profileState.reload(true);
+
                     me.refreshAfterDelDirFn();
 
                     me.spinnerStatus.active = false;
