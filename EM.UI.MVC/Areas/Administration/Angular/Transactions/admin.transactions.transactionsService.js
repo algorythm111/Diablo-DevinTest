@@ -472,13 +472,15 @@
                     grantDetailsPromise = vm.getPerfAward(result.awardId);
                 }
                 var promises = [];
+                var equityholderPromise = vm.getEquityholderDetails(result.equityholderId);
                 promises.push(grantDetailsPromise);
                 var taxItemsPromise = vm.getTaxItemOptions();
-                promises.push(taxItemsPromise);
+                promises.push(taxItemsPromise, equityholderPromise);
                 $q.all(promises)
                     .then(function (results) {
                         vm.rsEvent.grossShares = vm.rsEvent.dividendEquivalentShares + vm.rsEvent.eventShares;
                         vm.rsEvent.restrictedAward = results[0];
+                        vm.rsEvent.equityHolder = results[2];
 
                         vm.rsEvent.netSharesIssued = vm.rsEvent.grossShares -
                         (!vm.rsEvent.sharesWithheldForTaxes ? 0 : vm.rsEvent.sharesWithheldForTaxes);

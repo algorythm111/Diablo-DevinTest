@@ -227,9 +227,10 @@
 
                 var promise = vm.transactionSvc.getExercisesAndEvents(pageSize, pageNum, filters, sort);
                 promise.then(function (result) {
-                    result.data.forEach(function(data) {
+                    result.data.forEach(function (data) {
+                        // performance are PSU, PSS, PNQ, CPSU //
                         if (data.isEvent) {
-                            data.transactionListType = data.awardType && data.awardType[0] === 'P'
+                            data.transactionListType = data.awardType && data.awardType[0] === 'P' || data.awardType === 'CPSU'
                                 ? "Performance Event"
                                 : "RS Event";
                         } else {
