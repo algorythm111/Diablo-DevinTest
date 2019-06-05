@@ -3,7 +3,7 @@
     angular.module("settings.securities").service("securitySvc", svcFn);
 
     //Injection notation needed for proper minification
-    svcFn.$inject = ["securityGatewaySvc", "gatewaySvc", "$q", "uiAlertsService", "seedCapitalGateway", "variableInterestRate", "roleEnum"];
+    svcFn.$inject = ["securityGatewaySvc", "gatewaySvc", "$q", "uiAlertsService", "seedCapitalGateway", "variableInterestRate", "$localStorage"];
 
     // Contants used for populating select/option elements that are candidates for
     // moving to /em/api/securities/securityoptions response
@@ -48,7 +48,7 @@
         ]
     };
 
-    function svcFn(securityGatewaySvc, gatewaySvc, $q, uiAlertsService, seedCapitalGateway, variableInterestRate) {
+    function svcFn(securityGatewaySvc, gatewaySvc, $q, uiAlertsService, seedCapitalGateway, variableInterestRate, $localStorage) {
         var svc = this;
 
         // data structures of the whole security
@@ -61,6 +61,11 @@
         // seedCapital is the object containing the model values related to SAFE/Convertible Debt
         svc.seedCapital = {};
         svc.isCreatingNewSecurity = false;
+
+        svc.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
+        svc.formatShareNumber = function () {
+            return 'formatNumberLocale:' + svc.sharePrecision;
+        }
 
         svc.validationContext = {
             activeForm: "General",      // which form are we looking at?
