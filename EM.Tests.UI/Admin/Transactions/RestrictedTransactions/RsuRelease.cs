@@ -126,7 +126,7 @@ namespace EM.Tests.UI.Admin.Transactions
             awardProfilePage.Reload();
             Assert.That(awardProfilePage.VestedDeferredAsDecimal, Is.EqualTo(award.SharesGranted));
             Assert.That(awardProfilePage.VestedBalanceAsDecimal, Is.EqualTo(award.SharesGranted));
-            Assume.That(awardProfilePage.VestedReleasedAsDecimal, Is.EqualTo(award.SharesGranted), 
+            Assume.That(awardProfilePage.VestedReleasedAsDecimal, Is.EqualTo(award.SharesGranted),
                 "Bug 43123: Incorrect number of vested and released shares in the award profile after deferred release");
 
             var transactionsPage = awardProfilePage.TabBar.OpenTransactions();
@@ -327,6 +327,45 @@ namespace EM.Tests.UI.Admin.Transactions
             // Check that two Deferred Release transactions are created
             EquityTransactionsList.Load().FilterByGrantNumberAndTransactionType(award.AwardNumber, TransactionType.RSTaxAtRelease);
             Assert.That(EquityTransactionsList.Grid.Count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void DeleteDeferredReleaseInMultiTrancheRsu()
+        {
+            var sharesGranted = 400;
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, DateTime.Today.AddYears(-5));
+            award.SharesGranted = sharesGranted;
+            award.ReleaseDateAfterDeferral = DateTime.Today.AddMonths(-1);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Complete a vesting event
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithDeferral);
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.DeferredRelease);
+
+            // Open the award transaction page
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
+            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
+            {
+                TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral,
+                TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease
+
+            }));
+            Assert.That(awardTransactionsPage.SecurityTransactionsGrid.Count, Is.EqualTo(4), "SecurityTransactionsGrid.Count");
+
+            // Delete one of the Deferred Release events
+            awardTransactionsPage.TaxableEventsGrid.ScrollToBottom();
+            awardTransactionsPage.TaxableEventsGrid.SelectRow(awardTransactionsPage.TaxableEventsGrid.Count - 1);
+            awardTransactionsPage.DeleteTaxableEventsAndConfirm();
+
+            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
+            {
+                TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral,
+                TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease
+            }));
+            Assert.That(awardTransactionsPage.SecurityTransactionsGrid.Count, Is.EqualTo(3), "SecurityTransactionsGrid.Count");
         }
 
         [Test]

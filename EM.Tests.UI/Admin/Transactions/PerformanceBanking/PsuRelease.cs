@@ -209,6 +209,47 @@ namespace EM.Tests.UI.Admin.Transactions
                 "VestedReleased / Bug 43123: Incorrect number of vested and released shares in the award profile after deferred release");
         }
 
+        [TestCase(AwardType.PSUM, 50)]
+        [TestCase(AwardType.PSUM, 100)]
+        [TestCase(AwardType.PSUM, 150)]
+        public void DeleteDeferredReleaseInMultiTranchePsu(AwardType awardType, decimal performanceFactor)
+        {
+            var sharesGranted = 400;
+
+            // Create an award
+            var award = (PerformanceRestrictedAward)AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, null, DateTime.Today.AddYears(-5));
+            award.SharesGranted = sharesGranted;
+            award.ReleaseDateAfterDeferral = DateTime.Today.AddMonths(-1);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Complete a vesting event
+            VestWithDeferral(award.AwardType, award.AwardNumber, performanceFactor);
+            ProcessPerformanceEvents.Load().DeferredRelease(award.AwardNumber);
+
+            // Open the award transaction page
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
+            Assume.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
+            {
+                TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral,
+                TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease
+
+            }));
+            Assert.That(awardTransactionsPage.SecurityTransactionsGrid.Count, Is.EqualTo(4), "SecurityTransactionsGrid.Count");
+
+            // Delete one of the Deferred Release events
+            awardTransactionsPage.TaxableEventsGrid.ScrollToBottom();
+            awardTransactionsPage.TaxableEventsGrid.SelectRow(awardTransactionsPage.TaxableEventsGrid.Count - 1);
+            awardTransactionsPage.DeleteTaxableEventsAndConfirm();
+
+            Assume.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
+            {
+                TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral,
+                TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease
+            }), "Bug: Deleting a deferred release cause deletion of all other deferred releases");
+            Assert.That(awardTransactionsPage.SecurityTransactionsGrid.Count, Is.EqualTo(3), "SecurityTransactionsGrid.Count");
+        }
+
         [TestCase(16343, 100)]
         [TestCase(16344, 50)]
         [TestCase(16345, 150)]
