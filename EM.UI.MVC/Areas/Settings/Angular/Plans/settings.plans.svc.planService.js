@@ -4,9 +4,9 @@
 
 
     //Injection notation needed for proper minification
-    svcFn.$inject = ["planGatewaySvc","$q"];
+    svcFn.$inject = ["planGatewaySvc", "$q", "$localStorage"];
 
-    function svcFn(planGatewaySvc, $q) {
+    function svcFn(planGatewaySvc, $q, $localStorage) {
         var me = this;
 
         // we track which plan ID we are on
@@ -39,6 +39,10 @@
         me.validationContext.accountingForm = true;
         me.validationContext.isValid = function() {
             return me.validationContext.profileForm && me.validationContext.fmvForm && me.validationContext.roundingForm && me.validationContext.transactionsForm && me.validationContext.accountingForm;
+        }
+        me.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
+        me.formatShareNumber = function () {
+            return 'formatNumberLocale:' + me.sharePrecision;
         }
 
         // selected award types derived from source data
@@ -542,6 +546,7 @@
             me.planDetail.defaultGrantActionSetup  = "None";
             me.planDetail.whenToApplyDefaultRSTaxPaymentMethod = "Time Of Grant";
             me.planDetail.exercisePackage = '';
+            me.planDetail.sharePrecision = 0;
             me.planDetail.releaseTerm  = {};
             me.planDetail.releaseTerm.releaseTermType = "On Termination";
             me.planDetail.releaseTerm.releaseDate = new Date();

@@ -86,14 +86,14 @@
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label"></label>
-                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="transaction.sharesIssued"/>
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="transaction.sharesIssued | number: ctrl.transactionSvc.sharePrecision " />
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group form">
                                         <label class="form-label"></label>
                                         <input type="text" class="form-control input-sm" ng-model="transaction.sharesToRepurchase" required="required"
-                                               format-numbers min="1" max="{{transaction.sharesIssued}}"
+                                               format-numbers min="{{ctrl.transactionSvc.shareMin}}" max="{{transaction.sharesIssued}}"
                                                element-modifier="inputValModifier"/>
                                     </div>
                                 </div>

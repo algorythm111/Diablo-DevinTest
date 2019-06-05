@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using EM.DTO.Companies;
 
 namespace EM.DTO.Users
@@ -29,5 +29,6 @@ namespace EM.DTO.Users
         public bool EnablePendo { get; set; }
         public bool EnableSeedCapital { get; set; }
         public bool EnableTotango { get; set; }
+        public int SharePrecision { get; set; }
     }
 }

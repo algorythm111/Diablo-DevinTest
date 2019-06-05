@@ -38,18 +38,20 @@
 
 
 	    // accordion controls
-		me.shareCalc = {}
+        me.precision = {}
+        me.precision.open = true;
+        me.shareCalc = {}
 		me.shareCalc.open = true;
 		me.sharePayment = {}
 		me.sharePayment.open = true;
 
 		me.toggleAllText = "Collapse All";
 		me.toggleAll = function () {
-		    if (me.toggleAllText == "Collapse All") {
-		        me.shareCalc.open = me.sharePayment.open = false;
+		    if (me.toggleAllText === "Collapse All") {
+		        me.precision.open = me.shareCalc.open = me.sharePayment.open = false;
 		        me.toggleAllText = "Expand All";
 		    } else {
-		        me.shareCalc.open = me.sharePayment.open = true;
+		        me.precision.open = me.shareCalc.open = me.sharePayment.open = true;
 		        me.toggleAllText = "Collapse All";
 		    }
 		}

@@ -30,7 +30,7 @@
 
 
         vm.onSharesChange = function (index) {
-            var total = _.initial(vm.data.schedule.vestingSegments).reduce(function(a, b) { return a + b.shares; }, 0);
+            var total = _.initial(vm.data.schedule.vestingSegments).reduce(function(a, b) { return a + parseFloat(b.shares, 10); }, 0);
             vm.remainingShares = vm.data.schedule.shares - total;
             if (vm.remainingShares < 0) {
                 vm.data.schedule.vestingSegments[index].shares += vm.remainingShares;

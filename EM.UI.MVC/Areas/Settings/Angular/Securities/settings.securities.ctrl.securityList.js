@@ -75,8 +75,8 @@
             { field: "displaySecurityName", displayName: "SECURITY NAME", visible: true, enableColumnMenu: false },
             { field: "tickerSymbol", displayName: "TICKER SYMBOL", visible: true, enableColumnMenu: false },
             { field: "dateCreated", displayName: "DATE CREATED", visible: true, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: "date", cellClass: "grid-align-center", headerCellClass: "grid-align-center" },
-            { field: "currentAuthorizedShares", displayName: "AUTHORIZED SHARES", visible: true, enableColumnMenu: false, cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "number" },
-            { field: "totalOutstandingShares", displayName: "OUTSTANDING SHARES", visible: true, enableColumnMenu: false, cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "number" }
+            { field: "currentAuthorizedShares", displayName: "AUTHORIZED SHARES", visible: true, enableColumnMenu: false, cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: me.securityService.formatShareNumber() },
+            { field: "totalOutstandingShares", displayName: "OUTSTANDING SHARES", visible: true, enableColumnMenu: false, cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: me.securityService.formatShareNumber() }
         ];
 
         // functions MUST appear above the action list due to hoisting issues

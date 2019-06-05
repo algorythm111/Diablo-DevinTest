@@ -63,7 +63,7 @@
                                 <label for="exercisedSharesSold" class="form-label">EXERCISED SHARES SOLD</label>
                                 <input type="text" name="exercisedSharesSold" id="exercisedSharesSold" class="form-control input-sm" 
                                        ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'" 
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.preOwnedSharesSold" />
+                                       ng-model="ctrl.transactionSvc.exercise.transaction.preOwnedSharesSold" valuetype="shares" format-numbers/>
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="salePrice" class="form-label">SALE PRICE</label>
@@ -177,7 +177,7 @@
                                 <label for="distributionMethodShares" class="form-label">SHARES</label>
                                 <input type="text" name="distributionMethodShares" id="distributionMethodShares" class="form-control input-sm" 
                                        ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'" 
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.sharesDistributed" />
+                                       ng-model="ctrl.transactionSvc.exercise.transaction.sharesDistributed" valuetype="shares" format-numbers/>
                             </div>
                         </div>
                     </div>
@@ -245,10 +245,10 @@
                                 <label for="sharesInOrder" class="form-label">SHARES IN ORDER</label>
                                 <input type="text" name="sharesInOrder" id="sharesInOrder" class="form-control input-sm"  disabled
                                        ng-if="ctrl.transactionSvc.exercise.transaction.order.orderStatus === 'Cancelled'"
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.requestedShares" />
+                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.requestedShares" valuetype="shares" format-numbers/>
                                 <input type="text" name="sharesInOrder" id="sharesInOrder" class="form-control input-sm" disabled
                                        ng-if="ctrl.transactionSvc.exercise.transaction.order.orderStatus !== 'Cancelled'"
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.filledQuantity" />
+                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.filledQuantity" valuetype="shares" format-numbers/>
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="bustedTradeDate" class="form-label">BUSTED TRADE DATE</label>

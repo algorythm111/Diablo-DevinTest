@@ -28,6 +28,7 @@ namespace EM.BusinessLogic.Plans.Validation
             RuleFor(x => x.PlanLevelNextGrantNumber).GreaterThanOrEqualTo(0).When(x => x.GrantNumberLevel == GrantNumberLevel.Plan);
             RuleFor(x => x.Security).NotNull();
             RuleFor(x => x.PlanExpirationYears).GreaterThan(0);
+            RuleFor(x => x.SharePrecision).GreaterThanOrEqualTo(0).LessThanOrEqualTo(8);
 
             RuleFor(x => x.ReleaseTerm).SetValidator(new ReleaseTermValidator());
 

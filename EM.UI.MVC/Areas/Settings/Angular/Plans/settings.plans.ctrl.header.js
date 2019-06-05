@@ -3,10 +3,11 @@
     .controller("settingsPlansHeaderController", ctrlFn);
 
 	//Injection notation needed for proper minification
-    ctrlFn.$inject = ["planSvc", "$scope", "uiAlertsService", "$localStorage", "$state"];
-    function ctrlFn(planSvc, $scope, uiAlertsService, $localStorage, $state) {
+    ctrlFn.$inject = ["planSvc", "$scope", "uiAlertsService", "$localStorage", "$state", "profileState"];
+    function ctrlFn(planSvc, $scope, uiAlertsService, $localStorage, $state, profileState) {
 		var me = this;
-		me.planService = planSvc;
+        me.planService = planSvc;
+        me.profileState = profileState;
 		uiAlertsService.clearAlerts();
 
 		if ($localStorage["userProfileLocal"] == null) {
@@ -108,6 +109,9 @@
 
 	            var promise = planSvc.updatePlan(combinedPlan);
 	            promise.then(function result(resp) {
+	                // reload the user profile to update max share precision for the session
+                    profileState.reload(true);
+
 	                if (me.shouldExitAfterOperation) {
 	                    if (hasNoId()) {
 	                        window.location.href = './Index';
@@ -121,7 +125,7 @@
                     if (useTotango) {
                         totango.track("Update Plan", totangoModules.setting);
                     }
-
+                    
                     var alert = {};
                     alert.type = "success";
                     alert.message = "Update successful";
@@ -168,6 +172,9 @@
 
             var promise = planSvc.createPlan(combinedPlan);
             promise.then(function result(resp) {
+                // reload the user profile to update max share precision for the session
+                profileState.reload(true);
+
                 if (me.shouldExitAfterOperation) {
                     window.location.href = './Index';
                 }

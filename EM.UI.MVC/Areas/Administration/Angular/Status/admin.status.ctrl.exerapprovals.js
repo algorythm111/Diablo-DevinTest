@@ -3,13 +3,17 @@
 
     angular.module("admin.status").controller("statusExerApprovalsController", headerControlFunction);
 
-    headerControlFunction.$inject = ["$scope", "statusGateway", "uiAlertsService", "$q", "$state"];
-    function headerControlFunction($scope, statusGateway, uiAlertsService, $q, $state) {
+    headerControlFunction.$inject = ["$scope", "statusGateway", "uiAlertsService", "$q", "$state", "$localStorage"];
+    function headerControlFunction($scope, statusGateway, uiAlertsService, $q, $state, $localStorage) {
         var me = this;
         me.gateway = statusGateway;
         me.spinner = {
             active: true
         };
+        me.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
+        me.formatShareNumber = function () {
+            return 'formatNumberLocale:' + me.sharePrecision;
+        }
 
         // name of the page to be passed into the list page directive
         me.pageName = "Exercise Approvals";
@@ -98,8 +102,8 @@
                 cellClass: 'grid-align-center',
                 headerCellClass: 'grid-align-center'
             },
-            { field: 'sharesExercised', displayName: 'SHARES EXERCISED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
-            { field: 'sameDaySaleShares', displayName: 'SAME DAY SALES SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+            { field: 'sharesExercised', displayName: 'SHARES EXERCISED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.formatShareNumber() },
+            { field: 'sameDaySaleShares', displayName: 'SAME DAY SALES SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.formatShareNumber() },
             { field: 'clientExerciseId', displayName: 'EXERCISE ID', visible: false },
             { field: 'netProceeds', displayName: 'NET PROCEEDS', visible: false, type: 'number' },
             {

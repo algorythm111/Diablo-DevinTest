@@ -1,10 +1,14 @@
 ﻿(function () {
     angular.module("admin.transactions").service("bankingCycleService", serviceFn);
 
-    serviceFn.$inject = ["bankingCycleGateway"];
+    serviceFn.$inject = ["bankingCycleGateway", "$localStorage"];
 
-    function serviceFn(bankingCycleGateway) {
+    function serviceFn(bankingCycleGateway, $localStorage) {
         var me = this;
+        me.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
+        me.formatShareNumber = function () {
+            return 'formatNumberLocale:' + me.sharePrecision;
+        }
 
         me.getProcessedBankings = function() {
             var getPromise = bankingCycleGateway.getProcessedBankings();

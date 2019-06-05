@@ -120,7 +120,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="sharesGranted">SHARES GRANTED</label>
                                     <input type="text" class="form-control input-sm text-right" name="sharesGranted" id="sharesGranted" ng-model="ctrl.grantService.grant.sharesGranted"
-                                           ng-readonly="ctrl.grantService.grant.isGrantActionStatusAccepted || ctrl.grantService.grant.grantStatus !== 'Pending' || ctrl.grantService.grant.vestingTemplateId === 0" format-numbers />
+                                           ng-readonly="ctrl.grantService.grant.isGrantActionStatusAccepted || ctrl.grantService.grant.grantStatus !== 'Pending' || ctrl.grantService.grant.vestingTemplateId === 0" valuetype="shares" format-numbers />
                                 </div>
                             </div>
 
@@ -189,7 +189,7 @@
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="vestedBalance">VESTED</label>
-                                        <input type="text" class="form-control input-sm text-right" ng-model="ctrl.grantService.grant.sharesVested" readonly format-numbers />
+                                        <input type="text" class="form-control input-sm text-right" ng-model="ctrl.grantService.grant.sharesVested" readonly valuetype="shares" format-numbers />
                                     </div>
                                 </div>
 
@@ -197,7 +197,7 @@
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="exercisableShares">EXERCISABLE</label>
-                                        <input type="text" class="form-control input-sm text-right" id="exercisableShares" name="exercisableShares" ng-model="ctrl.grantService.grant.exercisableShares" readonly format-numbers />
+                                        <input type="text" class="form-control input-sm text-right" id="exercisableShares" name="exercisableShares" ng-model="ctrl.grantService.grant.exercisableShares" readonly valuetype="shares" format-numbers />
                                     </div>
                                 </div>
                             </div>
@@ -207,7 +207,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="totalCancelled">CANCELLED</label>
-                                    <input type="text" class="form-control input-sm text-right" ng-model="ctrl.grantService.grant.cancelledShares" readonly format-numbers />
+                                    <input type="text" class="form-control input-sm text-right" id="totalCancelled" name="totalCancelled" ng-model="ctrl.grantService.grant.cancelledShares" readonly valuetype="shares" format-numbers />
                                 </div>
                             </div>
 
@@ -215,7 +215,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="shareBalance">OUTSTANDING</label>
-                                    <input type="text" class="form-control input-sm text-right" id="shareBalance" name="shareBalance" ng-model="ctrl.grantService.grant.shareBalance" readonly format-numbers />
+                                    <input type="text" class="form-control input-sm text-right" id="shareBalance" name="shareBalance" ng-model="ctrl.grantService.grant.shareBalance" readonly valuetype="shares" format-numbers />
                                 </div>
                             </div>
 
@@ -228,21 +228,21 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="totalExercised">TOTAL EXERCISED</label>
                                     <input type="text" class="form-control input-sm text-right" id="totalExercised" name="totalExercised" ng-init="ctrl.totalExercise = ctrl.grantService.grant.vestedAndExercisedShares + ctrl.grantService.grant.unvestedAndExercisedShares"
-                                           ng-model="ctrl.totalExercise" readonly format-numbers />
+                                           ng-model="ctrl.totalExercise" readonly valuetype="shares" format-numbers />
                                 </div>
                             </div>
 
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="vestedExercised">VESTED EXERCISED</label>
-                                    <input type="text" class="form-control input-sm text-right" id="vestedExercised" name="vestedExercised" ng-model="ctrl.grantService.grant.vestedAndExercisedShares" readonly format-numbers />
+                                    <input type="text" class="form-control input-sm text-right" id="vestedExercised" name="vestedExercised" ng-model="ctrl.grantService.grant.vestedAndExercisedShares" readonly valuetype="shares" format-numbers />
                                 </div>
                             </div>
 
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="unvestedExercised">UNVESTED EXERCISED</label>
-                                    <input type="text" class="form-control input-sm text-right" id="unvestedExercised" name="unvestedExercised" ng-model="ctrl.grantService.grant.unvestedAndExercisedShares" readonly format-numbers />
+                                    <input type="text" class="form-control input-sm text-right" id="unvestedExercised" name="unvestedExercised" ng-model="ctrl.grantService.grant.unvestedAndExercisedShares" readonly valuetype="shares" format-numbers />
                                 </div>
                             </div>
 
@@ -254,21 +254,21 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="vestedBalance">VESTED</label>
-                                    <input type="text" class="form-control input-sm text-right" id="vestedBalance" name="vestedBalance" ng-model="ctrl.grantService.grant.sharesVested" readonly format-numbers />
+                                    <input type="text" class="form-control input-sm text-right" id="vestedBalance" name="vestedBalance" ng-model="ctrl.grantService.grant.sharesVested" readonly valuetype="shares" format-numbers />
                                 </div>
                             </div>
 
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="vestedDeferred">DEFERRED</label>
-                                    <input type="text" class="form-control input-sm text-right" id="vestedDeferred" name="vestedDeferred" ng-model="ctrl.grantService.grant.deferredShares" readonly format-numbers />
+                                    <input type="text" class="form-control input-sm text-right" id="vestedDeferred" name="vestedDeferred" ng-model="ctrl.grantService.grant.deferredShares" readonly valuetype="shares" format-numbers />
                                 </div>
                             </div>
 
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="vestedReleased">RELEASED</label>
-                                    <input type="text" class="form-control input-sm text-right" id="vestedReleased" name="vestedReleased" ng-model="ctrl.grantService.grant.sharesReleased" readonly format-numbers />
+                                    <input type="text" class="form-control input-sm text-right" id="vestedReleased" name="vestedReleased" ng-model="ctrl.grantService.grant.sharesReleased" readonly valuetype="shares" format-numbers />
                                 </div>
                             </div>
 

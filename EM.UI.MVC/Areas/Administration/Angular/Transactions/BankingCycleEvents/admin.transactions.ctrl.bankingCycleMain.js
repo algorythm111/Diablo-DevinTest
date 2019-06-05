@@ -5,7 +5,7 @@
 
     function serviceFn(bankingCycleService, $window, $scope, uiAlertsService, $confirm, $state, $q) {
         var vm = this;
-
+        vm.bankingCycleService = bankingCycleService;
         vm.pageName = "Events";
 
         vm.datasourcepromise = getDataSourcePromise();
@@ -28,11 +28,11 @@
             { field: 'beginDate', displayName: 'BEGIN DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'endDate', displayName: 'END DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'metricName', displayName: 'METRIC NAME', visible: true },
-            { field: 'eventTargetShares', displayName: 'EVENT TARGET SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: "number" },
+            { field: 'eventTargetShares', displayName: 'EVENT TARGET SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.bankingCycleService.formatShareNumber() },
             { field: 'finalPerformanceFactor', displayName: 'FINAL PERF FACTOR', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
-            { field: 'cancelledShares', displayName: 'CANCELLED SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: "number" },
-            { field: 'incrementalShares', displayName: 'INCREMENTAL SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: "number" },
-            { field: 'totalShares', displayName: 'SHARES AFTER FACTOR APPLIED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: "number" }
+            { field: 'cancelledShares', displayName: 'CANCELLED SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.bankingCycleService.formatShareNumber() },
+            { field: 'incrementalShares', displayName: 'INCREMENTAL SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.bankingCycleService.formatShareNumber() },
+            { field: 'totalShares', displayName: 'SHARES AFTER FACTOR APPLIED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.bankingCycleService.formatShareNumber() }
         ];
 
         vm.actionList = [

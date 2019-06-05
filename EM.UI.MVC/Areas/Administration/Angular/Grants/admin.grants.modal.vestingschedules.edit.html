@@ -30,7 +30,7 @@
                 <div class="col-sm-3">
                     <div class="form form-group">
                         <label class="control-label" for="sharesgranted">SHARES</label>
-                        <input type="number" class="form-control input-sm" name="sharesgranted" id="sharesgranted" ng-model="ctrl.data.schedule.shares" ng-disabled="true"/>
+                        <input type="text" class="form-control input-sm" name="sharesgranted" id="sharesgranted" ng-model="ctrl.data.schedule.shares" ng-disabled="true" valuetype="shares" format-numbers/>
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -98,10 +98,10 @@
                 </div>
                 <div class="col-sm-4">
                     <div class="form form-group" ng-if="!$last">
-                        <input class="form-control input-sm" type="number" min="0" ng-model="schedule.shares" ng-disabled="schedule.processed" element-modifier="inputValModifier" ng-change="ctrl.onSharesChange($index)" id="shares-{{$index}}" required/>
+                        <input class="form-control input-sm" type="text" min="0" valuetype="shares" format-numbers ng-model="schedule.shares" ng-disabled="schedule.processed" element-modifier="inputValModifier" ng-change="ctrl.onSharesChange($index)" id="shares-{{$index}}" required/>
                     </div>
                     <div class="form form-group" ng-if="$last">
-                        <input class="form-control input-sm" type="number" min="0" ng-model="schedule.shares" ng-disabled="$last" element-modifier="inputValModifier" id="shares-last-{{$index}}" required/>
+                        <input class="form-control input-sm" type="text" min="0" valuetype="shares" format-numbers ng-model="schedule.shares" ng-disabled="$last" element-modifier="inputValModifier" id="shares-last-{{$index}}" required/>
                     </div>
                 </div>
                 <div class="col-sm-4">
@@ -120,7 +120,7 @@
 <div class="grant-modal-footer">
     <div class="col-sm-4 col-sm-offset-2">
         <label class="control-label" >TOTAL SHARES</label>
-        <input class="form-control input-sm" type="number" ng-model="ctrl.totalShares" element-modifier="inputValModifier" ng-disabled="true"/>
+        <input class="form-control input-sm" type="text" ng-model="ctrl.totalShares" element-modifier="inputValModifier" ng-disabled="true" valuetype="shares" format-numbers/>
     </div>
 </div><!-- send notification footer -->
 <div class="modal-footer">

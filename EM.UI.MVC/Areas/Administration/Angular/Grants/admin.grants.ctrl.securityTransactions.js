@@ -23,7 +23,7 @@
                 field: "certificateNumber", displayName: "Certificate Number", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 200
             },
             {
-                field: "sharesIssued", displayName: "Shares Issued", enableColumnMenu: false, cellClass: 'grid-align-number-right', filterCellFiltered: true, enableCellEdit: false, type: "number", minWidth: 150
+                field: "sharesIssued", displayName: "Shares Issued", enableColumnMenu: false, cellClass: 'grid-align-number-right', filterCellFiltered: true, enableCellEdit: false, type: "number", minWidth: 150, cellFilter: vm.grantService.formatShareNumber()
             },
             {
                 field: "issueStatus", displayName: "Status", enableColumnMenu: false, filterCellFiltered: true, enableCellEdit: false, type: "text", minWidth: 150

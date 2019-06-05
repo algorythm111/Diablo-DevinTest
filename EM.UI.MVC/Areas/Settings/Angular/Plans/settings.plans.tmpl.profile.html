@@ -76,7 +76,7 @@
                                 <div class="form form-group">
                                     <label class="control-label pull-right" for="currentReserveShares">CURRENT RESERVE SHARES</label>
                                     <div class="form-control input-sm pull-right text-right" id="currentReserveShares" disabled>
-                                        {{ctrl.planService.planDetail.currentReserveShares | number}}
+                                        {{ctrl.planService.planDetail.currentReserveShares | number:ctrl.planService.sharePrecision}}
                                     </div>
                                 </div>
                             </div>
@@ -105,7 +105,7 @@
                                 <div class="form form-group">
                                     <label class="control-label pull-right" for="rspReserveFactor">SHARES</label>
                                     <input type="text" class="form-control input-sm text-right" id="reserveShareShares" ng-model="ctrl.rshareShares" min="0"
-                                            element-modifier="inputValModifier" name="reserveShareShares" format-numbers/>
+                                            element-modifier="inputValModifier" name="reserveShareShares" valuetype="shares" format-numbers/>
                                 </div>
                             </div>
                             <div class="col-sm-5">
@@ -147,7 +147,7 @@
                                         </label>
                                         <input type="text" class="form-control input-sm text-right" id="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
                                                name="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
-                                               ng-model="ctrl.planService.planReserveShares[i].shares" min="0" element-modifier="inputValModifier" format-numbers/>
+                                               ng-model="ctrl.planService.planReserveShares[i].shares" min="0" element-modifier="inputValModifier" valuetype="shares" format-numbers/>
                                     </div>
                                 </div>
 

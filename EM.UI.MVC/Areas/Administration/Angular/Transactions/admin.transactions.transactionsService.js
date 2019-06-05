@@ -1,9 +1,9 @@
 ﻿(function () {
     angular.module("admin.transactions").service("transactionSvc", serviceFn);
 
-    serviceFn.$inject = ["$resource", "transactionsGatewaySvc", "gatewaySvc", "$state", "$q"];
+    serviceFn.$inject = ["$resource", "transactionsGatewaySvc", "gatewaySvc", "$state", "$q", "$localStorage"];
 
-    function serviceFn($resource, transactionsGatewaySvc, gatewaySvc, $state, $q) {
+    function serviceFn($resource, transactionsGatewaySvc, gatewaySvc, $state, $q, $localStorage) {
 
         var vm = this;
         vm.isInitialized = { initialized: false };
@@ -13,6 +13,11 @@
         vm.exercise = {};
         vm.exerciseId = 0;
         vm.transactionType = "";
+        vm.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
+        vm.shareMin = Number.isInteger(vm.sharePrecision) ? Math.pow(10, vm.sharePrecision * -1) : 1;
+        vm.formatShareNumber = function () {
+            return 'formatNumberLocale:' + vm.sharePrecision;
+        }
 
         vm.rsEvent = {};
         vm.rsEventId = 0;

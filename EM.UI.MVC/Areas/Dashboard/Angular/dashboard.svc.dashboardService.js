@@ -2,10 +2,15 @@
 
     angular.module('dashboard').service('dashboardSvc',svcFn);
 
-    svcFn.$inject = ["dashboardGatewaySvc"];
-    function svcFn(dashboardGatewaySvc) {
+    svcFn.$inject = ["dashboardGatewaySvc", "$localStorage"];
+    function svcFn(dashboardGatewaySvc, $localStorage) {
         var me = this;
         me.gateway = dashboardGatewaySvc;
+
+        me.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
+        me.formatShareNumber = function () {
+            return 'formatNumberLocale:' + me.sharePrecision;
+        }
 
         me.getDashboardMessages = function () {
             return me.gateway.getDashboardMessagesPromise();

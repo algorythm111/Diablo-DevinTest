@@ -152,7 +152,7 @@
                                 <label class="form-label">
                                     CURRENT AUTHORIZED SHARES
                                 </label>
-                                <input type="text" class="form-control input-sm text-right" ng-model="ctrl.securitySvc.securityDetail.currentAuthorizedShares" disabled="disabled" format-numbers />
+                                <input type="text" class="form-control input-sm text-right" ng-model="ctrl.securitySvc.securityDetail.currentAuthorizedShares" disabled="disabled" valuetype="shares" format-numbers />
                             </div>
                         </div>
                         <div class="col-sm-6 col-sm-offset-2">
@@ -175,7 +175,7 @@
                                 <label class="form-label">
                                     TREASURY SHARES
                                 </label>
-                                <input type="text" class="form-control input-sm text-right" ng-model="ctrl.securitySvc.securityDetail.treasuryShares" disabled="disabled" format-numbers />
+                                <input type="text" class="form-control input-sm text-right" ng-model="ctrl.securitySvc.securityDetail.treasuryShares" disabled="disabled" valuetype="shares" format-numbers />
                             </div>
                         </div>
                         <div class="col-sm-4 col-sm-offset-2">
@@ -185,7 +185,7 @@
                                 </label>
                                 <input type="text" class="form-control input-sm text-right" ng-model="ctrl.securitySvc.securityDetail.conversionShares"
                                        ng-disabled="['Common Stock', 'Preferred Stock - Nonconvertible'].indexOf(ctrl.securitySvc.securityDetail.securityType) >= 0"
-                                       ng-change="ctrl.computeShares()" format-numbers />
+                                       ng-change="ctrl.computeShares()" valuetype="shares" format-numbers />
                             </div>
                         </div>
                     </div>
@@ -196,7 +196,7 @@
                                 <label class="form-label">
                                     TOTAL OUTSTANDING SHARES
                                 </label>
-                                <input type="text" class="form-control input-sm text-right" ng-model="ctrl.securitySvc.securityDetail.totalOutstandingShares" disabled="disabled" format-numbers />
+                                <input type="text" class="form-control input-sm text-right" ng-model="ctrl.securitySvc.securityDetail.totalOutstandingShares" disabled="disabled" valuetype="shares" format-numbers />
                             </div>
                         </div>
                         <div class="col-sm-4 col-sm-offset-2">

@@ -674,6 +674,12 @@ namespace EM.Entities.Repositories
             return options;
         }
 
+        public int GetMaxPlanSharePrecision(int companyId)
+        {
+            var plans = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
+            return plans.Any() ? plans.Max(x => x.SHAREPRECISION).ToInt() : 0;
+        }
+
         public bool IsPublicCompany(int companyId)
         {
             var ispublic = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.PUBLICLYTRADED).FirstOrDefault();

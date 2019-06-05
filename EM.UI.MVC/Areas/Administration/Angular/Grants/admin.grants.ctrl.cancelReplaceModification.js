@@ -16,7 +16,7 @@
         vm.validationContext = {};
         vm.newGrant = createDefaultGrant();
         vm.validationContext.createReplaceForm = true;
-        
+
 
         // IRC 422 validation flag for new ISO
         vm.isIRC422Validated = false;
@@ -167,6 +167,11 @@
                 planPromise.then(function (result) {
                     var plan = result;
                     vm.newGrant.grantActionSetup = plan.defaultGrantActionSetup;
+                    vm.newGrant.planSharePrecision = plan.sharePrecision;
+                    if (Number.isInteger(plan.sharePrecision)) {
+                        vm.newGrant.planShareMin = Math.pow(10, plan.sharePrecision * -1);
+                        vm.newGrant.planShareStep = vm.newGrant.planShareMin;
+                    }
                 });
             }
         }
@@ -328,6 +333,9 @@
                 requireExerciseApproval: false,
                 terminationOverrides: []
             };
+            grant.planSharePrecision = 0;
+            grant.planShareMin = 1;
+            grant.planShareStep = 1;
             grant.purchasePrice = 0;
             grant.releaseAtTermination = false;
             grant.releaseDateAfterDeferral = null;

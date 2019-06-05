@@ -88,6 +88,7 @@ namespace EM.BusinessLogic.Plans
         public TaxElectionText TaxElectionText { get; set; }
         public List<AwardType> LinkedAwardTypes { get; set; }
         public string ExercisePackage { get; set; }
+        public int SharePrecision { get; set; }
 
         // sub components of a plan that need to be retrieved as needed
         public List<ReserveShares> ReserveShares { get; set; }

@@ -18,7 +18,7 @@
                     <tbody>
                     <tr ng-repeat="item in vm.data">
                         <td><a href="{{item.url}}">{{item.planName}}</a></td>
-                        <td class="text-right">{{item.currentReserveShares | number}}</td>
+                        <td class="text-right">{{item.currentReserveShares | number:vm.dashboardService.sharePrecision}}</td>
                     </tr>
                     </tbody>
                 </table>

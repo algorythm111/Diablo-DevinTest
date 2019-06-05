@@ -20,14 +20,14 @@
                         var numberValue = Number(valueBeforeDot);
                         var isValid = true;
                         var validationKey = '';
-                        if (isNaN(numberValue)) {
+                        if (isNaN(numberValue) || isNaN(formattedInput) || isNaN(parseFloat(formattedInput))) {
                             isValid = false;
                             validationKey = 'number';
                         }
-                        if (attrs['min'] && numberValue < Number(attrs['min'])) {
+                        if (attrs['min'] && parseFloat(formattedInput) < parseFloat(attrs['min'])) {
                             isValid = false;
                             validationKey = 'min';
-                        } else if (attrs['max'] && numberValue > attrs['max']) {
+                        } else if (attrs['max'] && parseFloat(formattedInput) > parseFloat(attrs['max'])) {
                             isValid = false;
                             validationKey = 'max';
                         }
@@ -82,9 +82,8 @@
                                 viewValue = $filter("number")(numberValue, 2);
                             }
                         } else if (attrs["valuetype"] === "shares" && angular.isUndefined(attrs["precision"])) {
-                            if (stringValue.split(".").length === 2 && Number(stringValue.split(".")[1]) !== 0) {
-                                viewValue = $filter('number')(numberValue, 6);
-                            }
+                            decimal = $localStorage.userProfileLocal.sharePrecision;
+                            viewValue = $filter('number')(numberValue, decimal);
                         } else if (attrs["valuetype"] === "shares" && angular.isDefined(attrs["precision"])) {
                             viewValue = $filter("number")(numberValue, precision);
                         } else if (attrs["valuetype"] === "deus" && angular.isUndefined(attrs["precision"])) {
@@ -113,7 +112,19 @@
                             viewValue = input;
                         }
                         return viewValue;
-                    }
+                    } else if (input === 0 && attrs["valuetype"] === "shares") {
+                        numberValue = 0;
+                        if (angular.isDefined(attrs["precision"])) {
+                            precision = Number(attrs["precision"]);
+                            viewValue = $filter("number")(numberValue, precision);
+                        } else if (angular.isUndefined(attrs["precision"])) {
+                            decimal = $localStorage.userProfileLocal.sharePrecision;
+                            viewValue = $filter('number')(numberValue, decimal);
+                        } else {
+                            viewValue = input;
+                        }
+                        return viewValue;
+                    } 
                     else {
                         return input;
                     }

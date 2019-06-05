@@ -46,25 +46,25 @@
                 field: "cycleLength", displayName: "Cycle Length", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
-                field: "percentSharesGranted", displayName: "% of Granted Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+                field: "percentSharesGranted", displayName: "% of Granted Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
-                field: "cycleTargetShares", displayName: "Cycle Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+                field: "cycleTargetShares", displayName: "Cycle Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
-                field: "cycleSharesCancelled", displayName: "Cycle Shares Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number",cellClass: 'grid-align-number-right', minWidth: 100
+                field: "cycleSharesCancelled", displayName: "Cycle Shares Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
-                field: "cycleIncrementalShares", displayName: "Cycle Incremental Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+                field: "cycleIncrementalShares", displayName: "Cycle Incremental Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
-                field: "bankedSharesForCycle", displayName: "Banked Shares For Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+                field: "bankedSharesForCycle", displayName: "Banked Shares For Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
                 field: "deuCycleTargetShares", displayName: "Cycle Target DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
             },
             {
-                field: "deuCycleSharesCancelled", displayName: "Cycle DEUs Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
+                field: "deuCycleSharesCancelled", displayName: "Cycle DEUs Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter:formatNumber()
             },
             {
                 field: "deuCycleIncrementalShares", displayName: "Cycle Incremental DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
@@ -94,16 +94,16 @@
                 field: "percentSharesGranted", displayName: "% of Granted Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
-                field: "cycleTargetShares", displayName: "Cycle Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+                field: "cycleTargetShares", displayName: "Cycle Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
-                field: "cycleSharesCancelled", displayName: "Cycle Shares Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+                field: "cycleSharesCancelled", displayName: "Cycle Shares Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
-                field: "cycleIncrementalShares", displayName: "Cycle Incremental Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+                field: "cycleIncrementalShares", displayName: "Cycle Incremental Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
-                field: "bankedSharesForCycle", displayName: "Banked Shares For Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+                field: "bankedSharesForCycle", displayName: "Banked Shares For Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
                 field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
@@ -131,13 +131,13 @@
                 field: "maximumPerformanceFactor", displayName: "Max. Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
-                field: "metricTargetShares", displayName: "Metric Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+                field: "metricTargetShares", displayName: "Metric Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
-                field: "metricCancelledShares", displayName: "Metric Cancelled Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+                field: "metricCancelledShares", displayName: "Metric Cancelled Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
-                field: "metricIncrementalShares", displayName: "Metric Incremental Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+                field: "metricIncrementalShares", displayName: "Metric Incremental Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
                 field: "actualPerformanceFactor", displayName: "Actual Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
@@ -176,13 +176,13 @@
                 field: "maximumPerformanceFactor", displayName: "Max. Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
-                field: "metricTargetShares", displayName: "Metric Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+                field: "metricTargetShares", displayName: "Metric Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
-                field: "metricCancelledShares", displayName: "Metric Cancelled Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+                field: "metricCancelledShares", displayName: "Metric Cancelled Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
-                field: "metricIncrementalShares", displayName: "Metric Incremental Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100
+                field: "metricIncrementalShares", displayName: "Metric Incremental Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: me.grantService.formatShareNumber()
             },
             {
                 field: "actualPerformanceFactor", displayName: "Actual Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
@@ -211,7 +211,7 @@
         function formatNumber() {
             return 'formatNumberLocale:' + precision;
         }
-
+        
         function adjustDataForProfile() {
 
             // building cycle metric objects all at once

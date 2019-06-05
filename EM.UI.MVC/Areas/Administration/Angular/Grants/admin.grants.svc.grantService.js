@@ -1,8 +1,8 @@
 ﻿(function () {
     angular.module('admin.grants').service('grantService', svcFn);
 
-    svcFn.$inject = ["grantGateway", "gatewaySvc", "$q"];
-    function svcFn(grantGateway, gatewaySvc, $q) {
+    svcFn.$inject = ["grantGateway", "gatewaySvc", "$q", "$localStorage"];
+    function svcFn(grantGateway, gatewaySvc, $q, $localStorage) {
         var vm = this;
         vm.grant = {};
         vm.grantId = 0;
@@ -34,8 +34,14 @@
         vm.awardOptions.terminationActions = ["Forfeit", "Accelerate", "Continue Vest"];
         vm.awardOptions.performanceAwardTypes = ["Multiplier", "Banking"];
         vm.awardOptions.isoddSources = ["At Exercise (SDS)", "At Exercise (WHTC)", "At Exercise (SDS/WHTC)", "Sale", "Gift", "Other"];
-       
+
         vm.schedule = {};
+        vm.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
+        vm.shareMin = Math.pow(10, vm.sharePrecision * -1);
+        vm.shareStep = vm.shareMin;
+        vm.formatShareNumber = function () {
+            return 'formatNumberLocale:' + vm.sharePrecision;
+        }
 
         // new grant variables
         vm.totalAvailableRows = 0;

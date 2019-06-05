@@ -211,15 +211,17 @@
                         me.grantService.grant.sharesOriginalGrantedLabel = "";
                         if (me.grantService.isOptionGrant(awardType.AwardType)) {
                             if (me.grantService.grant.sharesGranted !== me.grantService.grant.originalSharesGranted) {
-                                me.grantService.grant.sharesOriginalGrantedLabel = me.grantService.grant.sharesGranted.toLocaleString() +
-                                " / " +
-                                me.grantService.grant.originalSharesGranted.toLocaleString();
+                                me.grantService.grant.sharesOriginalGrantedLabel =
+                                    parseFloat(me.grantService.grant.sharesGranted).toFixed(me.grantService.sharePrecision).toLocaleString() +
+                                    " / " +
+                                    parseFloat(me.grantService.grant.originalSharesGranted).toFixed(me.grantService.sharePrecision).toLocaleString();
                             }
                         } else {
                             if (me.grantService.grant.sharesGranted !== me.grantService.grant.originalSharesAwarded) {
-                                me.grantService.grant.sharesOriginalGrantedLabel = me.grantService.grant.sharesGranted.toLocaleString() +
-                                " / " +
-                                me.grantService.grant.originalSharesAwarded.toLocaleString();
+                                me.grantService.grant.sharesOriginalGrantedLabel =
+                                    parseFloat(me.grantService.grant.sharesGranted).toFixed(me.grantService.sharePrecision).toLocaleString() +
+                                    " / " +
+                                    parseFloat(me.grantService.grant.originalSharesAwarded).toFixed(me.grantService.sharePrecision).toLocaleString();
                             }
                         }
 

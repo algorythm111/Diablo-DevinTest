@@ -174,7 +174,7 @@
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group transaction-new-exercise-number-align">
-                                        <p>{{grant.sharesGranted | number}}</p>
+                                        <p>{{grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
@@ -184,17 +184,17 @@
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group grid-align-number-right">
-                                        <p>{{grant.sharesVested | number}}</p>
+                                        <p>{{grant.sharesVested | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group transaction-new-exercise-number-align">
-                                        <p>{{grant.cancelledShares | number}}</p>
+                                        <p>{{grant.cancelledShares | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group align-right">
-                                        <p>{{grant.exercisableShares | number}}</p>
+                                        <p>{{grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                             </div>
@@ -225,7 +225,7 @@
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group transaction-new-exercise-number-align">
-                                        <p>{{ctrl.grant.sharesGranted | number}}</p>
+                                        <p>{{ctrl.grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
@@ -235,17 +235,17 @@
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group grid-align-number-right">
-                                        <p>{{ctrl.grant.sharesVested | number}}</p>
+                                        <p>{{ctrl.grant.sharesVested | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group transaction-new-exercise-number-align">
-                                        <p>{{ctrl.grant.cancelledShares | number}}</p>
+                                        <p>{{ctrl.grant.cancelledShares | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group align-right">
-                                        <p>{{ctrl.grant.exercisableShares | number}}</p>
+                                        <p>{{ctrl.grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                             </div>
@@ -272,7 +272,7 @@
                                 <label for="sharesToExercise">SHARES TO EXERCISE</label>
                                 <input type="text" id="sharesToExercise" name="sharesToExercise" class="form-control input-sm" ng-model="ctrl.exercise.sharesToExercise"
                                        max="{{ctrl.grant.exercisableShares}}"
-                                       format-numbers required="required" element-modifier="inputValModifier" />
+                                       format-numbers valuetype="shares" required="required" element-modifier="inputValModifier" />
                             </div>
                         </div>
 

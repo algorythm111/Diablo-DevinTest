@@ -65,11 +65,13 @@
             { field: 'beginDate', displayName: 'BEGIN DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center'  ,filterCellFiltered: true,  minWidth: 150 },
             { field: 'endDate', displayName: 'END DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center',  minWidth: 150 },
             { field: 'metricName', displayName: 'METRIC NAME', visible: true, enableColumnMenu: false, minWidth: 150 },
-            { field: 'eventTargetShares', displayName: 'EVENT TARGET SHARES', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 150 },
-            { field: 'cancelledShares', displayName: 'SHARES TO CANCEL', visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: "number" },
-            { field: 'incrementalShares', displayName: "INCREMENTAL SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 200, cellFilter: "number" },
-            { field: 'actualPerformanceFactor', displayName: "ACTUAL PERFORMANCE FACTOR", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 220, cellFilter: "number" },
-            { field: 'factoredShares', displayName: 'FACTORED SHARES', visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: "number" }
+            { field: 'eventTargetShares', displayName: 'EVENT TARGET SHARES', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 150, cellFilter: vm.grantService.formatShareNumber() },
+            //hidden
+            { field: 'cancelledShares', displayName: 'SHARES TO CANCEL', visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: vm.grantService.formatShareNumber() },
+            { field: 'incrementalShares', displayName: "INCREMENTAL SHARES", visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 200, cellFilter: vm.grantService.formatShareNumber() },
+            { field: 'actualPerformanceFactor', displayName: "ACTUAL PERFORMANCE FACTOR", visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 220, cellFilter: "number" },
+            { field: 'factoredShares', displayName: "FACTORED SHARES", visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: vm.grantService.formatShareNumber() }
+
         ];
 
         var columnDefSet1 = [
@@ -97,16 +99,16 @@
         function generatePerfEvents() {
             var columnDefSetVisibleFalse = [
                 //hidden
-                { field: 'sharesGranted', displayName: 'TARGET SHARES AWARDED', visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: "number" },
+                { field: 'sharesGranted', displayName: 'TARGET SHARES AWARDED', visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: vm.grantService.formatShareNumber() },
                 { field: 'deuEventShares', displayName: 'TARGET DEUs AWARDED', visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: formatNumber() },
-                { field: 'eventTargetShares', displayName: 'TARGET SHARES SCHEDULED TO VEST', visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: "number" },
+                { field: 'eventTargetShares', displayName: 'TARGET SHARES SCHEDULED TO VEST', visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: vm.grantService.formatShareNumber() },
                 { field: 'deuScheduledToVested', displayName: "TARGET DEUs SCHEDULED TO VEST", visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", minWidth: 280, cellFilter: formatNumber() },
                 { field: 'performanceFactor', displayName: "PERFORMANCE FACTOR", visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: "number" },
-                { field: 'cancelledShares', displayName: 'NO. OF SHARES TO CANCEL', visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: "number" },
+                { field: 'cancelledShares', displayName: 'NO. OF SHARES TO CANCEL', visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: vm.grantService.formatShareNumber() },
                 { field: 'deuCancelledShares', displayName: 'NO. OF DEUs TO CANCEL', visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: formatNumber() },
-                { field: 'incrementalShares', displayName: "NO. OF INCREMENTAL SHARES", visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 200, cellFilter: "number" },
+                { field: 'incrementalShares', displayName: "NO. OF INCREMENTAL SHARES", visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 200, cellFilter: vm.grantService.formatShareNumber() },
                 { field: 'deuIncrementalShares', displayName: "NO. OF INCREMENTAL DEUs", visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: formatNumber() },
-                { field: 'sharesToEarn', displayName: "NO. OF SHARES TO BE EARNED AND VESTING", visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: "number" },
+                { field: 'sharesToEarn', displayName: "NO. OF SHARES TO BE EARNED AND VESTING", visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: vm.grantService.formatShareNumber() },
                 { field: 'deusToEarn', displayName: "NO. OF DEUs TO BE EARNED AND VESTING", visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 250, cellFilter: formatNumber() }
             ];
 
@@ -164,9 +166,9 @@
             { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableColumnMenu: false, minWidth: 150 },
             { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
             { field: 'vestDate', displayName: 'VEST DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
-            { field: 'eventTargetShares', displayName: 'TARGET SHARES GRANTED', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 200 },
-            { field: 'incrementalShares', displayName: 'INCREMENTAL SHARES', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 200 },
-            { field: 'cancelledShares', displayName: 'CANCELLED SHARES', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 250 }
+            { field: 'eventTargetShares', displayName: 'TARGET SHARES GRANTED', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 200, cellFilter: vm.grantService.formatShareNumber() },
+            { field: 'incrementalShares', displayName: 'INCREMENTAL SHARES', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 200, cellFilter: vm.grantService.formatShareNumber() },
+            { field: 'cancelledShares', displayName: 'CANCELLED SHARES', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 250, cellFilter: vm.grantService.formatShareNumber() }
         ];
 
 

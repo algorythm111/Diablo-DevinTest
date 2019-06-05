@@ -1127,9 +1127,14 @@ namespace EM.Entities.Repositories
             decimal sharesToRepurchase, decimal repurchasePrice, bool taxPurpose = false)
         {
             var result = new SaveResult();
-            if (sharesToRepurchase < 1)
+
+            var plans = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
+            var maxSharePrecision = plans.Any() ? plans.Max(x => x.SHAREPRECISION).ToInt() : 0;
+            var minShareToTransfer = (decimal)Math.Pow(10, maxSharePrecision * -1);
+
+            if (sharesToRepurchase < minShareToTransfer)
             {
-                result.AddError("Must transfer at least 1 share");
+                result.AddError($"Must transfer at least {minShareToTransfer} share{(!minShareToTransfer.Equals(1) ? "s": "")}");
                 return result;
             }
 

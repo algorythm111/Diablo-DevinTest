@@ -20,7 +20,7 @@
         // column definitions to be passed into the list page directive
         var columnDefs = [
             { field: 'segmentNumber', displayName: 'SEGMENT NUMBER', visible: true, enableColumnMenu: false, enableCellEdit: false, headerCellClass: 'grant-grid-align-number-header', cellClass: 'grant-grid-align-number-cell' },
-            { field: 'shares', displayName: 'SHARES', visible: true, enableColumnMenu: false, enableCellEdit: false, headerCellClass: 'grant-grid-align-number-header', cellClass: 'grant-grid-align-number-cell' },
+            { field: 'shares', displayName: 'SHARES', visible: true, enableColumnMenu: false, enableCellEdit: false, headerCellClass: 'grant-grid-align-number-header', cellClass: 'grant-grid-align-number-cell', cellFilter: vm.grantService.formatShareNumber() },
             { field: 'vestFrequency', displayName: 'FREQUENCY', visible: true, enableColumnMenu: false, enableCellEdit: false },
             { field: 'vestDate', displayName: 'VEST DATE', visible: true, enableColumnMenu: false, enableCellEdit: false, cellFilter: 'date:\'MM/dd/yyyy\'', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true }
         ];

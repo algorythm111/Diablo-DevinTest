@@ -1,13 +1,15 @@
 ﻿(function() {
     angular.module('dashboard').directive('widgetShareBalance', dirFn);
 
-    function dirFn() {
+    dirFn.$inject = ["dashboardSvc"];
+    function dirFn(dashboardSvc) {
         var widgetTemplateLoc = "/em/Areas/Dashboard/Angular/dashboard.tmpl.widget.shareBalance.html";
         var basePlanUrl = "/em/Settings/Plan/Detail/";
 
         function controller() {
             // bindings
             var vm = this;
+            vm.dashboardService = dashboardSvc;
             vm.isLoading = true;
             vm.data = [];
 

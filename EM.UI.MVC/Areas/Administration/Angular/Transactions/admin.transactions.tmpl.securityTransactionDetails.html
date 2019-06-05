@@ -100,7 +100,7 @@
                                             <div class="form-group">
                                                 <label class="form-label">SHARES ISSUED</label>
                                                 <input type="text" class="form-control input-sm" id="sharesIssued" ng-disabled="ctrl.securityTransaction.issueType !== 'Stock Sale'"
-                                                       ng-model="ctrl.securityTransaction.sharesIssued" format-numbers/>
+                                                       ng-model="ctrl.securityTransaction.sharesIssued" valuetype="shares" format-numbers/>
                                             </div>
                                         </div>
                                         <div class="col-sm-3">
@@ -124,7 +124,7 @@
                                             <div class="form-group">
                                                 <label class="form-label">SHARES FROM TREASURY</label>
                                                 <input type="text" class="form-control input-sm" id="sharesFromTreasury" disabled="disabled"
-                                                       ng-value="ctrl.securityTransaction.sharesFromTreasury"/>
+                                                       ng-value="ctrl.securityTransaction.sharesFromTreasury | number: ctrl.transactionSvc.sharePrecision" />
                                             </div>
                                         </div>
                                         <div class="col-sm-3">

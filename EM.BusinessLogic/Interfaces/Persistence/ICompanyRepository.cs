@@ -24,7 +24,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         CompanyOptions GetCompanyOptions(int companyId, bool hasSeedCapitalSetup);
         bool IsPublicCompany(int companyId);
         int GetAccessCount(int userId);
-
+        int GetMaxPlanSharePrecision(int companyId);
+        
         ISaveResult UploadLogo(int companyId, int userId, string fileName, byte[] imageAsByteArray);
         ISaveResult DeleteLogo(int companyID, int userID);
         bool IsSeedCapitalEnabled(int companyId, bool hasSeedCapitalSetup);

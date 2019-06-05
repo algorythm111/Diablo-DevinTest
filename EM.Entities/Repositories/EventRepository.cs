@@ -1808,7 +1808,7 @@ namespace EM.Entities.Repositories
                     BeginDate = (DateTime?) null,
                     EndDate = (DateTime?) null,
                     EventTargetShares =
-                    OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 15, grant.SHARESGRANTED, 0, 0),
+                    OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 15, grant.SHARESGRANTED, 0, 1),
                     SharesGranted = grant.SHARESGRANTED,
                     EventDate = (DateTime?) null,
                     DeuEventShares = (int?) null,
@@ -1975,7 +1975,7 @@ namespace EM.Entities.Repositories
                     EventTargetShares =
                     OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 15,
                         banking.TARGETSHARESFORMETRIC *
-                        OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, award.AWARDDATE, banking.CYCLEENDDATE), 0, 0),
+                        OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, award.AWARDDATE, banking.CYCLEENDDATE), 0, 1),
                     SharesGranted = award.SHARESORUNITSISSUED,
                     EventDate = vestingSchedule.VestDate,
                     StockOptionPlanName = plan.STOCKOPTIONPLANNAME,
@@ -2043,7 +2043,7 @@ namespace EM.Entities.Repositories
                     EndDate = a.EndDate,
                     SegmentMetricId = (int)a.SegmentMetricId,
                     MetricName = a.MetricName,
-                    EventTargetShares = (int)a.EventTargetShares,
+                    EventTargetShares = a.EventTargetShares,
                     SharesGranted = a.SharesGranted.GetValueOrDefault(),
                     EventDate = a.EventDate,
                     CancelledShares = a.CancelledShares,
@@ -2062,7 +2062,7 @@ namespace EM.Entities.Repositories
                     DeuIncrementalShares = a.DeuIncrementalShares,
                     PerformanceFactor = performanceFactor, //required to find awards outside range
                     ActualPerformanceFactor = performanceFactor,
-                    FactoredShares = (int)a.EventTargetShares - a.CancelledShares + a.IncrementalShares,
+                    FactoredShares = a.EventTargetShares - a.CancelledShares + a.IncrementalShares,
                     MinPerformanceFactor = a.MinPerformanceFactor,
                     MaxPerformanceFactor = a.MaxPerformanceFactor
                 };
@@ -2158,7 +2158,7 @@ namespace EM.Entities.Repositories
                     EventTargetShares =
                     OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 15,
                         banking.TARGETSHARESFORMETRIC *
-                        OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, grant.GRANTDATE, banking.CYCLEENDDATE), 0, 0),
+                        OracleFunctions.F_EMS_GET_SPLIT_FACTOR(plan.SECURITYID, grant.GRANTDATE, banking.CYCLEENDDATE), 0, 1),
                     SharesGranted = grant.SHARESGRANTED,
                     EventDate = vestingSchedule.VestDate,
                     VestingScheduleId = segment.VESTINGSCHEDULEID,
@@ -2227,7 +2227,7 @@ namespace EM.Entities.Repositories
                     EndDate = a.EndDate,
                     SegmentMetricId = (int)a.SegmentMetricId,
                     MetricName = a.MetricName,
-                    EventTargetShares = (int)a.EventTargetShares,
+                    EventTargetShares = a.EventTargetShares,
                     SharesGranted = a.SharesGranted.GetValueOrDefault(),
                     EventDate = a.EventDate,
                     CancelledShares = a.CancelledShares,
@@ -2246,7 +2246,7 @@ namespace EM.Entities.Repositories
                     DeuIncrementalShares = a.DeuIncrementalShares,
                     PerformanceFactor = performanceFactor, //required to find awards outside range
                     ActualPerformanceFactor = performanceFactor,
-                    FactoredShares = (int)a.EventTargetShares - a.CancelledShares + a.IncrementalShares,
+                    FactoredShares = a.EventTargetShares - a.CancelledShares + a.IncrementalShares,
                     MinPerformanceFactor = a.MinPerformanceFactor,
                     MaxPerformanceFactor = a.MaxPerformanceFactor
                 };

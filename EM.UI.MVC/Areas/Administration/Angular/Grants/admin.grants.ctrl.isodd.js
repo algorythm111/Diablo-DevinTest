@@ -49,7 +49,7 @@
                 field: "marketPriceOnDispositionDate", displayName: "Market Price On Disposition Date", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', minWidth: 250
             },
             {
-                field: "sharesDisposed", displayName: "Shares Disposed", enableColumnMenu: false, enableCellEdit: true, type: "number", minWidth: 150
+                field: "sharesDisposed", displayName: "Shares Disposed", enableColumnMenu: false, enableCellEdit: true, type: "number", minWidth: 150, cellFilter: vm.grantService.formatShareNumber()
             },
             {
                 field: "source", displayName: "Source", enableColumnMenu: false, editableCellTemplate: 'ui-grid/dropdownEditor', enableCellEdit: true, type: "text", minWidth: 150,

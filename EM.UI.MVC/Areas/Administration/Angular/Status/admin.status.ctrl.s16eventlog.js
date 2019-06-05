@@ -3,14 +3,18 @@
 
     angular.module("admin.status").controller("statusS16EventLogController", headerControlFunction);
 
-    headerControlFunction.$inject = ["$scope", "statusGateway", "$confirm", "uiAlertsService", "$q", "$uibModal", "$location"];
-    function headerControlFunction($scope, statusGateway, $confirm, uiAlertsService, $q, $uibModal, $location) {
+    headerControlFunction.$inject = ["$scope", "statusGateway", "$confirm", "uiAlertsService", "$q", "$uibModal", "$location", "$localStorage"];
+    function headerControlFunction($scope, statusGateway, $confirm, uiAlertsService, $q, $uibModal, $location, $localStorage) {
         var me = this;
         me.gateway = statusGateway;
         me.spinner = {
             active: true
         };
         me.refreshAfterDelDirFn = null;
+        me.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
+        me.formatShareNumber = function () {
+            return 'formatNumberLocale:' + me.sharePrecision;
+        }
 
         //delete event - up here due to hoisting problems 
         me.deleteEvent = function () {
@@ -145,7 +149,7 @@
             { field: 'transactionDate', displayName: 'TRANSACTION DATE', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'transactionType', displayName: 'TRANSACTION TYPE', visible: true, filter: { type: 'select' } },
             { field: 'transactionId', displayName: 'TRANSACTION ID', visible: true },
-            { field: 'sharesTransacted', displayName: 'SHARES TRANSACTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+            { field: 'sharesTransacted', displayName: 'SHARES TRANSACTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.formatShareNumber() },
             { field: 'transactionPrice', displayName: 'TRANSACTION PRICE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
             { field: 'filingDate', displayName: 'FILING DATE', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
         ];

@@ -64,12 +64,12 @@
             </div>
             <div class="col-sm-2">
                 <div class="form-group">
-                    <input type="text" class="form-control input-sm" disabled="disabled" ng-value="ctrl.grantSvc.grant.shareBalance" />
+                    <input type="text" class="form-control input-sm" disabled="disabled" ng-value="ctrl.grantSvc.grant.shareBalance | number: ctrl.grantSvc.sharePrecision" />
                 </div>
             </div>
             <div class="col-sm-2">
                 <div class="form-group">
-                    <input type="text" class="form-control input-sm" disabled="disabled" ng-value="ctrl.grantSvc.grant.sharesVested" />
+                    <input type="text" class="form-control input-sm" disabled="disabled" ng-value="ctrl.grantSvc.grant.sharesVested | number: ctrl.grantSvc.sharePrecision" />
                 </div>
             </div>
         </div>
@@ -293,7 +293,7 @@
                 <div class="form-group">
                     <label class="form-label" for="newSharesGranted">NEW SHARES GRANTED</label>
                     <input type="number" class="form-control input-sm text-right" id="newSharesGranted" name="newSharesGranted" element-modifier="inputValModifier"
-                           required="required" ng-model="ctrl.newGrant.sharesGranted" step="0.0001" min="0.0001" />
+                           required="required" ng-model="ctrl.newGrant.sharesGranted" step="{{ctrl.newGrant.planShareStep}}" min="{{ctrl.newGrant.planShareMin}}" />
                 </div>
             </div>
             <div class="col-sm-4">

@@ -94,7 +94,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="granted">SHARES GRANTED</label>
                                         <input type="text" id="granted" class="form-control input-sm  text-right" name="granted" readonly
-                                               ng-value="ctrl.grantService.grant.sharesGranted | number" />
+                                               ng-value="ctrl.grantService.grant.sharesGranted | number:ctrl.grantService.sharePrecision" />
                                     </div>
                                 </div>
 
@@ -102,7 +102,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="vestedAndEarned">VESTED AND EARNED</label>
                                         <input type="text" id="vestedAndEarned" class="form-control input-sm" name="vestedAndEarned" readonly
-                                               ng-value="ctrl.grantService.grant.sharesVested" />
+                                               ng-value="ctrl.grantService.grant.sharesVested | number:ctrl.grantService.sharePrecision" />
                                     </div>
                                 </div>
 
@@ -113,7 +113,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="cancelled">CANCELLED</label>
                                         <input type="text" id="cancelled" class="form-control input-sm  text-right" name="cancelled" readonly
-                                               ng-value="ctrl.grantService.grant.cancelledShares | number" />
+                                               ng-value="ctrl.grantService.grant.cancelledShares | number:ctrl.grantService.sharePrecision" />
                                     </div>
                                 </div>
 
@@ -121,7 +121,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="shareBalance">OUTSTANDING</label>
                                         <input type="text" id="shareBalance" class="form-control input-sm  text-right" name="shareBalance" readonly
-                                               ng-value="ctrl.grantService.grant.shareBalance | number" />
+                                               ng-value="ctrl.grantService.grant.shareBalance | number:ctrl.grantService.sharePrecision" />
                                     </div>
                                 </div>
                             </div>
@@ -197,7 +197,7 @@
                                     </div>
                                     <div class="col-sm-1  no-padding-left" ng-class="{'col-sm-2': ctrl.baseType() !== 'option'}">
                                         <div class="form form-group">
-                                            <input type="text" class="form-control input-sm  text-right" ng-value="cancellation.sharesCancelled | number" disabled />
+                                            <input type="text" class="form-control input-sm  text-right" ng-value="cancellation.sharesCancelled | number:ctrl.grantService.sharePrecision" disabled />
                                         </div>
                                     </div>
                                     <div class="col-sm-2" ng-if="ctrl.baseType() !== 'option'">

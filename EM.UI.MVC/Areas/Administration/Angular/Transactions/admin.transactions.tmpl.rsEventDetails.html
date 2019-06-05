@@ -1,4 +1,4 @@
-﻿    <div class="row">
+    <div class="row">
         <div class="bottom-buffer col-sm-1 pull-right">
             <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
         </div>
@@ -122,7 +122,7 @@
                                 <div class="form-group col-sm-3">
                                     <label for="sharesGranted" class="form-label">SHARES GRANTED</label>
                                     <input type="text" name="sharesGranted" id="sharesGranted" class="form-control input-sm text-right" readonly
-                                           ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.sharesGranted" format-numbers/>
+                                           ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.sharesGranted" valuetype="shares" format-numbers/>
                                 </div>
 
                                 <!-- Plan -->
@@ -158,14 +158,14 @@
                             <div class="form-group col-sm-3">
                                 <label for="incrementalShares" class="form-label">INCREMENTAL SHARES EARNED</label>
                                 <input type="text" name="incrementalShares" id="incrementalShares" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.eventIncrementalShares" format-numbers/>
+                                       ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.eventIncrementalShares" valuetype="shares" format-numbers/>
                             </div>
 
                             <!-- Performance Shares Cancelled -->
                             <div class="form-group col-sm-3">
                                 <label for="performanceSharesCancelled" class="form-label">PERFORMANCE SHARES CANCELLED</label>
                                 <input type="text" name="performanceSharesCancelled" id="performanceSharesCancelled" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.eventSharesCancelledDueToPerformance" format-numbers/>
+                                       ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.eventSharesCancelledDueToPerformance" valuetype="shares" format-numbers/>
                             </div>
                         </div>
 
@@ -202,7 +202,7 @@
                             <div class="form-group col-sm-3">
                                 <label for="eventShares" class="form-label">EVENT SHARES</label>
                                 <input type="text" name="eventShares" id="eventShares" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.eventShares" format-numbers/>
+                                       ng-model="ctrl.transactionSvc.rsEvent.eventShares" valuetype="shares" format-numbers/>
                             </div>
 
                             <!-- DE Shares -->
@@ -251,7 +251,7 @@
                             <div class="form form-group col-sm-3">
                                 <label for="sharesSold" class="form-label">SHARES SOLD</label>
                                 <input type="text" name="sharesSold" id="sharesSold" class="form-control input-sm text-right" required element-modifier="inputValModifier"
-                                       ng-model="ctrl.transactionSvc.rsEvent.sharesSold" format-numbers/>
+                                       ng-model="ctrl.transactionSvc.rsEvent.sharesSold" valuetype="shares" format-numbers/>
                             </div>
 
                             <!-- Fees and Comissions-->
@@ -272,14 +272,14 @@
                             <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc.transactionType !== 'Performance Event'">
                                 <label for="sharesWithheldforTaxes" class="form-label">SHARES WITHHELD</label>
                                 <input type="text" name="sharesWithheldforTaxes" id="sharesWithheldforTaxes" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldForTaxes" format-numbers />
+                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldForTaxes" valuetype="shares" format-numbers />
                             </div>
 
                             <!-- Shares Withheld FMV Override -->
                             <div class="form-group col-sm-3">
                                 <label for="sharesWithheldFmvOverride" class="form-label">SHARES WITHHELD FMV OVERRIDE</label>
                                 <input type="text" name="sharesWithheldFmvOverride" id="sharesWithheldFmvOverride" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldFmvOverride" format-numbers />
+                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldFmvOverride" valuetype="shares" format-numbers />
                             </div>
 
                         </div>
@@ -287,18 +287,18 @@
                             <div class="form form-group col-sm-3">
                                 <label for="grossShares" class="form-label">GROSS SHARES</label>
                                 <input type="text" name="grossShares" id="grossShares" class="form-control input-sm text-right" disabled
-                                       ng-model="ctrl.transactionSvc.rsEvent.grossShares" format-numbers />
+                                       ng-model="ctrl.transactionSvc.rsEvent.grossShares" valuetype="shares" format-numbers />
                             </div>
                             <div class="form form-group col-sm-3" ng-if="ctrl.transactionSvc.rsEvent.taxPaymentMethod === 'Withhold to Cover'">
                                 <label for="sharesWithHeld" class="form-label">SHARES WITHHELD</label>
                                 <input type="text" name="sharesWithHeld" id="sharesWithHeld" class="form-control input-sm text-right" disabled
                                        element-modifier="inputValModifier"
-                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldForTaxes" format-numbers />
+                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldForTaxes" valuetype="shares" format-numbers />
                             </div>
                             <div class="form form-group col-sm-3">
                                 <label for="netSharesIssued" class="form-label">NET SHARES ISSUED</label>
                                 <input type="text" name="netSharesIssued" id="netSharesIssued" class="form-control input-sm text-right" disabled
-                                       ng-model="ctrl.transactionSvc.rsEvent.netSharesIssued" format-numbers />
+                                       ng-model="ctrl.transactionSvc.rsEvent.netSharesIssued" valuetype="shares" format-numbers />
                             </div>
                         </div>
 

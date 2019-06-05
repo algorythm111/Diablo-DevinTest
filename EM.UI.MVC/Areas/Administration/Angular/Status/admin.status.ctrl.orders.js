@@ -3,11 +3,14 @@
 
     angular.module("admin.status").controller("statusOrdersyController", orderCtrl);
 
-    orderCtrl.$inject = ["statusGateway", "$uibModal", "$scope", "$location"];
-    function orderCtrl(statusGateway, $uibModal, $scope, $location) {
+    orderCtrl.$inject = ["statusGateway", "$uibModal", "$scope", "$location", "$localStorage"];
+    function orderCtrl(statusGateway, $uibModal, $scope, $location, $localStorage) {
         var me = this;
         me.gateway = statusGateway;
-
+        me.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
+        me.formatShareNumber = function () {
+            return 'formatNumberLocale:' + me.sharePrecision;
+        }
         me.spinner = {
             active: true
         };
@@ -28,8 +31,8 @@
             { field: 'participantName', displayName: 'NAME', visible: true },
             { field: 'participantCode', displayName: 'PARTICIPANT ID', visible: true },
             { field: 'exerciseDate', displayName: 'EXERCISE DATE', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'exercisedShares', displayName: 'SHARES EXERCISED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
-            { field: 'requestedShares', displayName: 'SHARES REQUESTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+            { field: 'exercisedShares', displayName: 'SHARES EXERCISED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.formatShareNumber() },
+            { field: 'requestedShares', displayName: 'SHARES REQUESTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.formatShareNumber() },
             { field: 'orderActionType', displayName: 'ORDER ACTION TYPE', visible: true, filter: { type: 'select' } },
             { field: 'orderStatus', displayName: 'ORDER STATUS', visible: true, filter: { type: 'select' } },
             { field: 'exerciseStatus', displayName: 'EXERCISE STATUS', visible: true, filter: { type: 'select' } },

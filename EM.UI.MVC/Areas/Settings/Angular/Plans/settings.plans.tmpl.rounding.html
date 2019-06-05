@@ -10,6 +10,26 @@
 
             <uib-accordion close-others="false">
 
+                <!-- Precision -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.precision.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border">Share Decimal Precision</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.precision.open, 'glyphicon-chevron-right': !ctrl.precision.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                            <div class="row bottom-buffer">
+                                <div class="col-sm-4">
+                                    <label>Share Precision (non-DEU) </label>
+                                </div>
+                                <div class="col-sm-4"><select class="form-control input-sm" id="sharePrecision" name="sharePrecision"
+                                            ng-model="ctrl.planService.planDetail.sharePrecision" ng-options="n for n in [0,1,2,3,4,5,6,7,8]"></select>
+                                </div>
+                            </div>
+
+                    </div>
+                </uib-accordion-group>
+
                 <!-- Share Calculation Rounding Rules -->
                 <uib-accordion-group class="card card-default" is-open="ctrl.shareCalc.open">
                     <uib-accordion-heading>

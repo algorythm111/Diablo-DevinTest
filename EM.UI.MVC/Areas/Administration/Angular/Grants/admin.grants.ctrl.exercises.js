@@ -22,7 +22,7 @@
                 field: "exerciseDate", displayName: "Exercise Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: 150
             },
             {
-                field: "sharesExercised", displayName: "Shares Exercised", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: 150
+                field: "sharesExercised", displayName: "Shares Exercised", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: 150, cellFilter: vm.grantService.formatShareNumber()
             },
             {
                 field: "grantPrice", displayName: "Grant Price", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'customCurrency', width: 150

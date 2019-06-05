@@ -954,7 +954,8 @@ namespace EM.Entities.Repositories
                                 x.LOOKUPCATEGORYID == (int) LookupCategory.ExercisePackageCode)
                         .Select(x => x.LOOKUPID)
                         .FirstOrDefault();
-                
+                entity.SHAREPRECISION = plan.SharePrecision;
+
                 // vesting rounding rules have special handling
                 var vestingRule =
                     plan.RoundingRuleDefinitions.FirstOrDefault(x => x.RoundingPurpose.ToLower() == "vesting") ??
@@ -1604,7 +1605,8 @@ namespace EM.Entities.Repositories
                     PortalSubmitTax = x.RSPORTALSUBMITTAXELECTIONMSG,
                     SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
                     ReserveShares = x.BS__EMS_PLAN_RESERVE_SHARES,
-                    ExercisePackage = context.BS__LOOKUP_VALUES.Where(y=>y.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode && y.COMPANYID == companyId && y.LOOKUPID == x.EXERCISEPACKAGECODEID).Max(y=>y.VALUE)
+                    ExercisePackage = context.BS__LOOKUP_VALUES.Where(y=>y.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode && y.COMPANYID == companyId && y.LOOKUPID == x.EXERCISEPACKAGECODEID).Max(y=>y.VALUE),
+                    SharePrecision = x.SHAREPRECISION
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -1655,6 +1657,7 @@ namespace EM.Entities.Repositories
                     plan.GrantNamingRules = GetPlanOptionGrantNamingRules(planId.ToInt(), companyId);
                 }
                 
+                plan.SharePrecision = entity.SharePrecision.ToInt();
                 try
                 {
                     plan.ReleaseTerm = new ReleaseTerm

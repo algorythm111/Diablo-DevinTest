@@ -67,9 +67,9 @@
                 <div class="col-sm-3">
                     <div class="form-group">
                         <label class="form-label">NUMBER OF SHARES</label>
-                        <input type="number" class="form-control input-sm" id="numberOfShares" name="numberOfShares" ng-model="ctrl.warrant.numberOfShares"
+                        <input type="text" class="form-control input-sm" id="numberOfShares" name="numberOfShares" ng-model="ctrl.warrant.numberOfShares"
                                ng-disabled="ctrl.warrant.warrantStatus === 'Exercised'" 
-                               required="required" element-modifier="inputValModifier" />
+                               required="required" element-modifier="inputValModifier" valuetype="shares" format-numbers/>
                     </div>
                 </div>
                 <div class="col-sm-3">

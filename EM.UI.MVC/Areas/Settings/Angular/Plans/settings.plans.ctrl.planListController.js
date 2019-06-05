@@ -29,7 +29,7 @@
             { field: 'sequenceNumber', displayName: 'ID #', type: 'number', visible: true },
             { field: 'security.securityName', name: 'securityName', displayName: 'SECURITY NAME', visible: true, filter: { type: 'select' } },
             { field: 'effectiveDate', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', displayName: 'EFFECTIVE DATE', visible: true, filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'currentReserveShares', displayName: 'CURRENT RESERVE SHARES', type: 'number', visible: true, cellFilter: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+            { field: 'currentReserveShares', displayName: 'CURRENT RESERVE SHARES', type: 'number', visible: true, cellFilter: planSvc.formatShareNumber(), filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
             { field: 'planExpirationYears', displayName: 'PLAN EXPIRATION (YEARS)', type: 'number', visible: false },
             { field: 'pricingModel', displayName: 'PRICING MODEL', visible: false },
             { field: 'preAdoptionExpenseAllocation', displayName: 'PRE-ADOPTION EXPENSE ALLOCATION', visible: false },

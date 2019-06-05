@@ -26,6 +26,12 @@
             return str * 1;
         };
 
+        Number.isInteger = Number.isInteger || function (value) {
+            return typeof value === 'number' &&
+                isFinite(value) &&
+                Math.floor(value) === value;
+        };
+
         Date.prototype.formatMMDDYYYY = function () {
             return (this.getMonth() + 1) +
             "/" + this.getDate() +
