@@ -384,23 +384,23 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Make sure the number of shares withheld is 0
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.FullRSTax);
-            Assert.That(transactionPage.SharesWithheldForTaxesAsInt, Is.Zero);
+            Assert.That(transactionPage.SharesWithheldForTaxesAsDecimal, Is.Zero);
 
             // There should be a single security transaction for the number of shares granted (since there are no taxes yet)
             var awardTransactionsTab = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
             Assert.That(awardTransactionsTab.SecurityTransactionsGrid.Count, Is.EqualTo(1));
-            Assert.That(int.Parse(awardTransactionsTab.SecurityTransactionsGrid.GetColumn("Shares Issued").Single()), Is.EqualTo(award.SharesGranted));
+            Assert.That(awardTransactionsTab.SecurityTransactionsGrid.GetColumnOfDecimals("Shares Issued").Single(), Is.EqualTo(award.SharesGranted));
 
             // Add a tax item and check that the number of shares issued has decreased
             transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.FullRSTax);
             transactionPage.AddTaxItem(TestData.TaxItem.Federal, TaxItemType.Rate, 10);
-            Assert.That(transactionPage.SharesWithheldForTaxesAsInt, Is.Positive);
-            var sharesIssuedAfterTaxes = award.SharesGranted - transactionPage.SharesWithheldForTaxesAsInt;
+            Assert.That(transactionPage.SharesWithheldForTaxesAsDecimal, Is.Positive);
+            var sharesIssuedAfterTaxes = award.SharesGranted - transactionPage.SharesWithheldForTaxesAsDecimal;
 
             // There should still be a single security transaction (for a smaller number of shares), no repurchases
             awardTransactionsTab.Load();
             Assert.That(awardTransactionsTab.SecurityTransactionsGrid.Count, Is.EqualTo(1));
-            Assert.That(int.Parse(awardTransactionsTab.SecurityTransactionsGrid.GetColumn("Shares Issued").Single()), Is.EqualTo(sharesIssuedAfterTaxes));
+            Assert.That(awardTransactionsTab.SecurityTransactionsGrid.GetColumnOfDecimals("Shares Issued").Single(), Is.EqualTo(sharesIssuedAfterTaxes));
         }
 
         [Test]

@@ -109,7 +109,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             driver.WaitForPendingRequestsAndDigestCycle();
         }
         public void EnterCancellationDate(DateTime value) => EnterCancellationDate(DiabloHelper.Date(value));
-        public void EnterEffectiveDate(DateTime value) => effectiveDate.Set(value);
+        public void EnterEffectiveDate(DateTime value)
+        {
+            effectiveDate.Set(value);
+            effectiveDate.SendKeys(Keys.Tab);
+            driver.WaitForPendingRequestsAndDigestCycle();
+        }
         public void EnterCancellationPercentage(decimal value) => cancelPercentage.Set(value.ToString());
         public void EnterCancellationPercentage(string value) => cancelPercentage.Set(value);
 

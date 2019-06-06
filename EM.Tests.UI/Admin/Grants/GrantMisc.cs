@@ -157,7 +157,7 @@ namespace EM.Tests.UI.Admin.Grants
             vestingSchedule.Load();
             var segments = vestingSchedule.GetSegments();
             Assert.That(segments, Has.Exactly(4).Items);
-            Assert.That(segments.Select(x => x.SharesInt), Is.All.EqualTo(originalSharesGranted / 4));
+            Assert.That(segments.Select(x => x.SharesAsDecimal), Is.All.EqualTo(originalSharesGranted / 4));
 
             var profile = GrantDetailsTabBar.OpenProfile();
             Assert.That(profile.GrantStatusAsEnum, Is.EqualTo(GrantStatus.Pending));
@@ -166,7 +166,7 @@ namespace EM.Tests.UI.Admin.Grants
             var reopenedVestingSchedule = GrantDetailsTabBar.OpenVestingSchedule();
             var reopenedSegments = reopenedVestingSchedule.GetSegments();
             Assert.That(reopenedSegments, Has.Exactly(4).Items);
-            Assert.That(reopenedSegments.Select(x => x.SharesInt), Is.All.EqualTo(newSharedGranted / 4));
+            Assert.That(reopenedSegments.Select(x => x.SharesAsDecimal), Is.All.EqualTo(newSharedGranted / 4));
         }
 
         [TestCase(AwardType.RSA)]

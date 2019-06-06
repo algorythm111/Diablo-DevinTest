@@ -764,13 +764,13 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open the transaction details and remember the number of shares withheld
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.FullRSTax);
-            var sharesWithheld = transactionPage.SharesWithheldForTaxesAsInt;
+            var sharesWithheld = transactionPage.SharesWithheldForTaxesAsDecimal;
             Assert.That(sharesWithheld, Is.Positive);
 
             // Open the award details and check that the number of shares withheld matches that in the transaction details
             var grantDetailsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.TaxableEventsGrid.Count, Is.EqualTo(1));
-            var sharesWithheldInAward = int.Parse(grantDetailsPage.TaxableEventsGrid.GetColumn("Shares Withheld").Single());
+            var sharesWithheldInAward = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals("Shares Withheld").Single();
             Assert.That(sharesWithheldInAward, Is.EqualTo(sharesWithheld));
 
             // Open the transaction details and add another tax item
@@ -778,13 +778,13 @@ namespace EM.Tests.UI.Admin.Transactions
             transactionPage.AddTaxItem(TestData.TaxItem.Federal, TaxItemType.Rate, 10);
 
             // The number of shares withheld should increase
-            var sharesWithheld2 = transactionPage.SharesWithheldForTaxesAsInt;
+            var sharesWithheld2 = transactionPage.SharesWithheldForTaxesAsDecimal;
             Assert.That(sharesWithheld2, Is.GreaterThan(sharesWithheld));
 
             // Open the award details and check that the number of shares withheld matches the new value
             grantDetailsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.TaxableEventsGrid.Count, Is.EqualTo(1));
-            var sharesWithheldInAward2 = int.Parse(grantDetailsPage.TaxableEventsGrid.GetColumn("Shares Withheld").Single());
+            var sharesWithheldInAward2 = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals("Shares Withheld").Single();
             Assert.That(sharesWithheldInAward2, Is.EqualTo(sharesWithheld2));
         }
 

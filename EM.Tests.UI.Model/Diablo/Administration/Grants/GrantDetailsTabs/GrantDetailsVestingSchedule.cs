@@ -210,7 +210,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             public string Frequency { get; }
             public string VestDate { get; }
             public int SegmentNumberAsInt => int.Parse(SegmentNumber);
-            public int SharesInt => int.Parse(Shares);
             public decimal SharesAsDecimal => decimal.Parse(Shares);
             public DateTime Date => DiabloHelper.ParseDate(VestDate);
 

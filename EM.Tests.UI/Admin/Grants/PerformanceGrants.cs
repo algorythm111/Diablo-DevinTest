@@ -343,7 +343,7 @@ namespace EM.Tests.UI.Admin.Grants
             foreach (var segment in modifyVestingScheduleModal.Segments)
                 segment.EnterVestDate(segment.VestDateAsDateTime.AddMonths(2));
             foreach (var segment in modifyVestingScheduleModal.Segments.Take(3))
-                segment.EnterShares(segment.SharesAsInt + 1);
+                segment.EnterShares(segment.SharesAsDecimal + 1);
             modifyVestingScheduleModal.Save();
 
             TestCycleSegmentsMatchVestingSchedule(awardType, awardId, awardDate);
@@ -570,7 +570,7 @@ namespace EM.Tests.UI.Admin.Grants
             var expectedCycleStartDates = new[] { vestingStartDate.AddDays(1) }.
                 Concat(vestSegments.Take(vestSegments.Count - 1).Select(s => s.Date.AddDays(1)));
             var expectedCycleEndDates = vestSegments.Select(s => s.Date);
-            var expectedCycleShares = vestSegments.Select(s => s.SharesInt);
+            var expectedCycleShares = vestSegments.Select(s => s.SharesAsDecimal);
 
             var grantDetailsPerformance = GrantDetailsTabBar.OpenPerformance();
             var cycleSegments = grantDetailsPerformance.CycleSegments.GetData();

@@ -275,7 +275,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantManager.GrantDate = DiabloHelper.Today();
             grantManager.VestingTemplate = TestData.VestingTemplateName.FourYear25;
             var page = grantManager.CreatePsum().Open();
-            Assert.That(page.SharesGranted, Is.EqualTo(grantManager.SharesGranted));
+            Assert.That(page.SharesGrantedAsDecimal, Is.EqualTo(grantManager.SharesGrantedAsDecimal));
             Assert.That(page.GrantDate, Is.EqualTo(grantManager.GrantDate));
             Assert.That(page.VestingTemplate, Is.EqualTo(grantManager.VestingTemplate));
         }

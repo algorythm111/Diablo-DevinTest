@@ -275,7 +275,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(grantDetailsPage.ExercisableSharesAsDecimal, Is.EqualTo(0));
 
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
-            Assert.That(grantCancellationsPage.Cancelled, Is.EqualTo(numSharesToCancel.ToString()));
+            Assert.That(grantCancellationsPage.CancelledAsDecimal, Is.EqualTo(numSharesToCancel));
             var items = grantCancellationsPage.Items;
             Assert.That(items, Is.Not.Empty);
             Assert.That(items.Select(item => DiabloHelper.ParseDate(item.CancellationDate)), Is.All.EqualTo(DateTime.Today));
@@ -343,7 +343,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(grantDetailsPage.ExercisableSharesAsDecimal, Is.EqualTo(0));
 
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
-            Assert.That(grantCancellationsPage.Cancelled, Is.EqualTo(numSharesToCancel.ToString()));
+            Assert.That(grantCancellationsPage.CancelledAsDecimal, Is.EqualTo(numSharesToCancel));
             var items = grantCancellationsPage.Items;
             Assert.That(items, Is.Not.Empty);
             Assert.That(items.Select(item => DiabloHelper.ParseDate(item.CancellationDate)), Is.All.EqualTo(DateTime.Today));
@@ -1227,7 +1227,7 @@ namespace EM.Tests.UI.Admin.Grants
                 Is.EqualTo(expectedUnvested.Select(x => Math.Truncate(x * cancellationPercentage / 100m))));
 
             alert = cancellationPage.CancellationActions.ProcessCancellationsExpectingError();
-            Assert.That(alert.MessageText, Is.EqualTo("Fix all the issues on the webpage before continuing."));
+            Assert.That(alert.MessageText, Is.EqualTo("Cancel/Forfeit should be greater than or equal to 0."));
         }
 
         [TestCase(41821, AwardType.RSA, false)]

@@ -1028,7 +1028,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open the release transaction and make sure some shares have been withheld
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.FullRSTax);
-            var sharesWithheld = transactionPage.SharesWithheldForTaxesAsInt;
+            var sharesWithheld = transactionPage.SharesWithheldForTaxesAsDecimal;
             Assert.That(sharesWithheld, Is.GreaterThan(0));
 
             // Find the security transaction in list
@@ -1040,12 +1040,12 @@ namespace EM.Tests.UI.Admin.Transactions
             {
                 var rows = csv.AsEnumerable().Where(r => ((string)r["SECURITYNAME"]).StartsWith(Security.SecurityName)).ToList();
                 // Find the row for the withholding transaction
-                Assert.That(rows.Select(r => r.StringField("REPURCHASES")), Does.Contain(sharesWithheld.ToString()));
-                var withholdingRowIndex = rows.FindIndex(r => (string)r["REPURCHASES"] == (sharesWithheld).ToString());
+                Assert.That(rows.Select(r => r.NullableDecimalField("REPURCHASES")), Does.Contain(sharesWithheld));
+                var withholdingRowIndex = rows.FindIndex(r => r.NullableDecimalField("REPURCHASES") == sharesWithheld);
                 Assert.That(withholdingRowIndex, Is.GreaterThanOrEqualTo(1));
                 // Verify the difference between treasury shares in that row and the previous row
-                var treasuryBeforeWithholding = decimal.Parse((string)rows[withholdingRowIndex - 1]["TREASURYSHARES"], NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
-                var treasuryAfterWithholding = decimal.Parse((string)rows[withholdingRowIndex]["TREASURYSHARES"], NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
+                var treasuryBeforeWithholding = rows[withholdingRowIndex - 1].NullableDecimalField("TREASURYSHARES");
+                var treasuryAfterWithholding = rows[withholdingRowIndex].NullableDecimalField("TREASURYSHARES");
                 Assert.That(treasuryAfterWithholding - treasuryBeforeWithholding, Is.EqualTo(sharesWithheld));
             }
         }

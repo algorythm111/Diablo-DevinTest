@@ -236,12 +236,12 @@ namespace EM.Tests.UI.Admin.Transactions
 
             EquityTransactionsList.Reload();
             EquityTransactionsList.FilterByGrantNumber(rsa.AwardNumber);
-            var eventSharesColumn = EquityTransactionsList.Grid.GetColumn(EquityTransactionsList.Column.EventShares);
-            Assert.That(eventSharesColumn, Is.EquivalentTo(new List<string> { rsaShares.ToString() }));
+            var eventSharesColumn = EquityTransactionsList.Grid.GetColumnOfDecimals(EquityTransactionsList.Column.EventShares);
+            Assert.That(eventSharesColumn, Is.EquivalentTo(new[] { rsaShares }));
 
             EquityTransactionsList.FilterByGrantNumber(rsu.AwardNumber);
-            eventSharesColumn = EquityTransactionsList.Grid.GetColumn(EquityTransactionsList.Column.EventShares);
-            Assert.That(eventSharesColumn, Is.EquivalentTo(new List<string> { rsuShares.ToString(), rsuShares.ToString() }));
+            eventSharesColumn = EquityTransactionsList.Grid.GetColumnOfDecimals(EquityTransactionsList.Column.EventShares);
+            Assert.That(eventSharesColumn, Is.EquivalentTo(new[] { rsuShares, rsuShares }));
         }
 
         [Test]

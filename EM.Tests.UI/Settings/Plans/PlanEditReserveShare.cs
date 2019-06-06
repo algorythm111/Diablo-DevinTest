@@ -62,7 +62,7 @@ namespace EM.Tests.UI.Settings.Plans
             var list = PlanDetailsActions.SaveAndExit();
             list.Grid.FilterBy(PlansList.Column.PlanName, plan.PlanName);
             var currentReserveShares = list.GetPlan(0)[PlansList.Column.CurrentReserveShares];
-            Assert.That(int.Parse(currentReserveShares, NumberStyles.AllowThousands), Is.EqualTo(shares));
+            Assert.That(decimal.Parse(currentReserveShares, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint), Is.EqualTo(shares));
         }
 
         [Test]
@@ -73,7 +73,7 @@ namespace EM.Tests.UI.Settings.Plans
             var PlanList = PlanDetailsActions.SaveAndExit();
             PlanList.Grid.FilterBy(PlansList.Column.PlanName, plan.PlanName);
             var currentReserveShares = PlanList.GetPlan(0)[PlansList.Column.CurrentReserveShares];
-            Assert.That(int.Parse(currentReserveShares, NumberStyles.AllowThousands), Is.EqualTo(shares));
+            Assert.That(decimal.Parse(currentReserveShares, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint), Is.EqualTo(shares));
         }
 
         [Test]
@@ -87,12 +87,12 @@ namespace EM.Tests.UI.Settings.Plans
             var list = PlanDetailsActions.SaveAndExit();
             list.Grid.FilterBy(PlansList.Column.PlanName, plan.PlanName);
             var currentReserveShares = list.GetPlan(0)[PlansList.Column.CurrentReserveShares];
-            Assert.That(int.Parse(currentReserveShares), Is.EqualTo(shares));
+            Assert.That(decimal.Parse(currentReserveShares, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint), Is.EqualTo(shares));
 
             planDetails.Load();
             var reservedSharesRecord = planDetails.ReservedShares.Last();
             Assert.That(reservedSharesRecord.AsOfDateAsDateTime, Is.EqualTo(DateTime.Today));
-            Assert.That(int.Parse(reservedSharesRecord.Shares, NumberStyles.AllowThousands), Is.EqualTo(shares));
+            Assert.That(decimal.Parse(reservedSharesRecord.Shares, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint), Is.EqualTo(shares));
             Assert.That(reservedSharesRecord.Comment, Is.EqualTo(comment));
         }
 
@@ -111,7 +111,7 @@ namespace EM.Tests.UI.Settings.Plans
             var list = PlanDetailsActions.SaveAndExit();
             list.Grid.FilterBy(PlansList.Column.PlanName, plan.PlanName);
             var currentReserveShares = list.GetPlan(0)[PlansList.Column.CurrentReserveShares];
-            Assert.That(int.Parse(currentReserveShares, NumberStyles.AllowThousands), Is.EqualTo(strOrigShares));
+            Assert.That(decimal.Parse(currentReserveShares, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint), Is.EqualTo(strOrigShares));
         }
 
         [Test]
@@ -130,7 +130,7 @@ namespace EM.Tests.UI.Settings.Plans
             var list = PlanDetailsActions.SaveAndExit();
             list.Grid.FilterBy(PlansList.Column.PlanName, plan.PlanName);
             var currentReserveShares = list.GetPlan(0)[PlansList.Column.CurrentReserveShares];
-            Assert.That(int.Parse(currentReserveShares, NumberStyles.AllowThousands), Is.EqualTo(strTodayNumShares));
+            Assert.That(decimal.Parse(currentReserveShares, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint), Is.EqualTo(strTodayNumShares));
         }
     }
 }

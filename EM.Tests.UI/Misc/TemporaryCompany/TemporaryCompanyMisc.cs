@@ -154,7 +154,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 
             // Check the additional tax
             Assert.That(transactionPage.TaxItems, Has.One.Items);
-            var expectedAdditionalTax = transactionPage.SharesWithheldForTaxesAsInt * transactionPage.SharesWithheldFmvOverrideAsInt - transactionPage.TaxItems.Single().RateAmountAsDecimal;
+            var expectedAdditionalTax = transactionPage.SharesWithheldForTaxesAsDecimal * transactionPage.SharesWithheldFmvOverrideAsDecimal - transactionPage.TaxItems.Single().RateAmountAsDecimal;
             Assert.That(expectedAdditionalTax, Is.Positive);
             var additionalTax = transactionPage.TaxItems.Sum(ti => ti.AdditionalTaxAsDecimal);
             Assert.That(additionalTax, Is.EqualTo(expectedAdditionalTax));
@@ -222,7 +222,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             // Check the new additional tax and the number of shares withheld
             var tax = transactionPage.TaxItems.Single();
             Assert.That(tax.CostAsDecimal, Is.EqualTo(tax.AdditionalTaxAsDecimal + tax.RateAmountAsDecimal));
-            Assume.That(Math.Ceiling(tax.RateAmountAsDecimal / fmv), Is.EqualTo(transactionPage.SharesWithheldForTaxesAsInt), "Bug 36513: Additional Tax doesn't update when another tax is deleted");
+            Assume.That(Math.Ceiling(tax.RateAmountAsDecimal / fmv), Is.EqualTo(transactionPage.SharesWithheldForTaxesAsDecimal), "Bug 36513: Additional Tax doesn't update when another tax is deleted");
         }
 
         [Test]

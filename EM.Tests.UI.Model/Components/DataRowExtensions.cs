@@ -20,6 +20,10 @@ namespace EM.Tests.UI.Model.Components
         public static decimal DecimalField(this DataRow row, int columnIndex) => row.DecimalField(row.Table.Columns[columnIndex]);
         public static decimal DecimalField(this DataRow row, string columnName) => row.DecimalField(row.Table.Columns[columnName]);
 
+        public static decimal? NullableDecimalField(this DataRow row, DataColumn column) => string.IsNullOrWhiteSpace(row.StringField(column)) ? (decimal?)null : DecimalField(row, column);
+        public static decimal? NullableDecimalField(this DataRow row, int columnIndex) => row.NullableDecimalField(row.Table.Columns[columnIndex]);
+        public static decimal? NullableDecimalField(this DataRow row, string columnName) => row.NullableDecimalField(row.Table.Columns[columnName]);
+
         public static int IntegerField(this DataRow row, DataColumn column) => int.Parse(row.StringField(column), NumberStyles.AllowThousands | NumberStyles.AllowLeadingSign);
         public static int IntegerField(this DataRow row, int columnIndex) => row.IntegerField(row.Table.Columns[columnIndex]);
         public static int IntegerField(this DataRow row, string columnName) => row.IntegerField(row.Table.Columns[columnName]);

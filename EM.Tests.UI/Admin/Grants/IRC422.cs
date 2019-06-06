@@ -286,8 +286,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(alert.MessageText, Is.EqualTo("Shares have been appropriately allocated to conform to IRC Section 422 vesting limits."));
 
             // Shares Granted should be in the format of <Remaining Shares Granted> / <Original Shares Granted>
-            var expectedSharesGrantedString = remainingSharesGranted.ToString("N0", new CultureInfo("en-US")) + " / " + sharesGranted.ToString("N0", new CultureInfo("en-US"));
-            Assert.That(grantDetailsPage.SharesGrantedAndOriginalSharesGranted, Is.EqualTo(expectedSharesGrantedString));
+            Assert.That(grantDetailsPage.SharesGrantedAndOriginalSharesGrantedAsDecimals, Is.EqualTo(new[] { remainingSharesGranted, sharesGranted }));
 
             // Open the Grant List page and find the two grants
             GrantsList.Load();
@@ -607,8 +606,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantDetailsActions.Iso422Adjustment().ProcessAdjustment();
 
             // The new number of shares shoul be "0 / 112,255"
-            var expectedSharesGrantedString = "0 / " + sharesGranted2.ToString("N0", new CultureInfo("en-US"));
-            Assert.That(grantDetailsPage.SharesGrantedAndOriginalSharesGranted, Is.EqualTo(expectedSharesGrantedString));
+            Assert.That(grantDetailsPage.SharesGrantedAndOriginalSharesGrantedAsDecimals, Is.EqualTo(new[] { 0, sharesGranted2 }));
 
             // Grant should save without error
             var newGrantNumber = GetNextName();

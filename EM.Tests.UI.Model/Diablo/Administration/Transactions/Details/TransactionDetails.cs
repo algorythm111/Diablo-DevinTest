@@ -647,17 +647,15 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
             securityIssuanceRecordRecords.Select(e => new SecurityIssuanceRecord(e)).ToList().AsReadOnly();
 
         public string SharesWithheldForTaxes => sharesWithheldforTaxes.Value();
-        public int SharesWithheldForTaxesAsInt => int.Parse(SharesWithheldForTaxes);
+        public decimal SharesWithheldForTaxesAsDecimal => decimal.Parse(SharesWithheldForTaxes, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint);
 
         public string SharesWithheld => sharesWithHeld.Value();
         public decimal SharesWithheldAsDecimal => decimal.Parse(SharesWithheld);
 
         public string SharesWithheldFmvOverride => sharesWithheldFmvOverride.Value();
-        public int SharesWithheldFmvOverrideAsInt => int.Parse(SharesWithheldFmvOverride);
+        public decimal SharesWithheldFmvOverrideAsDecimal => decimal.Parse(SharesWithheldFmvOverride, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint);
 
         public string NetSharesIssued => netSharesIssued.Value();
-        [Obsolete]
-        public int NetSharesIssuedAsInt => int.Parse(NetSharesIssued);
         public decimal NetSharesIssuedAsDecimal => decimal.Parse(NetSharesIssued, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint);
 
         public string PerformanceFactor => performanceFactor.Value();

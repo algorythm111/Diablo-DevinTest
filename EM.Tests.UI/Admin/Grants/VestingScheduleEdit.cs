@@ -118,7 +118,7 @@ namespace EM.Tests.UI.Admin.Grants
                 return;
             }
 
-            var shares = modal.SharesAsInt;
+            var shares = (int)modal.SharesAsDecimal;
             var shares0 = shares / 3;
             var shares1 = shares / 3;
             var vestingStartDate = modal.VestingStartDateAsDateTime;
@@ -164,7 +164,7 @@ namespace EM.Tests.UI.Admin.Grants
             page.Load();
             var modal = VestingScheduleMaintenanceActions.ModifyVestingSchedule();
 
-            var shares = modal.SharesAsInt;
+            var shares = modal.SharesAsDecimal;
             var shares0 = shares / 2;
             var vestingStartDate = modal.VestingStartDateAsDateTime;
             var vestDate0 = vestingStartDate.AddMonths(1);
@@ -254,8 +254,8 @@ namespace EM.Tests.UI.Admin.Grants
             awardVestingSchedulePage.Load();
             var vestingSegments = awardVestingSchedulePage.GetSegments();
             Assert.That(vestingSegments.Count, Is.EqualTo(4));
-            Assert.That(vestingSegments[2].SharesInt, Is.EqualTo(newShares3));
-            Assert.That(vestingSegments[3].SharesInt, Is.EqualTo(newShares4));
+            Assert.That(vestingSegments[2].SharesAsDecimal, Is.EqualTo(newShares3));
+            Assert.That(vestingSegments[3].SharesAsDecimal, Is.EqualTo(newShares4));
             Assert.That(vestingSegments[2].Date, Is.EqualTo(newVestDate3));
             Assert.That(vestingSegments[3].Date, Is.EqualTo(newVestDate4));
         }

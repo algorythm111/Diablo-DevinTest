@@ -132,7 +132,7 @@ namespace EM.Tests.UI.Admin.Transactions
                     Assert.That(transactionDetails.SharesToDistributeAsDecimal, Is.EqualTo(82));
                     break;
                 case TransactionDetails.TransactionDetailsType.RSEvent:
-                    Assert.That(transactionDetails.SharesWithheldForTaxesAsInt, Is.EqualTo(20));
+                    Assert.That(transactionDetails.SharesWithheldForTaxesAsDecimal, Is.EqualTo(20));
                     break;
                 case TransactionDetails.TransactionDetailsType.PerformanceEvent:
                     Assert.That(transactionDetails.SharesWithheldAsDecimal, Is.EqualTo(20));

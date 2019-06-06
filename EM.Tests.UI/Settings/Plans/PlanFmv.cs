@@ -282,7 +282,7 @@ namespace EM.Tests.UI.Settings.Plans
             ProcessRsEventsPage.Reload();
             var list = ProcessRsEventsPage.Process(award.AwardNumber, RsEventTypes.VestWithRelease);
             var transaction = list.OpenTransaction(award.AwardNumber);
-            Assert.That(transaction.SharesWithheldFmvOverrideAsInt, Is.EqualTo(GetExpectedPriceForMondayTransaction(priceDay, exchangeClosedRule, fmvBasis)));
+            Assert.That(transaction.SharesWithheldFmvOverrideAsDecimal, Is.EqualTo(GetExpectedPriceForMondayTransaction(priceDay, exchangeClosedRule, fmvBasis)));
         }
 
         [Priority(2)]

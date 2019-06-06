@@ -690,7 +690,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.FullRSTax);
             var taxesDue = transactionPage.TotalTaxesDueAsDecimal;
             Assert.That(transactionPage.VestedReleasedAsDecimal, Is.EqualTo(expectedEventShares));
-            Assert.That(transactionPage.NetSharesIssuedAsInt, Is.LessThan(expectedEventShares));
+            Assert.That(transactionPage.NetSharesIssuedAsDecimal, Is.LessThan(expectedEventShares));
             Assert.That(taxesDue, Is.Positive);
             Assert.That(transactionPage.SharesWithheldAsDecimal, Is.Positive);
             Assert.That(transactionPage.SharesWithheldAsDecimal, Is.EqualTo(taxesDue / transactionPage.FmvOnEventDateAsDecimal).Within(1));

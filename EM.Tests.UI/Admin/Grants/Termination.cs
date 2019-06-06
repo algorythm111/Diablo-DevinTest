@@ -119,8 +119,8 @@ namespace EM.Tests.UI.Admin.Grants
 
             profile = grant.Open();
             Assert.That(profile.GrantNumber, Is.EqualTo(grantNumber));
-            var expectedCanceled = (termAction == TerminationAction.Forfeit) ? profile.SharesGranted : "0";
-            Assert.That(profile.CancelledShares, Is.EqualTo(expectedCanceled));
+            var expectedCanceled = termAction == TerminationAction.Forfeit ? profile.SharesGrantedAsDecimal : 0;
+            Assert.That(profile.CancelledSharesAsDecimal, Is.EqualTo(expectedCanceled));
 
             if (grantType.IsBankingModel())
             {
@@ -436,7 +436,7 @@ namespace EM.Tests.UI.Admin.Grants
                 }
 
                 Assert.That(transactionDetailsPage.VestedReleasedAsDecimal, Is.EqualTo(expectedSharesReleased));
-                Assert.That(transactionDetailsPage.NetSharesIssuedAsInt, Is.EqualTo(expectedSharesReleased));
+                Assert.That(transactionDetailsPage.NetSharesIssuedAsDecimal, Is.EqualTo(expectedSharesReleased));
             }
 
             // Find the security transactions

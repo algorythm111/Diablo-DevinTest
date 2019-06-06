@@ -54,8 +54,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public string IdNumber => idnumber.Value();
         public string Shares => sharesgranted.Value();
 
-        [Obsolete]
-        public int SharesAsInt => int.Parse(Shares);
         public decimal SharesAsDecimal => decimal.Parse(Shares);
         public string VestingStartDate => vestingstartdate.Value();
         public DateTime VestingStartDateAsDateTime => DiabloHelper.ParseDate(VestingStartDate);
@@ -135,9 +133,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 
             public string SegmentNumber => segmentNumber.Value();
             public string Shares => shares.Value();
-
-            [Obsolete]
-            public int SharesAsInt => int.Parse(Shares);
             public decimal SharesAsDecimal => decimal.Parse(Shares);
             public string Date => date.Value();
             public DateTime VestDateAsDateTime => DiabloHelper.ParseDate(Date);

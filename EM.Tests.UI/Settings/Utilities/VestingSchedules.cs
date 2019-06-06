@@ -93,11 +93,11 @@ namespace EM.Tests.UI.Settings.Utilities
             var schedule = GrantDetailsTabBar.OpenVestingSchedule();
             var segments = schedule.GetSegments();
             var asOfDate = schedule.AsOfDate;
-            var actualTotalShares = 0;
+            var actualTotalShares = 0m;
             for (int i = 0; i < segments.Count; i++)
             {
                 var segment = segments[i];
-                actualTotalShares += segment.SharesInt;
+                actualTotalShares += segment.SharesAsDecimal;
 
                 var expectedDate = GetVestDateForSegment(asOfDate, number, unit, frequency, segment.SegmentNumberAsInt);
                 Assert.That(segment.Date, Is.EqualTo(expectedDate));
