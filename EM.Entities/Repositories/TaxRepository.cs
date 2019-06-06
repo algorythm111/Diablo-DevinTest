@@ -425,7 +425,7 @@ namespace EM.Entities.Repositories
                         TaxAmount =
                             OracleFunctions.F_EMS_TRANSACTION_TAX_AMOUNT(x.RSTAXABLEEVENTID,
                                 x.RSTAXEVENTTYPECODE == "83b"
-                                    ? "FullRSTax"
+                                    ? "83bElection"
                                     : x.RSTAXEVENTTYPECODE == "NV"
                                         ? "FullRSTax"
                                         : x.RSTAXEVENTTYPECODE == "DV"
