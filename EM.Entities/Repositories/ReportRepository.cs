@@ -3436,6 +3436,8 @@ namespace EM.Entities.Repositories
                     {
                         //dataTable = SimpleSafeLoad(reader, result);
                         ds = SafeLoad(reader, result);
+                        //UpdateColumnPrecisionLength(ds, result);
+
                     }
                     var reportId = result.Report.GUID.ToString();
                     var errors = context.EMS_REPORT_ERROR_LOGS.Where(x => x.REPORTID == reportId).ToList();
@@ -4542,6 +4544,35 @@ namespace EM.Entities.Repositories
             return ds;
         }
 
+
+        //private void UpdateColumnPrecisionLength(DataSet ds, ReportResult result)
+        //{
+        //    Dictionary<String, String> precisionCol = result.ColumnInformation
+        //                .Where(x => x.AutoAdjustDecimalPlaces == "Y")
+        //                .ToSafeDictionary(x => x.SqlColumnName.ToLower(), x => x.ColumnTypeCode, x => x.SqlColumnName != null);
+
+        //    int maxPrecision = 0;
+
+        //    foreach (KeyValuePair<string, string> kvp in precisionCol)
+        //    {
+        //        foreach (DataTable t in ds.Tables)
+        //        {
+        //            foreach (DataRow dr in t.Rows)
+        //            {
+        //                string numericValue = dr[kvp.Key].ToString();
+        //                int precisionCount = numericValue.Substring(numericValue.IndexOf(".") + 1).Length;
+        //                maxPrecision = (precisionCount > maxPrecision ? precisionCount : maxPrecision);
+        //            }
+        //        }
+
+        //        //string colTypeCode = result.ColumnInformation.Where(x => x.SqlColumnName == kvp.Key).Select(x => x.ColumnTypeCode).FirstOrDefault();
+        //        //int colPrecision = colTypeCode.Substring(3).ToInt();
+        //        ReportColumnInformation rci = result.ColumnInformation.Where(x => x.SqlColumnName == kvp.Key).FirstOrDefault();
+        //        rci.ColumnTypeCode = "dec" + maxPrecision.ToString();
+        //    }
+
+
+        //}
 
         /// <summary>
         /// DEPRECATED AS THE GROUPING WILL BE DONE ON THE UI
@@ -5709,15 +5740,15 @@ namespace EM.Entities.Repositories
                     partInfoRow.Append(delimiter);
                     partInfoRow.Append(StringToFileCell(participantRow.Field<string>("addressline4"), delimiter));
                     partInfoRow.Append(delimiter);
-                    partInfoRow.Append(participantRow.Field<string>("city"));
+                    partInfoRow.Append(StringToFileCell(participantRow.Field<string>("city"), delimiter));
                     partInfoRow.Append(delimiter);
-                    partInfoRow.Append(participantRow.Field<string>("districtorregion"));
+                    partInfoRow.Append(StringToFileCell(participantRow.Field<string>("districtorregion"), delimiter));
                     partInfoRow.Append(delimiter);
-                    partInfoRow.Append(participantRow.Field<string>("stateorprovincecode"));
+                    partInfoRow.Append(StringToFileCell(participantRow.Field<string>("stateorprovincecode"), delimiter));
                     partInfoRow.Append(delimiter);
-                    partInfoRow.Append(participantRow.Field<string>("postalcode"));
+                    partInfoRow.Append(StringToFileCell(participantRow.Field<string>("postalcode"), delimiter));
                     partInfoRow.Append(delimiter);
-                    partInfoRow.Append(participantRow.Field<string>("countrycode"));
+                    partInfoRow.Append(StringToFileCell(participantRow.Field<string>("countrycode"), delimiter));
                     partInfoRow.Append(delimiter);
                     partInfoRow.Append(StringToFileCell(participantRow.Field<string>("equityholdercode"), delimiter));
                     partInfoRow.Append(delimiter);
