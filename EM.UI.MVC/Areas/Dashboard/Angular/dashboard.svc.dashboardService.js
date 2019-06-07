@@ -6,8 +6,15 @@
     function svcFn(dashboardGatewaySvc, $localStorage) {
         var me = this;
         me.gateway = dashboardGatewaySvc;
+        
+        // in some SSO cases, the $localStorage.userProfileLocal is not available when the dashboard loads.  In that case, set the SharePrecision to 0.
+        try {
+            me.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
+        }
+        catch (err) {
+            me.sharePrecision = 0;
+        }
 
-        me.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
         me.formatShareNumber = function () {
             return 'formatNumberLocale:' + me.sharePrecision;
         }
