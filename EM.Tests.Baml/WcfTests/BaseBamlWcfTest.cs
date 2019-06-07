@@ -20,7 +20,7 @@ namespace EM.Tests.Baml.WcfTests
         protected const string PlanName = "Primary ESPP Plan";
 
         protected string ClientCompanyId;
-        protected ESPPPlan plan;
+        protected ESPPPlan PrimaryEsppPlan { get; private set; }
 
         protected RetrieveMerrillInfoClient bamlClient;
 
@@ -38,7 +38,7 @@ namespace EM.Tests.Baml.WcfTests
             ClientCompanyId = company.ClientCompanyId;
 
             var planId = EsppApiClient.GetEsppPlanList().Single(x => x.PlanName == PlanName).Id;
-            plan = EsppApiClient.GetEsppPlan(planId);
+            PrimaryEsppPlan = EsppApiClient.GetEsppPlan(planId);
         }
 
         protected int NumericPortion(string s) => int.Parse(string.Join("", s.Where(char.IsDigit)));

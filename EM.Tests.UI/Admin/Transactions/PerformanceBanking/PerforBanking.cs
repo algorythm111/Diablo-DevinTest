@@ -1580,7 +1580,7 @@ namespace EM.Tests.UI.Admin.Transactions
         [TestCase(131)]
         public void PnqVestingFractionalShares(decimal performanceFactor)
         {
-            var sharesGranted = StaticRandom.GetDecimal(100, 200);
+            var sharesGranted = Math.Round(StaticRandom.GetDecimal(100, 200), 8, MidpointRounding.AwayFromZero);
             var expectedSharesEarned = sharesGranted * performanceFactor / 100;
             var expectedIncrementalShares = performanceFactor < 100 ? 0 : expectedSharesEarned - sharesGranted;
             var expectedCancelledShares = performanceFactor > 100 ? 0 : sharesGranted - expectedSharesEarned;

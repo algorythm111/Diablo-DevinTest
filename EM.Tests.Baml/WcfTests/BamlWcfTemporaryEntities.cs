@@ -438,7 +438,7 @@ namespace EM.Tests.Baml.WcfTests
             contribution.Id = EsppTestTemporaryEntities.CreateContribution(offeringPeriod.Id, purchasePeriod.Id, contribution);
 
             // Process Purchase
-            var purchase = EsppTestTemporaryEntities.CreatePurchase(plan.Id, offeringPeriod.Id, purchasePeriod.Id, purchasePeriod.PurchaseDate.Value, 5, false).Single();
+            var purchase = EsppTestTemporaryEntities.CreatePurchase(PrimaryEsppPlan.Id, offeringPeriod.Id, purchasePeriod.Id, purchasePeriod.PurchaseDate.Value, 5, false).Single();
 
             string RequestId = StaticRandom.GetString();
             DateTime DateFrom = new DateTime(2010, 1, 1);
@@ -454,7 +454,7 @@ namespace EM.Tests.Baml.WcfTests
             DateTime TimeStart;
             int result = bamlClient.GetPurchaseActivity(
                        Channel,
-                       plan.ClientPlanID,
+                       PrimaryEsppPlan.ClientPlanID,
                        ClientCompanyId,
                        DateFrom,
                        DateTo,
@@ -473,7 +473,7 @@ namespace EM.Tests.Baml.WcfTests
             Assert.That(result, Is.Zero, ErrorDescription);
             Assert.That(SystemError, Is.False, ErrorDescription);
             Assert.That(PurchaseActivityAwards, Has.One.Items);
-            Assert.That(PurchaseActivityAwards.Single().ClassCode, Is.EqualTo(plan.ClientPlanID));
+            Assert.That(PurchaseActivityAwards.Single().ClassCode, Is.EqualTo(PrimaryEsppPlan.ClientPlanID));
             Assert.That(PurchaseActivityAwards.Single().TransactionType, Is.EqualTo("Purchase"));
             Assert.That(PurchaseActivityAwards.Single().SharePrice, Is.EqualTo(purchase.PurchasePrice));
             Assert.That(PurchaseActivityAwards.Single().Amount, Is.EqualTo(contribution.Amount));
@@ -499,7 +499,7 @@ namespace EM.Tests.Baml.WcfTests
             contribution.Id = EsppTestTemporaryEntities.CreateContribution(offeringPeriod.Id, purchasePeriod.Id, contribution);
 
             // Process Purchase
-            var purchase = EsppTestTemporaryEntities.CreatePurchase(plan.Id, offeringPeriod.Id, purchasePeriod.Id, purchasePeriod.PurchaseDate.Value, 5, false).Single();
+            var purchase = EsppTestTemporaryEntities.CreatePurchase(PrimaryEsppPlan.Id, offeringPeriod.Id, purchasePeriod.Id, purchasePeriod.PurchaseDate.Value, 5, false).Single();
 
             // Create Disposition
             var disposition = EsppFactory.CreateDisposition(equityHolder, 8, 15);
@@ -627,7 +627,7 @@ namespace EM.Tests.Baml.WcfTests
             contribution.Id = EsppTestTemporaryEntities.CreateContribution(offeringPeriod.Id, purchasePeriod.Id, contribution);
 
             // Process Purchase
-            var purchase = EsppTestTemporaryEntities.CreatePurchase(plan.Id, offeringPeriod.Id, purchasePeriod.Id, purchasePeriod.PurchaseDate.Value, 5, false).Single();
+            var purchase = EsppTestTemporaryEntities.CreatePurchase(PrimaryEsppPlan.Id, offeringPeriod.Id, purchasePeriod.Id, purchasePeriod.PurchaseDate.Value, 5, false).Single();
 
             // Create Disposition
             var disposition = EsppFactory.CreateDisposition(equityHolder, 8, 15);
@@ -658,7 +658,7 @@ namespace EM.Tests.Baml.WcfTests
 
         private ESPPOfferingPeriod CreateTemporaryPastOfferingPeriod()
         {
-            var offeringPeriod = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
+            var offeringPeriod = EsppFactory.CreateOfferingPeriod(PrimaryEsppPlan, GetNextName());
             offeringPeriod.OfferingPeriodNumber = StaticRandom.GetLowercaseLatinLetters(6) + StaticRandom.GetInt(10000, 100000);
             offeringPeriod.UseCertentForEligibility = false;
             offeringPeriod.RollForwardEnrollments = "N";
@@ -674,7 +674,7 @@ namespace EM.Tests.Baml.WcfTests
 
         private ESPPOfferingPeriod CreateTemporaryActiveOfferingPeriod()
         {
-            var offeringPeriod = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
+            var offeringPeriod = EsppFactory.CreateOfferingPeriod(PrimaryEsppPlan, GetNextName());
             offeringPeriod.OfferingPeriodNumber = StaticRandom.GetLowercaseLatinLetters(6) + StaticRandom.GetInt(100000, 1000000);
             offeringPeriod.UseCertentForEligibility = false;
             offeringPeriod.OfferingPeriodUnits = "M";

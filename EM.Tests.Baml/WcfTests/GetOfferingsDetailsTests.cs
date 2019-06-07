@@ -176,7 +176,7 @@ namespace EM.Tests.Baml.WcfTests
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create OfferingPeriod
-            var offeringPeriod = EsppFactory.CreateOfferingPeriod(plan, StaticRandom.GetLowercaseLatinLetters(6) + offeringPeriodNumber);
+            var offeringPeriod = EsppFactory.CreateOfferingPeriod(PrimaryEsppPlan, StaticRandom.GetLowercaseLatinLetters(6) + offeringPeriodNumber);
             offeringPeriod.BeginDate = offeringPeriodBeginDate;
             offeringPeriod.EndDate = offeringPeriodEndDate;
             offeringPeriod.UseCertentForEligibility = false;
@@ -229,8 +229,12 @@ namespace EM.Tests.Baml.WcfTests
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
+            // Create a plan
+            //var plan = EsppFactory.CreateEsppPlan(SecurityId, GetNextName());
+            //plan.Id = EsppTestTemporaryEntities.CreateEsppPlan(plan);
+
             // Create Offering Period 1
-            var offeringPeriod1 = EsppFactory.CreateOfferingPeriod(plan, StaticRandom.GetLowercaseLatinLetters(6) + offeringPeriodNumber1);
+            var offeringPeriod1 = EsppFactory.CreateOfferingPeriod(PrimaryEsppPlan, StaticRandom.GetLowercaseLatinLetters(6) + offeringPeriodNumber1);
             offeringPeriod1.BeginDate = offeringPeriodBeginDate1;
             offeringPeriod1.EndDate = offeringPeriodEndDate1;
             offeringPeriod1.UseCertentForEligibility = false;
@@ -244,7 +248,7 @@ namespace EM.Tests.Baml.WcfTests
             enrollmentPeriod1.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod1.Id, enrollmentPeriod1);
 
             // Create Offering Period 2
-            var offeringPeriod2 = EsppFactory.CreateOfferingPeriod(plan, StaticRandom.GetLowercaseLatinLetters(6) + offeringPeriodNumber2);
+            var offeringPeriod2 = EsppFactory.CreateOfferingPeriod(PrimaryEsppPlan, StaticRandom.GetLowercaseLatinLetters(6) + offeringPeriodNumber2);
             offeringPeriod2.BeginDate = offeringPeriodBeginDate2;
             offeringPeriod2.EndDate = offeringPeriodEndDate2;
             offeringPeriod2.UseCertentForEligibility = false;
