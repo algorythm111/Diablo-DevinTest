@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.ESPP
         public int? EquityHolderId { get; set; }
         public List<ESPPEquityholderPayrollDataShallow> EquityHolderPayrollData { get; set; }
         public List<ESPPOfferingPeriodShallow> OfferingPeriods { get; set; }
-        public List<ESPPPayrollElectionHistoryShallow> PayrollElectionHistory { get; set; }
+        public List<ESPPPayrollElectionShallow> PayrollElections { get; set; }
         public List<ESPPPlanShallow> Plans { get; set; }
         public List<ESPPPurchasePeriodShallow> PurchasePeriods { get; set; }
         public List<ESPPPurchaseShallow> Purchases { get; set; }
@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.ESPP
             EquityHolderId = null;
             EquityHolderPayrollData = new List<ESPPEquityholderPayrollDataShallow>();
             OfferingPeriods = new List<ESPPOfferingPeriodShallow>();
-            PayrollElectionHistory = new List<ESPPPayrollElectionHistoryShallow>();
+            PayrollElections = new List<ESPPPayrollElectionShallow>();
             Plans = new List<ESPPPlanShallow>();
             PurchasePeriods = new List<ESPPPurchasePeriodShallow>();
             Purchases = new List<ESPPPurchaseShallow>();

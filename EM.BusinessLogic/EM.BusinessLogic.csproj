@@ -255,9 +255,7 @@
     <Compile Include="ESPP\ESPPEligibilityRaw.cs" />
     <Compile Include="ESPPProvider\ESPPProvider.cs" />
     <Compile Include="ESPP\ESPPEnrollmentList.cs" />
-    <Compile Include="ESPP\ESPPPayrollElectionHistoryRaw.cs" />
     <Compile Include="ESPP\ESPPPayrollElectionRaw.cs" />
-    <Compile Include="ESPP\ESPPPayrollElectionHistoryShallow.cs" />
     <Compile Include="ESPP\ESPPPayrollElectionShallow.cs" />
     <Compile Include="ESPP\ESPPEmployeeTransactionRaw.cs" />
     <Compile Include="ESPP\ESPPEmployeeTransactionShallow.cs" />

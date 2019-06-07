@@ -40,10 +40,16 @@ namespace EM.Entities.Repositories
             {
                 payrollElection = new ESPPPayrollElectionShallow();
                 payrollElection.AsOfDate = entity.ASOFDATE;
+                payrollElection.CorrelationId = entity.CORRELATIONID?.ToInt();
                 payrollElection.ElectionAmount = entity.ELECTIONAMT;
+                payrollElection.ElectionType = entity.ELECTIONTYPE;
                 payrollElection.EnrollmentId = entity.ENROLLMENTID.ToInt();
+                payrollElection.EnrollmentPeriodId = entity.ENROLLMENTPERIODID?.ToInt();
+                payrollElection.ElectionType = null; //Field does not exist in the espp_payroll_election table
                 payrollElection.EquityHolderId = entity.EQUITYHOLDERID.ToInt();
                 payrollElection.EsppPlanId = entity.ESPPPLANID.ToInt();
+                payrollElection.IsDeleted = false; //Deleted records do not exist in the espp_payroll_election table
+                payrollElection.LastModDateTime = entity.LASTMODDATETIME;
                 payrollElection.Modification = string.IsNullOrWhiteSpace(entity.MODIFICATION) ? false : entity.MODIFICATION.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
                 payrollElection.PercentOrDollar = translator.TranslateElectionContributionMethod(entity.PERCENTORDOLLAR??string.Empty);
                 payrollElection.Refund = string.IsNullOrWhiteSpace(entity.REFUND)? false : entity.REFUND.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
@@ -58,7 +64,7 @@ namespace EM.Entities.Repositories
             return payrollElections;
         }
 
-        public List<ESPPPayrollElectionHistoryShallow> GetESPPPayrollElectionHistory(int companyId, int equityHolderId)
+        public List<ESPPPayrollElectionShallow> GetESPPPayrollElectionHistory(int companyId, int equityHolderId, bool includeDeleted)
         {
             var begin = DateTime.Now;
             if (companyId <= 0)
@@ -69,34 +75,42 @@ namespace EM.Entities.Repositories
             {
                 throw new ArgumentOutOfRangeException(nameof(equityHolderId), "Argument must be greater than zero.");
             }
-            var entities = context.Database.SqlQuery<ESPPPayrollElectionHistoryRaw>(
+            var entities = context.Database.SqlQuery<ESPPPayrollElectionRaw>(
                 @"begin pkg_espp_payrollelection_hist.sp_get_by_equityholder(in_companyid => :COMPANYID, in_equityholderid => :EQUITYHOLDERID, out_recordset => :RECORDSET); end;",
                 new object[] {
                     new OracleParameter("COMPANYID", companyId),
                     new OracleParameter("EQUITYHOLDERID", equityHolderId),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
-            var payrollElections = new List<ESPPPayrollElectionHistoryShallow>();
-            ESPPPayrollElectionHistoryShallow payrollElection;
+            var payrollElections = new List<ESPPPayrollElectionShallow>();
+            ESPPPayrollElectionShallow payrollElection;
             var translator = new ESPPEnumTranslator();
+            bool deleted;
             foreach (var entity in entities)
             {
-                payrollElection = new ESPPPayrollElectionHistoryShallow();
-                payrollElection.AsOfDate = entity.ASOFDATE;
-                payrollElection.CorrelationId = entity.CORRELATIONID?.ToInt();
-                payrollElection.ElectionAmount = entity.ELECTIONAMT;
-                payrollElection.EnrollmentId = entity.ENROLLMENTID.ToInt();
-                payrollElection.EnrollmentType = entity.ENROLLMENTTYPE;
-                payrollElection.EquityHolderId = entity.EQUITYHOLDERID.ToInt();
-                payrollElection.EsppPlanId = entity.ESPPPLANID.ToInt();
-                payrollElection.LastModDateTime = entity.LASTMODDATETIME;
-                payrollElection.Modification = string.IsNullOrWhiteSpace(entity.MODIFICATION) ? false : entity.MODIFICATION.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
-                payrollElection.PercentOrDollar = translator.TranslateElectionContributionMethod(entity.PERCENTORDOLLAR ?? string.Empty);
-                payrollElection.Refund = string.IsNullOrWhiteSpace(entity.REFUND) ? false : entity.REFUND.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
-                payrollElection.RefundTransactionId = entity.REFUNDTXNID?.ToInt();
-                payrollElection.Suspend = string.IsNullOrWhiteSpace(entity.SUSPEND) ? false : entity.SUSPEND.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
-                payrollElection.SystmeEntrySource = translator.TranslateElectionSource(entity.SYSENTRYSOURCE ?? string.Empty);
-                payrollElection.Withdraw = string.IsNullOrWhiteSpace(entity.WITHDRAW) ? false : entity.WITHDRAW.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
-                payrollElections.Add(payrollElection);
+                deleted = string.IsNullOrWhiteSpace(entity.ISDELETED) ? false : entity.ISDELETED.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
+                if (includeDeleted || !deleted)
+                {
+                    payrollElection = new ESPPPayrollElectionShallow();
+                    payrollElection.AsOfDate = entity.ASOFDATE;
+                    payrollElection.CorrelationId = entity.CORRELATIONID?.ToInt();
+                    payrollElection.ElectionAmount = entity.ELECTIONAMT;
+                    payrollElection.ElectionType = entity.ELECTIONTYPE;
+                    payrollElection.EnrollmentId = entity.ENROLLMENTID.ToInt();
+                    payrollElection.EnrollmentPeriodId = entity.ENROLLMENTPERIODID?.ToInt();
+                    payrollElection.EnrollmentType = entity.ENROLLMENTTYPE;
+                    payrollElection.EquityHolderId = entity.EQUITYHOLDERID.ToInt();
+                    payrollElection.EsppPlanId = entity.ESPPPLANID.ToInt();
+                    payrollElection.IsDeleted = deleted;
+                    payrollElection.LastModDateTime = entity.LASTMODDATETIME;
+                    payrollElection.Modification = string.IsNullOrWhiteSpace(entity.MODIFICATION) ? false : entity.MODIFICATION.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
+                    payrollElection.PercentOrDollar = translator.TranslateElectionContributionMethod(entity.PERCENTORDOLLAR ?? string.Empty);
+                    payrollElection.Refund = string.IsNullOrWhiteSpace(entity.REFUND) ? false : entity.REFUND.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
+                    payrollElection.RefundTransactionId = entity.REFUNDTXNID?.ToInt();
+                    payrollElection.Suspend = string.IsNullOrWhiteSpace(entity.SUSPEND) ? false : entity.SUSPEND.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
+                    payrollElection.SystmeEntrySource = translator.TranslateElectionSource(entity.SYSENTRYSOURCE ?? string.Empty);
+                    payrollElection.Withdraw = string.IsNullOrWhiteSpace(entity.WITHDRAW) ? false : entity.WITHDRAW.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
+                    payrollElections.Add(payrollElection);
+                }
             }
             if (Log.IsDebugEnabled) Log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds, Record Count: {2}",
                 System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, payrollElections.Count);

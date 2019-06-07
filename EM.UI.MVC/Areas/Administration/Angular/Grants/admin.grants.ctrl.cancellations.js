@@ -45,7 +45,7 @@
         me.createNewCancellation = function () {
             uiAlertsService.clearAlerts();
 
-            if (['unknown'].indexOf(me.baseType()) > -1) {
+            if (['option', 'unknown'].indexOf(me.baseType()) > -1) {
                 var modalInstance = $uibModal.open({
                     templateUrl:
                         "/em/Areas/Administration/Angular/Grants/admin.grants.tmpl.createGrantCancellation.html",
@@ -134,9 +134,13 @@
                             }).length >
                             0;
                     });
-                } else if (me.baseType() === 'performance' || (me.baseType() === 'option' && me.grantService.grant.awardType === 'PNQ')) {
+                    //commented to disable partial cancellation for options
+                    //} else if (me.baseType() === 'performance' || (me.baseType() === 'option' && me.grantService.grant.awardType === 'PNQ')) {
+                } else if (me.baseType() === 'performance') {
                     var cycles;
-                    if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(me.grantService.grant.awardType) >= 0) {
+                    //commented to disable partial cancellation for options
+                    //if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(me.grantService.grant.awardType) >= 0) {
+                    if (['PSSB', 'PSUB', 'CPSUB'].indexOf(me.grantService.grant.awardType) >= 0) {
                         cycles = [];
                         me.grantService.grant.performanceCycleSegments.forEach(function(cycle) {
                             var segments = cycle.performanceMetricSegments.filter(function(seg) {

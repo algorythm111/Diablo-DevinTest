@@ -5,10 +5,16 @@ namespace EM.DTO.ESPP
     public class ESPPPayrollElectionShallowDTO
     {
         public DateTime AsOfDate { get; set; }
+        public int? CorrelationId { get; set; }
         public decimal? ElectionAmount { get; set; }
+        public string ElectionType { get; set; }
         public int EnrollmentId { get; set; }
+        public int? EnrollmentPeriodId { get; set; }
+        public string EnrollmentType { get; set; }
         public int EquityHolderId { get; set; }
         public int EsppPlanId { get; set; }
+        public bool IsDeleted { get; set; }
+        public DateTime LastModDateTime { get; set; }
         public bool Modification { get; set; }
         public string PercentOrDollar { get; set; }//enum
         public bool Refund { get; set; }

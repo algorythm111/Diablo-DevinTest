@@ -17,7 +17,7 @@ namespace EM.DTO.ESPP
         public List<EquityHolderShallowDTO> EquityHolders { get; set; }
         public List<ESPPEquityholderPayrollDataShallowDTO> EquityHolderPayrollData { get; set; }
         public List<ESPPOfferingPeriodShallowDTO> OfferingPeriods { get; set; }
-        public List<ESPPPayrollElectionHistoryShallowDTO> PayrollElectionHistory { get; set; }
+        public List<ESPPPayrollElectionShallowDTO> PayrollElections { get; set; }
         public List<ESPPPlanShallowDTO> Plans { get; set; }
         public List<ESPPPurchasePeriodShallowDTO> PurchasePeriods { get; set; }
         public List<ESPPPurchaseShallowDTO> Purchases { get; set; }

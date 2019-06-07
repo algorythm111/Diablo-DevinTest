@@ -2480,6 +2480,7 @@ namespace EM.Services.Controllers
         /// <param name="equityHolderCode"></param>
         /// <param name="byId"></param>
         /// <param name="includeCompanyExtended"></param>
+        /// <param name="includeDeletedPayrollElections"></param>
         /// <param name="includeDispositions"></param>
         /// <param name="includeEligibilities"></param>
         /// <param name="includeEmployeeEnrollments"></param>
@@ -2488,7 +2489,7 @@ namespace EM.Services.Controllers
         /// <param name="includeEquityHolderData"></param>
         /// <param name="includeEquityHolderPayrollData"></param>
         /// <param name="includeOfferingPeriods"></param>
-        /// <param name="includePayrollElectionHistory"></param>
+        /// <param name="includePayrollElections"></param>
         /// <param name="includePlans"></param>
         /// <param name="includePurchasePeriods"></param>
         /// <param name="includePurchases"></param>
@@ -2497,17 +2498,17 @@ namespace EM.Services.Controllers
         [Route("equityHolder/esppData")]
         [ResponseType(typeof(MetaData<ESPPDataDTO>))]
         public HttpResponseMessage EquityHolderEsppData([FromUri] string equityHolderCode, [FromUri] bool byId = false, [FromUri] bool includeCompanyExtended = false,
-            [FromUri] bool includeDispositions = false, [FromUri] bool includeEligibilities = false, [FromUri] bool includeEmployeeEnrollments = false,
+            [FromUri] bool includeDeletedPayrollElections = false, [FromUri] bool includeDispositions = false, [FromUri] bool includeEligibilities = false, [FromUri] bool includeEmployeeEnrollments = false,
             [FromUri] bool includeEmployeeTransactions = false, [FromUri] bool includeEnrollmentPeriods = false, [FromUri] bool includeEquityHolderData = false,
-            [FromUri] bool includeEquityHolderPayrollData = false, [FromUri] bool includeOfferingPeriods = false, [FromUri] bool includePayrollElectionHistory = false,
+            [FromUri] bool includeEquityHolderPayrollData = false, [FromUri] bool includeOfferingPeriods = false, [FromUri] bool includePayrollElections = false,
             [FromUri] bool includePlans = false, [FromUri] bool includePurchasePeriods = false, [FromUri] bool includePurchases = false)
         {
             var begin = DateTime.Now;
             var dto = Mapper.Map<ESPPDataDTO>(_esppRepository.GetEsppData(new ESPPDataParameters(SessionVars.CompanyID, equityHolderCode, _companyRepository, _equityHolderRepository,
                 _dispositionsRepository, _esppEligibilityRepository, _esppEmployeeTransactionRepository, _esppEnrollmentRepository, _esppEnrollmentPeriodRepository,
                 _esppEquityholderPayrollDataRepository, _esppOfferingPeriodsRepository, _esppPlansRepository, _esppPayrollElectionRepository, _esppPurchasePeriodRepository,
-                _esppPurchaseRepository, byId, includeCompanyExtended, includeDispositions, includeEligibilities, includeEmployeeEnrollments, includeEmployeeTransactions,
-                includeEnrollmentPeriods, includeEquityHolderData, includeEquityHolderPayrollData, includeOfferingPeriods, includePayrollElectionHistory, includePlans,
+                _esppPurchaseRepository, byId, includeCompanyExtended, includeDeletedPayrollElections, includeDispositions, includeEligibilities, includeEmployeeEnrollments, includeEmployeeTransactions,
+                includeEnrollmentPeriods, includeEquityHolderData, includeEquityHolderPayrollData, includeOfferingPeriods, includePayrollElections, includePlans,
                 includePurchasePeriods, includePurchases)));
             var response = Request.CreateResponseMessage(dto);
             if (log.IsDebugEnabled) log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds",

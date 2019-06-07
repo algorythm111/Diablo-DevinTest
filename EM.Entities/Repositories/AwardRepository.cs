@@ -3783,6 +3783,11 @@ namespace EM.Entities.Repositories
                 var currentCancelIds = model.Cancellations.Select(x => (decimal)x.Id).ToList();
                 if (currentCancelIds.Any())
                 {
+                    //remove these two statments when partial cancellation is true
+                    var deadCancels =
+                        context.EMS_OPTION_CANCELLATIONS.Where(
+                            x => !currentCancelIds.Contains(x.TRANSACTIONID) && x.GRANTID == model.Id);
+                    context.EMS_OPTION_CANCELLATIONS.RemoveRange(deadCancels);
                     var existingCancels =
                         context.EMS_OPTION_CANCELLATIONS.Where(
                             x => currentCancelIds.Contains(x.TRANSACTIONID) && x.GRANTID == model.Id).ToList();
@@ -3803,10 +3808,11 @@ namespace EM.Entities.Repositories
                     context.SaveChanges();
                 }
 
-                var deadCancels =
-                    context.EMS_OPTION_CANCELLATIONS.Where(
-                        x => !currentCancelIds.Contains(x.TRANSACTIONID) && x.GRANTID == model.Id).ToList();
-                context.EMS_OPTION_CANCELLATIONS.RemoveRange(deadCancels);
+                //uncomment these two for partia cancellations
+                //var deadCancels =
+                //    context.EMS_OPTION_CANCELLATIONS.Where(
+                //        x => !currentCancelIds.Contains(x.TRANSACTIONID) && x.GRANTID == model.Id).ToList();
+                //context.EMS_OPTION_CANCELLATIONS.RemoveRange(deadCancels);
 
                 // save overrides
                 if (!createNew)

@@ -535,7 +535,6 @@
     <Compile Include="ToDTO\ESPP\ToESPPOfferingPeriodPurchaseContributionsDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPOfferingPeriodShallowDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPParticipantPortalConfigDTOProfile.cs" />
-    <Compile Include="ToDTO\ESPP\ToESPPPayrollElectionHistoryShallowDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPPayrollElectionShallowDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPPlanDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPPlanFMVDefinitionDTOProfile.cs" />

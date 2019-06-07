@@ -131,7 +131,6 @@
     <Compile Include="ESPP\ESPPDispositionPurchaseLotDTO.cs" />
     <Compile Include="ESPP\ESPPEligibilityOptionsDTO.cs" />
     <Compile Include="ESPP\ESPPEnrollmentListDTO.cs" />
-    <Compile Include="ESPP\ESPPPayrollElectionHistoryShallowDTO.cs" />
     <Compile Include="ESPP\ESPPPayrollElectionShallowDTO.cs" />
     <Compile Include="ESPP\ESPPEligibilityShallowDTO.cs" />
     <Compile Include="ESPP\ESPPEmployeeTransactionShallowDTO.cs" />

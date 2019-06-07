@@ -2552,6 +2552,7 @@ namespace EM.Entities.Repositories
         {
             var awardTrans = new AwardEnumTranslator();
             var overrideType = awardTrans.TranslatePerfOverrideAcctEffectiveDateType(overrideAcctEffectiveDateType);
+            var awardType = awardTrans.TranslateAwardType(award.AwardType);
 
             DateTime? datePerformanceFactorApplied = overrideType == PerformanceOverrideAcctEffectiveDateType.VestingDate
                 ? award.VestDate
@@ -2560,13 +2561,26 @@ namespace EM.Entities.Repositories
                     : null;
             if (datePerformanceFactorApplied.HasValue)
             {
-                var awardEntity = context.EMS_RS_AWARDS.AsExpandable().Where(a => a.RSAWARDID == award.Id).FirstOrDefault();
+                if (awardType == AwardType.PNQ)
+                {
+                    var grantEntity = context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(a => a.GRANTID == award.Id).FirstOrDefault();
 
-                var segment = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(x =>
-                    x.BS__EMS_VESTING_SCHEDULE.VESTINGSCHEDULEID == awardEntity.VESTINGSCHEDULEID
-                    && x.VESTDATE == award.VestDate).OrderByDescending(x => x.ASOFDATE).FirstOrDefault();
+                    var segment = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(x =>
+                        x.BS__EMS_VESTING_SCHEDULE.VESTINGSCHEDULEID == grantEntity.VESTINGSCHEDULEID
+                        && x.VESTDATE == award.VestDate).OrderByDescending(x => x.ASOFDATE).FirstOrDefault();
 
-                segment.DATEPERFORMANCEFACTORAPPLIED = datePerformanceFactorApplied;
+                    segment.DATEPERFORMANCEFACTORAPPLIED = datePerformanceFactorApplied;
+                }
+                else
+                {
+                    var awardEntity = context.EMS_RS_AWARDS.AsExpandable().Where(a => a.RSAWARDID == award.Id).FirstOrDefault();
+
+                    var segment = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(x =>
+                        x.BS__EMS_VESTING_SCHEDULE.VESTINGSCHEDULEID == awardEntity.VESTINGSCHEDULEID
+                        && x.VESTDATE == award.VestDate).OrderByDescending(x => x.ASOFDATE).FirstOrDefault();
+
+                    segment.DATEPERFORMANCEFACTORAPPLIED = datePerformanceFactorApplied;
+                }
             }
         }
 

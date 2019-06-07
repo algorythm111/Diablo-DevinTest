@@ -147,7 +147,7 @@
                                     <div class="col-sm-1" ng-if="ctrl.baseType() ==='option'">
                                         <label class="form-label">TRANSACTION NUMBER</label>
                                     </div>
-                                    <div class="col-sm-1" ng-if="ctrl.baseType() ==='option'">
+                                    <div class="col-sm-2" ng-if="ctrl.baseType() ==='option'">
                                         <label class="form-label">CLIENT SEQ. NUMBER</label>
                                     </div>
                                     <div class="col-sm-2">
@@ -180,12 +180,12 @@
                                             <input type="text" class="form-control input-sm" ng-value="cancellation.vestDateForCancelledShares | date: 'MM/dd/yyyy'" disabled />
                                         </div>
                                     </div>
-                                    <div class="col-sm-1 no-padding-right" ng-if="ctrl.baseType() ==='option'">
+                                    <div class="col-sm-1" ng-if="ctrl.baseType() ==='option'">
                                         <div class="form form-group">
                                             <input type="number" class="form-control input-sm" ng-value="cancellation.transanctionNumber" disabled="disabled" />
                                         </div>
                                     </div>
-                                    <div class="col-sm-1 no-padding-right" ng-if="ctrl.baseType() ==='option'">
+                                    <div class="col-sm-2" ng-if="ctrl.baseType() ==='option'">
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm" ng-model="cancellation.clientSequenceNumber" maxlength="30" />
                                         </div>
@@ -220,7 +220,7 @@
                                             <date-picker-input input-name="effectiveDate" date-model="cancellation.effectiveDate"></date-picker-input>
                                         </div>
                                     </div>
-                                    <div class="col-sm-1">
+                                    <div class="col-sm-1" ng-if="ctrl.baseType() !== 'option'">
                                         <div class="form form-group">
                                             <button type="button" class="btn btn-primary" ng-disabled="cancellation.isEventTrue" ng-click="ctrl.deleteCancellation($index)">DELETE</button>
                                         </div>

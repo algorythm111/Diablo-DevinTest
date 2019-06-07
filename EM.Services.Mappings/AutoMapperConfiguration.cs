@@ -239,7 +239,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToESPPParticipantPortalConfigDTOProfile());
                 config.AddProfile(new ToESPPPayPeriodFrequencyEnumDTOProfile());
                 config.AddProfile(new ToESPPPayrollElectionShallowDTOProfile());
-                config.AddProfile(new ToESPPPayrollElectionHistoryShallowDTOProfile());
                 config.AddProfile(new ToESPPPlanAccountingEnumDTOProfile());
                 config.AddProfile(new ToESPPPlanBlackScholesCalcTypeEnumDTOProfile());
                 config.AddProfile(new ToESPPPlanDTOProfile());
