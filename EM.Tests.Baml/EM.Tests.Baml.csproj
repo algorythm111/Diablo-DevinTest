@@ -205,6 +205,9 @@
     </None>
     <None Include="RunSettings\engbamldev.chrome.runsettings" />
     <None Include="RunSettings\localwcf-engbamldev.chrome.runsettings" />
+    <None Include="RunSettings\qahfbaml.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="RunSettings\qaintmanbaml.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
