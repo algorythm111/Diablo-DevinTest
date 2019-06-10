@@ -9,6 +9,7 @@ using EM.Tests.Baml.RetrieveMerrillInfoReference;
 using EM.Tests.Core;
 using EM.Tests.Core.Configuration;
 using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 using NUnit.Framework;
 
 namespace EM.Tests.Baml.WcfTests
@@ -101,10 +102,11 @@ namespace EM.Tests.Baml.WcfTests
             var offerings = GetOfferingsDetailsDependingOnRollForwardSetting(
                 DateTime.Today.AddMonths(-2), DateTime.Today.AddMonths(1), offeringPeriodNumber1,
                 DateTime.Today.AddMonths(2), DateTime.Today.AddMonths(5), offeringPeriodNumber2,
-                DateTime.Today.AddMonths(2), DateTime.Today.AddMonths(5), true);
+                DateTime.Today.AddMonths(-1), DateTime.Today.AddMonths(3), true);
 
-            Assert.That(offerings.Select(a => a.AwardID), Does.Contain(offeringPeriodNumber1));
-            Assert.That(offerings.Select(a => a.AwardID), Does.Contain(offeringPeriodNumber2));
+            //Assert.That(offerings.Select(a => a.AwardID), Does.Contain(offeringPeriodNumber1));
+            //Assert.That(offerings.Select(a => a.AwardID), Does.Contain(offeringPeriodNumber2));
+            Assert.That(offerings.Select(a => a.AwardID), Is.SupersetOf(new[] { offeringPeriodNumber1, offeringPeriodNumber2 }));
         }
 
         [Test]
@@ -230,39 +232,48 @@ namespace EM.Tests.Baml.WcfTests
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create a plan
-            //var plan = EsppFactory.CreateEsppPlan(SecurityId, GetNextName());
-            //plan.Id = EsppTestTemporaryEntities.CreateEsppPlan(plan);
+            var plan = EsppFactory.CreateEsppPlan(SecurityId, GetNextName());
+            plan.Id = EsppTestTemporaryEntities.CreateEsppPlan(plan);
 
             // Create Offering Period 1
-            var offeringPeriod1 = EsppFactory.CreateOfferingPeriod(PrimaryEsppPlan, StaticRandom.GetLowercaseLatinLetters(6) + offeringPeriodNumber1);
+            var offeringPeriod1 = EsppFactory.CreateOfferingPeriod(plan, StaticRandom.GetLowercaseLatinLetters(6) + offeringPeriodNumber1);
             offeringPeriod1.BeginDate = offeringPeriodBeginDate1;
             offeringPeriod1.EndDate = offeringPeriodEndDate1;
             offeringPeriod1.UseCertentForEligibility = false;
             offeringPeriod1.RollForwardEnrollments = rollForwardEnrollments ? "Y" : "N";
-            offeringPeriod1.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod1);
+            offeringPeriod1.RollForwardOn = "E";
+            offeringPeriod1.Id = EsppApiClient.CreateOfferingPeriod(offeringPeriod1).CreatedId();
 
             // Create Enrollment Period 1
             var enrollmentPeriod1 = EsppFactory.CreateEnrollmentPeriod(offeringPeriod1, GetNextName());
             enrollmentPeriod1.BeginDate = offeringPeriodBeginDate1;
             enrollmentPeriod1.EndDate = offeringPeriodEndDate1;
-            enrollmentPeriod1.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod1.Id, enrollmentPeriod1);
+            enrollmentPeriod1.Id = EsppApiClient.CreateEnrollmentPeriod(offeringPeriod1.Id, enrollmentPeriod1).CreatedId();
 
             // Create Offering Period 2
-            var offeringPeriod2 = EsppFactory.CreateOfferingPeriod(PrimaryEsppPlan, StaticRandom.GetLowercaseLatinLetters(6) + offeringPeriodNumber2);
+            var offeringPeriod2 = EsppFactory.CreateOfferingPeriod(plan, StaticRandom.GetLowercaseLatinLetters(6) + offeringPeriodNumber2);
             offeringPeriod2.BeginDate = offeringPeriodBeginDate2;
             offeringPeriod2.EndDate = offeringPeriodEndDate2;
             offeringPeriod2.UseCertentForEligibility = false;
-            offeringPeriod2.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod2);
+            offeringPeriod2.Id = EsppApiClient.CreateOfferingPeriod(offeringPeriod2).CreatedId();
 
             // Create Enrollment Period 2
             var enrollmentPeriod2 = EsppFactory.CreateEnrollmentPeriod(offeringPeriod2, GetNextName());
             enrollmentPeriod2.BeginDate = enrollmentPeriodBeginDate2;
             enrollmentPeriod2.EndDate = enrollmentPeriodEndDate2;
-            enrollmentPeriod2.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod2.Id, enrollmentPeriod2);
+            enrollmentPeriod2.Id = EsppApiClient.CreateEnrollmentPeriod(offeringPeriod2.Id, enrollmentPeriod2).CreatedId();
 
             // Enroll the participant in the Offering Period 1
             var enrollment = EsppFactory.CreateEnrollment(offeringPeriod1, enrollmentPeriod1.Id, equityHolder);
-            enrollment.Id = EsppTestTemporaryEntities.CreateEnrollment(offeringPeriod1.Id, enrollment);
+            enrollment.Id = EsppApiClient.CreateEnrollment(offeringPeriod1.Id, enrollment).CreatedId();
+
+            // Process enrollment roll-forwarding
+            Db.Database.Database.ExecuteSqlCommand("BEGIN pkg_espp_offeringperiods.sp_espp_rfenroll_epbegin; END;");
+
+            // The roll-forwarded enrollment needs to be deleted before deleting the enrollment period
+            //EsppTestTemporaryEntities.QueueDisposal(
+            //    acl => acl.GetOfferingPeriodEnrollmentsList(offeringPeriod2.Id)
+            //    .ForEach(enr => acl.DeleteEnrollment(offeringPeriod2.Id, int.Parse(enr.Id))));
 
             string RequestId = StaticRandom.GetString();
             string ErrorDescription;
