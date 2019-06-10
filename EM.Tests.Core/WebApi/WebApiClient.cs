@@ -1333,10 +1333,23 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<ESPPOfferingPeriod, ESPPOfferingPeriodDTO>(HttpMethod.Get, path);
         }
 
+        public int? FindOfferingPeriodByNumber(string number)
+        {
+            var path = $"/EM/api/espp/offeringperiods";
+            var offeringPeriods = MakeApiCall<List<ESPPOfferingPeriodDTO>, List<ESPPOfferingPeriodDTO>>(HttpMethod.Get, path);
+            return offeringPeriods.FirstOrDefault(x => x.OfferingPeriodNumber == number)?.Id;
+        }
+
         public SaveResult CreateOfferingPeriod(ESPPOfferingPeriod model)
         {
             var path = "/em/api/espp/offeringperiods";
             return MakeApiCall<SaveResult, SaveResult, ESPPOfferingPeriod, ESPPOfferingPeriodDTO>(HttpMethod.Post, path, model);
+        }
+
+        public SaveResult UpdateOfferingPeriod(ESPPOfferingPeriod model)
+        {
+            var path = $"/em/api/espp/offeringperiods/{model.Id}";
+            return MakeApiCall<SaveResult, SaveResult, ESPPOfferingPeriod, ESPPOfferingPeriodDTO>(HttpMethod.Put, path, model);
         }
 
         public SaveResult DeleteOfferingPeriod(int offeringPeriodId)

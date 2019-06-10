@@ -42,6 +42,36 @@ namespace EM.Tests.UI.Api
         }
 
         [Test]
+        public void Api_EsppController_UpdateOfferingPeriod()
+        {
+            // Create Security (SOA)
+            var security = SecurityFactory.CreateSecurity(CompanyId, SecurityType.CommonStock);
+            security.SecurityName = GetNextName();
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            // Create ESPPPlan (ESPP Plan Admin)
+            var plan = EsppFactory.CreateEsppPlan(security.Id, GetNextName());
+            plan.Id = EsppTestTemporaryEntities.CreateEsppPlan(plan);
+
+            // Create OfferingPeriod (ESPP Plan Admin)
+            var offeringPeriod = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
+            offeringPeriod.ElectionSettings.AllowAmountBasedContributions = true;
+            offeringPeriod.ElectionSettings.MinimumAmountBasedContribution = 5;
+            offeringPeriod.ElectionSettings.MaximumAmountBasedContribution = 100;
+            offeringPeriod.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod);
+
+            // Change contribution limits and update the offering period
+            offeringPeriod.ElectionSettings.MinimumAmountBasedContribution = 222;
+            offeringPeriod.ElectionSettings.MaximumAmountBasedContribution = 333;
+            EsppApiClient.UpdateOfferingPeriod(offeringPeriod);
+
+            // Check that the offering period has been updated
+            var receivedOfferingPeriod = EsppApiClient.GetOfferingPeriod(offeringPeriod.Id);
+            Assert.That(receivedOfferingPeriod.ElectionSettings.MinimumAmountBasedContribution, Is.EqualTo(offeringPeriod.ElectionSettings.MinimumAmountBasedContribution));
+            Assert.That(receivedOfferingPeriod.ElectionSettings.MaximumAmountBasedContribution, Is.EqualTo(offeringPeriod.ElectionSettings.MaximumAmountBasedContribution));
+        }
+
+        [Test]
         public void Api_EsppController_CreateAndRemoveEsppEntities()
         {
             // Create Security (SOA)
