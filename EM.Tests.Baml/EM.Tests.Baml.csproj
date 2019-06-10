@@ -125,6 +125,8 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="WcfLoadTests\WcfLoadTestCalls.cs" />
     <Compile Include="WcfLoadTests\WcfLoadTestPlugin.cs" />
+    <Compile Include="WcfTests\AwardConfirmationTests.cs" />
+    <Compile Include="WcfTests\BamlWcfHelper.cs" />
     <Compile Include="WcfTests\BamlWcfMisc.cs" />
     <Compile Include="WcfTests\BamlWcfTemporaryEntities.cs" />
     <Compile Include="WcfTests\BaseBamlWcfTest.cs" />
@@ -243,6 +245,10 @@
     <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
       <Project>{EDCDF6A3-552E-4E42-9392-D9DD082FE6E6}</Project>
       <Name>EM.BusinessLogic</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.Entities\EM.Entities.csproj">
+      <Project>{8149EE10-AA21-4EDD-AB3A-B1FDD39304FC}</Project>
+      <Name>EM.Entities</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Tests.Core\EM.Tests.Core.csproj">
       <Project>{B16364D0-3BCB-448E-8C72-D76A6882A784}</Project>
