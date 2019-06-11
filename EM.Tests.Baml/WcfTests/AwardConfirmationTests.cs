@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.ESPP;
+using EM.BusinessLogic.ESPP.Enums;
 using EM.Tests.Core.Factory;
 using NUnit.Framework;
 using System;
@@ -250,6 +251,135 @@ namespace EM.Tests.Baml.WcfTests
 
             Assert.That(response.SystemError, Is.False);
             Assert.That(response.ErrorCode, Is.Zero, response.ErrorDescription);
+        }
+
+        [Test]
+        public void AwardConfirmationDuringEnrollmentPeriod()
+        {
+            const int percentage1 = 5;
+            const int percentage2 = 10;
+            const int percentage3 = 15;
+
+            offeringPeriod.ElectionSettings.AllowPercentBasedContributions = true;
+            offeringPeriod.ElectionSettings.MinimumPercentBasedContribution = 1;
+            offeringPeriod.ElectionSettings.MaximumPercentBasedContribution = 20;
+            EsppApiClient.UpdateOfferingPeriod(offeringPeriod);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, equityHolder);
+            enrollment.PayrollElections.Single().ElectionAmount = percentage1;
+            enrollment.PayrollElections.Single().ElectionContributionMethod = ElectionContributionMethod.Percentage;
+            enrollment.Id = EsppTestTemporaryEntities.CreateEnrollment(offeringPeriod.Id, enrollment);
+
+            var response = BamlWcfHelper.AwardConfirmation(
+                bamlClient, NumericPortion(OfferingPeriodNumber), ClientCompanyId, "Percentage", percentage2, false, equityHolder.EquityHolderCode);
+            Assert.That(response.SystemError, Is.False);
+            Assert.That(response.ErrorCode, Is.Zero, response.ErrorDescription);
+
+            enrollment = EsppApiClient.GetEnrollment(offeringPeriod.Id, enrollment.Id);
+            Assert.That(enrollment.PayrollElections, Has.One.Items);
+            Assert.That(enrollment.PayrollElections.Single().ElectionAmount, Is.EqualTo(percentage2));
+
+            var electionHistory = EsppApiClient.GetOfferingPeriodEnrollmentHistory(offeringPeriod.Id, enrollment.Id);
+            Assert.That(electionHistory, Has.Exactly(2).Items);
+
+            response = BamlWcfHelper.AwardConfirmation(
+                bamlClient, NumericPortion(OfferingPeriodNumber), ClientCompanyId, "Percentage", percentage3, false, equityHolder.EquityHolderCode);
+            Assert.That(response.SystemError, Is.False);
+            Assert.That(response.ErrorCode, Is.Zero, response.ErrorDescription);
+
+            enrollment = EsppApiClient.GetEnrollment(offeringPeriod.Id, enrollment.Id);
+            Assert.That(enrollment.PayrollElections, Has.One.Items);
+            Assert.That(enrollment.PayrollElections.Single().ElectionAmount, Is.EqualTo(percentage3));
+
+            electionHistory = EsppApiClient.GetOfferingPeriodEnrollmentHistory(offeringPeriod.Id, enrollment.Id);
+            Assert.That(electionHistory, Has.Exactly(3).Items);
+        }
+
+        [Test]
+        public void AwardConfirmationMidCycle()
+        {
+            const string NumberOfActiveOfferingPeriodWithClosedEnrollmentPeriod = "1008201905";
+
+            const int amount1 = 200;
+            const int amount2 = 300;
+
+            var offeringPeriodId = EsppApiClient.FindOfferingPeriodByNumber(NumberOfActiveOfferingPeriodWithClosedEnrollmentPeriod);
+            if (offeringPeriodId == null)
+                throw new InvalidOperationException($"Offering Period not found: {NumberOfActiveOfferingPeriodWithClosedEnrollmentPeriod}");
+
+            var offeringPeriod = EsppApiClient.GetOfferingPeriod(offeringPeriodId.Value);
+            var enrollmentPeriod = EsppApiClient.GetEnrollmentPeriodsByOfferingPeriod(offeringPeriod.Id).Single();
+
+            offeringPeriod.ElectionSettings.AllowAmountBasedContributions = true;
+            offeringPeriod.ElectionSettings.MinimumAmountBasedContribution = 10;
+            offeringPeriod.ElectionSettings.MaximumAmountBasedContribution = 500;
+            EsppApiClient.UpdateOfferingPeriod(offeringPeriod);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, equityHolder);
+            enrollment.PayrollElections.Single().ElectionAmount = amount1;
+            enrollment.PayrollElections.Single().ElectionContributionMethod = ElectionContributionMethod.Dollar;
+            enrollment.Id = EsppTestTemporaryEntities.CreateEnrollment(offeringPeriod.Id, enrollment);
+
+            var response = BamlWcfHelper.AwardConfirmation(
+                bamlClient, NumericPortion(NumberOfActiveOfferingPeriodWithClosedEnrollmentPeriod), ClientCompanyId, "Money", amount2, false, equityHolder.EquityHolderCode);
+            Assert.That(response.SystemError, Is.False);
+            Assert.That(response.ErrorCode, Is.Zero, response.ErrorDescription);
+
+            enrollment = EsppApiClient.GetEnrollment(offeringPeriod.Id, enrollment.Id);
+            Assert.That(enrollment.PayrollElections, Has.Exactly(2).Items);
+            Assert.That(enrollment.PayrollElections.First().ElectionAmount, Is.EqualTo(amount1));
+            Assert.That(enrollment.PayrollElections.Last().ElectionAmount, Is.EqualTo(amount2));
+
+            var electionHistory = EsppApiClient.GetOfferingPeriodEnrollmentHistory(offeringPeriod.Id, enrollment.Id);
+            Assert.That(electionHistory, Has.Exactly(2).Items);
+        }
+
+        [Test]
+        public void AwardConfirmationAfterPurchasePeriod()
+        {
+            const string NumberOfActiveOfferingPeriodWithClosedEnrollmentPeriod = "1009201810";
+
+            const int amount1 = 200;
+            const int amount2 = 300;
+
+            var offeringPeriodId = EsppApiClient.FindOfferingPeriodByNumber(NumberOfActiveOfferingPeriodWithClosedEnrollmentPeriod);
+            if (offeringPeriodId == null)
+                throw new InvalidOperationException($"Offering Period not found: {NumberOfActiveOfferingPeriodWithClosedEnrollmentPeriod}");
+
+            var offeringPeriod = EsppApiClient.GetOfferingPeriod(offeringPeriodId.Value);
+            var enrollmentPeriod = EsppApiClient.GetEnrollmentPeriodsByOfferingPeriod(offeringPeriod.Id).Single();
+
+            offeringPeriod.ElectionSettings.AllowAmountBasedContributions = true;
+            offeringPeriod.ElectionSettings.MinimumAmountBasedContribution = 10;
+            offeringPeriod.ElectionSettings.MaximumAmountBasedContribution = 500;
+            EsppApiClient.UpdateOfferingPeriod(offeringPeriod);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, equityHolder);
+            enrollment.PayrollElections.Single().ElectionAmount = amount1;
+            enrollment.PayrollElections.Single().ElectionContributionMethod = ElectionContributionMethod.Dollar;
+            enrollment.Id = EsppTestTemporaryEntities.CreateEnrollment(offeringPeriod.Id, enrollment);
+
+            var response = BamlWcfHelper.AwardConfirmation(
+                bamlClient, NumericPortion(NumberOfActiveOfferingPeriodWithClosedEnrollmentPeriod), ClientCompanyId, "Money", amount2, false, equityHolder.EquityHolderCode);
+            Assert.That(response.SystemError, Is.False);
+            Assert.That(response.ErrorCode, Is.EqualTo(1041));
+            Assert.That(response.ErrorDescription, Is.EqualTo("Award has ended."));
+
+            enrollment = EsppApiClient.GetEnrollment(offeringPeriod.Id, enrollment.Id);
+            Assert.That(enrollment.PayrollElections, Has.One.Items);
+            Assert.That(enrollment.PayrollElections.Single().ElectionAmount, Is.EqualTo(amount1));
+
+            var electionHistory = EsppApiClient.GetOfferingPeriodEnrollmentHistory(offeringPeriod.Id, enrollment.Id);
+            Assert.That(electionHistory, Has.Exactly(1).Items);
         }
     }
 }

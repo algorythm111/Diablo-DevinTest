@@ -223,6 +223,7 @@ namespace EM.Tests.UI.Admin.Grants
             var grantManager = new GrantManager(Driver, SecuredPage)
             {
                 EquityHolderCode = equityHolderCode,
+                Plan = FixtureEntityBin.Plan.PlanName,
                 SharesGranted = sharesGranted.ToString(),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
                 PerformanceCycle = TestData.PerformanceCycleName.OneMonthCycle

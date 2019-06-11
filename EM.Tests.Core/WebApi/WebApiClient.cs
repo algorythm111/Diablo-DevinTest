@@ -1400,10 +1400,16 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<SaveResult>(HttpMethod.Delete, path);
         }
 
-        public List<ESPPElection> GetOfferingPeriodEnrollmentHistory(int offeringPeriodId, int enrollmentId)
+        public List<ESPPElectionDTO> GetOfferingPeriodEnrollmentHistory(int offeringPeriodId, int enrollmentId)
         {
             string path = $"/em/api/espp/offeringperiods/{offeringPeriodId}/enrollments/{enrollmentId}/history?filters=%7B%7D&pageNum=1&pageSize={int.MaxValue}";
-            return MakeApiCall<List<ESPPElection>, List<ESPPElectionDTO>>(HttpMethod.Get, path);
+            return MakeApiCall<List<ESPPElectionDTO>, List<ESPPElectionDTO>>(HttpMethod.Get, path);
+        }
+
+        public ESPPEnrollment GetEnrollment(int offeringPeriodId, int id)
+        {
+            var path = $"/em/api/espp/offeringperiods/{offeringPeriodId}/enrollments?enrollmentId={id}&filters=%7B%7D&pageNum=1&pageSize={int.MaxValue}";
+            return MakeApiCall<List<ESPPEnrollment>, List<ESPPEnrollmentDTO>>(HttpMethod.Get, path).Single();
         }
 
         public SaveResult CreateEnrollment(int offeringPeriodId, ESPPEnrollment model)
