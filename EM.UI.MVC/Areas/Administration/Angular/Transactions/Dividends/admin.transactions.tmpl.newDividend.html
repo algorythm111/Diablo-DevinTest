@@ -286,8 +286,14 @@
                 <div class="row" ng-if="ctrl.visibility.deuRelated">
                     <div class="form-group col-sm-3">
                         <div class="checkbox checkbox-primary">
-                            <input type="checkbox" ng-model="ctrl.dividend.calculateCashDivEquivOnVestedOnly" id="calculateCashDivEquivOnVestedOnly" ng-disabled="ctrl.dividend.paymentMethod==='Stock'" />
+                            <input type="checkbox" ng-model="ctrl.dividend.calculateCashDivEquivOnVestedOnly" id="calculateCashDivEquivOnVestedOnly" ng-change="ctrl.onCalculateCashDivEquivOnVestedOnlyChanged()" ng-disabled="ctrl.dividend.paymentMethod==='Stock'" />
                             <label for="calculateCashDivEquivOnVestedOnly">Calculate Cash DEs on Vested Only</label>
+                        </div>
+                    </div>
+                    <div class="form-group col-sm-3">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" ng-model="ctrl.dividend.calculateBothUnvestedAndVested" id="calculateBothUnvestedAndVested" ng-change="ctrl.onCalculateBothUnvestedAndVestedChanged()"  />
+                            <label for="calculateBothUnvestedAndVested">Calculate on both Unvested and Vested</label>
                         </div>
                     </div>
                 </div>

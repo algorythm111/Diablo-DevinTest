@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Dividends
         public DateTime? GrantBeginDate { get; set; }
         public DateTime? GrantEndDate { get; set; }
         public bool CalculateCashDivEquivOnVestedOnly { get; set; }
+        public bool CalculateBothUnvestedAndVested { get; set; }
         public DividendEquivalentType PaymentMethod { get; set; }
         public decimal? PaymentAmountPerUnit { get; set; }
         public decimal? FmvForRecordDate { get; set; }

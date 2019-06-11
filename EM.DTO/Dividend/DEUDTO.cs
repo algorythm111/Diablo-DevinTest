@@ -16,6 +16,7 @@ namespace EM.DTO.Dividend
         public DateTime? GrantBeginDate { get; set; }
         public DateTime? GrantEndDate { get; set; }
         public bool CalculateCashDivEquivOnVestedOnly { get; set; }
+        public bool CalculateBothUnvestedAndVested { get; set; }
         public string PaymentMethod { get; set; } //enum
         public decimal? PaymentAmountPerUnit { get; set; }
         public decimal? FmvForRecordDate { get; set; }

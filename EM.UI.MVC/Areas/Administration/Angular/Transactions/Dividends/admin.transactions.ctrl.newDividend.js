@@ -143,6 +143,7 @@
                     vm.visibility.fmvForRecordDate = true;
                     vm.visibility.getPrice = true;
                     vm.dividend.calculateCashDivEquivOnVestedOnly = false;
+                    vm.dividend.calculateBothUnvestedAndVested = false;
                 }
             }
             if (vm.dividend.paymentMethod === "Stock") {
@@ -155,7 +156,7 @@
 
         vm.getFmvForExerciseDate = function () {
             vm.loadingPrice = true;
-            if ((vm.dividend.appliesTo == "Security" || vm.dividend.dividendOrDividendEquivalent == "DividendEquivalent") && vm.dividend.securityId && vm.dividend.recordDate) {
+            if ((vm.dividend.appliesTo === "Security" || vm.dividend.dividendOrDividendEquivalent === "DividendEquivalent") && vm.dividend.securityId && vm.dividend.recordDate) {
                 var marketPricePromise = dividendsService
                     .getSecurityMarketPrice(vm.dividend.recordDate, vm.dividend.securityId);
                 marketPricePromise.then(function(result) {
@@ -169,7 +170,7 @@
                     vm.loadingPrice = false;
                 });
 
-            } else if ((vm.dividend.appliesTo == "Grant" || vm.dividend.dividendOrDividendEquivalent == "DividendEquivalent") && vm.dividend.stockOptionPlanId && vm.dividend.recordDate) {
+            } else if ((vm.dividend.appliesTo === "Grant" || vm.dividend.dividendOrDividendEquivalent === "DividendEquivalent") && vm.dividend.stockOptionPlanId && vm.dividend.recordDate) {
                 var promise = dividendsService.getMarketPrice(vm.dividend.recordDate, vm.dividend.stockOptionPlanId, "RS"); // divide is always RS award type. Passing "RS" to the backend is sufficient.
                 promise.then(function (result) {
                     vm.dividend.fmvForRecordDate = result.value;
@@ -242,5 +243,16 @@
             }
         ];
 
+        vm.onCalculateCashDivEquivOnVestedOnlyChanged = function() {
+            if (vm.visibility.deuRelated && vm.dividend.calculateCashDivEquivOnVestedOnly) {
+                vm.dividend.calculateBothUnvestedAndVested = !vm.dividend.calculateCashDivEquivOnVestedOnly;
+            }
+        };
+
+        vm.onCalculateBothUnvestedAndVestedChanged = function() {
+            if (vm.visibility.deuRelated && vm.dividend.paymentMethod !== 'Stock' && vm.dividend.calculateBothUnvestedAndVested) {
+                vm.dividend.calculateCashDivEquivOnVestedOnly = !vm.dividend.calculateBothUnvestedAndVested;
+            }
+        };
     }
 })();

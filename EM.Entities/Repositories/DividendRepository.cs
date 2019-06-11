@@ -1188,16 +1188,27 @@ namespace EM.Entities.Repositories
                 if (conn != null)
                 {
                     if (conn.State != ConnectionState.Open) conn.Open();
-                    var companyIdParam = new OracleParameter("in_companyid", OracleDbType.Int32).Value = companyId;
-                    var asOfDateParam =
-                        new OracleParameter("in_asofdate", OracleDbType.Date).Value = dividend.RecordDate.Date;
-                    var calcOnVestedParam =
-                        new OracleParameter("in_CalcOnVested", OracleDbType.Int16).Value =
-                            dividend.CalculateCashDivEquivOnVestedOnly ? 1 : 0;
-                    var parameters = new[] {companyIdParam, asOfDateParam, calcOnVestedParam};
-                    context.Database.ExecuteSqlCommand(
-                        "BEGIN SP_EMS_RS_DIVEQ_UNVESTED(in_companyid => :in_companyid, in_asofdate => :in_asofdate, in_CalcOnVested => :in_CalcOnVested); END;",
-                        parameters);
+                    var p1 = new OracleParameter("in_companyid", companyId);
+                    var p2 = new OracleParameter("in_asofdate", dividend.RecordDate.Date);
+                    var p3 = new OracleParameter("in_calconvested", !dividend.CalculateBothUnvestedAndVested && dividend.CalculateCashDivEquivOnVestedOnly ? 1 : 0);
+                    var p4 = new OracleParameter("in_calconboth", dividend.CalculateBothUnvestedAndVested ? 1 : 0);
+                    var p5 = new OracleParameter("in_grantbegindate", dividend.GrantBeginDate);
+                    var p6 = new OracleParameter("in_grantenddate", dividend.GrantEndDate);
+                    var parameters = new object[] {p1, p2, p3, p4, p5, p6};
+
+                    var sql = @"
+                                begin
+                                  -- Call the procedure
+                                  sp_ems_rs_diveq_unvested(in_companyid => :in_companyid,
+                                                       in_asofdate => :in_asofdate,
+                                                       in_calconvested => :in_calconvested,
+                                                       in_calconboth => :in_calconboth,
+                                                       in_grantbegindate => :in_grantbegindate,
+                                                       in_grantenddate => :in_grantenddate);
+                                end;
+                            ";
+
+                    context.Database.ExecuteSqlCommand(sql, parameters);
                     transactions = GetDividendEquivalentInfo(dividend, companyId, conn);
                 }
             }
