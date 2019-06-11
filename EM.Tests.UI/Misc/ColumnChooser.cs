@@ -176,8 +176,8 @@ namespace EM.Tests.UI.Misc
                 var availableColumnItem = modal.VisibleAvailableColumns.First();
                 var selectedColumnItem = modal.VisibleSelectedColumns.First();
 
-                modal.SelectAvailableColumns(availableColumnItem);
-                modal.SelectSelectedColumns(selectedColumnItem);
+                modal.PickAvailableColumns(availableColumnItem);
+                modal.PickSelectedColumns(selectedColumnItem);
 
                 if (EnvironmentManager.Instance.IsBaml)
                 {

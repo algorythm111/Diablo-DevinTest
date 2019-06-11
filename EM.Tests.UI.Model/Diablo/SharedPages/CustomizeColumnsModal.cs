@@ -64,7 +64,10 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         public string[] VisibleAvailableColumns => availableColumns.Select(e => e.Text).ToArray();
         public string[] VisibleSelectedColumns => selectedColumns.Select(e => e.Text).ToArray();
 
-        public CustomizeColumnsModal SelectAvailableColumns(params string[] values)
+        public string[] PickedAvailableColumns => availableColumns.Where(x => x.ClassContains("active")).Select(e => e.Text).ToArray();
+        public string[] PickedSelectedColumns => selectedColumns.Where(x => x.ClassContains("active")).Select(e => e.Text).ToArray();
+
+        public CustomizeColumnsModal PickAvailableColumns(params string[] values)
         {
             for (int i = 0; i < values.Length; i++)
             {
@@ -76,10 +79,14 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
                 }
             }
             new Actions(driver).KeyUp(Keys.Control).Perform();
+
+            if (values.Except(PickedAvailableColumns).Any())
+                throw new InvalidOperationException("Failed to pick columns using Ctrl+Click.");
+
             return this;
         }
 
-        public CustomizeColumnsModal SelectSelectedColumns(params string[] values)
+        public CustomizeColumnsModal PickSelectedColumns(params string[] values)
         {
             for (int i = 0; i < values.Length; i++)
             {
@@ -91,6 +98,10 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
                 }
             }
             new Actions(driver).KeyUp(Keys.Control).Perform();
+
+            if (values.Except(PickedSelectedColumns).Any())
+                throw new InvalidOperationException("Failed to pick columns using Ctrl+Click.");
+
             return this;
         }
 
@@ -122,6 +133,9 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             {
                 Add();
             }
+
+            if (values.Except(VisibleSelectedColumns).Any())
+                throw new InvalidOperationException("Failed to select columns using Ctrl+Click.");
 
             return this;
         }
@@ -155,13 +169,13 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
 
         public CustomizeColumnsModal Add(params string[] values)
         {
-            SelectAvailableColumns(values);
+            PickAvailableColumns(values);
             return Add();
         }
 
         public CustomizeColumnsModal Remove(params string[] values)
         {
-            SelectSelectedColumns(values);
+            PickSelectedColumns(values);
             return Remove();
         }
     }

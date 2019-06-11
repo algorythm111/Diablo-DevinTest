@@ -413,14 +413,14 @@ namespace EM.Tests.UI.Admin.Transactions
             details = grant.Open();
             if (type == AwardType.PNQ)
             {
-                Assert.That(details.VestedBalance, Is.EqualTo("0"));
-                Assert.That(details.ExercisableShares, Is.EqualTo("0"));
+                Assert.That(details.VestedBalanceAsDecimal, Is.Zero);
+                Assert.That(details.ExercisableSharesAsDecimal, Is.Zero);
                 ProcessPerformanceEvents.Load().CompleteCycleExpectingNoRecords(PerformanceEventType.PerformanceNqVesting, grantNumber, 0);
             }
             else
             {
-                Assert.That(details.CancelledShares, Is.EqualTo(grant.SharesGranted));
-                Assert.That(details.VestedReleased, Is.EqualTo("0"));
+                Assert.That(details.CancelledSharesAsDecimal, Is.EqualTo(grant.SharesGrantedAsDecimal));
+                Assert.That(details.VestedReleasedAsDecimal, Is.Zero);
                 ProcessPerformanceEvents.Load().CompleteCycleExpectingNoRecords(PerformanceEventType.VestWithRelease, grantNumber, 0);
             }
         }
@@ -627,7 +627,7 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessPerformanceEvents.Load().PerformanceBanking(grantNumber, 100);
             ProcessPerformanceEvents.Load().PerformanceNqVesting(grantNumber);
             details = grant.Open();
-            Assert.That(details.ExercisableShares, Is.EqualTo(grant.SharesGranted));
+            Assert.That(details.ExercisableSharesAsDecimal, Is.EqualTo(grant.SharesGrantedAsDecimal));
             var page = GrantDetailsActions.NewOptionExercise();
             page.EnterExerciseDate(DateTime.Today);
             page.EnterSharesToExercise(grant.SharesGranted);
