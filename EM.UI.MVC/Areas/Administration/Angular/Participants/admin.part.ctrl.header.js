@@ -126,8 +126,7 @@
                             me.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf.getDate() +
                             '/' +
                             me.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf.getFullYear();
-
-                        errorMessage += " cannot be eariler than the effective date " + hireDateFormatted + ".";
+                        errorMessage += " cannot be earlier than the effective date " + hireDateFormatted + ".";
                         alert.message = errorMessage;
                         uiAlertsService.addNewAlert(alert);
                         $scope.$broadcast("manualValidation", true);
@@ -479,10 +478,12 @@
             var statusAsOf = equityHolderCompanyInfo.statusAsOf;
             statusAsOf.setHours(0, 0, 0, 0);
             if (statusAsOf.getTime() < earliestHireStatusTime) {
-                fieldTitles.push("Status");
-                isValidAsOfDate = false;
-            }
-
+                if (!(me.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && me.participantService.neverBeTerminated)) {
+                    fieldTitles.push("Status");
+                    isValidAsOfDate = false;
+                }
+            } 
+            
             var relationshipAsOf = equityHolderHolderInfo.relationshipAsOf;
             if (relationshipAsOf) {
                 relationshipAsOf.setHours(0, 0, 0, 0);

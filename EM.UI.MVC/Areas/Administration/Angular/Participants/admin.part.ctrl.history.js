@@ -33,6 +33,7 @@
 
         me.controlType = controlType;
         me.hireDate = hireDate;
+        me.earliestHireStatusAsOf = null;
         me.isDate = false;
         me.isDropdown = false;
         me.isCheckbox = false;
@@ -49,7 +50,14 @@
         me.participantService = participantSvc;
         me.isoCount = 0;
 
-            //me.shouldDisableSelect = true;
+        if (me.participantService &&
+            me.participantService.equityHolder &&
+            me.participantService.equityHolder.equityHolderCompanyInfo &&
+            me.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf) {
+            me.earliestHireStatusAsOf = me.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf;
+        }
+
+        //me.shouldDisableSelect = true;
         me.canModifyOriginal = me.label === 'STATUS';
         me.allowOriginalDelete = _.contains(me.allowOriginalDeleteItems, me.label);
 
@@ -156,6 +164,7 @@
             var alert = {type: "danger", message: "There are missing fields required for save. See field(s) indicated below." };
             // validate all status as of dates except for the first
             if (me.label === "STATUS") {
+                var hasError = false;
 
                 // check if invalidity
                 var activeForm = $scope.historyBodyForm;
@@ -168,7 +177,6 @@
                 var firstStatusDateTime = me.historicalItems[0].asOfDate;
                 for (var i = 1, m = me.historicalItems.length; i < m; i++) {
                     var currentDateTime = me.historicalItems[i].asOfDate;
-                    var hasError = false;
                     if (firstStatusDateTime.getTime() < me.hireDate.getTime()) {
                         if (currentDateTime.getTime() <= firstStatusDateTime.getTime()) {
                             alert.message = "Effective date must be after the effective date " + convertToDateString(firstStatusDateTime) + ".";
@@ -182,6 +190,17 @@
                     }
                     if (hasError) {
                         me.historicalItems[i].class = "part-error-field";
+                        modalAlertService.addNewAlert(alert);
+                        return;
+                    }
+                }
+
+                if (me.earliestHireStatusAsOf && (me.earliestHireStatusAsOf.getTime() < firstStatusDateTime.getTime()) &&
+                    me.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && me.participantService.neverBeTerminated) {
+                    alert.message = "Hire date cannot be later than any other participant data as of date (" + convertToDateString(me.earliestHireStatusAsOf) + ").";
+                    hasError = true;
+                    if (hasError) {
+                        me.historicalItems[0].class = "part-error-field";
                         modalAlertService.addNewAlert(alert);
                         return;
                     }

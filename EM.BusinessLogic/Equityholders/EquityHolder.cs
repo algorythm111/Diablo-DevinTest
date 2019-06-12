@@ -127,7 +127,8 @@ namespace EM.BusinessLogic.Equityholders
                 return updateResult;
             }
             if (CompanyId == 0) CompanyId = companyId;
-            var result = Validate(valRepo);
+            var neverBeenTerminated = equityHolderRepo.GetStatusHistory(Id, companyId).Count == 1;
+            var result = Validate(valRepo, neverBeenTerminated);
             if (result.IsValid)
             {
                 var saveResult = Save(equityHolderRepo, awardRepo, valRepo, userId, companyId);
@@ -149,9 +150,9 @@ namespace EM.BusinessLogic.Equityholders
             return result;
         }
 
-        public ValidationResult Validate(IEquityHolderValidationRepository validationRepo)
+        public ValidationResult Validate(IEquityHolderValidationRepository validationRepo, bool neverBeenTerminated = false)
         {
-            var validator = new EquityHolderValidator(validationRepo);
+            var validator = new EquityHolderValidator(validationRepo, neverBeenTerminated);
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;

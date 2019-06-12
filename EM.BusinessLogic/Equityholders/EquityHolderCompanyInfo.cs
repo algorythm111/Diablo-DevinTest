@@ -79,11 +79,11 @@ namespace EM.BusinessLogic.Equityholders
         }
 
 
-        public List<DateTime> GetUniqueAsOfDates()
+        public List<DateTime> GetUniqueAsOfDates(bool neverBeenTerminated, EquityHolderStatus status)
         {
             List<DateTime> asOfDates = new List<DateTime>();
             if (!asOfDates.Contains(RelationshipAsOf.Date)) asOfDates.Add(RelationshipAsOf.Date);
-            if (!asOfDates.Contains(StatusAsOf.Date)) asOfDates.Add(StatusAsOf.Date);
+            if (!asOfDates.Contains(StatusAsOf.Date) && !(neverBeenTerminated && status == EquityHolderStatus.Active)) asOfDates.Add(StatusAsOf.Date);
             if (!asOfDates.Contains(TerminationTypeAsOf.Date)) asOfDates.Add(TerminationTypeAsOf.Date);
             if (!asOfDates.Contains(TerminationDateAsOf.Date)) asOfDates.Add(TerminationDateAsOf.Date);
             if (!asOfDates.Contains(IsOver10PercentOwnerAsOf.Date)) asOfDates.Add(IsOver10PercentOwnerAsOf.Date);

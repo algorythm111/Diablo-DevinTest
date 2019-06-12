@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
 {
     public class EquityHolderValidator : AbstractValidator<EquityHolder>
     {
-        public EquityHolderValidator(IEquityHolderValidationRepository repo)
+        public EquityHolderValidator(IEquityHolderValidationRepository repo, bool neverBeenTerminated = false)
         {
             RuleFor(x => x.FirstName).NotEmpty().When(x => string.IsNullOrEmpty(x.OwnerName));
             RuleFor(x => x.LastName).NotEmpty().When(x => string.IsNullOrEmpty(x.OwnerName));
@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
                 .WithMessage("Participant ID must be unique per participant.");
             RuleFor(x => x).Must(x => IsUniqueTaxId(repo, x.TaxID,x.CompanyId,x.Id)).WithMessage("Tax ID's must be unique per participant");
 
-            RuleFor(x => x.EquityHolderCompanyInfo).SetValidator(new EquityHolderCompanyInfoValidator());
+            RuleFor(x => x.EquityHolderCompanyInfo).SetValidator(new EquityHolderCompanyInfoValidator(neverBeenTerminated));
             RuleFor(x => x.EquityHolderInfo).SetValidator(new EquityHolderInfoValidator());
             RuleFor(x => x.ResidentialAddress).SetValidator(new AddressValidator());
             RuleFor(x => x.BusinessAddress).SetValidator(new AddressValidator());
