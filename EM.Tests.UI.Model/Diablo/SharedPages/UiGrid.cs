@@ -854,7 +854,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
                     return false;
                 }
 
-                if (rowElement.FindElements(editableElementLocator).Any())
+                if (gridContainer.FindElements(editableElementLocator).Any())
                 {
                     wait.Message = "[UiGrid.Set()] rowElement.FindElements(editableElementLocator).Any()";
                     log.Debug(wait.Message);

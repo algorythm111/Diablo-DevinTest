@@ -170,5 +170,32 @@ namespace EM.Tests.UI.Settings.Accounting
             CorporateTaxEntities.FilterByCode(code);
             Assert.That(CorporateTaxEntities.Grid.Count, Is.Zero);
         }
+
+        [Test]
+        [Priority(2)]
+        public void CorporateTaxEntityRename_TC40721()
+        {
+            var code1 = StaticRandom.GetString().Substring(0, 8);
+            var code2 = StaticRandom.GetString().Substring(0, 8);
+
+            CorporateTaxEntities.Load().AddNew(code1, GetNextName());
+            Assert.That(ApiClient.GetTaxEntities().Select(x => x.TaxEntityCode), Does.Contain(code1));
+
+            //CorporateTaxEntities.FilterByCode(code1);
+            //Assert.That(CorporateTaxEntities.Grid.Count, Is.EqualTo(1));
+            int rowIndex;
+            do
+            {
+                rowIndex = CorporateTaxEntities.Grid.IndexOf(CorporateTaxEntities.Column.TaxEntityCode, code1);
+                if (rowIndex >= 0)
+                    break;
+            }
+            while (CorporateTaxEntities.Grid.ScrollDown());
+
+            var colIndex = CorporateTaxEntities.Grid.ColumnIndex(CorporateTaxEntities.Column.TaxEntityCode);
+            CorporateTaxEntities.Grid.Set(colIndex, rowIndex, code2);
+
+            Assert.That(ApiClient.GetTaxEntities().Select(x => x.TaxEntityCode), Does.Contain(code2).And.Not.Contain(code1));
+        }
     }
 }
