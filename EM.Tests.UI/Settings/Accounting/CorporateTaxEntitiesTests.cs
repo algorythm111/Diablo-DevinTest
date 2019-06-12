@@ -69,48 +69,33 @@ namespace EM.Tests.UI.Settings.Accounting
             var code = StaticRandom.GetString().Substring(0, 10);
             var description = GetNextName();
 
-            try
-            {
-                CorporateTaxEntities.Load();
-                CorporateTaxEntities.AddNew(code, description, true);
-                CorporateTaxEntities.Grid.FilterBy(CorporateTaxEntities.Column.TaxEntityCode, code);
-                var row = CorporateTaxEntities.Grid.GetRow(0);
-                Assert.That(row[CorporateTaxEntities.Column.TaxEntityCode], Is.EqualTo(code));
-                Assert.That(row[CorporateTaxEntities.Column.TaxEntityDescription], Is.EqualTo(description));
-            }
-            finally
-            {
-                var taxEntities = ApiClient.GetTaxEntities().Where(x => x.TaxEntityCode == code);
-                if (taxEntities.Any())
-                {
-                    ApiClient.DeleteTaxEntity(taxEntities.Single().Id).CheckSuccess();
-                }
-            }
+            CorporateTaxEntities.Load();
+            CorporateTaxEntities.AddNew(code, description, true);
+
+            var taxEntityId = ApiClient.GetTaxEntities().Single(x => x.TaxEntityCode == code).Id;
+            TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteTaxEntity(taxEntityId));
+
+            CorporateTaxEntities.Grid.FilterBy(CorporateTaxEntities.Column.TaxEntityCode, code);
+            var row = CorporateTaxEntities.Grid.GetRow(0);
+            Assert.That(row[CorporateTaxEntities.Column.TaxEntityCode], Is.EqualTo(code));
+            Assert.That(row[CorporateTaxEntities.Column.TaxEntityDescription], Is.EqualTo(description));
         }
 
         [Test]
         [Priority(4)]
         public void CorporateTaxEntityCreateNew()
         {
-            var code = GetNextName();
+            var code = StaticRandom.GetString().Substring(0, 10);
             var description = GetNextName();
 
-            try
-            {
-                CorporateTaxEntities.Reload();
-                CorporateTaxEntities.AddNew(code, description, true);
-                var alert = new Alert(Driver).Load();
-                Assert.That(alert.MessageText, Does.Contain("Saved"));
-            }
-            finally
-            {
-                CorporateTaxEntities.Reload();
-                CorporateTaxEntities.Grid.FilterBy(CorporateTaxEntities.Column.TaxEntityCode, code);
-                if (CorporateTaxEntities.Grid.SelectAllWhereEquals(CorporateTaxEntities.Column.TaxEntityCode, code) > 0)
-                {
-                    CorporateTaxEntities.DeleteSelectedAndConfirm();
-                }
-            }
+            CorporateTaxEntities.Reload();
+            CorporateTaxEntities.AddNew(code, description, true);
+
+            var taxEntityId = ApiClient.GetTaxEntities().Single(x => x.TaxEntityCode == code).Id;
+            TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteTaxEntity(taxEntityId));
+
+            var alert = new Alert(Driver).ExpectingSuccess().Load();
+            Assert.That(alert.MessageText, Does.Contain("Saved"));
         }
 
         [Test]
@@ -120,26 +105,18 @@ namespace EM.Tests.UI.Settings.Accounting
             var code = StaticRandom.GetString().Substring(0, 10);
             var description = GetNextName();
 
-            try
-            {
-                CorporateTaxEntities.Load().AddNew(code, description);
-                CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.TaxEntityCode, code);
+            CorporateTaxEntities.Load().AddNew(code, description);
 
-                using (var modal = CorporateTaxEntities.OpenTaxRatesForRow(0))
-                {
-                    Assert.That(modal.Grid.Count, Is.EqualTo(0));
-                    modal.AddNew(DateTime.Today, 10, true, true);
-                    Assert.That(modal.Grid.Count, Is.EqualTo(1));
-                    Assert.That(modal.Grid.GetRow(0)["StatutoryTaxRate"], Is.EqualTo("10"));
-                }
-            }
-            finally
+            var taxEntityId = ApiClient.GetTaxEntities().Single(x => x.TaxEntityCode == code).Id;
+            TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteTaxEntity(taxEntityId));
+
+            CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.TaxEntityCode, code);
+            using (var modal = CorporateTaxEntities.OpenTaxRatesForRow(0))
             {
-                var taxEntities = ApiClient.GetTaxEntities().Where(x => x.TaxEntityCode == code);
-                if (taxEntities.Any())
-                {
-                    ApiClient.DeleteTaxEntity(taxEntities.Single().Id).CheckSuccess();
-                }
+                Assert.That(modal.Grid.Count, Is.EqualTo(0));
+                modal.AddNew(DateTime.Today, 10, true, true);
+                Assert.That(modal.Grid.Count, Is.EqualTo(1));
+                Assert.That(modal.Grid.GetRow(0)["StatutoryTaxRate"], Is.EqualTo("10"));
             }
         }
 
@@ -183,26 +160,15 @@ namespace EM.Tests.UI.Settings.Accounting
             var taxEntity = AccountingFactory.CreateTaxEntity(code, description);
             taxEntity.Id = ApiClient.CreateTaxEntity(taxEntity).CheckSuccess().CreatedIds.Single();
 
-            try
-            {
-                CorporateTaxEntities.Reload();
-                CorporateTaxEntities.FilterByCode(code);
-                Assert.That(CorporateTaxEntities.Grid.Count, Is.EqualTo(1));
-                CorporateTaxEntities.SelectByCode(code);
-                CorporateTaxEntities.DeleteSelectedAndConfirm();
+            CorporateTaxEntities.Reload();
+            CorporateTaxEntities.FilterByCode(code);
+            Assert.That(CorporateTaxEntities.Grid.Count, Is.EqualTo(1));
+            CorporateTaxEntities.SelectByCode(code);
+            CorporateTaxEntities.DeleteSelectedAndConfirm();
 
-                CorporateTaxEntities.Reload();
-                CorporateTaxEntities.FilterByCode(code);
-                Assert.That(CorporateTaxEntities.Grid.Count, Is.Zero);
-            }
-            finally
-            {
-                var taxEntities = ApiClient.GetTaxEntities().Where(x => x.TaxEntityCode == code);
-                if (taxEntities.Any())
-                {
-                    ApiClient.DeleteTaxEntity(taxEntities.Single().Id).CheckSuccess();
-                }
-            }
+            CorporateTaxEntities.Reload();
+            CorporateTaxEntities.FilterByCode(code);
+            Assert.That(CorporateTaxEntities.Grid.Count, Is.Zero);
         }
     }
 }
