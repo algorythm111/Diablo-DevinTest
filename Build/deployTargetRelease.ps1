@@ -24,7 +24,7 @@ $base64AuthInfo = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(("{0
 ### Find release ID from releaseDefinition ###
 
 # Enable TLS 1.0, 1.1, and 1.2
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls + [Net.SecurityProtocolType]::Tls11 + [Net.SecurityProtocolType]::Tls12
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls, [Net.SecurityProtocolType]::Tls11, [Net.SecurityProtocolType]::Tls12
 
 # Get release definition details
 $ReleaseDefinitionsURL = "$baseurl/$collection/$projectName/_apis/Release/definitions?$ver"
