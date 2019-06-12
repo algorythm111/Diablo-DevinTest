@@ -9,6 +9,7 @@ using EM.Tests.Core;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using Assert = NUnit.Framework.Assert;
+using EM.Tests.Core.Db;
 
 namespace EM.Tests.UI.Settings.Accounting
 {
@@ -196,6 +197,43 @@ namespace EM.Tests.UI.Settings.Accounting
             CorporateTaxEntities.Grid.Set(colIndex, rowIndex, code2);
 
             Assert.That(ApiClient.GetTaxEntities().Select(x => x.TaxEntityCode), Does.Contain(code2).And.Not.Contain(code1));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void CorporateTaxEntityAddAndChangeRate_TC40722()
+        {
+            var code = StaticRandom.GetString().Substring(0, 8);
+            var rate1 = 20;
+            var rate2 = 10;
+
+            CorporateTaxEntities.Load().AddNew(code, GetNextName());
+
+            var taxEntity = Db.Database.EMS_TAX_ENTITIES.FirstOrDefault(x => x.COMPANYID == CompanyId && x.TAXENTITYCODE == code);
+            Assert.That(taxEntity, Is.Not.Null);
+
+            CorporateTaxEntities.FilterByCode(code);
+            Assert.That(CorporateTaxEntities.Grid.Count, Is.EqualTo(1));
+            using (var taxRatesDialog = CorporateTaxEntities.OpenTaxRatesForRow(0))
+            {
+                taxRatesDialog.AddNew(DateTime.Today, rate1, true, true);
+            }
+
+            var taxEntityRates = Db.Database.EMS_TAX_ENTITY_RATES.Where(x => x.TAXENTITYID == taxEntity.TAXENTITYID);
+            Assert.That(taxEntityRates, Has.One.Items);
+            Assert.That(taxEntityRates.Single().EFFECTIVETAXRATE, Is.EqualTo(rate1));
+            Assert.That(taxEntityRates.Single().LASTMODDATETIME, Is.EqualTo(Db.SysDate()).Within(TimeSpan.FromMinutes(1)));
+
+            using (var taxRatesDialog = CorporateTaxEntities.OpenTaxRatesForRow(0))
+            {
+                taxRatesDialog.Grid.Set(taxRatesDialog.Grid.ColumnIndex(TaxEntityRateDetails.Column.StatutoryTaxRate), 0, rate2.ToString());
+            }
+
+            taxEntityRates = Db.Database.EMS_TAX_ENTITY_RATES.Where(x => x.TAXENTITYID == taxEntity.TAXENTITYID);
+            Assert.That(taxEntityRates, Has.One.Items);
+            Db.Database.Entry(taxEntityRates.Single()).Reload();
+            Assert.That(taxEntityRates.Single().EFFECTIVETAXRATE, Is.EqualTo(rate2));
+            Assert.That(taxEntityRates.Single().LASTMODDATETIME, Is.EqualTo(Db.SysDate()).Within(TimeSpan.FromMinutes(1)));
         }
     }
 }
