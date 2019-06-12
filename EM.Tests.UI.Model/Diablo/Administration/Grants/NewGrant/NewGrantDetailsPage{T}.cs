@@ -6,6 +6,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
 using OpenQA.Selenium.Support.UI;
 using System;
+using System.Linq;
 using System.Threading;
 
 namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
@@ -173,6 +174,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
         public string SharesGrantedValue => sharesGranted.Value();
         public string GrantPriceValue => grantPrice.Value();
         public string GrantPackageCodeValue => grantPackageCode.Value();
+        public string[] GrantPackageCodeOptions => new SelectElement(grantPackageCode).Options.Select(e => e.Text).ToArray();
         public string GrantActionSetupValue => grantActionSetup.Value();
         public string SpecialInstructionsValue => specialInstructions.Value();
         public string AwardLabelsValue => awardLabelsMultiselect.Value();

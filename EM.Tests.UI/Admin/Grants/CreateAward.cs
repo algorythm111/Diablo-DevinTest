@@ -868,5 +868,26 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(GrantsList.Grid.GetColumn(GrantsList.Column.ParticipantId),
                 Is.EquivalentTo(equityHolders.Select(x => x.EquityHolderCode)));
         }
+
+        [Test]
+        public void GrantPackageCodesShouldBeOrderedOnAwardCreationPage_TC42785()
+        {
+            var lookup1 = LookupFactory.CreateLookup((int)LookupCategory.GrantPackageCode, GetNextName(), GetNextName());
+            lookup1.Id = TestTemporaryEntities.CreateLookup(lookup1);
+
+            var lookup2 = LookupFactory.CreateLookup((int)LookupCategory.GrantPackageCode, GetNextName(), GetNextName());
+            lookup2.Id = TestTemporaryEntities.CreateLookup(lookup2);
+
+            var newGrantParticipantsPage = NewGrantParticipant.Load();
+            newGrantParticipantsPage.Select(FixtureEntityBin.EquityHolder.EquityHolderCode);
+
+            var newGrantDetailsPage = newGrantParticipantsPage.Next().SelectRsuGrantType();
+
+            Assert.That(newGrantDetailsPage.GrantPackageCodeOptions.FirstOrDefault(), Is.EqualTo("None"));
+
+            var grantPackages = newGrantDetailsPage.GrantPackageCodeOptions.Skip(1);
+            Assert.That(grantPackages, Is.SupersetOf(new[] { lookup1.Value, lookup2.Value }));
+            Assert.That(grantPackages, Is.Ordered.Ascending.Using((IComparer<string>)StringComparer.Ordinal));
+        }
     }
 }
