@@ -946,7 +946,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         {
             // Find columnt elements
             // var xpath = $".//*[contains(@class, 'ui-grid-render-container-body')]//*[@class='ui-grid-canvas']//*[position()={index + 1}]/*[contains(@class, 'ui-grid-cell-contents')]";
-            var xpath = $".//*[contains(@class, 'ui-grid-render-container-body')]//*[@class='ui-grid-canvas']//*[position()={index + 1}]/*[contains(@class, 'ui-grid-cell-contents') or contains(@class, 'report-text-down') or @uib-popover or contains(@class, 'checkbox')]";
+            var xpath = $".//*[contains(@class, 'ui-grid-render-container-body')]//*[@class='ui-grid-canvas']//*[position()={index + 1}]/*[contains(@class, 'ui-grid-cell-contents') or contains(@class, 'report-text-down') or @uib-popover]";
             return gridContainer.FindElements(By.XPath(xpath));
         }
 
