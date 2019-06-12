@@ -235,5 +235,34 @@ namespace EM.Tests.UI.Settings.Accounting
             Assert.That(taxEntityRates.Single().EFFECTIVETAXRATE, Is.EqualTo(rate2));
             Assert.That(taxEntityRates.Single().LASTMODDATETIME, Is.EqualTo(Db.SysDate()).Within(TimeSpan.FromMinutes(1)));
         }
+
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        [Priority(2)]
+        public void CorporateTaxEntityAddZeroRate_TC40926(bool deduction, bool nol)
+        {
+            var code = StaticRandom.GetString().Substring(0, 8);
+
+            CorporateTaxEntities.Load().AddNew(code, GetNextName());
+
+            CorporateTaxEntities.FilterByCode(code);
+            Assert.That(CorporateTaxEntities.Grid.Count, Is.EqualTo(1));
+            using (var taxRatesDialog = CorporateTaxEntities.OpenTaxRatesForRow(0))
+            {
+                taxRatesDialog.AddNew(DateTime.Today, 0, deduction, nol);
+            }
+
+            CorporateTaxEntities.Reload();
+            CorporateTaxEntities.FilterByCode(code);
+            Assert.That(CorporateTaxEntities.Grid.Count, Is.EqualTo(1));
+            using (var taxRatesDialog = CorporateTaxEntities.OpenTaxRatesForRow(0))
+            {
+                Assert.That(taxRatesDialog.Grid.GetColumnOfDecimals(TaxEntityRateDetails.Column.StatutoryTaxRate).Single(), Is.EqualTo(0));
+                Assert.That(taxRatesDialog.Grid.GetColumnOfBools(TaxEntityRateDetails.Column.TaxDeductionAllowed).Single(), Is.EqualTo(deduction));
+                Assert.That(taxRatesDialog.Grid.GetColumnOfBools(TaxEntityRateDetails.Column.NolPosition).Single(), Is.EqualTo(nol));
+            }
+        }
     }
 }

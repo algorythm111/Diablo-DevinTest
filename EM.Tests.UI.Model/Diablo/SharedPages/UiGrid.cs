@@ -946,7 +946,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         {
             // Find columnt elements
             // var xpath = $".//*[contains(@class, 'ui-grid-render-container-body')]//*[@class='ui-grid-canvas']//*[position()={index + 1}]/*[contains(@class, 'ui-grid-cell-contents')]";
-            var xpath = $".//*[contains(@class, 'ui-grid-render-container-body')]//*[@class='ui-grid-canvas']//*[position()={index + 1}]/*[contains(@class, 'ui-grid-cell-contents') or contains(@class, 'report-text-down') or @uib-popover]";
+            var xpath = $".//*[contains(@class, 'ui-grid-render-container-body')]//*[@class='ui-grid-canvas']//*[position()={index + 1}]/*[contains(@class, 'ui-grid-cell-contents') or contains(@class, 'report-text-down') or @uib-popover or contains(@class, 'checkbox')]";
             return gridContainer.FindElements(By.XPath(xpath));
         }
 
@@ -1161,6 +1161,14 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         public List<T> GetColumnOfEnums<T>(string columnName)
         {
             return GetColumn(columnName).Select(s => s.GetValueFromDescription<T>()).ToList();
+        }
+
+        public List<bool> GetColumnOfBools(string columnName)
+        {
+            return
+                GetColumnElements(ColumnIndex(columnName))
+                .Select(e => e.FindElement(By.CssSelector(".checkbox input")).Selected)
+                .ToList();
         }
 
         private List<string> GetTextContents(IEnumerable<IWebElement> elements)
