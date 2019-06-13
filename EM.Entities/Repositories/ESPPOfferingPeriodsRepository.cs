@@ -2597,7 +2597,30 @@ namespace EM.Entities.Repositories
             return result;
 
         }
-            
+
+        public ISaveResult updateResidualSettingToPlan(int inOfferingPeriodId)
+        {
+            var result = new SaveResult();
+
+            var p0 = new OracleParameter("InOfferingPeriodID", inOfferingPeriodId);
+            var parameters = new object[] { p0 };
+            var sql = @"begin  pkg_espp_offeringPeriods.sp_update_residual_ToPlan(InOfferingPeriodID => :InOfferingPeriodID);  end; ";
+            try
+            {
+                context.Database.ExecuteSqlCommand(sql, parameters);
+            }
+            catch (Exception ex)
+            {
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error when setting the residual setting for enrollments");
+                Log.Error("There was an error when setting the residual setting for enrollments", ex);
+                return errResult;
+            }
+
+            return result;
+
+        }
+
 
         private void truncateEsppXmlParams()
         {

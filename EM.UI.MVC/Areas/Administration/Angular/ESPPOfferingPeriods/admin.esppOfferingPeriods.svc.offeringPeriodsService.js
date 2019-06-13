@@ -86,6 +86,10 @@
             return me.gateway.setGrantDateMV(me.selectedOfferingPeriodId);
         }
 
+        me.updateResidualSettingToPlan = function () {
+            return me.gateway.updateResidualSettingToPlan(me.selectedOfferingPeriodId);
+        }
+
         me.getEnrollmentPeriods = function (id) {
             return me.gateway.getEnrollmentPeriods(id);
         }

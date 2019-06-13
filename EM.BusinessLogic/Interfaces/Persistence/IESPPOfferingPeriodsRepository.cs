@@ -40,6 +40,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteEnrollment(int companyId, int enrollmentId);
         ISaveResult SaveEnrollmentResidualHandling(int offeringPeriodId, ESPPEnrollment enrollment);
         ISaveResult setGrantDateMVForEnrollments(int inOfferingPeriodId);
+        ISaveResult updateResidualSettingToPlan(int inOfferingPeriodId);
+        
         ISaveResult DeleteEnrollmentBatch(int companyId, int[] enrollmentIds, SessionValues session);
         ISaveResult AddMidCyleElection(int companyId, int offeringPeriodId, int enrollmentId, ESPPElection election, int userId, int sessionId, bool isDateChanged,string type);
         ISaveResult DeleteMidCycleElection(int enrollmentId, DateTime electionDate);

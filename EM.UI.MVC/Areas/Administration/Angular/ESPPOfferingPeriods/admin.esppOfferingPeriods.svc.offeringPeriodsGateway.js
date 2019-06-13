@@ -60,6 +60,12 @@
             return resource.update().$promise;
         }
 
+        me.updateResidualSettingToPlan = function (offeringPeriodId) {
+            var resource = gatewaySvc
+                .createResourceWithParams("/em/api/espp/offeringperiods/:offeringPeriodId/updateResidualSettingToPlan", { offeringPeriodId: offeringPeriodId });
+            return resource.update().$promise;
+        }
+
         me.getOfferingPeriodDetail = function (id) {
             var resource = gatewaySvc
                 .createResourceWithParams("/em/api/espp/offeringperiods/:offeringPeriodId", { offeringPeriodId: id });

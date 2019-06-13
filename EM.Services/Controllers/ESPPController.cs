@@ -1890,6 +1890,32 @@ namespace EM.Services.Controllers
 
 
         /// <summary>
+        /// Update Enrollment residual handling to plan setting
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("offeringperiods/{offeringPeriodId:int}/updateResidualSettingToPlan")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage updateResidualSettingToPlan(int offeringPeriodId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.updateResidualSettingToPlan(offeringPeriodId);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while updating the residual setting for enrollments", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while updating the residual setting for enrollments.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+
+        /// <summary>
         /// Save Enrollment residual handling
         /// </summary>
         /// <param name="offeringPeriodId"></param>

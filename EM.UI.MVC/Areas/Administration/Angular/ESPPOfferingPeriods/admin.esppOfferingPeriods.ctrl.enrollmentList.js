@@ -59,6 +59,11 @@
                 safeForReadOnly: false
             },
             {
+                displayName: "UPDATE RESIDUAL SETTINGS TO PLAN",
+                action: updateResidualSettingToPlan,
+                safeForReadOnly: false
+            },
+            {
                 displayName: "DELETE SELECTED",
                 action: deleteSelected,
                 safeForReadOnly: false
@@ -79,7 +84,22 @@
                 displayName: "EXPORT ALL",
                 action: exportAll,
             }
-			];
+        ];
+
+        function updateResidualSettingToPlan() {
+            var promise;
+            promise = adminEsppOfferingPeriodsService.updateResidualSettingToPlan(vm.offeringPeriodsSvc.selectedOfferingPeriodId);
+            promise.then(function (results) {
+                alert.type = 'success';
+                alert.message = 'Residual settings on all enrollment records updated with plan setting successfully.';
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert(alert);
+            },
+                function (err) {
+                    uiAlertsService.clearAlerts(alert);
+                    uiAlertsService.createErrorAlert(err);
+                });
+        }
 
         vm.dataPager = function (pageSize, pageNum, asOfDate, filters, sort) {
             var deferredValue = $q.defer();
