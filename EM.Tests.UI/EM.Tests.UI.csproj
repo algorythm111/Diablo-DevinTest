@@ -273,6 +273,7 @@
     <Compile Include="Admin\Transactions\OptionTransactions\ExercisePnqTests.cs" />
     <Compile Include="Admin\Transactions\OptionTransactions\ExerciseSsarTests.cs" />
     <Compile Include="Admin\Transactions\PerformanceBanking\CpsuPayout.cs" />
+    <Compile Include="Admin\Transactions\PerformanceBanking\ProcessPerformanceEventsColumns.cs" />
     <Compile Include="Admin\Transactions\PnqVestingEventsList.cs" />
     <Compile Include="Admin\Transactions\RestrictedTransactions\RetirementEligibility.cs" />
     <Compile Include="Admin\Transactions\RestrictedTransactions\RsPortalTaxElection.cs" />

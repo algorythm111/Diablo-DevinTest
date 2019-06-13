@@ -194,6 +194,16 @@ namespace EM.Tests.UI.Settings.Securities
             security.SecurityName = GetNextName();
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
+            NewPlanGeneral.Load();
+            NewPlanGeneral.EnterPlanName(GetNextName());
+            NewPlanGeneral.SelectSecurity(security.SecurityName);
+            NewPlanGeneral.EnterEffectiveOn(DateTime.Today.AddYears(-1));
+            NewPlanGeneral.EnterExpiresInYears("10");
+            NewPlanGeneral.EnterPlanNumber("1");
+            var roundingSettingsPage = PlanDetailsTabBar.OpenRounding();
+            roundingSettingsPage.SetSharePrecision(3);
+            PlanDetailsTabBar.OpenGeneral().Actions.SaveOnCreate();
+
             var authorizedSharesPage = new SecurityDetailAuthorizedShares(Driver, security.Id, SecuredPage).Load();
             authorizedSharesPage.AddNew(DateTime.Today.AddMonths(-1), authorizedShares);
             SecurityDetailsActions.Save();
