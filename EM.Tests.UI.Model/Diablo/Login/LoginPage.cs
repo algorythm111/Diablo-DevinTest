@@ -45,6 +45,9 @@ namespace EM.Tests.UI.Model.Diablo.Login
         [FindsBy(How = How.ClassName, Using = "login-form-logo")]
         private IWebElement loginFormLogo;
 
+        [FindsBy(How = How.CssSelector, Using = "form + .text-center .login-content-text")]
+        private IWebElement versionLabel;
+
 #pragma warning restore 649
         #endregion
 
@@ -95,6 +98,7 @@ namespace EM.Tests.UI.Model.Diablo.Login
         public Size LoginPageSize => loginPage.Size;
         public string LoginBoxBorder => loginCenter.GetCssValue("border");
         public IWebElement LoginCenterElement => loginCenter;
+        public string VersionLabelText => versionLabel.Value();
 
         public LoginPage EnterUsername(string value)
         {

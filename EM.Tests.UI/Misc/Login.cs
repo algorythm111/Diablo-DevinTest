@@ -7,6 +7,8 @@ using System.Drawing;
 using EM.Tests.Core;
 using EM.Tests.Core.Configuration;
 using Assert = NUnit.Framework.Assert;
+using System.Text.RegularExpressions;
+using System.Linq;
 
 namespace EM.Tests.UI.Misc
 {
@@ -74,6 +76,24 @@ namespace EM.Tests.UI.Misc
             var windowInnerSize = new Size(Convert.ToInt32(innerWidth), Convert.ToInt32(innerHeight));
             Assert.That(LoginPage.LoginPageSize, Is.EqualTo(windowInnerSize));
             Assert.That(LoginPage.BodySize, Is.EqualTo(windowInnerSize));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void LoginPageDatabaseVersion_TC42787()
+        {
+            var backendVersionInDatabase = Db.Database.EMS_APP_VERSIONS
+                .Where(x => !x.RELEASE_VERSION.ToUpper().Contains("AHMOD"))
+                .OrderByDescending(x => x.INSTALL_DATE)
+                .First()
+                .RELEASE_VERSION;
+
+            LoginPage.Load();
+            var regex = new Regex(@"Versions: FE: \d+\.\d+\.\d+\.\d+ -- BE: (?<BE>\d+\.\d+\.\d+\.\d+)");
+            var match = regex.Match(LoginPage.VersionLabelText);
+            var backendVersionOnPage = match.Groups["BE"].Value;
+
+            Assert.That(backendVersionOnPage, Is.EqualTo(backendVersionInDatabase));
         }
 
         [Test]
