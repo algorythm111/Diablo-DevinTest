@@ -214,6 +214,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         // Reports
         public bool RunReportsDisplayed => runReports.IsDisplayed();
         public bool BatchReportingDisplayed => batchReporting.IsDisplayed();
+        public bool ReportsBuilderDisplayed => reportsBuilder.IsDisplayed();
 
         // Settings
         public bool CompanyDisplayed => company.IsDisplayed();
