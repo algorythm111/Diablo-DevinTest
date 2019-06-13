@@ -178,23 +178,25 @@ namespace EM.Tests.UI.Settings.Accounting
         {
             var code1 = StaticRandom.GetString().Substring(0, 8);
             var code2 = StaticRandom.GetString().Substring(0, 8);
+            var description = GetNextName();
 
-            CorporateTaxEntities.Load().AddNew(code1, GetNextName());
+            CorporateTaxEntities.Load().AddNew(code1, description);
             Assert.That(ApiClient.GetTaxEntities().Select(x => x.TaxEntityCode), Does.Contain(code1));
 
-            //CorporateTaxEntities.FilterByCode(code1);
-            //Assert.That(CorporateTaxEntities.Grid.Count, Is.EqualTo(1));
-            int rowIndex;
-            do
-            {
-                rowIndex = CorporateTaxEntities.Grid.IndexOf(CorporateTaxEntities.Column.TaxEntityCode, code1);
-                if (rowIndex >= 0)
-                    break;
-            }
-            while (CorporateTaxEntities.Grid.ScrollDown());
+            //int rowIndex;
+            //do
+            //{
+            //    rowIndex = CorporateTaxEntities.Grid.IndexOf(CorporateTaxEntities.Column.TaxEntityCode, code1);
+            //    if (rowIndex >= 0)
+            //        break;
+            //}
+            //while (CorporateTaxEntities.Grid.ScrollDown());
+
+            CorporateTaxEntities.Grid.FilterReset(CorporateTaxEntities.Column.TaxEntityDescription, description);
+            Assert.That(CorporateTaxEntities.Grid.Count, Is.EqualTo(1));
 
             var colIndex = CorporateTaxEntities.Grid.ColumnIndex(CorporateTaxEntities.Column.TaxEntityCode);
-            CorporateTaxEntities.Grid.Set(colIndex, rowIndex, code2);
+            CorporateTaxEntities.Grid.Set(colIndex, 0, code2);
 
             Assert.That(ApiClient.GetTaxEntities().Select(x => x.TaxEntityCode), Does.Contain(code2).And.Not.Contain(code1));
         }

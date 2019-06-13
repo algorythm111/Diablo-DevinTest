@@ -1069,20 +1069,20 @@ namespace EM.Tests.UI.Admin.Grants
             var cancellationsPage = GrantDetailsTabBar.OpenCancellations();
 
             // Verify values in the cancellation table
-            Assert.That(cancellationsPage.CancelledAsDecimal, Is.EqualTo(award.GetSharesGranted()));
+            Assert.That(cancellationsPage.CancelledAsDecimal, Is.EqualTo(award.GetSharesGranted()), "Cancelled");
             Assert.That(cancellationsPage.Items, Has.Exactly(1).Items);
-            Assert.That(cancellationsPage.Items.Single().SharesCancelled, Is.EqualTo(award.GetSharesGranted()));
-            Assert.That(cancellationsPage.Items.Single().Reason, Is.EqualTo("Termination"));
-            Assert.That(cancellationsPage.Items.Single().DeleteCancellationEnabled, Is.True);
+            Assert.That(cancellationsPage.Items.Single().SharesCancelled, Is.EqualTo(award.GetSharesGranted()), "SharesCancelled");
+            Assert.That(cancellationsPage.Items.Single().Reason, Is.EqualTo("Termination"), "Reason");
+            Assert.That(cancellationsPage.Items.Single().DeleteCancellationEnabled, Is.True, "DeleteCancellationEnabled");
 
             // Delete the cancellation and save
             cancellationsPage.Items.Single().DeleteCancellation();
             cancellationsPage.Actions.Save();
-            Assert.That(cancellationsPage.CancelledAsDecimal, Is.Zero);
+            Assert.That(cancellationsPage.CancelledAsDecimal, Is.Zero, "Cancelled");
 
             // The number of cancelled shares should return to zero
             var profilePage = GrantDetailsTabBar.OpenProfile();
-            Assert.That(profilePage.CancelledSharesAsDecimal, Is.Zero);
+            Assert.That(profilePage.CancelledSharesAsDecimal, Is.Zero, "Cancelled");
         }
 
         [TestCase(AwardType.PSUB)]

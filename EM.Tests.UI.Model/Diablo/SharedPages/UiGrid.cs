@@ -793,13 +793,13 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         /// Get the number of rendered rows in the grid
         /// </summary>
         /// <returns></returns>
-        public int Count => GetColumnElements(0).Count;
+        public int Count => GetColumnCellContentElements(0).Count;
 
         public int CountCheckboxes => selectCheckboxes.Count;
 
         public void Hover(int columnIndex, int rowIndex)
         {
-            var rowElement = GetRowElements(rowIndex)[columnIndex];
+            var rowElement = GetRowCellContentElements(rowIndex)[columnIndex];
             rowElement.Focus();
         }
 
@@ -819,7 +819,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         public void Set(int columnIndex, int rowIndex, string value)
         {
             log.Debug($"[UiGrid.Set] columnIndex = {columnIndex}; rowIndex = {rowIndex}; value = {value}");
-            var rowElement = GetRowElements(rowIndex)[columnIndex];
+            var rowElement = GetRowCellContentElements(rowIndex)[columnIndex];
             log.Debug($"[UiGrid.Set] Old Value = {GetEditableGridCellValue(rowIndex, columnIndex)}");
 
             rowElement.Focus();
@@ -889,7 +889,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         public IReadOnlyList<string> GetOptions(string columnName, int rowIndex)
         {
             var colIndex = ColumnIndex(columnName);
-            var element = GetRowElements(rowIndex)[colIndex];
+            var element = GetRowCellContentElements(rowIndex)[colIndex];
             element.DoubleClick();
 
             var select = new WebDriverWait(driver, TimeSpan.FromSeconds(5))
@@ -902,7 +902,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             var colIndex = ColumnIndex(columnName);
             if (colIndex < 0)
                 throw new InvalidOperationException("No such column: " + columnName);
-            var element = GetAllRowElementsOfRow(rowIndex)[colIndex];
+            var element = GetRowCellElements(rowIndex)[colIndex];
             //new Actions(driver).MoveToElement(element).Perform();
             element.ScrollIntoView();
             var checkbox = element.FindElements(By.CssSelector(".checkbox input")).FirstOrDefault();
@@ -914,22 +914,22 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
 
         public bool IsSelected(int columnIndex, int rowIndex)
         {
-            return GetAllRowElementsOfRow(rowIndex)[columnIndex].FindElement(By.CssSelector(".checkbox input")).Selected;
+            return GetRowCellElements(rowIndex)[columnIndex].FindElement(By.CssSelector(".checkbox input")).Selected;
         }
 
         public void ClickOnCheckBox(int columnIndex, int rowIndex)
         {
-            GetAllRowElementsOfRow(rowIndex)[columnIndex].FindElement(By.CssSelector(".checkbox")).Click();
+            GetRowCellElements(rowIndex)[columnIndex].FindElement(By.CssSelector(".checkbox")).Click();
         }
 
         public void ClickOnButtonInGrid(int columnIndex, int rowIndex)
         {
-            GetAllRowElementsOfRow(rowIndex)[columnIndex].FindElement(By.CssSelector("button")).Click();
+            GetRowCellElements(rowIndex)[columnIndex].FindElement(By.CssSelector("button")).Click();
         }
 
         public void ClickOnCell(int columnIndex, int rowIndex)
         {
-            GetAllRowElementsOfRow(rowIndex)[columnIndex].Click();
+            GetRowCellElements(rowIndex)[columnIndex].Click();
         }
 
         public void ClickOnCell(string columnName, int rowIndex)
@@ -942,7 +942,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         /// </summary>
         /// <param name="index">index is 0-based</param>
         /// <returns></returns>
-        private ReadOnlyCollection<IWebElement> GetColumnElements(int index)
+        private ReadOnlyCollection<IWebElement> GetColumnCellContentElements(int index)
         {
             // Find columnt elements
             // var xpath = $".//*[contains(@class, 'ui-grid-render-container-body')]//*[@class='ui-grid-canvas']//*[position()={index + 1}]/*[contains(@class, 'ui-grid-cell-contents')]";
@@ -950,19 +950,20 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return gridContainer.FindElements(By.XPath(xpath));
         }
 
-        private ReadOnlyCollection<IWebElement> GetRowElements(int index)
+        private ReadOnlyCollection<IWebElement> GetColumnCellElements(int index)
+        {
+            var xpath = $".//*[contains(@class, 'ui-grid-render-container-body')]//*[@class='ui-grid-canvas']//*[position()={index + 1} and @ui-grid-cell]";
+            return gridContainer.FindElements(By.XPath(xpath));
+        }
+
+        private ReadOnlyCollection<IWebElement> GetRowCellContentElements(int index)
         {
             // Find row elements
             var xpath = $".//*[(@role='grid' or @role='presentation') and contains(@class, 'body')]//*[contains(@class, 'ui-grid-row') and position()={index + 1}]//*[contains(@class, 'ui-grid-cell-contents') or @uib-popover]";
             return gridContainer.FindElements(By.XPath(xpath));
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="index"></param>
-        /// <returns></returns>
-        private List<IWebElement> GetAllRowElementsOfRow(int index)
+        private List<IWebElement> GetRowCellElements(int index)
         {
             // Find row elements
             var xpath = $".//*[(@role='grid' or @role='presentation') and contains(@class, 'body')]//*[contains(@class, 'ui-grid-row') and position()={index + 1}]//*[@ui-grid-cell]";
@@ -976,7 +977,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         /// <returns></returns>
         public IDictionary<string, string> GetRow(int index)
         {
-            var elements = GetRowElements(index);
+            var elements = GetRowCellContentElements(index);
 
             List<string> keys = new List<string>();
             foreach (var h in Headers)
@@ -999,7 +1000,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         public T GetRow<T>(int index)
             where T : new()
         {
-            var elements = GetRowElements(index).ToArray();
+            var elements = GetRowCellContentElements(index).ToArray();
 
             T row = new T();
 
@@ -1050,7 +1051,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
 
         public string GetEditableGridCellValue(int rowIndex, int columnIndex)
         {
-            return GetRowElements(rowIndex)[columnIndex].GetNodeText().Trim().Replace(" Edit", "");
+            return GetRowCellContentElements(rowIndex)[columnIndex].GetNodeText().Trim().Replace(" Edit", "");
         }
 
         public void ScrollToColumn(string columnName)
@@ -1132,7 +1133,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         /// <returns></returns>
         public List<string> GetColumn(int index)
         {
-            var items = GetTextContents(GetColumnElements(index));
+            var items = GetTextContents(GetColumnCellContentElements(index));
             log.Debug($"UiGrid.GetColumn({index}) = {string.Join(", ", items)}");
             return items;
         }
@@ -1166,7 +1167,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         public List<bool> GetColumnOfBools(string columnName)
         {
             return
-                GetColumnElements(ColumnIndex(columnName))
+                GetColumnCellElements(ColumnIndex(columnName))
                 .Select(e => e.FindElement(By.CssSelector(".checkbox input")).Selected)
                 .ToList();
         }
@@ -1203,7 +1204,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             int rowCount = Count;
             for (int rowIndex = 0; rowIndex < rowCount; ++rowIndex)
             {
-                var rowElements = GetAllRowElementsOfRow(rowIndex);
+                var rowElements = GetRowCellElements(rowIndex);
                 var row = rowElements.Select(element =>
                 {
                     var checkbox = element.FindElements(By.CssSelector(".checkbox input"));
