@@ -198,7 +198,7 @@ namespace EM.Tests.UI.Admin.Participants
             participantDetailsEmpl.SelectDepartment(value);
             participantDetailsEmpl.EnterDepartmentAsOfDate(beforeHireDate);
             var alert = ParticipantDetailsActions.SaveExpectingError();
-            Assert.That(alert.MessageText, Does.Contain("The as of date of Department cannot be eariler than the effective date "));
+            Assert.That(alert.MessageText, Does.Contain("The as of date of Department cannot be earlier than the effective date "));
             alert.Close();
 
             // After error change date to hire date

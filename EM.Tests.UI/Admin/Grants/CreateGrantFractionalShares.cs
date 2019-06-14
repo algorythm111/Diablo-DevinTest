@@ -226,7 +226,7 @@ namespace EM.Tests.UI.Admin.Grants
                 Plan = FixtureEntityBin.Plan.PlanName,
                 SharesGranted = sharesGranted.ToString(),
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
-                PerformanceCycle = TestData.PerformanceCycleName.OneMonthCycle
+                PerformanceCycle = FixtureEntityBin.PerformanceCycleOneMonth.CycleScheduleName
             };
 
             var profile = grantManager.Create(awardType).Open();

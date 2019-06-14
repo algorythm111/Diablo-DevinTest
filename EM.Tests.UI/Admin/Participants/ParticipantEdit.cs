@@ -284,7 +284,7 @@ namespace EM.Tests.UI.Admin.Participants
             participantProfile.SelectAnyTerminationType();
 
             var alert = ParticipantDetailsActions.SaveAndContinueExpectingError();
-            Assert.That(alert.MessageText, Does.Contain("The as of date of Status cannot be eariler than the effective date"));
+            Assert.That(alert.MessageText, Does.Contain("The as of date of Status cannot be earlier than the effective date"));
         }
 
         /// <summary>
@@ -488,10 +488,13 @@ namespace EM.Tests.UI.Admin.Participants
 
             var modal = participantProfile.Load().OpenStatusHistory();
             modal.Items[0].EnterAsOf(futureDate);
-            modal.Save();
+            var alert = modal.ClickSaveExpectingAlert();
 
-            ParticipantDetailsActions.Save();
-            Assert.That(participantProfile.HireDateAsDateTime, Is.EqualTo(future));
+            Assert.That(alert.IsError, Is.True);
+            Assert.That(alert.MessageText, Does.StartWith("Hire date cannot be later than any other participant data as of date "));
+
+            //ParticipantDetailsActions.Save();
+            //Assert.That(participantProfile.HireDateAsDateTime, Is.EqualTo(future));
         }
 
         /// <summary>

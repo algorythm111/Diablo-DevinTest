@@ -31,6 +31,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
             ClickSave();
         }
 
+        public Alert ClickSaveExpectingAlert()
+        {
+            return base.ClickSaveExpectingAlert();
+        }
+
         /// <summary>
         /// Click on Close button and wait until modal is closed
         /// </summary>
