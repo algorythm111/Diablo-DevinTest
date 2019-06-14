@@ -571,13 +571,21 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             CompanyGeneral.Actions.Save();
         }
 
-        [TestCase(AwardType.NQSO)]
-        [TestCase(AwardType.PNQ)]
-        public void SellToCoverFractionalShares(AwardType awardType)
+
+        [TestCase(AwardType.NQSO, AwardPaymentMethod.WithholdToCover)]
+        [TestCase(AwardType.NQSO, AwardPaymentMethod.SellToCover)]
+        [TestCase(AwardType.ISO, AwardPaymentMethod.SellToCover)]
+        [TestCase(AwardType.ISO, AwardPaymentMethod.FromSaleProceeds)]
+        [TestCase(AwardType.PNQ, AwardPaymentMethod.WithholdToCover)]
+        public void ExercisePaymentMethodsFractionalShares(AwardType awardType, AwardPaymentMethod awardPaymentMethod)
         {
             var sharesGranted = StaticRandom.GetDecimal(50, 100);
-            var sharesToExercise = StaticRandom.GetDecimal(30, sharesGranted);
             var fmv = 33;
+            var taxPaymentMethod =
+                awardPaymentMethod == AwardPaymentMethod.SellToCover ? TaxPaymentMethod.SellToCover :
+                awardPaymentMethod == AwardPaymentMethod.WithholdToCover ? TaxPaymentMethod.WithholdToCover :
+                awardPaymentMethod == AwardPaymentMethod.FromSaleProceeds ? TaxPaymentMethod.FromSaleProceeds :
+                TaxPaymentMethod.CashCheck;
 
             // Create a plan
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, FixtureEntityBin.Security.Id);
@@ -606,24 +614,42 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                 ProcessPerformanceEvents.Load().PerformanceNqVesting(grant.AwardNumber);
             }
 
-            // Exercise a fractional number of shares
+            // Exercise all shares
             NewOptionExercisePage.Load();
             NewOptionExercisePage.SetParticipant(equityHolder.EquityHolderCode);
             NewOptionExercisePage.SelectGrant(grant.AwardNumber);
             NewOptionExercisePage.SelectExerciseMode(ExerciseStatus.Modeled);
-            NewOptionExercisePage.SelectGrantPricePaymentMethod(AwardPaymentMethod.SellToCover);
-            NewOptionExercisePage.SelectTaxesDuePaymentMethod(TaxPaymentMethod.SellToCover);
+            NewOptionExercisePage.SelectGrantPricePaymentMethod(awardPaymentMethod);
+            if (awardPaymentMethod != AwardPaymentMethod.FromSaleProceeds)
+                NewOptionExercisePage.SelectTaxesDuePaymentMethod(taxPaymentMethod);
             NewOptionExercisePage.EnterExerciseDate(DateTime.Today);
-            NewOptionExercisePage.EnterSharesToExercise(sharesToExercise);
+            NewOptionExercisePage.EnterSharesToExercise(sharesGranted);
             NewOptionExercisePage.EnterFmvForExerciseDate(fmv);
-            NewOptionExercisePage.EnterSalePrice(fmv);
+            if (awardPaymentMethod == AwardPaymentMethod.SellToCover || awardPaymentMethod == AwardPaymentMethod.FromSaleProceeds)
+                NewOptionExercisePage.EnterSalePrice(fmv);
+            else if (awardPaymentMethod == AwardPaymentMethod.WithholdToCover)
+                NewOptionExercisePage.EnterFmvForSharePayment(fmv);
+            NewOptionExercisePage.SelectExerciseMode(ExerciseStatus.Settled);
             var transactionPage = NewOptionExercisePage.SaveExercise();
 
             // Check fields in the exercise details
-            var expectedSharesSold = transactionPage.TotalGrantPriceAsDecimal / fmv;
-            var sharesSold = transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Shares Sold").ShareValueAsDecimal;
-            //Assert.That(sharesSold, Is.EqualTo(expectedSharesSold).Within(1));
-            Assert.That(sharesSold, Is.EqualTo(expectedSharesSold), "Shares Sold");
+            var expectedSharesPaid = transactionPage.TotalGrantPriceAsDecimal / fmv;
+
+            if (awardPaymentMethod == AwardPaymentMethod.SellToCover)
+            {
+                var sharesSold = transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Shares Sold").ShareValueAsDecimal;
+                Assert.That(sharesSold, Is.EqualTo(Math.Ceiling(expectedSharesPaid)), "Shares Sold");
+            }
+            else if (awardPaymentMethod == AwardPaymentMethod.WithholdToCover)
+            {
+                var sharesWithheld = transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Shares Withheld/Swapped").ShareValueAsDecimal;
+                Assert.That(sharesWithheld, Is.EqualTo(expectedSharesPaid).Within(1e-8), "Shares Withheld/Swapped");
+            }
+            else if (awardPaymentMethod == AwardPaymentMethod.FromSaleProceeds)
+            {
+                var sharesSold = transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Shares Sold").ShareValueAsDecimal;
+                Assert.That(sharesSold, Is.EqualTo(sharesGranted).Within(1e-8), "Shares Sold");
+            }
         }
     }
 }
