@@ -209,7 +209,7 @@ SessionProfile service: used to manage the requirements between the controller a
             profileGatewaySvc.getAccountUiPromise().then(function (acctUi) {
                 var url = "";
                 if (!acctUi.useLegacyParticipantPortal) {
-                    url = '/sys/ParticipantPortal/Default.html?suid=' + acctUi.suid;
+                    url = '/sys/ParticipantPortal2?suid=' + acctUi.suid;
                     $window.location.href = url;
                 } else {
                     url = '/sys/participant/default.aspx?suid=' + acctUi.suid;
