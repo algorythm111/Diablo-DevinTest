@@ -59,6 +59,9 @@
         // selected participants for bulk edit
         $scope.selectedParticipants = [];
 
+        // all list page data
+        me.listPageData = [];
+
         // column definitions to be passed into the list page directive
         me.columnDefs = [
             { field: 'displayName', displayName: 'NAME', visible: true, minWidth: 200, sort: { direction: uiGridConstants.ASC } },
@@ -229,19 +232,32 @@
             storeSelectedIds();
             window.location.href = "/em/Administration/Grants/Index";
         }
-
+        
         // transforms the list page data after it has been received by the list page directive
         me.dataTransformer = function(origData) {
             var newData = [];
             origData.forEach(function(item) {
                 // modify data here
                 newData.push(item);
+
+                // grab a pointer to the list page data in case we need it for later to show all participant ids
+                me.listPageData.push(item);
             });
+            
             return newData;
         }
 
         me.showParticipantId = function() {
             $scope.selectedParticipants.forEach(function (item) {
+                item.equityHolderCode = item.equityHolderCodeActual;
+            });
+        }
+
+        me.showAllParticipantIds = function () {
+            me.eqhCodeVisible = true;
+
+            // show participant ID 
+            me.listPageData.forEach(function (item) {
                 item.equityHolderCode = item.equityHolderCodeActual;
             });
         }
@@ -285,6 +301,11 @@
                 action: me.showParticipantId,
                 hide: me.eqhCodeVisible,
                 disabled: true
+            },
+            {
+                displayName: "Reveal All Participant IDs",
+                    action: me.showAllParticipantIds,
+                    hide: me.eqhCodeVisible
             }
         ];
 
