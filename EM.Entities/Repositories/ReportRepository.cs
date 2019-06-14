@@ -551,9 +551,21 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
 
-                if (new[] { "AwardNumber", "NoActivityAwds", "UseEffectiveDateForCert" }.Contains(param.ParamCode))
+                //MUST ADD NEW CHECKBOXES HERE TO WORK IN BATCH ADMIN!!!
+                if (new[] { "AwardNumber", "UseEffectiveDateForCert", }.Contains(param.ParamCode))
                 {
                     entity.PARAMVALUE = (!string.IsNullOrEmpty(param.ParamValue)) ? param.ParamValue : param.ParamId?.ToString() ?? "";
+                }
+                else if (new[] { "NoActivityAwds", "RetElgbAwards", "StockOptions", "EmpNameVisible", "ForecastExpwoForfRate", "ShowTrancheValues" }.Contains(param.ParamCode))
+                {
+                    if (param.ParamValue == "")
+                    {
+                        entity.PARAMVALUE = "false";
+                    }
+                    else
+                    {
+                        entity.PARAMVALUE = (!string.IsNullOrEmpty(param.ParamValue)) ? param.ParamValue : param.ParamId?.ToString() ?? "";
+                    }
                 }
                 else
                 {
@@ -3711,10 +3723,21 @@ namespace EM.Entities.Repositories
                 batchParam.LASTMODUSERID = userId;
                 batchParam.LASTMODDATETIME = DateTime.Now;
 
-                if (new[] { "AwardNumber", "NoActivityAwds", "UseEffectiveDateForCert" }.Contains(param.ParamCode))
-                //if ((param.ParamCode == "AwardNumber") || (param.ParamCode == "NoActivityAwds") || (param.ParamCode ==  "UseEffectiveDateForCert"))
+                //MUST ADD NEW CHECKBOXES HERE IN ORDER TO WORK WITH HANDS FREE!!!
+                if (new[] { "AwardNumber", "UseEffectiveDateForCert", }.Contains(param.ParamCode))
                 {
                     batchParam.PARAMVALUE = (!string.IsNullOrEmpty(param.ParamValue)) ? param.ParamValue : param.ParamId?.ToString() ?? "";
+                }
+                else if (new[] { "NoActivityAwds", "RetElgbAwards", "StockOptions", "EmpNameVisible", "ForecastExpwoForfRate", "ShowTrancheValues" }.Contains(param.ParamCode))
+                {
+                    if (param.ParamValue == "")
+                    {
+                        batchParam.PARAMVALUE = "false";
+                    }
+                    else
+                    {
+                        batchParam.PARAMVALUE = (!string.IsNullOrEmpty(param.ParamValue)) ? param.ParamValue : param.ParamId?.ToString() ?? "";
+                    }
                 }
                 else
                 {
@@ -4262,7 +4285,7 @@ namespace EM.Entities.Repositories
             {
                 controlBreakColumnList.Add(rci.SqlColumnName);
             }
-            
+
             var pageBreakColumns =
                 result.ColumnInformation.Where(x => x.PageBreak == "Y").ToList();
 
@@ -4805,7 +4828,7 @@ namespace EM.Entities.Repositories
                 {
                     //case "CAP003":
                     //    vbReport = new StockLedgerRepository();
-                        //break;
+                    //break;
                     case "CAP002":
                         vbReport = new CapitalizationSummaryRepository();
                         break;

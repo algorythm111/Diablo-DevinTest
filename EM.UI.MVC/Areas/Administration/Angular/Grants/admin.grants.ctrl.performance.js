@@ -301,9 +301,13 @@
             }
             $confirm({
                     text:
-                        'Accounting adjustments will occur on the date entered in Accounting Effective Date field.  This date can only be edited after the vesting event has been processed, and must be on or after the vesting date. Continue?'
+                        'Accounting adjustments will occur on the date entered in Accounting Effective Date ' +
+                            'field.  This date can only be edited after the vesting event has been processed, and ' +
+                            'must be on or after the vesting date.\n\nIf performance was earned at less than ' +
+                            '100 %, please adjust the Cancellation Effective Date on the cancellation record ' +
+                    'when changing the Accounting Effective Date. Continue ?'
                 },
-                { size: 'sm' }).then(function() {
+                { size: 'sm modal-multiline' }).then(function () {
                 var perfCycleSegment = window.angular.copy(rowEntity);
                 var modalPromise = $uibModal.open({
                     templateUrl:
