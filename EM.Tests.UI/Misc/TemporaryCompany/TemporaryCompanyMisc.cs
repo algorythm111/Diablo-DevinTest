@@ -643,7 +643,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             else if (awardPaymentMethod == AwardPaymentMethod.WithholdToCover)
             {
                 var sharesWithheld = transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Shares Withheld/Swapped").ShareValueAsDecimal;
-                Assert.That(sharesWithheld, Is.EqualTo(expectedSharesPaid).Within(1e-8), "Shares Withheld/Swapped");
+                Assert.That(sharesWithheld, Is.EqualTo(Math.Floor(expectedSharesPaid)).Within(1e-8), "Shares Withheld/Swapped");
             }
             else if (awardPaymentMethod == AwardPaymentMethod.FromSaleProceeds)
             {

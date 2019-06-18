@@ -22,6 +22,7 @@ using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 using Assert = NUnit.Framework.Assert;
+using EM.BusinessLogic.Enums;
 
 namespace EM.Tests.UI.Admin.Grants
 {
@@ -279,6 +280,67 @@ namespace EM.Tests.UI.Admin.Grants
 
             transactionPage.Reload();
             Assert.That(transactionPage.SharesSoldAsDecimal, Is.EqualTo(sharesSold).Within(1e-8), "SharesSold");
+        }
+
+        [TestCase(AwardType.RSA, ElectionMethod.SellToCover, AwardPaymentMethod.SellToCover, ShareElectionMethod.HoldRemaining)]
+        [TestCase(AwardType.RSU, ElectionMethod.SellAll, AwardPaymentMethod.FromSaleProceeds, ShareElectionMethod.SellAll)]
+        [TestCase(AwardType.RSA, ElectionMethod.WithholdToCover, AwardPaymentMethod.WithholdToCover, ShareElectionMethod.HoldRemaining)]
+        [TestCase(AwardType.PSUM, ElectionMethod.SellAll, AwardPaymentMethod.FromSaleProceeds, ShareElectionMethod.SellAll)]
+        [TestCase(AwardType.PSSB, ElectionMethod.WithholdToCover, AwardPaymentMethod.WithholdToCover, ShareElectionMethod.HoldRemaining)]
+        public void ReleasePaymentMethodsFractionalShares(AwardType awardType, ElectionMethod electionMethod, AwardPaymentMethod awardPaymentMethod, ShareElectionMethod shareElectionMethod)
+        {
+            var awardDate = DateTime.Today.AddMonths(-3);
+            var sharesGranted = StaticRandom.GetDecimal(200, 500);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.WithAddress(AddressType.Residential, TestData.Country.UnitedStates, TestData.State.California);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = (IRestrictedAward)AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneMonth, TestData.PerformanceCycleId.OneMonthCycle, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesGranted;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+            award.SetAwardProcessingDefault(TransactionType.FullRSTax, electionMethod, awardPaymentMethod, shareElectionMethod);
+            ApiClient.UpdateAward(award);
+
+            if (awardType.IsPerformance())
+            {
+                if (awardType.IsBankingModel())
+                {
+                    ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, 100);
+                    ProcessPerformanceEvents.Load().VestWithReleaseBanking(award.AwardNumber);
+                }
+                else
+                {
+                    ProcessPerformanceEvents.Load().VestWithReleaseMultiplier(award.AwardNumber, 100);
+                }
+            }
+            else
+            {
+                ProcessRsEventsPage.Load();
+                ProcessRsEventsPage.ViewRecords(award.AwardNumber, RsEventTypes.VestWithRelease);
+                ProcessRsEventsPage.ProcessAllRecords();
+            }
+
+            EquityTransactionsList.Load();
+            EquityTransactionsList.FilterByGrantNumber(award.AwardNumber);
+            Assert.That(EquityTransactionsList.Grid.Count, Is.EqualTo(1));
+            var equityTransactionRow = EquityTransactionsList.Grid.GetRow(0);
+            Assert.That(decimal.Parse(equityTransactionRow[EquityTransactionsList.Column.SharesGranted]), Is.EqualTo(sharesGranted).Within(1e-8));
+            Assert.That(decimal.Parse(equityTransactionRow[EquityTransactionsList.Column.EventShares]), Is.EqualTo(sharesGranted).Within(1e-8));
+
+            var transactionPage = EquityTransactionsList.OpenTransactionDetails();
+            Assert.That(transactionPage.SharesGrantedAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8));
+            Assert.That(transactionPage.VestedReleasedAsDecimal, Is.EqualTo(sharesGranted).Within(1e-8));
+            var totalTaxes = transactionPage.TotalTaxesDueAsDecimal;
+            Assert.That(totalTaxes, Is.Positive);
+            if (awardPaymentMethod == AwardPaymentMethod.WithholdToCover)
+            {
+                if (awardType.IsPerformance())
+                    Assert.That(transactionPage.SharesWithheldAsDecimal, Is.EqualTo(Math.Floor(totalTaxes / transactionPage.FmvOnEventDateAsDecimal)).Within(1e-8));
+                else
+                    Assert.That(transactionPage.SharesWithheldForTaxesAsDecimal, Is.EqualTo(Math.Floor(totalTaxes / transactionPage.FmvOnEventDateAsDecimal)).Within(1e-8));
+            }
         }
     }
 }
