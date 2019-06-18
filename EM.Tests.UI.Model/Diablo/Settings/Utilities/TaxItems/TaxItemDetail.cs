@@ -177,6 +177,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems
         public IReadOnlyList<string> Countries => country.Values();
         public IReadOnlyList<string> StatesOrProvinces => stateOrProvince.Values();
         public bool BrokerJurisdictionDisplayed => brokerJurisdictionDesc.IsDisplayed();
+        public string DistrictRegion => districtOrRegion.Value();
 
         #region Setters
 

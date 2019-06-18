@@ -116,5 +116,26 @@ namespace EM.Tests.UI.Settings.Utilities
         //    NewTaxItem.Load();
         //    Assert.That(NewTaxItem.BrokerJurisdictionDisplayed);
         //}
+
+        [Test]
+        [Priority(2)]
+        public void TaxItemRemoveDistrict()
+        {
+            string country = TestData.Country.UnitedStates;
+            string state = TestData.State.Colorado;
+            string district = "Denver";
+
+            var taxItem = TaxItemFactory.CreateTaxItem(country, state, GetNextName());
+            taxItem.District = district;
+            taxItem.Id = TestTemporaryEntities.CreateTaxItem(taxItem);
+
+            var taxItemDetail = new TaxItemDetail(Driver, taxItem.Id, SecuredPage).Load();
+            Assert.That(taxItemDetail.DistrictRegion, Is.EqualTo(district));
+
+            taxItemDetail.SelectDistrictRegion("--None--");
+            taxItemDetail.Actions.SaveAndExit();
+            taxItemDetail.Reload();
+            Assert.That(taxItemDetail.DistrictRegion, Is.Empty);
+        }
     }
 }
