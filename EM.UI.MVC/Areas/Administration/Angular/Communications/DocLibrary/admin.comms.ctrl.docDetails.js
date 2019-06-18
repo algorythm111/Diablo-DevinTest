@@ -199,7 +199,7 @@
                 });
                 promise.catch(function (err) {
                     uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert(err);
+                    uiAlertsService.createErrorAlert("Error while saving.  The maximum filesize is 100MB.");
                 });
             }
         };        
