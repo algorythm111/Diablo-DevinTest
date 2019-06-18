@@ -87,17 +87,21 @@
         ];
 
         function updateResidualSettingToPlan() {
-            var promise;
-            promise = adminEsppOfferingPeriodsService.updateResidualSettingToPlan(vm.offeringPeriodsSvc.selectedOfferingPeriodId);
-            promise.then(function (results) {
-                alert.type = 'success';
-                alert.message = 'Residual settings on all enrollment records updated with plan setting successfully.';
-                uiAlertsService.clearAlerts();
-                uiAlertsService.addNewAlert(alert);
-            },
-                function (err) {
-                    uiAlertsService.clearAlerts(alert);
-                    uiAlertsService.createErrorAlert(err);
+            $confirm({ text: "The residual settings will be updated for ALL enrollments in the offering period. Are you sure?" },
+                { size: "sm" })
+                .then(function () {
+                    var promise;
+                    promise = adminEsppOfferingPeriodsService.updateResidualSettingToPlan(vm.offeringPeriodsSvc.selectedOfferingPeriodId);
+                    promise.then(function (results) {
+                        alert.type = 'success';
+                        alert.message = 'Residual settings on all enrollment records updated with plan setting successfully.';
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.addNewAlert(alert);
+                    },
+                        function (err) {
+                            uiAlertsService.clearAlerts(alert);
+                            uiAlertsService.createErrorAlert(err);
+                        });
                 });
         }
 
