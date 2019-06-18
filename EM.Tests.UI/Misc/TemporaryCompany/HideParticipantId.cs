@@ -227,5 +227,23 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             ParticipantsList.Reload();
             Assert.That(ParticipantsList.Grid.GetColumn(ParticipantsList.Column.ParticipantId), Has.All.EqualTo("**********"));
         }
+
+        [Test]
+        [Priority(2)]
+        public void RevealAllParticipantIds()
+        {
+            var allEquityholderCodes = ApiClient.GetEquityHolders().Select(eh => eh.EquityHolderCode);
+
+            var company = Db.Database.BS__EMS_COMPANIES.Single(c => c.COMPANYID == CompanyId);
+            company.HIDEPARTICIPANTID = "Y";
+            Db.Database.SaveChanges();
+
+            SecuredPage.Login(Username, Password, LoginRole.ESPPPlanAdmin, CompanyName);
+
+            ParticipantsList.Load();
+            Assert.That(ParticipantsList.Grid.GetColumn(ParticipantsList.Column.ParticipantId), Has.All.EqualTo("**********"));
+            ParticipantsList.Actions.RevealAllParticipantIds();
+            Assert.That(ParticipantsList.Grid.GetColumn(ParticipantsList.Column.ParticipantId), Has.All.Not.Empty.And.None.Contains("*"));
+        }
     }
 }

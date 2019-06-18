@@ -76,5 +76,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants
         }
 
         public void RevealParticipantId() => ClickOnAction(ActionOptions.RevealParticipantId);
+
+        public void RevealAllParticipantIds() => ClickOnAction(ActionOptions.RevealAllParticipantIds);
     }
 }

@@ -106,6 +106,7 @@
         internal static readonly string NewForfeiture = "NEW FORFEITURE";
         internal static readonly string NewMidCycleElection = "NEW MID-CYCLE ELECTION";
         internal static readonly string RevealParticipantId = "REVEAL PARTICIPANT ID";
+        internal static readonly string RevealAllParticipantIds = "REVEAL ALL PARTICIPANT IDS";
         internal static readonly string NewSeedCapitalIssuance = "NEW SEED CAPITAL ISSUANCE";
         internal static readonly string ConvertToStock = "CONVERT TO STOCK";
         internal static readonly string ReverseConversion = "REVERSE CONVERSION";
