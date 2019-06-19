@@ -1,5 +1,6 @@
 ﻿using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Legacy;
+using EM.Tests.UI.Model.OldPortal;
 using EM.Tests.UI.Model.Portal;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
@@ -161,7 +162,7 @@ namespace EM.Tests.UI.Model.Diablo.Login
         public PortalDashboard LoginToPortal()
         {
             ClickLogin();
-            return new PortalDashboard(driver, null).Load();
+            return new PortalNextDashboard(driver, null).Load().OldPortal();
         }
 
         public PortalDashboard LoginToPortal(string username, string password)

@@ -25,7 +25,7 @@ using EM.Tests.UI.Model.Diablo.Settings.Utilities.LookupTables;
 using EM.Tests.UI.Model.Diablo.Settings.Utilities.UserAccounts;
 using EM.Tests.UI.Model.Legacy;
 using EM.Tests.UI.Model.Misc;
-using EM.Tests.UI.Model.Portal;
+using EM.Tests.UI.Model.OldPortal;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
 using OpenQA.Selenium.Support.UI;

@@ -420,7 +420,6 @@ namespace EM.Tests.UI.Admin.Communications
             NewDocument.SelectDocumentCategory(DocumentCategory.VestExerciseRelease);
             NewDocument.EnterEffectiveDate(DateTime.Today);
 
-            // add participant
             NewDocument.SelectSearchFor(DocumentDetails.SearchOptions.Participants);
             NewDocument.Grid.FilterReset("PARTICIPANT ID", equityHolder.EquityHolderCode);
             var selected = NewDocument.Grid.SelectAllWhereEquals("PARTICIPANT ID", equityHolder.EquityHolderCode);

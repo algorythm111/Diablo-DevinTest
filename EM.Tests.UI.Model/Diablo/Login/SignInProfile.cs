@@ -1,7 +1,7 @@
 ﻿using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Legacy;
-using EM.Tests.UI.Model.Portal;
+using EM.Tests.UI.Model.OldPortal;
 using EM.Utilities.Extensions;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;

@@ -7,7 +7,7 @@ using EM.BusinessLogic.Taxes.Enums;
 using EM.Tests.UI.Flows;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
-using EM.Tests.UI.Model.Portal.ElectWizard;
+using EM.Tests.UI.Model.OldPortal.ElectWizard;
 using EM.Tests.UI.TestBase;
 using EM.Utilities.Extensions;
 using NUnit.Framework;

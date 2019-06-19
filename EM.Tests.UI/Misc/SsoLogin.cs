@@ -3,7 +3,7 @@ using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Login;
 using EM.Tests.UI.Model.Legacy;
-using EM.Tests.UI.Model.Portal;
+using EM.Tests.UI.Model.OldPortal;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using OpenQA.Selenium;
@@ -23,6 +23,7 @@ using EM.Tests.Core.Db;
 using EM.Tests.Core.Enums;
 using EM.Tests.UI.Model.Diablo.SharedPages;
 using Assert = NUnit.Framework.Assert;
+using EM.Tests.UI.Model.Portal;
 
 namespace EM.Tests.UI.Misc
 {
@@ -35,7 +36,7 @@ namespace EM.Tests.UI.Misc
         {
             SsoHelper.LogInThroughSso(Driver, "QASSOISSUERFEDID", "MURPHY_SSO1", signAssertion, signResponse);
 
-            new PortalDashboard(Driver).Load();
+            new PortalNextDashboard(Driver).Load();
         }
 
         [TestCase(35380, false, true)]
@@ -67,7 +68,7 @@ namespace EM.Tests.UI.Misc
         {
             SsoHelper.LogInThroughBlowfishSso(Driver, "STOCKCRO$$", "78106756", "D59");
 
-            new PortalDashboard(Driver).Load();
+            new PortalNextDashboard(Driver).Load();
         }
 
         //[TestCase("RAYMOND_JAMES-29075580.xml", LoginTargetKind.NewPortal)] // Expired
@@ -105,7 +106,7 @@ namespace EM.Tests.UI.Misc
             SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + fileName));
 
             if (loginTargetKind == LoginTargetKind.NewPortal)
-                new PortalDashboard(Driver).Load();
+                new PortalNextDashboard(Driver).Load();
             else if (loginTargetKind == LoginTargetKind.Diablo)
                 new DashboardPage(Driver).Load();
             else if (loginTargetKind == LoginTargetKind.Legacy)
@@ -131,7 +132,7 @@ namespace EM.Tests.UI.Misc
             // Log in
             Assert.That(SsoHelper.IsTimestampCheckSkipped(Db), "SKIP_TOKEN_AND_TIMESTAMP_CHECK");
             SsoHelper.LogInUsingSamlResponse(Driver, samlResponseFileName);
-            new PortalDashboard(Driver).Load();
+            new PortalNextDashboard(Driver).Load().OldPortal();
 
             // Log out
             new PortalNavBar(Driver).ClickLogout();
@@ -166,7 +167,7 @@ namespace EM.Tests.UI.Misc
             // Log in
             Assert.That(SsoHelper.IsTimestampCheckSkipped(Db), "SKIP_TOKEN_AND_TIMESTAMP_CHECK");
             SsoHelper.LogInUsingSamlResponse(Driver, samlResponseFileName);
-            new PortalDashboard(Driver).Load();
+            new PortalNextDashboard(Driver).Load();
 
             // Wait until the session expires
             Thread.Sleep(90000);
@@ -248,7 +249,7 @@ namespace EM.Tests.UI.Misc
         {
             Diablo,
             Legacy,
-            OldPortal,
+            LegacyPortal,
             NewPortal,
             SignIn
         }

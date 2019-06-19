@@ -12,7 +12,7 @@ using EM.Tests.UI.Model.Diablo.Exceptions;
 using EM.Tests.UI.Model.Diablo.Login;
 using EM.Tests.UI.Model.Diablo.Reports.ReportLaunch;
 using EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs;
-using EM.Tests.UI.Model.Portal;
+using EM.Tests.UI.Model.OldPortal;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using OpenQA.Selenium;

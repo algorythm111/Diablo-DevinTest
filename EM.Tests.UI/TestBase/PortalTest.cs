@@ -1,8 +1,8 @@
 ﻿using EM.BusinessLogic.Users;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Login;
-using EM.Tests.UI.Model.Portal;
-using EM.Tests.UI.Model.Portal.Documents;
+using EM.Tests.UI.Model.OldPortal;
+using EM.Tests.UI.Model.OldPortal.Documents;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Internal;
 

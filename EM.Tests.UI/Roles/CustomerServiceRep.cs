@@ -1,5 +1,5 @@
 ﻿using EM.Tests.UI.Model.Diablo.Enums;
-using EM.Tests.UI.Model.Portal;
+using EM.Tests.UI.Model.OldPortal;
 using EM.Tests.UI.TestBase;
 using EM.Utilities.Extensions;
 using NUnit.Framework;

@@ -12,7 +12,7 @@ using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs;
-using EM.Tests.UI.Model.Portal.ElectWizard;
+using EM.Tests.UI.Model.OldPortal.ElectWizard;
 using EM.Tests.UI.TestBase;
 using EM.Utilities.Extensions;
 using NUnit.Framework;
