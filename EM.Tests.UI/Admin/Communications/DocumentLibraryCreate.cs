@@ -406,5 +406,34 @@ namespace EM.Tests.UI.Admin.Communications
             NewDocument.SelectDocumentCategory(documentCategory);
             NewDocument.Actions.Save();
         }
+
+        [Test]
+        [Priority(1)]
+        public void DocumentLibraryLinkToParticipantAsOfToday_TC41757()
+        {
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            var account = TestTemporaryEntities.CreatePortalUser(equityHolder);
+
+            NewDocument.Reload();
+            NewDocument.ChooseFile(documentFileName);
+            NewDocument.EnterName(documentName);
+            NewDocument.SelectDocumentCategory(DocumentCategory.VestExerciseRelease);
+            NewDocument.EnterEffectiveDate(DateTime.Today);
+
+            // add participant
+            NewDocument.SelectSearchFor(DocumentDetails.SearchOptions.Participants);
+            NewDocument.Grid.FilterReset("PARTICIPANT ID", equityHolder.EquityHolderCode);
+            var selected = NewDocument.Grid.SelectAllWhereEquals("PARTICIPANT ID", equityHolder.EquityHolderCode);
+            Assume.That(selected, Is.EqualTo(1), "Bug 33788: UX - Table filter on the New Security Transaction page doesn't work with more than 100 participants");
+            NewDocument.GridActions.AddSelected();
+            Assert.That(NewDocument.ParticipantsLinked, Has.Exactly(1).Items.And.One.Contain(equityHolder.FirstName).IgnoreCase.And.Contain(equityHolder.LastName).IgnoreCase);
+
+            NewDocument.Actions.Save();
+
+            var PortalTest = new PortalTest(Driver2, account);
+            var document = PortalTest.Documents.Load().GetAccountDocument(documentName);
+            Assert.That(document, Is.Not.Null);
+            Assert.That(document.Name, Is.EqualTo(documentName));
+        }
     }
 }
