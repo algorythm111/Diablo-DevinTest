@@ -1,0 +1,25 @@
+﻿<!-- Seed Capital Issuances -->
+<!--DEFER: Uncomment button when Seed Capital Reset functionality is done-->
+<!--div class="row">
+    <div class="col-sm-2">
+        <button type="button"
+            class="form-control btn btn-primary btn-block"
+            ng-click="ctrl.resetSelectedGrantStatus()"
+            ng-disabled="ctrl.selectedSeedCapital.rows.length === 0"
+            ng-if="ctrl.safeForReadOnly"
+        >
+            RESET GRANT ACTION STATUS
+        </button>
+    </div>
+</div>-->
+<div ng-show="ctrl.grantPackageCode !== null">
+    <list-page name="Seed Capital"
+               datapager="ctrl.dataPager"
+               columndefs="ctrl.columnDefs"
+               selectedrows="ctrl.selectedSeedCapital.rows"
+               callingdatapager="ctrl.setCallingDataPagerFn(theDirFn)"
+               spinnerstatus="ctrl.spinnerStatus"
+               datatransformer="ctrl.dataTransformer"
+               hideactionbuttons="true">
+    </list-page>
+</div>

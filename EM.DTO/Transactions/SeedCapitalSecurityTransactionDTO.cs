@@ -39,6 +39,8 @@ namespace EM.DTO.Transactions
         public int? GrantActionSetupCode { get; set; }
         public int? SpecialInstructionsCode { get; set; }
         public int? GrantActionStatusCode { get; set; }
+        public string GrantActionStatus { get; set; }
+        public string GrantActionSetup { get; set; }
         public DateTime? GrantActionAcceptByDate { get; set; }
         public int? GrantActionChangedUserId { get; set; }
         public string GrantActionChangedByLoginId { get; set; }

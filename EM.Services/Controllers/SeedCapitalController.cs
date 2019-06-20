@@ -472,6 +472,42 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets a list of Seed Capital transactions for the current company.
+        /// </summary>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="grantPackageCode"></param>
+        /// <param name="asOfDate"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <param name="token"></param>
+        /// <param name="options"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("transactionsAndOptionsByGrantPackageCode/{grantPackageCode}")]
+        [ResponseType(typeof(MetaData<List<SeedCapitalSecurityTransactionWithOptionsDTO>>))]
+        public async Task<IHttpActionResult> GetSeedCapitalTransactionsAndOptionsByGrantPackageCode(int pageSize, int page, int grantPackageCode, DateTime asOfDate,
+            string filters = null, string sort = null, bool options = true, CancellationToken token = default(CancellationToken))
+        {
+            var sortDto = string.IsNullOrWhiteSpace(sort)
+                ? new SortDTO()
+                : JsonConvert.DeserializeObject<SortDTO>(sort);
+
+            var deserializedFilters = string.IsNullOrWhiteSpace(filters)
+                ? new Dictionary<string, List<string>>()
+                : JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
+
+            var transactions = await Task
+                .Run(() =>
+                         _transactionRepository.GetSeedCapitalSecurityTransactionsWithOptionsByGrantPackageCode(SessionVars.CompanyID,
+                             pageSize, page, grantPackageCode, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending),
+                    token);
+            var transactionsModel = Mapper.Map<List<SeedCapitalSecurityTransactionWithOptionsDTO>>(transactions);
+
+            return Ok(transactionsModel);
+        }
+
+        /// <summary>
         /// Updates an existing security issue
         /// </summary>
         /// <returns>ISaveResult</returns>

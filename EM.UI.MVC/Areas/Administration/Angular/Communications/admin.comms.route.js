@@ -20,6 +20,24 @@
             }
         });
 
+        $stateProvider.state("OnlineGrantCommunications.Grants", {
+            templateUrl: "/EM/Areas/Administration/Angular/Communications/OnlineGrantCommunications/Grants/admin.comms.tmpl.grantsList.html",
+            controller: "grantsList as ctrl",
+            url: "/Grants/:grantPackageCode",
+            params: {
+                grantPackageCode: null
+            }
+        });
+
+        $stateProvider.state("OnlineGrantCommunications.SeedCapital", {
+            templateUrl: "/EM/Areas/Administration/Angular/Communications/OnlineGrantCommunications/SeedCapital/admin.comms.tmpl.seedCapitalList.html",
+            controller: "seedCapitalList as ctrl",
+            url: "/SeedCapital/:grantPackageCode",
+            params: {
+                grantPackageCode: null
+            }
+        });
+
         // Notification routing
         $stateProvider.state("NotificationCenter", {
             url: "/NotificationCenter",
@@ -76,8 +94,6 @@
                 }
             }
         });
-
-
     }
 
 })();

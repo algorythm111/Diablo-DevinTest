@@ -3541,6 +3541,21 @@ namespace EM.Entities.Repositories
             return QuerySeedCapitalSecurityIssuancesWithOptions(companyId, pageSize, page, predicate, sort, sortDescending);
         }
 
+        public List<SeedCapitalSecurityTransactionWithOptions> GetSeedCapitalSecurityTransactionsWithOptionsByGrantPackageCode(int companyId,
+            int pageSize,
+            int page,
+            int grantPackageCode,
+            Dictionary<string, List<string>> filters = null,
+            string sortColumn = "ISSUEDATE",
+            bool sortDescending = false)
+        {
+            var sort = "ISSUEDATE";
+            var predicate = PredicateBuilder.True<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            predicate = predicate.And(x => x.GRANTPKGCODE == grantPackageCode);
+            return QuerySeedCapitalSecurityIssuancesWithOptions(companyId, pageSize, page, predicate, sort, sortDescending);
+        }
+
         public ISaveResult CreateSeedCapitalSecurityIssuance(int companyId, int userId, int roleId, SeedCapitalSecurityTransaction seedCapitalSecurityTransaction)
         {
             return PersistSeedCapitalSecurityIssuance(companyId, userId, roleId, seedCapitalSecurityTransaction);
@@ -3983,6 +3998,10 @@ namespace EM.Entities.Repositories
                                                   },
                                    EquityHolderId = entity.EQUITYHOLDERID.ToInt(),
                                    FractionalSharePayoutMethod = entity.EmsSeedCapital.FractionalSharePayoutMethod,
+                                   GrantActionStatusCode = entity.GRANTACTIONSTATUSCODE,
+                                   GrantActionStatus = TranslateGrantActionStatusCode(entity.GRANTACTIONSTATUSCODE),
+                                   GrantActionSetupCode = entity.GRANTACTIONSETUPCODE,
+                                   GrantActionSetup = TranslateGrantActionSetupCode(entity.GRANTACTIONSETUPCODE),
                                    Id = entity.ID.ToInt(),
                                    InterestPaymentMethod = entity.INTERESTPAYMENTMETHOD,
                                    InterestRate = entity.INTERESTRATE,
@@ -4027,6 +4046,33 @@ namespace EM.Entities.Repositories
             }
 
             return issuances;
+        }
+
+        private string TranslateGrantActionSetupCode(int? GRANTACTIONSETUPCODE)
+        {
+            switch (GRANTACTIONSETUPCODE)
+            {
+                case 0: return "None";
+                case 1: return "Acknowledgement";
+                case 2: return "Acceptance Requested";
+                case 3: return "Acceptance Required";
+                case 4: return "Acceptance Enforced";
+                default: return "N/A";
+            }
+        }
+
+        private string TranslateGrantActionStatusCode(int? GRANTACTIONSTATUSCODE)
+        {
+            switch(GRANTACTIONSTATUSCODE)
+            {
+                case 0: return "Pending";
+                case 1: return "Acknowledged";
+                case 2: return "Accepted";
+                case 3: return "Declined";
+                case 4:
+                default:
+                    return "None";
+            }
         }
 
         public ISaveResult DeleteSeedCapitalSecurityTransaction(int companyID, int id, int userID)

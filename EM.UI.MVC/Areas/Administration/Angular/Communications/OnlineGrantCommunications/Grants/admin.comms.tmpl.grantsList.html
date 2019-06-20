@@ -1,0 +1,26 @@
+﻿<div class="row">
+    <div class="col-sm-2">
+        <button
+            type="button"
+            class="form-control btn btn-primary btn-block"
+            ng-click="ctrl.resetSelectedGrantStatus()"
+            ng-disabled="ctrl.selectedGrants.rows.length === 0"
+            ng-if="ctrl.safeForReadOnly"
+        >
+            RESET GRANT ACTION STATUS
+        </button>
+    </div>
+</div>
+
+<div ng-if="ctrl.ogcService.getGrantPackageCodeListOptions.length > 0">
+    <list-page name="{{::ctrl.pageName}}"
+               datapager="ctrl.dataPager"
+               columndefs="ctrl.columnDefs"
+               selectedrows="ctrl.selectedGrants.rows"
+               callingdatapager="ctrl.setCallingDataPagerFn(theDirFn)"
+               spinnerstatus="ctrl.spinnerStatus"
+               datatransformer="ctrl.dataTransformer"
+               hideactionbuttons="true"
+               onclickfunc="ctrl.toGrantDetailwithNewTab">
+    </list-page>
+</div>

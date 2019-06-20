@@ -64,6 +64,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         List<SeedCapitalSecurityTransactionWithOptions> GetSeedCapitalSecurityTransactionsWithOptions(int companyId, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
+        List<SeedCapitalSecurityTransactionWithOptions> GetSeedCapitalSecurityTransactionsWithOptionsByGrantPackageCode(int companyID, int pageSize, int page, int grantPackageCode, Dictionary<string, List<string>> deserializedFilters, string sortColumn, bool sortDescending);
         ISaveResult CreateSeedCapitalSecurityIssuance(int companyId, int userId, int roleId, SeedCapitalSecurityTransaction seedCapitalSecurityTransaction);
         ISaveResult UpdateSeedCapitalSecurityIssuance(int companyId, int userId, int roleId, SeedCapitalSecurityTransaction seedCapitalSecurityTransaction);
         int GetSeedCapitalSecurityTransactionsCount(int companyId, Dictionary<string, List<string>> filters = null);

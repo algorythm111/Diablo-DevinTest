@@ -20,11 +20,8 @@ namespace EM.Services.Mappings.FromDTO.Securities
         {
             Mapper.CreateMap<SeedCapitalSecurityTransactionDTO, SeedCapitalSecurityTransaction>()
                 .ForMember(source => source.IssueTypeCode, config => config.ResolveUsing(t => ReverseSecurityEnumMapping.MapNullableIssueType(t.IssueTypeCode)))
-                .ForMember(source => source.Status, 
-                    config => config.ResolveUsing(t => ReverseSecurityEnumMapping.MapSeedCapitalSecurityIssueStatus(t.Status)))
-                .ForMember(d => d.InterestPaymentMethod,
-                config => config.ResolveUsing(dto =>
-                    dto.InterestPaymentMethod.ToInterestPaymentMethodType()));
+                .ForMember(source => source.Status, config => config.ResolveUsing(t => ReverseSecurityEnumMapping.MapSeedCapitalSecurityIssueStatus(t.Status)))
+                .ForMember(d => d.InterestPaymentMethod, config => config.ResolveUsing(dto => dto.InterestPaymentMethod.ToInterestPaymentMethodType()));
         }
     }
 }

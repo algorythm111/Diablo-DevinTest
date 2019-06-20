@@ -200,6 +200,12 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\admin.comms.svc.ogcGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\admin.comms.tmpl.ogcMain.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\admin.comms.ctrl.ogcNew.js" />
+    <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.ctrl.grantsList.js" />
+    <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
+    <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.ctrl.seedCapitalList.js" />
+    <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.SeedCapitalGateway.js" />
+    <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.svc.SeedCapitalList.js" />
+    <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsGateway.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.ctrl.list.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.module.js" />

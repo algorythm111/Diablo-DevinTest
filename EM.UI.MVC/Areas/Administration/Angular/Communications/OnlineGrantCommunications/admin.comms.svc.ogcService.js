@@ -130,7 +130,6 @@
         };
 
         me.initOptions = function() {
-
             me.isInitialized = false;
             me.getGrantPackageCodeListOptions = [];
             var getPromise = ogcGatewayService.getOptionsForOGC();

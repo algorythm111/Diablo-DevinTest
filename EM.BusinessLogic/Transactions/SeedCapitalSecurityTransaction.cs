@@ -46,7 +46,9 @@ namespace EM.BusinessLogic.Transactions
         public string GrantActionChangedByLoginId { get; set; }
         public int? GrantActionChangedUserId { get; set; }
         public int? GrantActionSetupCode { get; set; }
+        public string GrantActionSetup { get; set; }
         public int? GrantActionStatusCode { get; set; }
+        public string GrantActionStatus { get; set; }
         public int? GrantPkgCode { get; set; }
         public string GrantStatusChangeName { get; set; }
         public decimal? InterestAccruedToDate { get; set; }

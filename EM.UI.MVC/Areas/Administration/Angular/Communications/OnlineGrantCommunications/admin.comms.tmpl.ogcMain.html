@@ -18,15 +18,13 @@
                 <treasure-overlay-spinner active="!ctrl.ogcService.isInitialized">
 
                     <div class="card-body">
-
                         <div class="row">
-
                             <!-- Grant Package Code -->
                             <div class="col-sm-3">
                                 <div class="form">
                                     <label class="control-label" for="grantPackageCode">GRANT PACKAGE CODE</label>
-                                    <select class="form-control input-sm" ng-model="ctrl.selectedPackageCode" id="grantPackageCode" name="grantPackageCode" ng-change="ctrl.getDocumentsAndGrantList()"
-                                                    ng-options="item as item.value for item in ctrl.ogcService.getGrantPackageCodeListOptions | orderBy: 'value'" required element-modifier="inputValModifier"></select>
+                                    <select class="form-control input-sm" ng-model="ctrl.selectedPackageCode" id="grantPackageCode" name="grantPackageCode" ng-change="ctrl.onSelectedCodeChanged()"
+                                            ng-options="item as item.value for item in ctrl.ogcService.getGrantPackageCodeListOptions | orderBy: 'value'" required element-modifier="inputValModifier"></select>
                                 </div>
                             </div>
 
@@ -37,7 +35,7 @@
                             </div>
                         </div>
 
-                        <hr/>
+                        <hr />
 
                         <div ng-if="ctrl.selectedPackageCode">
 
@@ -59,17 +57,17 @@
                                     </div>
                                 </div>
 
-                                <!-- Restricted Awards Accepted Grant Package -->
+                                <!-- Seed Capital Accepted Grant Package -->
                                 <div class="col-sm-3" ng-if="ctrl.packageCodeDocuments.grantPackageAwardCount.numberOfSeedCapitalIssuances > 0">
                                     <div class="form form-group">
-                                        <label class="control-label" for="raagp">Seed Capital Accepted Grant Package</label>
-                                        <input type="text" id="scagp" name="raagp" class="form-control input-sm" ng-model="ctrl.packageCodeDocuments.grantPackageAwardCount.numberOfSeedCapitalIssuances" readonly />
+                                        <label class="control-label" for="scagp">Seed Capital Accepted Grant Package</label>
+                                        <input type="text" id="scagp" name="scagp" class="form-control input-sm" ng-model="ctrl.packageCodeDocuments.grantPackageAwardCount.numberOfSeedCapitalIssuances" readonly />
                                     </div>
                                 </div>
 
                             </div> <!-- end of row -->
 
-                            <hr/>
+                            <hr />
 
                             <!-- docuemnt in grant package list titles -->
                             <div class="row" ng-if="ctrl.packageCodeDocuments.documents.length > 0">
@@ -99,7 +97,7 @@
                             <!-- Document in grant package -->
                             <div class="form-group col-sm-3">
                                 <div class="input-group comms-ogc-fileDownload-input">
-                                    <input type="text" id="document-{{::$index}}" name="document-{{::$index}}" class="form-control input-sm" ng-model="document.documentName" readonly/>
+                                    <input type="text" id="document-{{::$index}}" name="document-{{::$index}}" class="form-control input-sm" ng-model="document.documentName" readonly />
                                     <span class="input-group-addon comms-ogc-fileDownload-btn" ng-click="ctrl.ogcService.getDocumentFile(document.id)">
                                         <span class="fa fa-download" aria-hidden="true" title="Download Document"></span>
                                     </span>
@@ -108,18 +106,17 @@
 
                             <!-- File Name -->
                             <div class="form-group col-sm-3 ">
-
-                                <input type="text" id="fileName-{{::$index}}" name="fileName-{{::$index}}" class="form-control input-sm" ng-model="document.fileName" readonly/>
+                                <input type="text" id="fileName-{{::$index}}" name="fileName-{{::$index}}" class="form-control input-sm" ng-model="document.fileName" readonly />
                             </div>
 
                             <!-- Merge Type Document -->
                             <div class="form-group col-sm-2">
-                                <input type="text" id="mergeTypeDocument-{{::$index}}" name="mergeTypeDocument-{{::$index}}" class="form-control input-sm" ng-model="document.mergeTypeDocument" readonly/>
+                                <input type="text" id="mergeTypeDocument-{{::$index}}" name="mergeTypeDocument-{{::$index}}" class="form-control input-sm" ng-model="document.mergeTypeDocument" readonly />
                             </div>
 
                             <!-- Acceptance Document -->
                             <div class="form-group col-sm-2">
-                                <input type="text" id="acceptanceDocument-{{::$index}}" name="acceptanceDocument-{{::$index}}" class="form-control input-sm" ng-model="document.acceptanceRequired" readonly/>
+                                <input type="text" id="acceptanceDocument-{{::$index}}" name="acceptanceDocument-{{::$index}}" class="form-control input-sm" ng-model="document.acceptanceRequired" readonly />
                             </div>
 
                             <!-- Delete Button-->
@@ -140,35 +137,13 @@
 
             </uib-accordion-group>
 
-            <!-- Performance Cycle Segments -->
             <uib-accordion-group class="card card-default" is-open="ctrl.grantStatusSection.open">
                 <uib-accordion-heading>
-                    <span class="card-heading  no-border no-border">Grant Action Status Detail List</span>
+                    <span class="card-heading no-border no-border">Grant Action Status Detail List</span>
                     <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantStatusSection.open, 'glyphicon-chevron-right': !ctrl.grantStatusSection.open}"></i>
                 </uib-accordion-heading>
 
-
                 <div class="card-body">
-
-                    <div ng-show="ctrl.selectedPackageCode !== null">
-
-                        <div class="row">
-                            <div class="col-sm-2">
-                                <button type="button" class="form-control btn btn-primary btn-block" ng-click="ctrl.resetSelectedGrantStatus()" ng-disabled="ctrl.selectedGrants.rows.length === 0"  ng-if="ctrl.safeForReadOnly">RESET GRANT ACTION STATUS</button>
-                            </div>
-                        </div>
-
-                        <list-page name="{{::ctrl.pageName}}"
-                                    datapager="ctrl.dataPager"
-                                    columndefs="ctrl.columnDefs"
-                                    selectedrows="ctrl.selectedGrants.rows"
-                                    callingdatapager="ctrl.setCallingDataPagerFn(theDirFn)"
-                                    spinnerstatus="ctrl.spinnerStatus"
-                                    datatransformer="ctrl.dataTransformer"
-                                    hideactionbuttons="true"
-                                    onclickfunc="ctrl.toGrantDetailwithNewTab">
-                        </list-page>
-                    </div>
 
                     <div ng-show="ctrl.selectedPackageCode === null">
 
@@ -179,11 +154,27 @@
                         </div>
                     </div>
 
-                </div>
+                    <div ng-show="ctrl.selectedPackageCode !== null">
+                        <div class="row" style="padding-bottom: 5px">
+                            <div class="col-sm-12">
 
+                                <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                                    <li role="presentation">
+                                        <a role="tab" ui-sref="OnlineGrantCommunications.Grants({grantPackageCode: ctrl.selectedPackageCode.id})" ui-sref-active="tab-title-active">Grants</a>
+                                    </li>
+                                    <li role="presentation">
+                                        <a role="tab" ui-sref="OnlineGrantCommunications.SeedCapital({grantPackageCode: ctrl.selectedPackageCode.id})" ui-sref-active="tab-title-active">Seed Capital</a>
+                                    </li>
+                                </ul>
+
+                            </div>
+                        </div>
+                        <ui-view></ui-view>
+                    </div>
+                </div>
             </uib-accordion-group>
 
-
         </uib-accordion>
+
     </div>
 </div>

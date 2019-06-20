@@ -567,6 +567,11 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
             throw new NotImplementedException();
         }
 
+        public List<SeedCapitalSecurityTransactionWithOptions> GetSeedCapitalSecurityTransactionsWithOptionsByGrantPackageCode(int companyID, int pageSize, int page, int grantPackageCode, Dictionary<string, List<string>> deserializedFilters, string sortColumn, bool sortDescending)
+        {
+            throw new NotImplementedException();
+        }
+
         #endregion
     }
 }
