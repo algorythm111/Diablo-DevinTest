@@ -88,14 +88,24 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             // Check fields in the exercise details
             Assert.That(transactionPage.SharesGrantedAsDecimal, Is.EqualTo(sharesGranted).Within(threeDigitsPrecision));
             Assert.That(transactionPage.SharesExercisedAsDecimal, Is.EqualTo(sharesToExercise).Within(threeDigitsPrecision));
+            var expectedSharesIssued = 0m;
             if (awardType == AwardType.SSAR)
             {
-                decimal expectedAppreciationShares = transactionPage.SarAppreciationValueAsDecimal / transactionPage.SarAppreciationFMVAsDecimal;
+                // Rounding of SAR appreciation shares is controlled by the EXERCISEPRECISION field in BS__EMS_COMPANY.
+                // The field doesn’t affect anything else than appreciation shares – all other share values in SAR exercises are rounded according to the plan setting.
+                // Was it an early incomplete implementation of fractional exercises?
+                // https://tfs.certent.com/em/EM/_workitems/edit/8979 – the work item where it was introduced.
+
+                decimal expectedAppreciationShares = Math.Floor(transactionPage.SarAppreciationValueAsDecimal / transactionPage.SarAppreciationFMVAsDecimal);
+                expectedSharesIssued = expectedAppreciationShares;
                 Assert.That(transactionPage.SarAppreciationSharesAsDecimal, Is.EqualTo(expectedAppreciationShares).Within(threeDigitsPrecision), "SarAppreciationShares");
                 Assert.That(transactionPage.SharesToDistributeAsDecimal, Is.EqualTo(expectedAppreciationShares).Within(threeDigitsPrecision), "SharesToDistribute");
             }
             else if (!awardType.IsCashSettled())
+            {
+                expectedSharesIssued = sharesToExercise;
                 Assert.That(transactionPage.SharesToDistributeAsDecimal, Is.EqualTo(sharesToExercise).Within(threeDigitsPrecision), "SharesToDistribute");
+            }
             Assert.That(transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Shares Exercised").ShareValueAsDecimal, Is.EqualTo(sharesToExercise).Within(0.00001), "Shares Exercised");
 
             // Save as Settled in order to produce a security issuance
@@ -103,11 +113,11 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             if (!awardType.IsCashSettled())
             {
                 Assert.That(transactionPage.SecurityIssuanceRecords, Has.One.Items);
-                Assert.That(transactionPage.SecurityIssuanceRecords.Single().IssuedShares, Is.EqualTo(sharesToExercise).Within(1e-8));
+                Assert.That(transactionPage.SecurityIssuanceRecords.Single().IssuedShares, Is.EqualTo(expectedSharesIssued).Within(1e-8));
 
                 // Check Distribution Method Shares on the Order Details page
                 var orderPage = TransactionDetailsTabBar.OrderDetails();
-                Assert.That(orderPage.DistributionMethodShares, Is.EqualTo(sharesToExercise).Within(1e-6));
+                Assert.That(orderPage.DistributionMethodShares, Is.EqualTo(expectedSharesIssued).Within(1e-6));
             }
 
             // For a PNQ grant, check fields in the PNQ vesting event list
@@ -161,14 +171,14 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             {
                 // Check fields in the security transaction list
                 SecurityTransactionsList.Load();
-                SecurityTransactionsList.FilterByParticipantAndType(equityHolder.EquityHolderCode, IssueType.OptionExercise);
+                SecurityTransactionsList.FilterByParticipantAndType(equityHolder.EquityHolderCode, awardType == AwardType.SSAR ? IssueType.SARExercise : IssueType.OptionExercise);
                 Assert.That(SecurityTransactionsList.Grid.Count, Is.EqualTo(1));
                 var securityTransactionGridRow = SecurityTransactionsList.Grid.GetData().Rows[0];
-                Assert.That(securityTransactionGridRow.DecimalField(SecurityTransactionsList.Column.SharesIssued), Is.EqualTo(sharesToExercise).Within(threeDigitsPrecision));
+                Assert.That(securityTransactionGridRow.DecimalField(SecurityTransactionsList.Column.SharesIssued), Is.EqualTo(expectedSharesIssued).Within(threeDigitsPrecision));
 
                 // Check fields in the security transaction details
                 var securityTransactionPage = SecurityTransactionsList.Open(0);
-                Assert.That(securityTransactionPage.SharesIssued, Is.EqualTo(sharesToExercise).Within(threeDigitsPrecision));
+                Assert.That(securityTransactionPage.SharesIssued, Is.EqualTo(expectedSharesIssued).Within(threeDigitsPrecision));
             }
         }
 
