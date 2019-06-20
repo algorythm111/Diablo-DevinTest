@@ -11,9 +11,10 @@
     <iconUrl>https://packages.disclosurenet.com:442/CertentPackage.png</iconUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <description>EM.Services.Mappings</description>
+    <summary>Mappings between DTOs (data transfer objects) and business objects</summary>
     <releaseNotes>Package that contains EM.Services.Mappingss.</releaseNotes>
     <copyright>Copyright 2019</copyright>
-    <tags>EM.Services.Mappings</tags>
+    <tags>EM Services.Mappings</tags>
     <dependencies>
       <dependency id="AutoMapper" version="4.1.1.0" />
       <dependency id="log4net" version="2.0.5" />      

@@ -11,9 +11,20 @@
     <iconUrl>https://packages.disclosurenet.com:442/CertentPackage.png</iconUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <description>EM Utilities</description>
+    <summary>EM utility extensions and helpers</summary>
     <releaseNotes>Package that contains EM Utilities.</releaseNotes>
     <copyright>Copyright 2019</copyright>
     <tags>EM Utilities</tags>
+    <dependencies>
+      <dependency id="AutoMapper" version="4.1.1"  />
+      <dependency id="EntityFramework" version="6.2.0"  />
+      <dependency id="Microsoft.AspNet.Identity.Core" version="2.2.1"  />
+      <dependency id="Microsoft.AspNet.Identity.EntityFramework" version="2.2.1"  />
+      <dependency id="Microsoft.Owin" version="3.0.1"  />
+      <dependency id="Oracle.ManagedDataAccess" version="12.2.1100"  />
+      <dependency id="Oracle.ManagedDataAccess.EntityFramework" version="12.2.1100"  />
+      <dependency id="Owin" version="1.0"  />
+    </dependencies>
   </metadata>
   <files>
     <file src="EM.Utilities.dll" target="lib\net45\EM.Utilities.dll" />

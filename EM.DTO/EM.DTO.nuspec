@@ -11,9 +11,13 @@
     <iconUrl>https://packages.disclosurenet.com:442/CertentPackage.png</iconUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <description>EM DTO</description>
+    <summary>EM DTOs (data transfer objects) transferred from WebAPI to whatever called it.</summary>
     <releaseNotes>Package that contains EM DTOs.</releaseNotes>
     <copyright>Copyright 2019</copyright>
     <tags>EM DTO</tags>
+    <dependencies>
+      <dependency id="Newtonsoft.Json" version="12.0.1" />
+    </dependencies>
   </metadata>
   <files>
     <file src="EM.DTO.dll" target="lib\net45\EM.DTO.dll" />
