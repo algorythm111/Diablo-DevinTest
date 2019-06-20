@@ -132,6 +132,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Company
         #endregion
 
         private readonly ILoadableComponent parentPage;
+        public CompanyActions Actions { get; }
 
         public CompanyConfigurePortal(IWebDriver driver)
             : this(driver, null) { }
@@ -140,6 +141,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Company
             : base(driver)
         {
             this.parentPage = parentPage;
+            Actions = new CompanyActions(driver);
         }
 
         protected override void ExecuteLoad()

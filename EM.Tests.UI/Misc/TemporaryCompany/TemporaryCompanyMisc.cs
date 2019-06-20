@@ -32,6 +32,7 @@ using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using Assert = NUnit.Framework.Assert;
+using EM.Tests.Core.Db;
 
 namespace EM.Tests.UI.Misc.TemporaryCompany
 {
@@ -650,6 +651,26 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                 var sharesSold = transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Shares Sold").ShareValueAsDecimal;
                 Assert.That(sharesSold, Is.EqualTo(sharesGranted).Within(1e-8), "Shares Sold");
             }
+        }
+
+        [Test]
+        [Priority(2)]
+        public void ChangingPortalSettingsShouldUpdateLastModDateTime_TC42786()
+        {
+            CompanyConfigurePortal.Load();
+            var newEnableExerciseVisibility = !CompanyConfigurePortal.EnableExerciseVisibility;
+            CompanyConfigurePortal.EnableExerciseVisibility = newEnableExerciseVisibility;
+            CompanyConfigurePortal.Actions.Save();
+
+            var companyEntity = Db.Database.BS__EMS_COMPANIES.Single(x => x.COMPANYID == CompanyId);
+            var companyExtendedEntity = Db.Database.EMS_COMPANY_EXTENDED.Single(x => x.COMPANYID == CompanyId);
+
+            Db.Database.Entry(companyEntity).Reload();
+            Db.Database.Entry(companyExtendedEntity).Reload();
+
+            Assert.That(companyEntity.LASTMODDATETIME, Is.EqualTo(Db.SysDate()).Within(TimeSpan.FromMinutes(1)));
+            Assert.That(companyEntity.LASTMODUSERID, Is.EqualTo(UserId));
+            Assert.That(companyExtendedEntity.PPT_ENBL_EXER, Is.EqualTo(newEnableExerciseVisibility ? "Y" : "N"));
         }
     }
 }
