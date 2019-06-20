@@ -127,6 +127,7 @@
     <Compile Include="Legacy\LegacyCompanyDetail.cs" />
     <Compile Include="Legacy\LegacySsoSessionEnd.cs" />
     <Compile Include="Legacy\LegacySecured.cs" />
+    <Compile Include="Legacy\LegacyUnauthorized.cs" />
     <Compile Include="Misc\ContivioChatPopup.cs" />
     <Compile Include="Misc\HelpHome.cs" />
     <Compile Include="Misc\EsppHelpHome.cs" />

@@ -8,6 +8,9 @@ using EM.Tests.Core;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using Assert = NUnit.Framework.Assert;
+using System.Web;
+using EM.Tests.Core.Configuration;
+using EM.Tests.UI.Model.Legacy;
 
 namespace EM.Tests.UI.Portal
 {
@@ -81,6 +84,29 @@ namespace EM.Tests.UI.Portal
             dateAndTimeAsStrings = secondLoginTimeAsString.Split(' ');
             var secondLoginTime = DiabloHelper.ParseDate(dateAndTimeAsStrings[0]).Add(TimeSpan.Parse(dateAndTimeAsStrings[1]));
             Assert.That(secondLoginTime, Is.GreaterThan(firstLoginTime));
+        }
+
+        [Priority(2)]
+        [Test]
+        public void DontAllowToOpenLegacyPortal_TC42667()
+        {
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            var account = TestTemporaryEntities.CreatePortalUser(equityHolder);
+
+            var portal = new PortalTest(Driver, account);
+            portal.Dashboard.Load();
+
+            var parameters = HttpUtility.ParseQueryString(new UriBuilder(Driver.Url).Query);
+            var suid = parameters["suid"];
+            Assert.That(suid, Is.Not.Empty);
+
+            var builder = new UriBuilder(EnvironmentManager.Instance.BaseUrl);
+            builder.Path = "sys/participant/default.aspx";
+            builder.Fragment = "/dashboard";
+            builder.Query = $"suid={suid}";
+            Driver.Navigate().GoToUrl(builder.Uri.ToString());
+
+            new LegacyUnauthorized(Driver).Load();
         }
     }
 }
