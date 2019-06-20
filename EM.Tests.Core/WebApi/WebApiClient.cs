@@ -930,6 +930,15 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<List<OptionExercise>, List<OptionExerciseDTO>>(HttpMethod.Get, path);
         }
 
+        /// <summary>
+        /// Gets security transactions for a given award
+        /// </summary>
+        public List<SecurityTransaction> GetSecurityTransactions(int id)
+        {
+            string path = $"/em/api/award/rs/{id}/securitytransactions";
+            return MakeApiCall<List<SecurityTransaction>, List<SecurityTransactionDTO>>(HttpMethod.Get, path);
+        }
+
         #endregion
 
         #region BrokerController
@@ -2254,6 +2263,15 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<SaveResult, SaveResult>(HttpMethod.Delete, path);
         }
 
+        /// <summary>
+        /// Exercise a warrant
+        /// </summary>
+        public SaveResult ExerciseWarrant(int id, Warrant warrant)
+        {
+            string path = $"/EM/api/transaction/warrants/{id}/exercise";
+            return MakeApiCall<SaveResult, SaveResult, Warrant, WarrantDTO>(HttpMethod.Post, path, warrant);
+        }
+
         public OptionExercise GetExercise(int id)
         {
             string path = $"/EM/api/transaction/exercise/{id}";
@@ -2431,6 +2449,95 @@ namespace EM.Tests.Core.WebApi
         {
             var path = $"/EM/api/transaction/orders/{orderId}";
             return MakeApiCall<Order, OrderDTO>(HttpMethod.Get, path);
+        }
+
+        /// <summary>
+        /// Gets all the security transactions for the currently logged in company
+        /// </summary>
+        public List<SecurityTransaction> GetSecurityTransactions(Dictionary<string, List<string>> filters = null)
+        {
+            const int pageSize = 100;
+            string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters, jsonSerializerSettings));
+            var result = new List<SecurityTransaction>();
+            int page = 1;
+            while (true)
+            {
+                string path = $"/em/api/transaction/securitytransactions?filters={filtersUriParameter}&page={page}&pageSize={pageSize}";
+                var pageData = MakeApiCall<List<SecurityTransaction>, List<SecurityTransactionDTO>>(HttpMethod.Get, path);
+                if (pageData.Count == 0)
+                    break;
+                result.AddRange(pageData);
+                ++page;
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Creates a new security issue
+        /// </summary>
+        public SaveResult CreateSecurityTransactions(SecurityTransaction securityTransaction)
+        {
+            string path = $"/em/api/transaction/securitytransactions";
+            return MakeApiCall<SaveResult, SaveResult, SecurityTransaction, SecurityTransactionDTO>(HttpMethod.Post, path, securityTransaction);
+        }
+
+        /// <summary>
+        /// Updates an existing security issue
+        /// </summary>
+        public SaveResult UpdateSecurityTransactions(int id, SecurityTransaction securityTransaction)
+        {
+            string path = $"/em/api/transaction/securitytransactions/{id}";
+            return MakeApiCall<SaveResult, SaveResult, SecurityTransaction, SecurityTransactionDTO>(HttpMethod.Put, path, securityTransaction);
+        }
+
+        /// <summary>
+        /// Cancels the security transactions for the supplied IDs
+        /// </summary>
+        public SaveResult CancelSecurityTransactions(List<int> cancelIds, DateTime? cancellationDate)
+        {
+            var path = "/em/api/transaction/securitytransactions/cancel?";
+            path += string.Join("&", cancelIds.Select(id => "cancelIds=" + id));
+            if (cancellationDate.HasValue)
+            {
+                path += $"&cancellationDate={cancellationDate:yyyy-MM-ddTHH:mm:ssZ}";
+            }
+            return MakeApiCall<SaveResult, SaveResult>(HttpMethod.Delete, path);
+        }
+
+        /// <summary>
+        /// Repurchases a security issuance
+        /// </summary>
+        public SaveResult RepurchaseSecurityTransaction(int id, Repurchase repurchase)
+        {
+            var path = $"/em/api/transaction/securitytransactions/{id}/repurchase";
+            return MakeApiCall<SaveResult, SaveResult, Repurchase, RepurchaseDTO>(HttpMethod.Post, path, repurchase);
+        }
+
+        /// <summary>
+        /// Transfers a security issuance
+        /// </summary>
+        public SaveResult TransferSecurityTransaction(int id, List<SecurityTransfer> securityTransfers)
+        {
+            var path = $"/em/api/transaction/securitytransactions/{id}/transfer";
+            return MakeApiCall<SaveResult, SaveResult, List<SecurityTransfer>, List<SecurityTransferDTO>>(HttpMethod.Post, path, securityTransfers);
+        }
+
+        /// <summary>
+        /// Gets the list of pending exercise approvals
+        /// </summary>
+        public List<PendingExerciseApproval> GetPendingExerciseApprovals()
+        {
+            var path = $"/em/api/transaction/exercise/approval";
+            return MakeApiCall<List<PendingExerciseApproval>, List<PendingExerciseApprovalDTO>>(HttpMethod.Get, path);
+        }
+
+        /// <summary>
+        /// Updates an existing exercise's approval status
+        /// </summary>
+        public SaveResult UpdateExerciseApproval(int id, bool isApproved)
+        {
+            var path = $"/em/api/transaction/exercise/{id}/approval";
+            return MakeApiCall<SaveResult, SaveResult, bool, bool>(HttpMethod.Put, path, isApproved);
         }
 
         #endregion
@@ -2652,6 +2759,16 @@ namespace EM.Tests.Core.WebApi
             {
                 throw new Exception($"Login failure: POST request to {companyPath} returned status code {companyPostResponse.StatusCode}");
             }
+        }
+
+
+        public SaveResult ActivationNotificationsRequest(int templateId, params int[] equityHolderId)
+        {
+            string activationNotificationsPath = "/em/api/notifications/queuenotifications?typeTemplateId=" + templateId;
+
+            // Request an onboarding notification using a POST request. 
+            return MakeApiCall<SaveResult, SaveResult, List<int>, List<int>>(HttpMethod.Post, activationNotificationsPath,
+                equityHolderId.ToList());
         }
 
         /// <summary>
@@ -2903,6 +3020,8 @@ namespace EM.Tests.Core.WebApi
                         Mapper.AddProfile(new FromFormReportGraphDTO());
                         Mapper.AddProfile(new FromFormReportDataDTO());
                         Mapper.AddProfile(new FromImportRunLogDTOProfile());
+                        Mapper.AddProfile(new ToRepurchaseProfile());
+                        Mapper.AddProfile(new FromPendingExerciseApprovalDTOProfile());
                         IsConfigured = true;
                     }
                 }
@@ -3090,6 +3209,22 @@ namespace EM.Tests.Core.WebApi
             protected override void Configure()
             {
                 Mapper.CreateMap<ImportRunLogDTO, ImportRunLog>();
+            }
+        }
+
+        public class ToRepurchaseProfile : Profile
+        {
+            protected override void Configure()
+            {
+                Mapper.CreateMap<Repurchase, RepurchaseDTO>();
+            }
+        }
+
+        public class FromPendingExerciseApprovalDTOProfile : Profile
+        {
+            protected override void Configure()
+            {
+                Mapper.CreateMap<PendingExerciseApprovalDTO, PendingExerciseApproval>();
             }
         }
     }
