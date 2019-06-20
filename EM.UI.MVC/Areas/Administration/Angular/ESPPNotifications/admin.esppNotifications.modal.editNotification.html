@@ -14,7 +14,7 @@
                 <div class="form form-group">
                     <label class="control-label" for="notificationEvent">NOTIFICATION EVENT</label>
                     <select type="text" class="form-control input-sm" ng-model="ctrl.notification.workflowItem.id" id="notificationEvent" name="notificationEvent"  
-                             ng-options="item.id as item.codeDescription for item in ctrl.lists.notificationEvents" required element-modifier="inputValModifier"></select>
+                             ng-options="item.id as item.codeDescription for item in ctrl.lists.notificationEvents" ng-change="ctrl.checkNotificationType()" required element-modifier="inputValModifier"></select>
                 </div>
             </div>
         </div>
@@ -58,13 +58,13 @@
                     <div class="radio radio-primary">
                         <input type="radio" id="sendNotificationToRole" name="sendNotificationToRole" value="role" required element-modifier="inputValModifier"
                                ng-model="ctrl.notification.sendNotificationType"
-                               ng-disabled="!ctrl.preferences.enableSendToRole">
+                               ng-disabled="!ctrl.preferences.enableSendToRole || ctrl.notification.purchaseSelected">
                         <label class="control-label" for="sendNotificationToRole">Specific Role</label>
                     </div>
                     <div class="radio radio-primary">
                         <input type="radio" id="sendNotificationToEmail" name="sendNotificationToEmail" value="email" required element-modifier="inputValModifier" 
                                ng-model="ctrl.notification.sendNotificationType"
-                               ng-disabled="!ctrl.preferences.enableSendToEmail">
+                               ng-disabled="!ctrl.preferences.enableSendToEmail || ctrl.notification.purchaseSelected">
                         <label class="control-label" for="sendNotificationToEmail">Specific Email</label>
                     </div>
                 </div>

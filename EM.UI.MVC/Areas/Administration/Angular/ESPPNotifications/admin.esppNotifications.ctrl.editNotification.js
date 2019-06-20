@@ -37,7 +37,8 @@
             },
             disableDaysBeforeEvent: true,
             daysBeforeEvent: 0,
-            sendNotificationType: null
+            sendNotificationType: null,
+            purchaseSelected: false
         };
         
         vm.initModal = function () {
@@ -250,6 +251,17 @@
 
         vm.cancel = function () {
             $uibModalInstance.dismiss('cancel');
+        }
+
+        vm.checkNotificationType = function () {
+            if (eventLookup[vm.notification.workflowItem.id].codeDescription == 'ESPP participant purchase successful') {
+                vm.notification.purchaseSelected = true;
+                vm.notification.sendNotificationType = vm.sendToType.PARTICIPANT.type;
+            }
+            else {
+                vm.notification.purchaseSelected = false;
+                vm.notification.sendNotificationType = null;
+            }
         }
     }
 })();
