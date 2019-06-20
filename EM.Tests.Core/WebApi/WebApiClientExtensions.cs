@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Reports;
@@ -228,6 +229,16 @@ namespace EM.Tests.Core.WebApi
             equityHolder.EquityHolderCompanyInfo.TerminationType = termReason.GetDescription();
 
             apiClient.UpdateEquityHolder(equityHolder);
+        }
+
+        public static SaveResult UpdateCompany2(this WebApiClient apiClient, Company company)
+        {
+            if (string.IsNullOrEmpty(company.FtpProfile.Password))
+            {
+                // avoiding 500 error when ftp password is not set
+                company.FtpProfile.Password = "Password1!";
+            }
+            return apiClient.UpdateCompany(company);
         }
     }
 }

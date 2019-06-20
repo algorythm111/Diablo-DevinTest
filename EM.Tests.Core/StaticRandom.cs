@@ -89,5 +89,10 @@ namespace EM.Tests.Core
         {
             return (decimal)GetDouble((double)minimum, (double)maximum);
         }
+
+        public static string GetAlphanumericString(int len)
+        {
+            return GetCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", len);
+        }
     }
 }

@@ -1,12 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
+using System;
+using System.Collections.Generic;
 
 namespace EM.Tests.Core.Factory
 {
@@ -70,6 +70,17 @@ namespace EM.Tests.Core.Factory
                 WarrantStatus = WarrantStatus.Active,
             };
             return warrant;
+        }
+
+        public static Repurchase CreateRepurchase(SecurityTransaction securityTransaction, DateTime? repurchaseDate = null)
+        {
+            return new Repurchase()
+            {
+                OriginalSecurityTransactionId = securityTransaction.Id,
+                RepurchaseDate = repurchaseDate ?? DateTime.Today,
+                RepurchasePrice = securityTransaction.SharePrice,
+                SharesToRepurchase = securityTransaction.SharesIssued,
+            };
         }
     }
 }
