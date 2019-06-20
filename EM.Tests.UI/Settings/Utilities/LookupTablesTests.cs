@@ -219,5 +219,26 @@ namespace EM.Tests.UI.Settings.Utilities
             page = NewParticipantEmployment.Load();
             Assert.That(page.Departments, Does.Contain(value));
         }
+
+        [Test]
+        [Priority(2)]
+        public void StateLookupShouldRequireDescription_TC42788()
+        {
+            var category = LookupCategories.States;
+            var value = GetNextName();
+            var description = GetNextName();
+
+            NewLookup.Load();
+            NewLookup.SelectLookupCategory(category);
+            NewLookup.SelectLookupstateCountries(TestData.Country.Germany);
+            NewLookup.EnterLookupValue(value);
+            var alert = NewLookup.Actions.SaveAndExitExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo("There are a missing fields or fields that should be entered in a correct format before saving."));
+
+            NewLookup.EnterLookupDescription(description);
+            NewLookup.Actions.SaveAndExit();
+
+            TestTemporaryEntities.QueueDisposal(c => c.DeleteLookup((int)category, value, description));
+        }
     }
 }
