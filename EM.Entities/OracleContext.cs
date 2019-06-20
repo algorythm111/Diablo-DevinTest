@@ -955,6 +955,8 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_ORDER_Configuration());
             modelBuilder.Configurations.Add(new EMS_ORDER_NEXT_NUM_Configuration());
             modelBuilder.Configurations.Add(new EMS_ORDER_TYPE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_FIX_ORDER_Configuration());
+            modelBuilder.Configurations.Add(new EMS_FIX_ORDER_LOG_Configuration());
 
 
             // plans
