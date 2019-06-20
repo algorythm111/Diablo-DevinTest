@@ -11,6 +11,7 @@
         vm.preferences = {};
         var roleKeyValues = {};
         var eventLookup = {};
+        vm.purchaseNotificationId = 0;
 
         vm.lists = {
             notificationEvents: null,
@@ -143,11 +144,33 @@
                             vm.notification.roleName = "";
                             vm.notification.notificationEmailAddress = "";
                         }
-                        
+
+                        // ESPP Purchase Notification should only go to Participants of the transaction
+                        //    so check if the notification type is Purchase, & if so, 
+                        //    disable the other 2 Send To radio buttons
+                        if (action === 'EDIT') {
+                            vm.lists.notificationEvents.forEach(function (event) {
+                                if (event.codeDescription === 'ESPP participant purchase successful') {
+                                    vm.purchaseNotificationId = event.id;
+                                }
+                            });
+
+                            if (vm.notification.workflowItem.id === vm.purchaseNotificationId) {
+                                    vm.notification.purchaseSelected = true;
+                                    vm.notification.sendNotificationType = vm.sendToType.PARTICIPANT.type;
+                                }
+                            else {
+                                    vm.notification.purchaseSelected = false;
+                                }
+                        }
+
                     });
 
                     vm.initialized = true;
+
                 });
+
+
         }
 
         // initialize the modal
@@ -253,14 +276,16 @@
             $uibModalInstance.dismiss('cancel');
         }
 
+        // ESPP Purchase Notification should only go to Participants of the transaction
+        //    so check if the notification type is Purchase, & if so, 
+        //    disable the other 2 Send To radio buttons
         vm.checkNotificationType = function () {
-            if (eventLookup[vm.notification.workflowItem.id].codeDescription == 'ESPP participant purchase successful') {
+            if (eventLookup[vm.notification.workflowItem.id].codeDescription === 'ESPP participant purchase successful') {
                 vm.notification.purchaseSelected = true;
                 vm.notification.sendNotificationType = vm.sendToType.PARTICIPANT.type;
             }
             else {
                 vm.notification.purchaseSelected = false;
-                vm.notification.sendNotificationType = null;
             }
         }
     }
