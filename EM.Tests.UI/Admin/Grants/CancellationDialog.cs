@@ -1575,6 +1575,79 @@ namespace EM.Tests.UI.Admin.Grants
         }
 
         [Test]
+        public void PartialCancellationWithMultipleDeus_TC42794()
+        {
+            var numSharesGranted = 2000m;
+            var sharesPerTranche = numSharesGranted / 4;
+            var deuAmount = 3;
+            var deuFmv = 5;
+            var deuSharesPerTranche1 = sharesPerTranche * deuAmount / deuFmv;
+            var deuSharesPerTranche2 = Math.Floor((sharesPerTranche + deuSharesPerTranche1) * deuAmount / deuFmv);
+            var deuSharesPerTranche3 = Math.Floor((sharesPerTranche + deuSharesPerTranche1 + deuSharesPerTranche2) * deuAmount / deuFmv);
+            var awardDate = DateTime.Today.AddMonths(-1);
+            var cancellationDate = DateTime.Today.AddMonths(-2);
+            var deuDates = new[] { awardDate.AddMonths(2), awardDate.AddMonths(4), awardDate.AddMonths(6) };
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == AwardType.RSU);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            foreach (var deuDate in deuDates)
+            {
+                NewDividend.Reload();
+                NewDividend.EnterIdentifier(GetNextName());
+                NewDividend.EnterRecordDate(deuDate);
+                NewDividend.EnterPaymentIssueDate(deuDate);
+                NewDividend.TypeDeu.Select();
+                NewDividend.SelectDeuPlan(plan.PlanName);
+                NewDividend.SelectDeuStockPaymentMethodAndDismissWarning();
+                NewDividend.EnterAmount(deuAmount);
+                NewDividend.EnterFmvForExerciseDate(deuFmv);
+                var dividendPreviewPage = NewDividend.Actions.PreviewDividendDeuCreation();
+                Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1));
+                dividendPreviewPage.ProcessAll();
+            }
+
+            var cancellationsPage = new GrantDetailsCancellations(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
+            var cancellationPage = cancellationsPage.NewCancellation();
+            Assert.That(cancellationPage.Items.Select(x => x.Unvested), Is.EqualTo(
+                new[] { sharesPerTranche, sharesPerTranche, sharesPerTranche, sharesPerTranche }));
+            Assert.That(cancellationPage.Items.Select(x => x.CancelEnabled), Is.All.True);
+            Assert.That(cancellationPage.DeuItems.Select(x => x.Unvested), Is.EqualTo(new[] {
+                    deuSharesPerTranche1, deuSharesPerTranche1, deuSharesPerTranche1, deuSharesPerTranche1,
+                    deuSharesPerTranche2, deuSharesPerTranche2, deuSharesPerTranche2, deuSharesPerTranche2,
+                    deuSharesPerTranche3, deuSharesPerTranche3, deuSharesPerTranche3, deuSharesPerTranche3}));
+            Assert.That(cancellationPage.DeuItems.Select(x => x.CancelEnabled), Is.All.True);
+
+            cancellationPage.Items[2].EnterCancel(cancellationPage.Items[2].Unvested);
+            cancellationPage.Items[3].EnterCancel(cancellationPage.Items[3].Unvested);
+            Assert.That(cancellationPage.DeuItems.Select(x => x.Cancel), Is.EqualTo(new[] {
+                    0, 0, deuSharesPerTranche1, deuSharesPerTranche1,
+                    0, 0, deuSharesPerTranche2, deuSharesPerTranche2,
+                    0, 0, deuSharesPerTranche3, deuSharesPerTranche3}));
+            //cancellationPage.DeuItems[2].EnterCancel(cancellationPage.DeuItems[2].Unvested);
+            //cancellationPage.DeuItems[3].EnterCancel(cancellationPage.DeuItems[3].Unvested);
+            //cancellationPage.DeuItems[6].EnterCancel(cancellationPage.DeuItems[6].Unvested);
+            //cancellationPage.DeuItems[7].EnterCancel(cancellationPage.DeuItems[7].Unvested);
+            //cancellationPage.DeuItems[10].EnterCancel(cancellationPage.DeuItems[10].Unvested);
+            //cancellationPage.DeuItems[11].EnterCancel(cancellationPage.DeuItems[11].Unvested);
+
+            cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Select(x => x.SharesCancelled),
+                Has.Exactly(2).Items.And.All.EqualTo(sharesPerTranche));
+            Assert.That(cancellationsPage.Items.Select(x => x.DeSharesCancelled),
+                Has.Exactly(2).Items.And.All.EqualTo(deuSharesPerTranche1 + deuSharesPerTranche2 + deuSharesPerTranche3));
+        }
+
+        [Test]
         public void TerminationAfterPartialCancellationWithDeu_TC41858_TC41859_TC41860()
         {
             var numSharesGranted = 2000m;
