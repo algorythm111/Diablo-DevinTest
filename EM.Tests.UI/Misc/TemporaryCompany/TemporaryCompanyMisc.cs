@@ -560,6 +560,126 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             Assert.That(dividendPreviewPage.Grid.GetColumnOfDecimals(DividendDEUDetail.Column.CancelledDeShares).Single(), Is.EqualTo(expectedDeShares).Within(1e-6));
         }
 
+        [TestCase(DividendEquivalentType.Cash)]
+        [TestCase(DividendEquivalentType.Stock)]
+        public void FractionalAwardWithNonFractionalDividend(DividendEquivalentType payment)
+        {
+            var amountPerUnit = 5.1m;
+            var fmv = 18;
+            var sharesGranted = StaticRandom.GetDecimal(50, 200);
+            var expectedCashValue = sharesGranted * amountPerUnit;
+            var expectedDeShares = Math.Floor(expectedCashValue / fmv);
+            var awardDate = DateTime.Today.AddMonths(-18);
+            var divDate = awardDate.AddMonths(1);
+            var dividendName = GetNextName();
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
+            plan.SharePrecision = 3;
+            foreach (var deConfiguration in plan.DividendEquivalentConfigurations)
+                deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Change the DEU precision setting
+            CompanyGeneral.Load();
+            CompanyGeneral.EnterDeuPrecision(0);
+            CompanyActions.SaveAndExit();
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateFourYear25.Id, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(sharesGranted);
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Change the vesting schedule to 4 equal (fractional) tranches
+            var vestingSegments = award.VestingSchedules.Last().VestingSegments;
+            foreach (var vestingSegment in vestingSegments)
+                vestingSegment.Shares = sharesGranted / 4;
+            ApiClient.UpdateAward(award);
+            ApiClient.ModifyVestingSegments(award.AwardType, award.Id, vestingSegments);
+
+            // Create a dividend or a DEU
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(dividendName);
+            NewDividend.EnterRecordDate(divDate);
+            NewDividend.EnterPaymentIssueDate(divDate);
+            NewDividend.TypeDeu.Select();
+            NewDividend.SelectDeuPaymentMethod(payment);
+            if (payment == DividendEquivalentType.Stock)
+            {
+                NewDividend.EnterAmount(amountPerUnit);
+                NewDividend.EnterFmvForExerciseDate(fmv);
+            }
+            else
+            {
+                NewDividend.EnterCashPaymentAmountPerUnit(amountPerUnit);
+            }
+            NewDividend.SelectDeuPlan(plan.PlanName);
+
+            // Open the preview page and check the values measured in shares
+            var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
+
+            // TODO: Should underlying shares be rounded according to the plan precicion or the DE precision?
+
+            ////Assert.That(dividendPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesGranted).Within(0.001));
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1));
+            var gridRow = dividendPreviewPage.Grid.GetData().Rows[0];
+            ////Assert.That(gridRow.DecimalField(NewDividendPreview.Column.SharesUnitsHeld), Is.EqualTo(sharesGranted).Within(0.001));
+            decimal actualDeShares = 0m;
+            if (payment == DividendEquivalentType.Stock)
+            {
+                actualDeShares = dividendPreviewPage.TotalDivDeSharesOrUnitsAsDecimal;
+                Assert.That(actualDeShares, Is.EqualTo(expectedDeShares).Within(0.001), "TotalDivDeShares");
+                Assert.That(gridRow.DecimalField(NewDividendPreview.Column.DivDeShares), Is.EqualTo(expectedDeShares).Within(0.001), "DivDeShares");
+            }
+
+            // Process the dividend/DEU
+            dividendPreviewPage.ProcessAll();
+
+            // Process Vest with Release
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease);
+
+            // Check the values on the dividend summary page
+            DividendsAndDeusSummary.Load();
+            DividendsAndDeusSummary.Grid.FilterBy(DividendsAndDeusSummary.Column.DivDeIdentifier, dividendName);
+            Assert.That(DividendsAndDeusSummary.Grid.Count, Is.EqualTo(1));
+            ////Assert.That(DividendsAndDeusSummary.Grid.GetData().Rows[0].DecimalField(DividendsAndDeusSummary.Column.UnderlyingSharesHeld), Is.EqualTo(sharesGranted).Within(0.001));
+            if (payment == DividendEquivalentType.Stock)
+                Assert.That(DividendsAndDeusSummary.Grid.GetData().Rows[0].DecimalField(DividendsAndDeusSummary.Column.TotalSharesPaid), Is.EqualTo(expectedDeShares).Within(0.001));
+
+            // Check the values in the dividend details
+            var dividendDetailPage = DividendsAndDeusSummary.OpenFirst();
+            gridRow = dividendPreviewPage.Grid.GetData().Rows[0];
+            ////Assert.That(gridRow.DecimalField(DividendDEUDetail.Column.SharesUnitsHeld), Is.EqualTo(sharesGranted).Within(0.001), "SharesUnitsHeld");
+            if (payment == DividendEquivalentType.Stock)
+            {
+                Assert.That(gridRow.DecimalField(DividendDEUDetail.Column.DivDeShares), Is.EqualTo(expectedDeShares), "DivDeShares");
+            }
+            // Open the Transactions tab in the award details
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
+            if (payment == DividendEquivalentType.Stock)
+            {
+                Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfDecimals("DE Shares Taxed").Sum(), Is.EqualTo(actualDeShares), "DE Shares Taxed");
+            }
+
+            var dividendRow = awardTransactionsPage.DividendEquivalentsGrid.GetData().Rows[0];
+            ////Assert.That(dividendRow.DecimalField("Unvested Award Shares on Record Date"), Is.EqualTo(sharesGranted).Within(0.001), "Unvested Award Shares on Record Date");
+            if (payment == DividendEquivalentType.Stock)
+            {
+                Assert.That(dividendRow.DecimalField("Shares Awarded"), Is.EqualTo(expectedDeShares).Within(0.001), "Shares Awarded");
+            }
+
+            // Open the DE schedule
+            var deVestingScheduleModal = awardTransactionsPage.OpenDividendEquivalentVestingSchedule(0);
+            Assert.That(deVestingScheduleModal.Segments.Select(s => s.SharesAsDecimal),
+                Is.All.Matches<decimal>(x => x == Math.Floor(x)), "DE share values shoul be integers");
+        }
+
         [Test]
         [Priority(2)]
         public void SaveCompanySettingsWhenPasswordSetToNeverExpire_TC38326()
