@@ -129,7 +129,7 @@ namespace EM.Entities.Repositories
             var today = DateTime.Now.Date;
             var enddate = today.AddDays(365);
             var OpBegin = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.OFFERINGBEGINDATE >= today && x.OFFERINGBEGINDATE <= enddate)
-                .Select(x=> new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGBEGINDATE }).ToList();
+                .Select(x=> new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGBEGINDATE, x.RESETDATE }).ToList();
             var dashboardMessages = new List<ESPPMilestone>();
             foreach (var item in OpBegin)
             {
@@ -139,14 +139,14 @@ namespace EM.Entities.Repositories
                 dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                 dm.PPEPId = null;
                 dm.MilestoneDate = item.OFFERINGBEGINDATE;
-                if (dm.MilestoneDate >= today)
+                if (dm.MilestoneDate >= today && item.RESETDATE == null)
                 {
                     dashboardMessages.Add(dm);
                 }
                 
             }           
             var OpEnd = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.OFFERINGENDDATE >= today && x.OFFERINGENDDATE <= enddate)
-                .Select(x => new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGENDDATE }).ToList();
+                .Select(x => new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGENDDATE, x.RESETDATE }).ToList();
             foreach (var item in OpEnd)
             {
                 var dm = new ESPPMilestone();
@@ -155,13 +155,13 @@ namespace EM.Entities.Repositories
                 dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                 dm.PPEPId = null;
                 dm.MilestoneDate = item.OFFERINGENDDATE;
-                if (dm.MilestoneDate >= today)
+                if (dm.MilestoneDate >= today && item.RESETDATE == null)
                 {
                     dashboardMessages.Add(dm);
                 }
             }
             var PpBegin= context.ESPP_PURCHASE_PERIODS.Where(x => x.ESPP_OFFERING_PERIOD.COMPANYID == companyId && x.PERIODBEGINDATE >= today && x.PERIODBEGINDATE <= enddate)
-            .Select(x => new { x.OFFERINGPERIODID, x.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM, x.PURCHASEPERIODID, x.PURCHASEPERIODNUM, x.PERIODBEGINDATE }).ToList();
+            .Select(x => new { x.OFFERINGPERIODID, x.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM, x.PURCHASEPERIODID, x.PURCHASEPERIODNUM, x.PERIODBEGINDATE, x.RESETDATE }).ToList();
             foreach (var item in PpBegin)
             {
                 var dm = new ESPPMilestone();
@@ -170,13 +170,13 @@ namespace EM.Entities.Repositories
                 dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                 dm.PPEPId = (int) item.PURCHASEPERIODID;
                 dm.MilestoneDate = item.PERIODBEGINDATE;
-                if (dm.MilestoneDate >= today)
+                if (dm.MilestoneDate >= today && item.RESETDATE == null)
                 {
                     dashboardMessages.Add(dm);
                 }
             }
             var PpEnd = context.ESPP_PURCHASE_PERIODS.Where(x => x.ESPP_OFFERING_PERIOD.COMPANYID == companyId && x.PERIODENDDATE >= today && x.PERIODENDDATE <= enddate)
-            .Select(x => new { x.OFFERINGPERIODID, x.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM, x.PURCHASEPERIODID, x.PURCHASEPERIODNUM, x.PERIODENDDATE }).ToList();
+            .Select(x => new { x.OFFERINGPERIODID, x.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM, x.PURCHASEPERIODID, x.PURCHASEPERIODNUM, x.PERIODENDDATE, x.RESETDATE }).ToList();
             foreach (var item in PpEnd)
             {
                 var dm = new ESPPMilestone();
@@ -185,13 +185,13 @@ namespace EM.Entities.Repositories
                 dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                 dm.PPEPId = (int)item.PURCHASEPERIODID;
                 dm.MilestoneDate = item.PERIODENDDATE;
-                if (dm.MilestoneDate >= today)
+                if (dm.MilestoneDate >= today && item.RESETDATE == null)
                 {
                     dashboardMessages.Add(dm);
                 }
             }
             var PpPurchase = context.ESPP_PURCHASE_PERIODS.Where(x => x.ESPP_OFFERING_PERIOD.COMPANYID == companyId && x.PURCHASEDATE >= today && x.PURCHASEDATE <= enddate)
-            .Select(x => new { x.OFFERINGPERIODID, x.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM, x.PURCHASEPERIODID, x.PURCHASEPERIODNUM, x.PURCHASEDATE }).ToList();
+            .Select(x => new { x.OFFERINGPERIODID, x.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM, x.PURCHASEPERIODID, x.PURCHASEPERIODNUM, x.PURCHASEDATE, x.RESETDATE }).ToList();
             foreach (var item in PpPurchase)
             {
                 var dm = new ESPPMilestone();
@@ -200,7 +200,7 @@ namespace EM.Entities.Repositories
                 dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                 dm.PPEPId = (int)item.PURCHASEPERIODID;
                 dm.MilestoneDate = item.PURCHASEDATE;
-                if (dm.MilestoneDate >= today)
+                if (dm.MilestoneDate >= today && item.RESETDATE == null)
                 {
                     dashboardMessages.Add(dm);
                 }
@@ -241,7 +241,7 @@ namespace EM.Entities.Repositories
             }
 
             var PpBeginFmv = context.ESPP_PURCHASE_PERIODS.Where(x => x.ESPP_OFFERING_PERIOD.COMPANYID == companyId && x.PERIODBEGINDATE <= enddate)
-                .Select(x => new { x.OFFERINGPERIODID, x.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM, x.PURCHASEPERIODID, x.PURCHASEPERIODNUM, x.PERIODBEGINDATE, x.FAIRMARKETVALUEATGRANTDATE }).ToList();
+                .Select(x => new { x.OFFERINGPERIODID, x.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM, x.PURCHASEPERIODID, x.PURCHASEPERIODNUM, x.PERIODBEGINDATE, x.FAIRMARKETVALUEATGRANTDATE, x.RESETDATE }).ToList();
             foreach (var item in PpBeginFmv)
             {
                 if (item.FAIRMARKETVALUEATGRANTDATE == 0)
@@ -253,7 +253,7 @@ namespace EM.Entities.Repositories
                     dm.OfferingPeriodId = (int) item.OFFERINGPERIODID;
                     dm.PPEPId = (int) item.PURCHASEPERIODID;
                     dm.MilestoneDate = item.PERIODBEGINDATE;
-                    if (dm.MilestoneDate >= today)
+                    if (dm.MilestoneDate >= today && item.RESETDATE == null)
                     {
                         dashboardMessages.Add(dm);
                     }
@@ -261,7 +261,7 @@ namespace EM.Entities.Repositories
             }
 
             var OpBeginFmv = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.OFFERINGBEGINDATE <= enddate)
-                .Select(x => new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGBEGINDATE, x.FAIRMARKETVALUEATGRANTDATE }).ToList();
+                .Select(x => new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGBEGINDATE, x.FAIRMARKETVALUEATGRANTDATE, x.RESETDATE }).ToList();
             foreach (var item in OpBeginFmv)
             {
                 if (item.FAIRMARKETVALUEATGRANTDATE == 0)
@@ -272,7 +272,7 @@ namespace EM.Entities.Repositories
                     dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                     dm.PPEPId = null;
                     dm.MilestoneDate = item.OFFERINGBEGINDATE;
-                    if (dm.MilestoneDate >= today)
+                    if (dm.MilestoneDate >= today && item.RESETDATE == null)
                     {
                         dashboardMessages.Add(dm);
                     }
@@ -281,7 +281,7 @@ namespace EM.Entities.Repositories
             }
 
             var PpPurchaseFmv = context.ESPP_PURCHASE_PERIODS.Where(x => x.ESPP_OFFERING_PERIOD.COMPANYID == companyId && x.PURCHASEDATE >= today && x.PURCHASEDATE <= enddate)
-                .Select(x => new { x.OFFERINGPERIODID, x.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM, x.PURCHASEPERIODID, x.PURCHASEPERIODNUM, x.PURCHASEDATE }).ToList();
+                .Select(x => new { x.OFFERINGPERIODID, x.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM, x.PURCHASEPERIODID, x.PURCHASEPERIODNUM, x.PURCHASEDATE, x.RESETDATE }).ToList();
             foreach (var item in PpPurchaseFmv)
             {
                 var dm = new ESPPMilestone();
@@ -291,14 +291,14 @@ namespace EM.Entities.Repositories
                 dm.OfferingPeriodId = (int) item.OFFERINGPERIODID;
                 dm.PPEPId = (int) item.PURCHASEPERIODID;
                 dm.MilestoneDate = item.PURCHASEDATE;
-                if (dm.MilestoneDate >= today)
+                if (dm.MilestoneDate >= today && item.RESETDATE == null)
                 {
                     dashboardMessages.Add(dm);
                 }
             }
 
             var Ops = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.OFFERINGBEGINDATE <= today && x.OFFERINGBEGINDATE <= enddate && x.ROLLFORWARDON == "E")
-                 .Select(x => new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGBEGINDATE, x.OFFERINGENDDATE, x.ESPPPLANID }).ToList();
+                 .Select(x => new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGBEGINDATE, x.OFFERINGENDDATE, x.ESPPPLANID, x.RESETDATE }).ToList();
             foreach (var item in Ops)
             {
                 var nextOP = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.ESPPPLANID == item.ESPPPLANID && x.OFFERINGBEGINDATE > item.OFFERINGENDDATE).FirstOrDefault();
@@ -311,7 +311,7 @@ namespace EM.Entities.Repositories
                     dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                     dm.PPEPId = null;
                     dm.MilestoneDate = item.OFFERINGENDDATE;
-                    if (dm.MilestoneDate >= today)
+                    if (dm.MilestoneDate >= today && item.RESETDATE == null)
                     {
                         dashboardMessages.Add(dm);
                     }
