@@ -173,6 +173,48 @@ namespace EM.Entities.Repositories
             return SaveSeedCapitalConversionEntityAsync(conversion, userId, roleId, companyId, token);
         }
 
+        public ISaveResult ResetSeedCapitalStatus(int companyId, int userId, int seedCapitalId)
+        {
+            var result = new SaveResult();
+
+            EMS_SEEDCAPITAL_SECURITY_ISSUE issuance = context.EMS_SEEDCAPITAL_SEC_ISSUE
+                .FirstOrDefault(iss => iss.COMPANYID == companyId && iss.ID == seedCapitalId);
+
+            if (issuance != null)
+            {
+                issuance.GRANTACTIONSTATUSCODE = 0;
+                issuance.GRANTACTIONCHANGEUSERID = null;
+                issuance.GRANTACTIONCHANGEDATETIME = null;
+                issuance.LASTMODDATETIME = DateTime.Now;
+                issuance.LASTMODUSERID = userId;
+                issuance.GRANTACTIONACCEPTBYDATE = null;
+            }
+
+            // Defer: When Documents are associated with a grant acceptance, their disassociation should go here. Potential code provided below:
+            //var grantDocuments =
+            //    context.EMS_GRANT_DOCUMENTS.Where(a => a.COMPANYID == companyId && a.GRANTID == seedCapitalId).ToList();
+
+            //if (grantDocuments.Any())
+            //    grantDocuments.ForEach(document => context.EMS_GRANT_DOCUMENTS.Remove(document));
+
+            using (DbContextTransaction trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    _log.Error("Unable to reset grant action status for the selected grant.", ex);
+                    result.Errors.Add("Unable to reset grant action status for the selected grant.");
+                    trans.Rollback();
+                }
+            }
+
+            return result;
+        }
+
         #endregion
 
         #region internal methods (internal for unit test access)
@@ -778,7 +820,6 @@ namespace EM.Entities.Repositories
             bool isNameInUse = await qNames.AnyAsync(token);
             return !isNameInUse;
         }
-
         #endregion
     }
 }

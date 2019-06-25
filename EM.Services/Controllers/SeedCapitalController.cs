@@ -489,11 +489,11 @@ namespace EM.Services.Controllers
         public async Task<IHttpActionResult> GetSeedCapitalTransactionsAndOptionsByGrantPackageCode(int pageSize, int page, int grantPackageCode, DateTime asOfDate,
             string filters = null, string sort = null, bool options = true, CancellationToken token = default(CancellationToken))
         {
-            var sortDto = string.IsNullOrWhiteSpace(sort)
+            SortDTO sortDto = string.IsNullOrWhiteSpace(sort)
                 ? new SortDTO()
                 : JsonConvert.DeserializeObject<SortDTO>(sort);
 
-            var deserializedFilters = string.IsNullOrWhiteSpace(filters)
+            Dictionary<string, List<string>> deserializedFilters = string.IsNullOrWhiteSpace(filters)
                 ? new Dictionary<string, List<string>>()
                 : JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
 
@@ -502,7 +502,8 @@ namespace EM.Services.Controllers
                          _transactionRepository.GetSeedCapitalSecurityTransactionsWithOptionsByGrantPackageCode(SessionVars.CompanyID,
                              pageSize, page, grantPackageCode, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending),
                     token);
-            var transactionsModel = Mapper.Map<List<SeedCapitalSecurityTransactionWithOptionsDTO>>(transactions);
+
+            List<SeedCapitalSecurityTransactionWithOptionsDTO> transactionsModel = Mapper.Map<List<SeedCapitalSecurityTransactionWithOptionsDTO>>(transactions);
 
             return Ok(transactionsModel);
         }
@@ -526,6 +527,22 @@ namespace EM.Services.Controllers
             return !result.Successful
                 ? Request.CreateResponse(HttpStatusCode.BadRequest, result)
                 : Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Resets a Seed Capital Issuance's Grant Action Status to Pending
+        /// </summary>
+        /// <returns>ISaveResult</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("reset/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage ResetSeedCapitalIssuanceStatus(int id)
+        {
+            ISaveResult result = _seedCapitalRepository.ResetSeedCapitalStatus(SessionVars.CompanyID, SessionVars.UserID, id);
+            HttpResponseMessage response = Request.CreateResponse(result);
+            return response;
         }
     }
 }

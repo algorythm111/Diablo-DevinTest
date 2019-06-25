@@ -531,5 +531,10 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                 .Select(e => e.SeedCapitalStartingNumber)
                 .Any();
         }
+
+        public ISaveResult ResetSeedCapitalStatus(int companyId, int userId, int seedCapitalId)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

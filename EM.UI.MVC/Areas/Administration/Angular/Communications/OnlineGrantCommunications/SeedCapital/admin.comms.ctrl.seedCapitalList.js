@@ -62,13 +62,13 @@
             uiAlertsService.addNewAlert(alert);
 
             var promises = [];
-            controller.selectedSeedCapital.rows.forEach(function (grant) {
-                promises.push(ogcService.resetStatusMethodCaller(grant.awardType, grant.id));
+            controller.selectedSeedCapital.rows.forEach(function (seedCapital) {
+                promises.push(controller.seedCapSvc.resetSeedCapitalStatus(seedCapital.id));
             });
 
             $q.all(promises).then(function (results) {
 
-                var selectedRowsNum = controller.selectedGrants.rows.length; // store the num because vm.selectedGrants.rows will be empty after delete
+                var selectedRowsNum = controller.selectedSeedCapital.rows.length; // store the num because vm.selectedGrants.rows will be empty after delete
                 var successCount = 0;
                 results.forEach(function (result) {
                     if (result.successful) {

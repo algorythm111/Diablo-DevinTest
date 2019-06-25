@@ -25,5 +25,11 @@
                 return service.gatewaySvc.createResourceWithParams("/em/api/seedcapital/transactionsAndOptionsByGrantPackageCode/" + grantPackageCode, requestParams)
                     .query().$promise;
             };
+
+        service.resetSeedCapitalStatus = function (id) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/seedcapital/reset/:id', { id: id });
+            var putPromise = apiResource.update().$promise;
+            return putPromise;
+        };
     }
 })();

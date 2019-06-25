@@ -22,5 +22,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             int equityHolderId, CancellationToken token);
         Task<ISaveResult> SaveSeedCapitalConversionAsync(SeedCapitalConversion conversion, int userId,
             int roleId, int companyId, CancellationToken token);
+        ISaveResult ResetSeedCapitalStatus(int companyId, int userId, int seedCapitalId);
     }
 }

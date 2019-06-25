@@ -12,5 +12,9 @@
         this.getSeedCapitalTransactionsAndOptionsByGrantPackageCode = function (pageSize, pageNumber, asOfDate, grantPackageCode, filters, sort) {
             return this.commsSeedCapGateway.getSeedCapitalTransactionsAndOptionsByGrantPackageCodePromise(pageSize, pageNumber, asOfDate, grantPackageCode, filters, sort);
         };
+
+        this.resetSeedCapitalStatus = function (id) {
+            return this.commsSeedCapGateway.resetSeedCapitalStatus(id);
+        };
     }
 })();
