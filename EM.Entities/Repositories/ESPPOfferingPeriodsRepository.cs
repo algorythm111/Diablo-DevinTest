@@ -1,17 +1,21 @@
-﻿using EM.BusinessLogic.Equityholders;
+﻿using EM.BusinessLogic.Companies.Enums;
+using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
+using EM.BusinessLogic.Users;
 using EM.Entities.ESPP;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
+using EM.Entities.XmlEntities;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
+using Oracle.ManagedDataAccess.Types;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -22,10 +26,6 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Serialization;
-using EM.BusinessLogic.Companies.Enums;
-using EM.BusinessLogic.Users;
-using Oracle.ManagedDataAccess.Types;
-using EM.Entities.XmlEntities;
 
 namespace EM.Entities.Repositories
 {
@@ -378,7 +378,7 @@ namespace EM.Entities.Repositories
         {
             return QueryOfferingPeriodEnrollments(companyId, offeringPeriodId, enrollmentId);
         }
-
+        
         public ESPPEnrollment GetEnrollment(int companyId, int offeringPeriodId, int enrollmentId)
         {
             return QueryOfferingPeriodEnrollments(companyId, offeringPeriodId, enrollmentId).FirstOrDefault();
@@ -5902,6 +5902,50 @@ namespace EM.Entities.Repositories
                 Log.Error("Unable to find if we can continue with purchase", ex);
             }
             return result;
+        }
+
+        public string CheckForOverlappingOPs(int companyId, int enrollmentPeriodId, int equityHolderId)
+        {
+            //couldn't figure out how to pass a boolean back through angular to the UI, so passing "true"/"false" as a string
+            string eqhHasOverlappingOPs = "false";
+
+            string allowSingleEP = (from p in context.ESPP_PLANS
+                                    join op in context.ESPP_OFFERING_PERIODS
+                                               on p.ESPPPLANID equals op.ESPPPLANID
+                                    join ep in context.ESPP_ENROLLMENT_PERIODS
+                                               on op.OFFERINGPERIODID equals ep.OFFERINGPERIODID
+                                    where op.COMPANYID == companyId
+                                          && ep.ENROLLMENTPERIODID == enrollmentPeriodId
+                                    select p.RESTRICTTOSINGLEENROLLMENTPRD).FirstOrDefault().ToString();
+
+            if (allowSingleEP == "Y")
+            {
+                List<decimal> eqhsWithOverlappingOPs = (from op in context.ESPP_OFFERING_PERIODS
+                                                        join ee in context.ESPP_EMPLOYEE_ENROLLMENTS
+                                                                   on op.OFFERINGPERIODID equals ee.OFFERINGPERIODID
+                                                        where op.COMPANYID == companyId
+                                                        && ee.WITHDRAWDATE == null
+                                                        && op.OFFERINGBEGINDATE <= (from op1 in context.ESPP_OFFERING_PERIODS
+                                                                                       join ep1 in context.ESPP_ENROLLMENT_PERIODS
+                                                                                             on op1.OFFERINGPERIODID equals ep1.OFFERINGPERIODID
+                                                                                       where ep1.ENROLLMENTPERIODID == enrollmentPeriodId
+                                                                                             && op.ESPPPLANID == op1.ESPPPLANID
+                                                                                       select op1.OFFERINGENDDATE).FirstOrDefault()
+                                                        && op.OFFERINGENDDATE >= (from op2 in context.ESPP_OFFERING_PERIODS
+                                                                                     join ep2 in context.ESPP_ENROLLMENT_PERIODS
+                                                                                           on op2.OFFERINGPERIODID equals ep2.OFFERINGPERIODID
+                                                                                     where ep2.ENROLLMENTPERIODID == enrollmentPeriodId
+                                                                                           && op.ESPPPLANID == op2.ESPPPLANID
+                                                                                     select op2.OFFERINGBEGINDATE).FirstOrDefault()
+                                                        select ee.EQUITYHOLDERID).ToList();
+
+                if (eqhsWithOverlappingOPs.Contains(equityHolderId))
+                {
+                    eqhHasOverlappingOPs = "true";
+                }
+            }
+
+            return eqhHasOverlappingOPs;
         }
     }
 }

@@ -162,6 +162,10 @@
             return me.gateway.createEnrollment(offeringPeriodId, model);
         }
 
+        me.checkForOverlappingOPs = function (offeringPeriodId, enrollmentPeriodId,  equityholderId) {
+            return me.gateway.checkForOverlappingOPs(offeringPeriodId, enrollmentPeriodId, equityholderId);
+        }
+
         me.createMidCycleElection = function (offeringPeriodId, enrollmentId, model, type, isDateChanged) {
             return me.gateway.createMidCycleElection(offeringPeriodId, enrollmentId, model, type, isDateChanged);
         }

@@ -220,6 +220,10 @@ namespace EM.Entities.ESPP.Configurations
                 .IsUnicode(false);
 
 
+                Property(e => e.RESTRICTTOSINGLEENROLLMENTPRD)
+                .IsFixedLength()
+                .IsUnicode(false);
+
                 HasMany(e => e.ESPP_OFFERING_PERIOD)
                 .WithOptional(e => e.ESPP_PLAN)
                 .WillCascadeOnDelete();

@@ -286,6 +286,13 @@
             return resource.set(model).$promise;
         }
 
+        me.checkForOverlappingOPs = function (offeringPeriodId, enrollmentPeriodId, equityHolderId) {
+            var resource = gatewaySvc
+                .createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/enrollments',
+                { offeringPeriodId: offeringPeriodId, enrollmentPeriodId: enrollmentPeriodId, equityHolderId: equityHolderId });
+            return resource.query().$promise;
+        }
+
         me.deleteEnrollment = function (offeringPeriodId,enrollmentId) {
             var resource = gatewaySvc.createResourceWithParams("/em/api/espp/offeringperiods/:offeringPeriodId/enrollments",
                     {offeringPeriodId: offeringPeriodId, enrollmentId: enrollmentId });

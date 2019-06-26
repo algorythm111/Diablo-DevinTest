@@ -32,6 +32,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteEnrollmentPeriod(int companyId, int offeringPeriodId, int enrollmentPeriodId);
 
         List<ESPPEnrollment> GetOfferingPeriodEnrollments(int companyId, int offeringPeriodId, int? enrollmentId);
+        string CheckForOverlappingOPs(int companyId, int enrollmentPeriod, int equityHolderId);
         List<ESPPElection> GetOfferingPeriodEnrollmentHistory(int companyId, int offeringPeriodId, int enrollmentId, int pageSize, int pageNum, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         int CountOfferingPeriodEnrollmentHistory(int companyId, int offeringPeriodId, int enrollmentId, Dictionary<string, List<string>> filters = null);
         ESPPEnrollment GetEnrollment(int companyId, int offeringPeriodId, int enrollmentId);

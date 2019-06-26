@@ -1613,6 +1613,24 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(dtos);
         }
 
+
+        /// <summary>
+        /// Get enrollment for a offering period 
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="enrollmentPeriodId"></param>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
+        [ResponseType(typeof(MetaData<String>))]
+        public HttpResponseMessage checkForOverlappingOPs(int enrollmentPeriodId, int equityHolderId)
+        {
+            var noOverlappingOPs = _esppOfferingPeriodsRepository.CheckForOverlappingOPs(SessionVars.CompanyID, enrollmentPeriodId, equityHolderId);
+            return Request.CreateResponseMessage(noOverlappingOPs);
+        }
+
+
         /// <summary>
         /// Get enrollment history for a enrollment
         /// </summary>

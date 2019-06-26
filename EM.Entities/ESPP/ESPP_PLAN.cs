@@ -189,6 +189,9 @@ namespace EM.Entities.ESPP
         [StringLength(1)]
         public string OFFERINGUNITS { get; set; }
 
+        [Required]
+        [StringLength(1)]
+        public string RESTRICTTOSINGLEENROLLMENTPRD { get; set; }
 
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
 

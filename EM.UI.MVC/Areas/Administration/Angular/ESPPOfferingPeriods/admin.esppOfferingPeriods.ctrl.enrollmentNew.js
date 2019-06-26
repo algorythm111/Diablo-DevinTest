@@ -37,6 +37,7 @@
         vm.participantSearchName = "";
         vm.isParticipantEditable = false;
         vm.lastSearchedName = "";
+        vm.errorMessageName = "";
         vm.showPurchasePeriod = false;
         vm.enrollmentPeriodMinDate = null;
         vm.enrollmentPeriodMaxDate = null;
@@ -75,6 +76,7 @@
         vm.pickparticipant = function ($item) {
             vm.isParticipantEditable = false;
             vm.participant = $item;
+
             if (vm.participant.equityHolderCompanyInfo.terminationDate) {
                 vm.participant.equityHolderCompanyInfo
                     .terminationDate = new Date(vm.participant.equityHolderCompanyInfo.terminationDate);
@@ -97,10 +99,47 @@
                 } else {
                     vm.participantSearchName = "(" + $item.equityHolderCode + ")  " + ownerName;
                 }
-            
+
                 vm.lastSearchedName = vm.participantSearchName;
             }
-            vm.enrollment.equityHolder = $item;
+
+
+            var overlappingOPsPromise = vm.offeringPeriodsSvc.checkForOverlappingOPs(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.enrollment.enrollmentPeriodId, vm.participant.id);
+            overlappingOPsPromise.then(function (result) {
+                if (result.data == "true") {
+
+                    if (!vm.eqhCodeVisible) {
+                        var buffer = "**********";
+                        if (firstName && lastName) {
+                            vm.errorMessageName = firstName + " " + lastName + " (" + buffer + ")";
+                        } else {
+                            vm.errorMessageName = "(" + buffer + ") " + ownerName;
+                        }
+                    } else {
+                        if (firstName && lastName) {
+                            vm.errorMessageName = firstName + " " + lastName + " (" + $item.equityHolderCode + ") " + $item.ownerName;
+                        } else {
+                            vm.errorMessageName = "(" + $item.equityHolderCode + ")  " + ownerName;
+                        }
+                    }
+
+                    var alert5 = {};
+                    modalAlertService.clearAlerts();
+                    modalAlertService.createErrorAlert(vm.errorMessageName + " cannot enroll due to an enrollment in an overlapping offering period.");
+
+                    vm.enrollment.payrollElections[0].participantName = null;
+                    vm.participant = null;
+                    vm.lastSearchedName = "";
+                    vm.participantSearchName = "";
+                    vm.noparticipantFound = true;
+                    vm.isParticipantEditable = true;
+                } else {
+                    vm.enrollment.equityHolder = $item;
+                    modalAlertService.clearAlerts();
+                }
+
+            });
+
         };
 
         vm.startEditingParticipant = function () {
