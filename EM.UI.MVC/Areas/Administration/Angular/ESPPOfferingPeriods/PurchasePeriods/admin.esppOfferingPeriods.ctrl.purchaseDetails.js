@@ -11,7 +11,9 @@
         modalAlertService.clearAlerts();
 
         $scope.purchaseForm = {};
-
+        $scope.change = function () {
+            vm.isPriceChanged = true;
+        }
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
         vm.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
@@ -19,6 +21,7 @@
 
         vm.isLoadingModal = false;
         vm.invalidFields = false;
+        vm.isPriceChanged = false;
         vm.isCreatingNew = isCreatingNew;
 
         // options
@@ -82,7 +85,10 @@
             {
                 vm.purchase.purchasePrice = 0;
             }
-            vm.offeringPeriodsSvc.purchasePrice = vm.purchase.purchasePrice;
+            if (vm.isPriceChanged)
+                vm.offeringPeriodsSvc.purchasePrice = vm.purchase.purchasePrice;
+            else
+                vm.offeringPeriodsSvc.purchasePrice = 0;
             vm.offeringPeriodsSvc.settlementDate = vm.purchase.settlementDate;
            
 
@@ -227,7 +233,7 @@
                 vm.isLoadingModal = false;
             });
 
-            
+
         }
 
     }
