@@ -80,6 +80,6 @@ namespace EM.DTO.ESPP
         public decimal ReserveShares { get; set; }
         public string RollForwardOn { get; set; }
         public string ApplyMidcycleChangeTo { get; set; }
-        public bool? RestrictToSingleEnrollmentPrd { get; set; }
+        public bool? RestrictToSingleOfferingPeriod { get; set; }
     }
 }

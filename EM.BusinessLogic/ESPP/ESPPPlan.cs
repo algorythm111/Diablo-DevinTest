@@ -25,7 +25,7 @@ namespace EM.BusinessLogic.ESPP
         public char? Qualified423Plan { get; set; }
         public bool? UseCertentforEligibility { get; set; }
         public bool? AllowReset { get; set; }
-        public bool? RestrictToSingleEnrollmentPrd { get; set; }
+        public bool? RestrictToSingleOfferingPeriod { get; set; }
         public int? OfferingPeriodDurationMonths { get; set; }
         public string OfferingPeriodUnits { get; set; }
         public string EnrollmentsRollForward { get; set; }

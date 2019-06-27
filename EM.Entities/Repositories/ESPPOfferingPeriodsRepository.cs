@@ -5916,7 +5916,7 @@ namespace EM.Entities.Repositories
                                                on op.OFFERINGPERIODID equals ep.OFFERINGPERIODID
                                     where op.COMPANYID == companyId
                                           && ep.ENROLLMENTPERIODID == enrollmentPeriodId
-                                    select p.RESTRICTTOSINGLEENROLLMENTPRD).FirstOrDefault().ToString();
+                                    select p.RESTRICTTOSINGLEOFFERINGPERIOD).FirstOrDefault().ToString();
 
             if (allowSingleEP == "Y")
             {

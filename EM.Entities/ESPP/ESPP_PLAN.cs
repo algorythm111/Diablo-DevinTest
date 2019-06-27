@@ -191,7 +191,7 @@ namespace EM.Entities.ESPP
 
         [Required]
         [StringLength(1)]
-        public string RESTRICTTOSINGLEENROLLMENTPRD { get; set; }
+        public string RESTRICTTOSINGLEOFFERINGPERIOD { get; set; }
 
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
 

@@ -290,7 +290,7 @@ namespace EM.Entities.Repositories
                 WithdrawBeforeXDays = x.SEL_GROUP4_WITHDRAW_DAYS,
                 RollForwardOn = x.ROLLFORWARDON, 
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO,
-                RestrictToSingleEnrollmentPrd = x.RESTRICTTOSINGLEENROLLMENTPRD == "Y"
+                RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y"
             }).ToList();
 
             var plans = new List<ESPPPlan>();
@@ -433,7 +433,7 @@ namespace EM.Entities.Repositories
                     plan.WithdrawBeforeXDays = entity.WithdrawBeforeXDays;
                 }
                 plan.ApplyMidcycleChangeTo = entity.ApplyMidcycleChangeTo;
-                plan.RestrictToSingleEnrollmentPrd = entity.RestrictToSingleEnrollmentPrd;
+                plan.RestrictToSingleOfferingPeriod = entity.RestrictToSingleOfferingPeriod;
 
                 plans.Add(plan);
             }
@@ -563,7 +563,7 @@ namespace EM.Entities.Repositories
                 WithdrawBeforeXDays = x.SEL_GROUP4_WITHDRAW_DAYS,
                 companyId = x.BS__EMS_SECURITIES.COMPANYID,
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO,
-                RestrictToSingleEnrollmentPrd = x.RESTRICTTOSINGLEENROLLMENTPRD == "Y"
+                RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y"
         }).FirstOrDefault();
             plan.Id = entity.ESPPPLANID.ToInt();
             plan.PlanId = entity.ESPPPLANID.ToInt();
@@ -688,7 +688,7 @@ namespace EM.Entities.Repositories
             plan.AllowLockoutWithdrawal = entity.AllowLockoutPeriodWithdrawal;
             plan.IncSuspendAsDecrease = entity.IncSuspendAsDecrease;
             plan.ApplyMidcycleChangeTo = entity.ApplyMidcycleChangeTo;
-            plan.RestrictToSingleEnrollmentPrd = entity.RestrictToSingleEnrollmentPrd;
+            plan.RestrictToSingleOfferingPeriod = entity.RestrictToSingleOfferingPeriod;
 
             if (entity.Participantwdcontribsuspendoption != null)
             {
@@ -878,7 +878,7 @@ namespace EM.Entities.Repositories
                 entity.LOCKOUT_PRIOR_TO_PP_DAYS = plan.LockoutPriortoPP;
                 entity.LOCKOUT_PERIOD_TEXT = plan.LockoutPeriodText;
                 entity.APPLYMIDCYCLECHANGETO = plan.ApplyMidcycleChangeTo;
-                entity.RESTRICTTOSINGLEENROLLMENTPRD = plan.RestrictToSingleEnrollmentPrd.ToBool() ? "Y" : "N";
+                entity.RESTRICTTOSINGLEOFFERINGPERIOD = plan.RestrictToSingleOfferingPeriod.ToBool() ? "Y" : "N";
                 if (plan.ShowIncAndDec == "Y")
                 {
                     entity.MID_CYCLE_CHANGES_ALLOWED = null;

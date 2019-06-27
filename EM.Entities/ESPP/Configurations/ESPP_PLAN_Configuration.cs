@@ -220,7 +220,7 @@ namespace EM.Entities.ESPP.Configurations
                 .IsUnicode(false);
 
 
-                Property(e => e.RESTRICTTOSINGLEENROLLMENTPRD)
+                Property(e => e.RESTRICTTOSINGLEOFFERINGPERIOD)
                 .IsFixedLength()
                 .IsUnicode(false);
 
