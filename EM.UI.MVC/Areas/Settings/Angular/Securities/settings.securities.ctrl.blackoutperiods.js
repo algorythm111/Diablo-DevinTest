@@ -24,7 +24,7 @@
         // column definitions to be passed into the list page directive
         me.columnDefs = [
             { field: 'name', displayName: 'NAME', visible: true, enableColumnMenu: false },
-            { field: 'blackoutStart', displayName: 'BLACKOUT START', visible: true, enableColumnMenu: false },
+            { field: 'blackoutStart', displayName: 'BLACKOUT BEGIN', visible: true, enableColumnMenu: false },
             { field: 'blackoutEnd', displayName: 'BLACKOUT END', visible: true, enableColumnMenu: false }
         ];
 
