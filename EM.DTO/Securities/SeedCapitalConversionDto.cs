@@ -173,5 +173,10 @@ namespace EM.DTO.Securities
         /// (<see cref="Principal"/> + <see cref="TotalConversionInterest"/> - <see cref="AdditionalConversionCost"/>)
         /// / Math.Round(<see cref="DiscountPurchasePrice"/>, 2).</remarks>
         public decimal? TotalConversionShares { get; set; }
+
+        /// <summary>
+        /// A flag indicating whether this conversion record was created via FTP/import.
+        /// </summary>
+        public bool RecordImported { get; set; }
     }
 }

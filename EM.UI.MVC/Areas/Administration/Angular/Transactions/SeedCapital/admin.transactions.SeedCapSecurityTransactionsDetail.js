@@ -374,6 +374,8 @@
                 vm.eventDetails.principalConverted = conversionPromiseData.principal;
                 vm.eventDetails.addlConversionCost = conversionPromiseData.additionalConversionCost;
                 vm.eventDetails.totalConversionAmt = conversionPromiseData.totalConversionAmount;
+                vm.eventDetails.recordImported = conversionPromiseData.recordImported;
+
                 vm.options.conversionSecuritiesList.forEach(function (conversionSecurity) {
                     if (conversionSecurity.id === vm.seedCapSecurityTransaction.conversionSecurityId) {
                         vm.eventDetails.eventConversionSecurity = conversionSecurity.value;

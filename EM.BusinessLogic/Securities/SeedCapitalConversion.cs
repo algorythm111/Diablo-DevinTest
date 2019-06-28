@@ -180,6 +180,12 @@ namespace EM.BusinessLogic.Securities
         /// / Math.Round(<see cref="DiscountPurchasePrice"/>, 2).</remarks>
         public decimal TotalConversionShares { get; set; }
 
+        /// <summary>
+        /// A flag indicating whether this conversion record was created via FTP/import.
+        /// </summary>
+        /// <remarks>There should be no need to set this value from code. It will be set to true via the stored procedure used for import.</remarks>
+        public bool RecordImported { get; set; }
+
         #region public methods
 
         public ISaveResult Save(ISeedCapitalRepository seedCapitalrepository, int userId, int roleId, int companyId)
