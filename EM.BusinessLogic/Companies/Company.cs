@@ -80,6 +80,7 @@ namespace EM.BusinessLogic.Companies
         public bool ShowChat { get; set; }
         public int NetsuiteInternalId { get; set; }
         public string HideInteractive { get; set; }
+        public bool EnablePGV { get; set; }
 
         #endregion
 

@@ -5,7 +5,7 @@
 </div>
 <div class="row">
     <div class="col-sm-12">
-
+        
         <uib-accordion close-others="false">
             <!-- Basic information -->
             <!-- Expected Term --->
@@ -255,12 +255,12 @@
                                 <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedVolatilities" grid-scope="ctrl.gridScope"></accounting-list>
                             </div>
                         </div>
-            </treasure-overlay-spinner>
+                    </treasure-overlay-spinner>
                 </div>
             </uib-accordion-group>
 
             <!-- Peer Group Volatility -->
-            <uib-accordion-group class="card card-default" is-open="ctrl.peerGroupProfile.open">
+            <uib-accordion-group class="card card-default" is-open="ctrl.peerGroupProfile.open" ng-if="ctrl.enablePGV">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Peer Group Profile</span>
                     <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.peerGroupProfile.open, 'glyphicon-chevron-right': !ctrl.peerGroupProfile.open}"></i>
@@ -284,9 +284,9 @@
                                                         STOCK EXCHANGE
                                                     </label>
                                                     <select class="input-sm form-control" ng-model="ctrl.peerGroupProfile.stockExchange" ng-options="exchange.id as exchange.value for exchange in ctrl.accountingOptions.tickerStockExchanges" element-modifier="inputValModifier" required></select>
-                                                </div>    
+                                                </div>
                                             </div>
-                                            
+
                                             <div class="form form-group col-sm-2">
                                                 <label>
                                                 </label>
@@ -309,7 +309,7 @@
                     </div>
                 </div>
             </uib-accordion-group>
-            <uib-accordion-group class="card card-default" is-open="ctrl.pgvSection.open">
+            <uib-accordion-group class="card card-default" is-open="ctrl.pgvSection.open" ng-if="ctrl.enablePGV">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Peer Group Volatility Rate</span>
                     <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.pgvSection.open, 'glyphicon-chevron-right': !ctrl.pgvSection.open}"></i>
