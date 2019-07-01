@@ -230,6 +230,7 @@ namespace EM.Tests.UI.SelfTest
                 LoginRole.CustomerServiceRep,
                 LoginRole.DeveloperOperations,
                 LoginRole.EmTestDrive,
+                LoginRole.ESPPAccountingAnonymous,
                 LoginRole.ESPPPlanAdmin,
                 LoginRole.ESPPReportsOnly,
                 LoginRole.HrAdmin,
@@ -573,6 +574,20 @@ namespace EM.Tests.UI.SelfTest
 
         [Test]
         [Category(TestCategory.SelfTest)]
+        public void SetFtpPassword()
+        {
+            var company = ApiClient.GetCompany(CompanyId);
+
+            company.FtpProfile.Password = "Password123@";
+            company.FtpProfile.ExpirationDate = "8/18/2050 12:00:00 AM";
+            ApiClient.UpdateCompany(company).CheckSuccess();
+
+            company = ApiClient.GetCompany(CompanyId);
+            company.Validate();
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
         public void PostRefreshPreparation()
         {
             // Enable the test users and change their passwords
@@ -583,6 +598,9 @@ namespace EM.Tests.UI.SelfTest
 
             // This is necessary to test login with pre-recorded SAML responses
             Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "SKIP_TOKEN_AND_TIMESTAMP_CHECK", "ON");
+
+            // Without the FTP password, UpdateCompany will return Error 500
+            SetFtpPassword();
         }
     }
 }
