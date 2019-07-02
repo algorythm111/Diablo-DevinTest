@@ -424,7 +424,7 @@
                             </div>
                             <div class="col-sm-2">
                                 <div class="form-group">
-                                    <input type="text" class="form-control input-sm text-right" ng-model="taxItem.cost" ng-change="ctrl.recaculateTotalTaxesDue()" disabled="disabled" format-numbers/>
+                                    <input type="text" class="form-control input-sm text-right" ng-model="taxItem.cost" ng-change="ctrl.recaculateTotalTaxesDue()" disabled="disabled" />
                                 </div>
                             </div>
                             <div class="col-sm-1" ng-if="ctrl.safeForReadOnly">
@@ -439,7 +439,7 @@
                             <div ng-class="ctrl.safeForReadOnly ? 'col-sm-2 col-sm-offset-9' : 'col-sm-2 col-sm-offset-10'">
                                 <div class="form form-group">
                                     <label class="control-label" for="totalTaxesDue">TOTAL TAXES DUE</label>
-                                    <input type="text" id="totalTaxesDue" name="totalTaxesDue" class="form-control input-sm text-right" ng-model="ctrl.transactionSvc.rsEvent.totalTaxesDue" disabled="disabled" format-numbers/>
+                                    <input type="text" id="totalTaxesDue" name="totalTaxesDue" class="form-control input-sm text-right" ng-model="ctrl.transactionSvc.rsEvent.totalTaxesDue" disabled="disabled" />
                                 </div>
                             </div>
                         </div>
