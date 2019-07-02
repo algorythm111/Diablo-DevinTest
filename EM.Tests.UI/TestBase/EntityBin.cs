@@ -622,7 +622,7 @@ namespace EM.Tests.UI.TestBase
                     model.Awards = model.Awards.Where(x => x.AwardNumber == pssmBin.BusinessObject.AwardNumber).ToList();
 
                     // process
-                    temporaryEntities.ApiClient.ProcessPerformanceEvents(model, PerformanceEventType.VestWithRelease, 100).CheckSuccess();
+                    temporaryEntities.ApiClient.ProcessPerformanceEvents(model, PerformanceAwardType.Multiplier, PerformanceEventType.VestWithRelease, 100).CheckSuccess();
 
                     //Fild transaction
                     var filters = new Dictionary<string, List<string>>() { { "grantId", new List<string> { pssmBin.BusinessObject.Id.ToString() } } };
