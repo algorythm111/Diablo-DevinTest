@@ -3,14 +3,15 @@
 
     angular.module('admin.comms').controller('ogcMainController', dirFn);
 
-    dirFn.$inject = ["ogcService", "$uibModal", "uiAlertsService", "$q", "$confirm", "$window", "$localStorage", "$location"];
+    dirFn.$inject = ["ogcService", "$uibModal", "uiAlertsService", "$q", "$confirm", "$window", "$localStorage", "$location", '$state'];
 
-    function dirFn(ogcService, $uibModal, uiAlertsService, $q, $confirm, $window, $localStorage, $location) {
+    function dirFn(ogcService, $uibModal, uiAlertsService, $q, $confirm, $window, $localStorage, $location, $state) {
         uiAlertsService.clearAlerts();
 
         var vm = this;
 
         vm.ogcService = ogcService;
+        vm.$state = $state;
 
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
@@ -24,6 +25,8 @@
 
         vm.grantStatusSection = { open: true };
 
+        vm.spinnerStatus = { active: false };
+
         vm.toggleAllText = "Collapse All";
 
         vm.toggleAll = function () {
@@ -35,7 +38,7 @@
                 vm.toggleAllText = "Collapse All";
             }
         };
-    
+
         vm.selectedPackageCode = null;
 
         vm.getDocuments = function () {
@@ -76,9 +79,9 @@
 
         vm.onSelectedCodeChanged = function (callback) {
             vm.getDocumentsAndGrantList()
-            .then(function () {
-                $location.path("/OGC/Grants/" + vm.selectedPackageCode.id);
-            });
+                .then(function () {
+                    $location.path("/OGC/Grants/" + vm.selectedPackageCode.id);
+                });
         };
 
         vm.getDocumentsAndGrantList = function (callback) {
@@ -91,11 +94,13 @@
                         action.disabled = false;
                 });
             });
+            vm.$state.reload('OnlineGrantCommunications.Grants');
+
             return getPromise;
 
         };
 
-        vm.addNewDocument = function() {
+        vm.addNewDocument = function () {
 
             uiAlertsService.clearAlerts();
 
@@ -142,7 +147,7 @@
                 if (useTotango) {
                     totango.track("Grant Agreements", totangoModules.grant);
                 }
-
+                vm.$state.reload('OnlineGrantCommunications.Grants');
             });
             promise.catch(function (err) {
                 uiAlertsService.clearAlerts(alert);
@@ -173,7 +178,7 @@
                 alert.message = 'All grants in this package have been unreleased.';
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert(alert);
-                vm.callingDataPagerFn();
+                vm.$state.reload('OnlineGrantCommunications.Grants');
             });
             promise.catch(function (err) {
                 uiAlertsService.clearAlerts(alert);

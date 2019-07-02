@@ -56,7 +56,9 @@
                 uiAlertsService.clearAlerts(alert);
                 uiAlertsService.createErrorAlert(err);
                 vm.spinnerStatus.active = false;
-            });
+                });
+
+            vm.$state.reload('OnlineGrantCommunications.Grants');
         };
         vm.callingDataPagerFn = null;
         vm.setCallingDataPagerFn = function (dirFn) {
