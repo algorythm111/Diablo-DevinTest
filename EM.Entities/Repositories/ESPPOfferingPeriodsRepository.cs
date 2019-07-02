@@ -5906,6 +5906,9 @@ namespace EM.Entities.Repositories
 
         public string CheckForOverlappingOPs(int companyId, int enrollmentPeriodId, int equityHolderId)
         {
+            //NOTE: this code is duplicated in pkg_espp_offering_period.f_espp_eqh_has_overlapping_ops.
+            //      make sure to change it there too
+
             //couldn't figure out how to pass a boolean back through angular to the UI, so passing "true"/"false" as a string
             string eqhHasOverlappingOPs = "false";
 
@@ -5920,26 +5923,54 @@ namespace EM.Entities.Repositories
 
             if (allowSingleEP == "Y")
             {
+
+                decimal validEquityHolderId = 0;
+
+                validEquityHolderId = (from eqh in context.EMS_EQUITYHOLDERS
+                                       where eqh.EQUITYHOLDERID == equityHolderId
+                                               && eqh.COMPANYID == companyId
+                                       select eqh.EQUITYHOLDERID).FirstOrDefault();
+
+                if (validEquityHolderId == 0)
+                {
+
+                    //NOTE: the equityholder value passed in could be the eqh id, or instead be the eligibility id if one is required (no idea why it's done that way).
+                    //      the code below checks to see if the passed in value is the eqh id.  if it doesn't find one that matches, then is checks for it as the eligiblity id.
+                    string eqhCode = (from el in context.ESPP_ELIGIBILITIES
+                                      where el.ELIGIBILITYID == equityHolderId
+                                             && el.COMPANYID == companyId
+                                             && el.ENROLLMENTPERIODID == enrollmentPeriodId
+                                      select el.EQUITYHOLDERCODE).FirstOrDefault();
+
+                    validEquityHolderId = (from eqh in context.EMS_EQUITYHOLDERS
+                                           where eqh.COMPANYID == companyId
+                                                 && eqh.EQUITYHOLDERCODE == eqhCode
+                                           select eqh.EQUITYHOLDERID).FirstOrDefault();
+                }
+
+
+
                 List<decimal> eqhsWithOverlappingOPs = (from op in context.ESPP_OFFERING_PERIODS
                                                         join ee in context.ESPP_EMPLOYEE_ENROLLMENTS
                                                                    on op.OFFERINGPERIODID equals ee.OFFERINGPERIODID
                                                         where op.COMPANYID == companyId
-                                                        && ee.WITHDRAWDATE == null
-                                                        && op.OFFERINGBEGINDATE <= (from op1 in context.ESPP_OFFERING_PERIODS
-                                                                                       join ep1 in context.ESPP_ENROLLMENT_PERIODS
-                                                                                             on op1.OFFERINGPERIODID equals ep1.OFFERINGPERIODID
-                                                                                       where ep1.ENROLLMENTPERIODID == enrollmentPeriodId
-                                                                                             && op.ESPPPLANID == op1.ESPPPLANID
-                                                                                       select op1.OFFERINGENDDATE).FirstOrDefault()
-                                                        && op.OFFERINGENDDATE >= (from op2 in context.ESPP_OFFERING_PERIODS
-                                                                                     join ep2 in context.ESPP_ENROLLMENT_PERIODS
-                                                                                           on op2.OFFERINGPERIODID equals ep2.OFFERINGPERIODID
-                                                                                     where ep2.ENROLLMENTPERIODID == enrollmentPeriodId
-                                                                                           && op.ESPPPLANID == op2.ESPPPLANID
-                                                                                     select op2.OFFERINGBEGINDATE).FirstOrDefault()
+                                                              && ee.WITHDRAWDATE == null
+                                                              && ee.EQUITYHOLDERID == validEquityHolderId
+                                                              && op.OFFERINGBEGINDATE <= (from op1 in context.ESPP_OFFERING_PERIODS
+                                                                                             join ep1 in context.ESPP_ENROLLMENT_PERIODS
+                                                                                                   on op1.OFFERINGPERIODID equals ep1.OFFERINGPERIODID
+                                                                                             where ep1.ENROLLMENTPERIODID == enrollmentPeriodId
+                                                                                                   && op.ESPPPLANID == op1.ESPPPLANID
+                                                                                             select op1.OFFERINGENDDATE).FirstOrDefault()
+                                                              && op.OFFERINGENDDATE >= (from op2 in context.ESPP_OFFERING_PERIODS
+                                                                                           join ep2 in context.ESPP_ENROLLMENT_PERIODS
+                                                                                                 on op2.OFFERINGPERIODID equals ep2.OFFERINGPERIODID
+                                                                                           where ep2.ENROLLMENTPERIODID == enrollmentPeriodId
+                                                                                                 && op.ESPPPLANID == op2.ESPPPLANID
+                                                                                           select op2.OFFERINGBEGINDATE).FirstOrDefault()
                                                         select ee.EQUITYHOLDERID).ToList();
 
-                if (eqhsWithOverlappingOPs.Contains(equityHolderId))
+                if (eqhsWithOverlappingOPs.Contains(validEquityHolderId))
                 {
                     eqhHasOverlappingOPs = "true";
                 }
