@@ -1,19 +1,20 @@
 ﻿(function() {
     "use strict";
-	angular.module("admin.transactions").controller("adminTransactionsSecurityTransactionsListController", ctrlFn);
+    angular.module("admin.transactions").controller("adminTransactionsSecurityTransactionsListController", ctrlFn);
 
     ctrlFn.$inject = ["deleteService", "$state", "transactionSvc", "uiAlertsService", "$confirm", "$q", "$scope", "$uibModal"];
     function ctrlFn(deleteService, $state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal) {
 
-	    var vm = this;
-	    vm.pageName = "Security Transactions";
-	    vm.transactionSvc = transactionSvc;
-	    vm.selectedTransactions = [];
-	    vm.spinnerStatus = {
-	        active: false
-	    }
-	    vm.columnDefs = [
-            { field: "registeredOwner.displayName", displayName: "NAME", visible: true},
+        var vm = this;
+        vm.pageName = "Security Transactions";
+        vm.transactionSvc = transactionSvc;
+        vm.selectedTransactions = [];
+        vm.spinnerStatus = {
+            active: false
+        };
+
+        vm.columnDefs = [
+            { field: "registeredOwner.displayName", displayName: "NAME", visible: true },
             { field: "registeredOwner.equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
             { field: "certificateNumber", displayName: "CERTIFICATE NUMBER", visible: true },
             { field: "issueType", displayName: "ISSUE TYPE", filter: { type: "select" }, visible: true },
@@ -21,36 +22,37 @@
             { field: "sharePrice", displayName: "ISSUE PRICE", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
             { field: "sharesIssued", displayName: "SHARES ISSUED", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: vm.transactionSvc.formatShareNumber() },
             { field: "security.displaySecurityName", displayName: "SECURITY", visible: true },
-            { field: "issueStatus", displayName: "STATUS", filter: { type: "select" }, visible: true }
-	    ];
+            { field: "issueStatus", displayName: "STATUS", filter: { type: "select" }, visible: true },
+            { field: "certificateLocation", displayName: "CERTIFICATE LOCATION", visible: true }
+        ];
 
-	    var fixedIssueTypes = ['Stock Sale', 'Option Exercise', 'Warrant Exercise', 'Option Repurchase', 'SAR Exercise', 'Restricted Stock', 'Purchase', 'Dividend', 'Transferred Shares'];
-	    var fixedStatuses = ["Active", "Cancelled", "Repurchased", "Transferred", "Split"];
-	    var defer = $q.defer();
-	    var filterOptionsObj = [];
-	    var filter1 = { id: 'issueType', value: fixedIssueTypes };
-	    var statusFilters = { id: "issueStatus", value: fixedStatuses }
-	    filterOptionsObj.push(filter1, statusFilters);
-	    defer.resolve(filterOptionsObj);
-	    vm.serverFilters = defer.promise;
+        var fixedIssueTypes = ['Stock Sale', 'Option Exercise', 'Warrant Exercise', 'Option Repurchase', 'SAR Exercise', 'Restricted Stock', 'Purchase', 'Dividend', 'Transferred Shares'];
+        var fixedStatuses = ["Active", "Cancelled", "Repurchased", "Transferred", "Split"];
+        var defer = $q.defer();
+        var filterOptionsObj = [];
+        var filter1 = { id: 'issueType', value: fixedIssueTypes };
+        var statusFilters = { id: "issueStatus", value: fixedStatuses };
+        filterOptionsObj.push(filter1, statusFilters);
+        defer.resolve(filterOptionsObj);
+        vm.serverFilters = defer.promise;
 
-	    vm.newSecurityIssuance = function () {
-	        $state.go("Transactions.SecurityTransactions.NewTransaction.SelectSecurityOwner");
-	    }
+        vm.newSecurityIssuance = function() {
+            $state.go("Transactions.SecurityTransactions.NewTransaction.SelectSecurityOwner");
+        };
 
-	    vm.repurchaseSelected = function() {
-	        if (vm.selectedTransactions.length >= 1) {
-	            $state.go("Transactions.SecurityTransactions.RepurchaseShares", { selectedTransactions: vm.selectedTransactions });
-	        }
-	    }
-
-        vm.transferSelected = function () {
-            if (vm.selectedTransactions.length === 1 ) {
-                $state.go("Transactions.SecurityTransactions.TransferShares", {id: vm.selectedTransactions[0].id, selectedTransaction: vm.selectedTransactions[0] });
+        vm.repurchaseSelected = function() {
+            if (vm.selectedTransactions.length >= 1) {
+                $state.go("Transactions.SecurityTransactions.RepurchaseShares", { selectedTransactions: vm.selectedTransactions });
             }
-        }
+        };
 
-        vm.cancelSelected = function () {
+        vm.transferSelected = function() {
+            if (vm.selectedTransactions.length === 1) {
+                $state.go("Transactions.SecurityTransactions.TransferShares", { id: vm.selectedTransactions[0].id, selectedTransaction: vm.selectedTransactions[0] });
+            }
+        };
+
+        vm.cancelSelected = function() {
             var modalInstance = $uibModal.open({
                 template: '<div class="modal-header">' +
                     '<h3 class="modal-title">Cancel</h3>' +
@@ -73,18 +75,18 @@
                     vm.cancellationDate = new Date();
                     vm.cancelTransactions = function() {
                         $uibModalInstance.close(vm.cancellationDate);
-                    }
+                    };
                     vm.exit = function() {
                         $uibModalInstance.dismiss("cancel");
-                    }
+                    };
                 }],
                 controllerAs: 'ctrl',
                 backdrop: 'static',
                 keyboard: false,
                 size: 'sm'
-                
+
             });
-            modalInstance.result.then(function (cancellationDate) {
+            modalInstance.result.then(function(cancellationDate) {
                 vm.spinnerStatus.active = true;
                 var transactionIds = _.pluck(vm.selectedTransactions, "id");
                 var cancelPromise = transactionSvc.cancelSecurityTransaction(transactionIds, cancellationDate);
@@ -92,17 +94,17 @@
                 var alert = {
                     type: "info",
                     message: "Canceling " + vm.selectedTransactions.length + " transactions."
-                }
+                };
                 uiAlertsService.addNewAlert(alert);
-                cancelPromise.then(function (result) {
+                cancelPromise.then(function(result) {
                     uiAlertsService.clearAlerts();
                     var alert = {
                         type: "success",
                         message: "Transactions Cancelled Successfully"
-                    }
+                    };
                     uiAlertsService.addNewAlert(alert);
                 });
-                cancelPromise.catch(function (response) {
+                cancelPromise.catch(function(response) {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createErrorAlert(response);
                 });
@@ -111,7 +113,7 @@
                 });
 
             });
-        }
+        };
 
 
         vm.deleteSelected = function() {
@@ -123,14 +125,14 @@
                 var alert = {
                     type: "info",
                     message: "Deleting " + vm.selectedTransactions.length + " transactions."
-                }
+                };
                 uiAlertsService.addNewAlert(alert);
                 deletePromise.then(function(result) {
                     uiAlertsService.clearAlerts();
                     var alert = {
                         type: "success",
                         message: "Transactions Deleted Successfully"
-                    }
+                    };
                     uiAlertsService.addNewAlert(alert);
                     $state.reload();
                 });
@@ -144,7 +146,7 @@
             });
         };
 
-	    vm.actionList = [
+        vm.actionList = [
             {
                 displayName: "New Security Issuance",
                 action: vm.newSecurityIssuance,
@@ -174,13 +176,13 @@
                 disabled: true,
                 safeForReadOnly: false
             }
-	    ];
-	    vm.onclickfunc = function (rowEntity) {
-	        $state.go("Transactions.SecurityTransactions.Details", { id: rowEntity.id, securityTranscation: rowEntity });
-	    }
+        ];
+        vm.onclickfunc = function(rowEntity) {
+            $state.go("Transactions.SecurityTransactions.Details", { id: rowEntity.id, securityTranscation: rowEntity });
+        };
 
-	    vm.dataTransformer = function (data) {
-	        var newData = [];
+        vm.dataTransformer = function(data) {
+            var newData = [];
             data.forEach(function(row) {
                 if (row.issueType === "Purchase") {
                     row.certificateNumber = "Treasury";
@@ -188,45 +190,45 @@
                     row.certificateNumber = row.security.certificatePrefix + (angular.isDefined(row.certificateNumber) ? row.certificateNumber : "");
                 }
                 newData.push(row);
-	        });
-	        return newData;
-	    }
+            });
+            return newData;
+        };
 
-	    vm.reloadData = function () {
-	        vm.callingDataPagerDirFn();
-	    }
+        vm.reloadData = function() {
+            vm.callingDataPagerDirFn();
+        };
 
-	    vm.setCallingDataPagerFn = function (directiveFn) {
-	        vm.callingDataPagerDirFn = directiveFn;
-	    }
+        vm.setCallingDataPagerFn = function(directiveFn) {
+            vm.callingDataPagerDirFn = directiveFn;
+        };
 
-	    if ($state.is("Transactions.SecurityTransactions")) {
-	        vm.dataPager = function(pageSize, pageNum, asOfDate, filters, sort) {
-	            var promise = vm.transactionSvc.getSecurityTransactionsList(pageSize, pageNum, filters, sort);
-	            return promise;
-	        }
-	    } else {
-	        vm.dataPager = function () {
-	            var def = $q.defer();
-	            return def.promise;
-	        }
-	    }
+        if ($state.is("Transactions.SecurityTransactions")) {
+            vm.dataPager = function(pageSize, pageNum, asOfDate, filters, sort) {
+                var promise = vm.transactionSvc.getSecurityTransactionsList(pageSize, pageNum, filters, sort);
+                return promise;
+            };
+        } else {
+            vm.dataPager = function() {
+                var def = $q.defer();
+                return def.promise;
+            };
+        }
 
         $scope.$watch(function() {
             return vm.selectedTransactions;
-            },
-            function (newValue) {
+        },
+            function(newValue) {
                 vm.actionList.forEach(function(item) {
-                    switch(item.displayName) {
+                    switch (item.displayName) {
                         case "NEW SECURITY ISSUANCE":
                             break;
                         case "REPURCHASE SELECTED SHARES":
                             item.disabled = vm.selectedTransactions.length === 0 || vm.selectedTransactions.length > 1 ||
-                                            ["Cancelled", "Repurchased"].indexOf(vm.selectedTransactions[0].issueStatus) >= 0;
+                                ["Cancelled", "Repurchased"].indexOf(vm.selectedTransactions[0].issueStatus) >= 0;
                             break;
                         case "TRANSFER SELECTED SHARES":
-                            item.disabled = (vm.selectedTransactions.length === 0 || vm.selectedTransactions.length > 1 || vm.selectedTransactions[0].certificateNumber === "Treasury" ||
-                                             vm.selectedTransactions[0].issueStatus !== "Active");
+                            item.disabled = vm.selectedTransactions.length === 0 || vm.selectedTransactions.length > 1 || vm.selectedTransactions[0].certificateNumber === "Treasury" ||
+                                vm.selectedTransactions[0].issueStatus !== "Active";
                             break;
                         case "CANCEL SELECTED":
                             item.disabled = vm.selectedTransactions.length === 0;

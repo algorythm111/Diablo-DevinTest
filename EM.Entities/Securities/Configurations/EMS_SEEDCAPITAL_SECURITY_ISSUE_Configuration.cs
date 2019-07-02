@@ -39,7 +39,7 @@ namespace EM.Entities.Securities.Configurations
             HasRequired(e => e.BS__EMS_COMPANY).WithMany().HasForeignKey(e => e.COMPANYID);
             HasRequired(e => e.EMS_EQUITYHOLDER).WithMany().HasForeignKey(e => e.EQUITYHOLDERID);
             HasRequired(e => e.EmsSeedCapital).WithMany().HasForeignKey(e => e.SEEDCAPITALID);
-            HasRequired(e => e.BS__EMS_SECURITY_ISSUE).WithMany().HasForeignKey(e => e.CONVERSIONREFERENCEID);
+            HasOptional(e => e.BS__EMS_SECURITY_ISSUE).WithMany().HasForeignKey(e => e.CONVERSIONREFERENCEID);
             HasRequired(e => e.BS__EMS_SECURITIES).WithMany().HasForeignKey(e => e.CONVERSIONSECURITYID);
         }
     }

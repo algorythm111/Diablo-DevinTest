@@ -436,6 +436,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppintegrations.exportfilter.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.printTransactionSummary.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.exerciseStatusEnum.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.lookupService.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.modal.printTransactionSummary.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.newSecurityTransaction.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.repurchaseShares.js" />

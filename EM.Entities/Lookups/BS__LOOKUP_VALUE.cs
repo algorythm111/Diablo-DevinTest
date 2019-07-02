@@ -129,5 +129,6 @@ namespace EM.Entities.Lookups
         public virtual ICollection<EMS_TRANSACTION_TAX_LIST> EMS_TRANSACTION_TAX_LIST1 { get; set; }
         
         public virtual ICollection<EMS_TRANSACTION_TAX_LIST> EMS_TRANSACTION_TAX_LIST2 { get; set; }
+        public virtual ICollection<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUE2 { get; set; }
     }
 }

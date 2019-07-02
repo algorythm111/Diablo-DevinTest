@@ -23,6 +23,8 @@ namespace EM.DTO.Transactions
         public DateTime? IssueDate { get; set; }
         public EquityHolderDTO RegisteredOwner { get; set; }        
         public DateTime? CancellationDate { get; set; }
+        public decimal? CertificateLocationLookupId { get; set; }
+        public string CertificateLocation { get; set; }
         public List<SecurityTransferDTO> TransferDetails { get; set; }
     }
 }

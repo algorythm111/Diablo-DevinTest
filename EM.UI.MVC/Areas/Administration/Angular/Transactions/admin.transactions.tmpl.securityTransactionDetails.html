@@ -134,6 +134,16 @@
                                                        ng-value="ctrl.securityTransaction.treasuryStockCostBasis"/>
                                             </div>
                                         </div>
+                                        <div class="col-sm-3">
+                                            <div class="form-group">
+                                                <label class="form-label">CERTIFICATE LOCATION</label>
+                                                <select class="form-control input-sm"
+                                                        ng-model="ctrl.securityTransaction.certificateLocationLookupId"
+                                                        ng-options="certLoc.id as certLoc.value for certLoc in ctrl.certificateLocations">
+                                                    <option></option>
+                                                </select>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="row">
                                         <div class="col-sm-9">
