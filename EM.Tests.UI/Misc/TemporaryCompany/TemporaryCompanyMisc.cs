@@ -676,8 +676,16 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 
             // Open the DE schedule
             var deVestingScheduleModal = awardTransactionsPage.OpenDividendEquivalentVestingSchedule(0);
-            Assert.That(deVestingScheduleModal.Segments.Select(s => s.SharesAsDecimal),
-                Is.All.Matches<decimal>(x => x == Math.Floor(x)), "DE share values shoul be integers");
+            if (payment == DividendEquivalentType.Stock)
+            {
+                Assert.That(deVestingScheduleModal.Segments.Select(s => s.SharesAsDecimal),
+                    Is.All.Matches<decimal>(x => x == Math.Floor(x)), "DE share values should be integers");
+            }
+            else
+            {
+                Assert.That(deVestingScheduleModal.Segments.Select(s => s.SharesAsDecimal),
+                    Is.All.Zero, "DE share values should all be zero");
+            }
         }
 
         [Test]

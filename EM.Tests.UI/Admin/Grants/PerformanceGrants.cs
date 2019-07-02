@@ -301,12 +301,7 @@ namespace EM.Tests.UI.Admin.Grants
             var vestingDates = grantDetailsVestingSchedule.GetSegments().Select(s => s.Date);
             Assert.That(vestingDates, Is.EqualTo(expectedVestingDates));
 
-            Assume.That(() =>
-            {
-                TestCycleSegmentsMatchVestingSchedule(awardType, awardId, awardDate);
-                return true;
-            }, Throws.Nothing,
-            "TODO: Performance cycle begin/end dates are based on the award date instead of the vesting start date");
+            TestCycleSegmentsMatchVestingSchedule(awardType, awardId, vestingStartDate);
 
             var grantDetailsPerformance = GrantDetailsTabBar.OpenPerformance();
             var cycleSegments = grantDetailsPerformance.CycleSegments.GetData();

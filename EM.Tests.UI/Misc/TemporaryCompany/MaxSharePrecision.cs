@@ -15,7 +15,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
     public class MaxSharePrecision : BaseDiabloTempCompanyTest
     {
         [Test]
-        public void ChangingMaxSharePrecision()
+        public void ChangingMaxSharePrecision_TC44092()
         {
             var sharesGranted = StaticRandom.GetDecimal(50, 100);
 
