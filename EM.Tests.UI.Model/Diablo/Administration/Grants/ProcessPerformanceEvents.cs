@@ -56,6 +56,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             public const string BeginDate = "BEGIN DATE";
             public const string EndDate = "END DATE";
             public const string VestDate = "VEST DATE";
+            public const string ActualPerformanceFactor = "ACTUAL PERFORMANCE FACTOR";
         }
 
         #region Elements
