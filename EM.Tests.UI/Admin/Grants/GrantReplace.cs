@@ -662,14 +662,15 @@ namespace EM.Tests.UI.Admin.Grants
             // Create a temporary plan
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
             plan.PlanName = GetNextName();
-            var planId = TestTemporaryEntities.CreatePlan(plan);
+            plan.SharePrecision = 3;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a temporary participant
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             var equityHolderId = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create a grant
-            var award = AwardFactory.CreateAward(awardType, equityHolderId, planId, TestData.VestingTemplateId.TwoYear50, null, awardDate);
+            var award = AwardFactory.CreateAward(awardType, equityHolderId, plan.Id, TestData.VestingTemplateId.TwoYear50, null, awardDate);
             award.SetSharesGranted(sharesGranted);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
             award.VestingSchedules.Single().VestingSegments[0].Shares = firstTranche;

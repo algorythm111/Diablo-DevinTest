@@ -872,14 +872,16 @@ namespace EM.Tests.UI.Admin.Grants
         [Test]
         public void GrantPackageCodesShouldBeOrderedOnAwardCreationPage_TC42785()
         {
+            var equityHolderCode = FixtureEntityBin.EquityHolder.EquityHolderCode;
+
             var lookup1 = LookupFactory.CreateLookup((int)LookupCategory.GrantPackageCode, GetNextName(), GetNextName());
             lookup1.Id = TestTemporaryEntities.CreateLookup(lookup1);
 
             var lookup2 = LookupFactory.CreateLookup((int)LookupCategory.GrantPackageCode, GetNextName(), GetNextName());
             lookup2.Id = TestTemporaryEntities.CreateLookup(lookup2);
 
-            var newGrantParticipantsPage = NewGrantParticipant.Load();
-            newGrantParticipantsPage.Select(FixtureEntityBin.EquityHolder.EquityHolderCode);
+            var newGrantParticipantsPage = NewGrantParticipant.Reload();
+            newGrantParticipantsPage.Select(equityHolderCode);
 
             var newGrantDetailsPage = newGrantParticipantsPage.Next().SelectRsuGrantType();
 

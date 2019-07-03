@@ -273,13 +273,19 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             var sharesToExercise = StaticRandom.GetDecimal(10, sharesGranted);
             var sharesToSurrender = StaticRandom.GetDecimal(5, sharesToExercise);
 
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.SharePrecision = 3;
+            plan.AddAllAllowedPaymentAndShareElectionMethods();
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
             // Create a participant
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create a grant with a fractional number of shares, all vested 
             var grant = (IStockOption)AwardFactory.CreateAward(
-                awardType, equityHolder.Id, TestData.PlanId.OptionPlan,
+                awardType, equityHolder.Id, plan.Id,
                 TestData.VestingTemplateId.OneMonth, TestData.PerformanceCycleId.OneMonthCycle,
                 DateTime.Today.AddMonths(-2));
             grant.AwardNumber = GetNextName();

@@ -5,9 +5,11 @@ using EM.Tests.UI.Model.Diablo.SharedPages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
 using OpenQA.Selenium.Support.UI;
+using Retry;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace EM.Tests.UI.Model.Diablo.Administration.Communication.OGC
 {
@@ -15,6 +17,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.OGC
     {
         private const string PATH = "/EM/Administration/Communication/Index";
         private const string FRAGMENT = "/OGC";
+        private const string FRAGMENT_WITH_SELECTED_PACKAGE_REGEX = "/OGC/Grants/\\d+";
 
         public static class Column
         {
@@ -62,7 +65,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.OGC
         protected override bool EvaluateLoadedStatus()
         {
             this.PathEqual(PATH);
-            this.FragmentEqual(FRAGMENT);
+            this.FragmentMatch(FRAGMENT);
             this.ElementDisplayed(grantPackageCode);
 
             if (GrantPackageCodes.Count < 2)
@@ -99,6 +102,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.OGC
         {
             log.Debug($"OnlineGrantCommunications.SelectGrantPackageCode({value})");
             grantPackageCode.Set(value);
+
+            RetryHelper.Instance
+                .Try(() => new UriBuilder(driver.Url).Fragment)
+                .WithTimeLimit(TimeSpan.FromSeconds(30))
+                .Until(f => new Regex(FRAGMENT_WITH_SELECTED_PACKAGE_REGEX).IsMatch(f));
+
             Grid.Load();
             return this;
         }
