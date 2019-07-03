@@ -423,7 +423,7 @@
             {
                 cellClass: "grid-align-number-right",
                 cellFilter: "percentage",
-                displayName: "DISCOUNT",
+                displayName: "DISCOUNT %",
                 field: "discountPercentage",
                 headerCellClass: "grid-align-number-right-header",
                 name: "discountPercentage",
