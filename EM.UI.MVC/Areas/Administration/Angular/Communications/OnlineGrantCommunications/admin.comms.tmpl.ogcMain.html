@@ -155,8 +155,7 @@
                     </div>
 
                     <div ng-show="ctrl.selectedPackageCode !== null">
-                        <!-- DEFER: The tablist below will be enabled when we are ready to show Seed Capital Issuances in prod -->
-                        <!--<div class="row" style="padding-bottom: 5px">
+                        <div class="row" style="padding-bottom: 5px" ng-if="ctrl.showSeedCapitalTab">
                             <div class="col-sm-12">
 
                                 <ul class="nav nav-tabs nav-tabs-title" role="tablist">
@@ -169,7 +168,7 @@
                                 </ul>
 
                             </div>
-                        </div>-->
+                        </div>
                         <ui-view></ui-view>
                     </div>
                 </div>

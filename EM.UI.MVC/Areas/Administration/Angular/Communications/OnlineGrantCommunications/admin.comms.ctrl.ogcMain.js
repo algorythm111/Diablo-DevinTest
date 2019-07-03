@@ -3,15 +3,16 @@
 
     angular.module('admin.comms').controller('ogcMainController', dirFn);
 
-    dirFn.$inject = ["ogcService", "$uibModal", "uiAlertsService", "$q", "$confirm", "$window", "$localStorage", "$location", '$state'];
+    dirFn.$inject = ["ogcService", "$uibModal", "uiAlertsService", "$q", "$confirm", "$window", "$localStorage", "$location", '$state', 'commsSeedCapSvc'];
 
-    function dirFn(ogcService, $uibModal, uiAlertsService, $q, $confirm, $window, $localStorage, $location, $state) {
+    function dirFn(ogcService, $uibModal, uiAlertsService, $q, $confirm, $window, $localStorage, $location, $state, commsSeedCapSvc) {
         uiAlertsService.clearAlerts();
 
         var vm = this;
 
-        vm.ogcService = ogcService;
         vm.$state = $state;
+        vm.ogcService = ogcService;
+        vm.commsSeedCapSvc = commsSeedCapSvc;
 
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
@@ -26,6 +27,8 @@
         vm.grantStatusSection = { open: true };
 
         vm.spinnerStatus = { active: false };
+
+        vm.showSeedCapitalTab = false;
 
         vm.toggleAllText = "Collapse All";
 
@@ -79,8 +82,16 @@
 
         vm.onSelectedCodeChanged = function (callback) {
             vm.getDocumentsAndGrantList()
-                .then(function () {
-                    $location.path("/OGC/Grants/" + vm.selectedPackageCode.id);
+            .then(function () {
+                $location.path("/OGC/Grants/" + vm.selectedPackageCode.id);
+            });
+            vm.commsSeedCapSvc.getSeedCapitalTransactionsAndOptionsByGrantPackageCode(10, 1, new Date(), vm.selectedPackageCode.id)
+                .then(function (data) {
+                    if (data.totalResults === 0) {
+                        vm.showSeedCapitalTab = false;
+                    } else {
+                        vm.showSeedCapitalTab = true;
+                    }
                 });
         };
 
