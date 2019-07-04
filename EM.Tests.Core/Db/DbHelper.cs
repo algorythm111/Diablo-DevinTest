@@ -328,37 +328,45 @@ namespace EM.Tests.Core.Db
         {
             var sysdate = new Lazy<DateTime>(() => Db.SysDate());
 
-            var nameEntity = Db.Database.EMS_SCHEMA_PROPERTY_MAST_NAME.SingleOrDefault(x => x.NAME == name);
-            if (nameEntity == null)
+            decimal nameId;
+            lock (Db)
             {
-                Db.Database.EMS_SCHEMA_PROPERTY_MAST_NAME.Add(new EMS_SCHEMA_PROPERTY_MAST_NAME
+                var nameEntity = Db.Database.EMS_SCHEMA_PROPERTY_MAST_NAME.SingleOrDefault(x => x.NAME == name);
+                if (nameEntity == null)
                 {
-                    SCHEMAPROPERTYNAMEID = Enumerable.Single<decimal>(Db.Database.Database.SqlQuery<decimal>("select SEQ_EMS_SCHEMA_PROP_MAST_NAME.NEXTVAL from dual")),
-                    NAME = name,
-                    LASTMODIFIEDDATETIME = sysdate.Value
-                });
-                Db.Database.SaveChanges();
-                nameEntity = Db.Database.EMS_SCHEMA_PROPERTY_MAST_NAME.Single(x => x.NAME == name);
+                    Db.Database.EMS_SCHEMA_PROPERTY_MAST_NAME.Add(new EMS_SCHEMA_PROPERTY_MAST_NAME
+                    {
+                        SCHEMAPROPERTYNAMEID = Enumerable.Single<decimal>(Db.Database.Database.SqlQuery<decimal>("select SEQ_EMS_SCHEMA_PROP_MAST_NAME.NEXTVAL from dual")),
+                        NAME = name,
+                        LASTMODIFIEDDATETIME = sysdate.Value
+                    });
+                    Db.Database.SaveChanges();
+                    nameEntity = Db.Database.EMS_SCHEMA_PROPERTY_MAST_NAME.Single(x => x.NAME == name);
+                }
+                nameId = nameEntity.SCHEMAPROPERTYNAMEID;
             }
 
-            var valueEntity = Db.Database.EMS_SCHEMA_PROPERTY_MAST_VALUE.SingleOrDefault(x => x.SCHEMAPROPERTYNAMEID == nameEntity.SCHEMAPROPERTYNAMEID && x.SCHEMANAME.ToUpper() == schemaName.ToUpper());
-            if (valueEntity == null)
+            lock (Db)
             {
-                Db.Database.EMS_SCHEMA_PROPERTY_MAST_VALUE.Add(new EMS_SCHEMA_PROPERTY_MAST_VALUE
+                var valueEntity = Db.Database.EMS_SCHEMA_PROPERTY_MAST_VALUE.SingleOrDefault(x => x.SCHEMAPROPERTYNAMEID == nameId && x.SCHEMANAME.ToUpper() == schemaName.ToUpper());
+                if (valueEntity == null)
                 {
-                    SCHEMAPROPERTYVALUEID = Enumerable.Single<decimal>(Db.Database.Database.SqlQuery<decimal>("select SEQ_EMS_SCHEMA_PROP_MAST_VALUE.NEXTVAL from dual")),
-                    SCHEMAPROPERTYNAMEID = nameEntity.SCHEMAPROPERTYNAMEID,
-                    SCHEMANAME = schemaName.ToUpper(),
-                    VALUE = value,
-                    LASTMODIFIEDDATETIME = sysdate.Value
-                });
-                Db.Database.SaveChanges();
-            }
-            else if (valueEntity.VALUE != value)
-            {
-                valueEntity.VALUE = value;
-                valueEntity.LASTMODIFIEDDATETIME = sysdate.Value;
-                Db.Database.SaveChanges();
+                    Db.Database.EMS_SCHEMA_PROPERTY_MAST_VALUE.Add(new EMS_SCHEMA_PROPERTY_MAST_VALUE
+                    {
+                        SCHEMAPROPERTYVALUEID = Enumerable.Single<decimal>(Db.Database.Database.SqlQuery<decimal>("select SEQ_EMS_SCHEMA_PROP_MAST_VALUE.NEXTVAL from dual")),
+                        SCHEMAPROPERTYNAMEID = nameId,
+                        SCHEMANAME = schemaName.ToUpper(),
+                        VALUE = value,
+                        LASTMODIFIEDDATETIME = sysdate.Value
+                    });
+                    Db.Database.SaveChanges();
+                }
+                else if (valueEntity.VALUE != value)
+                {
+                    valueEntity.VALUE = value;
+                    valueEntity.LASTMODIFIEDDATETIME = sysdate.Value;
+                    Db.Database.SaveChanges();
+                }
             }
         }
 

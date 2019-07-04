@@ -574,6 +574,22 @@ namespace EM.Tests.UI.SelfTest
 
         [Test]
         [Category(TestCategory.SelfTest)]
+        public void SetSchemaPropertyInParallel()
+        {
+            Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_PENDO", "OFF");
+            Parallel.For(1, 8, i =>
+            {
+                for (int j = 0; j < 8; ++j)
+                {
+                    //TestContext.WriteLine($"Before SetSchemaProperty; i = {i}; j = {j}");
+                    Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_PENDO", "OFF");
+                    //TestContext.WriteLine($"After SetSchemaProperty; i = {i}; j = {j}");
+                }
+            });
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
         public void SetFtpPassword()
         {
             var company = ApiClient.GetCompany(CompanyId);
