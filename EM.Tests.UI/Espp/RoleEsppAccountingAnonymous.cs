@@ -1,4 +1,5 @@
-﻿using EM.Tests.Core.Enums;
+﻿using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Enums;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.SharedPages;
 using EM.Tests.UI.TestBase;
@@ -46,7 +47,8 @@ namespace EM.Tests.UI.Espp
 
             NavBar.ExpandHelp();
             Assert.True(NavBar.HelpDisplayed, "HelpDisplayed");
-            Assert.True(NavBar.SupportDisplayed, "SupportDisplayed");
+            if (!EnvironmentManager.Instance.IsBaml)
+                Assert.True(NavBar.SupportDisplayed, "SupportDisplayed");
         }
 
         [Test]
