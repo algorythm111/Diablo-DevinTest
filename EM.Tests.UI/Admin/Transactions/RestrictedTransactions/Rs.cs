@@ -22,6 +22,10 @@ using EM.Tests.Core;
 using EM.Tests.Core.Factory;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 using Assert = NUnit.Framework.Assert;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
+using EM.Tests.Core.Enums;
+using EM.BusinessLogic.Equityholders.Enums;
+using EM.Tests.Core.Extensions;
 
 namespace EM.Tests.UI.Admin.Transactions
 {
@@ -1008,6 +1012,52 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Now Deferred Release can be processed
             ProcessRsEventsPage.Reload().Process(award1.AwardNumber, RsEventTypes.DeferredRelease);
+        }
+
+        [TestCase(AwardType.RSA)]
+        [TestCase(AwardType.CRSU)]
+        [TestCase(AwardType.PSUB)]
+        [TestCase(AwardType.CPSUM)]
+        [Priority(2)]
+        public void ParticipantStatusInTransactionDetails_TC44337(AwardType awardType)
+        {
+            var awardDate = DateTime.Today.AddMonths(-5);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.Id, FixtureEntityBin.VestingTemplateOneMonth.Id, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            if (awardType.IsPerformance())
+            {
+                if (awardType.IsBankingModel())
+                    ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, 100);
+                ApiClient.ProcessPerformanceEvent(
+                    award.AwardNumber,
+                    awardType.GetPerformanceAwardType(),
+                    awardType.IsCashSettled() ? PerformanceEventType.CpsuPayoutWithRelease : PerformanceEventType.VestWithRelease,
+                    100);
+            }
+            else
+            {
+                ApiClient.ProcessRestrictedAwardEvent(
+                    awardType.IsCashSettled() ? TaxEventType.CRSUPayoutWithRelease : TaxEventType.VestWithRelease,
+                    award.Id, award.AwardNumber,
+                    award.VestingStopDate.Value);
+            }
+
+            EquityTransactionsList.Load();
+            var transactionDetailsPage = EquityTransactionsList.OpenTransaction(award.AwardNumber);
+            Assert.That(transactionDetailsPage.ParticipantStatusAsEnum, Is.EqualTo(EquityHolderStatus.Active));
+
+            var participantProfile = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
+            participantProfile.Load().Terminate(DateTime.Today, TermReason.Involuntary);
+
+            EquityTransactionsList.Load();
+            transactionDetailsPage = EquityTransactionsList.OpenTransaction(award.AwardNumber);
+            Assert.That(transactionDetailsPage.ParticipantStatusAsEnum, Is.EqualTo(EquityHolderStatus.Terminated));
         }
     }
 }

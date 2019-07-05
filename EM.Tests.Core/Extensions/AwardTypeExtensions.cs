@@ -65,6 +65,24 @@ namespace EM.Tests.Core.Extensions
             }
         }
 
+        public static PerformanceAwardType GetPerformanceAwardType(this AwardType awardType)
+        {
+            switch (awardType)
+            {
+                case AwardType.CPSUB:
+                case AwardType.PSSB:
+                case AwardType.PSUB:
+                case AwardType.PNQ:
+                    return PerformanceAwardType.Banking;
+                case AwardType.CPSUM:
+                case AwardType.PSSM:
+                case AwardType.PSUM:
+                    return PerformanceAwardType.Multiplier;
+                default:
+                    throw new ArgumentException("Not a performance award type: " + awardType.GetDescription());
+            }
+        }
+
         public static bool IsCashSettled(this AwardType awardType)
         {
             switch (awardType)
