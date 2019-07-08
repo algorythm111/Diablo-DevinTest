@@ -53,7 +53,21 @@
             if (me.currentState.includes("Grantees")) {
                 $state.go("Details");
             } else if (me.currentState.includes("Details")) {
-                me.persistAward(false);
+                // if from was invalid and we never got market price, get it here before moving on
+                if (!me.grantService.grant.marketPriceAtAward) {
+                    var marketPricePromise = grantService
+                        .getMarketPrice(me.grantService.grant.grantDate,
+                            me.grantService.grant.planId,
+                            me.grantService.grant.awardType);
+                    marketPricePromise.then(function(result) {
+                        me.grantService.grant.marketPriceAtAward = result.value;
+                    });
+                    marketPricePromise.finally(function () {
+                        me.persistAward(false);
+                    });
+                } else {
+                    me.persistAward(false);
+                }
             }
         }
 

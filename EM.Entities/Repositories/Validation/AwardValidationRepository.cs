@@ -123,7 +123,7 @@ namespace EM.Entities.Repositories.Validation
             var equityHolder = _equityHolderRepository.FindById(model.EquityHolder.Id, companyId, model.GrantDate);
             if (equityHolder.EquityHolderCompanyInfo.Relationship == EquityHolderRelationship.NonEmployee)
             {
-                saveResult.Errors.Add("ISO cannot be granted to a non-emplyee");
+                saveResult.Errors.Add("ISO cannot be granted to a non-employee");
                 saveResult.CreatedIds.Add(model.EquityHolder.Id);
                 return saveResult;
             }
@@ -170,13 +170,23 @@ namespace EM.Entities.Repositories.Validation
 
                     // create vesting scheudles
                     _awardRepository.CreateVestingSchedules(newGrantId, userId, "GRT");
-
-                    // check if there needs any adjusted shares
-                    var hasAdjshares = Validate422ISO(newGrantId);
-                    if (hasAdjshares)
+                    
+                    var invalid422dISO = Validate422dISO(newGrantId);
+                    var invalid422bISO = model.GrantPrice < model.MarketPriceAtAward;
+                    if (invalid422dISO && invalid422bISO)
+                    {
+                        saveResult.Errors.Add("Some or all shares must be converted to NQSOs per IRS rule 422(d).  " +
+                                              "Grant price cannot be less than Fair Market Value per IRS rule 422(b).");
+                    }
+                    else if (invalid422dISO)
                     {
                         saveResult.Errors.Add("Some or all shares must be converted to NQSOs per IRS rule 422(d).");
                         saveResult.CreatedIds.Add(model.EquityHolder.Id);
+                    }
+                    // 422b ISO validation
+                    else if (invalid422bISO)
+                    {
+                        saveResult.Errors.Add("Grant price cannot be less than Fair Market Value per IRS rule 422(b).");
                     }
 
                     // get the new grant plan id and option type code
@@ -250,7 +260,7 @@ namespace EM.Entities.Repositories.Validation
             return saveResult;
         }
 
-        public bool Validate422ISO(int grantId)
+        public bool Validate422dISO(int grantId)
         {
 
             var adjShares = context.Database.SqlQuery<decimal?>("select F_BS__EMS_422_SHARE_ADJUSTMENT(:grantid) as shareadjustment from dual", grantId).FirstOrDefault();
