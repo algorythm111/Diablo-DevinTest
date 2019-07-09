@@ -825,32 +825,7 @@
                     var selectedPlan = _.findWhere(me.grantService.awardOptions.plans, { 'id': newGrantDTO.planId }).value;
                     var selectedTemplate = _.findWhere(me.grantService.awardOptions.vestingTemplates, { 'id': newGrantDTO.vestingTemplateId }).scheduleName;
 
-                    if (grantType === 'ISO') {
-                        var promise = me.grantService.getGrantPriceForISO(newGrants);
-                        promise.then(function (result) {
-
-                            if (!result.successful) {
-                                alert.type = 'warning';
-                                alert.message = 'Unable to process the selected records.';
-                            }
-
-                            var grantprices = me.grantService.propToArray(result.grantPrices);
-
-                            grantprices.forEach(function (grantPrice) {
-                                var g = _.findWhere(newGrants, function (item) {
-                                    return item.equityHolder.id === Number(grantPrice.id);
-                                });
-                                if (g) {
-                                    g.grantPrice = grantPrice.value;
-                                }
-                            });
-
-                            openGrantConfirmModal(newGrantDTO, newGrants, selectedPlan, selectedTemplate);
-                        });
-                    } else {
-                        openGrantConfirmModal(newGrantDTO, newGrants, selectedPlan, selectedTemplate);
-                    }
-
+                    openGrantConfirmModal(newGrantDTO, newGrants, selectedPlan, selectedTemplate);
                 } else {
                     me.valService.validationContext.persistTabErrors = true;
                     alert.type = "danger";

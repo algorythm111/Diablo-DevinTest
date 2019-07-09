@@ -3623,11 +3623,7 @@ namespace EM.Entities.Repositories
                 if (model.AwardType == AwardType.ISO)
                 {
                     var marketPrice = GetMarketPrice(model.PlanId, model.GrantDate);
-                    if (createNew)
-                    {
-                        model.GrantPrice = GetIsoGrantPrice(model.EquityHolder, model.GrantPrice, marketPrice);
-                    }
-                    else
+                    if (!createNew)
                     {
                         var equityHolder = _equityHolderRepository.FindById(model.EquityHolder.Id, companyId,
                             model.GrantDate);
