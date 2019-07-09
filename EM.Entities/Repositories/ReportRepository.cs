@@ -3065,7 +3065,8 @@ namespace EM.Entities.Repositories
                                 ShowOnReport = x.SHOWONREPORT == "Y",
                                 SortOrder = x.SORTORDER ?? "",
                                 SqlColumnName = x.SQLCOLUMNNAME,
-                                SubTotalFlag = x.SUBTOTALFLAG
+                                SubTotalFlag = x.SUBTOTALFLAG,
+                                UseFractionalSharePrecision = x.USEFRACTIONALSHAREPRECISION
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var sqlColumn =
@@ -3448,7 +3449,7 @@ namespace EM.Entities.Repositories
                     {
                         //dataTable = SimpleSafeLoad(reader, result);
                         ds = SafeLoad(reader, result);
-                        //UpdateColumnPrecisionLength(ds, result);
+                        UseFractionalSharesPrecision(companyId, result);
 
                     }
                     var reportId = result.Report.GUID.ToString();
@@ -4567,35 +4568,22 @@ namespace EM.Entities.Repositories
             return ds;
         }
 
+        private void UseFractionalSharesPrecision(int companyId, ReportResult result)
+        {
 
-        //private void UpdateColumnPrecisionLength(DataSet ds, ReportResult result)
-        //{
-        //    Dictionary<String, String> precisionCol = result.ColumnInformation
-        //                .Where(x => x.AutoAdjustDecimalPlaces == "Y")
-        //                .ToSafeDictionary(x => x.SqlColumnName.ToLower(), x => x.ColumnTypeCode, x => x.SqlColumnName != null);
+            Dictionary<String, String> precisionCol = result.ColumnInformation
+                        .Where(x => x.UseFractionalSharePrecision == "Y")
+                        .ToSafeDictionary(x => x.SqlColumnName.ToLower(), x => x.ColumnTypeCode, x => x.SqlColumnName != null);
 
-        //    int maxPrecision = 0;
+            var plans = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
+            int maxPrecision = plans.Any() ? plans.Max(x => x.SHAREPRECISION).ToInt() : 0;
 
-        //    foreach (KeyValuePair<string, string> kvp in precisionCol)
-        //    {
-        //        foreach (DataTable t in ds.Tables)
-        //        {
-        //            foreach (DataRow dr in t.Rows)
-        //            {
-        //                string numericValue = dr[kvp.Key].ToString();
-        //                int precisionCount = numericValue.Substring(numericValue.IndexOf(".") + 1).Length;
-        //                maxPrecision = (precisionCount > maxPrecision ? precisionCount : maxPrecision);
-        //            }
-        //        }
-
-        //        //string colTypeCode = result.ColumnInformation.Where(x => x.SqlColumnName == kvp.Key).Select(x => x.ColumnTypeCode).FirstOrDefault();
-        //        //int colPrecision = colTypeCode.Substring(3).ToInt();
-        //        ReportColumnInformation rci = result.ColumnInformation.Where(x => x.SqlColumnName == kvp.Key).FirstOrDefault();
-        //        rci.ColumnTypeCode = "dec" + maxPrecision.ToString();
-        //    }
-
-
-        //}
+            foreach (KeyValuePair<string, string> kvp in precisionCol)
+            {
+                ReportColumnInformation rci = result.ColumnInformation.Where(x => x.SqlColumnName.ToLower() == kvp.Key).FirstOrDefault();
+                rci.ColumnTypeCode = "dec" + maxPrecision.ToString();
+            }
+        }
 
         /// <summary>
         /// DEPRECATED AS THE GROUPING WILL BE DONE ON THE UI

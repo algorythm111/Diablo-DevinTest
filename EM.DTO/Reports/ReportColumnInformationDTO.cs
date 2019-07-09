@@ -40,5 +40,7 @@ namespace EM.DTO.Reports
         public decimal? DontPrintRepeatingValuesKey { get; set; }
         public string PageBreakBeforeValue { get; set; }
 
+        public string UseFractionalSharePrecision { get; set; }
+
     }
 }
