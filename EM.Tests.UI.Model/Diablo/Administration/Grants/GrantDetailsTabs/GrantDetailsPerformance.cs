@@ -169,10 +169,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public string IncrementalDEU => incrementalSharesDEU.Value();
         public string ActualDEU => actualSharesDEU.Value();
 
-        public IList<PerformanceCycleSegmentRow> CycleSegmentRows => CycleSegments.GetRows<PerformanceCycleSegmentRow>();
-        public IList<PerformanceMetricSegmentRow> MetricSegmentRows => MetricSegments.GetRows<PerformanceMetricSegmentRow>();
+        public IList<PerformanceCycleSegmentRow> CycleSegmentRows => CycleSegments.GetRows((h, e) => new PerformanceCycleSegmentRow(h, e));
+        public IList<PerformanceMetricSegmentRow> MetricSegmentRows => MetricSegments.GetRows((h, e) => new PerformanceMetricSegmentRow(h, e));
 
-        public class PerformanceCycleSegmentRow
+        public class PerformanceCycleSegmentRow : UiGridRow
         {
             [GridField("Cycle Number")]
             public decimal? CycleNumber { get; set; }
@@ -202,9 +202,19 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             public decimal? CycleIncrementalDeus { get; set; }
             [GridField("Banked DEUs for Cycle")]
             public decimal? BankedDeusForCycle { get; set; }
+
+            public PerformanceCycleSegmentRow(IEnumerable<string> headers, IWebElement element)
+                : base(headers, element)
+            { }
+
+            public ConfirmDialog Click()
+            {
+                ClickRow();
+                return new ConfirmDialog(((IWebElement)context).GetDriver()).Load();
+            }
         }
 
-        public class PerformanceMetricSegmentRow
+        public class PerformanceMetricSegmentRow : UiGridRow
         {
             [GridField("Cycle Number")]
             public decimal? CycleNumber { get; set; }
@@ -234,6 +244,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             public decimal? MetricIncrementalDeus { get; set; }
             [GridField("Date Processed (blank = not processed)")]
             public DateTime? DateProcessed { get; set; }
+
+            public PerformanceMetricSegmentRow(IEnumerable<string> headers, IWebElement element)
+                : base(headers, element)
+            { }
         }
     }
 }
