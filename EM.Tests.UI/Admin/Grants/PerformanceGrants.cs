@@ -21,6 +21,9 @@ using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 using Assert = NUnit.Framework.Assert;
+using EM.BusinessLogic.Awards.Helpers;
+using OpenQA.Selenium.Support.UI;
+using OpenQA.Selenium;
 
 namespace EM.Tests.UI.Admin.Grants
 {
@@ -629,6 +632,88 @@ namespace EM.Tests.UI.Admin.Grants
             grantDetailsProfile.Load();
             grantDetailsProfile.SelectPerformanceCycle(cycle2.CycleScheduleName);
             grantDetailsProfile.Actions.Save();
+        }
+
+        [TestCase(AwardType.PNQ)]
+        [TestCase(AwardType.PSUB)]
+        [TestCase(AwardType.PSUM)]
+        [TestCase(AwardType.PSSB)]
+        [TestCase(AwardType.PSSM)]
+        [TestCase(AwardType.CPSUB)]
+        public void PerformanceAccountingEffectiveDateDialog_TC42641(AwardType awardType)
+        {
+            var awardDate = DateTime.Today.AddYears(-2);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle, awardDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            if (awardType.IsBankingModel())
+            {
+                ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, 100);
+                if (awardType == AwardType.PNQ)
+                    ProcessPerformanceEvents.Load().PerformanceNqVesting(award.AwardNumber);
+                else if (awardType == AwardType.CPSUB)
+                    ProcessPerformanceEvents.Load().CpsuPayoutWithReleaseBanking(award.AwardNumber);
+                else
+                    ProcessPerformanceEvents.Load().VestWithReleaseBanking(award.AwardNumber);
+            }
+            else
+                ProcessPerformanceEvents.Load().VestWithReleaseMultiplier(award.AwardNumber, 100);
+
+            var grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType, award.Id, SecuredPage).Reload();
+
+            var modal = grantDetailsPerformance.CycleSegmentRows[0].ClickAndConfirm();
+            modal.EnterAccountEffectiveDate(award.VestingStopDate.Value.AddDays(-1));
+            var alert = modal.SaveExpectingAlert();
+            Assert.That(alert.MessageText, Does.StartWith("Accounting Effective Date should be greater than or equal to Vest Date."));
+
+            alert.Close();
+            var newAccountingEffectiveDate = award.VestingStopDate.Value.AddDays(15);
+            modal.EnterAccountEffectiveDate(newAccountingEffectiveDate);
+            modal.Save();
+            Assert.That(grantDetailsPerformance.CycleSegmentRows[0].AccountingEffectiveDate, Is.EqualTo(newAccountingEffectiveDate));
+        }
+
+        [Test]
+        public void RevertingAccountingEffectiveDateToVestingDate_TC42822()
+        {
+            var awardDate = DateTime.SpecifyKind(DateTime.Today.AddYears(-2), DateTimeKind.Unspecified);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreatePSUM(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.OneYear, awardDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+            var vestingDate = award.VestingStopDate.Value;
+
+            ProcessPerformanceEvents.Load().VestWithReleaseMultiplier(award.AwardNumber, 50);
+
+            var grantDetailsPerformance = new GrantDetailsPerformance(Driver, award.AwardType, award.Id, SecuredPage).Reload();
+            var modal = grantDetailsPerformance.CycleSegmentRows[0].ClickAndConfirm();
+            modal.EnterAccountEffectiveDate(vestingDate);
+            modal.Save();
+            Assert.That(grantDetailsPerformance.CycleSegmentRows[0].AccountingEffectiveDate, Is.EqualTo(vestingDate));
+        }
+
+        [TestCase(AwardType.PSSM)]
+        [TestCase(AwardType.CPSUB)]
+        public void DontShowAccountingEffectiveDateDialogBeforeVestingEvent(AwardType awardType)
+        {
+            var award = AwardFactory.CreateAward(awardType, FixtureEntityBin.EquityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle, DateTime.Today.AddYears(-2));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType, award.Id, SecuredPage).Reload();
+            Assert.That(grantDetailsPerformance.CycleSegmentRows[0].AccountingEffectiveDate, Is.Null);
+
+            Assert.That(
+                () => grantDetailsPerformance.CycleSegmentRows[0].ClickExpectingDialog(),
+                Throws.TypeOf<LoadableComponentException>().And.InnerException.TypeOf<WebDriverTimeoutException>());
         }
     }
 }

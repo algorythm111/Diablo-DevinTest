@@ -202,15 +202,23 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             public decimal? CycleIncrementalDeus { get; set; }
             [GridField("Banked DEUs for Cycle")]
             public decimal? BankedDeusForCycle { get; set; }
+            [GridField("Accounting Effective Date")]
+            public DateTime? AccountingEffectiveDate { get; set; }
 
             public PerformanceCycleSegmentRow(IEnumerable<string> headers, IWebElement element)
                 : base(headers, element)
             { }
 
-            public ConfirmDialog Click()
+            public ConfirmDialog ClickExpectingDialog()
             {
                 ClickRow();
                 return new ConfirmDialog(((IWebElement)context).GetDriver()).Load();
+            }
+
+            public AccountingEffectiveDateModal ClickAndConfirm()
+            {
+                ClickExpectingDialog().ClickOk();
+                return new AccountingEffectiveDateModal(((IWebElement)context).GetDriver()).Load();
             }
         }
 

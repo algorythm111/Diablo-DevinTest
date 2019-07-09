@@ -78,6 +78,7 @@
     <Compile Include="Components\CookieCollectionExtensions.cs" />
     <Compile Include="Components\GridFieldAttribute.cs" />
     <Compile Include="Diablo\Administration\Dispositions\EsppDispositionsDetailActions.cs" />
+    <Compile Include="Diablo\Administration\Grants\GrantDetailsTabs\AccountingEffectiveDateModal.cs" />
     <Compile Include="Diablo\Administration\Grants\GrantDetailsTabs\GrantDetailsNewCancellation.cs" />
     <Compile Include="Diablo\Administration\OfferingPeriods\EnrollmentProfile.cs" />
     <Compile Include="Diablo\Administration\OfferingPeriods\NewContributionModal.cs" />
