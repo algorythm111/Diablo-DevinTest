@@ -242,7 +242,7 @@ namespace EM.Tests.UI.Admin.Transactions
             awardTransactionsPage.TaxableEventsGrid.SelectRow(awardTransactionsPage.TaxableEventsGrid.Count - 1);
             awardTransactionsPage.DeleteTaxableEventsAndConfirm();
 
-            Assume.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
+            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
             {
                 TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral,
                 TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease

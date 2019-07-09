@@ -108,6 +108,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
                 return this;
             }
 
+            public Item EnterAsOf(DateTime value)
+            {
+                return EnterAsOf(DiabloHelper.Date(value));
+            }
+
             public void Delete()
             {
                 deleteButton.ClickOnceReady();
