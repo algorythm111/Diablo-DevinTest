@@ -81,7 +81,7 @@ namespace EM.Tests.UI.Settings.Utilities
                 Plan = plan.PlanName,
                 EquityHolderCode = equityHolder.EquityHolderCode,
                 VestingTemplate = scheduleName,
-                GrantPrice = StaticRandom.GetIntAsString(10, 50),
+                GrantPrice = StaticRandom.GetIntAsString(10, 50) + 100,
                 SharesGranted = StaticRandom.GetIntAsString(1, 333),
             };
 

@@ -35,7 +35,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
         [FindsBy(How = How.Id)]
         private IWebElement marketPriceAtAward;
 
-        [FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadedMarketPrice()']")]
+        [FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadMarketPriceClick()']")]
         private IWebElement LoadMarketPrice;
 
         [FindsBy(How = How.Id)]

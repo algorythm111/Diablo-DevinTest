@@ -22,8 +22,8 @@ namespace EM.Tests.UI.Misc
         {
             DashboardPage.Load();
             var contactPage = NavBar.ClassicExperience().ContactUs();
-            Assume.That(contactPage.FirstNameDisplayed, "EMAIL: Contact Us link opens broken page");
-            Assume.That(contactPage.SubmitDisplayed, "EMAIL: Contact Us link opens broken page");
+            Assert.That(contactPage.FirstNameDisplayed, "FirstNameDisplayed");
+            Assert.That(contactPage.SubmitDisplayed, "SubmitDisplayed");
         }
 
         [Test]

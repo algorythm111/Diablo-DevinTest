@@ -235,7 +235,7 @@ namespace EM.Tests.UI.Portal
                 Plan = TestData.PlanName.OptionPlan,
                 VestingTemplate = TestData.VestingTemplateName.Cliff,
                 GrantDate = DiabloHelper.Date(DateTime.Today.AddMonths(-2)),
-                GrantPrice = "10",
+                GrantPrice = "110",
                 GrantActionSetup = grantActionSetup.GetDescription(),
                 GrantPackageCode = grantPackageCode
             }.CreateIso();

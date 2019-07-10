@@ -29,6 +29,7 @@ using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using System.Data;
 
 namespace EM.Tests.UI.SelfTest
 {
@@ -586,6 +587,48 @@ namespace EM.Tests.UI.SelfTest
                     //TestContext.WriteLine($"After SetSchemaProperty; i = {i}; j = {j}");
                 }
             });
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
+        public void TestPortalInterfaceGrantDetails()
+        {
+            /*var p1 = new OracleParameter("InCompanyID", 153600);
+            var p2 = new OracleParameter("InEquityholderID", 3737035);
+            var p3 = new OracleParameter("InOpsCode", "grantdetails");
+            var p4 = new OracleParameter("InNVPString", "grantid=7372258|awardtype=o");
+            var p5 = new OracleParameter("OutCursor", OracleDbType.RefCursor, ParameterDirection.Output);
+            var parameters = new object[] { p1, p2, p3, p4, p5 };
+
+            var sql = @"begin 
+                            pkg_ems_portal_interface2.GetRequestedData(
+                                InCompanyID => :InCompanyID,
+                                InEquityholderID => :InEquityholderID,
+                                InOpsCode => :InOpsCode,
+                                InNVPString => :InNVPString,
+                                OutCursor => :OutCursor);
+                        end;";
+
+            var result = Db.Database.Database.ExecuteSqlCommand(sql, parameters);*/
+
+            using (OracleConnection objConn = new OracleConnection(Db.Database.Database.Connection.ConnectionString))
+            {
+                OracleCommand cmd = new OracleCommand();
+                cmd.Connection = objConn;
+                cmd.CommandText = "pkg_ems_portal_interface2.GetRequestedData";
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add("InCompanyID", OracleDbType.Int32).Value = 153600;
+                cmd.Parameters.Add("InEquityholderID", OracleDbType.Int32).Value = 3737035;
+                cmd.Parameters.Add("InOpsCode", OracleDbType.Varchar2).Value = "grantdetails";
+                cmd.Parameters.Add("InNVPString", OracleDbType.Varchar2).Value = "grantid=7372258|awardtype=o";
+                cmd.Parameters.Add("OutCursor", OracleDbType.RefCursor).Direction = ParameterDirection.Output;
+
+                cmd.ExecuteNonQuery();
+                OracleDataAdapter da = new OracleDataAdapter(cmd);
+                DataSet dataset = new DataSet();
+                da.Fill(dataset);
+                objConn.Close();
+            }
         }
 
         [Test]
