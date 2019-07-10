@@ -239,11 +239,16 @@
     <Compile Include="Equityholders\UserCodes.cs" />
     <Compile Include="ESPPProvider\ESPPTransferFile.cs" />
     <Compile Include="ESPPProvider\ESPPTransferStatusEvent.cs" />
+    <Compile Include="ESPP\Enums\ESPPApplyMidCycleChangeTo.cs" />
+    <Compile Include="ESPP\Enums\ESPPCalendarFiscalYear.cs" />
     <Compile Include="ESPP\Enums\ESPPEligibilityExerciseTaxTreatment.cs" />
     <Compile Include="ESPP\Enums\ESPPEligibilityRelationshiptoCompany.cs" />
     <Compile Include="ESPP\Enums\ESPPFilterType.cs" />
     <Compile Include="ESPP\Enums\ESPPMidCycleChange.cs" />
     <Compile Include="ESPP\Enums\ESPPOfferingPeriodPtpWdSuspendRefund.cs" />
+    <Compile Include="ESPP\Enums\ESPPOfferingUnits.cs" />
+    <Compile Include="ESPP\Enums\ESPPPayrollElectionType.cs" />
+    <Compile Include="ESPP\Enums\ESPPRollForwardOn.cs" />
     <Compile Include="ESPP\ESPPActivation.cs" />
     <Compile Include="ESPP\ESPPActivationRefund.cs" />
     <Compile Include="ESPP\ESPPActivationResult.cs" />

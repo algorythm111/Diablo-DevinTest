@@ -8,11 +8,14 @@ namespace EM.BusinessLogic.ESPP
         public string ALLOW_PERCENT_CONTRIB { get; set; }
         public decimal? AMOUNT_CONTRIB_MAX { get; set; }
         public decimal? AMOUNT_CONTRIB_MIN { get; set; }
+        public decimal? ANNUALCASHCONTRIBUTIONLIMIT { get; set; }
+        public decimal? ANNUALSHARESLIMIT { get; set; }
+        public string APPLYMIDCYCLECHANGETO { get; set; }
+        public string CALENDARFISCALYEAR { get; set; }
         public decimal? CEASE_PARTICIPATE_SEL_GROUP { get; set; }
         public decimal? COMPANYLIMITPERPURCHASE { get; set; }
         public string DESCRIPTION { get; set; }
         public decimal? DISCOUNTRATE { get; set; }
-        public int? ENROLLMENTPERIODID { get; set; }
         public decimal? ESPPPLANID { get; set; }
         public decimal? FAIRMARKETVALUEATGRANTDATE { get; set; }
         public decimal? GRANTPACKAGECODEID { get; set; }
@@ -38,6 +41,9 @@ namespace EM.BusinessLogic.ESPP
         public decimal? PERCENT_CONTRIB_MIN { get; set; }
         public decimal? PURCHASEDURATION { get; set; }
         public decimal? PURCHASESHARELIMIT { get; set; }
+        public DateTime? RESETDATE { get; set; }
+        public string ROLLFORWARDON { get; set; }
+        public decimal? ROLLFWDTOOP { get; set; }
         public string ROLL_FORWARD_TO_NEW_OFFERING { get; set; }
         public string SEL_GROUP1_TEXT { get; set; }
         public string SEL_GROUP2_TEXT { get; set; }

@@ -80,6 +80,7 @@ namespace EM.Entities.Repositories
                 purchasePeriod.PurchaseDate = record.PURCHASEDATE;
                 purchasePeriod.PurchasePeriodNumber = record.PURCHASEPERIODNUM?.ToInt();
                 purchasePeriod.PurchaseShareLimit = record.PURCHASESHARELIMIT?.ToInt();
+                purchasePeriod.ResetDate = record.RESETDATE;
                 purchasePeriod.SettlementDate = record.SETTLEMENTDATE;
                 purchasePeriods.Add(purchasePeriod);
             }

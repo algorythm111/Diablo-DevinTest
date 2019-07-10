@@ -11,7 +11,9 @@ namespace EM.BusinessLogic.ESPP
         public DateTime? EligibilityDate { get; set; }
         public ESPPEligibilityStatus EligibilityStatus { get; set; }
         public decimal? EnrollmentNumber { get; set; }
+        public int? EnrollmentPeriodId { get; set; }
         public string EquityHolderCode { get; set; }
         public int? EquityHolderId { get; set; }
+        public int? OfferingPeriodId { get; set; }
     }
 }

@@ -14,6 +14,7 @@ namespace EM.DTO.ESPP
         public DateTime? PurchaseDate { get; set; }
         public int? PurchasePeriodNumber { get; set; }
         public int? PurchaseShareLimit { get; set; }
+        public DateTime? ResetDate { get; set; }
         public DateTime? SettlementDate { get; set; }
     }
 }

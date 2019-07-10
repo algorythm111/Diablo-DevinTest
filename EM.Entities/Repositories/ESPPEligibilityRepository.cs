@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Equityholders;
-using EM.BusinessLogic.ESPP;
+﻿using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.ESPP;
@@ -93,8 +92,10 @@ namespace EM.Entities.Repositories
                 eligibility.EligibilityDate = record.ELIGIBILITYDATE;
                 eligibility.EligibilityStatus = transator.TranslateEsppEligibilityStatus(record.ELIGIBILITYSTATUS.ToInt());
                 eligibility.EnrollmentNumber = record.ENROLLMENTNUMBER;
+                eligibility.EnrollmentPeriodId = record.ENROLLMENTPERIODID?.ToInt();
                 eligibility.EquityHolderCode = record.EQUITYHOLDERCODE;
-                eligibility.EquityHolderId = record.EQUITYHOLDERID;
+                eligibility.EquityHolderId = record.EQUITYHOLDERID?.ToInt();
+                eligibility.OfferingPeriodId = record.OFFERINGPERIODID?.ToInt();
                 eligibility.Id = record.ELIGIBILITYID.ToInt();
                 eligibilities.Add(eligibility);
             }

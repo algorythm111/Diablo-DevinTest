@@ -7,7 +7,7 @@ namespace EM.DTO.ESPP
         public DateTime AsOfDate { get; set; }
         public int? CorrelationId { get; set; }
         public decimal? ElectionAmount { get; set; }
-        public string ElectionType { get; set; }
+        public string ElectionType { get; set; }//enum
         public int EnrollmentId { get; set; }
         public int? EnrollmentPeriodId { get; set; }
         public string EnrollmentType { get; set; }

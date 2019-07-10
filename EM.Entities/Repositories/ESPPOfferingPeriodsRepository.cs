@@ -279,12 +279,18 @@ namespace EM.Entities.Repositories
                 offeringPeriod.AllowLockoutWithdrawal = (record.LOCKOUTPERIOD_ALLOWWITHDRAW ?? "") == "Y";
                 offeringPeriod.AllowPercentBasedContributions = (record.ALLOW_PERCENT_CONTRIB ?? "") == "Y";
                 offeringPeriod.AllowWithdrawals = (record.WITHDRAWALSALLOWED ?? "") == "Y";
+                offeringPeriod.AnnualCashContributionLimit = record.ANNUALCASHCONTRIBUTIONLIMIT;
+                offeringPeriod.AnnualSharesLimit = record.ANNUALSHARESLIMIT?.ToInt();
+                offeringPeriod.ApplyMidcycleChangeTo = translator.TranslateESPPApplyMidCycleChangeTo(record.APPLYMIDCYCLECHANGETO);
+                if (!string.IsNullOrWhiteSpace(record.CALENDARFISCALYEAR))
+                {
+                    offeringPeriod.CalendarFiscalYear = translator.TranslateESPPCalendarFiscalYear(record.CALENDARFISCALYEAR);
+                }
                 offeringPeriod.BeginDate = record.OFFERINGBEGINDATE;
                 offeringPeriod.Description = record.DESCRIPTION;
                 offeringPeriod.DiscountRate = record.DISCOUNTRATE;
                 offeringPeriod.EnablePeriodLockout = record.LOCKOUT_PRIOR_TO_PP_DAYS != null;
                 offeringPeriod.EndDate = record.OFFERINGENDDATE;
-                offeringPeriod.EnrollmentPeriodId = record.ENROLLMENTPERIODID.ToInt();
                 offeringPeriod.EsppPlanId = record.ESPPPLANID.ToInt();
                 offeringPeriod.FairMarketValueAtGrant = record.FAIRMARKETVALUEATGRANTDATE;
                 offeringPeriod.GrantPackageCodeId = record.GRANTPACKAGECODEID?.ToInt();
@@ -314,7 +320,7 @@ namespace EM.Entities.Repositories
                 offeringPeriod.MinimumAmountBasedContribution = record.AMOUNT_CONTRIB_MIN;
                 offeringPeriod.MinimumPercentBasedContribution = record.PERCENT_CONTRIB_MIN;
                 offeringPeriod.OfferingPeriodDuration = record.OFFERINGDURATION;
-                offeringPeriod.OfferingPeriodUnits = record.OFFERINGUNITS;
+                offeringPeriod.OfferingPeriodUnits = translator.TranslateESPPOfferingUnits(record.OFFERINGUNITS);
                 offeringPeriod.OfferingPeriodNumber = record.OFFERINGPERIODNUM;
                 offeringPeriod.OfferingPeriodUserCode1 = record.USERCODE1;
                 offeringPeriod.OfferingPeriodUserCode2 = record.USERCODE2;
@@ -338,13 +344,20 @@ namespace EM.Entities.Repositories
                         offeringPeriod.SuspensionPortalInstruction = record.SEL_GROUP3_SUSPEND_TEXT;
                         offeringPeriod.WithdrawalPortalInstructions = record.SEL_GROUP3_WITHDRAW_TEXT;
                     }
+                    if (ceaseParticipantSelGroup == 4)
+                    {
+                        offeringPeriod.WithdrawBeforeXDays = record.SEL_GROUP4_WITHDRAW_DAYS.ToInt();
+                    }
                 }
                 offeringPeriod.PayrollDeductionsPortalInstuctions = record.PAYROLL_DEDUCT_ELEC_TEXT;
                 offeringPeriod.PurchasePeriodDuration = record.PURCHASEDURATION;
                 offeringPeriod.PurchasePeriodLockoutDays = record.LOCKOUT_PRIOR_TO_PP_DAYS?.ToInt();
                 offeringPeriod.PurchaseShareLimit = record.PURCHASESHARELIMIT;
                 offeringPeriod.PurchaseTotalCashLimit = record.TOTALCASHCONTRIBUTIONLIMIT;
+                offeringPeriod.ResetDate = record.RESETDATE;
                 offeringPeriod.RollForwardEnrollments = record.ROLL_FORWARD_TO_NEW_OFFERING;
+                offeringPeriod.RollForwardOn = translator.TranslateESPPRollForwardOn(record.ROLLFORWARDON);
+                offeringPeriod.RollForwardToOfferingPeriodId = record.ROLLFWDTOOP?.ToInt();
                 offeringPeriod.SingleCashContributionLimit = record.SINGLECONTRIBUTIONLIMIT;
                 if (record.OFFERINGENDDATE < DateTime.Now.Date)
                 {
@@ -352,7 +365,6 @@ namespace EM.Entities.Repositories
                 }
                 offeringPeriod.TerminationContributionTreatment = translator.TranslateTerminationContributionTreatment(record.TERM_CONTRIB_TREATMENT);
                 offeringPeriod.UseCertentForEligibility = record.USEEASIFORELIGIBILITY == "Y";
-                offeringPeriod.WithdrawBeforeXDays = record.SEL_GROUP4_WITHDRAW_DAYS?.ToInt();
                 offeringPeriods.Add(offeringPeriod);
             }
             return offeringPeriods;
