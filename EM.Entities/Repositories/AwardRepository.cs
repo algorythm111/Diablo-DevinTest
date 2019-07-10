@@ -2515,7 +2515,7 @@ namespace EM.Entities.Repositories
             }
             else
             {
-                return grantPrice < marketPrice ? marketPrice : grantPrice;
+                return grantPrice;
             }
         }
 
@@ -3623,7 +3623,11 @@ namespace EM.Entities.Repositories
                 if (model.AwardType == AwardType.ISO)
                 {
                     var marketPrice = GetMarketPrice(model.PlanId, model.GrantDate);
-                    if (!createNew)
+                    if (createNew)
+                    {
+                        model.GrantPrice = GetIsoGrantPrice(model.EquityHolder, model.GrantPrice, marketPrice);
+                    }
+                    else
                     {
                         var equityHolder = _equityHolderRepository.FindById(model.EquityHolder.Id, companyId,
                             model.GrantDate);

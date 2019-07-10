@@ -73,18 +73,6 @@
                 uiAlertsService.clearAlerts();
 
                 if (isValidateOnly) {
-                    // clean up messages
-                    vm.grantService.newGrants.forEach(function (newGrant) {
-                        if (newGrant.isSelectedToCreate) {
-                            
-                            if (grantType === "ISO" && newGrant.equityHolder.equityHolderCompanyInfo.isOver10PercentOwner) {
-                                newGrant.validationMessage = "ISO grant price has been adjusted for 10% owner.";
-                            } else {
-                                newGrant.validationMessage = "";
-                            }
-
-                        }
-                    });
                     vm.grantService.isValidNewGrants = true;
                 }
 

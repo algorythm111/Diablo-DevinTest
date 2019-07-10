@@ -825,7 +825,34 @@
                     var selectedPlan = _.findWhere(me.grantService.awardOptions.plans, { 'id': newGrantDTO.planId }).value;
                     var selectedTemplate = _.findWhere(me.grantService.awardOptions.vestingTemplates, { 'id': newGrantDTO.vestingTemplateId }).scheduleName;
 
-                    openGrantConfirmModal(newGrantDTO, newGrants, selectedPlan, selectedTemplate);
+                    if (grantType === 'ISO') {
+                        var promise = me.grantService.getGrantPriceForISO(newGrants);
+                        promise.then(function (result) {
+
+                            if (!result.successful) {
+                                alert.type = 'warning';
+                                alert.message = 'Unable to process the selected records.';
+                            }
+
+                            // update grant price for 10% owner and validation message
+                            var grantprices = me.grantService.propToArray(result.grantPrices);
+
+                            newGrants.forEach(function(newGrant) {
+                                if (newGrant.equityHolder.equityHolderCompanyInfo.isOver10PercentOwner) {
+                                    grantprices.forEach(function(grantPrice) {
+                                        if (newGrant.equityHolder.id == grantPrice.id) {
+                                            newGrant.grantPrice = grantPrice.value;
+                                            newGrant.validationMessage = "ISO grant price has been adjusted for 10% owner.";
+                                        }
+                                    });
+                                }
+                            });
+
+                            openGrantConfirmModal(newGrantDTO, newGrants, selectedPlan, selectedTemplate);
+                        });
+                    } else {
+                        openGrantConfirmModal(newGrantDTO, newGrants, selectedPlan, selectedTemplate);
+                    }
                 } else {
                     me.valService.validationContext.persistTabErrors = true;
                     alert.type = "danger";
