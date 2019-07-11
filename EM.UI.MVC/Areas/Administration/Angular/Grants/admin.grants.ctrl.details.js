@@ -30,30 +30,25 @@
         me.asOfDateBuffer = new Date();
 
         me.loadMarketPriceClick = function () {
-            if (me.grantService.grant.marketPriceAtAward) {
+            // only load market once for ISO
+            if (me.grantService.grant.marketPriceAtAward && me.grantService.grant.awardType === 'ISO') {
                 me.grantService.grant.grantPrice = me.grantService.grant.marketPriceAtAward;
             } else {
                 me.loadMarketPrice();
             }
         }
-
-        // we need to load market price for the IRS 422b rule to compare with grant price, only called once
+        
         me.loadMarketPrice = function () {
             var planField = $scope.newGrantDetailsForm.stockIncentivePlan;
             var grantDateField = $scope.newGrantDetailsForm.grantDate;
             if (planField.$valid && grantDateField.$valid) {
-                if (!me.grantService.grant.marketPriceAtAward) {
                     me.loadingMarketPrice = true;
                     var marketPricePromise = grantService
                         .getMarketPrice(me.grantService.grant.grantDate, me.grantService.grant.planId, me.grantService.grant.awardType);
                     marketPricePromise.then(function (result) {
                         me.grantService.grant.marketPriceAtAward = result.value;
-                        if (!me.grantService.grant.grantPrice) {
-                            me.grantService.grant.grantPrice = me.grantService.grant.marketPriceAtAward;
-                        }
-                        return result.value;
+                        me.grantService.grant.grantPrice = result.value;
                     });
-                }
                 marketPricePromise.finally(function () {
                     me.loadingMarketPrice = false;
                 });
@@ -144,6 +139,9 @@
             me.grantService.grant.performanceAwardType = null;
             me.grantService.grant.performanceScheduleId = null;
             me.grantService.grant.vestingTemplateId = null;
+            if (me.grantService.grant.awardType === 'ISO') {
+                me.grantService.grant.marketPriceAtAward = 0;
+            }
         }
 
         // validation
