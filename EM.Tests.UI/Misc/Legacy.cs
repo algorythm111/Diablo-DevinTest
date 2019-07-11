@@ -22,8 +22,7 @@ namespace EM.Tests.UI.Misc
         {
             DashboardPage.Load();
             var contactPage = NavBar.ClassicExperience().ContactUs();
-            Assert.That(contactPage.FirstNameDisplayed, "FirstNameDisplayed");
-            Assert.That(contactPage.SubmitDisplayed, "SubmitDisplayed");
+            Assert.That(contactPage.ContactFormDisplayed);
         }
 
         [Test]

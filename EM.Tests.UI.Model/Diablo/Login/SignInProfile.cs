@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using EM.Tests.Core.Enums;
+using EM.Tests.UI.Model.Portal;
 
 namespace EM.Tests.UI.Model.Diablo.Login
 {
@@ -233,10 +234,10 @@ namespace EM.Tests.UI.Model.Diablo.Login
             return new LegacyCompanyList(driver).Load();
         }
 
-        public PortalDashboard ContinueToPortal()
+        public PortalNextDashboard ContinueToPortal()
         {
             ClickContinue();
-            return new PortalDashboard(driver).Load();
+            return new PortalNextDashboard(driver).Load();
         }
     }
 }
