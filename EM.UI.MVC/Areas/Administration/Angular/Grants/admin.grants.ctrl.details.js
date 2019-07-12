@@ -28,15 +28,6 @@
         }
 
         me.asOfDateBuffer = new Date();
-
-        me.loadMarketPriceClick = function () {
-            // only load market once for ISO
-            if (me.grantService.grant.marketPriceAtAward && me.grantService.grant.awardType === 'ISO') {
-                me.grantService.grant.grantPrice = me.grantService.grant.marketPriceAtAward;
-            } else {
-                me.loadMarketPrice();
-            }
-        }
         
         me.loadMarketPrice = function () {
             var planField = $scope.newGrantDetailsForm.stockIncentivePlan;
@@ -139,9 +130,6 @@
             me.grantService.grant.performanceAwardType = null;
             me.grantService.grant.performanceScheduleId = null;
             me.grantService.grant.vestingTemplateId = null;
-            if (me.grantService.grant.awardType === 'ISO') {
-                me.grantService.grant.marketPriceAtAward = 0;
-            }
         }
 
         // validation

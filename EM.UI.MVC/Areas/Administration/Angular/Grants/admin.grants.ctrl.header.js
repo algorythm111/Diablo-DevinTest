@@ -54,7 +54,7 @@
                 $state.go("Details");
             } else if (me.currentState.includes("Details")) {
                 // if from was invalid and we never got market price, get it here before moving on
-                if (!me.grantService.grant.marketPriceAtAward && me.grantService.grant.awardType === 'ISO') {
+                if (!me.grantService.grant.marketPriceAtAward) {
                     var marketPricePromise = grantService
                         .getMarketPrice(me.grantService.grant.grantDate,
                             me.grantService.grant.planId,
