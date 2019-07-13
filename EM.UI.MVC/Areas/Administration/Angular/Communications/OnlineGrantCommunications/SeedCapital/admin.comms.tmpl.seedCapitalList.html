@@ -12,14 +12,13 @@
     </div>
 </div>
 <div ng-show="ctrl.grantPackageCode !== null">
-    <list-page callingdatapager="ctrl.setCallingDataPagerFn(theDirFn)"
-               columndefs="ctrl.columnDefs"
+    <list-page name="Seed Capital"
                datapager="ctrl.dataPager"
-               datatransformer="ctrl.dataTransformer"
-               hideactionbuttons="true"
-               name="Seed Capital"
-               preventrowclick="true"
+               columndefs="ctrl.columnDefs"
                selectedrows="ctrl.selectedSeedCapital.rows"
-               spinnerstatus="ctrl.spinnerStatus">
+               callingdatapager="ctrl.setCallingDataPagerFn(theDirFn)"
+               spinnerstatus="ctrl.spinnerStatus"
+               datatransformer="ctrl.dataTransformer"
+               hideactionbuttons="true">
     </list-page>
 </div>

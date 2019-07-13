@@ -421,6 +421,10 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string HIDEINTERACTIVE { get; set; }
+
+        [StringLength(1)]
+        public string HIDEINTERACTIVEV1 { get; set; }
+
         // convertible debt
         [StringLength(1)]
         public string PPT_PC_CD_ID { get; set; }

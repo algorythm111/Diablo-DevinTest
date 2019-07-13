@@ -422,15 +422,6 @@
             },
             {
                 cellClass: "grid-align-number-right",
-                cellFilter: "percentage",
-                displayName: "DISCOUNT %",
-                field: "discountPercentage",
-                headerCellClass: "grid-align-number-right-header",
-                name: "discountPercentage",
-                visible: true
-            },
-            {
-                cellClass: "grid-align-number-right",
                 cellFilter: "customCurrency:conversion.totalConversionAmount || 2",
                 displayName: "TOTAL CONVERSION AMOUNT",
                 field: "conversion.totalConversionAmount",

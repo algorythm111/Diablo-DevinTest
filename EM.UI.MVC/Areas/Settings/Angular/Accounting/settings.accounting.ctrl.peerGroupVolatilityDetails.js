@@ -2,9 +2,9 @@
     "use strict";
     angular.module("settings.accounting").controller("settingsAccountingPeerGroupVolatilityDetailsController", ctrlFn);
 
-    ctrlFn.$inject = ["accountingSvc", "peerGroupVolatility", "$http", "$location", "reportPopupSvc", "$uibModalInstance"];
+    ctrlFn.$inject = ["accountingSvc", "peerGroupVolatility", "$http", "$location", "reportPopupSvc"];
 
-    function ctrlFn(accountingSvc, peerGroupVolatility, $http, $location, reportPopupSvc, $uibModalInstance) {
+    function ctrlFn(accountingSvc, peerGroupVolatility, $http, $location, reportPopupSvc) {
         var vm = this;
         vm.pgv = peerGroupVolatility;
         vm.pgv.calculationStartDate = new Date(vm.pgv.calculationStartDate);
@@ -86,11 +86,6 @@
                 vm.downloadingPrices = false;
             });
         }
-
-        //exit notificaion ui
-        vm.exit = function () {
-            $uibModalInstance.dismiss();
-        };
 
         function ConvertToCSV(objArray) {
             var array = typeof objArray != 'object' ? JSON.parse(objArray) : objArray;

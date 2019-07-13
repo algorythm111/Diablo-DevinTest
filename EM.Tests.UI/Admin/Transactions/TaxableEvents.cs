@@ -165,7 +165,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 EquityHolderCode = equityHolder.EquityHolderCode,
                 GrantDate = DiabloHelper.Date(DateTime.Today.AddMonths(-2)),
                 SharesGranted = "25",
-                GrantPrice = "105",
+                GrantPrice = "5",
                 Plan = TestData.PlanName.OptionPlan,
                 VestingTemplate = TestData.VestingTemplateName.OneMonth,
                 PerformanceCycle = TestData.PerformanceCycleName.OneMonthCycle,

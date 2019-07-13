@@ -25,6 +25,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <LangVersion>6</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -368,6 +369,7 @@
     <Compile Include="Helpers\WidgetEnumTranslator.cs" />
     <Compile Include="Home\Configurations\EMS_HOMEPAGE_MESSAGE_Configuration.cs" />
     <Compile Include="Home\EMS_HOMEPAGE_MESSAGE.cs" />
+    <Compile Include="Importer\Configurations\EMS_IMPORT_SECURITY_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_DELIMITER_VALIDATION_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_DETAILINPUT_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_MASTERINPUT_Configuration.cs" />
@@ -379,6 +381,7 @@
     <Compile Include="Brokers\EMS_BROKER_INTERFACE_LIST.cs" />
     <Compile Include="Brokers\EMS_COMPANY_BROKER_INTERFACE.cs" />
     <Compile Include="Connectors\EMS_SCHEDULE.cs" />
+    <Compile Include="Importer\EMS_IMPORT_SECURITY.cs" />
     <Compile Include="Importer\IMP_DELIMITER_VALIDATION.cs" />
     <Compile Include="Importer\IMP_DETAILINPUT.cs" />
     <Compile Include="Importer\IMP_MASTERINPUT.cs" />
@@ -640,7 +643,6 @@
     <Compile Include="Helpers\WorkflowEnumTranslator.cs" />
     <Compile Include="Importer\Configurations\IMP_IMPORTERPARAMETERTABLE_Configuration.cs" />
     <Compile Include="Importer\IMP_IMPORTERPARAMETERTABLE.cs" />
-    <Compile Include="Importer\EMS_IMPORT_SECURITY.cs" />
     <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_Configuration.cs" />
     <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_FILE_Configuration.cs" />
     <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_TYPE_Configuration.cs" />
@@ -891,7 +893,6 @@
     <Compile Include="Workflow\Configurations\EMS_JOB_SCH_EVENT_Configuration.cs" />
     <Compile Include="Workflow\Configurations\EMS_JOB_SCH_FREQUENCY_TYPE_Configuration.cs" />
     <Compile Include="Workflow\Configurations\EMS_JOB_SCH_PERIOD_TYPE_Configuration.cs" />
-    <Compile Include="Importer\Configurations\EMS_IMPORT_SECURITY_Configuration.cs" />
     <Compile Include="Workflow\Configurations\EMS_WEB_SITE_OBJECT_Configuration.cs" />
     <Compile Include="Workflow\Configurations\EMS_WEB_SITE_OBJECT_CTL_Configuration.cs" />
     <Compile Include="Workflow\EMS_COMPANY_NOTIFICATION.cs" />
@@ -1106,6 +1107,10 @@
     <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
       <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
       <Name>EM.BusinessLogic</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.NCalc\EM.NCalc.csproj">
+      <Project>{5F014003-50D8-49E0-8AFE-91D38DCCC97C}</Project>
+      <Name>EM.NCalc</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>

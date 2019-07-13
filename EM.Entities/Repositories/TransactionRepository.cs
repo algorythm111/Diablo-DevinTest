@@ -1639,7 +1639,6 @@ namespace EM.Entities.Repositories
             issue.SECURITYID = securityTransaction.Security.Id;
             issue.SHAREPRICE = securityTransaction.SharePrice;
             issue.COMMENTS = securityTransaction.Comment;
-            issue.CERTIFICATELOCATIONLOOKUPID = securityTransaction.CertificateLocationLookupId;
             issue.REGISTEREDNAME = securityTransaction.RegisteredOwner.DisplayName;
             if (securityTransaction.EquityholderId > 0)
             {
@@ -2919,8 +2918,6 @@ namespace EM.Entities.Repositories
                     IssueStatus = x.STATUS,
                     x.SHAREPRICE,
                     SharesIssued = x.NUMBEROFSHARES,
-                    x.CERTIFICATELOCATIONLOOKUPID,
-                    x.CERTIFICATELOCATION,
                     x.TREASURYSHARES,
                     FirstName = x.EQUITYHOLDERID.HasValue ? x.EMS_EQUITYHOLDER.FIRSTNAME : "",
                     MiddleName = x.EQUITYHOLDERID.HasValue ? x.EMS_EQUITYHOLDER.MIDDLENAME : "",
@@ -2951,8 +2948,6 @@ namespace EM.Entities.Repositories
                 issue.CancellationDate = entity.CANCELLATIONDATE?.Date;
                 issue.CertificateNumber = entity.CERTIFICATENUMBER;
                 issue.Comment = entity.COMMENTS;
-                issue.CertificateLocationLookupId = entity.CERTIFICATELOCATIONLOOKUPID?.ToInt();
-                issue.CertificateLocation = entity.CERTIFICATELOCATION?.VALUE;
                 issue.IssueDate = entity.ISSUEDATE?.Date;
                 issue.IssueStatus = translator.TranslateIssueStatus(entity.IssueStatus ?? "A");
                 issue.IssueType = translator.TranslateIssueType(entity.IssueCode);
@@ -3964,20 +3959,12 @@ namespace EM.Entities.Repositories
                 .Include(x => x.EmsSeedCapital)
                 .Include(x => x.BS__EMS_SECURITIES)
                 .Include(x => x.EMS_SEEDCAPITAL_CONVERSIONS)
-                .Include(x => x.BS__EMS_SECURITY_ISSUE
-                    .CERTIFICATELOCATION)
                 .AsExpandable()
                 .Where(predicate)
                 .Sort(sortColumn, sortDescending)
                 .Skip(pageSize * (page - 1))
                 .Take(pageSize)
                 .ToList();
-
-            //// Create a lookup of certificate locations
-            //ILookup<decimal, Lookups.BS__LOOKUP_VALUE> certificateLocations = context.BS__LOOKUP_VALUES
-            //    .Where(lv => lv.COMPANYID == companyId)
-            //    .Where(lv => lv.BS__LOOKUP_CATEGORY.LOOKUPCATEGORY == "Certificate Location")
-            //    .ToLookup(lv => lv.LOOKUPID);
 
             var issuances  = new List<SeedCapitalSecurityTransactionWithOptions>();
             var translator = new SecurityEnumTranslator();
@@ -4000,15 +3987,15 @@ namespace EM.Entities.Repositories
                                    DebtIssued = entity.DEBTISSUED,
                                    DebtMaturityDate = entity.DEBTMATURITYDATE,
                                    DiscountPercentage = entity.DISCOUNTPERCENTAGE ?? entity.EmsSeedCapital.DiscountPercentage ?? 0,
-                                   EquityHolder = new EquityHolder()
-                                   {
-                                        EquityHolderCode = entity.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                                        EquityHolderId = entity.EMS_EQUITYHOLDER.EQUITYHOLDERID.ToInt(),
-                                        FirstName = entity.EMS_EQUITYHOLDER.FIRSTNAME,
-                                        LastName = entity.EMS_EQUITYHOLDER.LASTNAME,
-                                        MiddleName = entity.EMS_EQUITYHOLDER.MIDDLENAME,
-                                        OwnerName = entity.EMS_EQUITYHOLDER.OWNERNAME
-                                   },
+                                   EquityHolder = new EquityHolder
+                                                  {
+                                                      EquityHolderCode = entity.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                                                      EquityHolderId = entity.EMS_EQUITYHOLDER.EQUITYHOLDERID.ToInt(),
+                                                      FirstName = entity.EMS_EQUITYHOLDER.FIRSTNAME,
+                                                      LastName = entity.EMS_EQUITYHOLDER.LASTNAME,
+                                                      MiddleName = entity.EMS_EQUITYHOLDER.MIDDLENAME,
+                                                      OwnerName = entity.EMS_EQUITYHOLDER.OWNERNAME
+                                                  },
                                    EquityHolderId = entity.EQUITYHOLDERID.ToInt(),
                                    FractionalSharePayoutMethod = entity.EmsSeedCapital.FractionalSharePayoutMethod,
                                    GrantActionStatusCode = entity.GRANTACTIONSTATUSCODE,
@@ -4027,14 +4014,8 @@ namespace EM.Entities.Repositories
                                    SeedCapitalId = entity.SEEDCAPITALID,
                                    Status = translator.TranslateSeedCapitalSecurityIssueStatus(entity.STATUS),
                                    WarrantCoverage = entity.WARRANTCOVERAGE,
-                                   WarrantCoveragePercentage = entity.WARRANTCOVERAGEPERCENTAGE,
-                                   CertificateLocation = entity.BS__EMS_SECURITY_ISSUE?.CERTIFICATELOCATION?.VALUE
+                                   WarrantCoveragePercentage = entity.WARRANTCOVERAGEPERCENTAGE
                                };
-
-                //if (entity.BS__EMS_SECURITY_ISSUE?.CERTIFICATELOCATIONLOOKUPID is int certLocationLookupId)
-                //{
-                //    issuance.CertificateLocation = certificateLocations[certLocationLookupId].SingleOrDefault().VALUE;
-                //}
 
                 issuance.RegisteredName = issuance.EquityHolder.DisplayName;
                 issuance.Security = new Security

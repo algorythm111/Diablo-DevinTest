@@ -69,30 +69,53 @@ namespace EM.BusinessLogic.Reports
 
         public bool IsCsv { get; set; }
         public bool IsPdf { get; set; }
+
+        public bool IsHtml { get; set; }
+        public bool IsXlsx { get; set; }
+        public bool IsTsv { get; set; }
+
         public bool IsSummary { get; set; }
         public string CsvFileName { get; set; }
         public string PdfFileName { get; set; }
         public string TxtFileName { get; set; }
+        //Below 3 properties (HtmlFileName,XlsxFileName,TsvFileName) added by Shravan 7-Dec-18
+        public string HtmlFileName { get; set; }
+        public string XlsxFileName { get; set; }
+        public string TsvFileName { get; set; }
+
+
         public string SessionId { get; set; }
         public bool IsBirtReport { get; set; }
         public bool IsCustomBirt { get; set; }
-
+        public bool IsInteractive { get; set; }
         public bool EnableCsvFlag { get; set; }
         public bool EnableTxtFlag { get; set; }
+
+        //Below 3 properties (EnableHtmlFlag,EnableXlsxFlag,EnableTsvFlag) added by Shravan 7-Dec-18
+        public bool EnableHtmlFlag { get; set; }
+        public bool EnableXlsxFlag { get; set; }
+        public bool EnableTsvFlag { get; set; }
+
         public bool IsFavorite { get; set; }
         public bool IsReportBatchable { get; set; }
 
         // Placeholder for order string when building up the sql
         public string ReportOrderBy { get; set; } = "";
 
+        //Added by Shravan 20-Sep-18
+        public string InteractiveData { get; set; }
         public Report()
         {
             EnableCsvFlag = true;
             EnableTxtFlag = true;
+            EnableHtmlFlag = true;
+            EnableXlsxFlag = true;
+            EnableTsvFlag = true;
             AwardTypes = new List<AwardType>();
             Audiences = new List<ReportAudience>();
             Frequencies = new List<ReportFrequency>();
             ExcludedColumns = new List<string>();
+      
         }
 
         public Report(int roleId, int userId, string reportCode, int companyId, bool isSummary,

@@ -466,25 +466,5 @@ namespace EM.Tests.UI.Admin.Participants
             Assert.That(items[1].AsOfAsDateTime, Is.EqualTo(today));
             modal.Dispose();
         }
-
-        [Test]
-        public void ChangeHireDateToEarlierDate_TC44336()
-        {
-            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
-            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
-
-            var newHireDate = equityHolder.AsOfDate.AddYears(-1);
-
-            var profilePage = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage).Load();
-
-            var statusHistoryModal = profilePage.OpenStatusHistory();
-            Assert.That(statusHistoryModal.Items.Count, Is.EqualTo(1));
-            Assert.That(statusHistoryModal.Items[0].Status, Is.EqualTo("Active"));
-            statusHistoryModal.Items[0].EnterAsOf(newHireDate);
-            statusHistoryModal.Save();
-
-            profilePage.Actions.Save();
-            Assert.That(profilePage.HireDateAsDateTime, Is.EqualTo(newHireDate));
-        }
     }
 }

@@ -10,6 +10,7 @@
         var profileStorage = $localStorage["userProfileLocal"];
         me.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
         me.hideInteractive = profileStorage["hideInteractive"] === "Y";
+        me.hideVersion1 =  profileStorage["hideInteractiveV1"] === "Y";
         uiAlertsService.clearAlerts();
 
         currentContext.set("REPORTS.RUNREPORTS");
@@ -22,6 +23,7 @@
         me.roleId = profileState.storage.roleId;
 
         me.catSaveState = "SAVE CATEGORIZATION";
+
         
         var pathArray = window.location.pathname.split("/");
         var reportCode = pathArray.pop();
@@ -157,6 +159,31 @@
             });
         };
 
+        me.runStandardV1 = function () {
+            var isValid = validateFields();
+            if (!isValid) return;
+
+            me.reportService.isInitialized.initialized = false;
+            me.totangoLogging(me.reportService.reportCode);
+            var promise = me.reportService.runStandardReportV1();
+
+            if (promise === "undefined" || me.reportService.reportFormat === "html") return;
+
+            promise.then(function (response) {
+                // detected octet-stream means I'm receiving a csv.
+                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
+                    var headers = response.headers;
+                    var fileName = headers["content-disposition"].split("=").splice(-1)[0];
+                    var contentType = headers["content-type"];
+
+                    me.downloadFileSvc.downloadFile(response.data, fileName, contentType);
+
+                    me.reportService.isInitialized.initialized = true;
+                    return;
+                }
+            });
+        };
+
         me.runInteractive = function (response) {
             var isValid = validateFields();
             if (!isValid) return;
@@ -164,6 +191,22 @@
             me.reportService.isInitialized.initialized = false;
             me.totangoLogging(me.reportService.reportCode);
             var promise = me.reportService.runInteractiveReport();
+
+            if (promise === "undefined") { return; }
+
+            //RunModalPromise(me.reportService.runInteractiveReport(),
+            //    "/em/Areas/Reports/Angular/reports.modal.interactiveReportView.html",
+            //    "interactiveViewCtrl"
+            //);
+        };
+
+        me.runInteractiveV1 = function (response) {
+            var isValid = validateFields();
+            if (!isValid) return;
+
+            me.reportService.isInitialized.initialized = false;
+            me.totangoLogging(me.reportService.reportCode);
+            var promise = me.reportService.runInteractiveReportV1();
 
             if (promise === "undefined") { return; }
 
@@ -218,13 +261,27 @@
             {
                 displayName: "RUN STANDARD",
                 action: me.runStandard,
-                disabled: true
+                disabled: true,
+                hide: me.hideInteractive
             },
             {
                 displayName: "RUN INTERACTIVE",
                 action: me.runInteractive,
                 disabled: true,
                 hide: me.hideInteractive 
+            },
+            {
+                displayName: "RUN STANDARD CLASSIC",
+                action: me.runStandardV1,
+                disabled: true,
+                hide: me.hideVersion1
+            },
+
+            {
+                displayName: "RUN INTERACTIVE CLASSIC",
+                action: me.runInteractiveV1,
+                disabled: true,
+                hide:  me.hideVersion1
             },
             {
                 displayName: "RUN HANDS-FREE",
@@ -348,21 +405,38 @@
             me.reportService.isInitialized.initialized = true;
         }
 
+
         $scope.$watch(function() {
             return me.reportService.report;
         }, function (newVal) {
             me.actionList.forEach(function(action) {
-                if (action.displayName === "RUN INTERACTIVE") {
+                if (action.displayName === "RUN INTERACTIVE CLASSIC") {
                     action.disabled = !newVal.isBirtReport;
+                    //if (!me.hideInteractive && me.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
+                    //    action.hide = false;
+                    action.disabled = newVal.isCustomBirt && newVal.isInteractive || !newVal.isBirtReport;
+                    action.displayName = (me.hideInteractive) ? "RUN INTERACTIVE" : "RUN INTERACTIVE CLASSIC";
                 }
                 else if (action.displayName === "RUN STANDARD") {
-                    action.disabled = newVal.isCustomBirt;
+                    //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                    //action.disabled = newVal.isCustomBirt;
+                    action.disabled = newVal.isCustomBirt && !newVal.isInteractive;
+                } else if (action.displayName === "RUN STANDARD CLASSIC") {
+                    //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                    action.disabled = newVal.isCustomBirt && newVal.isInteractive;
+                    action.displayName = (me.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
+                } else if (action.displayName === "RUN INTERACTIVE") {
+                    //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                    //action.disabled = newVal.isCustomBirt;
+                    action.disabled = newVal.isCustomBirt && !newVal.isInteractive; //!newVal.isReportBatchable;
+                    //if (!me.hideInteractive && me.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
+                    //    action.hide = true;
                 } else {
                     // action.displayName === "RUN HANDS-FREE"
-                    action.disabled = !newVal.isReportBatchable;
+                    action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;
                 }
 
-                
+
             })
         })
 

@@ -39,11 +39,7 @@ namespace EM.Tests.UI.Admin.Transactions.PerformanceBanking
                     ProcessPerformanceEvents.Column.MetricName,
                     ProcessPerformanceEvents.Column.BeginDate,
                     ProcessPerformanceEvents.Column.EndDate,
-                    ProcessPerformanceEvents.Column.EventTargetShares,
-                    ProcessPerformanceEvents.Column.SharesToCancel,
-                    ProcessPerformanceEvents.Column.IncrementalShares,
-                    ProcessPerformanceEvents.Column.ActualPerformanceFactor,
-                    ProcessPerformanceEvents.Column.FactoredShares
+                    ProcessPerformanceEvents.Column.EventTargetShares
                 }));
             }
         }

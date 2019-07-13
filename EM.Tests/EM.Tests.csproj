@@ -456,7 +456,6 @@
     <Compile Include="RepositoryTests\ESPPDispositionsRepositoryTests.cs" />
     <Compile Include="RepositoryTests\ESPPEquityholderPayrollDataRepositoryTests.cs" />
     <Compile Include="RepositoryTests\ESPPForfeitureExpPercentTests.cs" />
-    <Compile Include="RepositoryTests\ESPPNotificationPreferenceRepositoryTests.cs" />
     <Compile Include="RepositoryTests\ESPPOfferingPeriodsRepositoryTests.cs" />
     <Compile Include="RepositoryTests\ESPPParticipantPortalConfigRepositoryTests.cs" />
     <Compile Include="RepositoryTests\ESPPPlanRepositoryTests.cs" />

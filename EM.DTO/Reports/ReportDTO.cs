@@ -31,6 +31,7 @@ namespace EM.DTO.Reports
         public bool IsFavorite { get; set; }
         public bool IsBirtReport { get; set; }
         public bool IsCustomBirt { get; set; }
+        public bool IsInteractive { get; set; }
         public string PrintLayout { get; set; }
         public bool IsReportBatchable { get; set; }
 
@@ -50,4 +51,7 @@ namespace EM.DTO.Reports
             Frequencies = new List<ReportFrequencyDTO>();
         }
     }
+
+
+   
 }

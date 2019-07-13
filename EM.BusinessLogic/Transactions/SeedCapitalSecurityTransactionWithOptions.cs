@@ -9,6 +9,5 @@
         public string   ConversionSecurityName      { get; set; }
         public string   FractionalSharePayoutMethod { get; set; }
         public string   SecurityName                { get; set; }
-        public string   CertificateLocation         { get; set; }
     }
 }

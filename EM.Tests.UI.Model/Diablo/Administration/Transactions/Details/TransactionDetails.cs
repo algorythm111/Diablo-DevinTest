@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
@@ -363,7 +362,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         public string ParticipantId => participantId.Value();
         public string ParticipantName => participantName.Value();
         public string ParticipantStatus => participantStatus.Value();
-        public EquityHolderStatus ParticipantStatusAsEnum => ParticipantStatus.GetValueFromDescription<EquityHolderStatus>();
         public string TerminationDate => terminationDate.Value();
         public DateTime TerminationDateAsDateTime => DiabloHelper.ParseDate(TerminationDate);
         public string ParticipantRelationship => participantRelationship.Value();

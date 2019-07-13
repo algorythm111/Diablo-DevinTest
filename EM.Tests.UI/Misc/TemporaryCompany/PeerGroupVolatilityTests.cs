@@ -14,14 +14,6 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 {
     public class PeerGroupVolatilityTests : BaseDiabloTempCompanyTest
     {
-        [OneTimeSetUp]
-        public void OneTimeSetUp()
-        {
-            var companyEntity = Db.Database.BS__EMS_COMPANIES.Single(c => c.COMPANYID == CompanyId);
-            companyEntity.PEERGROUPVOLATILITYENABLEDFLAG = "Y";
-            Db.Database.SaveChanges();
-        }
-
         [SetUp]
         public void SetUp()
         {

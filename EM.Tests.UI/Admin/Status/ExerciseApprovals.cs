@@ -88,7 +88,6 @@ namespace EM.Tests.UI.Admin.Status
             var awardDate = DateTime.Today.AddDays(-7);
 
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.SharePrecision = 6;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var award = (IStockOption)AwardFactory.CreateAward(awardType, TestData.EquityHolderId.Aveers, plan.Id, awardDate: awardDate);

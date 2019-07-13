@@ -19,7 +19,7 @@ namespace EM.Entities.Results
         public IList<string> Warnings { get; set; }
         public int RecordsChanged { get; set; }
         public List<int> CreatedIds { get; set; }
-        
+
         // report save specific
         public string StringData { get; set; }
         public string ReportData { get; set; }
@@ -43,7 +43,8 @@ namespace EM.Entities.Results
         /// Is used for the Report Header
         /// </summary>
         public string SelectedParameters { get; set; }
-        
+
+        //Commented by Shravan 20-Sep-18
         public InteractiveData InteractiveData { get; set; }
 
         public FormReport FormReport { get; set; }
@@ -104,18 +105,15 @@ namespace EM.Entities.Results
                             Value = DateTime.Today.ToString("MM/dd/yyyy")
                         }
                     }
-            });
+                });
             }
             var varKeyword = "";
-            
-            foreach (var filter in filterGraph.Filters.Where(x => x.ReportFilterItems.Any()))
+            //Updated so as vestingtranche should insert data in same format as in legacy for SP to work 
+            foreach (var filter in filterGraph.Filters.Where(x => x.ReportFilterItems.Any() && x.FilterCode.ToLower() != "vestingtranche"))
             {
                 varKeyword = GetVarKeyword(filter.FilterCode);
-
-                // VestingTranche & PostForfRate must both keep the comma (,) separated list as a param in order to function the way Legacy used to
-                if (filter.FilterType == FilterType.Text 
-                    && !"vestingtranche".Equals(filter.FilterCode, StringComparison.OrdinalIgnoreCase)
-                    && !"postforfrate".Equals(filter.FilterCode, StringComparison.OrdinalIgnoreCase)) {
+                if (filter.FilterType == FilterType.Text)
+                {
                     if (string.IsNullOrWhiteSpace(filter.ReportFilterItems.First().Value))
                         continue;
                     var filterValue = filter.ReportFilterItems.First().Value;
@@ -126,7 +124,7 @@ namespace EM.Entities.Results
                             .ToList()
                             .Where(x => !string.IsNullOrEmpty(x))
                             .ForEach(
-                                x => filter.ReportFilterItems.Add(new ReportFilterItem() {Value = x.TrimIfNotNull()}));
+                                x => filter.ReportFilterItems.Add(new ReportFilterItem() { Value = x.TrimIfNotNull() }));
                     }
                 }
 
@@ -135,12 +133,8 @@ namespace EM.Entities.Results
                 if (filter.ReportFilterItems.First().Value != null)
                     allSelected = filter.ReportFilterItems.First().Value.ToString().ToLower().Contains("all");
 
-                if (!skipSupport && !allSelected && filter.FilterType != FilterType.Checkbox) ReportSupport.UpdateWithFilter(filter.FilterCode, isMultiSelect);
-
-                if (!skipSupport && filter.FilterType == FilterType.Checkbox && filter.ReportFilterItems[0].Value == "True")
-                {
+                if (!skipSupport && !allSelected)
                     ReportSupport.UpdateWithFilter(filter.FilterCode, isMultiSelect);
-                }
                 //ReportSupport.prmGranteeName == "y" selectedParameters.Append($";Name={gname}"); // where does gname come from
 
                 switch (filter.FilterCode.ToLower()) // ems_reports_launch_page.aspx.vb ln 1024 => Drop Down filter for ReportType breaks away without writing into conditions string
@@ -171,7 +165,7 @@ namespace EM.Entities.Results
                         break;
                 }
 
-                if (filter.FilterType == FilterType.DateRange && filter.FilterCode == "ReportDateRange" ) 
+                if (filter.FilterType == FilterType.DateRange && filter.FilterCode == "ReportDateRange")
                 {
                     var isSingleDate = filter.ReportFilterItems.Count < 2;
                     if (!isSingleDate)
@@ -199,7 +193,7 @@ namespace EM.Entities.Results
                 }
                 else
                 {
-                    
+
                     // default condition string
                     conditions.Append(string.Join(",", filter.ReportFilterItems.Select(x => x.Value)));
 
@@ -253,13 +247,13 @@ namespace EM.Entities.Results
                             var toDate = filter.ReportFilterItems.Count > 1
                                 ? filter.ReportFilterItems.ElementAt(1)?.Value.ToDateTime()
                                 : null;
-                            
+
                             var dateHelper = GetDateHelper(filter.FilterCode);
-                            
+
                             ReportParameters.Add(new ReportParameter(paramCode: dateHelper.FromKey, paramValue: $"{fromDate:d}", paramId: null, paramFromDate: fromDate, paramToDate: null, paramName: filter.FilterName));
                             if (toDate.HasValue)
                             {
-                                ReportParameters.Add(new ReportParameter(paramCode: dateHelper.ToKey, paramValue: $"{toDate:d}", paramId: null, paramFromDate: null, paramToDate:toDate, paramName: filter.FilterName));
+                                ReportParameters.Add(new ReportParameter(paramCode: dateHelper.ToKey, paramValue: $"{toDate:d}", paramId: null, paramFromDate: null, paramToDate: toDate, paramName: filter.FilterName));
                                 ReportParameters.Add(new ReportParameter(paramCode: !string.IsNullOrEmpty(dateHelper.AllKey) ? dateHelper.AllKey : filter.FilterCode, paramValue: $"{fromDate:d}-{toDate:d}", paramId: null, paramFromDate: fromDate, paramToDate: toDate, paramName: filter.FilterName));
 
                                 selectedParameters.Append($" {filter.FilterName} {fromDate:d}-{toDate:d};");
@@ -424,7 +418,7 @@ namespace EM.Entities.Results
             }
         }
 
-      
+
     }
 
     public class DateHelper

@@ -15,7 +15,7 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsEmployee();
         bool ValidateHireDate(DateTime grantDate);
         bool ValidateTermDate(DateTime grantDate);
-        bool Validate422dISO(int grantId);
+        bool Validate422ISO(int grantId);
         int ValidateNewVestingSchedule(int awardId, DateTime asOf);
         bool IsDuplicateVestingTemplateName(int id, string scheduleName, int companyId);
         decimal GetReserveShares(int planId, DateTime grantDate);

@@ -122,7 +122,6 @@ namespace EM.Entities.Repositories
             var plans = new List<ESPPPlanShallow>();
             ESPPPlanShallow plan;
             var translator = new ESPPEnumTranslator();
-            int midCycleChngAllowedTimes;
             int midCycleDecreaseAllowedTimes;
             int midCycleIncreaseAllowedTimes;
             foreach (var record in raw)
@@ -131,18 +130,10 @@ namespace EM.Entities.Repositories
                 plan.AccountingChoice = translator.TranslatePlanAccounting(record.ACCOUNTINGCHOICE);
                 plan.AllowAmountContrib = string.IsNullOrWhiteSpace(record.ALLOW_AMOUNT_CONTRIB) ? (bool?)null : record.ALLOW_AMOUNT_CONTRIB.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
                 plan.AllowPercentContrib = string.IsNullOrWhiteSpace(record.ALLOW_PERCENT_CONTRIB) ? (bool?)null : record.ALLOW_PERCENT_CONTRIB.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
-                plan.AllowReset = string.IsNullOrWhiteSpace(record.ALLOWRESET) ? false : record.ALLOWRESET.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
                 plan.AllowWithdrawals = string.IsNullOrWhiteSpace(record.WITHDRAWALSALLOWED) ? false : record.WITHDRAWALSALLOWED.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
                 plan.AmountContribMax = record.AMOUNT_CONTRIB_MAX;
                 plan.AmountContribMin = record.AMOUNT_CONTRIB_MIN;
-                plan.AnnualCashContributionLimit = record.ANNUALCASHCONTRIBUTIONLIMIT;
-                plan.AnnualSharesLimit = record.ANNUALSHARESLIMIT?.ToInt();
-                plan.ApplyMidcycleChangeTo = translator.TranslateESPPApplyMidCycleChangeTo(record.APPLYMIDCYCLECHANGETO);
                 plan.BlackScholesCalcType = translator.TranslatePlanBlackScholesCalType(record.BLACKSCHOLESCALCTYPE ?? string.Empty);
-                if (!string.IsNullOrWhiteSpace(record.CALENDARFISCALYEAR))
-                {
-                    plan.CalendarFiscalYear = translator.TranslateESPPCalendarFiscalYear(record.CALENDARFISCALYEAR);
-                }
                 plan.ClientPlanID = record.CLIENTESPPPLANID;
                 plan.CompanyLimitPerPurchase = record.COMPANYLIMITPERPURCHASE?.ToInt();
                 plan.DiscountRate = record.DISCOUNTRATE;
@@ -154,21 +145,9 @@ namespace EM.Entities.Repositories
                 plan.FractionRefund = translator.TranslatePlanPostPurchaseResidualHandling(record.FRACTIONREFUND ?? string.Empty);
                 plan.HyperbolicForfeitureRate = string.IsNullOrWhiteSpace(record.HYPERBOLICFORFEITURERATE) ? false : record.HYPERBOLICFORFEITURERATE.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
                 plan.Id = record.ESPPPLANID.ToInt();
-                plan.InclSuspendInDecrease = string.IsNullOrWhiteSpace(record.INCL_SUSPEND_IN_DECREASE) ? false : record.INCL_SUSPEND_IN_DECREASE.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
                 plan.IncludeIntExpense = string.IsNullOrWhiteSpace(record.INCLUDEINTEXPENSE) ? false : record.INCLUDEINTEXPENSE.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
-                plan.LockoutPeriodAllowWithdraw = string.IsNullOrWhiteSpace(record.LOCKOUTPERIOD_ALLOWWITHDRAW) ? false : record.LOCKOUTPERIOD_ALLOWWITHDRAW.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
                 plan.LockoutPeriodText = record.LOCKOUT_PERIOD_TEXT;
                 plan.LockoutPriortoPP = record.LOCKOUT_PRIOR_TO_PP_DAYS?.ToInt();
-                midCycleChngAllowedTimes = record.MID_CYCLE_CHNG_ALLOWED_TIMES.ToInt();
-                if (midCycleChngAllowedTimes > 0)
-                {
-                    plan.MidcycleChngAllowedTimes = midCycleChngAllowedTimes;
-                }
-                if (record.MID_CYCLE_CHANGES_ALLOWED != null &&
-                    (record.MID_CYCLE_CHANGES_ALLOWED.Equals("Y", StringComparison.InvariantCultureIgnoreCase) || record.MID_CYCLE_CHANGES_ALLOWED.Equals("N", StringComparison.InvariantCultureIgnoreCase)))
-                {
-                    plan.MidcycleChangesAllowed = translator.TranslatePlanMidCycleChange(record.MID_CYCLE_CHANGES_ALLOWED, midCycleChngAllowedTimes);
-                }
                 midCycleDecreaseAllowedTimes = record.MID_CYCLE_DEC_ALLOWED_TIMES.ToInt();
                 if (midCycleDecreaseAllowedTimes > 0)
                 {
@@ -190,7 +169,7 @@ namespace EM.Entities.Repositories
                     plan.MidcycleIncreases = translator.TranslatePlanMidCycleIncrease(record.MID_CYCLE_INCREASE_ALLOWED, midCycleIncreaseAllowedTimes);
                 }
                 plan.OfferingPeriodDurationMonths = record.OFFERINGDURATION?.ToInt();
-                plan.OfferingPeriodUnits = translator.TranslateESPPOfferingUnits(record.OFFERINGUNITS);
+                plan.OfferingPeriodUnits = record.OFFERINGUNITS;
                 plan.OfferingShareLimit = record.OFFERINGSHARELIMIT?.ToInt();
                 plan.OverlimitRefund = translator.TranslatePlanPostPurchaseResidualHandling(record.OVERLIMITREFUND ?? string.Empty);
                 plan.ParticipantSuspedText = string.Empty;
@@ -211,10 +190,6 @@ namespace EM.Entities.Repositories
                         plan.ParticipantSuspedText = record.SEL_GROUP3_SUSPEND_TEXT;
                         plan.ParticipantWdText = record.SEL_GROUP3_WITHDRAW_TEXT;
                     }
-                    if (plan.ParticipantWdContribSuspendOption == ESPPPlanParticpantWdSuspendRefund.withdrawBeforeXDays)
-                    {
-                        plan.WithdrawBeforeXDays = record.SEL_GROUP4_WITHDRAW_DAYS.ToInt();
-                    }
                 }
                 plan.PayrollDeductionsText = record.PAYROLL_DEDUCT_ELEC_TEXT;
                 plan.PercentContribMax = record.PERCENT_CONTRIB_MAX;
@@ -224,8 +199,6 @@ namespace EM.Entities.Repositories
                 plan.PurchaseDurationMonths = record.PURCHASEDURATION?.ToInt();
                 plan.PurchasesShareLimit = record.PURCHASESHARELIMIT?.ToInt();
                 plan.Qualified423Plan = string.IsNullOrWhiteSpace(record.QUALIFIED423PLAN) ? false : record.QUALIFIED423PLAN.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
-                plan.RestrictToSingleOfferingPeriod = string.IsNullOrWhiteSpace(record.RESTRICTTOSINGLEOFFERINGPERIOD) ? false : record.RESTRICTTOSINGLEOFFERINGPERIOD.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
-                plan.RollForwardOn = translator.TranslateESPPRollForwardOn(record.ROLLFORWARDON);
                 plan.SecurityId = record.SECURITYID?.ToInt();
                 plan.SingleContributionLimit = record.SINGLECONTRIBUTIONLIMIT?.ToInt();
                 plan.TerminationContribType = translator.TranslateTerminationContributionTreatment(record.TERM_CONTRIB_TREATMENT ?? string.Empty);
@@ -315,7 +288,7 @@ namespace EM.Entities.Repositories
                 Option3Withdrawtext = x.SEL_GROUP3_WITHDRAW_TEXT,
                 OfferingUnits = x.OFFERINGUNITS,
                 WithdrawBeforeXDays = x.SEL_GROUP4_WITHDRAW_DAYS,
-                RollForwardOn = x.ROLLFORWARDON,
+                RollForwardOn = x.ROLLFORWARDON, 
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO,
                 RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y"
             }).ToList();
@@ -334,7 +307,7 @@ namespace EM.Entities.Repositories
                 plan.Security = new Security { Id = entity.SecurityId.ToInt(), SecurityName = entity.SecurityName };
                 plan.Qualified423Plan = entity.Qualified423Plan[0];
                 plan.UseCertentforEligibility = entity.UseCertentforEligibility;
-                plan.AllowReset = entity.AllowReset;
+                plan.AllowReset = entity.AllowReset;               
                 plan.OfferingPeriodDurationMonths = entity.OfferingDuration.ToInt();
                 plan.OfferingPeriodUnits = entity.OfferingUnits;
                 plan.EnrollmentsRollForward = entity.RollForwardEnrollments;
@@ -364,11 +337,11 @@ namespace EM.Entities.Repositories
                 {
                     plan.SingleContributionLimit = entity.SingleCashContribLimit.ToInt();
                 }
-                if (entity.AnnualCashContributionLimit != null)
+                if(entity.AnnualCashContributionLimit != null)
                 {
                     plan.AnnualCashContributionLimit = entity.AnnualCashContributionLimit;
                 }
-                if (entity.AnnualSharesLimit != null)
+                if(entity.AnnualSharesLimit != null)
                 {
                     plan.AnnualSharesLimit = entity.AnnualSharesLimit.ToInt();
                 }
@@ -517,7 +490,7 @@ namespace EM.Entities.Repositories
             return plans;
         }
 
-        private ESPPPlan QueryEsppPlan(int planId)
+            private ESPPPlan QueryEsppPlan(int planId)
         {
             ESPPPlan plan = new ESPPPlan();
             var translator = new ESPPEnumTranslator();
@@ -591,7 +564,7 @@ namespace EM.Entities.Repositories
                 companyId = x.BS__EMS_SECURITIES.COMPANYID,
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO,
                 RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y"
-            }).FirstOrDefault();
+        }).FirstOrDefault();
             plan.Id = entity.ESPPPLANID.ToInt();
             plan.PlanId = entity.ESPPPLANID.ToInt();
             plan.PlanName = entity.ESPPPLANNAME;
@@ -599,10 +572,10 @@ namespace EM.Entities.Repositories
             plan.ClientPlanID = entity.CLIENTESPPPLANID;
             plan.EffectiveDate = entity.EFFECTIVEDATE;
             plan.ExpirationDate = entity.EXPIRATIONDATE;
-            plan.Security = new Security { Id = entity.SecurityId.ToInt(), SecurityName = entity.SecurityName };
+            plan.Security = new Security {Id = entity.SecurityId.ToInt(), SecurityName = entity.SecurityName};
             plan.Qualified423Plan = entity.Qualified423Plan[0];
             plan.UseCertentforEligibility = entity.UseCertentforEligibility;
-            plan.AllowReset = entity.AllowReset;
+            plan.AllowReset = entity.AllowReset;                      
             plan.OfferingPeriodDurationMonths = entity.OfferingDuration.ToInt();
             plan.OfferingPeriodUnits = entity.OfferingUnits;
             plan.EnrollmentsRollForward = entity.RollForwardEnrollments;
@@ -667,7 +640,7 @@ namespace EM.Entities.Repositories
             {
                 plan.PercentContribMin = entity.PercentContribMin.ToInt();
             }
-            if (entity.PercentContribMax != null)
+            if (entity.PercentContribMax!= null)
             {
                 plan.PercentContribMax = entity.PercentContribMax.ToInt();
             }
@@ -679,13 +652,13 @@ namespace EM.Entities.Repositories
             {
                 plan.AmountContribMax = entity.AmountContribMax;
             }
-
+            
             plan.PayrollDeductionsText = entity.PayrollElectionText;
 
             plan.LockoutPriortoPP = entity.LockoutPriorDays.ToInt();
             plan.LockoutPeriodText = entity.LockoutText;
 
-            if (entity.MidCycleIncreasesallowed == "Y" || entity.MidCycleIncreasesallowed == "N")
+            if (entity.MidCycleIncreasesallowed == "Y" || entity.MidCycleIncreasesallowed =="N")
             {
                 plan.MidcycleIncreases = translator.TranslatePlanMidCycleIncrease(entity.MidCycleIncreasesallowed, entity.MidCycleInctimes.ToInt());
                 plan.ShowIncAndDec = "Y";
@@ -703,9 +676,9 @@ namespace EM.Entities.Repositories
             {
                 plan.MidcycleChangeAllowedTimes = entity.MidCycleChangetimes.ToInt();
             }
-            if (entity.MidCycleDecTimes.ToInt() > 0)
-            {
-                plan.MidcycleDecAlllowedTimes = entity.MidCycleDecTimes.ToInt();
+            if (entity.MidCycleDecTimes.ToInt() >0)
+            { 
+            plan.MidcycleDecAlllowedTimes = entity.MidCycleDecTimes.ToInt();
             }
             if (entity.MidCycleInctimes.ToInt() > 0)
             {
@@ -747,7 +720,7 @@ namespace EM.Entities.Repositories
             return plan;
         }
 
-        private List<ESPPPlanFMVDefinition> QueryPlanFmvDefinition(int planId)
+        private List<ESPPPlanFMVDefinition> QueryPlanFmvDefinition (int planId)
         {
             var planFmvDefinitions = new List<ESPPPlanFMVDefinition>();
             var entities = context.ESPP_PLAN_FMV_DEFINITIONS.Where(x => x.ESPPPLANID == planId).Select(x => new
@@ -775,7 +748,7 @@ namespace EM.Entities.Repositories
         private List<ESPPPlanReserve> QueryPlanReserves(int planId)
         {
             var planReserves = new List<ESPPPlanReserve>();
-            var entities = context.ESPP_PLAN_RESERVE_SHARES.Where(x => x.ESPPPLANID == planId).Select(x => new
+            var entities = context.ESPP_PLAN_RESERVE_SHARES.Where(x => x.ESPPPLANID == planId).Select(x =>new
             {
                 PlanId = x.ESPPPLANID,
                 ReserveDate = x.RESERVEDATE,
@@ -794,14 +767,14 @@ namespace EM.Entities.Repositories
 
         public ISaveResult SaveEsppPlan(int userId, ESPPPlan plan)
         {
-            return PersistEsppPlan(userId, plan, plan.Id == 0);
+           return PersistEsppPlan(userId, plan, plan.Id == 0);
         }
 
         public ISaveResult DeleteEsppPlan(int esppPlanId)
         {
             var result = new SaveResult();
             var plan =
-                context.ESPP_PLANS.FirstOrDefault(x => x.ESPPPLANID == esppPlanId);
+                context.ESPP_PLANS.FirstOrDefault(x => x.ESPPPLANID == esppPlanId );
             if (plan == null)
             {
                 result.Errors.Add("Could not find the Plan to delete.");
@@ -862,7 +835,7 @@ namespace EM.Entities.Repositories
                 entity.QUALIFIED423PLAN = plan.Qualified423Plan.ToString();
                 entity.USEEASIFORELIGIBILITY = plan.UseCertentforEligibility.ToBool() ? "Y" : "N";
 
-                entity.ALLOWRESET = plan.AllowReset.ToBool() ? "Y" : "N";
+                entity.ALLOWRESET = plan.AllowReset.ToBool() ? "Y" : "N";                
                 entity.OFFERINGDURATION = plan.OfferingPeriodDurationMonths;
                 entity.OFFERINGUNITS = plan.OfferingPeriodUnits;
                 entity.ROLL_FORWARD_TO_NEW_OFFERING = plan.EnrollmentsRollForward;
@@ -948,13 +921,13 @@ namespace EM.Entities.Repositories
                         entity.MID_CYCLE_CHNG_ALLOWED_TIMES = null;
                     }
                 }
-
-
+                
+               
                 entity.WITHDRAWALSALLOWED = plan.AllowWithdrawals.ToBool() ? "Y" : "N";
                 entity.LOCKOUTPERIOD_ALLOWWITHDRAW = plan.AllowLockoutWithdrawal.ToBool() ? "Y" : "N";
                 entity.INCL_SUSPEND_IN_DECREASE = plan.IncSuspendAsDecrease.ToBool() ? "Y" : "N";
                 entity.CEASE_PARTICIPATE_SEL_GROUP = translator.TranslatePlanParticpantWdSuspendRefund(plan.ParticipantWdContribSuspendOption).ToInt();
-                if (entity.CEASE_PARTICIPATE_SEL_GROUP == 1)
+                if (entity.CEASE_PARTICIPATE_SEL_GROUP == 1 )
                 {
                     entity.SEL_GROUP1_TEXT = plan.ParticipantWdText;
                     entity.SEL_GROUP2_TEXT = null;
@@ -1013,9 +986,9 @@ namespace EM.Entities.Repositories
 
                 try
                 {
-                    UpdateSharePrecision(plan.Id, plan.RoundingPrecision.ToInt());
+                    UpdateSharePrecision(plan.Id,plan.RoundingPrecision.ToInt());
                     UpdateReserveShares(plan.PlanReserves, plan.Id, userId);
-                    UpdatePlanFmvDefinitions(plan.PlanFMVDefinitions, plan.Id, userId);
+                    UpdatePlanFmvDefinitions(plan.PlanFMVDefinitions, plan.Id,userId);
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
                     result.CreatedPlanId = entity.ESPPPLANID.ToInt();
@@ -1031,9 +1004,9 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private void UpdateSharePrecision(int planId, int precision)
+        private void UpdateSharePrecision( int planId, int precision)
         {
-            var entity = context.ESPP_RNDG_AND_PRCSN.FirstOrDefault(x => x.PURPOSEID == 1 && x.ESPPPLANID == planId);
+            var entity = context.ESPP_RNDG_AND_PRCSN.FirstOrDefault(x=>  x.PURPOSEID == 1 && x.ESPPPLANID == planId);
             if (entity == null)
             {
                 entity = new ESPP_RNDG_AND_PRCSN();
@@ -1058,7 +1031,7 @@ namespace EM.Entities.Repositories
                     context.ESPP_PLAN_RESERVE_SHARES.Add(entity);
                 }
                 entity.RESERVESHARES = reserve.ReserveShares;
-                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODDATETIME  =DateTime.Now;
                 entity.LASTMODUSERID = userId;
                 reserveDates.Add(entity.RESERVEDATE);
             }
@@ -1070,12 +1043,12 @@ namespace EM.Entities.Repositories
         private void UpdatePlanFmvDefinitions(List<ESPPPlanFMVDefinition> fmvDefinitions, int planId, int userId)
         {
             var fmvTypes = new List<string>();
-            var translator = new ESPPEnumTranslator();
+            var translator = new  ESPPEnumTranslator();
             foreach (var fmvDef in fmvDefinitions)
             {
                 fmvTypes.Add(fmvDef.FMVType.ToString());
 
-                var entity = context.ESPP_PLAN_FMV_DEFINITIONS.FirstOrDefault(x => x.ESPPPLANID == planId && x.FMVTYPE == fmvDef.FMVType.ToString());
+                var entity = context.ESPP_PLAN_FMV_DEFINITIONS.FirstOrDefault(x =>x.ESPPPLANID == planId && x.FMVTYPE == fmvDef.FMVType.ToString());
                 if (entity == null)
                 {
                     entity = new ESPP_PLAN_FMV_DEFINITION();
@@ -1090,7 +1063,7 @@ namespace EM.Entities.Repositories
 
             }
             context.ESPP_PLAN_FMV_DEFINITIONS.RemoveRange(
-                context.ESPP_PLAN_FMV_DEFINITIONS.Where(x => x.ESPPPLANID == planId && !fmvTypes.Contains(x.FMVTYPE))
+                context.ESPP_PLAN_FMV_DEFINITIONS.Where(x =>x.ESPPPLANID==planId && !fmvTypes.Contains(x.FMVTYPE) )
             );
         }
     }

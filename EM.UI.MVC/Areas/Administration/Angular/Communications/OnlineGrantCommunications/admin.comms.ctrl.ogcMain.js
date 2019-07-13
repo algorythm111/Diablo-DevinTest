@@ -3,16 +3,14 @@
 
     angular.module('admin.comms').controller('ogcMainController', dirFn);
 
-    dirFn.$inject = ["ogcService", "$uibModal", "uiAlertsService", "$q", "$confirm", "$window", "$localStorage", "$location", '$state', 'commsSeedCapSvc'];
+    dirFn.$inject = ["ogcService", "$uibModal", "uiAlertsService", "$q", "$confirm", "$window", "$localStorage", "$location"];
 
-    function dirFn(ogcService, $uibModal, uiAlertsService, $q, $confirm, $window, $localStorage, $location, $state, commsSeedCapSvc) {
+    function dirFn(ogcService, $uibModal, uiAlertsService, $q, $confirm, $window, $localStorage, $location) {
         uiAlertsService.clearAlerts();
 
         var vm = this;
 
-        vm.$state = $state;
         vm.ogcService = ogcService;
-        vm.commsSeedCapSvc = commsSeedCapSvc;
 
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
@@ -26,10 +24,6 @@
 
         vm.grantStatusSection = { open: true };
 
-        vm.spinnerStatus = { active: false };
-
-        vm.showSeedCapitalTab = false;
-
         vm.toggleAllText = "Collapse All";
 
         vm.toggleAll = function () {
@@ -41,7 +35,7 @@
                 vm.toggleAllText = "Collapse All";
             }
         };
-
+    
         vm.selectedPackageCode = null;
 
         vm.getDocuments = function () {
@@ -85,14 +79,6 @@
             .then(function () {
                 $location.path("/OGC/Grants/" + vm.selectedPackageCode.id);
             });
-            vm.commsSeedCapSvc.getSeedCapitalTransactionsAndOptionsByGrantPackageCode(10, 1, new Date(), vm.selectedPackageCode.id)
-                .then(function (data) {
-                    if (data.totalResults === 0) {
-                        vm.showSeedCapitalTab = false;
-                    } else {
-                        vm.showSeedCapitalTab = true;
-                    }
-                });
         };
 
         vm.getDocumentsAndGrantList = function (callback) {
@@ -105,13 +91,11 @@
                         action.disabled = false;
                 });
             });
-            vm.$state.reload('OnlineGrantCommunications.Grants');
-
             return getPromise;
 
         };
 
-        vm.addNewDocument = function () {
+        vm.addNewDocument = function() {
 
             uiAlertsService.clearAlerts();
 
@@ -158,7 +142,7 @@
                 if (useTotango) {
                     totango.track("Grant Agreements", totangoModules.grant);
                 }
-                vm.$state.reload('OnlineGrantCommunications.Grants');
+
             });
             promise.catch(function (err) {
                 uiAlertsService.clearAlerts(alert);
@@ -189,7 +173,7 @@
                 alert.message = 'All grants in this package have been unreleased.';
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert(alert);
-                vm.$state.reload('OnlineGrantCommunications.Grants');
+                vm.callingDataPagerFn();
             });
             promise.catch(function (err) {
                 uiAlertsService.clearAlerts(alert);

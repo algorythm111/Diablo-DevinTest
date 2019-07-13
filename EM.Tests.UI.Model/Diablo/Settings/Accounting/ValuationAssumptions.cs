@@ -134,21 +134,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         [FindsBy(How = How.CssSelector, Using = "[ng-form='forms.peerGroupVolatilityForm'] .ui-grid-contents-wrapper")]
         private IWebElement pgvGrid;
 
-        // Panels
-        [FindsBy(How = How.CssSelector, Using = "[ng-form='forms.expectedTermForm']")]
-        private IWebElement expectedTermForm;
-
-        [FindsBy(How = How.CssSelector, Using = "[ng-form='forms.dividendRatesForm']")]
-        private IWebElement dividendRatesForm;
-
-        [FindsBy(How = How.CssSelector, Using = "[ng-form='forms.volatilityRateForm']")]
-        private IWebElement volatilityRateForm;
-
-        [FindsBy(How = How.CssSelector, Using = "[ng-form='forms.peerGroupProfileForm']")]
-        private IWebElement peerGroupProfileForm;
-
-        [FindsBy(How = How.CssSelector, Using = "[ng-form='forms.peerGroupVolatilityForm']")]
-        private IWebElement peerGroupVolatilityForm;
 
 #pragma warning restore 649
         #endregion
@@ -225,36 +210,28 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
                     var scopeExpectedTerm = $('.card[is-open=""ctrl.expectedTermSection.open""] [ng-controller]').scope();
                     var scopeDividend = $('.card[is-open=""ctrl.dividendSection.open""] [ng-controller]').scope();
                     var scopeVolatilities = $('.card[is-open=""ctrl.volatilitiesSection.open""] [ng-controller]').scope();
+                    var scopePeerGroup = $('.card[is-open=""ctrl.peerGroupProfile.open""] [ng-controller]').scope();
+                    var scopePvg = $('.card[is-open=""ctrl.pgvSection.open""] [ng-controller]').scope();
                     
                     scopeExpectedTerm.$apply();
                     scopeDividend.$apply();
                     scopeVolatilities.$apply();
+                    scopePeerGroup.$apply();
+                    scopePvg.$apply();
 
                     var areAllControlsInitialized = 
                         scopeExpectedTerm.ctrl.isInitialized &&
                         scopeDividend.ctrl.isInitialized &&
                         scopeVolatilities.ctrl.isInitialized &&
+                        scopePeerGroup.ctrl.isInitialized &&
+                        scopePvg.ctrl.isInitialized &&
                         'securities' in scopeExpectedTerm.ctrl.accountingOptions &&
                         'securities' in scopeDividend.ctrl.accountingOptions &&
-                        'securities' in scopeVolatilities.ctrl.accountingOptions;
+                        'securities' in scopeVolatilities.ctrl.accountingOptions &&
+                        'securities' in scopePeerGroup.ctrl.accountingOptions &&
+                        'securities' in scopePvg.ctrl.accountingOptions;
 
-                    var userProfile = JSON.parse(localStorage.getItem('ngStorage-userProfileLocal'));
-
-                    if(userProfile.enablePGV) {
-                        var scopePeerGroup = $('.card[is-open=""ctrl.peerGroupProfile.open""] [ng-controller]').scope();
-                        var scopePvg = $('.card[is-open=""ctrl.pgvSection.open""] [ng-controller]').scope();
-
-                        scopePeerGroup.$apply();
-                        scopePvg.$apply();
-
-                        areAllControlsInitialized = areAllControlsInitialized &&
-                            scopePeerGroup.ctrl.isInitialized &&
-                            scopePvg.ctrl.isInitialized &&
-                            'securities' in scopePeerGroup.ctrl.accountingOptions &&
-                            'securities' in scopePvg.ctrl.accountingOptions;
-                    }
-
-                    return areAllControlsInitialized;
+                    return areAllControlsInitialized;	            
                 }
 	            catch(e) {
                     return false;
@@ -357,11 +334,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public bool CalculateAddPeerGroupVolatilityDisplayed => pgvAddButton.IsDisplayed();
         public bool DeleteSelectedPeerGroupVolatilityDisplayed => pgvDeleteButton.IsDisplayed();
 
-        public bool ExpectedTermFormDisplayed => expectedTermForm.IsDisplayed();
-        public bool DividendRatesFormDisplayed => dividendRatesForm.IsDisplayed();
-        public bool VolatilityRateFormDisplayed => volatilityRateForm.IsDisplayed();
-        public bool PeerGroupProfileFormDisplayed => peerGroupProfileForm.IsDisplayed();
-        public bool PeerGroupVolatilityFormDisplayed => peerGroupVolatilityForm.IsDisplayed();
 
         public string Ticker { get { return tickerSymbol.Value(); } set { tickerSymbol.Set(value); } }
 

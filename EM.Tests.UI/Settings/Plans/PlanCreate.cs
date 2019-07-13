@@ -192,9 +192,7 @@ namespace EM.Tests.UI.Settings.Plans
             NewPlanGeneral.EnterExpiresInYears("10");
             NewPlanGeneral.EnterPlanNumber("101");
             NewPlanGeneral.AddReserveShares(DateTime.Today.AddYears(-1), reserveShares, GetNextName());
-            var newPlanRounding = NewPlanGeneral.TabBar.OpenRounding();
-            newPlanRounding.SetSharePrecision(3);
-            var planDetailsPage = PlanDetailsTabBar.OpenGeneral().Actions.SaveOnCreate();
+            var planDetailsPage = PlanDetailsActions.SaveOnCreate();
 
             var planId = planDetailsPage.Id;
             TestTemporaryEntities.QueueDisposal(c => c.DeletePlan(planId).CheckSuccess());

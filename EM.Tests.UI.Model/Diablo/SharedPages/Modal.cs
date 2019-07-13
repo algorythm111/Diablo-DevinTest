@@ -210,13 +210,6 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             WaitForClose();
         }
 
-        protected Alert ClickSaveAndCloseExpectingAlert()
-        {
-            saveAndCloseButton.Click();
-            Alert.WaitSpinning(driver);
-            return new Alert(driver).Load();
-        }
-
         [Obsolete("Use ClickSaveAndClose()")]
         protected void ClickSaveAndCloseClick()
         {

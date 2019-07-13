@@ -102,65 +102,6 @@ namespace EM.Tests.UI.Api
         }
 
         [Test]
-        public void Api_TransactionController_PerformanceVestWithReleaseMultiplier()
-        {
-            var awardDate = DateTime.Today.AddDays(-14);
-            var sharesGranted = 250;
-            var performanceFactor = 80;
-            var expectedSharesEarned = sharesGranted * performanceFactor / 100m;
-
-            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
-            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
-
-            //var entityBin = new EntityBin(FixtureTemporaryEntities, CompanyId, Driver, null);
-            //var award = AwardFactory.CreatePSUM(equityHolder.Id, entityBin.Plan.Id, entityBin.VestingTemplateCliff.Id, awardDate);
-            var award = AwardFactory.CreatePSUM(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.Cliff, awardDate);
-            award.AwardNumber = GetNextName();
-            award.SharesGranted = sharesGranted;
-            TestTemporaryEntities.CreateAndGetAward(award, true);
-
-            ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Multiplier, PerformanceEventType.VestWithRelease, performanceFactor);
-
-            var receivedAward = ApiClient.GetAward<PSUM>(award.Id);
-            Assert.That(receivedAward.TargetSharesGranted, Is.EqualTo(sharesGranted));
-            Assert.That(receivedAward.ActualSharesEarned, Is.EqualTo(expectedSharesEarned));
-            Assert.That(receivedAward.SharesCancelledDueToPerformance, Is.EqualTo(sharesGranted - expectedSharesEarned));
-            Assert.That(receivedAward.PerformanceCycleSegments, Has.One.Items);
-            Assert.That(receivedAward.PerformanceCycleSegments.Single().CycleTargetShares, Is.EqualTo(sharesGranted));
-            Assert.That(receivedAward.PerformanceCycleSegments.Single().BankedSharesForCycle, Is.EqualTo(expectedSharesEarned));
-            Assert.That(receivedAward.PerformanceCycleSegments.Single().CycleSharesCancelled, Is.EqualTo(sharesGranted - expectedSharesEarned));
-        }
-
-        [Test]
-        public void Api_TransactionController_PerformanceVestWithReleaseBanking()
-        {
-            var awardDate = DateTime.Today.AddDays(-14);
-            var sharesGranted = 250;
-            var performanceFactor = 80;
-            var expectedSharesEarned = sharesGranted * performanceFactor / 100m;
-
-            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
-            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
-
-            var award = AwardFactory.CreatePSUB(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.OneMonth, TestData.PerformanceCycleId.OneMonthCycle, awardDate);
-            award.AwardNumber = GetNextName();
-            award.SharesGranted = sharesGranted;
-            TestTemporaryEntities.CreateAndGetAward(award, true);
-
-            ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, performanceFactor);
-            ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.VestWithRelease, performanceFactor);
-
-            var receivedAward = ApiClient.GetAward<PSUM>(award.Id);
-            Assert.That(receivedAward.TargetSharesGranted, Is.EqualTo(sharesGranted));
-            Assert.That(receivedAward.ActualSharesEarned, Is.EqualTo(expectedSharesEarned));
-            Assert.That(receivedAward.SharesCancelledDueToPerformance, Is.EqualTo(sharesGranted - expectedSharesEarned));
-            Assert.That(receivedAward.PerformanceCycleSegments, Has.One.Items);
-            Assert.That(receivedAward.PerformanceCycleSegments.Single().CycleTargetShares, Is.EqualTo(sharesGranted));
-            Assert.That(receivedAward.PerformanceCycleSegments.Single().BankedSharesForCycle, Is.EqualTo(expectedSharesEarned));
-            Assert.That(receivedAward.PerformanceCycleSegments.Single().CycleSharesCancelled, Is.EqualTo(sharesGranted - expectedSharesEarned));
-        }
-
-        [Test]
         public void Api_TransactionController_DeferredRelease()
         {
             var awardDate = DateTime.Today.AddDays(-14);

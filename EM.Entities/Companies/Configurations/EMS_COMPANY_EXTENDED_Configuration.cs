@@ -465,6 +465,10 @@ namespace EM.Entities.Companies.Configurations
             Property(e => e.HIDEINTERACTIVE)
             .IsFixedLength()
             .IsUnicode(false);
+
+            Property(e => e.HIDEINTERACTIVEV1)
+                .IsFixedLength()
+                .IsUnicode(false);
         }
     }
 }

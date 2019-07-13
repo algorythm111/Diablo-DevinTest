@@ -239,16 +239,11 @@
     <Compile Include="Equityholders\UserCodes.cs" />
     <Compile Include="ESPPProvider\ESPPTransferFile.cs" />
     <Compile Include="ESPPProvider\ESPPTransferStatusEvent.cs" />
-    <Compile Include="ESPP\Enums\ESPPApplyMidCycleChangeTo.cs" />
-    <Compile Include="ESPP\Enums\ESPPCalendarFiscalYear.cs" />
     <Compile Include="ESPP\Enums\ESPPEligibilityExerciseTaxTreatment.cs" />
     <Compile Include="ESPP\Enums\ESPPEligibilityRelationshiptoCompany.cs" />
     <Compile Include="ESPP\Enums\ESPPFilterType.cs" />
     <Compile Include="ESPP\Enums\ESPPMidCycleChange.cs" />
     <Compile Include="ESPP\Enums\ESPPOfferingPeriodPtpWdSuspendRefund.cs" />
-    <Compile Include="ESPP\Enums\ESPPOfferingUnits.cs" />
-    <Compile Include="ESPP\Enums\ESPPPayrollElectionType.cs" />
-    <Compile Include="ESPP\Enums\ESPPRollForwardOn.cs" />
     <Compile Include="ESPP\ESPPActivation.cs" />
     <Compile Include="ESPP\ESPPActivationRefund.cs" />
     <Compile Include="ESPP\ESPPActivationResult.cs" />
@@ -500,7 +495,9 @@
     <Compile Include="Reports\InteractiveData.cs" />
     <Compile Include="Reports\ReportBatch.cs" />
     <Compile Include="Reports\ReportBatchEntry.cs" />
+    <Compile Include="Reports\ReportBuilderReport.cs" />
     <Compile Include="Reports\ReportColumnInformation.cs" />
+    <Compile Include="Reports\ReportDetails.cs" />
     <Compile Include="Reports\ReportParameter.cs" />
     <Compile Include="Reports\ReportSubcategories.cs" />
     <Compile Include="Reports\ReportSupport.cs" />
@@ -1130,12 +1127,6 @@
     <None Include="Web References\xiGlobalHistoricalV3\xGlobalHistorical.wsdl" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
-      <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
-      <Name>EM.Utilities</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <WebReferences Include="Web References\" />
   </ItemGroup>
   <ItemGroup>
@@ -1179,6 +1170,12 @@
     <None Include="Libs\ComponentSpace.SAML2.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
+      <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
+      <Name>EM.Utilities</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

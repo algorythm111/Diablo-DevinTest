@@ -4,34 +4,404 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
-    <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10" />
+    <meta charset="utf-8" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title></title>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <title>Loader</title>
-    <style>
+    <link rel="icon" type="image/ico" href="@Url.Content("~/content/favicon.ico")" />
+    <link rel="icon" href="@Url.Content("~/content/favicon.ico")" />
+    <link href="~/Areas/Reports/jQWidgets/styles/jqx.base.css?802" rel="stylesheet" />
+    <link href="~/Areas/Reports/jQWidgets/styles/jqx.light.css?802" rel="stylesheet" />
+    <style type="text/css">
+        .report-table {
+            font-size: 12px;
+        }
+
+        .printable {
+            display: none;
+        }
+
+        h6.title-date {
+            font-size: 12px;
+            margin-left: 0px;
+        }
+
+        h6.title-report-code {
+            font-size: 12px;
+            margin-right: 0px;
+            padding: 2px 15px 2px 15px;
+        }
+
+        h6.title-error {
+            font-size: 10px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        h6.title-parameters {
+            font-size: 12px;
+            text-align: center;
+            padding: 0px 15px 0px 15px;
+        }
+
+        h3.company {
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            padding: 0px 15px 0px 15px;
+        }
+
+
+
+        .modal-title {
+            line-height: 1.0;
+        }
+
+        body {
+            width: 100%;
+        }
+
+            body .report-table table.table-condensed table.table-condensed {
+                white-space: normal;
+                line-height: normal;
+                text-align: start;
+            }
+
+
+            body .report-table table.table-condensed > tbody > tr > td,
+            body .report-table table.table-condensed > tbody > tr > th,
+            body .report-table table.table-condensed > thead > tr > td,
+            body .report-table table.table-condensed > thead > tr > th {
+                padding: 2px;
+                line-height: normal;
+            }
+
+        .table-striped > tbody > tr:nth-of-type(even) {
+            background-color: #eee;
+        }
+
+        body .report-table table tbody tr.is-summary {
+            background-color: white;
+            font-weight: bold;
+            border-bottom: 13px solid white;
+        }
+
+        body .report-table table.table-condensed > tbody > tr > td {
+            border-top: none;
+            font-size: 10px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td.top-border {
+            border-top: 1px solid black;
+        }
+
+        body .report-table table.table-condensed > thead > tr > th {
+            background-color: #ccc;
+            color: black;
+            border-top: 1px solid black !important;
+            border-bottom: 1px solid black;
+            vertical-align: middle;
+            font-size: 10px;
+        }
+
+        body .report-table table.table-condensed > tbody > tr.is-summary > td {
+            border-top: 1px solid black;
+        }
+
+            body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
+                border: none;
+            }
+
+        body #errorMsgs {
+            display: none;
+        }
+
+        .report-table-header {
+            font-size: 12px;
+        }
+
         .btn-primary {
             color: #fff;
             background-color: #FF7130;
             border-color: #ff6017;
-            text-transform:uppercase;
+            text-transform: uppercase;
         }
-        .btn-primary:hover, .btn-primary:active {
-            color: #fff;
-            background-color: #fc4f00;
-            border-color: #d84400;
-            text-transform:uppercase;
-        }
-        .actuate-window {
-            width: auto !important;
-            height:auto !important;
-        }
-        .actuate-window-body {
-            width: auto !important;
-            height:auto !important;
-        }
-        
 
+            .btn-primary:hover, .btn-primary:active {
+                color: #fff;
+                background-color: #fc4f00;
+                border-color: #d84400;
+                text-transform: uppercase;
+            }
+
+        div#soaControls .form-control, div#soaControls .btn {
+            font: 12px/16px 'Source Sans Pro', tahoma, verdana, arial, sans-serif;
+        }
+
+        .jqx-grid-column-header {
+            font-weight: bold !important;
+        }
+
+            .jqx-grid-column-header a:link, .jqx-grid-column-header a:visited {
+                line-height: 12px !important;
+                white-space: pre-wrap !important;
+            }
+
+        #alertContainer {
+            z-index: 999999;
+        }
     </style>
-    <script type="text/javascript" language="javascript" src="@Html.Raw(ViewBag.ActuateJsApiUrl)"></script>
+
+    <link href="~/Areas/Reports/jQWidgets/customCSS.css?802" rel="stylesheet" />
+
+</head>
+<body class='defaultgrid'>
+
+    <div>
+        <div class="container-fluid">
+
+        </div>
+    </div>
+    <div class="modal-body">
+        <div id="errors">
+            <div class="row">
+                <div id="alertContainer" class="col-sm-10 col-sm-offset-1 top-buffer">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id='jqxWidget'>
+        <div id="grid">
+        </div>
+    </div>
+
+    <div class="modal-footer hidden" id="rptFooter">
+        <div class="hidden">
+            <input type="hidden" id="hdnUserId" value="" />
+            <input type="hidden" id="hdnCompanyId" value="" />
+        </div>
+        <div class="top" id="soaControls">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form form-group text-left">
+                        <label for="reportUserCode">Report Code</label>
+                        <input type="text" class="form-control" id="reportUserCode" disabled value="" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form form-group text-left">
+                        <label for="reportTitle">Report Title</label>
+                        <input id="reportTitle" type="text" class="form-control" value="" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form form-group text-left">
+                        <label for="reportCategory">Category</label>
+                        <input id="reportCategory" type="text" class="form-control" disabled value="" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form form-group text-left">
+                        <label for="reportSubcategory">Report Subcategory</label>
+                        <select name="reportSubCategory" class="form-control" id="reportSubcategory"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-offset-8 col-sm-4">
+                    <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">Save</button>
+                    <span>&nbsp;&nbsp;</span>
+                    <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">Save as new</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modalbox">
+        <div style="z-index: 9999999;margin-left: -66px;left: 50%;top: 50%;margin-top: -24px;position: relative;width: 100px;height: 33px;padding: 5px;font-family: verdana;font-size: 12px;color: #768676;border-color: #898989;border-width: 1px;border-style: solid;background: #f6f6f6;border-collapse: collapse;" class="jqx-rc-all jqx-rc-all-light jqx-fill-state-normal jqx-fill-state-normal-light">
+            <div style="float: left;">
+                <div style="float: left; overflow: hidden; width: 32px; height: 32px;" class="jqx-grid-load"></div>
+                <span style="margin-top: 10px; float: left; display: block; margin-left: 5px;">Loading...</span>
+            </div>
+        </div>
+    </div>
+
+    @*Javascript files reference for interactive report*@
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jquery-3.3.1.min.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcore.js?802"></script> 
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdata.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxbuttons.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxscrollbar.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxmenu.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxpanel.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcheckbox.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxlistbox.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdropdownlist.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxradiobutton.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxeditor.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.js??802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.columnsresize.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.columnsreorder.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.sort.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.pager.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.selection.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.edit.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.filter.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.storage.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcolorpicker.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxwindow.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdropdownbutton.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxvalidator.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxwindow.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxinput.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxtextarea.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jquery.dform-1.1.0.min.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.aggregates.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/jqxinitilization.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/customjqx.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.grouping.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/moment.min.js"></script>
+
+    <script type="text/javascript">
+        function linkReport(reportCodeLinked, value, valueId, rowIndex) {
+            var protocol = location.protocol;
+            var host = location.host;
+            var reportURL = protocol + "//" + host + "/em/Reports/Interactive";
+            var standardLaunchUrl = protocol + "//" + host + "/em/Reports/Loader";
+
+            var xhr = new XMLHttpRequest();
+            var url = reportURL;
+
+
+            var reportName = "";
+            var bodyTag = document.getElementsByTagName("body")[0];
+
+            xhr.open("POST", url, true);
+            xhr.setRequestHeader("Content-type", "application/json");
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    var htmlStr = xhr.responseText;
+                    var target = "child" + rowIndex;
+                    var w = window.open(standardLaunchUrl,
+                        target,
+                        "top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no");
+                    var ie = navigator.userAgent.indexOf("Trident") >= 0;
+
+                    // elements to load
+                    var div = w.document.createElement("div");
+
+                    div.innerHTML = htmlStr;
+
+                    if (ie) {
+                        w.onload = new function () {
+                            var doc = w.document;
+                            doc.title = reportName;
+                            // It keeps checking if doc state is ready and then appendChild.
+                            // Sometimes doc.body is null for some reason, so using timeInterval to solve the problem for now.
+                            var tid = setInterval(function () {
+                                if (doc.readyState !== 'complete') return;
+                                doc.body.appendChild(div);
+                                clearInterval(tid);
+                            }, 1000);
+                        }
+                    }
+                    else {
+                        w.onload = function () {
+                            var doc = w.document;
+                            doc.title = reportName;
+                            doc.body.appendChild(div);
+                        };
+                    }
+                    w.focus();
+                }
+                bodyTag.style.cursor = "auto";
+            };
+
+            // setting the values for the new report
+            var newFilterObj = initFilterObj();
+            newFilterObj.reportCode = reportCodeLinked;
+            var filter = {};
+            if (reportCodeLinked === "AWARD_DETAIL") {
+                reportName = "Award Detail";
+                var newFilter = initFilter();
+                newFilter.filterCode = "AwardNumber";
+                newFilter.filterName = "Grant Number:";
+                newFilter.filterType = "SearchAndAdd";
+                newFilter.sortOrder = 100003;
+                newFilter.id = 19;
+
+                var reportFilterItem = initReportFilterItem();
+                reportFilterItem.id = valueId;
+                reportFilterItem.value = value;
+
+                var selectedFilterItem = initReportFilterItem();
+                selectedFilterItem.id = valueId;
+                selectedFilterItem.value = value;
+
+                newFilter.reportFilterItems.push(reportFilterItem);
+                newFilter.selectedFilterItems.push(selectedFilterItem);
+                newFilterObj.filters.push(newFilter);
+
+                for (var i = 0, m = filterObj.filters.length; i < m; i++) {
+                    filter = filterObj.filters[i];
+
+                    if (filter.filterCode === "AcctStandard") {
+                        newFilterObj.filters.push(filter);
+                    } else if (filter.filterCode === "AwardType") {
+                        newFilterObj.filters.push(filter);
+                    } else if (filter.filterCode === "MonthQuarter") {
+                        newFilterObj.filters.push(filter);
+                    } else if (filter.filterCode === "ReportDateRange") {
+                        newFilterObj.filters.push(filter);
+                    } else if (filter.filterCode === "ReportType") {
+                        newFilterObj.filters.push(filter);
+                    }
+                }
+            }
+            var data = JSON.stringify(newFilterObj);
+            bodyTag.style.cursor = "wait";
+
+            xhr.send(data);
+        }
+
+        function initFilterObj() {
+            return {
+                isSummary: false,
+                isBirtReport: false,
+                isCustomBirt: false,
+                userLegacyReport: false,
+                includeCSV: false,
+                emailOnComplete: false,
+                reportCode: "",
+                filters: []
+            }
+        }
+
+        function initFilter() {
+            return {
+                id: 0,
+                filterType: "",
+                filterCode: "",
+                filterName: "",
+                sortOrder: 0,
+                isRange: false,
+                reportFilterItems: [],
+                selectedFilterItems: []
+            }
+        }
+
+        function initReportFilterItem() {
+            return {
+                id: 0,
+                value: 0,
+                isSelected: false
+            }
+        }
+    </script>
+
     <script type="text/javascript">
         var viewer = [];
         var xmlHttp;
@@ -40,21 +410,13 @@
         var is_ie5 = (navigator.appVersion.indexOf("MSIE 5.5") != -1) ? 1 : 0;
         var saveCount = 0;
         var path;
-        
-        window.onresize = function () { resize(); };
-        function resize() {
-            var be = document.getElementsByClassName("interactive-report")[0];
-            viewer.setSize(be.offsetWidth - 25, be.offsetHeigth - 100);
-        }
+
 
         var interactiveReport = (function () {
-
             var me = {};
             var alert = {};
-
+            me.reportData = null,
             me.retryCount = 0;
-
-            // from interactive call
             me.companyId;
             me.userId;
             me.dataSource;
@@ -67,7 +429,8 @@
             me.suid;
             me.token;
             me.saveInteractiveUrl;
-
+            me.computedColumnUrl;
+            me.deleteComputedColumnUrl;
             //construct this
             me.reportUserCode;
             me.reportUserCode;
@@ -75,6 +438,7 @@
             me.hashnumber;
 
             //save report params
+            me.interactiveDataId;
             me.reportTitle;
             me.reportUserCode;
             me.reportCategory;
@@ -83,49 +447,22 @@
             //
             me.fname;
             me.rname;
-            
-            function findReport() {
-                if (me.fname != null) {
-                    var homeFolder = me.fname;
-                    var rptName = me.rname;
-                    var explorer = new actuate.ReportExplorer();
-                    var resultDef = "Name|FileType|Version|VersionName|Description|Timestamp";
-                    explorer.setResultDef(resultDef.split("|"));
-                    var fSearch = new actuate.reportexplorer.FileSearch();
-                    var fCondition = new actuate.reportexplorer.FileCondition();
-                    fCondition.setField("Name");
-                    fCondition.setMatch(rptName);
-                    fSearch.setCondition(fCondition);
-                    explorer.setSearch(fSearch);
-                    explorer.registerEventHandler(actuate.reportexplorer.EventConstants.ON_EXCEPTION, onErr);
-                    explorer.getFolderItems(homeFolder, listReportDetails);
-                }
-            }
+            me.promise;
+            me.computedColumnCtrls;
 
-            function listReportDetails(folderItems, folder) {
-                if (folderItems == null) {
-                    if (saveCount < 2) {
-                        saveCount = saveCount + 1;
-                        viewer.saveReportDesign(path, findReport);
-                    } else {
-                        // pure JS
-                        me.clearAlerts();
-                        alert.type = "danger";
-                        alert.message = "There was an error in saving the custom report.  Please try saving again";
-                        me.addAlert(alert);
-                    }
-                } else {
-                    saveReportToDB();
-                }
-            }
+            function saveReportToDB(createNew) {
 
-            function saveReportToDB() {
+                CustomJQX.setDefaultState()
+                CustomJQX.getCustomSaveStateObj().defaultJqxState = {};
+
                 var customInteractiveReport = {
                     reportTitle: me.reportTitle,
                     userCode: me.reportUserCode,
                     reportCategory: me.reportCategory,
                     reportSubcategory: me.reportSubcategory,
-                    reportCode: me.reportCode
+                    reportCode: me.reportCode,
+                    interactiveJSON: JSON.stringify(CustomJQX.getCustomSaveStateObj()),
+                    IsCreateNew: createNew
                 };
 
                 var promise = new Promise(function (resolve, reject) {
@@ -148,12 +485,145 @@
                         alert.type = "success";
                         alert.message = "Custom report saved successfully";
                         me.addAlert(alert);
+                        //setTimeout(function () {
+                          //  me.clearAlerts();
+                        //}, 5000);
                     })
                     .catch(
-                    function(error) {
+                    function (error) {
                         me.clearAlerts();
                         alert.type = "danger";
                         alert.message = "There was an error in saving the custom report.  Please try saving again";
+                        me.addAlert(alert);
+                    });
+            }
+
+            function generateComputedColumn(defination, ctrls) {
+
+                me.computedColumnCtrls = ctrls;
+                defination.ReportCode = me.reportCode;
+                var promise = new Promise(function (resolve, reject) {
+                    var request = new XMLHttpRequest();
+                    request.open('POST', me.computedColumnUrl);
+                    request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
+                    request.setRequestHeader("Authorization", "Bearer " + me.token);
+                    request.onload = function () {
+                        resolve(request.response);
+                    };
+                    request.onerror = function () {
+                        reject(request.response);
+                    };
+                    request.send(JSON.stringify(defination));
+
+                    // me.clearAlerts();
+                    // alert.type = "info";
+                    // alert.message = "Generating computed column....please wait";
+                    // me.addAlert(alert);
+                });
+                promise.then(
+                    function (data) {
+                        var newCols = JSON.parse(data);
+                        if (newCols != null && newCols.Successful == true) {
+                            CustomJQX.updateDataSource(newCols, me.computedColumnCtrls);
+                            me.clearAlerts();
+                        }
+                        else {
+                            CustomJQX.updateDataSource('failed', me.computedColumnCtrls);
+                            me.clearAlerts();
+                            alert.type = "danger";
+                            alert.message = newCols.Errors[0];
+                            me.addAlert(alert);
+                        }
+                    })
+                    .catch(
+                    function (error) {
+                        me.clearAlerts();
+                        alert.type = "danger";
+                        alert.message = error;
+                        me.addAlert(alert);
+                    });
+            }
+
+            function validateexpression(defination) {
+
+                defination.ReportCode = me.reportCode;
+                var promise = new Promise(function (resolve, reject) {
+                    var request = new XMLHttpRequest();
+                    request.open('POST', me.formulaValidationUlr);
+                    request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
+                    request.setRequestHeader("Authorization", "Bearer " + me.token);
+                    request.onload = function () {
+                        resolve(request.response);
+                    };
+                    request.onerror = function () {
+                        reject(request.response);
+                    };
+                    request.send(JSON.stringify(defination));
+                });
+                promise.then(
+                    function (data) {
+                        $('.modalbox').hide();
+                        // CustomJQX.showhideLoader();
+                        if (data.toLowerCase().indexOf('true') > -1) {
+
+                            me.clearAlerts();
+                            alert.type = "success";
+                            alert.message = "Valid expression.";
+                            me.addAlert(alert);
+                          //  setTimeout(function () {
+                                //me.clearAlerts();
+                            //}, 5000);
+                        }
+                        else {
+                            me.clearAlerts();
+                            alert.type = "danger";
+                            alert.message = "Invalid expression.";
+                            me.addAlert(alert);
+                           // setTimeout(function () {
+                                //me.clearAlerts();
+                            //}, 5000);
+                        }
+                    })
+                    .catch(
+                    function (error) {
+                        $('.modalbox').hide();
+                        //  CustomJQX.showhideLoader();
+                        me.clearAlerts();
+                        alert.type = "danger";
+                        alert.message = error;
+                        me.addAlert(alert);
+                    });
+            }
+
+            function deleteComputedColumn(ctrl, defination) {
+
+                var sendbackctrl = ctrl;
+                defination.ReportCode = me.reportCode;
+                var promise = new Promise(function (resolve, reject) {
+                    var request = new XMLHttpRequest();
+                    request.open('POST', me.deleteComputedColumnUrl);
+                    request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
+                    request.setRequestHeader("Authorization", "Bearer " + me.token);
+                    request.onload = function () {
+                        resolve(request.response);
+                    };
+                    request.onerror = function () {
+                        reject(request.response);
+                    };
+                    request.send(JSON.stringify(defination));
+
+                });
+                promise.then(
+                    function (data) {
+                        var retStatus = JSON.parse(data);
+                        CustomJQX.callDeleteAction(sendbackctrl, retStatus, true);
+                    })
+                    .catch(
+                    function (error) {
+                        CustomJQX.callDeleteAction(sendbackctrl, 'failed', true);
+                        me.clearAlerts();
+                        alert.type = "danger";
+                        alert.message = error;
                         me.addAlert(alert);
                     });
             }
@@ -173,157 +643,89 @@
 
             me.clearAlerts = function () {
                 var container = document.getElementById('alertContainer');
-                container.innerHTML = "";
+                if (container != null)
+                    container.innerHTML = "";
             };
 
-            //<div ng-repeat="alert in ctrl.alerts" role="alert" class="ng-cloak">
-            //    <div class="alert alert-{{alert.type}}">
-            //        <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
-            //        <i class="fa fa-{{ctrl.alerts.getIconClass(alert.type)}}" aria-hidden="true"></i> {{alert.message}}
-            //    </div>
-            //</div>
-
-            me.initializeActuate = function () {
-                var myOptions = new actuate.viewer.UIOptions();
-                myOptions.enableLaunchViewer(true);
-                myOptions.enablePrint(true);
-                myOptions.enableSaveDesign(false);
-                myOptions.enableSaveDocument(false);
-                myOptions.enableParameterPage(false);
-                myOptions.enableTOC(false);
-                myOptions.enableHideShowItems(false);
-                myOptions.enableLinkToThisPage(false);
-                myOptions.enableLaunchViewer(false);
-                myOptions.enableToolbarHelp(false);
-                myOptions.enableToolBar(true);
-
-                // panel
-                var myPanel = new actuate.viewer.BrowserPanel();
-                var myUIConfig = new actuate.viewer.UIConfig();
-                myUIConfig.setContentPanel(myPanel);
-                viewer = new actuate.Viewer("actuate-container", myUIConfig);
-
-                // viewer config
-                viewer.setUIOptions(myOptions);
-                viewer.registerEventHandler(actuate.viewer.EventConstants.ON_EXCEPTION, onErr);
-                viewer.registerEventHandler(actuate.viewer.EventConstants.ON_SESSION_TIMEOUT, refreshLogin);
-
-                
-                if (me.isStandard) {
-                    viewer.setReportDesign("/" + me.dataSource + "/ReportCode.rptdesign;1");
-                    viewer.setParameters({
-                        "session": me.suid,
-                        'ReportCode': me.reportCode,
-                        'isStandard': true,
-                        'Environment': me.dataSource
-                    });
-                } else {
-                    viewer.setReportDesign(me.generateCustomRptPath());
-                    viewer.setParameters({
-                        "session": me.suid,
-                        'ReportCode': me.reportCode,
-                        'isStandard': false,
-                        'Environment': me.dataSource
-                    });
-                }
-
-                var be = document.getElementsByClassName("interactive-report")[0];
-                viewer.setSize(be.offsetWidth - 30, be.offsetHeigth - 100);
-                viewer.submit(function(v) {
-                    v.disableIV();
-                });                
-            };
-
-            me.generateCustomRptPath = function () {
-                var path = "/" + me.dataSource + "/EASI/" + me.companyId + "/" + me.reportCode + ".rptdesign";
-                console.log(me.dataSource);
-                return path;
-            };
+            me.logTimeStart = function () {
+                console.log('Start report intiization : ' + new Date().toLocaleString());
+            }
+            me.logTimeEnd = function () {
+                console.log('End report intiization : ' + new Date().toLocaleString());
+            }
 
             return {
-
-                generateCustomRptPath: function () {
-                    me.generateCustomRptPath();
+                logTimeStart: function () {
+                    return me.logTimeStart();
                 },
-
-                clearAlerts : function () {
+                logTimeEnd: function () {
+                    return me.logTimeEnd();
+                },
+                clearAlerts: function () {
                     me.clearAlerts();
                 },
+                construct: function (inObj, token, saveInteractiveUrl, customColumnUrl, deleteCustomColumnUrl, formulaValidationUrl, subCategories) {
 
-                construct: function (inObj, token, saveInteractiveUrl, subCategories) {
+                    try {
 
-                    me.companyId = inObj.companyId;
-                    me.userId = inObj.userId;
-                    me.reportTitle = inObj.reportTitle;
-                    me.dataSource = inObj.dataSource;
-                    me.reportCode = inObj.reportCode;
-                    me.encryptedSession = inObj.encryptedSession;
-                    me.actuateJsApi = inObj.actuateJsApi;
-                    me.actuateInitializeUrl = inObj.actuateInitializeUrl;
-                    me.roleId = inObj.roleId;
-                    me.isStandard = inObj.isStandard;
-                    me.suid = inObj.suid;
-                    console.log(me.reportTitle);
-                    // computed
-                    me.hashinputvar = me.companyId + me.userId + me.reportTitle + '\'' + String(Math.random());
-                    me.hashnumber = Math.abs(hashvalue(me.hashinputvar)) + Math.round(Math.random() * 1000);
-                    me.reportUserCode = "USER" + String(me.hashnumber);
-                    me.reportCategory = "USER DEFINED";
+                        me.companyId = inObj.Report.CompanyId;
+                        me.userId = inObj.Report.UserId;
+                        me.reportTitle = inObj.Report.Title;
+                        me.reportCode = inObj.Report.ReportCode;
+                        me.roleId = inObj.Report.Role;
+                        me.isStandard = inObj.Report.StandardReport;
+                        me.interactiveDataId = inObj.InteractiveJSONdataId;
+                        // computed
+                        me.hashinputvar = me.companyId + me.userId + me.reportTitle + '\'' + String(Math.random());
+                        me.hashnumber = Math.abs(hashvalue(me.hashinputvar)) + Math.round(Math.random() * 1000);
+                        me.reportUserCode = "USER" + String(me.hashnumber);
+                        me.reportCategory = "USER DEFINED";
 
-                    me.reportSubcategories = subCategories;
-                    me.token = token;
-                    me.saveInteractiveUrl = saveInteractiveUrl;
-                    //
-                    var controls = document.getElementById("soaControls");
-                    if (!(me.roleId == 22 || me.roleId == 201))
-                        controls.style.display = "none";                    
-                    if (me.isStandard) 
-                        document.getElementById('btnSaveAs').style.display = "none";
-                    
-                    // create select
-                    var selectElement = document.getElementById('reportSubcategory');
-                    for (var i = 0; i < subCategories.length; i++) {
-                        var option = document.createElement('option');
-                        option.value = subCategories[i].id; //or id
-                        option.text = subCategories[i].name;
-                        selectElement.appendChild(option);
+                        me.reportSubcategories = subCategories;
+                        me.token = token;
+                        me.saveInteractiveUrl = saveInteractiveUrl;
+                        me.computedColumnUrl = customColumnUrl;
+                        me.deleteComputedColumnUrl = deleteCustomColumnUrl;
+                        me.formulaValidationUlr = formulaValidationUrl;
+                        //
+
+                        var controls = document.getElementById("soaControls");
+                        if (!(me.roleId == 22 || me.roleId == 23 || me.roleId == 201))
+                            controls.style.display = "none";
+                        if (me.isStandard)
+                            document.getElementById('btnSaveAs').style.display = "none";
+                        // create select
+                        $('#rptFooter').removeClass('hidden');
+                        $('.modalbox').hide();
+
+                        var selectElement = document.getElementById('reportSubcategory');
+                        for (var i = 0; i < subCategories.length; i++) {
+                            var option = document.createElement('option');
+                            option.value = subCategories[i].id; //or id
+                            option.text = subCategories[i].name;
+                            selectElement.appendChild(option);
+                        }
+
+                        document.getElementById("reportUserCode").value = me.reportUserCode;
+                        document.getElementById("reportCategory").value = me.reportCategory;
+                        document.getElementById("reportTitle").value = me.reportTitle;
+                    }
+                    catch (e) {
+                        console.log(e);
+                        $('.modalbox').hide();
+                        $('#jqxWidget').remove();
+                        $('#errors').html('<h3 class="errorhandle">Something went wrong!! Please try again...</h3>');
                     }
 
-                    document.getElementById("reportUserCode").value = me.reportUserCode;
-                    document.getElementById("reportCategory").value = me.reportCategory;
-                    document.getElementById("reportTitle").value = me.reportTitle;
                 },
-
                 saveReport: function (createNew) {
-                    
+                    window.scrollTo(0, 0);
                     alert.type = "info";
                     alert.message = "Saving...";
                     me.addAlert(alert);
 
-                    if (!viewer.isInteractive()) {
-                        me.clearAlerts();
-                        alert.type = "danger";
-                        alert.message =
-                            "Interactivity is currently disabled. Please enable interactivity to save custom report.";
-                        me.addAlert(alert);
-                        return false;
-                    }
-
                     me.reportTitle = document.getElementById("reportTitle").value;
                     me.reportSubcategory = document.getElementById("reportSubcategory").value;
-                    //ACTUATE SAVE
-                    me.fname = "/" + me.dataSource + "/EASI/" + me.companyId + "/";
-                    me.rname = me.reportUserCode + ".rptdesign";
-                    path = me.fname + me.rname;
-
-                    if (!createNew) {
-                        viewer.saveReportDesign(me.generateCustomRptPath());
-                        me.clearAlerts();
-                        alert.type = "success";
-                        alert.message = "The report definition was saved.";
-                        me.addAlert(alert);
-                        return;
-                    }
 
                     if (me.reportTitle == null || me.reportTitle == "") {
                         me.clearAlerts();
@@ -332,31 +734,44 @@
                         me.addAlert(alert);
                         return false;
                     }
+                    saveReportToDB(createNew);
                     me.saveCount = me.saveCount + 1;
-                    viewer.saveReportDesign(path, findReport);
                 },
-                
                 init: function () {
-                    if (me.retryCount === 1000) {
-                        me.runned = false;
-                        return;
-                    }
-
-                    me.runned = true;
+                    me.reportData = rptDefination;
+                    me.clearAlerts();
+                    me.logTimeStart();
 
                     try {
-                        actuate.load('viewer');
-                    } catch (err) {
-                        me.retryCount += 1;
-                        return me.init();
+                        if (rptDefination.ReportData == null || rptDefination.ReportData == undefined) {
+                            $('.modalbox').hide();
+                            $('#jqxWidget').remove();
+                            $('#rptFooter').remove();
+                            $('img').remove();
+                            $('#errors').html('<h3 class="errorhandle">This report has no data.</h3>');
+                        }
+                        else
+                            CustomJQX.initReport({ data: rptDefination });
                     }
-                    actuate.load('reportexplorer');
-                    actuate.initialize(me.actuateInitializeUrl,
-                        null,
-                        me.dataSource,
-                        me.encryptedSession,
-                        me.initializeActuate);
+                    catch (e) {
+                        $('.modalbox').hide();
+                        $('#jqxWidget').remove();
+                        $('img').remove();
+                        $('#errors').html('<h3 class="errorhandle">Something went wrong!! Please try again...</h3>');
+                    }
+
+                    me.logTimeEnd();
+                },
+                generateComputedColumn: function (def,ctrls) {
+                    generateComputedColumn(def, ctrls);
+                },
+                validateExpression: function (def) {
+                    validateexpression(def);
+                },
+                deleteComputedColumn: function (ctrl, def) {
+                    deleteComputedColumn(ctrl, def);
                 }
+
             };
 
 
@@ -393,8 +808,8 @@
             }
 
             ///////////////////////////////////////////////////////////////////////////////////////
-            
-         
+
+
 
             function saveCustomReportAgain() {
                 if (!viewer.isInteractive()) {
@@ -467,72 +882,10 @@
                 return objXmlHttp;
             }
 
-
         })();
+
+        // interactiveReport.checkReportAvailability();
+
     </script>
-</head>
-<body>
-    <div class="interactive-report" id="interactive-modal">
-        <div class="modal-body">
-            <div id="errors" >
-                    <div class="row">
-                        <div id="alertContainer" class="col-sm-10 col-sm-offset-1 top-buffer">
-                           
-                        </div>
-                    </div>
-                </div>
-            <div id="actuate-container" style="border-width: 1px; border-style: solid;"></div>
-
-        </div>
-
-        <div class="modal-footer">
-            <div class="hidden">
-                <input type="hidden" id="hdnUserId" value="" />
-                <input type="hidden" id="hdnCompanyId" value="" />
-                @*<input type="hidden" id="hdnEnv" value="{{ctrl.env}}" />
-                    <input type="hidden" id="fname" value="{{ctrl.fname}}" />
-                    <input type="hidden" id="rname" value="{{ctrl.rname}}" />
-                    <input type="hidden" id="hdnError" value="{{ctrl.error}}" />*@
-            </div>
-            @*Model.Report.Role != 22 && Model.Report.Role != 201*@
-            <div class="top" id="soaControls">
-                <div class="row">
-                    <div class="col-sm-3">
-                        <div class="form form-group text-left">
-                            <label for="reportUserCode">Report Code</label>
-                            <input type="text" class="form-control" id="reportUserCode" disabled value="" />
-                        </div>
-                    </div>
-                    <div class="col-sm-3">
-                        <div class="form form-group text-left">
-                            <label for="reportTitle">Report Title</label>
-                            <input id="reportTitle" type="text" class="form-control" value="" />
-                        </div>
-                    </div>
-                    <div class="col-sm-3">
-                        <div class="form form-group text-left">
-                            <label for="reportCategory">Category</label>
-                            <input id="reportCategory" type="text" class="form-control" disabled value="" />
-                        </div>
-                    </div>
-                    <div class="col-sm-3">
-                        <div class="form form-group text-left">
-                            <label for="reportSubcategory">Report Subcategory</label>
-                            <select name="reportSubCategory" class="form-control" id="reportSubcategory">
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-offset-8 col-sm-4">
-                        <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">Save</button>
-                        <span>&nbsp;&nbsp;</span>
-                        <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">Save as new</button>
-                    </div>
-                </div>
-            </div>
-            
-        </div>
-    </div>
 </body>
 </html>

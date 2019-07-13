@@ -119,7 +119,7 @@ namespace EM.Tests.UI.Admin.Transactions.Taxes
                     });
                     Assert.That(bankingModel.Awards.Select(x => x.AwardNumber), Does.Contain(award.AwardNumber), "Award is not available for Performance Banking");
                     bankingModel.Awards = bankingModel.Awards.Where(x => x.AwardNumber == award.AwardNumber).ToList();
-                    ApiClient.ProcessPerformanceEvents(bankingModel, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, 100).CheckSuccess();
+                    ApiClient.ProcessPerformanceEvents(bankingModel, PerformanceEventType.PerformanceBanking, 100).CheckSuccess();
                 }
 
                 log.Debug("Processing VestWithRelease event...");
@@ -134,7 +134,7 @@ namespace EM.Tests.UI.Admin.Transactions.Taxes
                 });
                 Assert.That(model.Awards.Select(x => x.AwardNumber), Does.Contain(award.AwardNumber), "Award is not available for Vest With Release");
                 model.Awards = model.Awards.Where(x => x.AwardNumber == award.AwardNumber).ToList();
-                ApiClient.ProcessPerformanceEvents(model, award.AwardType.IsBankingModel() ? PerformanceAwardType.Banking : PerformanceAwardType.Multiplier, PerformanceEventType.VestWithRelease, 100).CheckSuccess();
+                ApiClient.ProcessPerformanceEvents(model, PerformanceEventType.VestWithRelease, 100).CheckSuccess();
 
                 var filter = new Dictionary<string, List<string>>()
                 {
@@ -172,7 +172,7 @@ namespace EM.Tests.UI.Admin.Transactions.Taxes
                 });
                 Assert.That(model.Awards.Select(x => x.AwardNumber), Does.Contain(award.AwardNumber), "Award is not available for Performance Banking");
                 model.Awards = model.Awards.Where(x => x.AwardNumber == award.AwardNumber).ToList();
-                ApiClient.ProcessPerformanceEvents(model, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, 100).CheckSuccess();
+                ApiClient.ProcessPerformanceEvents(model, PerformanceEventType.PerformanceBanking, 100).CheckSuccess();
 
                 log.Debug("Processing PerformanceNqVesting...");
                 var nqVestingModel = ApiClient.GetPerformanceAwards(new ProcessPerfAwardFilters()
@@ -184,7 +184,7 @@ namespace EM.Tests.UI.Admin.Transactions.Taxes
                 });
                 Assert.That(nqVestingModel.Awards.Select(x => x.AwardNumber), Does.Contain(award.AwardNumber), "Award is not available for Performance NQ Vesting");
                 nqVestingModel.Awards = nqVestingModel.Awards.Where(x => x.AwardNumber == award.AwardNumber).ToList();
-                ApiClient.ProcessPerformanceEvents(model, PerformanceAwardType.Banking, PerformanceEventType.PerformanceNqVesting, 0).CheckSuccess();
+                ApiClient.ProcessPerformanceEvents(model, PerformanceEventType.PerformanceNqVesting, 0).CheckSuccess();
             }
 
             // CSAR, CSAR, ISO, NQSO
@@ -215,7 +215,7 @@ namespace EM.Tests.UI.Admin.Transactions.Taxes
 
             var taxItems = details.TaxItems.Where(x => apiTaxItems.Any(y => y.Name == x.Item));
             Assert.That(taxItems, Has.Exactly(taxItemsNumber).Items);
-            Assert.That(details.TaxItems.Sum(x => x.CostAsDecimal), Is.EqualTo(details.TotalTaxesDueAsDecimal).Within(taxItemsNumber));
+            Assert.That(details.TaxItems.Sum(x => x.CostAsDecimal), Is.EqualTo(details.TotalTaxesDueAsDecimal).Within(0.01));
 
             foreach (var apiTaxItem in apiTaxItems)
             {

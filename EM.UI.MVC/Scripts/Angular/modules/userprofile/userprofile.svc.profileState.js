@@ -46,7 +46,6 @@
         me.enablePendo = true;
         me.enableSeedCapital = false;
         me.enableTotango = false;
-        me.enablePGV = false;
         me.sharePrecision = 0;
 
         me.clear = function() {
@@ -91,7 +90,6 @@
             me.enablePendo = true;
             me.enableSeedCapital = false;
             me.enableTotango = false;
-            me.enablePGV = false;
             me.sharePrecision = 0;
         }
 
@@ -161,7 +159,6 @@
                     me.enablePendo = result.enablePendo;
                     me.enableSeedCapital = result.enableSeedCapital;
                     me.enableTotango = result.enableTotango;
-                    me.enablePGV = result.company.enablePGV;
                     me.sharePrecision = result.sharePrecision;
                     if (result.company.companyAddress) {
                         me.companyCity = result.company.companyAddress.city;
@@ -225,7 +222,6 @@
             me.enablePendo = me.storage["enablePendo"];
             me.enableSeedCapital = me.storage["enableSeedCapital"];
             me.enableTotango = me.storage["enableTotango"];
-            me.enablePGV = me.storage["enablePGV"];
             me.sharePrecision = me.storage["sharePrecision"];
         }
 
@@ -274,7 +270,6 @@
             me.storage["enablePendo"] = me.enablePendo;
             me.storage["enableSeedCapital"] = me.enableSeedCapital;
             me.storage["enableTotango"] = me.enableTotango;
-            me.storage["enablePGV"] = me.enablePGV;
             me.storage["sharePrecision"] = me.sharePrecision;
         }
 

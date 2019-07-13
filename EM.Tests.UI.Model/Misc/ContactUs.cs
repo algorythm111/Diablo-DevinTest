@@ -7,19 +7,22 @@ namespace EM.Tests.UI.Model.Misc
 {
     public class ContactUs : BaseEmPage<ContactUs>
     {
-        private const string PATH = "/contact-us/";
+        private const string PATH = "/company/contact-us/";
 
         #region Elements
 #pragma warning disable 649
 
-        [FindsBy(How = How.CssSelector, Using = ".main > .hero h1")]
-        private IWebElement h1;
+        [FindsBy(How = How.CssSelector, Using = ".tab-frame > h4")]
+        private IWebElement h4;
 
-        [FindsBy(How = How.CssSelector, Using = ".contact_frm .hs-form-iframe")]
-        private IWebElement contactFormFrame;
+        [FindsBy(How = How.CssSelector, Using = ".wp-image-6844")]
+        private IWebElement wpImage;
 
-        [FindsBy(How = How.CssSelector, Using = ".site-main .page .entry-content")]
-        private IWebElement entryContent;
+        [FindsBy(How = How.Name, Using = "First Name")]
+        private IWebElement firstName;
+
+        [FindsBy(How = How.CssSelector, Using = ".ao-submit-block button")]
+        private IWebElement submit;
 
 #pragma warning restore 649
         #endregion
@@ -32,8 +35,10 @@ namespace EM.Tests.UI.Model.Misc
         protected override bool EvaluateLoadedStatus()
         {
             PathEqual(PATH);
-            ElementDisplayed(h1);
-            ElementDisplayed(entryContent);
+            //ElementDisplayed(submit);
+            //ElementDisplayed(firstName);
+            ElementDisplayed(h4);
+            ElementDisplayed(wpImage);
 
             return true;
         }
@@ -43,6 +48,7 @@ namespace EM.Tests.UI.Model.Misc
             // no-op
         }
 
-        public bool ContactFormDisplayed => contactFormFrame.IsDisplayed();
+        public bool FirstNameDisplayed => firstName.IsDisplayed();
+        public bool SubmitDisplayed => submit.IsDisplayed();
     }
 }

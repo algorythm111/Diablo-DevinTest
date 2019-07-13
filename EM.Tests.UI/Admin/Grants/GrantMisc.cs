@@ -68,7 +68,7 @@ namespace EM.Tests.UI.Admin.Grants
                 GrantTypes = new List<AwardType>() { award.AwardType }
             });
             model.Awards = model.Awards.Where(x => x.AwardNumber == award.AwardNumber).ToList();
-            ApiClient.ProcessPerformanceEvents(model, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, 100).CheckSuccess();
+            ApiClient.ProcessPerformanceEvents(model, PerformanceEventType.PerformanceBanking, 100).CheckSuccess();
 
             var nqVestingModel = ApiClient.GetPerformanceAwards(new ProcessPerfAwardFilters()
             {
@@ -78,7 +78,7 @@ namespace EM.Tests.UI.Admin.Grants
                 VestEndDate = DateTime.Today.AddYears(50),
             });
             nqVestingModel.Awards = nqVestingModel.Awards.Where(x => x.AwardNumber == award.AwardNumber).ToList();
-            ApiClient.ProcessPerformanceEvents(model, PerformanceAwardType.Banking, PerformanceEventType.PerformanceNqVesting, 0).CheckSuccess();
+            ApiClient.ProcessPerformanceEvents(model, PerformanceEventType.PerformanceNqVesting, 0).CheckSuccess();
 
             var grantDetailsProfile = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage);
             grantDetailsProfile.Load();

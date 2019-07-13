@@ -997,9 +997,51 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
                 .ToDictionary(x => x.k, x => x.v);
         }
 
-        public IList<T> GetRows<T>(Func<IEnumerable<string>, IWebElement, T> rowCreator)
+        public T GetRow<T>(int index)
+            where T : new()
         {
-            return Enumerable.Range(0, Count).Select(i => rowCreator(Headers, GetRowElement(i))).ToList();
+            var elements = GetRowCellContentElements(index).ToArray();
+
+            T row = new T();
+
+            for (int cellIndex = 0; cellIndex < elements.Count(); ++cellIndex)
+            {
+                var header = Headers[cellIndex];
+                var gridFieldProperty = row.GetType().GetProperties().FirstOrDefault(
+                    p => p.GetCustomAttributes(typeof(GridFieldAttribute), false).Any(a => ((GridFieldAttribute)a).DisplayName == header));
+                if (gridFieldProperty == null)
+                {
+                    var name = Regex.Replace(header, @"\(.*\)", " ");
+                    name = name.Replace("%", " Percent ");
+                    name = Regex.Replace(name, @"(\W|_)+", " ");
+                    name = string.Join("", name.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(w => (w.Substring(0, 1).ToUpper() + w.Substring(1).ToLower()).Trim()).Where(s => !string.IsNullOrEmpty(s)));
+                    gridFieldProperty = row.GetType().GetProperties().FirstOrDefault(
+                        p => p.Name == name
+                        && p.GetCustomAttributes(typeof(GridFieldAttribute), false).Any(a => ((GridFieldAttribute)a).DisplayName == null));
+                }
+                if (gridFieldProperty != null)
+                {
+                    var value = GetTextContents(elements[cellIndex]);
+                    if (typeof(string).IsAssignableFrom(gridFieldProperty.PropertyType))
+                        gridFieldProperty.SetValue(row, value);
+                    else if (typeof(decimal?).IsAssignableFrom(gridFieldProperty.PropertyType))
+                        gridFieldProperty.SetValue(row, string.IsNullOrEmpty(value) ? (decimal?)null : decimal.Parse(value, NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands));
+                    else if (typeof(DateTime?).IsAssignableFrom(gridFieldProperty.PropertyType))
+                        gridFieldProperty.SetValue(row, string.IsNullOrEmpty(value) ? (DateTime?)null : DiabloHelper.ParseDate(value));
+                    else if (typeof(bool?).IsAssignableFrom(gridFieldProperty.PropertyType))
+                    {
+                        var checkbox = elements[cellIndex].FindElements(By.CssSelector(".checkbox input")).FirstOrDefault();
+                        gridFieldProperty.SetValue(row, checkbox?.Selected);
+                    }
+                }
+            }
+            return row;
+        }
+
+        public IList<T> GetRows<T>()
+            where T : new()
+        {
+            return Enumerable.Range(0, Count).Select(i => GetRow<T>(i)).ToList();
         }
 
         public string GetEditableGridCellValue(int rowIndex, string columnName)
@@ -1132,7 +1174,22 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
 
         private List<string> GetTextContents(IEnumerable<IWebElement> elements)
         {
-            return elements.Select(e => e.GetNodeTextWithSpans()).ToList();
+            return elements.Select(GetTextContents).ToList();
+        }
+
+        private string GetTextContents(IWebElement element)
+        {
+            // return element.GetAttribute("textContent").Trim();
+            var nodeText = element.GetNodeText().Trim();
+            if (nodeText != "")
+            {
+                return nodeText;
+            }
+            else
+            {
+                var childSpans = element.FindElements(By.TagName("span"));
+                return string.Join("", childSpans.Select(e => e.GetNodeText())).Trim();
+            }
         }
 
         public DataTable GetData()
@@ -1371,65 +1428,6 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             }
 
             log.Debug(string.Join(Environment.NewLine, rowStrings));
-        }
-
-        public class UiGridRow : BaseEmComponent<UiGridRow>
-        {
-            //private UiGrid uiGrid;
-            //private int rowIndex;
-            private string[] headers;
-
-            protected UiGridRow(/*UiGrid uiGrid,*/ IEnumerable<string> headers, /*int rowIndex,*/ IWebElement element)
-                : base(element)
-            {
-                //this.uiGrid = uiGrid;
-                //this.rowIndex = rowIndex;
-                this.headers = headers.ToArray();
-
-                InitGridFieldProperties();
-            }
-
-            public void ClickRow()
-            {
-                ((IWebElement)context).ClickOnceReady();
-            }
-
-            private void InitGridFieldProperties()
-            {
-                var elements = context.FindElements(By.XPath($".//*[contains(@class, 'ui-grid-cell-contents') or @uib-popover]"));
-
-                for (int cellIndex = 0; cellIndex < elements.Count(); ++cellIndex)
-                {
-                    var header = headers[cellIndex];
-                    var gridFieldProperty = GetType().GetProperties().FirstOrDefault(
-                        p => p.GetCustomAttributes(typeof(GridFieldAttribute), false).Any(a => ((GridFieldAttribute)a).DisplayName == header));
-                    if (gridFieldProperty == null)
-                    {
-                        var name = Regex.Replace(header, @"\(.*\)", " ");
-                        name = name.Replace("%", " Percent ");
-                        name = Regex.Replace(name, @"(\W|_)+", " ");
-                        name = string.Join("", name.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(w => (w.Substring(0, 1).ToUpper() + w.Substring(1).ToLower()).Trim()).Where(s => !string.IsNullOrEmpty(s)));
-                        gridFieldProperty = GetType().GetProperties().FirstOrDefault(
-                            p => p.Name == name
-                            && p.GetCustomAttributes(typeof(GridFieldAttribute), false).Any(a => ((GridFieldAttribute)a).DisplayName == null));
-                    }
-                    if (gridFieldProperty != null)
-                    {
-                        var value = elements[cellIndex].GetNodeTextWithSpans();
-                        if (typeof(string).IsAssignableFrom(gridFieldProperty.PropertyType))
-                            gridFieldProperty.SetValue(this, value);
-                        else if (typeof(decimal?).IsAssignableFrom(gridFieldProperty.PropertyType))
-                            gridFieldProperty.SetValue(this, string.IsNullOrEmpty(value) ? (decimal?)null : decimal.Parse(value, NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands));
-                        else if (typeof(DateTime?).IsAssignableFrom(gridFieldProperty.PropertyType))
-                            gridFieldProperty.SetValue(this, string.IsNullOrEmpty(value) ? (DateTime?)null : DiabloHelper.ParseDate(value));
-                        else if (typeof(bool?).IsAssignableFrom(gridFieldProperty.PropertyType))
-                        {
-                            var checkbox = elements[cellIndex].FindElements(By.CssSelector(".checkbox input")).FirstOrDefault();
-                            gridFieldProperty.SetValue(this, checkbox?.Selected);
-                        }
-                    }
-                }
-            }
         }
     }
 }

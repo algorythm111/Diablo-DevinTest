@@ -96,6 +96,7 @@ SessionProfile service: used to manage the requirements between the controller a
         }
 
         me.initCompanyLists = function () {
+            debugger
             me.spinner.company.active = true;
             var coPrms = profileGatewaySvc.getCompaniesPromise(me.roleChoice);
             coPrms.then(function (coList) {

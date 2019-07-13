@@ -13,7 +13,6 @@ using EM.Tests.Core;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using Assert = NUnit.Framework.Assert;
-using EM.BusinessLogic.Awards.Enums;
 
 namespace EM.Tests.UI.Admin.Transactions
 {
@@ -56,8 +55,8 @@ namespace EM.Tests.UI.Admin.Transactions
 
             var filter = TransactionFactory.GetProcessPerfAwardFilters(award, PerformanceEventType.PerformanceBanking, 100);
             var model = ApiClient.GetPerformanceAwards(filter);
-            ApiClient.ProcessPerformanceEvents(model, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, 100).CheckSuccess();
-            ApiClient.ProcessPerformanceEvents(model, PerformanceAwardType.Banking, PerformanceEventType.PerformanceNqVesting, 0).CheckSuccess();
+            ApiClient.ProcessPerformanceEvents(model, PerformanceEventType.PerformanceBanking, 100).CheckSuccess();
+            ApiClient.ProcessPerformanceEvents(model, PerformanceEventType.PerformanceNqVesting, 0).CheckSuccess();
         }
 
         [SetUp]

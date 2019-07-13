@@ -53,21 +53,7 @@
             if (me.currentState.includes("Grantees")) {
                 $state.go("Details");
             } else if (me.currentState.includes("Details")) {
-                // if from was invalid and we never got market price, get it here before moving on
-                if (!me.grantService.grant.marketPriceAtAward) {
-                    var marketPricePromise = grantService
-                        .getMarketPrice(me.grantService.grant.grantDate,
-                            me.grantService.grant.planId,
-                            me.grantService.grant.awardType);
-                    marketPricePromise.then(function(result) {
-                        me.grantService.grant.marketPriceAtAward = result.value;
-                    });
-                    marketPricePromise.finally(function () {
-                        me.persistAward(false);
-                    });
-                } else {
-                    me.persistAward(false);
-                }
+                me.persistAward(false);
             }
         }
 
@@ -834,17 +820,14 @@
                                 alert.message = 'Unable to process the selected records.';
                             }
 
-                            // update grant price for 10% owner and validation message
                             var grantprices = me.grantService.propToArray(result.grantPrices);
 
-                            newGrants.forEach(function(newGrant) {
-                                if (newGrant.equityHolder.equityHolderCompanyInfo.isOver10PercentOwner) {
-                                    grantprices.forEach(function(grantPrice) {
-                                        if (newGrant.equityHolder.id == grantPrice.id) {
-                                            newGrant.grantPrice = grantPrice.value;
-                                            newGrant.validationMessage = "ISO grant price has been adjusted for 10% owner.";
-                                        }
-                                    });
+                            grantprices.forEach(function (grantPrice) {
+                                var g = _.findWhere(newGrants, function (item) {
+                                    return item.equityHolder.id === Number(grantPrice.id);
+                                });
+                                if (g) {
+                                    g.grantPrice = grantPrice.value;
                                 }
                             });
 
@@ -853,6 +836,7 @@
                     } else {
                         openGrantConfirmModal(newGrantDTO, newGrants, selectedPlan, selectedTemplate);
                     }
+
                 } else {
                     me.valService.validationContext.persistTabErrors = true;
                     alert.type = "danger";

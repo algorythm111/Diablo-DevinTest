@@ -28,19 +28,23 @@
         }
 
         me.asOfDateBuffer = new Date();
-        
-        me.loadMarketPrice = function () {
+
+        me.loadedMarketPrice = function () {
+
             var planField = $scope.newGrantDetailsForm.stockIncentivePlan;
             var grantDateField = $scope.newGrantDetailsForm.grantDate;
             if (planField.$valid && grantDateField.$valid) {
-                    me.loadingMarketPrice = true;
-                    var marketPricePromise = grantService
-                        .getMarketPrice(me.grantService.grant.grantDate, me.grantService.grant.planId, me.grantService.grant.awardType);
-                    marketPricePromise.then(function (result) {
-                        me.grantService.grant.marketPriceAtAward = result.value;
-                        me.grantService.grant.grantPrice = result.value;
-                    });
-                marketPricePromise.finally(function () {
+
+                me.loadingMarketPrice = true;
+                var marketPricePromise = grantService
+                    .getMarketPrice(me.grantService.grant.grantDate, me.grantService.grant.planId, me.grantService.grant.awardType);
+                marketPricePromise.then(function (result) {
+                    
+                    me.grantService.grant.grantPrice = result.value;
+                    me.grantService.grant.marketPriceAtAward = result.value;
+
+                });
+                marketPricePromise.finally(function() {
                     me.loadingMarketPrice = false;
                 });
             } else {

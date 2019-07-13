@@ -55,7 +55,7 @@ namespace EM.Tests.UI.Admin.Grants
             basic.EnterSharesGranted(1);
 
             if (awardType.IsOptionGrant())
-                basic.EnterGrantPrice(101);
+                basic.EnterGrantPrice(1);
             else
                 basic.EnterMarketPrice(1);
 

@@ -66,11 +66,6 @@ namespace EM.Entities.Lookups.Configurations
             .HasForeignKey(e => e.SECURITYHOLDERCATEGORYID);
 
 
-            HasMany(e => e.BS__EMS_SECURITY_ISSUE2)
-            .WithOptional(e => e.CERTIFICATELOCATION)
-            .HasForeignKey(e => e.CERTIFICATELOCATIONLOOKUPID);
-
-
             HasMany(e => e.BS__EMS_WARRANT)
             .WithOptional(e => e.BS__LOOKUP_VALUE)
             .HasForeignKey(e => e.SECURITYHOLDERCATEGORYID);

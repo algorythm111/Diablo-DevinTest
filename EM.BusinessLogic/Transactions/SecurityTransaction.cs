@@ -26,8 +26,6 @@ namespace EM.BusinessLogic.Transactions
         public decimal SharesFromTreasury { get; set; }
         public decimal TreasuryStockCostBasis { get; set; }
         public string Comment { get; set; }
-        public int? CertificateLocationLookupId { get; set; }
-        public string CertificateLocation { get; set; }
         public IssueStatus IssueStatus { get; set; }
         public IssueType IssueType { get; set; }
         public decimal? CertificateNumber { get; set; }

@@ -1,5 +1,9 @@
-﻿using EM.BusinessLogic.ESPP.Enums;
-using System;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using EM.BusinessLogic.ESPP.Enums;
 
 namespace EM.Entities.Helpers
 {
@@ -419,97 +423,7 @@ namespace EM.Entities.Helpers
             if (code == "S") return ESPPFilterType.Standard;
             if (code == "I") return ESPPFilterType.TypeOne;
             if (code == "II") return ESPPFilterType.TypeTwo;
-            throw new ArgumentException("Cannot translate code to ESPPFilterType enum.");
-        }
-
-        //espp_plan.applymidcyclechangeto
-        public string TranslateESPPApplyMidCycleChangeTo(ESPPApplyMidCycleChangeTo code)
-        {
-            if (code == ESPPApplyMidCycleChangeTo.OfferingPeriod) return "O";
-            if (code == ESPPApplyMidCycleChangeTo.PurchasePeriod) return "P";
-            throw new ArgumentException("Cannot translate ESPPApplyMidCycleChangeTo enum to code.");
-        }
-        public ESPPApplyMidCycleChangeTo TranslateESPPApplyMidCycleChangeTo(string code)
-        {
-            if (!string.IsNullOrWhiteSpace(code))
-            {
-                code = code.Trim().ToUpper();
-                if (code == "O") return ESPPApplyMidCycleChangeTo.OfferingPeriod;
-                if (code == "P") return ESPPApplyMidCycleChangeTo.PurchasePeriod;
-            }
-            throw new ArgumentException("Cannot translate code to ESPPApplyMidCycleChangeTo enum.");
-        }
-
-        //espp_plan.calendarfiscalyear
-        public string TranslateESPPCalendarFiscalYear(ESPPCalendarFiscalYear code)
-        {
-            if (code == ESPPCalendarFiscalYear.CalendarYear) return "C";
-            if (code == ESPPCalendarFiscalYear.FiscalPeriod) return "F";
-            throw new ArgumentException("Cannot translate ESPPCalendarFiscalYear enum to code.");
-        }
-        public ESPPCalendarFiscalYear TranslateESPPCalendarFiscalYear(string code)
-        {
-            if (!string.IsNullOrWhiteSpace(code))
-            {
-                code = code.Trim().ToUpper();
-                if (code == "C") return ESPPCalendarFiscalYear.CalendarYear;
-                if (code == "F") return ESPPCalendarFiscalYear.FiscalPeriod;
-            }
-            throw new ArgumentException("Cannot translate code to ESPPCalendarFiscalYear enum.");
-        }
-
-        //espp_plan.rollforwardon
-        public string TranslateESPPRollForwardOn(ESPPRollForwardOn code)
-        {
-            if (code == ESPPRollForwardOn.EnrollmentPeriod) return "E";
-            if (code == ESPPRollForwardOn.Purchase) return "P";
-            throw new ArgumentException("Cannot translate ESPPRollForwardOn enum to code.");
-        }
-        public ESPPRollForwardOn TranslateESPPRollForwardOn(string code)
-        {
-            if (!string.IsNullOrWhiteSpace(code))
-            {
-                code = code.Trim().ToUpper();
-                if (code == "E") return ESPPRollForwardOn.EnrollmentPeriod;
-                if (code == "P") return ESPPRollForwardOn.Purchase;
-            }
-            throw new ArgumentException("Cannot translate code to ESPPRollForwardOn enum.");
-        }
-
-        //espp_plan.offeringunits
-        public string TranslateESPPOfferingUnits(ESPPOfferingUnits code)
-        {
-            if (code == ESPPOfferingUnits.Day) return "D";
-            if (code == ESPPOfferingUnits.Month) return "M";
-            throw new ArgumentException("Cannot translate ESPPOfferingUnits enum to code.");
-        }
-        public ESPPOfferingUnits TranslateESPPOfferingUnits(string code)
-        {
-            if (!string.IsNullOrWhiteSpace(code))
-            {
-                code = code.Trim().ToUpper();
-                if (code == "D") return ESPPOfferingUnits.Day;
-                if (code == "M") return ESPPOfferingUnits.Month;
-            }
-            throw new ArgumentException("Cannot translate code to ESPPOfferingUnits enum.");
-        }
-
-        //espp_payroll_election.electiontype & espp_payroll_election_history.electiontype
-        public string TranslateESPPPayrollElectionType(ESPPPayrollElectionType code)
-        {
-            if (code == ESPPPayrollElectionType.EnrollmentPeriodChange) return "E";
-            if (code == ESPPPayrollElectionType.MidcycleChange) return "M";
-            throw new ArgumentException("Cannot translate ESPPPayrollElectionType enum to code.");
-        }
-        public ESPPPayrollElectionType TranslateESPPPayrollElectionType(string code)
-        {
-            if (!string.IsNullOrWhiteSpace(code))
-            {
-                code = code.Trim().ToUpper();
-                if (code == "E") return ESPPPayrollElectionType.EnrollmentPeriodChange;
-                if (code == "M") return ESPPPayrollElectionType.MidcycleChange;
-            }
-            throw new ArgumentException("Cannot translate code to ESPPPayrollElectionType enum.");
+            throw new ArgumentException("Cannot translate  code to ESPPFilterType enum.");
         }
     }
 }

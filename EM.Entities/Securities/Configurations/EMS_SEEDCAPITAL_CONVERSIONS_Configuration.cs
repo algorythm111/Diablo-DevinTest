@@ -54,7 +54,6 @@ namespace EM.Entities.Securities.Configurations
             Property(c => c.TotalConversionAmount).HasColumnName("TOTALCONVERSIONAMOUNT").IsRequired();
             Property(c => c.TotalSharesConverted).HasColumnName("TOTALSHARESCONVERTED").IsRequired();
             Property(c => c.ConversionInterestOverridden).HasColumnName("CONVERSIONINTERESTOVERRIDDEN").IsUnicode().IsRequired();
-            Property(c => c.RecordImported).HasColumnName("RECORDIMPORTED").IsUnicode().IsRequired().HasMaxLength(1);
 
             // Navigation properties
             HasRequired(c => c.Company).WithMany().HasForeignKey(c => c.CompanyId);

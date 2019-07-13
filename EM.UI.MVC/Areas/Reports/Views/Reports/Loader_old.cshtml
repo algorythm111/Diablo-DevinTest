@@ -1,0 +1,532 @@
+﻿
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10" />
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+    <title>Loader</title>
+    <style>
+        .btn-primary {
+            color: #fff;
+            background-color: #FF7130;
+            border-color: #ff6017;
+            text-transform:uppercase;
+        }
+        .btn-primary:hover, .btn-primary:active {
+            color: #fff;
+            background-color: #fc4f00;
+            border-color: #d84400;
+            text-transform:uppercase;
+        }
+        .actuate-window {
+            width: auto !important;
+            height:auto !important;
+        }
+        .actuate-window-body {
+            width: auto !important;
+            height:auto !important;
+        }
+        
+
+    </style>
+   <script type="text/javascript" language="javascript" src="@Html.Raw(ViewBag.ActuateJsApiUrl)"></script>
+    <script type="text/javascript">
+        var viewer = [];
+        var xmlHttp;
+        var requestURL = window.location.href;
+        var is_ie = (navigator.userAgent.indexOf("MSIE") >= 0) ? 1 : 0;
+        var is_ie5 = (navigator.appVersion.indexOf("MSIE 5.5") != -1) ? 1 : 0;
+        var saveCount = 0;
+        var path;
+        
+        window.onresize = function () { resize(); };
+        function resize() {
+            var be = document.getElementsByClassName("interactive-report")[0];
+            viewer.setSize(be.offsetWidth - 25, be.offsetHeigth - 100);
+        }
+
+        var interactiveReport = (function () {
+            var me = {};
+            var alert = {};
+
+            me.retryCount = 0;
+
+            // from interactive call
+            me.companyId;
+            me.userId;
+            me.dataSource;
+            me.encryptedSession;
+            me.reportCode;
+            me.actuateJsApi;
+            me.actuateInitializeUrl;
+            me.roleId;
+            me.isStandard;
+            me.suid;
+            me.token;
+            me.saveInteractiveUrl;
+
+            //construct this
+            me.reportUserCode;
+            me.reportUserCode;
+            me.hashinputvar;
+            me.hashnumber;
+
+            //save report params
+            me.reportTitle;
+            me.reportUserCode;
+            me.reportCategory;
+            me.reportSubcategory;
+
+            //
+            me.fname;
+            me.rname;
+            
+            function findReport() {
+                if (me.fname != null) {
+                    var homeFolder = me.fname;
+                    var rptName = me.rname;
+                    var explorer = new actuate.ReportExplorer();
+                    var resultDef = "Name|FileType|Version|VersionName|Description|Timestamp";
+                    explorer.setResultDef(resultDef.split("|"));
+                    var fSearch = new actuate.reportexplorer.FileSearch();
+                    var fCondition = new actuate.reportexplorer.FileCondition();
+                    fCondition.setField("Name");
+                    fCondition.setMatch(rptName);
+                    fSearch.setCondition(fCondition);
+                    explorer.setSearch(fSearch);
+                    explorer.registerEventHandler(actuate.reportexplorer.EventConstants.ON_EXCEPTION, onErr);
+                    explorer.getFolderItems(homeFolder, listReportDetails);
+                }
+            }
+
+            function listReportDetails(folderItems, folder) {
+                if (folderItems == null) {
+                    if (saveCount < 2) {
+                        saveCount = saveCount + 1;
+                        viewer.saveReportDesign(path, findReport);
+                    } else {
+                        // pure JS
+                        me.clearAlerts();
+                        alert.type = "danger";
+                        alert.message = "There was an error in saving the custom report.  Please try saving again";
+                        me.addAlert(alert);
+                    }
+                } else {
+                    saveReportToDB();
+                }
+            }
+
+            function saveReportToDB() {
+                var customInteractiveReport = {
+                    reportTitle: me.reportTitle,
+                    userCode: me.reportUserCode,
+                    reportCategory: me.reportCategory,
+                    reportSubcategory: me.reportSubcategory,
+                    reportCode: me.reportCode
+                };
+
+                var promise = new Promise(function (resolve, reject) {
+                    var request = new XMLHttpRequest();
+                    request.open('PUT', me.saveInteractiveUrl);
+                    request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
+                    request.setRequestHeader("Authorization", "Bearer " + me.token);
+                    /// xhr here
+                    request.onload = function () {
+                        resolve(request.response);
+                    };
+                    request.onerror = function () {
+                        reject(request.response);
+                    };
+                    request.send(JSON.stringify(customInteractiveReport));
+                });
+                promise.then(
+                    function (data) {
+                        me.clearAlerts();
+                        alert.type = "success";
+                        alert.message = "Custom report saved successfully";
+                        me.addAlert(alert);
+                    })
+                    .catch(
+                    function(error) {
+                        me.clearAlerts();
+                        alert.type = "danger";
+                        alert.message = "There was an error in saving the custom report.  Please try saving again";
+                        me.addAlert(alert);
+                    });
+            }
+
+            me.addAlert = function (alert) {
+                var container = document.getElementById('alertContainer');
+                var alertDiv = document.createElement('div');
+                alertDiv.setAttribute('class', 'ng-cloak');
+
+                alertDiv.innerHTML = '<div class="alert alert-' + alert.type + '">' +
+                                '<a class="close" data-dismiss="alert" aria-label="close" onclick="interactiveReport.clearAlerts();">&times;</a>' +
+                                '<i class="fa fa-' + alert.type + '" aria-hidden="true"></i>' + alert.message +
+                                '</div>';
+
+                container.appendChild(alertDiv);
+            };
+
+            me.clearAlerts = function () {
+                var container = document.getElementById('alertContainer');
+                container.innerHTML = "";
+            };
+
+            //<div ng-repeat="alert in ctrl.alerts" role="alert" class="ng-cloak">
+            //    <div class="alert alert-{{alert.type}}">
+            //        <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
+            //        <i class="fa fa-{{ctrl.alerts.getIconClass(alert.type)}}" aria-hidden="true"></i> {{alert.message}}
+            //    </div>
+            //</div>
+
+            me.initializeActuate = function () {
+                var myOptions = new actuate.viewer.UIOptions();
+                myOptions.enableLaunchViewer(true);
+                myOptions.enablePrint(true);
+                myOptions.enableSaveDesign(false);
+                myOptions.enableSaveDocument(false);
+                myOptions.enableParameterPage(false);
+                myOptions.enableTOC(false);
+                myOptions.enableHideShowItems(false);
+                myOptions.enableLinkToThisPage(false);
+                myOptions.enableLaunchViewer(false);
+                myOptions.enableToolbarHelp(false);
+                myOptions.enableToolBar(true);
+
+                // panel
+                var myPanel = new actuate.viewer.BrowserPanel();
+                var myUIConfig = new actuate.viewer.UIConfig();
+                myUIConfig.setContentPanel(myPanel);
+                viewer = new actuate.Viewer("actuate-container", myUIConfig);
+
+                // viewer config
+                viewer.setUIOptions(myOptions);
+                viewer.registerEventHandler(actuate.viewer.EventConstants.ON_EXCEPTION, onErr);
+                viewer.registerEventHandler(actuate.viewer.EventConstants.ON_SESSION_TIMEOUT, refreshLogin);
+
+                
+                if (me.isStandard) {
+                    viewer.setReportDesign("/" + me.dataSource + "/ReportCode.rptdesign;1");
+                    viewer.setParameters({
+                        "session": me.suid,
+                        'ReportCode': me.reportCode,
+                        'isStandard': true,
+                        'Environment': me.dataSource
+                    });
+                } else {
+                    viewer.setReportDesign(me.generateCustomRptPath());
+                    viewer.setParameters({
+                        "session": me.suid,
+                        'ReportCode': me.reportCode,
+                        'isStandard': false,
+                        'Environment': me.dataSource
+                    });
+                }
+
+                var be = document.getElementsByClassName("interactive-report")[0];
+                viewer.setSize(be.offsetWidth - 30, be.offsetHeigth - 100);
+                viewer.submit(function(v) {
+                    v.disableIV();
+                });                
+            };
+
+            me.generateCustomRptPath = function () {
+                var path = "/" + me.dataSource + "/EASI/" + me.companyId + "/" + me.reportCode + ".rptdesign";
+                return path;
+            };
+
+            return {
+                generateCustomRptPath: function () {
+                    me.generateCustomRptPath();
+                },
+                clearAlerts : function () {
+                    me.clearAlerts();
+                },
+                construct: function (inObj, token, saveInteractiveUrl, subCategories) {
+                    me.companyId = inObj.companyId;
+                    me.userId = inObj.userId;
+                    me.reportTitle = inObj.reportTitle;
+                    me.dataSource = inObj.dataSource;
+                    me.reportCode = inObj.reportCode;
+                    me.encryptedSession = inObj.encryptedSession;
+                    me.actuateJsApi = inObj.actuateJsApi;
+                    me.actuateInitializeUrl = inObj.actuateInitializeUrl;
+                    me.roleId = inObj.roleId;
+                    me.isStandard = inObj.isStandard;
+                    me.suid = inObj.suid;
+                    console.log(me.reportTitle);
+                    // computed
+                    me.hashinputvar = me.companyId + me.userId + me.reportTitle + '\'' + String(Math.random());
+                    me.hashnumber = Math.abs(hashvalue(me.hashinputvar)) + Math.round(Math.random() * 1000);
+                    me.reportUserCode = "USER" + String(me.hashnumber);
+                    me.reportCategory = "USER DEFINED";
+
+                    me.reportSubcategories = subCategories;
+                    me.token = token;
+                    me.saveInteractiveUrl = saveInteractiveUrl;
+                    //
+                    var controls = document.getElementById("soaControls");
+                    if (!(me.roleId == 22 || me.roleId == 201))
+                        controls.style.display = "none";                    
+                    if (me.isStandard) 
+                        document.getElementById('btnSaveAs').style.display = "none";
+                    
+                    // create select
+                    var selectElement = document.getElementById('reportSubcategory');
+                    for (var i = 0; i < subCategories.length; i++) {
+                        var option = document.createElement('option');
+                        option.value = subCategories[i].id; //or id
+                        option.text = subCategories[i].name;
+                        selectElement.appendChild(option);
+                    }
+
+                    document.getElementById("reportUserCode").value = me.reportUserCode;
+                    document.getElementById("reportCategory").value = me.reportCategory;
+                    document.getElementById("reportTitle").value = me.reportTitle;
+                },
+
+                saveReport: function (createNew) {
+                    
+                    alert.type = "info";
+                    alert.message = "Saving...";
+                    me.addAlert(alert);
+
+                    if (!viewer.isInteractive()) {
+                        me.clearAlerts();
+                        alert.type = "danger";
+                        alert.message =
+                            "Interactivity is currently disabled. Please enable interactivity to save custom report.";
+                        me.addAlert(alert);
+                        return false;
+                    }
+
+                    me.reportTitle = document.getElementById("reportTitle").value;
+                    me.reportSubcategory = document.getElementById("reportSubcategory").value;
+                    //ACTUATE SAVE
+                    me.fname = "/" + me.dataSource + "/EASI/" + me.companyId + "/";
+                    me.rname = me.reportUserCode + ".rptdesign";
+                    path = me.fname + me.rname;
+
+                    if (!createNew) {
+                        viewer.saveReportDesign(me.generateCustomRptPath());
+                        me.clearAlerts();
+                        alert.type = "success";
+                        alert.message = "The report definition was saved.";
+                        me.addAlert(alert);
+                        return;
+                    }
+
+                    if (me.reportTitle == null || me.reportTitle == "") {
+                        me.clearAlerts();
+                        alert.type = "danger";
+                        alert.message = "Please enter a report title";
+                        me.addAlert(alert);
+                        return false;
+                    }
+                    me.saveCount = me.saveCount + 1;
+                    viewer.saveReportDesign(path, findReport);
+                },
+                
+                init: function () {
+                    if (me.retryCount === 1000) {
+                        me.runned = false;
+                        return;
+                    }
+
+                    me.runned = true;
+
+                    try {
+                        actuate.load('viewer');
+                    } catch (err) {
+                        me.retryCount += 1;
+                        return me.init();
+                    }
+                    actuate.load('reportexplorer');
+                    actuate.initialize(me.actuateInitializeUrl,
+                        null,
+                        me.dataSource,
+                        me.encryptedSession,
+                        me.initializeActuate);
+                }
+            };
+
+
+
+            ///////////////////////////////////////////////////////////////////////////////////////
+            // - ARE THIS TWO FUNCTIONS OBSOLETE?
+            function onErr(viewerObject, errorObject) {
+                var err =
+                    "An unexpected error occurred when generating the report.  Please go back to the launch page to regenerate the report";
+                me.hasErrors = true;
+                me.errorMsg = err;
+            }
+
+            function refreshLogin(viewerObject) {
+                var err = " The session timed out.  Please go back to the launch page to regenerate the report.";
+                //populate the innerHTML of the div with the results
+                document.getElementById("unexpectedErr").innerHTML = err;
+                document.getElementById("BtnSaveAs").disabled = true;
+                if (document.getElementById("btnSave") != null) {
+                    document.getElementById("btnSave").disabled = true;
+                }
+            }
+
+            function getIconClass() {
+                switch (type) {
+                    case "warning":
+                    case "danger":
+                        return "exclamation-triangle";
+                    case "success":
+                        return check;
+                    case "info":
+                        return "spinner fa-spin";
+                }
+            }
+
+            ///////////////////////////////////////////////////////////////////////////////////////
+            
+         
+
+            function saveCustomReportAgain() {
+                if (!viewer.isInteractive()) {
+                    alert('Interactivity is currently disabled. Please enable interactivity to save custom report..');
+                    return false;
+                }
+                viewer.saveReportDesign(interactiveReport.generateCustomRptPath());
+                document.getElementById('datagrid').innerHTML = 'The report definition was saved.';
+            }
+
+            function show_params() {
+                var behavior = $find('MPE');
+                var undefined;
+                behavior.show();
+            }
+
+            function hide_params() {
+                var behavior = $find('MPE');
+                var undefined;
+                if (behavior == undefined)
+                    alert("not found");
+                behavior.hide();
+            }
+
+            function hashvalue(s) {
+                var hash = 0,
+                    strlen = s.length,
+                    i,
+                    c;
+                if (strlen === 0) {
+                    return hash;
+                }
+                for (i = 0; i < strlen; i++) {
+                    c = s.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + c;
+                }
+                return hash;
+            }
+
+            function xmlHttp_Get(xmlhttp, url) {
+                xmlhttp.open("GET", url, true);
+                xmlhttp.send(null);
+            }
+
+            function GetXmlHttpObject(handler) {
+                var objXmlHttp = null; //Create the local xmlHTTP object instance
+
+                //Create the xmlHttp object depending on the browser
+                if (is_ie) {
+                    //if not IE default to Msxml2
+                    var strObjName = (is_ie5) ? "Microsoft.XMLHTTP" : "Msxml2.XMLHTTP";
+
+                    //Create the object
+                    try {
+                        objXmlHttp = new ActiveXObject(strObjName);
+                        objXmlHttp.onreadystatechange = handler;
+                    } catch (e) {
+                        //Object creation error
+                        alert("Error attempting save.  Please close and open in a new page.");
+                        return;
+                    }
+                } else {
+                    // other browsers eg mozilla , netscape and safari
+                    objXmlHttp = new XMLHttpRequest();
+                    objXmlHttp.onload = handler;
+                    objXmlHttp.onerror = handler;
+                }
+
+                //Return the instantiated object
+                return objXmlHttp;
+            }
+
+
+        })();
+    </script>
+</head>
+<body>
+    <div class="interactive-report" id="interactive-modal">
+        <div class="modal-body">
+            <div id="errors" >
+                    <div class="row">
+                        <div id="alertContainer" class="col-sm-10 col-sm-offset-1 top-buffer">
+                           
+                        </div>
+                    </div>
+                </div>
+            <div id="actuate-container" style="border-width: 1px; border-style: solid;"></div>
+
+        </div>
+
+        <div class="modal-footer">
+            <div class="hidden">
+                <input type="hidden" id="hdnUserId" value="" />
+                <input type="hidden" id="hdnCompanyId" value="" />
+                @*<input type="hidden" id="hdnEnv" value="{{ctrl.env}}" />
+                    <input type="hidden" id="fname" value="{{ctrl.fname}}" />
+                    <input type="hidden" id="rname" value="{{ctrl.rname}}" />
+                    <input type="hidden" id="hdnError" value="{{ctrl.error}}" />*@
+            </div>
+            @*Model.Report.Role != 22 && Model.Report.Role != 201*@
+            <div class="top" id="soaControls">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form form-group text-left">
+                            <label for="reportUserCode">Report Code</label>
+                            <input type="text" class="form-control" id="reportUserCode" disabled value="" />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group text-left">
+                            <label for="reportTitle">Report Title</label>
+                            <input id="reportTitle" type="text" class="form-control" value="" />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group text-left">
+                            <label for="reportCategory">Category</label>
+                            <input id="reportCategory" type="text" class="form-control" disabled value="" />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group text-left">
+                            <label for="reportSubcategory">Report Subcategory</label>
+                            <select name="reportSubCategory" class="form-control" id="reportSubcategory">
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-offset-8 col-sm-4">
+                        <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">Save</button>
+                        <span>&nbsp;&nbsp;</span>
+                        <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">Save as new</button>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</body>
+</html>

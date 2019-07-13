@@ -71,7 +71,7 @@ namespace EM.Tests.UI.Admin.Grants
         {
             const string planName = TestData.PlanName.OptionPlan;
             int sharesGranted = StaticRandom.GetInt(50, 150);
-            int grantPrice = StaticRandom.GetInt(1, 9) + 100;
+            int grantPrice = StaticRandom.GetInt(1, 9);
             DateTime grantDate = DateTime.Today.AddYears(-2);
             DateTime vestingStartDate = DateTime.Today.AddYears(-2).AddMonths(3);
             DateTime accountingStartDate = DateTime.Today.AddYears(-2).AddMonths(4);
@@ -766,7 +766,7 @@ namespace EM.Tests.UI.Admin.Grants
         public void CreateGrantWithMarketPriceFromSecurityAndDifferentGrantPrice_TC30514()
         {
             var awardDate = new DateTime(2017, 12, 1);
-            var grantPrice = 125;
+            var grantPrice = 25;
             var marketPriceAtGrant = 50;
 
             var security = SecurityFactory.CreateSecurity(CompanyId);
@@ -872,16 +872,14 @@ namespace EM.Tests.UI.Admin.Grants
         [Test]
         public void GrantPackageCodesShouldBeOrderedOnAwardCreationPage_TC42785()
         {
-            var equityHolderCode = FixtureEntityBin.EquityHolder.EquityHolderCode;
-
             var lookup1 = LookupFactory.CreateLookup((int)LookupCategory.GrantPackageCode, GetNextName(), GetNextName());
             lookup1.Id = TestTemporaryEntities.CreateLookup(lookup1);
 
             var lookup2 = LookupFactory.CreateLookup((int)LookupCategory.GrantPackageCode, GetNextName(), GetNextName());
             lookup2.Id = TestTemporaryEntities.CreateLookup(lookup2);
 
-            var newGrantParticipantsPage = NewGrantParticipant.Reload();
-            newGrantParticipantsPage.Select(equityHolderCode);
+            var newGrantParticipantsPage = NewGrantParticipant.Load();
+            newGrantParticipantsPage.Select(FixtureEntityBin.EquityHolder.EquityHolderCode);
 
             var newGrantDetailsPage = newGrantParticipantsPage.Next().SelectRsuGrantType();
 

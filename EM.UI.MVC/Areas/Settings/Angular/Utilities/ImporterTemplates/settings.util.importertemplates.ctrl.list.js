@@ -1,11 +1,11 @@
-﻿(function () {
+﻿(function() {
     angular.module("settings.util").controller("settingsUtilitiesImporterTemplatesListController", ctrlFn);
 
     ctrlFn.$inject = ["utilitiesMainSvc", "$window"];
 
     function ctrlFn(utilitiesMainSvc, $window) {
         var vm = this;
-        vm.gridOptions = {};
+        vm.gridOptions = {}
         utilitiesMainSvc.isInitialized.intialized = true;
         vm.gridOptions.rowHeight = 80;
         vm.gridOptions.columnDefs = [
@@ -53,10 +53,11 @@
         vm.gridOptions.enableRowHeaderSelection = false;
 
         vm.downloadFile = function (row) {
-            window.location.href = "https://4129487128391287312.easiadmin.com/Loader_Templates/files/" + row.fileName.split(".")[0] + ".xls";
-        };
+            window.location.href = "https://4129487128391287312.easiadmin.com/Loader_Templates/files/" + row.fileName.split(".")[0]+".xls";
+        }
 
-        vm.data = [
+        
+        vm.data =  [
             {
                 type: "Participant",
                 templateName: "Participant (Add Only)",
@@ -265,18 +266,6 @@
                 abstract: "Used to load forfeiture rates at the grant/award level with an as-of date"
             },
             {
-                type: "Transaction",
-                templateName: "Seed Capital Issuance",
-                fileName: "seedcapissuance.txt",
-                abstract: "Used to add new Convertible Debt or SAFE agreement issuances into the system"
-            },
-            {
-                type: "Transaction",
-                templateName: "Seed Capital Conversion",
-                fileName: "seedcapconversion.txt",
-                abstract: "Used to convert Convertible Debt or SAFE agreements to stock issuances in the system"
-            },
-            {
                 type: "Other",
                 templateName: "Security Transactions",
                 fileName: "Sectrans.txt",
@@ -390,9 +379,9 @@
         if (userProfile.roleId === 23 || userProfile.roleId === 30741) {
 
             vm.esppdata = _.filter(vm.data,
-                function (item) {
-                    return item.type.toLowerCase() === "espp" || item.type.toLowerCase() === "participant";
-                });
+                           function (item) {
+                               return item.type.toLowerCase() === "espp" || item.type.toLowerCase() === "participant";
+                           });
             vm.gridOptions.data = vm.esppdata;
         }
         else {

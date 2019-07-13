@@ -19,20 +19,12 @@
         me.hasMultipleCompanies = false;
         me.dashboardMessages = {};
         me.uploadStatusDataExists = false;
-        var reloadPromise;
-        if (me.state.suid.length === 0) {
-            reloadPromise = me.state.reload(true);
-        } else
-        {
-            reloadPromise = me.state.reload();
+
+        //share balance will call a plan api for those roles which are included in the includedPlans array
+        var includedPlans = [22, 31, 32, 301, 601];
+        if (me.state && me.state.storage && includedPlans.indexOf(me.state.storage.roleId) >= 0) {
+            me.shareBalanceData = me.dashboardService.getShareBalancePromise();
         }
-        reloadPromise.then(function () {
-            me.hasMultipleCompanies = me.state.companyCount > 0;
-            //share balance will call a plan api for those roles which are included in the includedPlans array
-            var includedPlans = [22, 31, 32, 301, 601];
-            if (me.state && me.state.storage && includedPlans.indexOf(me.state.storage.roleId) >= 0) {
-                me.shareBalanceData = me.dashboardService.getShareBalancePromise();
-            }
 
             if (me.state.storage.roleId === 23 || me.state.storage.roleId === 30741) {
                 me.esppMilestonesData = me.dashboardService.getEsppMilestone();
@@ -44,9 +36,12 @@
                 });
                 me.esppUploadStatusData = me.dashboardService.getEsppUploadStatus();
 
-            }
-        });
+        }
 
+        var reloadPromise = me.state.reload();
+        reloadPromise.then(function() {
+            me.hasMultipleCompanies = me.state.companyCount > 0;
+        });
 
         // tour triggering
         var storagePrefix = "dashboard-" + $location.absUrl();

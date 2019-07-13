@@ -21,7 +21,7 @@
 
         vm.rsEvent = {};
         vm.rsEventId = 0;
-        
+
         vm.getparticipantList = function (searchTerm) {
             if (searchTerm === undefined) {
                 searchTerm = "";
@@ -456,27 +456,6 @@
             return getPromise;
         }
 
-        vm.getTaxItemCostWithPrecision = function(rsEventTaxItems, taxItemsOptionList) {
-            var highestPrecision = 0;
-            rsEventTaxItems.forEach(function (taxItem) {
-                vm.rsEvent.totalTaxesDue += taxItem.cost;
-                // get taxItemOptions for the taxItem, so we can extract the precision
-                var rsEventTaxItemOptions = _.chain(taxItemsOptionList)
-                    .where({ name: taxItem.taxItemName })
-                    .first()
-                    .value();
-                taxItem.cost = taxItem.cost.toFixed(rsEventTaxItemOptions.precision);
-                if (rsEventTaxItemOptions.precision > highestPrecision) {
-                    highestPrecision = rsEventTaxItemOptions.precision;
-                }
-                // get highest precision of all tax items and set final total cost to highest precision
-                if (rsEventTaxItemOptions.precision > highestPrecision) {
-                    highestPrecision = rsEventTaxItemOptions.precision;
-                }
-            });
-            vm.rsEvent.totalTaxesDue = vm.rsEvent.totalTaxesDue.toFixed(highestPrecision);
-        }
-
         vm.initializeRSEventDetail = function () {
             vm.isInitialized.initialized = false;
             var rsEventPromise = vm.getRestrictedAwardEvent(vm.rsEventId);
@@ -564,12 +543,15 @@
                             }
                         }
                         vm.taxItemsOptionList = results[1].data;
-                        vm.getTaxItemCostWithPrecision(vm.rsEvent.taxItems, vm.taxItemsOptionList);
                     })
                     .finally(function() {
                         vm.isInitialized.initialized = true;
                         setupDataEvent();
                     });
+
+                vm.rsEvent.taxItems.forEach(function (taxItem) {
+                    vm.rsEvent.totalTaxesDue += taxItem.cost;
+                });
             });
         }
 

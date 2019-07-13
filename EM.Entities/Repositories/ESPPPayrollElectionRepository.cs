@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.ESPP;
-using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
@@ -43,9 +42,10 @@ namespace EM.Entities.Repositories
                 payrollElection.AsOfDate = entity.ASOFDATE;
                 payrollElection.CorrelationId = entity.CORRELATIONID?.ToInt();
                 payrollElection.ElectionAmount = entity.ELECTIONAMT;
-                payrollElection.ElectionType = translator.TranslateESPPPayrollElectionType(entity.ELECTIONTYPE);
+                payrollElection.ElectionType = entity.ELECTIONTYPE;
                 payrollElection.EnrollmentId = entity.ENROLLMENTID.ToInt();
                 payrollElection.EnrollmentPeriodId = entity.ENROLLMENTPERIODID?.ToInt();
+                payrollElection.ElectionType = null; //Field does not exist in the espp_payroll_election table
                 payrollElection.EquityHolderId = entity.EQUITYHOLDERID.ToInt();
                 payrollElection.EsppPlanId = entity.ESPPPLANID.ToInt();
                 payrollElection.IsDeleted = false; //Deleted records do not exist in the espp_payroll_election table
@@ -94,7 +94,7 @@ namespace EM.Entities.Repositories
                     payrollElection.AsOfDate = entity.ASOFDATE;
                     payrollElection.CorrelationId = entity.CORRELATIONID?.ToInt();
                     payrollElection.ElectionAmount = entity.ELECTIONAMT;
-                    payrollElection.ElectionType = translator.TranslateESPPPayrollElectionType(entity.ELECTIONTYPE);
+                    payrollElection.ElectionType = entity.ELECTIONTYPE;
                     payrollElection.EnrollmentId = entity.ENROLLMENTID.ToInt();
                     payrollElection.EnrollmentPeriodId = entity.ENROLLMENTPERIODID?.ToInt();
                     payrollElection.EnrollmentType = entity.ENROLLMENTTYPE;

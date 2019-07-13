@@ -636,31 +636,30 @@ namespace EM.Entities.Repositories
             if (entity == null) { return null; }
 
             return new SeedCapitalConversion
-            {
-                AdditionalConversionCost = entity.AdditionalConversionCost,
-                ApprovalDate = entity.ApprovalDate,
-                CalculatedConversionShares = entity.CalculatedConversionShares,
-                CompanyId = entity.CompanyId,
-                ConversionDate = entity.ConversionDate,
-                ConversionInterest = entity.ConversionInterest,
-                ConversionInterestOverridden = entity.ConversionInterestOverridden.ToBoolean(),
-                ConversionResidual = entity.ConversionResidual,
-                ConversionSecurityId = entity.ConversionSecurityId,
-                ConversionShares = entity.TotalSharesConverted,
-                ConversionTransactionId = entity.ConversionTransactionId,
-                CreatedDate = entity.CreatedDate,
-                DebtIdNumber = entity.DebtIdNumber,
-                DiscountPercentage = entity.DiscountPercentage,
-                DiscountPurchasePrice = entity.DiscountPurchasePrice,
-                EquityHolderId = entity.EquityHolderId,
-                Id = entity.Id,
-                PricePerShare = entity.PricePerShare,
-                Principal = entity.Principal,
-                SeedCapitalId = entity.SeedCapitalId,
-                SeedCapitalIssuanceId = entity.SeedCapitalIssuanceId,
-                TotalConversionAmount = entity.TotalConversionAmount,
-                RecordImported = entity.RecordImported.ToBoolean()
-            };
+                   {
+                       AdditionalConversionCost = entity.AdditionalConversionCost,
+                       ApprovalDate = entity.ApprovalDate,
+                       CalculatedConversionShares = entity.CalculatedConversionShares,
+                       CompanyId = entity.CompanyId,
+                       ConversionDate = entity.ConversionDate,
+                       ConversionInterest = entity.ConversionInterest,
+                       ConversionInterestOverridden = entity.ConversionInterestOverridden.ToBoolean(),
+                       ConversionResidual = entity.ConversionResidual,
+                       ConversionSecurityId = entity.ConversionSecurityId,
+                       ConversionShares = entity.TotalSharesConverted,
+                       ConversionTransactionId = entity.ConversionTransactionId,
+                       CreatedDate = entity.CreatedDate,
+                       DebtIdNumber = entity.DebtIdNumber,
+                       DiscountPercentage = entity.DiscountPercentage,
+                       DiscountPurchasePrice = entity.DiscountPurchasePrice,
+                       EquityHolderId = entity.EquityHolderId,
+                       Id = entity.Id,
+                       PricePerShare = entity.PricePerShare,
+                       Principal = entity.Principal,
+                       SeedCapitalId = entity.SeedCapitalId,
+                       SeedCapitalIssuanceId = entity.SeedCapitalIssuanceId,
+                       TotalConversionAmount = entity.TotalConversionAmount
+                   };
         }
 
         private static InterestRate MapEntityToObject(EmsVariableInterestRate entity)

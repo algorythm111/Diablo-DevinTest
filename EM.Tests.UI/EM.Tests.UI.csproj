@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="..\packages\NUnit3TestAdapter.3.13.0\build\net35\NUnit3TestAdapter.props" Condition="Exists('..\packages\NUnit3TestAdapter.3.13.0\build\net35\NUnit3TestAdapter.props')" />
   <Import Project="..\packages\NUnit.3.11.0\build\NUnit.props" Condition="Exists('..\packages\NUnit.3.11.0\build\NUnit.props')" />
@@ -46,6 +46,10 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Antlr3.Runtime, Version=3.3.0.7239, Culture=neutral, PublicKeyToken=eb42632606e9261f, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\dlls\Antlr3.Runtime.dll</HintPath>
+    </Reference>
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
@@ -308,6 +312,7 @@
     <Compile Include="Api\TaxControllerTest.cs" />
     <Compile Include="Baml\BamlTheme.cs" />
     <Compile Include="Espp\AllogeneTests.cs" />
+    <Compile Include="ComputedColumnTest\ComputedColumnTest.cs" />
     <Compile Include="Espp\EsppMisc.cs" />
     <Compile Include="Espp\EsppDispositions.cs" />
     <Compile Include="Espp\EsppEligibility.cs" />
@@ -367,7 +372,6 @@
     <Compile Include="Roles\DeveloperOperations.cs" />
     <Compile Include="SelfTest\ChromeDevToolsTest.cs" />
     <Compile Include="SelfTest\EsppTestDataSetup.cs" />
-    <Compile Include="Settings\Accounting\PeerGroupVolatilityCompanySetting.cs" />
     <Compile Include="Settings\Plans\GrantSettings.cs" />
     <Compile Include="Settings\Securities\SeedCapital.cs" />
     <Compile Include="Settings\Securities\SecuritySplit.cs" />
@@ -775,6 +779,10 @@
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>
     </ProjectReference>
+	<ProjectReference Include="..\EM.NCalc\EM.NCalc.csproj">
+      <Project>{5f014003-50d8-49e0-8afe-91d38dccc97c}</Project>
+    <Name>EM.NCalc</Name>
+	</ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <Service Include="{82A7F48D-3B50-4B1E-B82E-3ADA8210C358}" />

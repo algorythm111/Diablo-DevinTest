@@ -349,7 +349,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
             Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
             {
-                TaxEventType.VestWithDeferral, TaxEventType.VestWithDeferral, TaxEventType.VestWithDeferral, TaxEventType.VestWithDeferral,
+                TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral,
                 TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease
 
             }));
@@ -362,41 +362,10 @@ namespace EM.Tests.UI.Admin.Transactions
 
             Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
             {
-                TaxEventType.VestWithDeferral, TaxEventType.VestWithDeferral, TaxEventType.VestWithDeferral, TaxEventType.VestWithDeferral,
+                TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral,
                 TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease
             }));
             Assert.That(awardTransactionsPage.SecurityTransactionsGrid.Count, Is.EqualTo(3), "SecurityTransactionsGrid.Count");
-        }
-
-        [Test]
-        public void DeletingRsuDeferralShouldDeleteSecurityTransaction_TC44093()
-        {
-            var sharesGranted = 400;
-
-            // Create an award
-            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneMonth, DateTime.Today.AddYears(-1));
-            award.SharesGranted = sharesGranted;
-            award.ReleaseDateAfterDeferral = DateTime.Today.AddMonths(-1);
-            award.AwardNumber = GetNextName();
-            award = TestTemporaryEntities.CreateAndGetAward(award, true);
-
-            // Process vesting events
-            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithDeferral);
-            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.DeferredRelease);
-
-            // Open the award transaction page
-            var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
-            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(
-                new[] { TaxEventType.VestWithDeferral, TaxEventType.DeferredRelease }));
-            Assert.That(awardTransactionsPage.SecurityTransactionsGrid.Count, Is.EqualTo(1), "SecurityTransactionsGrid.Count");
-
-            // Delete the Vest with Deferral event
-            awardTransactionsPage.TaxableEventsGrid.SelectRow(0);
-            awardTransactionsPage.DeleteTaxableEventsAndConfirm();
-
-            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(
-                new[] { TaxEventType.DeferredRelease }));
-            Assert.That(awardTransactionsPage.SecurityTransactionsGrid.Count, Is.EqualTo(0), "SecurityTransactionsGrid.Count");
         }
 
         [Test]

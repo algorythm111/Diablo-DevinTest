@@ -2341,9 +2341,10 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<ProcessInterimPerformanceAward, ProcessInterimPerformanceAwardDTO>(HttpMethod.Get, path);
         }
 
-        public SavePerformanceEventsProcessingResult ProcessPerformanceEvents(ProcessInterimPerformanceAward model, PerformanceAwardType performanceModel, PerformanceEventType eventType, decimal? performanceFactor)
+        public SavePerformanceEventsProcessingResult ProcessPerformanceEvents(ProcessInterimPerformanceAward model, PerformanceEventType eventType, decimal? performanceFactor)
         {
-            var path = $"/EM/api/transaction/perfevents/awards/process?performanceAwardType={(int)performanceModel}&performanceEventType={(int)eventType}&performanceFactor={performanceFactor}";
+            string awardType = model.Awards.First().AwardType; // TODO check how website process awards of different awardType
+            var path = $"/EM/api/transaction/perfevents/awards/process?performanceAwardType={awardType}&performanceEventType={(int)eventType}&performanceFactor={performanceFactor}";
             return MakeApiCall<SavePerformanceEventsProcessingResult, SavePerformanceEventsProcessingResult,
                 ProcessInterimPerformanceAward, ProcessInterimPerformanceAwardDTO>(HttpMethod.Post, path, model);
         }
@@ -2355,7 +2356,7 @@ namespace EM.Tests.Core.WebApi
             if (model.Awards.Count == 0 || model.Awards.Any(a => a.AwardNumber != awardNumber))
                 throw new Exception($"Failed to process {eventType.GetDescription()} for the award {awardNumber}");
 
-            ProcessPerformanceEvents(model, performanceModel, eventType, performanceFactor).CheckSuccess();
+            ProcessPerformanceEvents(model, eventType, performanceFactor).CheckSuccess();
         }
 
         public ProcessInterimPerformanceAward GetPerformanceAwards(string awardNumber, PerformanceAwardType performanceModel, PerformanceEventType eventType, decimal? performanceFactor = null)

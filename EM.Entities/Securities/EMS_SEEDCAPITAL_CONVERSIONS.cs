@@ -88,9 +88,5 @@ namespace EM.Entities.Securities
         public decimal TotalConversionAmount { get; set; }
         public int TotalSharesConverted { get; set; }
         public string ConversionInterestOverridden { get; set; }
-        /// <summary>
-        /// Indicates if this record was created via FTP/import
-        /// </summary>
-        public string RecordImported { get; set; } = "n";
     }
 }

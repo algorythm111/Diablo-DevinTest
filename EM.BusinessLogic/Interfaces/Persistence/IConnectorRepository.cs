@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int GetConnectorId(int companyId);
         List<Connector> GetConnectors();
         Connector GetConnectorById(int connectorId);
-        List<ConnectorRelationship> GetConnectorRelationships();
+        List<Connectors.ConnectorRelationship> GetConnectorRelationships();
         List<TransferJob> GetTransferJobs(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page);
         int GetTransferJobCount(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType);
         ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null);

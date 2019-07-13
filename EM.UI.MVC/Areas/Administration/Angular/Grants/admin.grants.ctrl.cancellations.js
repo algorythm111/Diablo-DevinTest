@@ -45,7 +45,7 @@
         me.createNewCancellation = function () {
             uiAlertsService.clearAlerts();
 
-            if (['unknown'].indexOf(me.baseType()) > -1) {
+            if (['option', 'unknown'].indexOf(me.baseType()) > -1) {
                 var modalInstance = $uibModal.open({
                     templateUrl:
                         "/em/Areas/Administration/Angular/Grants/admin.grants.tmpl.createGrantCancellation.html",

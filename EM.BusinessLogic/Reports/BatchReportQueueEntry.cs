@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Reports
 {
     public class BatchReportQueueEntry
     {
-        public int JobId { get; set; } 
+        public int JobId { get; set; }
         public string JobBRSID { get; set; }
         public decimal CompanyId { get; set; } 
         public string CompanyName { get; set; } 
@@ -34,5 +34,8 @@ namespace EM.BusinessLogic.Reports
         public string DestinationFolder { get; set; }
         public bool PDFExists { get; set; }
         public bool CSVExists { get; set; }
+        public bool HTMLExists { get; set; }
+        public bool XLSExists { get; set; }
+        public bool TXTExists { get; set; }
     }
 }

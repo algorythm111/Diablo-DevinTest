@@ -303,7 +303,7 @@ namespace EM.Entities.Repositories
             {
                 var nextOP = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.ESPPPLANID == item.ESPPPLANID && x.OFFERINGBEGINDATE > item.OFFERINGENDDATE).FirstOrDefault();
 
-                if (nextOP is null)
+                if (nextOP == null)
                 {
                     var dm = new ESPPMilestone();
                     dm.Category = "O";
@@ -320,7 +320,7 @@ namespace EM.Entities.Repositories
                 {
                     var enrollmentPeriod = context.ESPP_ENROLLMENT_PERIODS.Where(x => x.OFFERINGPERIODID == nextOP.OFFERINGPERIODID).FirstOrDefault();
 
-                    if (enrollmentPeriod is null)
+                    if (enrollmentPeriod == null)
                     {
                         var dm = new ESPPMilestone();
                         dm.Category = "O";

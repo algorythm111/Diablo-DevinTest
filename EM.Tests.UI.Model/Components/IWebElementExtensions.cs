@@ -19,7 +19,7 @@ namespace EM.Tests.UI.Model.Components
         private const int DEFAULT_TIMEOUT_IN_SECONDS = 15;
 
         /// <summary>
-        /// Inner text of the element excluding child nodes
+        /// Innter text of the element excluding child nodes
         /// </summary>
         /// <param name="element"></param>
         /// <returns></returns>
@@ -27,25 +27,6 @@ namespace EM.Tests.UI.Model.Components
         {
             const string script = "return document.evaluate('./text()', arguments[0], null, XPathResult.STRING_TYPE, null).stringValue";
             return element.GetDriver().ExecuteJavaScript<string>(script, element.Unwrap());
-        }
-
-        /// <summary>
-        /// Inner text of the element including child <span> nodes
-        /// </summary>
-        /// <param name="element"></param>
-        /// <returns></returns>
-        public static string GetNodeTextWithSpans(this IWebElement element)
-        {
-            var nodeText = element.GetNodeText().Trim();
-            if (nodeText != "")
-            {
-                return nodeText;
-            }
-            else
-            {
-                var childSpans = element.FindElements(By.TagName("span"));
-                return string.Join("", childSpans.Select(e => e.GetNodeText())).Trim();
-            }
         }
 
         /// <summary>

@@ -1,6 +1,13 @@
-﻿using EM.BusinessLogic.ESPP.Enums;
+﻿using System;
+using System.Collections.Generic;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.ESPP.Enums;
+using EM.BusinessLogic.ESPP.Validation;
 using EM.BusinessLogic.Interfaces;
-using System;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
+using FluentValidation.Results;
 
 namespace EM.BusinessLogic.ESPP
 {
@@ -11,16 +18,13 @@ namespace EM.BusinessLogic.ESPP
         public bool AllowLockoutWithdrawal { get; set; }
         public bool AllowPercentBasedContributions { get; set; }
         public bool AllowWithdrawals { get; set; }
-        public decimal? AnnualCashContributionLimit { get; set; }
-        public int? AnnualSharesLimit { get; set; }
-        public ESPPApplyMidCycleChangeTo ApplyMidcycleChangeTo { get; set; }
         public DateTime? BeginDate { get; set; }
-        public ESPPCalendarFiscalYear? CalendarFiscalYear { get; set; }
         public string Description { get; set; }
         public decimal? DiscountRate { get; set; }
         public bool EnableDecreaseAndIncreaseLimits { get; set; }
         public bool EnablePeriodLockout { get; set; }
         public DateTime? EndDate { get; set; }
+        public int EnrollmentPeriodId { get; set; }
         public int EsppPlanId { get; set; }
         public decimal? FairMarketValueAtGrant { get; set; }
         public int? GrantPackageCodeId { get; set; }
@@ -34,7 +38,7 @@ namespace EM.BusinessLogic.ESPP
         public decimal? MinimumAmountBasedContribution { get; set; }
         public decimal? MinimumPercentBasedContribution { get; set; }
         public decimal? OfferingPeriodDuration { get; set; }
-        public ESPPOfferingUnits OfferingPeriodUnits { get; set; }
+        public string OfferingPeriodUnits { get; set; }
         public string OfferingPeriodNumber { get; set; }
         public string OfferingPeriodUserCode1 { get; set; }
         public string OfferingPeriodUserCode2 { get; set; }
@@ -45,10 +49,7 @@ namespace EM.BusinessLogic.ESPP
         public int? PurchasePeriodLockoutDays { get; set; }
         public decimal? PurchaseShareLimit { get; set; }
         public decimal? PurchaseTotalCashLimit { get; set; }
-        public DateTime? ResetDate { get; set; }
         public string RollForwardEnrollments { get; set; }
-        public ESPPRollForwardOn RollForwardOn { get; set; }
-        public int? RollForwardToOfferingPeriodId { get; set; }
         public decimal? SingleCashContributionLimit { get; set; }
         public ESPPOfferingPeriodStatus Status { get; set; }
         public string SuspensionPortalInstruction { get; set; }

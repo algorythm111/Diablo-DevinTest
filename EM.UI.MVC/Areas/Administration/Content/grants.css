@@ -236,8 +236,3 @@
     margin-top: 2px;
 
 }
-
-input[type="text"].grants-new-errorinfo {
-    /*stretch grant error to edge of screen*/
-    width: 109.5%;
-}

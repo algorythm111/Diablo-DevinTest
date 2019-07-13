@@ -14,7 +14,7 @@
     <RootNamespace>EM.Services</RootNamespace>
     <AssemblyName>EM.Services</AssemblyName>
     <TargetFrameworkVersion>v4.7.1</TargetFrameworkVersion>
-    <UseIISExpress>false</UseIISExpress>
+    <UseIISExpress>true</UseIISExpress>
     <IISExpressSSLPort />
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
@@ -46,6 +46,10 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Antlr3.Runtime, Version=3.3.0.7239, Culture=neutral, PublicKeyToken=eb42632606e9261f, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\dlls\Antlr3.Runtime.dll</HintPath>
+    </Reference>
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
@@ -183,9 +187,9 @@
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System" />
     <Reference Include="System.Data" />
-    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.3\lib\net45\System.Web.Helpers.dll</HintPath>
     </Reference>
@@ -226,6 +230,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="EM.Services.XML" />
     <Content Include="Global.asax" />
     <Content Include="scripts\ai.0.15.0-build58334.js" />
     <Content Include="scripts\ai.0.15.0-build58334.min.js" />
@@ -326,6 +331,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="Identity\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(SolutionDir)\EM.BusinessLogic\EM.BusinessLogic.csproj">
@@ -336,10 +342,6 @@
       <Project>{13c6ae75-6fd7-4a47-9f67-c75443f4f1e5}</Project>
       <Name>EM.DTO</Name>
     </ProjectReference>
-    <ProjectReference Include="$(SolutionDir)\EM.Entities\EM.Entities.csproj">
-      <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
-      <Name>EM.Entities</Name>
-    </ProjectReference>
     <ProjectReference Include="$(SolutionDir)\EM.Identity\EM.Identity.csproj">
       <Project>{865add05-729f-492e-a877-7cf5201fd4b3}</Project>
       <Name>EM.Identity</Name>
@@ -348,11 +350,23 @@
       <Project>{bde5db09-ae24-4e60-a61e-8229b1103f30}</Project>
       <Name>EM.LegacyBridge</Name>
     </ProjectReference>
-    <ProjectReference Include="$(SolutionDir)\EM.Utilities\EM.Utilities.csproj">
+    <ProjectReference Include="..\EM.Entities\EM.Entities.csproj">
+      <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
+      <Name>EM.Entities</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.NCalc\EM.NCalc.csproj">
+      <Project>{5f014003-50d8-49e0-8afe-91d38dccc97c}</Project>
+      <Name>EM.NCalc</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.UI.MVC\EM.UI.MVC.csproj">
+      <Project>{883CDE04-B89A-4223-80C5-3315A91C29D1}</Project>
+      <Name>EM.UI.MVC</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>
     </ProjectReference>
-    <ProjectReference Include="..\EM.Services.Mappings\EM.Services.Mappings.csproj">
+	<ProjectReference Include="..\EM.Services.Mappings\EM.Services.Mappings.csproj">
       <Project>{e62a90d9-5636-4475-aa05-c61fcb2f0e1d}</Project>
       <Name>EM.Services.Mappings</Name>
     </ProjectReference>
@@ -390,11 +404,11 @@
     <VisualStudio>
       <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
         <WebProjectProperties>
-          <UseIIS>False</UseIIS>
+          <UseIIS>True</UseIIS>
           <AutoAssignPort>True</AutoAssignPort>
           <DevelopmentServerPort>54536</DevelopmentServerPort>
           <DevelopmentServerVPath>/</DevelopmentServerVPath>
-          <IISUrl>http://localhost/em/api</IISUrl>
+          <IISUrl>http://localhost:56460/em/api/</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
           <CustomServerUrl>

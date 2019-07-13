@@ -49,9 +49,6 @@
     <Reference Include="nunit.framework, Version=3.11.0.0, Culture=neutral, PublicKeyToken=2638cd05610744eb, processorArchitecture=MSIL">
       <HintPath>..\packages\NUnit.3.11.0\lib\net45\nunit.framework.dll</HintPath>
     </Reference>
-    <Reference Include="RetryHelper, Version=2.1.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\RetryHelper.2.1.0\lib\net45\RetryHelper.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
@@ -78,7 +75,6 @@
     <Compile Include="Components\CookieCollectionExtensions.cs" />
     <Compile Include="Components\GridFieldAttribute.cs" />
     <Compile Include="Diablo\Administration\Dispositions\EsppDispositionsDetailActions.cs" />
-    <Compile Include="Diablo\Administration\Grants\GrantDetailsTabs\AccountingEffectiveDateModal.cs" />
     <Compile Include="Diablo\Administration\Grants\GrantDetailsTabs\GrantDetailsNewCancellation.cs" />
     <Compile Include="Diablo\Administration\OfferingPeriods\EnrollmentProfile.cs" />
     <Compile Include="Diablo\Administration\OfferingPeriods\NewContributionModal.cs" />
@@ -509,9 +505,7 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <None Include="app.config">
-      <SubType>Designer</SubType>
-    </None>
+    <None Include="app.config" />
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>

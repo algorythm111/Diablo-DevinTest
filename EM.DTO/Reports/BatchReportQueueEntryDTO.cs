@@ -30,5 +30,8 @@ namespace EM.DTO.Reports
         public string DestinationFolder { get; set; }
         public bool PDFExists { get; set; }
         public bool CSVExists { get; set; }
+        public bool HTMLExists { get; set; }
+        public bool XLSExists { get; set; }
+        public bool TXTExists { get; set; }
     }
 }

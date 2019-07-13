@@ -77,7 +77,7 @@ namespace EM.Services
             log.Debug("WebAPI initialization complete");
             config.Routes.MapHttpRoute(
                 name: "Error404",
-                routeTemplate: "{*url}",
+                routeTemplate: "em/{*url}",
                 defaults: new { controller = "Error", action = "Handle404" }
                 );
         }

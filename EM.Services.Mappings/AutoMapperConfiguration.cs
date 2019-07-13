@@ -424,6 +424,7 @@ namespace EM.Services.Mappings
                 // reports
                 config.AddProfile(new ToBatchReportJobDTOProfile());
                 config.AddProfile(new ToReportDTOProfile());
+                config.AddProfile(new ToReportDetailsDTOProfile());
                 config.AddProfile(new ToReportFilterDTOProfile());
                 config.AddProfile(new ToReportFilterGraphDTOProfile());
                 config.AddProfile(new ToReportFilterItemDTOProfile());
@@ -455,7 +456,10 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToFormReportGraphDTOProfile());
                 config.AddProfile(new ToFormReportFilterDTOProfile());
                 config.AddProfile(new ToReportParameterDTOProfile());
-                
+                config.AddProfile(new ToReportPoolingResultDTOProfile());
+                config.AddProfile(new ToInteractiveReportDTOProfile());
+                config.AddProfile(new ToInteractiveReportResultDTOProfile());
+
 
                 //cap table analytics
                 config.AddProfile(new ToCapTableInfoDTOProfile());

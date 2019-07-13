@@ -136,7 +136,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Factory\DividendFactory.cs" />
     <Compile Include="WebApi\ApiRequestException.cs" />
     <Compile Include="BaseEmTest.cs" />
     <Compile Include="Configuration\EnvironmentManager.cs" />

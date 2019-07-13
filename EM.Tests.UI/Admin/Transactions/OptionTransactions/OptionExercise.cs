@@ -24,7 +24,6 @@ using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using Assert = NUnit.Framework.Assert;
-using EM.BusinessLogic.Equityholders.Enums;
 
 namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
 {
@@ -264,35 +263,6 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             var transactionDetailsPage = EquityTransactionsList.OpenTransaction(grant.AwardNumber);
             Assert.That(transactionDetailsPage.ParticipantStatus, Is.EqualTo("Terminated"));
             Assert.That(transactionDetailsPage.TerminationDateAsDateTime, Is.EqualTo(DateTime.Today));
-        }
-
-        [TestCase(AwardType.NQSO)]
-        [TestCase(AwardType.CSAR)]
-        [Priority(2)]
-        public void ParticipantStatusInExerciseDetails_TC44337(AwardType awardType)
-        {
-            var awardDate = DateTime.Today.AddMonths(-5);
-
-            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
-            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
-
-            var grant = (IStockOption)AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.Id, FixtureEntityBin.VestingTemplateOneMonth.Id, null, awardDate);
-            grant.AwardNumber = GetNextName();
-            grant = TestTemporaryEntities.CreateAndGetAward(grant, true);
-
-            var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(grant);
-            exerciseSubmission.Id = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedIds.Single();
-
-            EquityTransactionsList.Load();
-            var transactionDetailsPage = EquityTransactionsList.OpenTransaction(grant.AwardNumber);
-            Assert.That(transactionDetailsPage.ParticipantStatusAsEnum, Is.EqualTo(EquityHolderStatus.Active));
-
-            var participantProfile = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
-            participantProfile.Load().Terminate(DateTime.Today, TermReason.Involuntary);
-
-            EquityTransactionsList.Load();
-            transactionDetailsPage = EquityTransactionsList.OpenTransaction(grant.AwardNumber);
-            Assert.That(transactionDetailsPage.ParticipantStatusAsEnum, Is.EqualTo(EquityHolderStatus.Terminated));
         }
 
         [Test]

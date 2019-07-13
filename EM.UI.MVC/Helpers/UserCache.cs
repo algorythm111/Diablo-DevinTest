@@ -34,14 +34,14 @@ namespace EM.UI.MVC.Helpers
         /// <param name="session"></param>
         public static void CacheUserSession(string bearerToken, UserSessionDTO session)
         {
-            HttpRuntime.Cache.Add(bearerToken,session,null,Cache.NoAbsoluteExpiration,TimeSpan.FromMinutes(30),CacheItemPriority.Default,null);
+            HttpRuntime.Cache.Add(bearerToken, session, null, Cache.NoAbsoluteExpiration, TimeSpan.FromMinutes(30), CacheItemPriority.Default, null);
         }
 
         public static void CacheItem(string key, string value, TimeSpan slidingExpirationTime)
         {
             HttpRuntime.Cache.Add(key, value, null, Cache.NoAbsoluteExpiration, slidingExpirationTime, CacheItemPriority.Normal, null);
         }
-
+      
         public static string GetCachedItem(string key)
         {
             var item = HttpRuntime.Cache.Get(key);
@@ -53,6 +53,5 @@ namespace EM.UI.MVC.Helpers
         {
             HttpRuntime.Cache.Remove(key);
         }
-
     }
 }

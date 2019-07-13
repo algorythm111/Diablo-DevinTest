@@ -104,8 +104,6 @@ namespace EM.Entities.Securities
         [StringLength(250)]
         public string COMMENTS { get; set; }
 
-        public decimal? CERTIFICATELOCATIONLOOKUPID { get; set; }
-
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<BS__EMS_SAR_EXERCISE> BS__EMS_SAR_EXERCISE { get; set; }
@@ -127,7 +125,5 @@ namespace EM.Entities.Securities
         public virtual BS__EMS_WARRANT BS__EMS_WARRANT { get; set; }
 
         public virtual EMS_RS_AWARD EMS_RS_AWARD { get; set; }
-
-        public virtual BS__LOOKUP_VALUE CERTIFICATELOCATION { get; set; }
     }
 }

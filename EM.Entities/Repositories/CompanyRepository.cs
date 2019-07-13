@@ -106,7 +106,7 @@ namespace EM.Entities.Repositories
                 ShowChat = c.SHOWCHAT,
                 publiclyTraded = c.PUBLICLYTRADED,
                 HideInteractive = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
-                EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG
+                HideInteractiveV1 = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1
             }).FirstOrDefault();
 
             var internalId = context.Database.SqlQuery<int>("SELECT nt.INTERNALID FROM NETSUITE_CUST_DATA nt, BS__EMS_COMPANY cc WHERE cc.companyid = :companyId AND trim(nt.CUSTENTITY_EASI_EMS_ID) = to_char(cc.companyid)", companyId).FirstOrDefault();
@@ -135,7 +135,7 @@ namespace EM.Entities.Repositories
                     State = entity.State
                 },
                 HideInteractive = entity.HideInteractive,
-                EnablePGV = entity.EnablePGV.Equals("y", StringComparison.InvariantCultureIgnoreCase)
+                HideInteractiveV1 = entity.HideInteractiveV1
             };
         }
 
@@ -161,7 +161,7 @@ namespace EM.Entities.Repositories
             System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds);
             return companyExtended;
         }
-
+            
         private CompanyExtendedShallow MapRawToBusinessObject(CompanyExtendedRaw raw)
         {
             var companyExtended = new CompanyExtendedShallow()

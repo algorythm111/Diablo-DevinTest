@@ -57,8 +57,10 @@
         };
 
         me.getCompaniesPromise = function (roleid) {
+            debugger
             var retvalDf = $q.defer();
             if (me.isCompanyListDirty) {
+
                 var prms = companyRsc.query({ roleID: roleid }).$promise;
                 prms.then(function (result) {
                     var resultData = gatewaySvc.propToArray(result.data);

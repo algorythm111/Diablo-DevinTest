@@ -306,7 +306,7 @@
                         "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
                     controller: "cancellationNotification",
                     controllerAs: "ctrl",
-                    size: "part-canc"
+                    size: "RS-delete-events"
                 });
                 uibModalInsance.result.then(function (result) {
                     if (result) {
@@ -333,7 +333,7 @@
                         "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
                     controller: "cancellationNotification",
                     controllerAs: "ctrl",
-                    size: "part-canc"
+                    size: "RS-delete-events"
                 });
                 uibModalInsance.result.then(function (result) {
                     if (result) {

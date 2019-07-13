@@ -47,7 +47,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         }
 
         // TODO make protected
-        public new void ClickOk()
+        protected new void ClickOk()
         {
             ok.ClickOnceReady(); // TODO use Click() ?
         }

@@ -27,8 +27,11 @@
                 field: "downloadFile", displayName: "DOWNLOAD FILE", visible: true, enableColumnMenu: false, cellTemplate:
                     "<div>" +
                         "<i class=\"glyphicon glyphicon-picture\" ng-if=\"row.entity.pdfExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 1); $event.stopPropagation();\">&nbsp;</i>" +
-                        "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 2); $event.stopPropagation();\">&nbsp;</i>" +
-                    "</div>"
+                    "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 2); $event.stopPropagation();\">&nbsp;</i>" +
+                    "<i class=\"glyphicon glyphicon-cloud\" ng-if=\"row.entity.htmlExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 3); $event.stopPropagation();\">&nbsp;</i>" +
+                    "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xlsExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 4); $event.stopPropagation();\">&nbsp;</i>" +
+                    "<i class=\"glyphicon glyphicon-align-justify\" ng-if=\"row.entity.txtExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 5); $event.stopPropagation();\">&nbsp;</i>" +
+                   "</div>"
             },
             {
                 field: "deleteFile", displayName: "DELETE FILE", visible: true, enableColumnMenu: false, cellTemplate:

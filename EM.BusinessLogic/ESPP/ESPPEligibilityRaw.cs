@@ -9,10 +9,8 @@ namespace EM.BusinessLogic.ESPP
         public decimal ELIGIBILITYID { get; set; }
         public decimal ELIGIBILITYSTATUS { get; set; }
         public decimal? ENROLLMENTNUMBER { get; set; }
-        public decimal? ENROLLMENTPERIODID { get; set; }
         public string EQUITYHOLDERCODE { get; set; }
-        public decimal? EQUITYHOLDERID { get; set; }
+        public int? EQUITYHOLDERID { get; set; }
         public decimal? ESPPCONTRIBUTIONGROUP { get; set; }
-        public decimal? OFFERINGPERIODID { get; set; }
     }
 }
