@@ -11,7 +11,7 @@
     <AppVersionStartPos>$([MSBuild]::Add(1,$(BUILD_BUILDNUMBER.IndexOf('_'))))</AppVersionStartPos>
     <AppVersion>$(BUILD_BUILDNUMBER.Substring($(AppVersionStartPos)))</AppVersion>
 
-    <EMPartnerSharedBinDir>\\tfsbldem\drops\EMPartnerSharedBinaries\$(BUILD_DEFINITIONNAME)</EMPartnerSharedBinDir>
+    <EMPartnerSharedBinDir>\\tfsbldem.easiadmin.local\drops\EMPartnerSharedBinaries\$(BUILD_DEFINITIONNAME)</EMPartnerSharedBinDir>
   </PropertyGroup>  
 
   <Target Name="BeforeBuild">
@@ -19,7 +19,7 @@
   </Target>  
 
   <ItemGroup>
-    <ItemsToBuildForDiablo Include="$(BUILD_SOURCESDIRECTORY)\EM\EM.sln" />
+    <ItemsToBuildForDiablo Include="$(BUILD_SOURCESDIRECTORY)\EM.sln" />
   </ItemGroup>
   
   <Target Name="BuildDiablo">
