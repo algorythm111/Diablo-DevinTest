@@ -3,7 +3,9 @@
 *.suo
 .vs/
 */obj/Debug/*
-*.dll
+*dll
+!**/*/PartnerApi.DTO.dll
+
 *.user
 
 # Visual Studio cache files
