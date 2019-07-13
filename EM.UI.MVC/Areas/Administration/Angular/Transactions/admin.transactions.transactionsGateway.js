@@ -343,5 +343,20 @@
             var optionsResource = gatewaySvc.createResource("/em/api/seedcapital/options");
             return optionsResource.query().$promise;
         }
+
+        vm.getLongSharesListPromise = function () {
+            var longsharesResource = gatewaySvc.createResource("/em/api/transaction/longshares");
+            return longsharesResource.query().$promise;
+        }
+
+        vm.getLongSharesLotDetails = function (id) {
+            var longsharesResource = gatewaySvc.createResourceWithParams("/em/api/transaction/longshares/:id", { id: id });
+            return longsharesResource.query().$promise;
+        }
+
+        vm.getLongSharesTransactions = function (id) {
+            var longsharesResource = gatewaySvc.createResourceWithParams("/em/api/transaction/longsharestransactions", { id: id });
+            return longsharesResource.query().$promise;
+        }
     }
 })();

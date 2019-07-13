@@ -3783,6 +3783,11 @@ namespace EM.Entities.Repositories
                 var currentCancelIds = model.Cancellations.Select(x => (decimal)x.Id).ToList();
                 if (currentCancelIds.Any())
                 {
+                    //remove these two statments when partial cancellation is true
+                    var deadCancels =
+                        context.EMS_OPTION_CANCELLATIONS.Where(
+                            x => !currentCancelIds.Contains(x.TRANSACTIONID) && x.GRANTID == model.Id);
+                    context.EMS_OPTION_CANCELLATIONS.RemoveRange(deadCancels);
                     var existingCancels =
                         context.EMS_OPTION_CANCELLATIONS.Where(
                             x => currentCancelIds.Contains(x.TRANSACTIONID) && x.GRANTID == model.Id).ToList();
@@ -3803,10 +3808,11 @@ namespace EM.Entities.Repositories
                     context.SaveChanges();
                 }
 
-                var deadCancels =
-                    context.EMS_OPTION_CANCELLATIONS.Where(
-                        x => !currentCancelIds.Contains(x.TRANSACTIONID) && x.GRANTID == model.Id).ToList();
-                context.EMS_OPTION_CANCELLATIONS.RemoveRange(deadCancels);
+                //uncomment these two for partia cancellations
+                //var deadCancels =
+                //    context.EMS_OPTION_CANCELLATIONS.Where(
+                //        x => !currentCancelIds.Contains(x.TRANSACTIONID) && x.GRANTID == model.Id).ToList();
+                //context.EMS_OPTION_CANCELLATIONS.RemoveRange(deadCancels);
 
                 // save overrides
                 if (!createNew)
@@ -8430,6 +8436,56 @@ namespace EM.Entities.Repositories
             return result;
         }
         #endregion reset pnq vesting events
+
+        #region get equityholder options, grants 
+        public List<EquityHolderOption> GetEquityHolderOptions(int equityHolderId)
+        {
+            var badExerCodes = new[] { "M", "P", "C" };
+
+            var asOfDate = DateTime.Now;
+            var entities = context.BS__EMS_OPTION_GRANTS.Where(g => g.EQUITYHOLDERID == equityHolderId).Select(x => new EquityHolderOption()
+            {
+                GrantNumber = x.GRANTNUMBER,
+                GrantDate = x.GRANTDATE,
+                Type = x.OPTIONTYPECODE,
+                GrantDateFMV = x.MARKETPRICEATAWARD, 
+                Price = x.GRANTPRICE,
+                SharesGranted = x.SHARESGRANTED,
+                SharesVested =  OracleFunctions.F_EMS_GET_SHARES_VESTED(x.GRANTID, "O", asOfDate, "Y", "N", "Y"),
+                SharesUnvested = (x.SHARESGRANTED - OracleFunctions.F_BS__EMS_GRANT_VESTED_BALANCE(x.GRANTID, asOfDate)), 
+                SharesExercised = 
+                        x.BS__EMS_STOCK_OPTION_EXERCISE.Where(y => !badExerCodes.Contains(y.STATUS) && y.TRANSCODE == "EXER" && y.EXERCISEDATE <= asOfDate).Sum(y => y.SHARESEXERCISED),
+                SharesExercisable = OracleFunctions.F_WRAP_MAX_SHARES_FOR_EXERCISE(x.GRANTID, asOfDate),
+                SharesCancelled = OracleFunctions.F_WRAP_OPTION_SHARES_CANCELLED(x.GRANTID, asOfDate, "ALL"),
+                SharesOutStanding = OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) 
+            });
+
+            return entities.ToList();
+        }
+
+        public List<EquityHolderRSGrant> GetEquityHolderRSGrants(int equityHolderId)
+        {
+            var badExerCodes = new[] { "M", "P", "C" };
+            var asOfDate = DateTime.Now;
+
+            var entities = context.EMS_RS_AWARDS.Where(g => g.EQUITYHOLDERID == equityHolderId).Select(x => new EquityHolderRSGrant()
+            {
+                //TODO(Dheeraj) : should the return types be integers or decimals? nullable, non-nullable? As of dates?
+                AwardNumber = x.AWARDNUMBER,
+                AwardDate = x.AWARDDATE,
+                Type = x.RESTRICTEDSTOCKTYPECODE,
+                AwardDateFMV = x.MARKETPRICEATAWARD,
+                SharesAwarded = x.SHARESORUNITSISSUED,
+                SharesVested = (decimal?)OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
+                SharesUnvested = 0, // where to get?
+                SharesVestedAndDeferred = 0,// where to get?
+                SharesUnvestedAndDeferred = 0,//where to get?
+                SharesReleasable = 0 // where to get?
+            });
+
+            return entities.ToList();
+        }
+        #endregion
     }
 }
 

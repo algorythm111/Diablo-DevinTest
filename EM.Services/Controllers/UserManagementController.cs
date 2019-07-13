@@ -242,6 +242,29 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets a federation map
+        /// </summary>
+        /// <param name="providerId"></param>
+        /// <param name="equityHolderId"></param>
+        /// <returns>FederationMapDTO</returns>
+        [HttpGet]
+        [Route("federationmap/provider/{providerId:int}/equityholder/{equityHolderId:int}")]
+        [ResponseType(typeof(FederationMapDTO))]
+        public HttpResponseMessage GetFederationMap(int providerId, int equityHolderId)
+        {
+            var ssoMapId = _userManagementRepository.FindSsoMapIdByEquityHolder(equityHolderId, SessionVars.CompanyID, providerId);
+            if (ssoMapId.HasValue)
+            {
+                var federationMap = _userManagementRepository.GetFederationMap(ssoMapId.Value);
+                if (federationMap != null)
+                {
+                    return Request.CreateResponse(Mapper.Map<FederationMapDTO>(federationMap));
+                }
+            }
+            return Request.CreateResponse(HttpStatusCode.NotFound);
+        }
+
+        /// <summary>
         /// Create federation map
         /// </summary>
         /// <param name="dto"></param>
@@ -249,7 +272,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("federationmap")]
         [ResponseType(typeof(SaveResult))]
-        public HttpResponseMessage CreateFederationMap(FederationMap dto)
+        public HttpResponseMessage CreateFederationMap(FederationMapDTO dto)
         {
             Log.Debug($"Create federation Map - {dto}");
             var bo = Mapper.Map<FederationMap>(dto);
@@ -266,7 +289,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("federationmap")]
         [ResponseType(typeof(SaveResult))]
-        public HttpResponseMessage UpdateFederationMap(FederationMap dto)
+        public HttpResponseMessage UpdateFederationMap(FederationMapDTO dto)
         {
             Log.Debug($"Update federation Map - {dto}");
             var bo = Mapper.Map<FederationMap>(dto);

@@ -1,22 +1,30 @@
 ﻿using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Brokers;
+using EM.Entities.Communications;
 using EM.Entities.Companies;
 using EM.Entities.Connectors;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
+using EM.Entities.Features;
 using EM.Entities.Home;
 using EM.Entities.Importer;
 using EM.Entities.Integrations;
+using EM.Entities.LongShares;
 using EM.Entities.Lookups;
 using EM.Entities.Management;
 using EM.Entities.Menus;
+using EM.Entities.Metrics;
+using EM.Entities.Notifications;
+using EM.Entities.PartnerIntegration;
 using EM.Entities.Plans;
 using EM.Entities.Reports;
+using EM.Entities.SchemaProperties;
 using EM.Entities.Section16;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
+using EM.Entities.TokenStore;
 using EM.Entities.Users;
 using EM.Entities.Views;
 using EM.Entities.Workflow;
@@ -24,9 +32,6 @@ using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
 using System.Threading;
 using System.Threading.Tasks;
-using EM.Entities.Communications;
-using EM.Entities.Metrics;
-using EM.Entities.SchemaProperties;
 
 namespace EM.Entities
 {
@@ -418,14 +423,40 @@ namespace EM.Entities
         DbSet<ESPP_EMPLOYEE_DATA> ESPP_EMPLOYEE_DATA { get; set; }
         DbSet<ESPP_ENROLLMENT_PERIOD_CNTR> ESPP_ENROLLMENT_PERIOD_CNTR { get; set; }
         DbSet<ESPP_EQUITYHOLDER_PAYROLL_DATA> ESPP_EQUITYHOLDER_PAYROLL_DATA { get; set; }
+        DbSet<EMS_FEATURE> EMS_FEATURES { get; set; }
+        DbSet<EMS_FEATURE_COMPANY> EMS_FEATURE_COMPANIES { get; set; }
+        DbSet<EMS_FEATURE_PARTNER> EMS_FEATURE_PARTNERS { get; set; }
+        DbSet<EMS_FEATURE_PARTNER_ISSUER> EMS_FEATURE_PARTNER_ISSUERS { get; set; }
         DbSet<METRICS_BDBI_CACHELOADS> METRICS_BDBI_CACHELOADS { get; set; }
         DbSet<METRICS_BDBI_DAILYDETAIL> METRICS_BDBI_DAILYDETAIL { get; set; }
         DbSet<METRICS_BDBI_DAILYSUMMARY> METRICS_BDBI_DAILYSUMMARY { get; set; }
         DbSet<METRICS_BDBI_FILETRANSFERS> METRICS_BDBI_FILETRANSFERS { get; set; }
         DbSet<ESPP_ACTIVATION> ESPP_ACTIVATION { get; set; }
+        DbSet<NOTIFICATION_AUTOMATION> NOTIFICATION_AUTOMATIONS { get; set; }
+        DbSet<NOTIFICATION_GROUP> NOTIFICATION_GROUPS { get; set; }
+        DbSet<NOTIFICATION_QUEUE> NOTIFICATION_QUEUE { get; set; }
+        DbSet<NOTIFICATION_QUEUE_STATE> NOTIFICATION_QUEUE_STATES { get; set; }
+        DbSet<NOTIFICATION_SCHEDULE> NOTIFICATION_SCHEDULES { get; set; }
+        DbSet<NOTIFICATION_TEMPLATE> NOTIFICATION_TEMPLATES { get; set; }
+        DbSet<NOTIFICATION_TOKEN> NOTIFICATION_TOKENS { get; set; }
+        DbSet<NOTIFICATION_TRACKING_STATE> NOTIFICATION_TRACKING_STATES { get; set; }
+        DbSet<NOTIFICATION_TYPE> NOTIFICATION_TYPES { get; set; }
+        DbSet<NOTIFICATION_TYPE_TEMPLATE> NOTIFICATION_TYPE_TEMPLATES { get; set; }
+        DbSet<NOTIFICATION_EMAILSANDBOX> NOTIFICATION_EMAILSANDBOX { get; set; }
+        DbSet<PARTINT_DICTIONARY_KEY> PARTINT_DICTIONARY_KEYS { get; set; }
+        DbSet<PARTINT_DICTIONARY_VALUE> PARTINT_DICTIONARY_VALUES { get; set; }
+        DbSet<PARTINT_ISSUER> PARTINT_ISSUERS { get; set; }
+        DbSet<PARTINT_NOTIFICATION> PARTINT_NOTIFICATIONS { get; set; }
+        DbSet<PARTINT_NOTIFICATION_SCHEDULE> PARTINT_NOTIFICATION_SCHEDULES { get; set; }
+        DbSet<PARTINT_PARTNER> PARTINT_PARTNERS { get; set; }
+        DbSet<EMS_LONG_SHARES_LOT> EMS_LONG_SHARES_LOTS { get; set; }
+        DbSet<EMS_LONG_SHARES_TRANSACTION> EMS_LONG_SHARES_TRANSACTIONS { get; set; }
+        DbSet<EMS_LONG_SHARES_EVENT_ERROR> EMS_LONG_SHARES_EVENT_ERRORS { get; set; }
 
         DbSet<EMS_SCHEMA_PROPERTY_MAST_NAME> EMS_SCHEMA_PROPERTY_MAST_NAME { get; set; }
         DbSet<EMS_SCHEMA_PROPERTY_MAST_VALUE> EMS_SCHEMA_PROPERTY_MAST_VALUE { get; set; }
+        DbSet<TOKEN_STORE> TOKEN_STORE { get; set; }
+        DbSet<TOKEN_VALIDITY> TOKEN_VALIDITY { get; set; }
 
         DbSet<EmsSeedCapital> SeedCapital { get; set; }
         IDbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }

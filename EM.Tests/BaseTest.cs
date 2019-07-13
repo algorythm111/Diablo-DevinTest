@@ -78,6 +78,11 @@ namespace EM.Tests
 
         public IESPPTransactionsMoneyAmountRepository EsppTransactionsMoneyAmountRepository =>
             _container.GetInstance<IESPPTransactionsMoneyAmountRepository>();
+        public INotificationRepository NotificationRepository => _container.GetInstance<INotificationRepository>();
+        public ISendgrid Sendgrid => _container.GetInstance<ISendgrid>();
+        public ITokenStoreRepository TokenStoreRepository => _container.GetInstance<ITokenStoreRepository>();
+        public IPartnerIntegrationRepository PartnerIntegrationRepository => _container.GetInstance<IPartnerIntegrationRepository>();
+        public IFeatureRepository FeatureRepository => _container.GetInstance<IFeatureRepository>();
 
 
         public IUserManagementRepository UserManagementRepository => _container.GetInstance<UserManagementRepository>();
@@ -168,6 +173,11 @@ namespace EM.Tests
             container.Register<IUserManagementRepository, UserManagementRepository>(Lifestyle.Scoped);
             container.Register<ICapControlsRepository, CapControlsRepository>(Lifestyle.Scoped);
             container.Register<ISeedCapitalRepository, SeedCapitalRepository>(Lifestyle.Scoped);
+            container.Register<INotificationRepository, NotificationRepository>(Lifestyle.Scoped);
+            container.Register<ISendgrid, Sendgrid>(Lifestyle.Scoped);
+            container.Register<ITokenStoreRepository, TokenStoreRepository>(Lifestyle.Scoped);
+            container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
+            container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));

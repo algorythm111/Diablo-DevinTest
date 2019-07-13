@@ -2830,6 +2830,43 @@ namespace EM.Services.Controllers
 
         #endregion pnq vesting events
 
+        #region get options, rs grants by EquityHolderID
+
+        /// <summary>
+        /// get award options associated with EquityHolderId
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("{equityholderId:int}/getequityholderoptions")]
+        [ResponseType(typeof(List<EquityHolderOptionDTO>))]
+        public HttpResponseMessage GetEquityHolderOptions(int equityHolderId)
+        {
+            List<EquityHolderOption> equityHolderOptions = _awardRepository.GetEquityHolderOptions(equityHolderId);
+            var dtos = Mapper.Map<List<EquityHolderOptionDTO>>(equityHolderOptions);
+            HttpResponseMessage response = Request.CreateResponse(dtos);
+            return response;
+        }
+
+
+        /// <summary>
+        /// get rsgrants associated with EquityHolderId
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("{equityholderId:int}/getequityholderrsgrants")]
+        [ResponseType(typeof(List<EquityHolderRSGrantDTO>))]
+        public HttpResponseMessage GetEquityHolderRSGrants(int equityHolderId)
+        {
+            List<EquityHolderRSGrant> equityHolderRSGrants = _awardRepository.GetEquityHolderRSGrants(equityHolderId);
+            var dtos = Mapper.Map<List<EquityHolderRSGrantDTO>>(equityHolderRSGrants);
+            HttpResponseMessage response = Request.CreateResponse(dtos);
+            return response;
+        }
+
+        #endregion
+
         private HttpResponseMessage ProcessResponse(ISaveResult result)
         {
             if (!result.Successful)

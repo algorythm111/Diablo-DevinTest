@@ -72,5 +72,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteSeedCapitalSecurityTransaction(int companyID, int id, int userID);
 
         #endregion Seed Capital
+
+        #region Long Shares
+        List<LongSharesLot> GetLongShares(int companyId, int roleId);
+        LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId);
+        List<LongSharesTransaction> GetLongSharesTransactions(int lotId);
+        #endregion Long Shares
     }
 }

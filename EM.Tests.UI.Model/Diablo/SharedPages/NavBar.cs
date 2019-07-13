@@ -156,7 +156,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         private IWebElement helpMenuBox;
 
         [FindsBy(How = How.CssSelector, Using = "nav a[ng-click='ctrl.currentContextHelp();']")]
-        [FindsBy(How = How.CssSelector, Using = "[onclick^='currentContext.go(']")] // TODO old locator as of 29-NOV-2018
+        //[FindsBy(How = How.CssSelector, Using = "[onclick^='currentContext.go(']")] // TODO old locator as of 29-NOV-2018
         private IWebElement help;
 
         [FindsBy(How = How.XPath, Using = "//nav//a[contains(@ng-click, '/Header/Netsuite')]")]

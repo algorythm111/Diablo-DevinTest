@@ -23,6 +23,8 @@
         me.localStorage = $localStorage["userProfileLocal"];
         me.accessibleMenus = me.localStorage["accessibleMenus"];
 
+        me.EnableLongShares = me.localStorage.enableLongShares === true;
+
         me.closeAlert = function (index) {
             uiAlertsService.closeAlert(index);
         };

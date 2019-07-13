@@ -456,9 +456,59 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public int? FindSsoMapIdByEquityHolder(int equityHolderId, int companyId, int providerId)
+        {
+            var equityHolderCode = context.EMS_EQUITYHOLDERS.FirstOrDefault(x => (x.EQUITYHOLDERID == equityHolderId)
+                && (x.COMPANYID == companyId) && x.EQUITYHOLDERCODE != null)?.EQUITYHOLDERCODE;
+            if (!string.IsNullOrWhiteSpace(equityHolderCode))
+            {
+                var type = new UserManagementTranslator().TranslateSsoFederationMapFieldType(SSOFederationMapFieldType.EquityholderCode);
+                return context.EMS_SSO_FEDERATIONID_MAP.FirstOrDefault(x => (x.PROVIDERID == providerId) && (x.COMPANYID == companyId)
+                    && (x.FIELDVALUE == equityHolderCode) && (x.IDTYPE == type))?.SSOMAPID.ToInt();
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// get user
+        /// </summary>
+        /// <param name="ssoMapId"></param>
+        /// <returns>FederationMap</returns>
+        public FederationMap GetFederationMap(int ssoMapId)
+        {
+            FederationMap federationMap = null;
+            var entity = context.EMS_SSO_FEDERATIONID_MAP.FirstOrDefault(x => x.SSOMAPID == ssoMapId);
+            if (entity != null)
+            {
+                var translator = new UserManagementTranslator();
+                federationMap = new FederationMap()
+                {
+                    CompanyId = entity.COMPANYID?.ToInt(),
+                    FederationId = entity.FEDERATIONID,
+                    FieldValue = entity.FIELDVALUE,
+                    Id = entity.SSOMAPID.ToInt(),
+                    MapFieldType = translator.TranslateSsoFederationMapFieldType(entity.IDTYPE),
+                    ProviderId = entity.PROVIDERID.ToInt()
+                };
+            }
+            return federationMap;
+        }
+
         public ISaveResult CreateFederationMap(FederationMap federationMap, int lastModUserId)
         {
             var result = new SaveResult();
+            int? userId = null;
+
+            if (federationMap == null)
+            {
+                throw new ArgumentNullException(nameof(federationMap));
+            }
+            if (string.IsNullOrWhiteSpace(federationMap.FederationId))
+            {
+                Log.Error($"Unable to create Federation Map (Provider ID - {federationMap.ProviderId}). Federation ID is null or white space.");
+                result.AddError("Unable to create Federation Map. Federation ID is null or white space.");
+                return result;
+            }
 
             var provider = context.BS__EMS_COMPANIES.FirstOrDefault(a => a.COMPANYID == federationMap.ProviderId);
             if (provider == null)
@@ -468,7 +518,7 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            if (!federationMap.MapFieldType.HasValue || federationMap.FieldValue == null)
+            if (!federationMap.MapFieldType.HasValue || string.IsNullOrWhiteSpace(federationMap.FieldValue))
             {
                 Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Field Type and Field Value must be specified.");
                 result.AddError("Unable to update Federation Map. Field Type and Field Value must be specified.");
@@ -480,7 +530,7 @@ namespace EM.Entities.Repositories
                 var company = context.BS__EMS_COMPANIES.FirstOrDefault(a => a.COMPANYID == federationMap.CompanyId.Value);
                 if (company == null)
                 {
-                    Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Cannot find a company for company Id - {federationMap.CompanyId}.");
+                    Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Cannot find a company for company Id - {federationMap.CompanyId.Value}.");
                     result.AddError("Unable to create Federation Map. Cannot find the company.");
                     return result;
                 }
@@ -491,6 +541,40 @@ namespace EM.Entities.Repositories
                     result.AddError("Unable to update Federation Map. Cannot find a company provider relationship.");
                     return result;
                 }
+            }
+
+            var trimmed = federationMap.FieldValue.Trim();
+            if (federationMap.MapFieldType == SSOFederationMapFieldType.EquityholderCode)
+            {
+                if (!federationMap.CompanyId.HasValue)
+                {
+                    Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Unable to qualify equity holder code since company ID is null.");
+                    result.AddError("Unable to create Federation Map. Unable to qualify equity holder code since company ID is null.");
+                    return result;
+                }
+                var equityHolder = context.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.COMPANYID == federationMap.CompanyId.Value
+                    && x.EQUITYHOLDERCODE != null && x.EQUITYHOLDERCODE.Trim().Equals(trimmed));
+                if (equityHolder == null)
+                {
+                    Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Equity holder not found.");
+                    result.AddError("Unable to create Federation Map. Equity holder not found.");
+                    return result;
+                }
+                userId = equityHolder.BS__EMS_USER?.USERID.ToInt();
+            }
+            else if (federationMap.MapFieldType == SSOFederationMapFieldType.LoginID)
+            {
+                userId = context.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase))?.USERID.ToInt();
+                if (!userId.HasValue)
+                {
+                    Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. User not found.");
+                    result.AddError("Unable to create Federation Map. User not found.");
+                    return result;
+                }
+            }
+            else
+            {
+                throw new NotImplementedException();
             }
 
             var existingEntity = context.EMS_SSO_FEDERATIONID_MAP.FirstOrDefault(a => a.FEDERATIONID == federationMap.FederationId && a.PROVIDERID == federationMap.ProviderId);
@@ -520,6 +604,16 @@ namespace EM.Entities.Repositories
             entity.LASTMODUSERID = lastModUserId;
 
             context.EMS_SSO_FEDERATIONID_MAP.Add(entity);
+
+            //Enable SSO for user
+            if (userId.HasValue)
+            {
+                var userEntity = context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId.Value);
+                if (userEntity != null)
+                {
+                    userEntity.SSOENABLED = "Y";
+                }
+            }
 
             try
             {

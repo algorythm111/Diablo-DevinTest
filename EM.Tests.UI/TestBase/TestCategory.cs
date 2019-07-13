@@ -17,5 +17,7 @@ namespace EM.Tests.UI.TestBase
         public const string TakesLongTime = "TakesLongTime";
         public const string NonTdaPortal = "NonTdaPortal";
         public const string NonTda = "NonTda";
+        public const string TdaOnly = "TdaOnly";
+        public const string Portal2 = "Portal2";
     }
 }

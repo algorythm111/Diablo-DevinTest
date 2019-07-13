@@ -19,7 +19,8 @@
             { id: 'QAINTMANSHAD', value: 'QAINTMANSHAD' },
             { id: 'ENGDEV', value: 'ENGDEV' },
             { id: 'CORPVMENG7', value: 'CORPVMENG7' },
-            { id: 'ENGBAMLDEV', value: 'ENGBAMLDEV' }
+            { id: 'ENGBAMLDEV', value: 'ENGBAMLDEV' },
+            { id: 'ENGTDACLDEV', value: 'ENGTDACLDEV' }
         ];
 
         me.getSchemaPropertiesPromise = function (schemaName) {

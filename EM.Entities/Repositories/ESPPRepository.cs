@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.ESPP;
+﻿using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Helpers;
@@ -406,6 +407,23 @@ namespace EM.Entities.Repositories
                 result.AddError("Error submitting ESPP export");
             }
             return result;
+        }
+
+        public List<EquityHolderESPPPurchase> GetEquityHolderEsppPurchases(int equityHolderId)
+        {
+            var entities = context.ESPP_EMPLOYEE_TRANSACTIONS.Where(e => e.EQUITYHOLDERID == equityHolderId && e.TRANSACTIONTYPECODE.ToUpper() == "PURCHASE").Select(x => new EquityHolderESPPPurchase()
+            {
+                PlanNumber = x.ESPP_PURCHASE.ESPP_PLAN.ESPPPLANNUM,
+                OfferingPeriodNumber = x.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM,
+                PurchasePeriodNumber = x.ESPP_PURCHASE_PERIOD.PURCHASEPERIODNUM,
+                SharesPurchased = x.TRANSACTIONSHARES,
+                PurchasePrice = x.PURCHASEPRICE,
+                PurchaseDate = x.TRANSACTIONDATE,
+                PurchaseDateFMV = x.ESPP_PURCHASE.FMVONPURCHDATE,
+                SharesSold = 0, // Where to get? 
+                SharesAvailableForSale = 0 // Where to get?
+            });
+            return entities.ToList();
         }
 
     }

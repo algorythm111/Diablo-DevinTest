@@ -386,5 +386,258 @@ namespace EM.Tests.Core.Db
             Db.Database.SeedCapital.Remove(Db.Database.SeedCapital.Single(x => x.Id == id));
             Db.Database.SaveChanges();
         }
+
+        /// <summary>
+        /// Returns a FIX Ticker Symbol for the company
+        /// </summary>
+        /// <returns></returns>
+        public static string FixTickerSymbolFromDatabase(this DbSetup db, int ClientCompanyId)
+        {
+            return
+             db.Database.BS__EMS_COMPANIES.Single(x => x.COMPANYID == ClientCompanyId)
+                .TICKERSYMBOL;
+        }
+
+        /// <summary>
+        /// Returns a total number of tokens for the given participant by it's equity holder code 
+        /// </summary>
+        public static int TotalTokensFromDatabase(this DbSetup db, string equityHolderCode)
+        {
+            var tokenValueCount = (from e in db.Database.EMS_EQUITYHOLDERS
+                join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
+                join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
+                join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
+                join v in db.Database.TOKEN_VALIDITY on t.TOKENVALIDITYID equals v.TOKENVALIDITYID
+                where e.EQUITYHOLDERCODE == equityHolderCode
+                select t.TOKENVALUE).Count();
+            return tokenValueCount;
+        }
+
+        /// <summary>
+        /// Waits until the new token appears in the database 
+        /// </summary>
+        public static void InvokeAndWaitForNewToken(this DbSetup db, string equityHolderCode, Action requestNewToken)
+        {
+            var beginningTokenCount = TotalTokensFromDatabase(db, equityHolderCode);
+            requestNewToken();
+
+            RetryHelper.Instance
+                .Try(() => TotalTokensFromDatabase(db, equityHolderCode))
+                .WithTimeLimit(TimeSpan.FromMinutes(15))
+                .OnTimeout(j => throw new InvalidOperationException("No new token appeared during the wait."))
+                .Until(j => j > beginningTokenCount);
+        }
+
+        public static decimal GetTokenStoreIdFromDatabase(this DbSetup db, string equityHolderCode)
+        {
+            var tokenStoreId = (from e in db.Database.EMS_EQUITYHOLDERS
+                join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
+                join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
+                join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
+                join v in db.Database.TOKEN_VALIDITY on t.TOKENVALIDITYID equals v.TOKENVALIDITYID
+                where e.EQUITYHOLDERCODE == equityHolderCode
+                select t.TOKENSTOREID).FirstOrDefault();
+            return tokenStoreId;
+        }
+
+        public static int GetNumberOfAttemptsFromDatabase(this DbSetup db, string equityHolderCode)
+        {
+            var tokenStoreId = GetTokenStoreIdFromDatabase(db, equityHolderCode);
+            var numberOfAttempts = (from e in db.Database.EMS_EQUITYHOLDERS
+                join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
+                join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
+                join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
+                join v in db.Database.TOKEN_VALIDITY on t.TOKENVALIDITYID equals v.TOKENVALIDITYID
+                where e.EQUITYHOLDERCODE == equityHolderCode
+                      && t.TOKENSTOREID == tokenStoreId
+                select t.ATTEMPTS).FirstOrDefault();
+            return numberOfAttempts.ToInt();
+        }
+
+
+
+        /// <summary>
+        /// Returns a token value by the equity holder code and token validity code
+        /// Possible values for the token validity code:
+        /// 1. "Indeterminate" - Token validity has not been determined
+        /// 2. "Used" - Token has been used and is no longer valid
+        /// 3. "Expired" - Token is expired and is no longer valid, look at "expiration" column in token_store
+        /// 4. "MaxAttemptsReached" - Token is no longer valid because the max unsuccessful attempts has been reached
+        /// 5. "SystemRevoked" - Token has been revoked by the system and is no longer valid
+        /// 6. "ManuallyRevoked" - Token has been manually revoked and is no longer valid
+        /// </summary>
+        /// <returns></returns>
+        public static string GetTokenValueFromDatabase(this DbSetup db, string tokenValidityCode, string equityHolderCode)
+        {
+            string tokenValue = (from e in db.Database.EMS_EQUITYHOLDERS
+                              join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
+                              join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
+                              join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
+                              join v in db.Database.TOKEN_VALIDITY on t.TOKENVALIDITYID equals v.TOKENVALIDITYID
+                              where v.TOKENVALIDITYCODE == tokenValidityCode
+                                    && e.EQUITYHOLDERCODE == equityHolderCode
+                              select t.TOKENVALUE).FirstOrDefault();
+            return tokenValue;
+        }
+
+        /// <summary>
+        /// Returns a short token value as int
+        /// </summary>
+        public static int ShortTokenValueFromDatabase(this DbSetup db, string tokenValidityCode, string equityHolderCode)
+        {
+            //need to handle strings which start from zero
+            string shortTokenValue = GetTokenValueFromDatabase(db, tokenValidityCode, equityHolderCode);
+            if (string.IsNullOrEmpty(shortTokenValue) || shortTokenValue.Length > 6)
+            {
+                throw new InvalidOperationException("Invalid token format or token was not found");
+            }
+
+            if (int.TryParse(shortTokenValue, out int shortToken))
+            {
+                return shortToken;
+            }
+
+            throw new InvalidOperationException("Invalid token format. The found token is " + shortTokenValue);
+        }
+
+        /// <summary>
+        /// Returns a short token value as int
+        /// </summary>
+        public static int RequestAndGetShortTokenValueFromDatabase(this DbSetup db, string tokenValidityCode, string equityHolderCode, Action requestNewToken)
+        {
+            InvokeAndWaitForNewToken(db, equityHolderCode, requestNewToken);
+            //need to handle strings which start from zero
+            string shortTokenValue = GetTokenValueFromDatabase(db, tokenValidityCode, equityHolderCode);
+            if (string.IsNullOrEmpty(shortTokenValue) || shortTokenValue.Length > 6)
+            {
+                throw new InvalidOperationException("Invalid token format or token was not found");
+            }
+
+            if (int.TryParse(shortTokenValue, out int shortToken))
+            {
+                return shortToken;
+            }
+
+            throw new InvalidOperationException("Invalid token format. The found token is " + shortTokenValue);
+        }
+
+        /// <summary>
+        /// Returns a long token value as string
+        /// </summary>
+        public static string LongTokenValueFromDatabase(this DbSetup db, string tokenValidityCode, string equityHolderCode)
+        {
+            string tokenValue = GetTokenValueFromDatabase(db, tokenValidityCode, equityHolderCode);
+            if (string.IsNullOrEmpty(tokenValue) || tokenValue.Length <= 6)
+            {
+                return null;
+            }
+            return tokenValue;
+        }
+
+        /// <summary>
+        /// Returns a long token value as string
+        /// </summary>
+        public static string RequestAndGetLongTokenValueFromDatabase(this DbSetup db, string tokenValidityCode, string equityHolderCode, Action requestNewToken)
+        {
+            InvokeAndWaitForNewToken(db, equityHolderCode, requestNewToken);
+            string tokenValue = GetTokenValueFromDatabase(db, tokenValidityCode, equityHolderCode);
+            if (string.IsNullOrEmpty(tokenValue) || tokenValue.Length <= 6)
+            {
+                return null;
+            }
+            return tokenValue;
+        }
+
+        /// <summary>
+        /// Deletes all records, which are stored in the TOKEN_STORE table
+        /// and belong to the given equity holder
+        /// </summary>
+        public static void DeleteOnboardingTokens(this DbSetup db, string equityHolderCode)
+        {
+            var tokenValues = (from e in db.Database.EMS_EQUITYHOLDERS
+                join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
+                join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
+                join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
+                where e.EQUITYHOLDERCODE == equityHolderCode
+                select t);
+            log.Debug($"Deleting {tokenValues.Count()} items from TOKEN_STORE table where EQUITYHOLDERCODE = {equityHolderCode}");
+            db.Database.TOKEN_STORE.RemoveRange(tokenValues);
+            db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// Updates the token validity id from Indeterminate to new one for the given equity holder
+        /// </summary>
+        private static void UpdateTokenValidityId(this DbSetup db, string equityHolderCode, int tokenValidityId)
+        {
+            string tokenValue = GetTokenValueFromDatabase(db, "Indeterminate", equityHolderCode);
+            var tokenRecord = db.Database.TOKEN_STORE.Single(t => t.TOKENVALUE == tokenValue);
+            tokenRecord.TOKENVALIDITYID = tokenValidityId;
+            db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// Updates the token validity id to "NotValidBefore" for the given equity holder
+        /// </summary>
+        public static void ChangeTokenStatusToNotValidBeforeTomorrow(this DbSetup db, string equityHolderCode)
+        {
+            string tokenValue = GetTokenValueFromDatabase(db, "Indeterminate", equityHolderCode);
+            var futureDate = DateTime.Today.AddDays(1);
+            var tokenRecord = db.Database.TOKEN_STORE.Single(t => t.TOKENVALUE == tokenValue);
+            tokenRecord.NOTVALIDBEFORE = futureDate;
+            db.Database.SaveChanges();
+        }
+        
+
+        /// <summary>
+        /// Updates the token validity id to "Used" for the given equity holder
+        /// </summary>
+        public static void ChangeTokenStatusToUsed(this DbSetup db, string equityHolderCode)
+        {
+            UpdateTokenValidityId(db, equityHolderCode, 2);
+        }
+
+        /// <summary>
+        /// Updates the token validity id to "Expired" for the given equity holder
+        /// </summary>
+        public static void ChangeTokenStatusToExpired(this DbSetup db, string equityHolderCode)
+        {
+            //UpdateTokenValidityId(db, equityHolderCode, 3);
+            var pastDate = DateTime.Today.AddDays(-1);
+            string tokenValue = GetTokenValueFromDatabase(db, "Indeterminate", equityHolderCode);
+            var tokenRecord = db.Database.TOKEN_STORE.Single(t => t.TOKENVALUE == tokenValue);
+            tokenRecord.EXPIRATION = pastDate;
+            db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// Updates the token validity id to "MaxAttemptsReached" for the given equity holder
+        /// </summary>
+        public static void ChangeTokenStatusToMaxAttemptsReached(this DbSetup db, string equityHolderCode)
+        {
+            UpdateTokenValidityId(db, equityHolderCode, 4);
+        }
+
+        /// <summary>
+        /// Updates the token validity id to "SystemRevoked" for the given equity holder
+        /// </summary>
+        public static void ChangeTokenStatusToSystemRevoked(this DbSetup db, string equityHolderCode)
+        {
+            UpdateTokenValidityId(db, equityHolderCode, 5);
+        }
+
+        /// <summary>
+        /// Updates the token validity id to "ManuallyRevoked" for the given equity holder
+        /// </summary>
+        public static void ChangeTokenStatusToManuallyRevoked(this DbSetup db, string equityHolderCode)
+        {
+            UpdateTokenValidityId(db, equityHolderCode, 6);
+        }
+
+
+
+
+
+
     }
 }

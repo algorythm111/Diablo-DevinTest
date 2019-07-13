@@ -3,12 +3,17 @@
 
     angular.module('admin.comms').controller('notificationMainController', dirFn);
 
-    dirFn.$inject = ["notificationService", "$uibModal", "uiAlertsService", "$q"];
+    dirFn.$inject = ["notificationService", "$uibModal", "uiAlertsService", "$q", "$scope"];
 
-    function dirFn(notificationService, $uibModal, uiAlertsService, $q) {
+    function dirFn(notificationService, $uibModal, uiAlertsService, $q, $scope) {
 
         var vm = this;
 
+        vm.notificationService = notificationService;
+        var getPromise = notificationService.getIsFeatureEnabled("Onboarding");
+        getPromise.then(result =>  {
+            vm.isOnboardingFeatureEnabled = result.flagValue;
+        });
     }
 
 })();

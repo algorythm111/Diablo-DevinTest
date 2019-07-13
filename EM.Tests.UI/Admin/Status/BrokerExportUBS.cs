@@ -25,6 +25,7 @@ namespace EM.Tests.UI.Admin.Status
         private const string BrokerName = "UBS";
         private const string BrokerInterfaceCode = "BDBI";
 
+        [Category(TestCategory.NonTda)]
         //[TestCase(16247, ExportType.ToBroker)]
         [TestCase(16248, ExportType.ToIssuer)]
         //[TestCase(16249, ExportType.ToBrokerAndIssuer)]

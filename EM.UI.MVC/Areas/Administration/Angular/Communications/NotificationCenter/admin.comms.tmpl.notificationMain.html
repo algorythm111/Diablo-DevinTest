@@ -9,6 +9,15 @@
                 <li role="presentation">
                     <a role="tab" ui-sref="NotificationCenter.CustomNotifications" ui-sref-active="tab-title-active">Custom Notifications</a>
                 </li>
+                <li role="presentation" ng-if="ctrl.isOnboardingFeatureEnabled">
+                    <a role="tab" ui-sref="NotificationCenter.ActivationNotifications" ui-sref-active="tab-title-active">Activation Notifications</a>
+                </li>
+                <li role="presentation" ng-if="ctrl.isOnboardingFeatureEnabled">
+                    <a role="tab" ui-sref="NotificationCenter.NotificationStatus" ui-sref-active="tab-title-active">Notification Status</a>
+                </li>
+                <li role="presentation" ng-if="ctrl.isOnboardingFeatureEnabled">
+                    <a role="tab" ui-sref="NotificationCenter.AutomatedNotifications" ui-sref-active="tab-title-active">Activation Notifications Setup</a>
+                </li>
             </ul>
 
         </div>

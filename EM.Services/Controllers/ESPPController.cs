@@ -26,6 +26,8 @@ using System.Threading.Tasks;
 using EM.BusinessLogic.Communications;
 using EM.DTO.Communications;
 using EM.DTO.Workflow;
+using EM.DTO.Awards;
+using EM.BusinessLogic.Awards;
 
 namespace EM.Services.Controllers
 {
@@ -2915,6 +2917,22 @@ namespace EM.Services.Controllers
         }
 
         #endregion
+
+        /// <summary>
+        /// get espp purchases associated with EquityHolderId
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("{equityholderId:int}/getequityholderespppurchases")]
+        [ResponseType(typeof(List<EquityHolderESPPPurchaseDTO>))]
+        public HttpResponseMessage GetEquityHolderEsppPurchases(int equityHolderId)
+        {
+            List<EquityHolderESPPPurchase> equityHolderEsppPurchases = _esppRepository.GetEquityHolderEsppPurchases(equityHolderId);
+            var dtos = Mapper.Map<List<EquityHolderESPPPurchaseDTO>>(equityHolderEsppPurchases);
+            HttpResponseMessage response = Request.CreateResponse(dtos);
+            return response;
+        }
     }
 }
 

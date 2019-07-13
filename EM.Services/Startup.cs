@@ -7,10 +7,10 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Entities;
+using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using EM.Entities.Repositories.Validation;
 using EM.Identity;
-using EM.Services;
 using EM.Services.Mappings;
 using EM.Services.Providers;
 using EM.Services.Security;
@@ -21,10 +21,16 @@ using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
 using Owin;
 using SimpleInjector;
-using SimpleInjector.Integration.WebApi;
 using SimpleInjector.Lifestyles;
+using SimpleInjector.Integration.WebApi;
+using Hangfire;
+using Hangfire.FluentNHibernateStorage;
+using Snork.FluentNHibernateTools;
+using log4net.Core;
+using Hangfire.Storage;
+using System.Linq;
 
-[assembly: OwinStartup("SECURE", typeof(Startup))]
+[assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
 {
     /// <summary>
@@ -68,11 +74,14 @@ namespace EM.Services
 
             log.Info("OWIN is starting");
 
+            string sendgridSandboxMode = "";
             // pre-heat EF
             using (var context = new OracleContext())
             {
                 context.Database.Initialize(false);
                 log.Info("Entity Framework initialized from OWIN");
+
+                sendgridSandboxMode = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_SANDBOXMODE")?.VALUE;
             }
 
             // wire up automapper 
@@ -82,9 +91,47 @@ namespace EM.Services
             HttpConfiguration config = new HttpConfiguration();
 
             // wire up IOC
-            var container = RegisterIOC(config);
+            var container = RegisterIOC(config, sendgridSandboxMode);
             var resolver = new SimpleInjectorWebApiDependencyResolver(container);
             WebApiConfig.Register(config, resolver);
+
+            string hangfireProcessing = ConfigurationManager.AppSettings["hangfireProcessing"];
+            if (hangfireProcessing!= null && hangfireProcessing.ToBoolean() == true)
+            {
+                try
+                {
+                    log.Info("Hangfire starting up");
+                    var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
+                    Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
+
+                    Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(container));
+
+                    GlobalJobFilters.Filters.Add(new AutomaticRetryAttribute { Attempts = 5 });
+
+                    app.UseHangfireDashboard();
+                    app.UseHangfireServer();
+
+                    //Remove all jobs before job registrations to eliminate duplicate job registrations 
+                    using (var connection = JobStorage.Current.GetConnection())
+                    {
+                        foreach (var recurringJob in connection.GetRecurringJobs())
+                        {
+                            RecurringJob.RemoveIfExists(recurringJob.Id);
+                        }
+                    }
+                    RecurringJob.AddOrUpdate<NotificationRepository>(x => x.QueueItemsForProcessing(), "*/15 * * * *");
+                    RecurringJob.AddOrUpdate<NotificationRepository>(x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
+                    RecurringJob.AddOrUpdate<NotificationRepository>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
+                }
+                catch (Exception e)
+                {
+                    log.Error("This is a hangfire startup execption", e);
+                }
+            }
+            else
+            {
+                log.Info("Hangfire is turned off for this instance");
+            }
 
             // Configure the db context, user manager and signin manager to use a single instance per request
             app.CreatePerOwinContext(OracleContext.Create);
@@ -119,10 +166,12 @@ namespace EM.Services
         /// Wire up DI container
         /// </summary>
         /// <param name="config"></param>
+        /// /// <param name="sendgridSandboxMode"></param>
         /// <returns></returns>
-        protected Container RegisterIOC(HttpConfiguration config)
+        protected Container RegisterIOC(HttpConfiguration config, string sendgridSandboxMode)
         {
             log.Debug("Registering IOC");
+
             // register IOC
             var container = new Container();
             container.Options.DefaultScopedLifestyle = new AsyncScopedLifestyle();
@@ -193,6 +242,22 @@ namespace EM.Services
             container.Register<IESPPNotificationPreferenceRepository, ESPPNotificationPreferenceRepository>(Lifestyle.Scoped);
             container.Register<ICapControlsRepository, CapControlsRepository>(Lifestyle.Scoped);
             container.Register<ISeedCapitalRepository, SeedCapitalRepository>(Lifestyle.Scoped);
+            container.Register<INotificationRepository, NotificationRepository>(Lifestyle.Scoped);
+            container.Register<ITokenStoreRepository, TokenStoreRepository>(Lifestyle.Scoped);
+            container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
+            container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
+            container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
+
+            //conditional registration
+            if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
+            {
+                log.Info("Sendgrid sandboxmode registered");
+                container.Register<ISendgrid, SendgridSandbox>(Lifestyle.Scoped);
+            }
+            else 
+            {
+                container.Register<ISendgrid, Sendgrid>(Lifestyle.Scoped);
+            }
 
             // non-db dependency injection
             container.Register<IPathProvider, ServerPathProvider>(Lifestyle.Scoped);
@@ -200,11 +265,87 @@ namespace EM.Services
             // setup DI for WebAPI
             container.RegisterWebApiControllers(config);
 
+            //register logger with container
+            container.RegisterInstance(LogManager.GetLogger(typeof(object)).Logger);
+            container.RegisterConditional(typeof(ILog),
+                c => typeof(Log4NetAdapter<>).MakeGenericType(c.Consumer.ImplementationType),
+                Lifestyle.Singleton,
+                c => true);
+
             // verify IOC
             container.Verify();
             return container;
         }
 
 
+    }
+
+    /// <summary>
+    /// Overrides for integrating simple injector with Hangfire
+    /// </summary>
+    public class ContainerJobActivator : JobActivator
+    {
+        private Container _container;
+
+        /// <summary>
+        /// Override for container job activator
+        /// </summary>
+        public ContainerJobActivator(Container container)
+        {
+            this._container = container;
+        }
+
+        /// <summary>
+        /// Override for container ActivateJob
+        /// </summary>
+        public override object ActivateJob(Type type)
+        {
+            return _container.GetInstance(type);
+        }
+
+        /// <summary>
+        /// Override for container BeginScope
+        /// </summary>
+        public override JobActivatorScope BeginScope()
+        {
+            var scope = AsyncScopedLifestyle.BeginScope(_container);
+            return new SimpleInjectorScope(_container, scope);
+        }
+    }
+
+    /// <summary>
+    /// Override for integrating SimpleInjectorScope with hangfire
+    /// </summary>
+    internal class SimpleInjectorScope : JobActivatorScope
+    {
+        private readonly Container _container;
+        private readonly Scope _scope;
+
+        public SimpleInjectorScope(Container container, Scope scope)
+        {
+            this._container = container;
+            this._scope = scope;
+        }
+
+        public override object Resolve(Type type)
+        {
+            return _container.GetInstance(type);
+        }
+
+        public override void DisposeScope()
+        {
+            _scope.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Override for integrating logging with hangfire
+    /// </summary>
+    public sealed class Log4NetAdapter<T> : LogImpl
+    {
+        /// <summary>
+        /// Override for integrating logging with hangfire
+        /// </summary>
+        public Log4NetAdapter() : base(LogManager.GetLogger(typeof(T)).Logger) { }
     }
 }

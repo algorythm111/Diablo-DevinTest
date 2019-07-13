@@ -215,7 +215,7 @@ namespace EM.Tests.UI.Admin.Transactions.Taxes
 
             var taxItems = details.TaxItems.Where(x => apiTaxItems.Any(y => y.Name == x.Item));
             Assert.That(taxItems, Has.Exactly(taxItemsNumber).Items);
-            Assert.That(details.TaxItems.Sum(x => x.CostAsDecimal), Is.EqualTo(details.TotalTaxesDueAsDecimal).Within(taxItemsNumber));
+            Assert.That(details.TaxItems.Sum(x => x.CostAsDecimal), Is.EqualTo(details.TotalTaxesDueAsDecimal).Within(0.01));
 
             foreach (var apiTaxItem in apiTaxItems)
             {

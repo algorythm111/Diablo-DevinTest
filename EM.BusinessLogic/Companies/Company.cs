@@ -82,6 +82,8 @@ namespace EM.BusinessLogic.Companies
         public string HideInteractive { get; set; }
         public bool EnablePGV { get; set; }
 
+        public bool EnableLongShares { get; set; }
+
         #endregion
 
         public ValidationResult Validate()

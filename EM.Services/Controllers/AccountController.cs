@@ -465,6 +465,38 @@ namespace EM.Services.Controllers
 
         }
 
+        /// <summary>
+        /// Returns a list of company qualifiers available to your logged in user ID and chosen role. This requires you choose a role first
+        /// as that will be stored in the server side session.
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="roleID">Optional role ID to constrain output</param>
+        /// <response code="200">OK, here is your array of strings</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>        
+        [Route("companyqualifier")]
+        [HttpGet]
+        [ResponseType(typeof(MetaData<ICollection<CompanyQualifierDTO>>))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetCompanyQualifiers(int roleID = 0)
+        {
+            int theRoleID = roleID;
+            if (roleID.Equals(0))
+            {
+                theRoleID = SessionVars.RoleID;
+            }
+            try
+            {
+                var companies = _userRepo.GetAvailableCompanies(SessionVars.UserID, theRoleID);
+                var dto = Mapper.Map<ICollection<CompanyQualifierDTO>>(companies);
+                var response = Request.CreateResponseMessage(dto);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Failed to retrieve available companies for role ID of " + roleID, ex);
+                return Request.CreateResponseMessage(new List<CompanyQualifierDTO>());
+            }
+        }
 
         /// <summary>
         /// Choose a company that is available to your logged in user ID and role ID.

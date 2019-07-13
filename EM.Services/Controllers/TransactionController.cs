@@ -1071,5 +1071,56 @@ namespace EM.Services.Controllers
         }
 
         #endregion Warrants
+
+        #region Long Shares
+        /// <summary>
+        /// Gets all the Long Shares in company
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("longshares")]
+        [ResponseType(typeof(MetaData<List<LongSharesLotDTO>>))]
+        public HttpResponseMessage GetLongShares()
+        {
+            var longshares = _transactionRepository.GetLongShares(SessionVars.CompanyID, SessionVars.RoleID);
+            var dtos = Mapper.Map<List<LongSharesLotDTO>>(longshares);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Gets the specified Long Shares Lot Details
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("longshares/{id:int}")]
+        [ResponseType(typeof(LongSharesLotDetailDTO))]
+        public HttpResponseMessage GetLongSharesLotDetail(int id)
+        {
+            var bos = _transactionRepository.GetLongSharesLotDetail(SessionVars.CompanyID, SessionVars.RoleID, id);
+            var dto = Mapper.Map<LongSharesLotDetailDTO>(bos);
+            return Request.CreateResponse(dto);
+        }
+
+        /// <summary>
+        /// Gets the list of long shares transactions 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("longsharestransactions")]
+        [ResponseType(typeof(MetaData<List<LongSharesTransactionDTO>>))]
+        public HttpResponseMessage GetLongSharesTransactions(int id)
+        {
+            var bos = _transactionRepository.GetLongSharesTransactions(id);
+            var dto = Mapper.Map< List<LongSharesTransactionDTO>>(bos);
+            return Request.CreateResponseMessage(dto);
+
+        }
+        #endregion Long Shares
     }
 }

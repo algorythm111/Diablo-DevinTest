@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<EquityHolder> GetEsppParticipantsForDisposition(int companyID, DateTime asOfDate,Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         List<EquityHolder> GetEsppParticipantsForPurchases(int companyId, int purchasePeriodId);
 
-
+        bool Exists(int equityHolderID, int companyId);
         EquityHolder FindById(int equityHolderID, int companyId, DateTime asOfDate);
         EquityHolder FindByUserId(int userId, int companyId, DateTime asOfDate);
         EquityHolder FindByEquityholderCode(int companyId, string equityholderCode);
@@ -114,5 +114,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteBusinessAddressHistory(int equityHolderId, int companyId, DateTime asOfDate);
 
         ISaveResult GetEquityholderReport(int companyId, int equityholderId, DateTime asOfDate);
+
+        ParticipantAdvisor GetParticipantAdvisor(int equityHolderId, int companyId);
+        ISaveResult CreateParticipantAdvisor(ParticipantAdvisor participantAdvisor, int userId);
+        ISaveResult UpdateParticipantAdvisor(ParticipantAdvisor participantAdvisor, int userId);
+        int? GetEquityHolderByAccountNumber(string accountNumber, int brokerId);
     }
 }

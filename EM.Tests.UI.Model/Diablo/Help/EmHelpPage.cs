@@ -44,7 +44,7 @@ namespace EM.Tests.UI.Model.Diablo.Help
         protected override bool EvaluateLoadedStatus()
         {
             PathContains(PATH_START);
-            ElementDisplayed(titleBar);
+            //ElementDisplayed(titleBar);
             ElementDisplayed(contentBody);
             ElementDisplayed(searchField);
             ElementDisplayed(searchSubmit);

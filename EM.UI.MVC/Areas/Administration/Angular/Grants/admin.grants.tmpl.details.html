@@ -95,7 +95,7 @@
                             <div class="input-group grants-input">
                                 <input type="number" class="form-control input-sm text-right" id="marketPriceAtAward" name="marketPriceAtAward"
                                        ng-model="ctrl.grantService.grant.marketPriceAtAward" element-modifier="inputValModifier" required />
-                                <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.loadMarketPrice()">
+                                <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.loadedMarketPrice()">
                                     <span class="glyphicon glyphicon-import" title="Load Market Price"></span>
                                 </span>
                                 <span ng-if="ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn">
@@ -151,8 +151,8 @@
                         <label class="control-label" for="grantPrice">GRANT PRICE</label>
                         <div class="input-group grants-input">
                             <input type="number" class="form-control input-sm text-right" id="grantPrice" name="grantPrice"
-                                   ng-model="ctrl.grantService.grant.grantPrice" element-modifier="inputValModifier" required />
-                            <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.loadMarketPrice()">
+                                   ng-model="ctrl.grantService.grant.grantPrice" element-modifier="inputValModifier" ng-change="ctrl.loadMarketPrice()" required />
+                            <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.loadMarketPriceClick()">
                                 <span class="glyphicon glyphicon-import" title="Load Market Price"></span>
                             </span>
                             <span ng-if="ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn">

@@ -49,6 +49,7 @@ using EM.Tests.Core.Configuration;
 using EM.Tests.Core.Db;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.WebApi;
+using EM.Tests.UI.Model.Diablo.Administration.Communication.NotificationCenter;
 
 namespace EM.Tests.UI.TestBase
 {
@@ -148,6 +149,7 @@ namespace EM.Tests.UI.TestBase
         public OnlineGrantCommunications OnlineGrantCommunications { get; private set; }
         public OnlineGrantCommunicationsActions OnlineGrantCommunicationsActions { get; private set; }
         public CommunicationsTabBar CommunicationsTabBar { get; private set; }
+        public ActivationNotifications ActivationNotifications { get; private set; }
 
         // Reports
         public ReportsList ReportsList { get; private set; }
@@ -417,6 +419,7 @@ namespace EM.Tests.UI.TestBase
                 OnlineGrantCommunications = new OnlineGrantCommunications(Driver, SecuredPage);
                 OnlineGrantCommunicationsActions = new OnlineGrantCommunicationsActions(Driver);
                 CommunicationsTabBar = new CommunicationsTabBar(Driver);
+                ActivationNotifications = new ActivationNotifications(Driver, SecuredPage);
 
                 // Reports
                 ReportsList = new ReportsList(Driver, SecuredPage);

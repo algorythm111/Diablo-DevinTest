@@ -116,6 +116,9 @@
     <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
       <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
     </Reference>
+    <Reference Include="PartnerApi.DTO">
+      <HintPath>..\..\Web Services\PartnerIntegration\PartnerApi.DTO\bin\Debug\netstandard2.0\PartnerApi.DTO.dll</HintPath>
+    </Reference>
     <Reference Include="SimpleInjector, Version=4.5.1.0, Culture=neutral, PublicKeyToken=984cb50dea722e99, processorArchitecture=MSIL">
       <HintPath>..\packages\SimpleInjector.4.5.1\lib\net45\SimpleInjector.dll</HintPath>
     </Reference>
@@ -416,6 +419,8 @@
     <Compile Include="MappingTests\ESPPNotificationMapperTests.cs" />
     <Compile Include="MappingTests\SecurityMapperTests.cs" />
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
+    <Compile Include="RepositoryTests\PartnerItegrationRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\FeatureRepositoryTests.cs" />
     <Compile Include="RepositoryTests\SeedCapitalRepositoryTests.cs" />
     <Compile Include="RepositoryTests\EnumMapperTests\PlanEnumTranslatorTests.cs" />
     <Compile Include="LegacyBridgeTests\LegacySessionTests.cs" />
@@ -479,6 +484,8 @@
     <Compile Include="RepositoryTests\Section16RepositoryTests.cs" />
     <Compile Include="RepositoryTests\SecuritiesRepositoryTest.cs" />
     <Compile Include="RepositoryTests\SiteRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\NotificationRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\TokenStoreRepositoryTests.cs" />
     <Compile Include="RepositoryTests\TaxRepositoryTests.cs" />
     <Compile Include="RepositoryTests\TransactionRepositoryTests.cs" />
     <Compile Include="RepositoryTests\UserRepositoryTests.cs" />

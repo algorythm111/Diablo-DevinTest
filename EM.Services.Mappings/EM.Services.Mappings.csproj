@@ -125,6 +125,7 @@
     <Compile Include="FromDTO\Common\FromDateSensitivePrimitiveDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromFtpProfileDTOProfile.cs" />
     <Compile Include="FromDTO\Common\ReverseCommonEnumMapping.cs" />
+    <Compile Include="FromDTO\Communications\FromAutomatedNotificationConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromDocumentCategoryDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromDocumentDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromDocumentLinkDTOProfile.cs" />
@@ -165,6 +166,7 @@
     <Compile Include="FromDTO\Dividend\FromDividendDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDividendTransactionDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\ReverseDividendEnumMapping.cs" />
+    <Compile Include="FromDTO\Equityholders\FromParticipantAdvisorDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromCompensationEntryDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromEquityHolderBrokerDataDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromEquityHolderBulkUpdateDTOProfile.cs" />
@@ -213,7 +215,13 @@
     <Compile Include="FromDTO\Home\FromESPPMilestoneDTOProfile.cs" />
     <Compile Include="FromDTO\Home\ReverseWidgetMapping.cs" />
     <Compile Include="FromDTO\Integrations\Enums\ReverseIntegrationEnumMapping.cs" />
+    <Compile Include="FromDTO\LongShares\FromDepositDTOProfile.cs" />
+    <Compile Include="FromDTO\LongShares\FromRSSalesConfirmationDTOProfile.cs" />
+    <Compile Include="FromDTO\LongShares\FromRSSalesConfirmationRequestsDTOProfile.cs" />
+    <Compile Include="FromDTO\LongShares\FromSharesDepositConfirmedDTOProfile.cs" />
+    <Compile Include="FromDTO\LongShares\FromLotDTOProfile.cs" />
     <Compile Include="FromDTO\Lookup\FromLookupCategoryValueDTOProfile.cs" />
+    <Compile Include="FromDTO\Notifications\FromNotificationTokenDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromAwardTerminationConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromExercisePaymentShareElectionConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromFairMarketValueDefinitionDTOProfile.cs" />
@@ -354,6 +362,9 @@
     <Compile Include="ToDTO\Awards\ToDeuCancellationDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToDividendEquivalentConfigurationDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToDividendEquivalentDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToEquityHolderESPPPurchaseDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToEquityHolderOptionDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToEquityHolderRSGrantDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToExpenseOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToForfeitureRateOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToGeneralCodesDTOProfile.cs" />
@@ -417,6 +428,11 @@
     <Compile Include="ToDTO\Common\ToContactInfoDTOProfile.cs" />
     <Compile Include="ToDTO\Common\ToDateSensitivePrimitiveDTOProfile.cs" />
     <Compile Include="ToDTO\Common\ToFtpProfileDTOProfile.cs" />
+    <Compile Include="ToDTO\Communications\ToActivationNoticeOptionsDTOProfile.cs" />
+    <Compile Include="ToDTO\Communications\ToActivationNoticeRecipientsDTOProfile.cs" />
+    <Compile Include="ToDTO\Communications\ToActivationNoticeTypeDTOProfile.cs" />
+    <Compile Include="ToDTO\Communications\ToActivationNoticeTypeTemplateDTOProfile.cs" />
+    <Compile Include="ToDTO\Communications\ToAutomatedNotificationConfigurationDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToDocumentCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToDocumentDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToDocumentLinkDTOProfile.cs" />
@@ -427,6 +443,7 @@
     <Compile Include="ToDTO\Communications\ToNotificationCenterOptionDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToNotificationDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToNotificationPreferenceDTOProfile.cs" />
+    <Compile Include="ToDTO\Communications\ToNotificationStatusDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToPreferenceDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToWorkflowItemDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToDateFormatEnumDTOProfile.cs" />
@@ -441,6 +458,7 @@
     <Compile Include="ToDTO\Companies\ToCompanyDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToCompanyExtendedShallowDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToCompanyOptionsDTOProfile.cs" />
+    <Compile Include="ToDTO\Companies\ToCompanyQualifierDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToCompanyTransactionFeesDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToDashboardSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToExecutiveCompDisclosureInfoDTOProfile.cs" />
@@ -472,6 +490,7 @@
     <Compile Include="ToDTO\Dividend\ToDividendTransactionDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderRelationshipEnumProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderStatusEnumProfile.cs" />
+    <Compile Include="ToDTO\Equityholders\ToParticipantAdvisorDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToCompensationEntryDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToEquityHolderBulkUpdateDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToEquityHolderCompanyInfoDTOProfile.cs" />
@@ -558,6 +577,11 @@
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationImportFilterOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationTransferStatusDTOProfile.cs" />
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationTransferStatusErrorDTOProfile.cs" />
+    <Compile Include="ToDTO\LongShares\ToRSSalesConfirmationResponseDTOProfile.cs" />
+    <Compile Include="ToDTO\LongShares\ToRSSalesConfirmationResultDTOProfile.cs" />
+    <Compile Include="ToDTO\LongShares\ToHoldingDTOProfile.cs" />
+    <Compile Include="ToDTO\LongShares\ToLotDetailsDTOProfile.cs" />
+    <Compile Include="ToDTO\LongShares\ToTransactionDTOProfile.cs" />
     <Compile Include="ToDTO\Lookup\ToExchangeRateOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Lookup\ToLookupCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\Lookup\ToLookupCategoryValueDTOProfile.cs" />
@@ -569,6 +593,8 @@
     <Compile Include="ToDTO\Lookup\ToLookupValueDTOProfile.cs" />
     <Compile Include="ToDTO\Menu\ToMenuDTOProfile.cs" />
     <Compile Include="ToDTO\Menu\ToMenuSearchResultDTOProfile.cs" />
+    <Compile Include="ToDTO\Notifications\ToNotificationTokenAttemptResultDTOProfile.cs" />
+    <Compile Include="ToDTO\PartnerIntegration\ToPartnerDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToExchangeClosedRuleEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToExpenseAllocationEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToExpenseStartTypeDTOProfile.cs" />
@@ -665,6 +691,7 @@
     <Compile Include="ToDTO\Taxes\ToTaxItemTransactionsDTOProfile.cs" />
     <Compile Include="ToDTO\Taxes\ToTaxPaymentConfigurationDTOProfile.cs" />
     <Compile Include="ToDTO\Taxes\ToTaxWithholdingDTOProfile.cs" />
+    <Compile Include="ToDTO\ToEquityHolderLongShareDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToCommissionBasisEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToExerciseCancellationReasonEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToExerciseStatusEnumDTOProfile.cs" />
@@ -684,6 +711,9 @@
     <Compile Include="ToDTO\Transasctions\ToFixOrderDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToInterimAwardDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToInterimPerformanceAwardDTOProfile.cs" />
+    <Compile Include="ToDTO\Transasctions\ToLongSharesLotDetailDTOProfile.cs" />
+    <Compile Include="ToDTO\Transasctions\ToLongSharesLotDTOProfile.cs" />
+    <Compile Include="ToDTO\Transasctions\ToLongSharesTransactionDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToOptionExerciseDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToOrderDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToPendingExerciseApprovalDTOProfile.cs" />

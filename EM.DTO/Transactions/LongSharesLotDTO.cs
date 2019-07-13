@@ -1,0 +1,29 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.DTO.Transactions
+{
+    public class LongSharesLotDTO
+    {
+        public int lotid { get; set; }
+        public DateTime? lotdate { get; set; }
+        public decimal numberofshares { get; set; }
+        public decimal costbasis { get; set; }
+        public string equityholdercode { get; set; }
+        public string name { get; set; }
+        public string securityname { get; set; }
+        public decimal availableshares { get; set; }
+        public decimal sharessold { get; set; }
+        public string status { get; set; }
+        public string sourceevent { get; set; }
+        public string sourceid { get; set; }
+        public string granttype { get; set; }
+        public string grantpricepaymentmethod { get; set; }
+        public string taxpaymentmethod { get; set; }
+
+
+    }
+}

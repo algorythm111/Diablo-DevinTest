@@ -1,18 +1,18 @@
-﻿using EM.Tests.UI.Model.Diablo.Enums;
+﻿using EM.Tests.Core;
+using EM.Tests.Core.Db;
+using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Reports.ReportLaunch;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
-using System.Linq;
-using EM.Tests.Core;
-using EM.Tests.Core.Db;
 using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Reports
 {
     // Bug 30866:UX - Interactive report not loading on QAWEBMAN and QAINTMAN
+    [Category(TestCategory.NonTda)]
     [BrowserMode(Browser.Chrome, BrowserMode.Gui)]
     [ExcludeBrowser(Browser.Firefox)]
-    public class RunInteractiveReport : BaseDiabloTest
+   public class RunInteractiveReport : BaseDiabloTest
     {
         [Priority(2)]
         [TestCase(28871, ReportsEnum.RestrictedStockExpenseAccrualbyAwardType)]

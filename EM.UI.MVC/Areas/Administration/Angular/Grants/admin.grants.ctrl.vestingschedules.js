@@ -51,54 +51,43 @@
 
         vm.editSchedule = function () {
             uiAlertsService.clearAlerts();
-
-            var modalNotification = $uibModal.open({
-                templateUrl:
-                    "/em/Areas/Administration/Angular/Grants/admin.grants.modal.vestingschedule.cancellationNotification.html",
-                controller: "vestingCancellationNotification",
-                controllerAs: "ctrl",
-                size: "RS-delete-events"
+            var modalInstance = $uibModal.open({
+                templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.vestingschedules.edit.html',
+                controller: 'adminGrantsVestingScheduleEditController',
+                controllerAs: 'ctrl',
+                size: 'grant-vestingschedule',
+                resolve: {
+                    param: function () {
+                        return { 'awardNumber': vm.grantService.schedule.awardNumber, 'vestingStartDate': new Date(vm.grantService.schedule.vestingSchedules[0].vestingStart), 'schedule': vm.grantService.schedule.vestingSchedules[vm.selectedScheduleIndex] };
+                    }
+                }
             });
 
-            modalNotification.result.then(function() {
-                var modalInstance = $uibModal.open({
-                    templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.vestingschedules.edit.html',
-                    controller: 'adminGrantsVestingScheduleEditController',
-                    controllerAs: 'ctrl',
-                    size: 'grant-vestingschedule',
-                    resolve: {
-                        param: function () {
-                            return { 'awardNumber': vm.grantService.schedule.awardNumber, 'vestingStartDate': new Date(vm.grantService.schedule.vestingSchedules[0].vestingStart), 'schedule': vm.grantService.schedule.vestingSchedules[vm.selectedScheduleIndex] };
-                        }
+            modalInstance.result.then(function (results) {
+                vm.grantService.isInitialized.initialized = false;
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createSavingAlert();
+                //send notification to the target group
+                var modifyPromise = vm.grantService.modifyVestingSchedule(results.schedule);
+                modifyPromise.then(function(resp) {
+                    if (!resp.successful) {
+                        uiAlertsService.createErrorAlert(resp.errors[0]);
+                        return;
                     }
-                });
-
-                modalInstance.result.then(function (results) {
-                    vm.grantService.isInitialized.initialized = false;
                     uiAlertsService.clearAlerts();
-                    uiAlertsService.createSavingAlert();
-                    //send notification to the target group
-                    var modifyPromise = vm.grantService.modifyVestingSchedule(results.schedule);
-                    modifyPromise.then(function (resp) {
-                        if (!resp.successful) {
-                            uiAlertsService.createErrorAlert(resp.errors[0]);
-                            return;
-                        }
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createSavedAlert();
+                    uiAlertsService.createSavedAlert();
 
-                        if (resp.successfulWithWarnings) {
-                            uiAlertsService.createWarningAlerts(resp.warnings);
-                        }
+                    if (resp.successfulWithWarnings) {
+                        uiAlertsService.createWarningAlerts(resp.warnings);
+                    }
 
-                        $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
-                    });
-                    modifyPromise.catch(function (err) {
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createErrorAlert(err);
-                    });
-
+                    $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
                 });
+                modifyPromise.catch(function (err) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(err);
+                });
+
             });
         };
 
