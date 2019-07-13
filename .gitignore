@@ -4,6 +4,8 @@
 .vs/
 */obj/Debug/*
 *.dll
+!**/*/PartnerApi.DTO.dll
+!**/*/Antlr3.Runtime.dll
 *.user
 
 # Visual Studio cache files
