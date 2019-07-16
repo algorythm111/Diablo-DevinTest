@@ -80,6 +80,7 @@
     <Compile Include="Diablo\Administration\Dispositions\EsppDispositionsDetailActions.cs" />
     <Compile Include="Diablo\Administration\Grants\GrantDetailsTabs\AccountingEffectiveDateModal.cs" />
     <Compile Include="Diablo\Administration\Grants\GrantDetailsTabs\GrantDetailsNewCancellation.cs" />
+    <Compile Include="Diablo\Administration\Grants\GrantDetailsTabs\VestingScheduleModificationConfirmationModal.cs" />
     <Compile Include="Diablo\Administration\OfferingPeriods\EnrollmentProfile.cs" />
     <Compile Include="Diablo\Administration\OfferingPeriods\NewContributionModal.cs" />
     <Compile Include="Diablo\Administration\OfferingPeriods\NewEnrollmentModal.cs" />
