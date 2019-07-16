@@ -28,10 +28,8 @@ namespace EM.Tests.UI.Admin.Grants
         [TestCase(24154, AwardType.RSA, GrantActionSetup.AcceptanceRequested, GrantActionStatus.Pending, true)]
         [TestCase(24171, AwardType.RSP, GrantActionSetup.AcceptanceRequested, GrantActionStatus.Pending, true)]
         [TestCase(24188, AwardType.RSU, GrantActionSetup.AcceptanceRequired, GrantActionStatus.Pending, true)]
-        [TestCase(24205, AwardType.CRSU, GrantActionSetup.AcceptanceEnforced, GrantActionStatus.Accepted, true)]
         [TestCase(24222, AwardType.PSSM, GrantActionSetup.AcceptanceRequested, GrantActionStatus.Pending, false)]
         [TestCase(24241, AwardType.PSUM, GrantActionSetup.Acknowledgement, GrantActionStatus.Pending, false)]
-        [TestCase(24260, AwardType.CPSUM, GrantActionSetup.AcceptanceEnforced, GrantActionStatus.Accepted, false)]
         public void AcceptGrant(int TC, AwardType awardType, GrantActionSetup grantActionSetup, GrantActionStatus grantActionStatus, bool acceptFromAdmin)
         {
             var grantPackageCode = TestData.GrantPackageCode.Officers;

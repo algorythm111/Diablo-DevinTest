@@ -397,7 +397,7 @@
         filterOptionsObj.push({ id: "specialInstructions", value: ["None", "Bypass", "No Reporting", "Special Process"]});
         filterOptionsObj.push({
             id: "grantActionSetup",
-            value: ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required", "Acceptance Enforced"]
+            value: ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required"]
         });
         filterOptionsObj.push({
             id: "grantActionStatus",
