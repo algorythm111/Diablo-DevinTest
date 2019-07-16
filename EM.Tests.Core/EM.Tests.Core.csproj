@@ -136,6 +136,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Db\PARTINT_API_LOG.cs" />
     <Compile Include="Factory\DividendFactory.cs" />
     <Compile Include="WebApi\ApiRequestException.cs" />
     <Compile Include="BaseEmTest.cs" />
