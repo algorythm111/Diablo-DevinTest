@@ -17,7 +17,7 @@ namespace EM.Tests.Baml.WcfTests
         const string Channel = "Web";
         const string PlanName = "Primary ESPP Plan";
         const string PastOfferingPeriodNumber = "OFR201801";
-        const string ActiveOfferingPeriodNumber = "OFR201901"; // TODO: Change it to OFR201907 in Jul 2019
+        const string ActiveOfferingPeriodNumber = "OFR201907"; // TODO: Change it to OFR202001 in Jan 2020
         const string participantEnrolledInPastOfferingPeriod = "Abantes";
 
         string ClientCompanyId;

@@ -14,6 +14,7 @@
     <summary>EM WebApi client, data factory, Database helpers and test configuration</summary>
     <releaseNotes>Package that contains EM.Tests.Core</releaseNotes>
     <copyright>Copyright 2019</copyright>
+    <repository type="git" url=" https://tfs.certent.com/em/EM/_git/Diablo" />
     <tags>EM Tests.Core</tags>
     <dependencies>
       <dependency id="AutoMapper" version="4.1.1" />
