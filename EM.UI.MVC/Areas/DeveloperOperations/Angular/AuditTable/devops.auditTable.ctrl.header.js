@@ -6,6 +6,7 @@
     headerControlFunction.$inject = ["devopsAuditTableService", "$scope", "uiAlertsService", "$uibModal"];
     function headerControlFunction(devopsAuditTableService, $scope, uiAlertsService, $uibModal) {
         var vm = this;
+        vm.columnDefs = [];
 
         var pathArray = window.location.pathname.split('/');
         vm.devopsAuditTableService = devopsAuditTableService;
