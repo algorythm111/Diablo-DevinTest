@@ -4075,7 +4075,6 @@ namespace EM.Entities.Repositories
                 case 1: return "Acknowledgement";
                 case 2: return "Acceptance Requested";
                 case 3: return "Acceptance Required";
-                case 4: return "Acceptance Enforced";
                 default: return "N/A";
             }
         }
