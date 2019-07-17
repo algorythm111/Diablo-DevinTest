@@ -344,14 +344,12 @@ namespace EM.Tests.UI.Admin.Grants
                 .SetMarketPriceAtGrant("0")
                 .EnterSharesGranted("123");
 
-            var alert = basic.SelectPlan(TestData.PlanName.OptionPlan)
+            var confirmPage = basic.SelectPlan(TestData.PlanName.OptionPlan)
                 .EnterGrantDate(grantDate)
                 .SelectVestingTemplate(TestData.VestingTemplateName.FourYear25)
-                .NextExpectingError();
+                .Next();
 
-            Assert.That(alert.MessageText, Does.Contain("Market Price at Grant must be greater than 0."));
-            Assert.True(alert.IsError, "Alert must be of Danger type");
-            Assert.False(alert.IsSuccess, "Alert must not be of Success type");
+            Assert.That(confirmPage.Grantees.Single().MarketPriceAsDecimal, Is.Positive);
         }
 
         [Test]
