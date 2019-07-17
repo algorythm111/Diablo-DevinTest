@@ -16,26 +16,37 @@ using EM.Tests.Core.Db;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions.Details;
+using EM.BusinessLogic.Plans.Enums;
+using EM.Entities.Enums;
 
 namespace EM.Tests.UI.Admin.Transactions.SeedCapital
 {
     public class SeedCapitalIssuances : BaseDiabloTest
     {
-        [Test]
-        public void CreateSeedCapitalIssuance()
+        [TestCase(44690, SecurityType.Safe, 1, GrantActionSetup.None)]
+        [TestCase(44690, SecurityType.Safe, 2, GrantActionSetup.Acknowledgement)]
+        [TestCase(44690, SecurityType.Safe, 3, GrantActionSetup.AcceptanceRequested)]
+        [TestCase(44690, SecurityType.Safe, 4, GrantActionSetup.AcceptanceRequired)]
+        [TestCase(44691, SecurityType.ConvertibleDebt, 1, GrantActionSetup.None)]
+        [TestCase(44691, SecurityType.ConvertibleDebt, 2, GrantActionSetup.Acknowledgement)]
+        [TestCase(44691, SecurityType.ConvertibleDebt, 3, GrantActionSetup.AcceptanceRequested)]
+        [TestCase(44691, SecurityType.ConvertibleDebt, 4, GrantActionSetup.AcceptanceRequired)]
+        public void CreateSeedCapitalIssuance(int tc, SecurityType securityType, int principalIssued, GrantActionSetup grantActionSetup)
         {
             var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var issueDate = DateTime.Today.AddMonths(-12);
-            var principalIssued = 7;
             var conversionSecurity = TestData.SecurityName.OptionShares;
             var interestRate = 5.5m;
             var interestStartDate = DateTime.Today.AddMonths(-6);
             var discount = 3.25m;
             var valuationCap = 800;
 
-            var seedCapital = SeedCapitalFactory.CreateConvertibleDebt(CompanyId, TestData.SecurityId.AwardShares, GetNextName());
+            var grantPackageCodeLookup = LookupFactory.CreateLookup(LookupCategory.GrantPackageCode, GetNextName(), GetNextName());
+            grantPackageCodeLookup.Id = TestTemporaryEntities.CreateLookup(grantPackageCodeLookup);
+
+            var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, securityType, TestData.SecurityId.AwardShares, GetNextName());
             seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
@@ -51,10 +62,15 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             newIssuanceDetail.EnterIssueDate(issueDate);
             newIssuanceDetail.EnterPrincipalIssued(principalIssued);
             newIssuanceDetail.SelectConversionSecurity(conversionSecurity);
-            newIssuanceDetail.EnterInterestRate(interestRate);
-            newIssuanceDetail.EnterInterestStartDate(interestStartDate);
+            if (securityType == SecurityType.ConvertibleDebt)
+            {
+                newIssuanceDetail.EnterInterestRate(interestRate);
+                newIssuanceDetail.EnterInterestStartDate(interestStartDate);
+            }
             newIssuanceDetail.EnterDiscountPercentage(discount);
             newIssuanceDetail.EnterValuationCap(valuationCap);
+            newIssuanceDetail.SelectGrantActionSetupCode(grantActionSetup);
+            newIssuanceDetail.SelectGrantPackageCode(grantPackageCodeLookup.Value);
             var newIssuanceConfirm = newIssuanceDetail.Next();
 
             var item = newIssuanceConfirm.Items.Single();
@@ -62,7 +78,8 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             Assert.That(item.IssueDate, Is.EqualTo(issueDate));
             Assert.That(item.PrincipalIssued, Is.EqualTo(principalIssued));
             Assert.That(item.DiscountPercentage, Is.EqualTo(discount));
-            Assert.That(item.InterestRate, Is.EqualTo(interestRate));
+            if (securityType == SecurityType.ConvertibleDebt)
+                Assert.That(item.InterestRate, Is.EqualTo(interestRate));
             Assert.That(item.ErrorInfo, Is.Empty);
             newIssuanceConfirm.Create();
 
@@ -74,10 +91,13 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             Assert.That(row.StringField(SeedCapitalTransactionsList.Column.ParticipantId), Is.EqualTo(equityHolder.EquityHolderCode));
             Assert.That(row.DecimalField(SeedCapitalTransactionsList.Column.PrincipalIssued), Is.EqualTo(principalIssued));
             Assert.That(row.DateField(SeedCapitalTransactionsList.Column.IssueDate), Is.EqualTo(issueDate));
-            Assert.That(row.DateField(SeedCapitalTransactionsList.Column.InterestStartDate), Is.EqualTo(interestStartDate));
+            if (securityType == SecurityType.ConvertibleDebt)
+            {
+                Assert.That(decimal.Parse(row.StringField(SeedCapitalTransactionsList.Column.InterestRate).Replace("%", ""), NumberStyles.AllowDecimalPoint), Is.EqualTo(interestRate));
+                Assert.That(row.DateField(SeedCapitalTransactionsList.Column.InterestStartDate), Is.EqualTo(interestStartDate));
+            }
             Assert.That(row.EnumField<SeedCapitalSecurityIssueStatus>(SeedCapitalTransactionsList.Column.IssueStatus), Is.EqualTo(SeedCapitalSecurityIssueStatus.Pending));
             Assert.That(row.StringField(SeedCapitalTransactionsList.Column.ConversionSecurity), Is.EqualTo(conversionSecurity));
-            Assert.That(decimal.Parse(row.StringField(SeedCapitalTransactionsList.Column.InterestRate).Replace("%", ""), NumberStyles.AllowDecimalPoint), Is.EqualTo(interestRate));
             Assert.That(row.StringField(SeedCapitalTransactionsList.Column.SecurityName), Is.EqualTo(seedCapital.SecurityName));
             var issuanceDetail = SeedCapitalTransactionsList.Open(0);
 
@@ -88,9 +108,12 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             Assert.That(issuanceDetail.ParticipantId, Is.EqualTo(equityHolder.EquityHolderCode));
             Assert.That(issuanceDetail.PrincipalIssued, Is.EqualTo(principalIssued));
             Assert.That(issuanceDetail.IssueDate, Is.EqualTo(issueDate));
-            Assert.That(issuanceDetail.InterestStartDate, Is.EqualTo(interestStartDate));
             Assert.That(issuanceDetail.ConversionSecurity, Is.EqualTo(conversionSecurity));
-            Assert.That(issuanceDetail.InterestRate, Is.EqualTo(interestRate));
+            if (securityType == SecurityType.ConvertibleDebt)
+            {
+                Assert.That(issuanceDetail.InterestRate, Is.EqualTo(interestRate));
+                Assert.That(issuanceDetail.InterestStartDate, Is.EqualTo(interestStartDate));
+            }
             Assert.That(issuanceDetail.SecurityName, Is.EqualTo(seedCapital.SecurityName));
             Assert.That(issuanceDetail.DiscountPercentage, Is.EqualTo(discount));
             Assert.That(issuanceDetail.ValuationCap, Is.EqualTo(valuationCap));

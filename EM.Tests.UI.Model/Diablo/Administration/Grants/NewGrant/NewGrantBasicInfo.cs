@@ -87,9 +87,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
         [FindsBy(How = How.Id, Using = "marketPriceAtAward")]
         private IWebElement price;
 
-        [FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadedMarketPrice()']")]
-        [FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadMarketPriceClick()']")]
-        private IWebElement loadedMarketPrice;
+        //[FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadedMarketPrice()']")]
+        //[FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadMarketPriceClick()']")]
+        [FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadMarketPrice()']")]
+        private IWebElement loadMarketPrice;
 
         [FindsBy(How = How.Id)]
         private IWebElement purchasePrice;
@@ -585,11 +586,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
 
         public decimal LoadMarketPrice()
         {
-            loadedMarketPrice.Click();
+            loadMarketPrice.Click();
             System.Threading.Thread.Sleep(100);
-            loadedMarketPrice.WaitDisplayed(60);
+            loadMarketPrice.WaitDisplayed(60);
             return PriceAsDecimal;
         }
-
     }
 }
