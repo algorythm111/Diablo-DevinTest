@@ -591,6 +591,5 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
             loadMarketPrice.WaitDisplayed(60);
             return PriceAsDecimal;
         }
-
     }
 }

@@ -181,6 +181,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
         public string AwardLabelsValue => awardLabelsMultiselect.Value();
         public string GrantPrice => grantPrice.Value();
         public decimal GrantPriceAsDecimal => decimal.Parse(GrantPrice);
+        public decimal MarketPriceAtGrant => GetDecimal(marketPriceAtAward);
 
         // Setters
         public T EnterGrantPrice(string value)
