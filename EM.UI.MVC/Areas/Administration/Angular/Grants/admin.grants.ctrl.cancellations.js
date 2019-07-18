@@ -134,13 +134,9 @@
                             }).length >
                             0;
                     });
-                    //commented to disable partial cancellation for options
-                    //} else if (me.baseType() === 'performance' || (me.baseType() === 'option' && me.grantService.grant.awardType === 'PNQ')) {
-                } else if (me.baseType() === 'performance') {
+                } else if (me.baseType() === 'performance' || (me.baseType() === 'option' && me.grantService.grant.awardType === 'PNQ')) {
                     var cycles;
-                    //commented to disable partial cancellation for options
-                    //if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(me.grantService.grant.awardType) >= 0) {
-                    if (['PSSB', 'PSUB', 'CPSUB'].indexOf(me.grantService.grant.awardType) >= 0) {
+                    if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(me.grantService.grant.awardType) >= 0) {
                         cycles = [];
                         me.grantService.grant.performanceCycleSegments.forEach(function(cycle) {
                             var segments = cycle.performanceMetricSegments.filter(function(seg) {
