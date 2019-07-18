@@ -1,4 +1,4 @@
-﻿using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
@@ -16,6 +16,9 @@ using System.Linq;
 using EM.Tests.Core;
 using EM.Tests.Core.Factory;
 using Assert = NUnit.Framework.Assert;
+using EM.BusinessLogic.Awards.Helpers;
+using EM.Tests.Core.Extensions;
+using EM.BusinessLogic.Securities;
 
 namespace EM.Tests.UI.Settings.Plans
 {
@@ -24,11 +27,7 @@ namespace EM.Tests.UI.Settings.Plans
     /// </summary>
     public class ReserveShareParameters : BaseDiabloTest
     {
-        const string price = "10";
-        static DateTime grantDateBeforeAsOf = new DateTime(2015, 1, 10);
-        static DateTime grantDateAfterAsOf = new DateTime(2017, 1, 10);
-
-        EM.BusinessLogic.Securities.Security Security;
+        Security Security;
         StockIncentivePlan Plan;
         PerformanceCycleParameter PerformanceCycleParameter;
 
@@ -47,174 +46,47 @@ namespace EM.Tests.UI.Settings.Plans
             PerformanceCycleParameter.Id = FixtureTemporaryEntities.CreatePerformanceCycleParameter(PerformanceCycleParameter);
         }
 
-        /// <summary>
-        /// Reserve Share Parameters ISO - As of Date
-        /// </summary>
-        [Test]
         [Priority(1)]
-        public void IsoAsOfDate_TC19637()
+        [TestCase(19637, AwardType.ISO, -13, 100)]
+        [TestCase(19638, AwardType.NQSO, -13, 100)]
+        [TestCase(19639, AwardType.RSA, -13, 100)]
+        [TestCase(19640, AwardType.RSU, -13, 100)]
+        [TestCase(19641, AwardType.PSUM, -13, 100)]
+        [TestCase(19641, AwardType.PSUB, -13, 100)]
+        [TestCase(19642, AwardType.PNQ, -13, 100)]
+        [TestCase(19643, AwardType.ISO, 11, 10000)]
+        [TestCase(19644, AwardType.NQSO, 11, 10000)]
+        [TestCase(19645, AwardType.RSA, 11, 10000)]
+        [TestCase(19646, AwardType.RSU, 11, 10000)]
+        [TestCase(19647, AwardType.PSUM, 11, 10000)]
+        [TestCase(19647, AwardType.PSUB, 11, 10000)]
+        [TestCase(19648, AwardType.PNQ, 11, 10000)]
+        public void CreatingAwardWithInsufficientReserveShares(int tc, AwardType grantType, int monthsSinceReserveDate, decimal shares)
         {
-            TestMethod("ISO", grantDateBeforeAsOf, "100");
-        }
+            var grantDate = Plan.ReserveShares.Single().AsOfDate.AddMonths(monthsSinceReserveDate);
+            var equityHolderCode = FixtureEntityBin.EquityHolder.EquityHolderCode;
 
-
-        /// <summary>
-        /// Reserve Share Parameters NQSO - As of Date
-        /// </summary>
-        [Test]
-        [Priority(2)]
-        public void NqsoAsOfDate_TC19638()
-        {
-            TestMethod("NQSO", grantDateBeforeAsOf, "100");
-        }
-
-
-        /// <summary>
-        /// Reserve Share Parameters RSA - As of Date
-        /// 
-        /// Reserve Shares As of Date set to 11/01/2016	
-        /// Create RSA grant date 10/01/2015	
-        /// Save
-        /// Error stating insufficient reserve Shares
-        /// </summary>
-        [Test]
-        [Priority(2)]
-        public void RsaAsOfDate_TC19639()
-        {
-            TestMethod("RSA", grantDateBeforeAsOf, "100");
-        }
-
-        /// <summary>
-        /// Reserve Share Parameters RSU - As of Date
-        /// </summary>
-        [Test]
-        [Priority(2)]
-        public void RsuAsOfDate_TC19640()
-        {
-            TestMethod("RSU", grantDateBeforeAsOf, "100");
-        }
-
-        /// <summary>
-        /// Reserve Share Parameters PSU - As of Date
-        /// </summary>
-        [Test]
-        [Priority(2)]
-        public void PsuAsOfDate_TC19641()
-        {
-            TestMethod("PSU", grantDateBeforeAsOf, "100");
-        }
-
-        /// <summary>
-        /// Reserve Share Parameters PNQ - As of Date
-        /// </summary>
-        [Test]
-        [Priority(2)]
-        public void PnqAsOfDate_TC19642()
-        {
-            TestMethod("PNQ", grantDateBeforeAsOf, "100");
-        }
-
-
-        /// <summary>
-        /// Reserve Share Parameters ISO - Reserve Factor
-        /// </summary>
-        [Test]
-        [Priority(2)]
-        public void IsoReserveFactor_19643()
-        {
-            TestMethod("ISO", grantDateAfterAsOf, "10000");
-        }
-
-        /// <summary>
-        /// Reserve Share Parameters NQSO - Reserve Factor
-        /// 
-        /// Reserve shares set to 1000	
-        /// Create NQ Granted shares 10000	
-        /// save
-        /// Error stating insufficient reserve Shares
-        /// </summary>
-        [Test]
-        [Priority(1)]
-        public void NqsoReserveFactor_19644()
-        {
-            TestMethod("NQSO", grantDateAfterAsOf, "10000");
-        }
-
-        /// <summary>
-        /// Reserve Share Parameters RSA - Reserve Factor
-        /// </summary>
-        [Test]
-        [Priority(1)]
-        public void RsaReserveFactor_19645()
-        {
-            TestMethod("RSA", grantDateAfterAsOf, "10000");
-        }
-        /// <summary>
-        /// Reserve Share Parameters RSU - Reserve Factor
-        /// </summary>
-        [Test]
-        [Priority(1)]
-        public void RsuReserveFactor_19646()
-        {
-            TestMethod("RSU", grantDateAfterAsOf, "10000");
-        }
-
-
-        /// <summary>
-        /// Reserve Share Parameters PSU - Reserve Factor
-        /// </summary>
-        [Test]
-        [Priority(2)]
-        public void PsuReserveFactor_19647()
-        {
-            TestMethod("PSU", grantDateAfterAsOf, "10000");
-        }
-
-        /// <summary>
-        /// Reserve Share Parameters PNQ - Reserve Factor
-        /// </summary>
-        [Test]
-        [Priority(1)]
-        public void PnqReserveFactor_19648()
-        {
-            TestMethod("PNQ", grantDateAfterAsOf, "10000");
-        }
-
-        private void TestMethod(string grantType, DateTime grantDate, string shares)
-        {
-            NewGrantParticipant.Load().SelectEmployeeHiredBefore(grantDate);
+            NewGrantParticipant.Load().Select(equityHolderCode);
             var basic = NewGrantParticipant.Next();
             basic.SelectPlan(Plan.PlanName);
             basic.EnterGrantDate(DiabloHelper.Date(grantDate));
-
-            switch (grantType)
-            {
-                case "ISO":
-                    basic.SelectIsoGrantType().EnterSharesGranted(shares).EnterGrantPrice(price);
-                    break;
-                case "NQSO":
-                    basic.SelectNqsoGrantType().EnterSharesGranted(shares).EnterGrantPrice(price);
-                    break;
-                case "RSA":
-                    basic.SelectRsaGrantType().SetMarketPriceAtGrant(price).EnterSharesGranted(shares);
-                    break;
-                case "RSU":
-                    basic.SelectRsuGrantType().SetMarketPriceAtGrant(price).EnterSharesGranted(shares);
-                    break;
-                case "PSU":
-                    basic.SelectPsuGrantType().SetMarketPriceAtGrant(price).EnterSharesGranted(shares)
-                        .SelectPerformanceTreatmentType(PerformanceTreatmentType.Performance)
-                        .SelectPerformanceAwardType(PerformanceAwardType.Banking)
-                        .SelectPerformanceCycle(PerformanceCycleParameter.CycleScheduleName);
-                    break;
-                case "PNQ":
-                    basic.SelectPnqGrantType().EnterGrantPrice(price).EnterSharesGranted(shares)
-                        .SelectPerformanceTreatmentType(PerformanceTreatmentType.Market)
-                        .SelectPerformanceCycle(PerformanceCycleParameter.CycleScheduleName);
-                    break;
-            }
-
+            basic.SelectGrantType(grantType);
             basic.SelectVestingTemplate(TestData.VestingTemplateName.Cliff5Years);
+            basic.EnterSharesGranted(shares);
+            if (grantType.IsOptionGrant())
+                basic.EnterGrantPrice(10);
+            else
+                basic.EnterMarketPrice(10);
+            if (grantType.IsPerformance())
+            {
+                basic.SelectPerformanceTreatmentType(PerformanceTreatmentType.Market);
+                if (grantType != AwardType.PNQ)
+                    basic.SelectPerformanceAwardType(grantType.GetPerformanceAwardType());
+                if (grantType.IsBankingModel())
+                    basic.SelectPerformanceCycle(PerformanceCycleParameter.CycleScheduleName);
+                else
+                    basic.EnterMetricName("metric");
+            }
 
             foreach (var item in basic.Next().Grantees)
             {
