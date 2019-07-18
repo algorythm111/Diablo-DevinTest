@@ -1352,9 +1352,31 @@
             <param name="options"></param>
             <returns></returns>
         </member>
+        <member name="M:EM.Services.Controllers.SeedCapitalController.GetSeedCapitalTransactionsAndOptionsByGrantPackageCode(System.Int32,System.Int32,System.Int32,System.DateTime,System.String,System.String,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Gets a list of Seed Capital transactions for the current company.
+            </summary>
+            <param name="pageSize"></param>
+            <param name="page"></param>
+            <param name="grantPackageCode"></param>
+            <param name="asOfDate"></param>
+            <param name="filters"></param>
+            <param name="sort"></param>
+            <param name="token"></param>
+            <param name="options"></param>
+            <returns></returns>
+        </member>
         <member name="M:EM.Services.Controllers.SeedCapitalController.UpdateSeedCapitalSecurityTransactions(System.Int32,EM.DTO.Transactions.SeedCapitalSecurityTransactionDTO)">
             <summary>
             Updates an existing security issue
+            </summary>
+            <returns>ISaveResult</returns>
+            <response code="200">OK</response>
+            <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        </member>
+        <member name="M:EM.Services.Controllers.SeedCapitalController.ResetSeedCapitalIssuanceStatus(System.Int32)">
+            <summary>
+            Resets a Seed Capital Issuance's Grant Action Status to Pending
             </summary>
             <returns>ISaveResult</returns>
             <response code="200">OK</response>
@@ -2169,6 +2191,15 @@
             <param name="enrollmentId"></param>
             <returns></returns>
         </member>
+        <member name="M:EM.Services.Controllers.ESPPController.checkForOverlappingOPs(System.Int32,System.Int32)">
+            <summary>
+            Get enrollment for a offering period 
+            </summary>
+            <param name="offeringPeriodId"></param>
+            <param name="enrollmentPeriodId"></param>
+            <param name="equityHolderId"></param>
+            <returns></returns>
+        </member>
         <member name="M:EM.Services.Controllers.ESPPController.GetOfferingPeriodEnrollmentHistory(System.Int32,System.Int32,System.Int32,System.Int32,System.String,System.String)">
             <summary>
             Get enrollment history for a enrollment
@@ -2250,6 +2281,13 @@
         <member name="M:EM.Services.Controllers.ESPPController.setGrantDateMVForEnrollments(System.Int32)">
             <summary>
             Save Enrollment residual handling
+            </summary>
+            <param name="offeringPeriodId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:EM.Services.Controllers.ESPPController.updateResidualSettingToPlan(System.Int32)">
+            <summary>
+            Update Enrollment residual handling to plan setting
             </summary>
             <param name="offeringPeriodId"></param>
             <returns></returns>
@@ -2488,13 +2526,14 @@
             <param name="equityHolderId"></param>
             <returns></returns>
         </member>
-        <member name="M:EM.Services.Controllers.ESPPController.EquityHolderEsppData(System.String,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean)">
+        <member name="M:EM.Services.Controllers.ESPPController.EquityHolderEsppData(System.String,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean)">
             <summary>
             Get equity holder ESPP data by equity holder code
             </summary>
             <param name="equityHolderCode"></param>
             <param name="byId"></param>
             <param name="includeCompanyExtended"></param>
+            <param name="includeDeletedPayrollElections"></param>
             <param name="includeDispositions"></param>
             <param name="includeEligibilities"></param>
             <param name="includeEmployeeEnrollments"></param>
@@ -2503,7 +2542,7 @@
             <param name="includeEquityHolderData"></param>
             <param name="includeEquityHolderPayrollData"></param>
             <param name="includeOfferingPeriods"></param>
-            <param name="includePayrollElectionHistory"></param>
+            <param name="includePayrollElections"></param>
             <param name="includePlans"></param>
             <param name="includePurchasePeriods"></param>
             <param name="includePurchases"></param>
