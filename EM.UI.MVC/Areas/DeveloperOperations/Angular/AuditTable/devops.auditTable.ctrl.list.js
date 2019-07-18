@@ -6,8 +6,9 @@
     headerControlFunction.$inject = ["devopsAuditTableService", "$scope"];
     function headerControlFunction(devopsAuditTableService, $scope) {
         var vm = this;
-
         vm.devopsAuditTableService = devopsAuditTableService;
+
+        vm.columnDefs = [];
 
         vm.dataPager = function (pageSize, pageNum, asOfDate, filters, sort) {
 
