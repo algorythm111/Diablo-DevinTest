@@ -1223,7 +1223,7 @@ namespace EM.NCalc.Domain
                     {
                         string evaluteresult = GetNativeExcelFormula(function.Expressions[0]).ToString();
                         //                        IF(ISNUMBER(evaluteresult), evaluteresult, 0)
-                        ExcelNativeFormulaResult = "ABS(IF(ISNUMBER(" + evaluteresult + ")," + evaluteresult + ",0" + "))";
+                        ExcelNativeFormulaResult = "ABS(IF(ISNUMBER(VALUE(" + evaluteresult + "))," + evaluteresult + ",0" + "))";
                     }
                         
                     else
