@@ -165,6 +165,7 @@
             returnObj.includePrevious = me.includePrevious;
             returnObj.exportAllFiles = me.exportAllFiles;
             returnObj.selectedExportFileIds = me.selectedExportFileIds;
+            returnObj.destinationCode = me.deliverTo;
 
             if (me.enableBamlExports) {
                 returnObj.ConnectorFileId = me.esppOptions.fileType;
