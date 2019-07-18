@@ -21,6 +21,7 @@ using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using Assert = NUnit.Framework.Assert;
+using System.IO;
 
 namespace EM.Tests.UI.Admin.Communications
 {
@@ -142,6 +143,33 @@ namespace EM.Tests.UI.Admin.Communications
             OnlineGrantCommunications.SelectGrantPackageCode(lookup.Value);
             var modal = OnlineGrantCommunicationsActions.NewDocument();
             modal.Save(fileName, GetNextName());
+        }
+
+        [Test]
+        [Priority(2)]
+        public void OgcAddNewDocumentFileSizeLimit_TC44338()
+        {
+            var fileSize = 6 * 1024 * 1024;
+            var fileName = "BigFile.pdf";
+            var tempPath = Path.Combine(EnvironmentManager.Instance.CurrentDirectory, "TempFiles", StaticRandom.GetString());
+            var filePath = Path.Combine(tempPath, fileName);
+
+            Directory.CreateDirectory(tempPath);
+            using (var fileStream = new FileStream(filePath, FileMode.Create))
+            {
+                fileStream.Write(new byte[fileSize], 0, fileSize);
+            }
+
+            var lookup = LookupFactory.CreateLookup(LookupCategory.GrantPackageCode, GetNextName(), GetNextName());
+            lookup.Id = TestTemporaryEntities.CreateLookup(lookup);
+
+            OnlineGrantCommunications.Reload();
+            OnlineGrantCommunications.SelectGrantPackageCode(lookup.Value);
+            var modal = OnlineGrantCommunicationsActions.NewDocument();
+            modal.Save(filePath, GetNextName());
+
+            var documentFileNames = OnlineGrantCommunications.PackageCodeDocuments.Select(x => x.FileName);
+            Assert.That(documentFileNames, Does.Contain(fileName));
         }
 
         [Test]
