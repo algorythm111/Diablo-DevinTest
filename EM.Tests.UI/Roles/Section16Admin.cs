@@ -48,14 +48,12 @@ namespace EM.Tests.UI.Roles
             Db.Database.SaveChanges();
 
             LoginPage.Load();
-            LoginPage.EnterUsername(Username);
-            LoginPage.EnterPassword(Password);
-            var profile = LoginPage.Login();
-            profile.SelectRole(role);
-            profile.SelectCompany(CompanyName);
-            var legacyHome = profile.ContinueToLegacy();
+            var signInPage = LoginPage.Login(Username, Password);
+            signInPage.SelectRole(role);
+            signInPage.SelectCompany(CompanyName);
+            var legacyHome = signInPage.ContinueToLegacy();
 
-            Assert.That(legacyHome.NavBar.Items, Does.Contain("Help"));
+            Assert.That(legacyHome.NavBar.Items, Does.Contain("System Help").IgnoreCase);
         }
     }
 }
