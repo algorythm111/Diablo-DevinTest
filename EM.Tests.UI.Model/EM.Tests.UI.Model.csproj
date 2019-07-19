@@ -280,6 +280,7 @@
     <Compile Include="OldPortal\Portfolio\GrantDetails.cs" />
     <Compile Include="OldPortal\WelcomeModal.cs" />
     <Compile Include="Portal\PortalNextDashboard.cs" />
+    <Compile Include="Portal\PortalNextPage.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Diablo\Administration\Communication\DocumentLibrary\DocumentLibrary.cs" />
     <Compile Include="Diablo\Administration\Communication\DocumentLibrary\DocumentDetails.cs" />

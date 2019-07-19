@@ -99,6 +99,30 @@ namespace EM.Tests.UI.Misc
         //[TestCase("willy.campbell@imperva.com.xml", LoginTargetKind.SignIn)]
         [TestCase("david.wilbur@imperva.com.xml", LoginTargetKind.SignIn)]
         //[TestCase("gerry.blunt@imperva.com.xml", LoginTargetKind.SignIn)]
+        [TestCase("NationalVisionInc-KKUMARI1.xml", LoginTargetKind.NewPortal)]
+        [TestCase("AirbnbInc-JESSE@AIRBNB.COM.xml", LoginTargetKind.NewPortal)]
+        [TestCase("TCFFinancialCorporation-NJONES98.xml", LoginTargetKind.NewPortal)]
+        [TestCase("SungardAvailabilityServices-KGRAFJE1.xml", LoginTargetKind.NewPortal)]
+        [TestCase("CrossFirstBanksharesInc-Caryn.Clements@CrossFirstbank.com.xml", LoginTargetKind.NewPortal)]
+        [TestCase("UnitedParcelServicesOasisSupplyCorporation-AFAJARDO1.xml", LoginTargetKind.SignIn)]
+        [TestCase("FirstBusinessFinancialServicesInc-dovokaitys@firstbusiness.com.xml", LoginTargetKind.NewPortal)]
+        [TestCase("SemtechCorporation-JWHALEN27.xml", LoginTargetKind.SignIn)]
+        [TestCase("AirbnbInc-emma.baumstarck@airbnb.com.xml", LoginTargetKind.NewPortal)]
+        [TestCase("AMNHealthcareServicesInc-AGARCIA341.xml", LoginTargetKind.NewPortal)]
+        [TestCase("DataStaxInc-rick.smith@datastax.com.xml", LoginTargetKind.NewPortal)]
+        [TestCase("McDonaldsCorporation-BKRZYWIECKI.xml", LoginTargetKind.SignIn)]
+        [TestCase("USACSManagementGroupLtd-AKNAUT.xml", LoginTargetKind.NewPortal)]
+        [TestCase("PhillipsEdisonCompanyLTD-RADDY1.xml", LoginTargetKind.NewPortal)]
+        [TestCase("TDAmeritrade-LFRAZIER32.xml", LoginTargetKind.NewPortal)]
+        [TestCase("OldNationalBancorp-JCLAYBON.xml", LoginTargetKind.NewPortal)]
+        [TestCase("CareDxInc-MDIXON86.xml", LoginTargetKind.NewPortal)]
+        [TestCase("QASSOClientLegacy-ORAIDERS.xml", LoginTargetKind.NewPortal)]
+        [TestCase("QASSOIssuerFederationID-TFEY_SSO1.xml", LoginTargetKind.NewPortal)]
+        [TestCase("MiMedxGroupInc-DJONES658.xml", LoginTargetKind.NewPortal)]
+        [TestCase("ImpervaInc-DWILBUR11.xml", LoginTargetKind.SignIn)]
+        [TestCase("IdahoPowerCompany-JED1888.xml", LoginTargetKind.NewPortal)]
+        [TestCase("ApttusCorporation-ashetty@apttus.com.xml", LoginTargetKind.NewPortal)]
+        [TestCase("AmericanEquityInvestmentLifeHoldingCompany-JTOLMEN.xml", LoginTargetKind.NewPortal)]
         [Priority(2)]
         public void LogInUsingSamlResponse_TC36077(string fileName, LoginTargetKind loginTargetKind)
         {
@@ -106,7 +130,7 @@ namespace EM.Tests.UI.Misc
             SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + fileName));
 
             if (loginTargetKind == LoginTargetKind.NewPortal)
-                new PortalNextDashboard(Driver).Load();
+                new PortalNextPage(Driver).Load();
             else if (loginTargetKind == LoginTargetKind.Diablo)
                 new DashboardPage(Driver).Load();
             else if (loginTargetKind == LoginTargetKind.Legacy)
