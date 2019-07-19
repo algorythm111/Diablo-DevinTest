@@ -172,7 +172,7 @@ namespace EM.Tests.UI.Settings.Plans
 
             // Verify Ending Balance
             var reportData = DiabloHelper.CsvToDataTable(fileName);
-            var endingBalance = int.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
+            var endingBalance = decimal.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
             Assert.That(endingBalance, Is.EqualTo(expectedEndingBalance), "Ending Balance");
         }
 
@@ -226,7 +226,7 @@ namespace EM.Tests.UI.Settings.Plans
 
             // Verify Ending Balance
             var reportData = DiabloHelper.CsvToDataTable(fileName);
-            var endingBalance = int.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
+            var endingBalance = decimal.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
             Assert.That(endingBalance, Is.EqualTo(initialReserveShares - numSharesGranted2), "Ending Balance");
 
             // Create another grant for the second participant (there is enough shares in the reserve now)
@@ -292,7 +292,7 @@ namespace EM.Tests.UI.Settings.Plans
 
             // Verify Ending Balance
             var reportData = DiabloHelper.CsvToDataTable(fileName);
-            var endingBalance = int.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
+            var endingBalance = decimal.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
             Assert.That(endingBalance, Is.EqualTo(expectedEndingBalance), "Ending Balance");
         }
     }
