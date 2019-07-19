@@ -139,8 +139,8 @@
             return isoPromise.update().$promise;
         }
 
-        vm.validateIrc422d = function (grantId) {
-            var isValidResource = gatewaySvc.createResourceWithParams('/em/api/award/options/iso/:id/validateirc422d', { id: grantId });
+        vm.validateIso422d = function (grantId) {
+            var isValidResource = gatewaySvc.createResourceWithParams('/em/api/award/options/iso/:id/validateIso422d', { id: grantId });
             var isValidPromise = isValidResource.query().$promise;
             return isValidPromise;
         };

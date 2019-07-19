@@ -672,8 +672,8 @@
             vm.isPerformanceOption = isPerformanceOption;
         }
 
-        vm.validateIrc422d = function(grantId) {
-            var isValidPromise = grantGateway.validateIrc422d(grantId);
+        vm.validateIso422d = function(grantId) {
+            var isValidPromise = grantGateway.validateIso422d(grantId);
             return isValidPromise;
         };
 

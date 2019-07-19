@@ -122,7 +122,7 @@
         me.createNewCancellation = function () {
             if (me.baseType() === 'option' && me.grantService.grant.awardType === 'ISO') {
                 me.grantService.isInitialized.initialized = false;
-                var isValidPromise = me.grantService.validateIrc422d(me.grantService.grant.id);
+                var isValidPromise = me.grantService.validateIso422d(me.grantService.grant.id);
                 isValidPromise.then(function (result) {
                     uiAlertsService.clearAlerts();
                     if (result) {

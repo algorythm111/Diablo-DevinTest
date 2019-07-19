@@ -473,8 +473,9 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("options/iso/{id}/validateirc422d")]
-        public HttpResponseMessage ValidateIRC422d(int id)
+        [Route("options/iso/{id}/validateIso422d")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        public HttpResponseMessage ValidateISO422d(int id)
         {
             try
             {
@@ -485,8 +486,8 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while validing IRC 422 (d)" + id, ex);
-                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while validing IRC 422 (d)");
+                log.Error("Error while validating ISO IRC 422(d)" + id, ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while validating ISO IRC 422(d)");
             }
             
         }
