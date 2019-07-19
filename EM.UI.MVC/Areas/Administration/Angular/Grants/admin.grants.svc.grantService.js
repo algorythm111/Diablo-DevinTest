@@ -672,6 +672,11 @@
             vm.isPerformanceOption = isPerformanceOption;
         }
 
+        vm.validateIso422d = function(grantId) {
+            var isValidPromise = grantGateway.validateIso422d(grantId);
+            return isValidPromise;
+        };
+
         // create new stock options
         vm.createISO = function (newGrantDTO, isValidateOnly, isCancelReplace, alsoValidateIRC422) {
             var createPromise = grantGateway.createISO(newGrantDTO, isValidateOnly, isCancelReplace, alsoValidateIRC422);

@@ -42,7 +42,8 @@
             me.grantService.grant.cancellations.splice(index, 1);
         };
 
-        me.createNewCancellation = function () {
+
+        var openCancellationInput = function() {
             uiAlertsService.clearAlerts();
 
             if (['unknown'].indexOf(me.baseType()) > -1) {
@@ -53,7 +54,7 @@
                     controllerAs: 'ctrl',
                     size: 'sm',
                     resolve: {
-                        cancellationInfo: function() {
+                        cancellationInfo: function () {
                             return {
                                 id: me.grantService.grant.id,
                                 baseType: me.baseType()
@@ -62,7 +63,7 @@
                     }
                 });
 
-                modalInstance.result.then(function(cancellation) {
+                modalInstance.result.then(function (cancellation) {
                     me.grantService.isInitialized.initialized = false;
                     var alert = {
                         type: "info",
@@ -80,7 +81,7 @@
                             cancellation.cancellationDate);
 
                     } else if (['PSUM', 'PSUB', 'PSSB', 'PSSM', 'CPSUB', 'CPSUM'].indexOf(me.grantService.grant
-                            .awardType) >=
+                        .awardType) >=
                         0) {
                         cancelPromise = me.grantService.cancelPerformanceAwards(me.grantService.grant.id,
                             cancellation.sharesCancelled,
@@ -91,7 +92,7 @@
                                 cancellation.cancellationDate);
                     }
 
-                    cancelPromise.then(function(resp) {
+                    cancelPromise.then(function (resp) {
                         uiAlertsService.clearAlerts();
                         if (!resp.successful) {
                             uiAlertsService.createErrorAlert(resp.errors[0]);
@@ -107,7 +108,7 @@
                         $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
                     });
 
-                    cancelPromise.catch(function(err) {
+                    cancelPromise.catch(function (err) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
                         me.grantService.isInitialized.initialized = true;
@@ -118,7 +119,46 @@
             }
         };
 
-        var initializeCancellationDetails = function() {
+        me.createNewCancellation = function () {
+            if (me.baseType() === 'option' && me.grantService.grant.awardType === 'ISO') {
+                me.grantService.isInitialized.initialized = false;
+                var isValidPromise = me.grantService.validateIso422d(me.grantService.grant.id);
+                isValidPromise.then(function (result) {
+                    uiAlertsService.clearAlerts();
+                    if (result) {
+                        if (result.value) {
+                            me.showWarningForIso422NonCompliance();
+                        } else {
+                            me.grantService.isInitialized.initialized = true;
+                            openCancellationInput();
+                        }
+                    }
+                });
+                isValidPromise.catch(function(err) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(err);
+                });
+                isValidPromise.finally(function() {
+                    me.grantService.isInitialized.initialized = true;
+                });
+            } else {
+                openCancellationInput();
+            }
+        };
+
+        me.showWarningForIso422NonCompliance = function () {
+            if (me.baseType() === 'option' && me.grantService.grant.awardType === 'ISO') {
+                $uibModal.open({
+                    templateUrl:
+                        '/em/Areas/Administration/Angular/Grants/admin.grants.modal.warningForIso422Cancellation.html',
+                    controller: 'adminGrantsIso4ddValidationCancellationWarningCtrl',
+                    controllerAs: 'ctrl',
+                    size: 'sm'
+                });
+            }
+        };
+
+        var initializeCancellationDetails = function () {
             if (!angular.isUndefined(me.grantService.grant.cancellations) && me.grantService.grant.cancellations.length > 0) {
                 if (me.baseType() === 'award') {
                     me.grantService.grant.cancellations.forEach(function(item) {
