@@ -22,6 +22,7 @@ using EM.BusinessLogic.Securities;
 using EM.Tests.Core.Enums;
 using EM.Tests.UI.Flows;
 using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
+using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
 
 namespace EM.Tests.UI.Settings.Plans
 {
@@ -172,7 +173,7 @@ namespace EM.Tests.UI.Settings.Plans
 
             // Verify Ending Balance
             var reportData = DiabloHelper.CsvToDataTable(fileName);
-            var endingBalance = int.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
+            var endingBalance = decimal.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
             Assert.That(endingBalance, Is.EqualTo(expectedEndingBalance), "Ending Balance");
         }
 
@@ -226,7 +227,7 @@ namespace EM.Tests.UI.Settings.Plans
 
             // Verify Ending Balance
             var reportData = DiabloHelper.CsvToDataTable(fileName);
-            var endingBalance = int.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
+            var endingBalance = decimal.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
             Assert.That(endingBalance, Is.EqualTo(initialReserveShares - numSharesGranted2), "Ending Balance");
 
             // Create another grant for the second participant (there is enough shares in the reserve now)
@@ -238,6 +239,57 @@ namespace EM.Tests.UI.Settings.Plans
                 Plan = TestData.PlanName.AwardPlan
             };
             grant.Create(awardType);
+        }
+
+        [TestCase(AwardType.PSSM)]
+        [TestCase(AwardType.CRSU)]
+        [TestCase(AwardType.ISO)]
+        [TestCase(AwardType.SSAR)]
+        public void ManuallyCancelledSharesShouldReturnToReserve(AwardType awardType)
+        {
+            int numSharesGranted = 350;
+            int numSharesToCancel = 111;
+            int initialReserveShares = 500;
+            DateTime awardDate = DateTime.Today.AddMonths(-6);
+            DateTime cancellationDate = DateTime.Today.AddDays(-3);
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            plan.ReserveShares = new List<ReserveShares> { new ReserveShares {
+                Shares = initialReserveShares,
+                AsOfDate = awardDate.AddYears(-10)
+            } };
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(numSharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Process a manual cancellation
+            var cancellationsPage = new GrantDetailsCancellations(Driver, awardType, award.Id, SecuredPage).Load();
+            var cancellationPage = cancellationsPage.NewCancellation();
+            cancellationPage.EnterCancellationDate(cancellationDate);
+            cancellationPage.Items[0].EnterCancel(numSharesToCancel);
+            cancellationPage.CancellationActions.ProcessCancellations();
+
+            // Launch the report and download CSV
+            var reportLauncherPage = ReportsManager.Load(ReportsEnum.PlanShareReserveHistory);
+            reportLauncherPage.SelectReportType(ReportResponseFormat.Csv);
+            reportLauncherPage.SelectPeriod("Exact Dates");
+            reportLauncherPage.SelectPlan(plan.PlanName);
+            var fileName = new ReportLaunchActions(Driver).RunStandardExpectingDownload();
+
+            // Verify Ending Balance
+            var reportData = DiabloHelper.CsvToDataTable(fileName);
+            var endingBalance = decimal.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
+            Assert.That(endingBalance, Is.EqualTo(initialReserveShares - numSharesGranted + numSharesToCancel), "Ending Balance");
         }
 
         [IncludeBrowser(Browser.Chrome)]
@@ -292,7 +344,7 @@ namespace EM.Tests.UI.Settings.Plans
 
             // Verify Ending Balance
             var reportData = DiabloHelper.CsvToDataTable(fileName);
-            var endingBalance = int.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
+            var endingBalance = decimal.Parse((string)reportData.Select($"PARAMVALUE = 'Ending Balance:'").Single()["PARAMVALUE3"]);
             Assert.That(endingBalance, Is.EqualTo(expectedEndingBalance), "Ending Balance");
         }
     }

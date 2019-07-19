@@ -30,6 +30,7 @@ using EM.Tests.Core.WebApi;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System.Data;
+using System.Text;
 
 namespace EM.Tests.UI.SelfTest
 {
@@ -643,6 +644,46 @@ namespace EM.Tests.UI.SelfTest
 
             company = ApiClient.GetCompany(CompanyId);
             company.Validate();
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
+        public void ExtractSamlResponses()
+        {
+            var sql = @"
+                SELECT COMPANYNAME, LOGINID, POSTSAML FROM
+                (
+	                SELECT EMS_SSO_LOG.*,
+	                ROW_NUMBER() OVER(PARTITION BY PROVIDER ORDER BY POSTDATE DESC) AS date_ranking
+	                FROM EMS_SSO_LOG
+	                WHERE POSTSUCCESS = 1 
+	                AND POSTDATE > sysdate - 60
+                ) sso_log_with_date_ranking
+                JOIN BS__EMS_COMPANY
+                ON BS__EMS_COMPANY.COMPANYID = sso_log_with_date_ranking.COMPANYID 
+                WHERE date_ranking = 1
+                ORDER BY PROVIDER, COMPANYNAME
+            ";
+
+            var table = new DataTable();
+            using (var conn = new OracleConnection(Db.Database.Database.Connection.ConnectionString))
+            {
+                using (var adapter = new OracleDataAdapter(new OracleCommand(sql, conn)))
+                {
+                    adapter.Fill(table);
+                }
+            }
+
+            foreach (var row in table.AsEnumerable())
+            {
+                var companyName = row.StringField("COMPANYNAME");
+                var loginId = row.StringField("LOGINID");
+                var saml = row.StringField("POSTSAML");
+
+                var fileName = Regex.Replace(companyName, @"[^a-zA-Z]", "") + "-" + loginId + ".xml";
+                var path = Path.Combine(EnvironmentManager.Instance.CurrentDirectory, fileName);
+                File.WriteAllText(path, saml, Encoding.UTF8);
+            }
         }
 
         [Test]
