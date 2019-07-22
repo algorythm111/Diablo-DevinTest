@@ -313,6 +313,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.ISOProcessAdjustment.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.awardsOutOfRange.details.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.vestingschedule.cancellationNotification.html" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.warningForIso422Cancellation.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.createCancellation.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.newGrantConfirm.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.newGrantConfirm.html" />
@@ -354,6 +355,7 @@
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.modal.editNotification.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.performance.perfcyclesegments.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.perfCycleSegmentDetails.js" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grtants.ctrl.warningForIso422Cancellation.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.cancellationNotification.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.employmentRelationConfirmController.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.cancellationNotificaton.html" />
