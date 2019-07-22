@@ -8476,11 +8476,9 @@ namespace EM.Entities.Repositories
                 Type = x.RESTRICTEDSTOCKTYPECODE,
                 AwardDateFMV = x.MARKETPRICEATAWARD,
                 SharesAwarded = x.SHARESORUNITSISSUED,
-                SharesVested = (decimal?)OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
-                SharesUnvested = 0, // where to get? (shares granted - shares vested - shares cancelled) 
-                SharesVestedAndDeferred = 0,// where to get?
-                SharesUnvestedAndDeferred = 0,//where to get?
-                SharesReleasable = 0 // where to get?
+                SharesVested = OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
+                SharesCancelled = 0, // TODO(Dheeraj) :where to get? 
+                SharesUnvested = x.SHARESORUNITSISSUED - (OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate)), // where to get? (shares granted - shares vested - shares cancelled) 
             });
 
             return entities.ToList();

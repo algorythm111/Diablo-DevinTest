@@ -400,7 +400,7 @@ namespace EM.Entities.Repositories
                 PurchasePrice = x.COSTBASIS.Value,
                 ShareSource = x.ACQUISITIONSOURCE,
                 SharesSold = (decimal?)OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "Purchase"),
-                SharesAvailable = 0
+                SharesAvailable = x.NUMBEROFSHARES - ((decimal?)OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "Purchase")?? (decimal?)OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "Purchase")),
             });
 
 
