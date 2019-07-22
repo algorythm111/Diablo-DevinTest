@@ -2,7 +2,6 @@
 {
     public enum TransactionStatus
     {
-        Queued,
         Requested,
         Confirmed,
         Error,

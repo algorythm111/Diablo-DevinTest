@@ -2,10 +2,8 @@
 {
     public enum LotStatus
     {
-        Created,
         Pending,
         Active,
-        InActive,
-        Error
+        InActive
     }
 }
