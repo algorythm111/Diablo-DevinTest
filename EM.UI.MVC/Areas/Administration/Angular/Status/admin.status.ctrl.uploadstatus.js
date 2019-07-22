@@ -143,7 +143,7 @@
             },
             { field: 'recordsReadFromFile', displayName: 'RECORDS READ FROM FILE', visible: true, type: 'number' },
             {
-                field: 'loadingErrors', onClick: true, displayName: 'LOADING ERRORS', visible: true, type: 'number', cellTemplate:
+                field: 'loadingErrors', displayName: 'LOADING ERRORS', visible: true, type: 'number', cellTemplate:
                     '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.loadingErrors > 0 }">{{row.entity.loadingErrors}}</span></div>'
             },
             { field: 'recordsProcessed', displayName: 'RECORDS PROCESSED', visible: true, type: 'number' },

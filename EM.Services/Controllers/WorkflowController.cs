@@ -57,12 +57,29 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("importlogdata/{id}")]
         [ResponseType(typeof(MetaData<ImportDataDTO>))]
-        public HttpResponseMessage GetImportLogData(int id)
+        public HttpResponseMessage GetImportLogData(int id, int pageSize, int page)
         {
-            var data = _workflowRepository.GetUploadLogData(SessionVars.CompanyID, id);
+            int count;
+            var data = _workflowRepository.GetUploadLogData(SessionVars.CompanyID, id, pageSize, page, out count);
             var dto = Mapper.Map<ImportDataDTO>(data);
 
-            var response = Request.CreateResponseMessage(dto);
+            var response = Request.CreateResponseMessage(dto, count);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets import log data
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("importlogdata/{id}/headings")]
+        [ResponseType(typeof(List<string>))]
+        public HttpResponseMessage GetImportLogDataHeadings(int id)
+        {
+            var headings = _workflowRepository.GetUploadLogDataHeadings(SessionVars.CompanyID, id);
+            var response = Request.CreateResponseMessage(headings);
             return response;
         }
 

@@ -1,45 +1,34 @@
-﻿<div class="modal-header">
-    <h3 class="modal-title">Upload Data Detail</h3>
-    <div class="col-sm-6 col-sm-offset-3">
-        <modal-alert class="borderless"></modal-alert>
-    </div>
-</div>
-<div class="modal-body" ng-form="errorDetailForm">
-    <treasure-overlay-spinner active="ctrl.spin">
-        <div ng-show="ctrl.dataRows.length" class="form-group">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th ng-repeat="col in ctrl.headings">{{col}}</th>
-                        <th ng-repeat="col in ctrl.errorColumns">{{col}}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr ng-repeat="row in ctrl.dataRows track by $index">
-                        <td ng-class="{ 'certent-color': row.errors.length }" ng-repeat="value in row.values track by $index">{{value}}</td>
-                        <td ng-if="row.errors.length == 0" ng-repeat="col in ctrl.errorColumns track by $index"></td>
-                        <td ng-if="row.errors.length == 1" ng-class="{ 'certent-color': row.errors.length }" ng-repeat="col in ctrl.errorColumns track by $index">{{row.errors[0][$index]}}</td>
-                        <td ng-if="row.errors.length > 1" ng-class="{ 'certent-color': row.errors.length }" ng-repeat="col in ctrl.errorColumns track by $index">
-                            <span ng-if="ctrl.errorColumns[$index] === 'KEY'">{{row.errors[0][ctrl.keyColumn]}}</span>
-                            <select ng-if="ctrl.errorColumns[$index] === 'FIELD'" ng-model="row.selectedField" ng-init="row.selectedField = row.errors[0][ctrl.fieldColumn]">
-                                <option ng-repeat="err in row.errors track by $index" ng-value="err[ctrl.fieldColumn]">{{err[ctrl.fieldColumn]}}</option>
-                            </select>
-                            <span ng-if="ctrl.errorColumns[$index] === 'ERROR'">{{ctrl.selectError(row)}}</span>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+﻿<p class="card card-body">
+    The different Error Types are as follows: <br/><br />
+    D: Invalid Datatype<br/> F: Parent record not found<br /> M: No value in a Mandatory field<br /> A: Field contains unallowed values<br /> R: Record not found for updation/deletion<br /> E: Other unknown error found in the record
+</p>
+<div ng-form="uploadStatusForm">
+    <div class="row">
+        <div class="col-sm-12">
+            <list-page name="{{ctrl.pageName}}" class="tabbedList"
+                       datapager="ctrl.dataPager"
+                       actionlist="ctrl.actionList"
+                       columndefs="ctrl.columnDefs"
+                       spinnerstatus="ctrl.spinner"
+                       onclickcolfunc="ctrl.onclickColFunc"
+                       selectedrows="selectedImportLogs">
+            </list-page>
+
+
         </div>
-        <div ng-hide="ctrl.dataRows.length || !ctrl.initialized">
-            <p class="align-center">
-                <strong>This report has no data.  The staging data may have been cleared.</strong> 
+    </div>
+    <!--<div class="row">
+        <div class="col-sm-12">
+            <br/>
+            <p>Error codes:</p>
+            <p>
+                D: Invalid Datatype;
+                F: Parent record not found;
+                M: No value in a Mandatory field;
+                A: Field contains unallowed values;
+                R: Record not found for updation/deletion;
+                E: Other unknown error found in the record.
             </p>
         </div>
-    </treasure-overlay-spinner>
-</div>
-<div class="modal-footer">
-    <button type="button" class="btn btn-primary" ng-show="ctrl.dataRows.length" ng-csv="ctrl.getExportData()" filename="data.csv" csv-header="ctrl.getExportHeader()">Export</button>
-    <button class="btn pull-right" type="button" ng-click="ctrl.ok()">
-        Close
-    </button>
+    </div>-->
 </div>
