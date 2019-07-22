@@ -57,6 +57,11 @@ namespace EM.Tests.TdaPartnerIntegration.Api
             equityHolderTwo = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
             equityHolderTwo.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolderTwo);
 
+            //Request a new long token and get its value from the database
+            var longTokenValue = Db.RequestAndGetLongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode,
+                () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
+
+
             //Create a request two factor short token API body object
             equityHolderIdentifierForRequest = new EquityHolderIdentifier
             {
@@ -72,6 +77,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
             participantAuthBody.EquityHolderIdentifier.TickerSymbol = tickerSymbol;
             participantAuthBody.EquityHolderIdentifier.DateOfBirth = equityHolder.DateOfBirth;
             participantAuthBody.EquityHolderIdentifier.EquityHolderCode = equityHolder.EquityHolderCode;
+            participantAuthBody.Token = longTokenValue;
         }
 
         [TearDown]
@@ -89,10 +95,6 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuth1WithEquityHolderCodeTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
-
             var participantAuth = TdaApiClient.ParticipantAuth(participantAuthBody);
 
             Assert.That(participantAuth.ParticipantAuthResult, Is.EqualTo(200));
@@ -106,12 +108,9 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuth2WithZipTaxIdTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
             participantAuthBody.EquityHolderIdentifier.EquityHolderCode = null;
             participantAuthBody.EquityHolderIdentifier.PostalCode = equityHolder.ResidentialAddress.PostalCode;
             participantAuthBody.EquityHolderIdentifier.SsnLastFour = equityHolder.TaxID.Substring(equityHolder.TaxID.Length - 4);
-            participantAuthBody.Token = longTokenValue;
 
             var participantAuth = TdaApiClient.ParticipantAuth(participantAuthBody);
 
@@ -140,7 +139,6 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthWithNonexistentTokenValidParticipantHasValidTokenTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
             participantAuthBody.Token = "000000qwertyuiop000000qwertyuiop000000qwertyuiop000000qwertyuiop";
             var participantAuth = TdaApiClient.ParticipantAuth(participantAuthBody);
 
@@ -156,11 +154,8 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthInvalidUsedTokenNonexistentParticipantTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
             Db.ChangeTokenStatusToUsed(equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
-            participantAuthBody.EquityHolderIdentifier.EquityHolderCode = equityHolder.EquityHolderCode + StaticRandom.GetAlphanumericString(10); 
+            participantAuthBody.EquityHolderIdentifier.EquityHolderCode = equityHolder.EquityHolderCode + StaticRandom.GetAlphanumericString(10);
 
             var participantAuth = TdaApiClient.ParticipantAuth(participantAuthBody);
 
@@ -176,10 +171,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthInvalidTokenAnotherParticipantWithoutTokenTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
             Db.ChangeTokenStatusToManuallyRevoked(equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
             participantAuthBody.EquityHolderIdentifier.EquityHolderCode = equityHolderTwo.EquityHolderCode;
             participantAuthBody.EquityHolderIdentifier.DateOfBirth = equityHolderTwo.DateOfBirth;
 
@@ -197,10 +189,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthInvalidTokenAnotherParticipantTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
             Db.ChangeTokenStatusToSystemRevoked(equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
             Db.InvokeAndWaitForNewToken(equityHolderTwo.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolderTwo.Id));
             participantAuthBody.EquityHolderIdentifier.EquityHolderCode = equityHolderTwo.EquityHolderCode;
             participantAuthBody.EquityHolderIdentifier.DateOfBirth = equityHolderTwo.DateOfBirth;
@@ -219,9 +208,6 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthInvalidTokenParticipantHasAnotherInvalidLongTokenTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
             //Request for a new long token
             Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
             Db.ChangeTokenStatusToNotValidBeforeTomorrow(equityHolder.EquityHolderCode);
@@ -240,9 +226,6 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthInvalidTokenParticipantHasAnotherInvalidShortTokenTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
             //Request for a new short token
             Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => TdaApiClient.RequestTwoFactorShortToken(equityHolderIdentifierForRequest));
             Db.ChangeTokenStatusToExpired(equityHolder.EquityHolderCode);
@@ -261,12 +244,9 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthInvalidTokenParticipantHasValidLongTokenTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
             //Request for a new long token
             Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            
+
             var participantAuth = TdaApiClient.ParticipantAuth(participantAuthBody);
 
             Assert.That(participantAuth.ParticipantAuthResult, Is.EqualTo(403));
@@ -281,12 +261,9 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthInvalidTokenParticipantHasValidShortTokenTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
             //Request for a new short token
             Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => TdaApiClient.RequestTwoFactorShortToken(equityHolderIdentifierForRequest));
-            
+
             var participantAuth = TdaApiClient.ParticipantAuth(participantAuthBody);
 
             Assert.That(participantAuth.ParticipantAuthResult, Is.EqualTo(403));
@@ -301,9 +278,6 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthWithIncorrectEquityHolderCodeTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
             participantAuthBody.EquityHolderIdentifier.EquityHolderCode = equityHolder.EquityHolderCode + StaticRandom.GetAlphanumericString(10);
 
             var participantAuth = TdaApiClient.ParticipantAuth(participantAuthBody);
@@ -327,9 +301,6 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthWithIncorrectDobTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
             participantAuthBody.EquityHolderIdentifier.DateOfBirth = DateTime.Today.AddDays(-7000);
 
             var participantAuth = TdaApiClient.ParticipantAuth(participantAuthBody);
@@ -353,9 +324,6 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthWithIncorrectTaxIdTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
             participantAuthBody.EquityHolderIdentifier.EquityHolderCode = null;
             participantAuthBody.EquityHolderIdentifier.SsnLastFour = "0000";
             participantAuthBody.EquityHolderIdentifier.PostalCode = equityHolder.ResidentialAddress.PostalCode;
@@ -381,9 +349,6 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthWithIncorrectZipTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
             participantAuthBody.EquityHolderIdentifier.EquityHolderCode = null;
             participantAuthBody.EquityHolderIdentifier.PostalCode = "00000";
             participantAuthBody.EquityHolderIdentifier.SsnLastFour = equityHolder.TaxID.Substring(equityHolder.TaxID.Length - 4);
@@ -409,9 +374,6 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthValidTokenAnotherParticipantWithoutTokenTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
             participantAuthBody.EquityHolderIdentifier.EquityHolderCode = equityHolderTwo.EquityHolderCode;
             participantAuthBody.EquityHolderIdentifier.DateOfBirth = equityHolderTwo.DateOfBirth;
 
@@ -429,9 +391,6 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthValidTokenAnotherParticipantHasValidTokenTest_TC43116()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
             Db.InvokeAndWaitForNewToken(equityHolderTwo.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolderTwo.Id));
             participantAuthBody.EquityHolderIdentifier.EquityHolderCode = equityHolderTwo.EquityHolderCode;
             participantAuthBody.EquityHolderIdentifier.DateOfBirth = equityHolderTwo.DateOfBirth;
@@ -446,50 +405,46 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void ParticipantAuthBadEquityHolderIdentifierTests_TC43777()
         {
-            Db.InvokeAndWaitForNewToken(equityHolder.EquityHolderCode, () => ApiClient.ActivationNotificationsRequest(1001, equityHolder.Id));
-            var longTokenValue = Db.LongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode);
-            participantAuthBody.Token = longTokenValue;
-
             //Incorrect ticker symbol
             participantAuthBody.EquityHolderIdentifier.TickerSymbol = Db.FixTickerSymbolFromDatabase(TdaClientCompanyId) + StaticRandom.GetAlphanumericString(3);
             var participantAuth = TdaApiClient.ParticipantAuthWithDifferentStatusCodes(participantAuthBody);
 
-           Assert.That(participantAuth.StatusCode, Is.EqualTo(403));
-           Assert.That(participantAuth.ReasonPhrase, Is.EqualTo("Forbidden"));
+            Assert.That(participantAuth.StatusCode, Is.EqualTo(403));
+            Assert.That(participantAuth.ReasonPhrase, Is.EqualTo("Forbidden"));
 
-           //Empty ticker symbol
-           participantAuthBody.EquityHolderIdentifier.TickerSymbol = null;
-           var participantAuthEmptyTicker = TdaApiClient.ParticipantAuthWithDifferentStatusCodes(participantAuthBody);
+            //Empty ticker symbol
+            participantAuthBody.EquityHolderIdentifier.TickerSymbol = null;
+            var participantAuthEmptyTicker = TdaApiClient.ParticipantAuthWithDifferentStatusCodes(participantAuthBody);
 
-           Assert.That(participantAuthEmptyTicker.StatusCode, Is.EqualTo(400));
-           Assert.That(participantAuthEmptyTicker.ReasonPhrase, Is.EqualTo("Bad Request"));
-           Assert.That(participantAuthEmptyTicker.Errors, Does.ContainKey("EquityHolderIdentifier.TickerSymbol"));
-           Assert.That(participantAuthEmptyTicker.Errors["EquityHolderIdentifier.TickerSymbol"],
-               Is.EqualTo(new[] { "The TickerSymbol field is required." }));
+            Assert.That(participantAuthEmptyTicker.StatusCode, Is.EqualTo(400));
+            Assert.That(participantAuthEmptyTicker.ReasonPhrase, Is.EqualTo("Bad Request"));
+            Assert.That(participantAuthEmptyTicker.Errors, Does.ContainKey("EquityHolderIdentifier.TickerSymbol"));
+            Assert.That(participantAuthEmptyTicker.Errors["EquityHolderIdentifier.TickerSymbol"],
+                Is.EqualTo(new[] { "The TickerSymbol field is required." }));
 
-           //Empty Date of birth
-           participantAuthBody.EquityHolderIdentifier.DateOfBirth = null;
-           var participantAuthEmptyDob = TdaApiClient.ParticipantAuthWithDifferentStatusCodes(participantAuthBody);
+            //Empty Date of birth
+            participantAuthBody.EquityHolderIdentifier.DateOfBirth = null;
+            var participantAuthEmptyDob = TdaApiClient.ParticipantAuthWithDifferentStatusCodes(participantAuthBody);
 
-           Assert.That(participantAuthEmptyDob.StatusCode, Is.EqualTo(400));
-           Assert.That(participantAuthEmptyDob.ReasonPhrase, Is.EqualTo("Bad Request"));
-           Assert.That(participantAuthEmptyDob.Errors, Does.ContainKey("EquityHolderIdentifier.DateOfBirth"));
-           Assert.That(participantAuthEmptyDob.Errors["EquityHolderIdentifier.DateOfBirth"],
-               Is.EqualTo(new[] { "The DateOfBirth field is required." }));
+            Assert.That(participantAuthEmptyDob.StatusCode, Is.EqualTo(400));
+            Assert.That(participantAuthEmptyDob.ReasonPhrase, Is.EqualTo("Bad Request"));
+            Assert.That(participantAuthEmptyDob.Errors, Does.ContainKey("EquityHolderIdentifier.DateOfBirth"));
+            Assert.That(participantAuthEmptyDob.Errors["EquityHolderIdentifier.DateOfBirth"],
+                Is.EqualTo(new[] { "The DateOfBirth field is required." }));
 
             //Empty Equity Holder Code
             participantAuthBody.EquityHolderIdentifier.TickerSymbol = Db.FixTickerSymbolFromDatabase(TdaClientCompanyId);
             participantAuthBody.EquityHolderIdentifier.EquityHolderCode = null;
-           var participantAuthEmptyEquityHolder = TdaApiClient.ParticipantAuthWithDifferentStatusCodes(participantAuthBody);
+            var participantAuthEmptyEquityHolder = TdaApiClient.ParticipantAuthWithDifferentStatusCodes(participantAuthBody);
 
-           Assert.That(participantAuthEmptyEquityHolder.StatusCode, Is.EqualTo(400));
-           Assert.That(participantAuthEmptyEquityHolder.ReasonPhrase, Is.EqualTo("Bad Request"));
-           Assert.That(participantAuthEmptyEquityHolder.Errors, Does.ContainKey("EquityHolderIdentifier.PostalCode"));
-           Assert.That(participantAuthEmptyEquityHolder.Errors, Does.ContainKey("EquityHolderIdentifier.SsnLastFour"));
-           Assert.That(participantAuthEmptyEquityHolder.Errors["EquityHolderIdentifier.PostalCode"],
-               Is.EqualTo(new[] { "PostalCode is required if EquityHolderCode is null or white space." }));
-           Assert.That(participantAuthEmptyEquityHolder.Errors["EquityHolderIdentifier.SsnLastFour"],
-               Is.EqualTo(new[] { "SsnLastFour is required if EquityHolderCode is null or white space." }));
+            Assert.That(participantAuthEmptyEquityHolder.StatusCode, Is.EqualTo(400));
+            Assert.That(participantAuthEmptyEquityHolder.ReasonPhrase, Is.EqualTo("Bad Request"));
+            Assert.That(participantAuthEmptyEquityHolder.Errors, Does.ContainKey("EquityHolderIdentifier.PostalCode"));
+            Assert.That(participantAuthEmptyEquityHolder.Errors, Does.ContainKey("EquityHolderIdentifier.SsnLastFour"));
+            Assert.That(participantAuthEmptyEquityHolder.Errors["EquityHolderIdentifier.PostalCode"],
+                Is.EqualTo(new[] { "PostalCode is required if EquityHolderCode is null or white space." }));
+            Assert.That(participantAuthEmptyEquityHolder.Errors["EquityHolderIdentifier.SsnLastFour"],
+                Is.EqualTo(new[] { "SsnLastFour is required if EquityHolderCode is null or white space." }));
 
 
             //Empty ssnLastFour
