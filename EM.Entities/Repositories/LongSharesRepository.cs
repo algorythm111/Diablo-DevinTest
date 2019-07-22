@@ -7,6 +7,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
+using EM.Entities.Functions;
 using EM.Entities.LongShares;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
@@ -398,7 +399,7 @@ namespace EM.Entities.Repositories
                 OriginalSharesAquired = (int)x.NUMBEROFSHARES,
                 PurchasePrice = x.COSTBASIS.Value,
                 ShareSource = x.ACQUISITIONSOURCE,
-                SharesSold = 0,
+                SharesSold = (decimal?)OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "Purchase"),
                 SharesAvailable = 0
             });
 

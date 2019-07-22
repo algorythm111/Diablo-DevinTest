@@ -10,10 +10,10 @@ namespace EM.BusinessLogic.Awards
     {
         public int LotId { get; set; }
         public DateTime AcquireDate { get; set; }
-        public int OriginalSharesAquired { get; set; }
-        public decimal PurchasePrice { get; set; }
-        public int SharesSold { get; set; }
-        public int SharesAvailable { get; set; }
+        public decimal? OriginalSharesAquired { get; set; }
+        public decimal? PurchasePrice { get; set; }
+        public decimal? SharesSold { get; set; }
+        public decimal? SharesAvailable { get; set; }
         public string ShareSource { get; set; }
     }
 }

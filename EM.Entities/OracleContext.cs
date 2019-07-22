@@ -750,7 +750,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_EMS_GET_CERT_PREFIX_AND_NUM_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EXER_NET_PROCEEDS_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_EMS_GET_SHARES_VESTED_Convention());
-
+            modelBuilder.Conventions.Add(new F_WRAP_GET_TRANSACTION_SHARES_Convention());
 
             // Identity specific entities. Needed since we aren't using the standard ASP identity tables.
             modelBuilder.Configurations.Add(new IdentityUserLoginConfiguration());

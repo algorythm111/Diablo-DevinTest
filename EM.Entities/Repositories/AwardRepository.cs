@@ -8477,7 +8477,7 @@ namespace EM.Entities.Repositories
                 AwardDateFMV = x.MARKETPRICEATAWARD,
                 SharesAwarded = x.SHARESORUNITSISSUED,
                 SharesVested = (decimal?)OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
-                SharesUnvested = 0, // where to get?
+                SharesUnvested = 0, // where to get? (shares granted - shares vested - shares cancelled) 
                 SharesVestedAndDeferred = 0,// where to get?
                 SharesUnvestedAndDeferred = 0,//where to get?
                 SharesReleasable = 0 // where to get?
