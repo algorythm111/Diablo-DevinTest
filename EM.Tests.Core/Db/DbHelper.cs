@@ -634,6 +634,28 @@ namespace EM.Tests.Core.Db
             UpdateTokenValidityId(db, equityHolderCode, 6);
         }
 
+        /// <summary>
+        /// Deletes all records, which are stored in the EMS_SSO_FEDERATIONID_MAP table
+        /// and related to the given federationId
+        /// </summary>
+        public static void DeleteFederationIdFromFederationIdMap(this DbSetup db, string federationId)
+        {
+            var items = db.Database.EMS_SSO_FEDERATIONID_MAP.Where(x => x.FEDERATIONID == federationId);
+            log.Debug($"Deleting {items.Count()} items from EMS_SSO_FEDERATIONID_MAP table where FEDERATIONID = {federationId}");
+            db.Database.EMS_SSO_FEDERATIONID_MAP.RemoveRange(items);
+            db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// Returns SAML value from the EMS_SSO_LOG table
+        /// by the given federationId
+        /// </summary>
+        public static void SamlValueFromDatabase(this DbSetup db, string federationId)
+        {
+ 
+            //This is in the development
+        }
+
 
 
 
