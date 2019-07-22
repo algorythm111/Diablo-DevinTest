@@ -22,6 +22,7 @@ using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using Assert = NUnit.Framework.Assert;
 using System.IO;
+using EM.BusinessLogic.Securities.Enums;
 
 namespace EM.Tests.UI.Admin.Communications
 {
@@ -493,6 +494,28 @@ namespace EM.Tests.UI.Admin.Communications
             portal.Portfolio.Load();
             Assume.That(portal.Portfolio.GetGrant(award.AwardNumber).AcceptDisplayed, Is.False,
                 "Bug 38776: Grant is available for acceptance on the Portal after the package is unreleased");
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TabBarShouldOnlyBeVisibleForPackagesWithSeedCapitalIssuances(bool hasSeedCapital)
+        {
+            var grantPackageCode = GetNextName();
+            var grantPackageCodeId = TestTemporaryEntities.CreateLookup(LookupCategory.GrantPackageCode, grantPackageCode, GetNextName());
+
+            if (hasSeedCapital)
+            {
+                var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, SecurityType.Safe, TestData.SecurityId.AwardShares, GetNextName());
+                seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
+
+                var issuance = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital, FixtureEntityBin.EquityHolder.Id, GetNextName());
+                issuance.GrantPkgCode = grantPackageCodeId;
+                issuance.Id = TestTemporaryEntities.CreateSeedCapitalIssuance(issuance);
+            }
+
+            OnlineGrantCommunications.Reload();
+            OnlineGrantCommunications.SelectGrantPackageCode(grantPackageCode);
+            Assert.That(OnlineGrantCommunications.DetailListTabBarDisplayed, Is.EqualTo(hasSeedCapital));
         }
     }
 }
