@@ -219,6 +219,14 @@ namespace EM.Tests.UI.SelfTest
             }
         }
 
+        [TestCase("Certent Automation Company")]
+        public void EnablePeerGroupVolatility(string companyName)
+        {
+            var companyEntity = Db.Database.BS__EMS_COMPANIES.Single(x => x.COMPANYNAME == companyName);
+            companyEntity.PEERGROUPVOLATILITYENABLEDFLAG = "Y";
+            Db.Database.SaveChanges();
+        }
+
         [Test]
         public void AssignRoles()
         {

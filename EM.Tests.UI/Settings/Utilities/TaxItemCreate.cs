@@ -19,6 +19,7 @@ using EM.Tests.Core.WebApi;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 using static EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems.TaxItemDetail;
 using Assert = NUnit.Framework.Assert;
+using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
 
 namespace EM.Tests.UI.Settings.Utilities
 {
@@ -228,7 +229,61 @@ namespace EM.Tests.UI.Settings.Utilities
             ProcessRsEventsPage.Load().Process(awardNumber, eventType);
 
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(awardNumber, transactionType);
-            Assume.That(transactionPage.TaxItems.Where(x => x.Item == taxName), Has.Exactly(1).Items, "Bug 34107:Wrong tax items get applied to RSA 83(b) election");
+            Assert.That(transactionPage.TaxItems.Where(x => x.Item == taxName), Has.Exactly(1).Items, "Bug 34107:Wrong tax items get applied to RSA 83(b) election");
+        }
+
+        [Test]
+        [Priority(2)]
+        public void TaxFor83bElectionShouldBeBasedOnGrantDateFmv_TC44087()
+        {
+            var taxRate = 12.75m;
+            var awardDate = DateTime.Today.AddMonths(-30);
+            var vestingDate = awardDate.AddYears(1);
+            var marketPrice1 = 20;
+            var marketPrice2 = 50;
+
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.AddMarketPrices(awardDate.AddDays(15), 30, marketPrice1);
+            security.AddMarketPrices(vestingDate.AddDays(15), 30, marketPrice2);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
+            plan.PlanName = GetNextName();
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var taxItem = TaxItemFactory.CreateTaxItem(TestData.Country.UnitedStates, TestData.State.California, GetNextName());
+            taxItem.TaxItemEffectiveDate = DateTime.Today.AddYears(-10);
+            taxItem.AddRate(taxItem.TaxItemEffectiveDate.Value, taxRate);
+            taxItem.Id = TestTemporaryEntities.CreateTaxItem(taxItem);
+            var transactions = ApiClient.GetTaxItemTransactions();
+            transactions.Single(x => x.TransactionTypeCode == "83bElection").TaxItems.Add(taxItem);
+            ApiClient.SaveTaxItemTransactions(transactions).CheckSuccess();
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.WithAddress(AddressType.Residential, TestData.Country.UnitedStates, TestData.State.California);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateRSA(equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, awardDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+            award.Opted83bElection = true;
+            award.FilingDate83b = awardDate;
+            ApiClient.UpdateAward(award);
+
+            var expectedOrdinaryIncome = marketPrice1 * award.SharesGranted;
+
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.Event83b);
+
+            var transactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumn("Event Type").Single(), Is.EqualTo("83b"));
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("Market Value").Single(), Is.EqualTo(marketPrice1));
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("Taxable Gain").Single(), Is.EqualTo(expectedOrdinaryIncome));
+
+            var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType._83bElection);
+            Assert.That(transactionPage.FmvOnEventDateAsDecimal, Is.EqualTo(marketPrice1));
+            Assert.That(transactionPage.OrdinaryIncomeAsDecimal, Is.EqualTo(expectedOrdinaryIncome));
+            Assert.That(transactionPage.TaxItems.Select(x => x.Item), Does.Contain(taxItem.Name));
+            Assert.That(transactionPage.TaxItems.Single(x => x.Item == taxItem.Name).CostAsDecimal, Is.EqualTo(expectedOrdinaryIncome * taxRate / 100m).Within(1));
         }
 
         [Test]

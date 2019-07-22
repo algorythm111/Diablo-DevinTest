@@ -1899,8 +1899,34 @@ namespace EM.Tests.UI.Admin.Grants
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             var cancellationsPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load();
-            var dialog = cancellationsPage.ClickNewCancellationExpectingDialog();
+            var dialog = cancellationsPage.ClickNewCancellationExpectingRedirectAndDialog();
             Assert.That(dialog.ModalBodyText, Does.Contain("Manually cancelled shares will not be considered in the final number of shares earned."));
+        }
+
+        [Test]
+        public void DontAllowCancellationOfIRC422NonCompliantIso()
+        {
+            var marketPrice = 50;
+
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.AddMarketPrices(DateTime.Today.AddDays(15), 30, marketPrice);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
+            plan.PlanName = GetNextName();
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateISO(equityHolder.Id, plan.Id);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = 3000;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var cancellationsPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var dialog = cancellationsPage.ClickNewCancellationExpectingDialog();
+            Assert.That(dialog.ModalBodyText, Does.Contain("This grant is not in compliance with IRC 422(d), the ISO 100K rule. The grant must first be split before a cancellation can be processed."));
         }
 
         public enum SharesVestedAtCancellation
