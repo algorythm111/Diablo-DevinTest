@@ -32,6 +32,11 @@
         height: auto !important;
     }
 }
+.modal-part-canc {
+    & .modal-body {
+        height: 10vh !important;
+    }
+}
 
 .modal-RS-delete-events {
     & .modal-body {

@@ -38,7 +38,7 @@ namespace EM.Tests.UI.Roles
             signInProfile.SelectCompany(CompanyName);
             signInProfile.SelectProxyCompany(CompanyName);
             signInProfile.EnterProxyEquityholders(name, equityHolder.EquityHolderCode);
-            signInProfile.ContinueToPortal();
+            signInProfile.ContinueToPortal().OldPortal();
             var accountText = new PortalNavBar(Driver).HeaderMenuText;
             Assert.That(accountText, Does.Contain(CompanyName));
         }
