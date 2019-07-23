@@ -77,15 +77,9 @@ namespace EM.Entities.Repositories
                 }).ToList();
         }
 
-        public List<string> GetUploadLogDataHeadings(int companyId, int runlogId)
-        {
-            return new List<string>();
-        }
-
-        public ImportData GetUploadLogData(int companyId, int runlogId, int pageSize, int pageNum, out int totalCount)
+        public ImportData GetUploadLogData(int companyId, int runlogId)
         {
             var results = new ImportData();
-            totalCount = 0;
 
             // Get dynamic sql query to retrieve the data.
             var sql = context.Database.SqlQuery<string>(
@@ -275,7 +269,6 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            totalCount = results.DataRows.Count;
             return results;
         }
 

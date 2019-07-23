@@ -52,8 +52,8 @@
             return impResource.query().$promise;
         }
 
-        me.getImporterLogData = function (importLogId, pageSize, pageNum) {
-            var impResource = gatewaySvc.createResourceWithParams('/EM/api/workflow/importlogdata/:id', { id: importLogId, pageSize: pageSize, page: pageNum });
+        me.getImporterLogData = function (importLogId) {
+            var impResource = gatewaySvc.createResourceWithParams('/EM/api/workflow/importlogdata/:id', { id: importLogId });
             return impResource.query().$promise;
         }
 
