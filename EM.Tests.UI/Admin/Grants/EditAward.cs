@@ -579,14 +579,14 @@ namespace EM.Tests.UI.Admin.Grants
             award2.SetSharesGranted(sharesGranted);
             award2 = TestTemporaryEntities.CreateAndGetAward(award2, true);
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award1.Id.ToString(), SecuredPage).Load();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award1.Id, SecuredPage).Load();
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.ApplyPercentage(cancellationDate1, cancellationDate1, 100);
             Assert.That(cancellationPage.Items.Select(x => x.ContinueToVest), Is.All.EqualTo(0));
             Assert.That(cancellationPage.Items.Sum(x => x.Cancel), Is.EqualTo(sharesGranted));
             cancellationPage.CancellationActions.ProcessCancellations();
 
-            grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award2.Id.ToString(), SecuredPage).Load();
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award2.Id, SecuredPage).Load();
             cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.ApplyPercentage(cancellationDate2, cancellationDate2, 100);
             Assert.That(cancellationPage.Items.Select(x => x.ContinueToVest), Is.All.EqualTo(0));

@@ -79,7 +79,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Open the award profile page and check the number of vested shares, grant status and expiration date
             var expectedSharesVested = terminationAction == TerminationAction.Accelerate ? sharesGranted : 0;
             var expectedAwardStatus = terminationAction == TerminationAction.ContinueVest || terminationAction == TerminationAction.ProrateWithContinueVest || awardType.IsOptionGrant() && terminationAction == TerminationAction.Accelerate ? GrantStatus.Active : GrantStatus.Inactive;
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(expectedSharesVested));
             Assert.That(grantDetailsPage.GrantStatusAsEnum, Is.EqualTo(expectedAwardStatus));
             DateTime? exerciseExpirationDate = null;

@@ -199,7 +199,7 @@ namespace EM.Tests.UI.Admin.Grants
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Open the Cancel/Replace Grant Modification, fill the fields and save
@@ -221,7 +221,7 @@ namespace EM.Tests.UI.Admin.Grants
             GrantsListActions.ActivateSelectedPendingAndConfirm();
 
             // Open the Details page for the original grant
-            grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Check the grant status
@@ -270,7 +270,7 @@ namespace EM.Tests.UI.Admin.Grants
             awardWithVestedShares = TestTemporaryEntities.CreateAndGetAward(awardWithVestedShares, true);
 
             // Open the Details page for the grant without vested shares
-            var grantDetailsPage = new GrantDetailsProfile(Driver, "NQSO", awardWithoutVestedShares.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, AwardType.NQSO, awardWithoutVestedShares.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Open the Cancel/Replace Grant Modification dialog and verify that the check box is enabled
@@ -278,7 +278,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.True(modificationDialog.UseOriginalVestingSchedule.Enabled);
 
             // Open the Details page for the grant with vested shares
-            grantDetailsPage = new GrantDetailsProfile(Driver, "NQSO", awardWithVestedShares.Id.ToString(), SecuredPage);
+            grantDetailsPage = new GrantDetailsProfile(Driver, AwardType.NQSO, awardWithVestedShares.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Open the Cancel/Replace Grant Modification dialog and verify that the check box is enabled
@@ -310,7 +310,7 @@ namespace EM.Tests.UI.Admin.Grants
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, "NQSO", award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, AwardType.NQSO, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Open the Cancel/Replace Grant Modification, fill the fields and save
@@ -337,7 +337,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(numSharesVested));
 
             // Open the Details page for the original grant and check the number of vested shares
-            grantDetailsPage = new GrantDetailsProfile(Driver, "NQSO", award.Id.ToString(), SecuredPage);
+            grantDetailsPage = new GrantDetailsProfile(Driver, AwardType.NQSO, award.Id, SecuredPage);
             grantDetailsPage.Load();
             Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(0));
         }
@@ -367,7 +367,7 @@ namespace EM.Tests.UI.Admin.Grants
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Open the Cancel/Replace Grant Modification, fill the fields and save
@@ -466,7 +466,7 @@ namespace EM.Tests.UI.Admin.Grants
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Open the Cancel/Replace Grant Modification, fill the fields and save
@@ -496,7 +496,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(grantDetailsPage.SharesGrantedAsDecimal, Is.EqualTo(newSharesGranted));
 
             // Open the Details page for the original grant
-            grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Check the grant status and number of cancelled shares
@@ -548,7 +548,7 @@ namespace EM.Tests.UI.Admin.Grants
             new ProcessEventsActions(Driver).ProcessSelectedAndConfirm();
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
             Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(numSharesVestedAtCancellation));
             Assert.That(grantDetailsPage.VestedReleasedAsDecimal, Is.EqualTo(numSharesVestedAtCancellation));
@@ -582,7 +582,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(grantDetailsPage.SharesGrantedAsDecimal, Is.EqualTo(newSharesGranted));
 
             // Open the Details page for the original grant
-            grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Check the grant status and number of shares
@@ -678,7 +678,7 @@ namespace EM.Tests.UI.Admin.Grants
             ApiClient.ModifyVestingSchedule(award.VestingSchedules.Single());
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Open the Cancel/Replace Grant Modification dialog, fill the fields and save

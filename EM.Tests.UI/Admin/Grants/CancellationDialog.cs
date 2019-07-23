@@ -159,7 +159,7 @@ namespace EM.Tests.UI.Admin.Grants
                 }
             }
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
@@ -242,7 +242,7 @@ namespace EM.Tests.UI.Admin.Grants
                 ProcessPerformanceEvents.CompleteCycle(PerformanceEventType.PerformanceNqVesting, award.AwardNumber, 100);
             }
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             var optionExercisePage = GrantsListActions.NewOptionExercise();
@@ -322,7 +322,7 @@ namespace EM.Tests.UI.Admin.Grants
             NewOptionExercisePage.SelectTaxesDuePaymentMethod(TaxPaymentMethod.CashCheck);
             NewOptionExercisePage.SaveExercise();
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, 100);

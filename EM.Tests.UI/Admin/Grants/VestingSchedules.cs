@@ -26,7 +26,7 @@ namespace EM.Tests.UI.Admin.Grants
             var award = AwardFactory.CreateISO(equityHolder.Id, awardDate: DateTime.Today);
             award = FixtureTemporaryEntities.CreateAndGetAward(award);
 
-            vestSch = new GrantDetailsVestingSchedule(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            vestSch = new GrantDetailsVestingSchedule(Driver, award.AwardType, award.Id, SecuredPage);
             ppt = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
         }
 
