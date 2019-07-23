@@ -219,7 +219,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Open the profile page for each award and check termination action values
             foreach (IAward award in new[] { award1, award2, award3 })
             {
-                var grantPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+                var grantPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
                 Assert.That(grantPage.TerminationAction(TermReason.ForCause), Is.EqualTo(TerminationAction.Forfeit));
                 Assert.That(grantPage.TerminationAction(TermReason.Voluntary), Is.EqualTo(TerminationAction.Forfeit));
                 Assert.That(grantPage.TerminationAction(TermReason.Involuntary), Is.EqualTo(TerminationAction.Forfeit));
@@ -237,19 +237,19 @@ namespace EM.Tests.UI.Admin.Grants
             participantDetailsPage.Terminate(terminationDate, TermReason.DueToRetirement);
 
             // The award given to the first participant must be cancelled
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award1.Id.ToString(), SecuredPage).Load();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award1.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(0));
             Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(award1.SharesGranted));
             Assert.That(grantDetailsPage.GrantStatusAsEnum, Is.EqualTo(GrantStatus.Inactive));
 
             // The award given to the second participant must be cancelled
-            grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award2.Id.ToString(), SecuredPage).Load();
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award2.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(0));
             Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(award2.SharesGranted));
             Assert.That(grantDetailsPage.GrantStatusAsEnum, Is.EqualTo(GrantStatus.Inactive));
 
             // The award given to the third participant must be accelerated
-            grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award3.Id.ToString(), SecuredPage).Load();
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award3.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(award3.SharesGranted));
             Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(0));
             Assert.That(grantDetailsPage.GrantStatusAsEnum, Is.EqualTo(GrantStatus.Inactive));
@@ -319,7 +319,7 @@ namespace EM.Tests.UI.Admin.Grants
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open the award profile page and change the termination action
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Reload();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Reload();
             grantDetailsPage.SelectTerminationAction(termReason, terminationAction);
             grantDetailsPage.Actions.Save();
 
@@ -331,7 +331,7 @@ namespace EM.Tests.UI.Admin.Grants
             var expectedSharesVested = terminationAction == TerminationAction.Accelerate ? sharesGranted : 0;
             var expectedSharesOutstanding = terminationAction == TerminationAction.ContinueVest ? sharesGranted : 0;
             var expectedAwardStatus = terminationAction == TerminationAction.ContinueVest ? GrantStatus.Active : GrantStatus.Inactive;
-            grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.TerminationAction(termReason), Is.EqualTo(terminationAction));
             Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(expectedSharesVested));
             Assert.That(grantDetailsPage.GrantStatusAsEnum, Is.EqualTo(expectedAwardStatus));
@@ -399,7 +399,7 @@ namespace EM.Tests.UI.Admin.Grants
             participantDetailsPage.Terminate(terminationDate, TermReason.Voluntary);
 
             // Open the award profile page and check the number of vested shares and cancelled shares
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(expectedSharesVested));
             Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(expectedSharesCancelled));
             Assert.That(grantDetailsPage.OutstandingSharesAsDecimal, Is.EqualTo(0));
@@ -558,7 +558,7 @@ namespace EM.Tests.UI.Admin.Grants
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open the award profile page and set the exercise expiration period to 12 months
-            var awardProfilePage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var awardProfilePage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             awardProfilePage.SelectTerminationAction(termReason, TerminationAction.Forfeit, TerminationExercisePeriod.Months, 12);
             awardProfilePage.Actions.Save();
 

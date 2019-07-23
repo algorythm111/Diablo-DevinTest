@@ -517,5 +517,34 @@ namespace EM.Tests.UI.Admin.Communications
             OnlineGrantCommunications.SelectGrantPackageCode(grantPackageCode);
             Assert.That(OnlineGrantCommunications.DetailListTabBarDisplayed, Is.EqualTo(hasSeedCapital));
         }
+
+        [TestCase(SecurityType.ConvertibleDebt)]
+        [TestCase(SecurityType.Safe)]
+        public void SeedCapitalIssuanceInOnlineGrantCommunications(SecurityType securityType)
+        {
+            var grantPackageCode = GetNextName();
+            var grantPackageCodeId = TestTemporaryEntities.CreateLookup(LookupCategory.GrantPackageCode, grantPackageCode, GetNextName());
+
+            var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, securityType, TestData.SecurityId.AwardShares, GetNextName());
+            seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
+
+            var issuance = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital, FixtureEntityBin.EquityHolder.Id, GetNextName());
+            issuance.GrantPkgCode = grantPackageCodeId;
+            issuance.GrantActionSetupCode = (int)GrantActionSetup.AcceptanceRequested;
+            issuance.Id = TestTemporaryEntities.CreateSeedCapitalIssuance(issuance);
+            issuance = ApiClient.GetSeedCapitalTransaction(issuance.Id);
+
+            OnlineGrantCommunications.Reload();
+            OnlineGrantCommunications.SelectGrantPackageCode(grantPackageCode);
+            OnlineGrantCommunications.OpenSeedCapital();
+
+            Assert.That(OnlineGrantCommunications.Grid.Count, Is.EqualTo(1));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumn(OnlineGrantCommunications.Column.ParticipantId).Single(), Is.EqualTo(FixtureEntityBin.EquityHolder.EquityHolderCode));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumn(OnlineGrantCommunications.Column.Name).Single(), Is.EqualTo(FixtureEntityBin.EquityHolder.BusinessObject.DisplayName.Trim()));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumn(OnlineGrantCommunications.Column.SecurityName).Single(), Is.EqualTo(seedCapital.SecurityName));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumnOfDecimals(OnlineGrantCommunications.Column.PricipalIssued).Single(), Is.EqualTo(issuance.DebtIssued));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumnOfEnums<GrantActionSetup>(OnlineGrantCommunications.Column.GrantActionSetup).Single(), Is.EqualTo((GrantActionSetup)issuance.GrantActionSetupCode));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumnOfDates(OnlineGrantCommunications.Column.IssueDate).Single(), Is.EqualTo(issuance.IssueDate));
+        }
     }
 }

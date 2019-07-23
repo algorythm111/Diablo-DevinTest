@@ -321,7 +321,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.EnterCancellationDate(DateTime.Today);
             cancellationPage.EnterEffectiveDate(DateTime.Today);
@@ -402,7 +402,7 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessRsEventsPage.Load().Process(awardNumber, RsEventTypes.VestWithRelease);
 
             // Open the award profile page and check the number of released shares
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.VestedReleasedAsDecimal, Is.EqualTo(sharesGranted));
 
             // Open the transaction list and delete one of the 4 transactions
@@ -412,7 +412,7 @@ namespace EM.Tests.UI.Admin.Transactions
             EquityTransactionsActions.DeleteSelectedAndConfirm();
 
             // Open the award profile page and check the new number of released shares
-            grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.VestedReleasedAsDecimal, Is.EqualTo(expectedReleasedSharesAfterDeletingTransaction));
         }
 
@@ -493,7 +493,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open award profile and file an 83(b) election
-            var awardDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var awardDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             awardDetailsPage.Select83bElection(true);
             awardDetailsPage.Enter83bFilingDate(awardDate);
             awardDetailsPage.Actions.Save();
@@ -516,7 +516,7 @@ namespace EM.Tests.UI.Admin.Transactions
             EquityTransactionsList.Actions.DeleteSelectedAction();
 
             // Open award profile and remove the 83(b) election
-            awardDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            awardDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             awardDetailsPage.Select83bElection(false);
             awardDetailsPage.Actions.Save();
 
@@ -619,7 +619,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award = TestTemporaryEntities.CreateAndGetAward(award, false);
 
             // Open the award profile page and check if 83(b) elections are available
-            var detailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var detailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             if (awardType == AwardType.PSSM || awardType == AwardType.PSSB || awardType == AwardType.CPSUB)
                 Assume.That(detailsPage.Opted83bEnabled, Is.EqualTo(expected83bEnabled), "Bug 34189:UX - 83(b) election field in award profile is enabled for PSS and CPSUB awards");
             Assert.That(detailsPage.Opted83bEnabled, Is.EqualTo(expected83bEnabled));

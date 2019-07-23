@@ -312,7 +312,7 @@ namespace EM.Tests.UI.Admin.Transactions
             }
 
             // Open cancellations page in the grant profile
-            new GrantDetailsProfile(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
             var cancellationItems = grantCancellationsPage.Items;
 
@@ -448,7 +448,7 @@ namespace EM.Tests.UI.Admin.Transactions
             }
 
             // Open cancellations page in the grant profile
-            new GrantDetailsProfile(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
             var cancellationItems = grantCancellationsPage.Items;
 

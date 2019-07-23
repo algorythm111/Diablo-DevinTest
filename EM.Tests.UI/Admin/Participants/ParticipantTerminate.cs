@@ -106,7 +106,7 @@ namespace EM.Tests.UI.Admin.Participants
 
             foreach (var grant in awards)
             {
-                var grantDetailsCancellations = new GrantDetailsCancellations(Driver, grant.AwardType.GetDescription(), grant.Id.ToString(), SecuredPage);
+                var grantDetailsCancellations = new GrantDetailsCancellations(Driver, grant.AwardType, grant.Id, SecuredPage);
                 grantDetailsCancellations.Load();
                 Assert.That(grantDetailsCancellations.Items.Select(i => i.CancellationDateAsDateTime), Is.All.EqualTo(terminationDate));
             }
