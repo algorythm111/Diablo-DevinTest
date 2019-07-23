@@ -15,8 +15,6 @@ namespace EM.DTO.Awards
         public decimal? SharesAwarded { get; set; }
         public decimal? SharesVested { get; set; }
         public decimal? SharesUnvested { get; set; }
-        public decimal? SharesVestedAndDeferred { get; set; }
-        public decimal? SharesUnvestedAndDeferred { get; set; }
-        public decimal? SharesReleasable { get; set; }
+        public decimal? SharesCancelled { get; set; }
     }
 }
