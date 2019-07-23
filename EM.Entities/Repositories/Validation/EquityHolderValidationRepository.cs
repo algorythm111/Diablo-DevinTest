@@ -52,5 +52,24 @@ namespace EM.Entities.Repositories.Validation
 
             return true;
         }
+
+        public bool IsTerminationDateBeforeEventDateForGrant(EquityHolder equityHolder)
+        {
+            var eqh = context.EMS_EQUITYHOLDERS.FirstOrDefault(a =>
+                a.COMPANYID == equityHolder.CompanyId && a.EQUITYHOLDERID == equityHolder.Id &&
+                a.EMS_EQUITYHOLDER_DATA.Any());
+
+            var data = eqh?.EMS_EQUITYHOLDER_DATA.OrderBy(a => a.ASOFDATE).ToList()[eqh.EMS_EQUITYHOLDER_DATA.Count - 1];
+
+            if (data != null && data.STATUSCODE.Equals("T")) return true;
+
+            var eventResult = context.EMS_RS_TAXABLE_EVENTS.Any(a =>
+                a.EMS_RS_AWARD.EQUITYHOLDERID == equityHolder.Id &&
+                a.EVENTSCHEDULEDDATE >= equityHolder.EquityHolderCompanyInfo.TerminationDate);
+
+            if (eventResult) return false;
+
+            return true;
+        }
     }
 }

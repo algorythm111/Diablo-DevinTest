@@ -2700,78 +2700,139 @@ namespace EM.Entities.Repositories
             //check for min as of date as validation
 
 
-            using (var trans = context.Database.BeginTransaction())
+            try
             {
-                EMS_EQUITYHOLDER entity;
-                EquityHolder originalModel = null; // used for determining if date sensitive stuff should update. not used for new equityholders.
-                bool hireDateChanges = false; // hire dates are handled special for updates
-                if (createNew)
+                using (var trans = context.Database.BeginTransaction())
                 {
-                    entity = new EMS_EQUITYHOLDER();
-                    var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_EQUITYHOLDER.NEXTVAL FROM DUAL");
-                    entity.EQUITYHOLDERID = key.FirstOrDefault();
-
-                    // make sure no duplicate equityholder code exists
-                    var existingCodeCount = context.EMS_EQUITYHOLDERS.Count(x => x.EQUITYHOLDERCODE == equityHolder.EquityHolderCode && x.COMPANYID == companyId);
-                    if (existingCodeCount > 0)
+                    EMS_EQUITYHOLDER entity;
+                    EquityHolder originalModel = null; // used for determining if date sensitive stuff should update. not used for new equityholders.
+                    bool hireDateChanges = false; // hire dates are handled special for updates
+                    if (createNew)
                     {
-                        result.AddError("Duplicate equityholder code. This must be unique.");
-                        return result;
+                        entity = new EMS_EQUITYHOLDER();
+                        var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_EQUITYHOLDER.NEXTVAL FROM DUAL");
+                        entity.EQUITYHOLDERID = key.FirstOrDefault();
+
+                        // make sure no duplicate equityholder code exists
+                        var existingCodeCount = context.EMS_EQUITYHOLDERS.Count(x => x.EQUITYHOLDERCODE == equityHolder.EquityHolderCode && x.COMPANYID == companyId);
+                        if (existingCodeCount > 0)
+                        {
+                            result.AddError("Duplicate equityholder code. This must be unique.");
+                            return result;
+                        }
+
+                        // make sure no duplicate tax ID exists
+                        var duplicateTaxId = context.Database.SqlQuery<int>("SELECT 1 FROM EMS_EQUITYHOLDER e WHERE e.COMPANYID = :companyid AND e.taxid=f_encrypt(:taxid)", companyId, equityHolder.TaxID).FirstOrDefault();
+                        if (duplicateTaxId != 0)
+                        {
+                            result.AddError("Duplicate equityholder code. This must be unique.");
+                            return result;
+                        }
+                    }
+                    else
+                    {
+                        entity = context.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolder.Id && x.COMPANYID == companyId);
+                        if (entity == null)
+                        {
+                            result.AddError("Cannot find equityholder");
+                            return result;
+                        }
+                        originalModel = FindById(entity.EQUITYHOLDERID.ToInt(), companyId, equityHolder.AsOfDate);
+                        if (originalModel.EquityHolderCompanyInfo.HireDate.Value.Date != equityHolder.EquityHolderCompanyInfo.HireDate.Value.Date) hireDateChanges = true;
                     }
 
-                    // make sure no duplicate tax ID exists
-                    var duplicateTaxId = context.Database.SqlQuery<int>("SELECT 1 FROM EMS_EQUITYHOLDER e WHERE e.COMPANYID = :companyid AND e.taxid=f_encrypt(:taxid)", companyId, equityHolder.TaxID).FirstOrDefault();
-                    if (duplicateTaxId != 0)
+                    int equityHolderId = entity.EQUITYHOLDERID.ToInt();
+                    equityHolder.Id = equityHolderId;
+
+                    entity.COMPANYID = companyId;
+                    entity.FIRSTNAME = equityHolder.FirstName;
+                    entity.MIDDLENAME = equityHolder.MiddleName;
+                    entity.LASTNAME = equityHolder.LastName;
+                    entity.OWNERNAME = equityHolder.OwnerName;
+                    entity.LASTMODDATETIME = DateTime.Now;
+                    entity.LASTMODUSERID = userId;
+                    entity.EQUITYHOLDERCODE = equityHolder.EquityHolderCode;
+                    entity.REFERENCEFIELD = equityHolder.ReferenceField;
+                    entity.EMAILADDRESS = equityHolder.EmailAddress;
+                    entity.SECURITYHOLDERGROUP = equityHolder.EquityHolderInfo.SecurityHolderGroup;
+                    int? secGroupID = ReverseGeneralLookup(equityHolder.EquityHolderInfo.SecurityHolderCategory, LookupCategory.SecurityHolderCategory, true, companyId).Select(x => (int)x.LOOKUPID).FirstOrDefault();
+                    entity.SECURITYHOLDERCATEGORYID = secGroupID == 0 ? null : secGroupID;
+                    entity.DERIVEDFROMID = null;
+                    entity.HOLDERTYPE = null;
+                    entity.DATEOFBIRTH = equityHolder.DateOfBirth?.Date;
+                    entity.RETELIGIBILITYDATE = equityHolder.RetirementEligibilityDate?.Date;
+                    entity.SUSPENDVESTUPONTERM = equityHolder.EquityHolderCompanyInfo.SuspendAwardVestUponTerm.ToBool() ? "Y" : "N";
+                    entity.PARTICIPANTCOMMENT = equityHolder.Comments;
+                    if (createNew) entity.SYSENTRYDATE = DateTime.Now;
+                    entity.TRANSFERAGENTACCOUNTNUMBER = equityHolder.TransferAgentAccountNumber;
+                    entity.NICKNAME = equityHolder.NickName;
+
+                    if (createNew)
                     {
-                        result.AddError("Duplicate equityholder code. This must be unique.");
-                        return result;
+                        // save the initial equityholder so we have an ID to work with
+                        try
+                        {
+                            context.EMS_EQUITYHOLDERS.Add(entity);
+                            result.RecordsChanged += context.SaveChanges();
+                        }
+                        catch (Exception ex)
+                        {
+                            Log.Error("Failed to save equityholder: " + equityHolder, ex);
+                            result.Errors.Add("Database error during save operation.");
+#if DEBUG
+                            result.Errors.Add(ex.Message);
+#endif
+                            trans.Rollback();
+                            return result;
+                        }
                     }
-                }
-                else
-                {
-                    entity = context.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolder.Id && x.COMPANYID == companyId);
-                    if (entity == null)
+
+                    // update date sensitive things
+                    UpdateEquityHolderLookups(equityHolder, userId, companyId);
+
+
+                    // update the status flag via stored procedure
+                    // termination status
+                    SetStatusFlag(equityHolderId, equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date, userId,
+                        equityHolder.EquityHolderCompanyInfo.Status,
+                        equityHolder.EquityHolderCompanyInfo.TerminationType);
+
+                    //update as of dates
+                    UpdateEquityHolderData(equityHolder, userId, companyId, hireDateChanges);
+
+                    // update addresses
+                    UpdateEquityHolderAddress(equityHolder.ResidentialAddress, equityHolderId, companyId, userId);
+                    UpdateEquityHolderAddress(equityHolder.BusinessAddress, equityHolderId, companyId, userId);
+                    UpdateEquityHolderBrokerData(equityHolder, userId, companyId);
+
+                    foreach (CompensationEntry comp in equityHolder.CompensationHistory)
                     {
-                        result.AddError("Cannot find equityholder");
-                        return result;
+                        UpdateCompensationHistory(comp, companyId, equityHolderId);
                     }
-                    originalModel = FindById(entity.EQUITYHOLDERID.ToInt(), companyId, equityHolder.AsOfDate);
-                    if (originalModel.EquityHolderCompanyInfo.HireDate.Value.Date != equityHolder.EquityHolderCompanyInfo.HireDate.Value.Date) hireDateChanges = true;
-                }
 
-                int equityHolderId = entity.EQUITYHOLDERID.ToInt();
-                equityHolder.Id = equityHolderId;
-
-                entity.COMPANYID = companyId;
-                entity.FIRSTNAME = equityHolder.FirstName;
-                entity.MIDDLENAME = equityHolder.MiddleName;
-                entity.LASTNAME = equityHolder.LastName;
-                entity.OWNERNAME = equityHolder.OwnerName;
-                entity.LASTMODDATETIME = DateTime.Now;
-                entity.LASTMODUSERID = userId;
-                entity.EQUITYHOLDERCODE = equityHolder.EquityHolderCode;
-                entity.REFERENCEFIELD = equityHolder.ReferenceField;
-                entity.EMAILADDRESS = equityHolder.EmailAddress;
-                entity.SECURITYHOLDERGROUP = equityHolder.EquityHolderInfo.SecurityHolderGroup;
-                int? secGroupID = ReverseGeneralLookup(equityHolder.EquityHolderInfo.SecurityHolderCategory, LookupCategory.SecurityHolderCategory, true, companyId).Select(x => (int)x.LOOKUPID).FirstOrDefault();
-                entity.SECURITYHOLDERCATEGORYID = secGroupID == 0 ? null : secGroupID;
-                entity.DERIVEDFROMID = null;
-                entity.HOLDERTYPE = null;
-                entity.DATEOFBIRTH = equityHolder.DateOfBirth?.Date;
-                entity.RETELIGIBILITYDATE = equityHolder.RetirementEligibilityDate?.Date;
-                entity.SUSPENDVESTUPONTERM = equityHolder.EquityHolderCompanyInfo.SuspendAwardVestUponTerm.ToBool() ? "Y" : "N";
-                entity.PARTICIPANTCOMMENT = equityHolder.Comments;
-                if (createNew) entity.SYSENTRYDATE = DateTime.Now;
-                entity.TRANSFERAGENTACCOUNTNUMBER = equityHolder.TransferAgentAccountNumber;
-                entity.NICKNAME = equityHolder.NickName;
-
-                if (createNew)
-                {
-                    // save the initial equityholder so we have an ID to work with
                     try
                     {
-                        context.EMS_EQUITYHOLDERS.Add(entity);
                         result.RecordsChanged += context.SaveChanges();
+                        trans.Commit();
+
+                        // update the tax ID now that we are sure the equityholder exists in the database
+                        context.Database.ExecuteSqlCommand("UPDATE EMS_EQUITYHOLDER SET TaxID = CRYPT(:taxid) WHERE EquityHolderID = :eqhid", equityHolder.TaxID, equityHolder.Id);
+
+                        // update tax entities via sproc. do this after the commit due to table dependencies
+                        if (originalModel != null)
+                        {
+                            if (equityHolder.EquityHolderCompanyInfo.TaxEntityID != originalModel.EquityHolderCompanyInfo.TaxEntityID)
+                                if (equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf != null)
+                                    UpdateTaxEntity(equityHolderId, equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf.Value.Date, equityHolder.EquityHolderCompanyInfo.TaxEntityID, userId);
+                        }
+                        else
+                        {
+                            if (equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf != null)
+                                UpdateTaxEntity(equityHolderId, equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf.Value.Date, equityHolder.EquityHolderCompanyInfo.TaxEntityID, userId);
+                        }
+
+                        result.CreatedEquityHolderId = entity.EQUITYHOLDERID.ToInt();
+                        result.CreatedIds.Add(result.CreatedEquityHolderId);
                     }
                     catch (Exception ex)
                     {
@@ -2781,76 +2842,22 @@ namespace EM.Entities.Repositories
                         result.Errors.Add(ex.Message);
 #endif
                         trans.Rollback();
-                        return result;
                     }
-                }
 
-                // update date sensitive things
-                UpdateEquityHolderLookups(equityHolder, userId, companyId);
-
-
-                // update the status flag via stored procedure
-                // termination status
-                SetStatusFlag(equityHolderId, equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date, userId,
-                    equityHolder.EquityHolderCompanyInfo.Status,
-                    equityHolder.EquityHolderCompanyInfo.TerminationType);
-
-                //update as of dates
-                UpdateEquityHolderData(equityHolder, userId, companyId, hireDateChanges);
-
-                // update addresses
-                UpdateEquityHolderAddress(equityHolder.ResidentialAddress, equityHolderId, companyId, userId);
-                UpdateEquityHolderAddress(equityHolder.BusinessAddress, equityHolderId, companyId, userId);
-                UpdateEquityHolderBrokerData(equityHolder, userId, companyId);
-
-                foreach (CompensationEntry comp in equityHolder.CompensationHistory)
-                {
-                    UpdateCompensationHistory(comp, companyId, equityHolderId);
-                }
-
-                try
-                {
-                    result.RecordsChanged += context.SaveChanges();
-                    trans.Commit();
-
-                    // update the tax ID now that we are sure the equityholder exists in the database
-                    context.Database.ExecuteSqlCommand("UPDATE EMS_EQUITYHOLDER SET TaxID = CRYPT(:taxid) WHERE EquityHolderID = :eqhid", equityHolder.TaxID, equityHolder.Id);
-
-                    // update tax entities via sproc. do this after the commit due to table dependencies
-                    if (originalModel != null)
+                    // from old site
+                    EquityholderCleanup(equityHolderId);
+                    EquityholderRemoveNulls(equityHolderId);
+                    EquityholderDuplicateRemoval(equityHolderId);
+                    if (createNew)
                     {
-                        if (equityHolder.EquityHolderCompanyInfo.TaxEntityID != originalModel.EquityHolderCompanyInfo.TaxEntityID)
-                            if (equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf != null)
-                                UpdateTaxEntity(equityHolderId, equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf.Value.Date, equityHolder.EquityHolderCompanyInfo.TaxEntityID, userId);
-                    }
-                    else
-                    {
-                        if (equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf != null)
-                            UpdateTaxEntity(equityHolderId, equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf.Value.Date, equityHolder.EquityHolderCompanyInfo.TaxEntityID, userId);
+                        UpdateUserLogin("E", companyId, equityHolderId, 2, userId);
                     }
 
-                    result.CreatedEquityHolderId = entity.EQUITYHOLDERID.ToInt();
-                    result.CreatedIds.Add(result.CreatedEquityHolderId);
                 }
-                catch (Exception ex)
-                {
-                    Log.Error("Failed to save equityholder: " + equityHolder, ex);
-                    result.Errors.Add("Database error during save operation.");
-#if DEBUG
-                    result.Errors.Add(ex.Message);
-#endif              
-                    trans.Rollback();
-                }
-
-                // from old site
-                EquityholderCleanup(equityHolderId);
-                EquityholderRemoveNulls(equityHolderId);
-                EquityholderDuplicateRemoval(equityHolderId);
-                if (createNew)
-                {
-                    UpdateUserLogin("E", companyId, equityHolderId, 2, userId);
-                }
-
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
             }
 
             return result;
