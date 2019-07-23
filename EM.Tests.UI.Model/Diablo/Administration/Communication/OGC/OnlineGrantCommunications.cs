@@ -26,6 +26,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.OGC
             public static readonly string ParticipantId = "PARTICIPANT ID";
             public static readonly string GrantNumber = "GRANT NUMBER";
             public static readonly string GrantActionStatus = "GRANT ACTION STATUS";
+            public static readonly string SeedCapitalId = "SEED CAPITAL ID";
+            public static readonly string SecurityName = "SECURITY NAME";
+            public static readonly string PricipalIssued = "PRICIPAL ISSUED";
+            public static readonly string GrantActionSetup = "GRANT ACTION SETUP";
+            public static readonly string Released = "RELEASED";
+            public static readonly string IssueDate = "ISSUE DATE";
         }
 
         #region Elements
