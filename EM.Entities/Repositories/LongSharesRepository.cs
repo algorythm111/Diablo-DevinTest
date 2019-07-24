@@ -11,6 +11,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.Entities.Features;
+using EM.Entities.Functions;
 using EM.Entities.LongShares;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
@@ -794,9 +795,9 @@ namespace EM.Entities.Repositories
             {
                 lsEventLog.NUMBEROFSHARES = lot.NUMBEROFSHARES.Value;
                 lsEventLog.COSTBASIS = lot.COSTBASIS.Value;
-                lsEventLog.DATEACQUIRED = DateTime.Today;  // TODO
-                lsEventLog.TAXFUNDAMOUNT = 0; 
-                lsEventLog.EXERCISEFUNDAMOUNT = 0;
+                lsEventLog.DATEACQUIRED = lot.LOTDATE.Value;
+                lsEventLog.TAXFUNDAMOUNT = GetTaxFundingAmount(lot); 
+                lsEventLog.EXERCISEFUNDAMOUNT = GetExerciseFundingAmount(lot);
                 lsEventLog.DEPOSITID = context.Database
                                               .SqlQuery<Int64>("SELECT SEQ_EMS_LONG_SHARES_DEPOSIT_ID.NEXTVAL FROM DUAL")
                                               .FirstOrDefault();
@@ -842,6 +843,60 @@ namespace EM.Entities.Repositories
             return accountNumber;
         }
 
+        private decimal GetTaxFundingAmount(EMS_LONG_SHARES_LOT lot)
+        {
+            decimal taxFundingAmount = 0;
+            if (lot.ACQUISITIONSOURCE == "OptionExercise")
+            {
+                var exercise = context.BS__EMS_STOCK_OPTION_EXERCISES
+                                      .Where(e => e.EXERCISEID == lot.EXERCISEID)
+                                      .Select(e => new
+                                      {
+                                          TaxPaymentMethod = e.TAXPAYMENTMETHOD,
+                                          TaxFundingAmount = OracleFunctions.F_EMS_TRANSACTION_TAX_AMOUNT(e.EXERCISEID, "OptionExercise")
+                                      }).FirstOrDefault();
+
+                taxFundingAmount = (exercise.TaxPaymentMethod == "ACCOUNT") ? exercise.TaxFundingAmount : 0;
+
+            }
+            else if (lot.ACQUISITIONSOURCE == "RSRelease")
+            {
+                var rstaxevent = context.EMS_RS_TAXABLE_EVENTS
+                                      .Where(e => e.RSTAXABLEEVENTID == lot.RSTAXABLEEVENTID)
+                                      .Select(e => new
+                                      {
+                                          TaxPaymentMethod = e.TAXPAYMENTMETHOD,
+                                          TaxFundingAmount = 
+                                          OracleFunctions.F_EMS_TRANSACTION_TAX_AMOUNT(e.RSTAXABLEEVENTID,
+                                                  e.RSTAXEVENTTYPECODE == "83b" 
+                                                                        ? "83bElection"
+                                                                        : e.RSTAXEVENTTYPECODE == "NV"
+                                                                        ? "FullRSTax"
+                                                                        : e.RSTAXEVENTTYPECODE == "DV"
+                                                                        ? "RSTaxAtDeferral"
+                                                                        : e.RSTAXEVENTTYPECODE == "DR"
+                                                                        ? "RSTaxAtRelease"
+                                                                        : e.RSTAXEVENTTYPECODE)
+                                      }).FirstOrDefault();
+
+                taxFundingAmount = (rstaxevent.TaxPaymentMethod == "ACCOUNT") ? rstaxevent.TaxFundingAmount : 0;          
+            }
+
+            return taxFundingAmount;
+        }
+
+        private decimal GetExerciseFundingAmount(EMS_LONG_SHARES_LOT lot)
+        {
+            decimal exerciseFundingAmount = 0;
+            if (lot.ACQUISITIONSOURCE == "OptionExercise"
+            &&  lot.BS__EMS_STOCK_OPTION_EXERCISE.TAXPAYMENTMETHOD == "ACCOUNT")
+            {
+                exerciseFundingAmount = lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED * lot.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT.GRANTPRICE.Value;
+            }
+
+            return exerciseFundingAmount;
+        }
+
         private void ProcessQueuedSharesDepositItems(PartnerAPIClient partnerApiClient)
         {
             try
@@ -879,8 +934,8 @@ namespace EM.Entities.Repositories
                                 depositReq.CostBasis = entity.COSTBASIS;
                                 depositReq.DateAcquired = DateTime.Today;
                                 depositReq.ShareSource = entity.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE;
-                                depositReq.TaxFundingAmount = 0;
-                                depositReq.ExerciseFundingAmount = 0;
+                                depositReq.TaxFundingAmount = entity.TAXFUNDAMOUNT;
+                                depositReq.ExerciseFundingAmount = entity.EXERCISEFUNDAMOUNT;
                                 depositRequests.Add(depositReq);
                             }
 
@@ -897,14 +952,17 @@ namespace EM.Entities.Repositories
                 var sharesDepositRequests = new SharesDepositRequests();
                 sharesDepositRequests.deposits = depositRequests;
 
-                // Send Shares Deposit Requests
-                var depositResponse = SendSharesDepositRequest(partnerApiClient, sharesDepositRequests);
-
-                // Update the Deposit Request transactions status to 'Requested'
-                if (depositResponse != null)
+                if (depositRequests.Count > 0)
                 {
-                    UpdateLotDepositStatus(depositResponse);
-                }                
+                    // Send Shares Deposit Requests
+                    var depositResponse = SendSharesDepositRequest(partnerApiClient, sharesDepositRequests);
+
+                    // Update the Deposit Request transactions status to 'Requested'
+                    if (depositResponse != null)
+                    {
+                        UpdateLotDepositStatus(depositResponse);
+                    }
+                }
             }
             catch (Exception ex)
             {
