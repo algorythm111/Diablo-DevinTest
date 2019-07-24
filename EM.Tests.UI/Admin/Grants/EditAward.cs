@@ -555,6 +555,44 @@ namespace EM.Tests.UI.Admin.Grants
 
         [Test]
         [Priority(2)]
+        public void ExpenseAccrualWithCustomVestingSchedule_TC44335()
+        {
+            var awardNumber = GetNextName();
+            var awardDate = DateTime.Today.AddYears(-4);
+            var expenseReportDate = awardDate.AddYears(2);
+            var sharesVestedInFirstThreeTranches = 26.087m;
+            var expectedVestedPercent = sharesVestedInFirstThreeTranches * 2;
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            plan.SharePrecision = 4;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateRSA(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = awardNumber;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var vestingSchedulePage = new GrantDetailsVestingSchedule(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var vestingScheduleModal = vestingSchedulePage.MaintenanceActions.ModifyVestingSchedule();
+            vestingScheduleModal.Segments[0].EnterShares(sharesVestedInFirstThreeTranches);
+            vestingScheduleModal.Segments[1].EnterShares(26.087m);
+            vestingScheduleModal.Segments[2].EnterShares(26.087m);
+            vestingScheduleModal.Save();
+
+            var reportLaunchPage = ReportsManager.Load(ReportsEnum.RestrictedStockExpenseAccrualbyPlan);
+            reportLaunchPage.SelectPeriod(PeriodType.ExactDates);
+            reportLaunchPage.EnterReportToDate(expenseReportDate);
+            reportLaunchPage.SelectPlan(plan.PlanName);
+            reportLaunchPage.SelectReportType(ReportResponseFormat.Csv);
+            var report = DiabloHelper.CsvToDataTable(reportLaunchPage.Actions.RunStandardExpectingDownload());
+            var rows = report.AsEnumerable().Where(r => (string)r["AWARDNUMBER"] == awardNumber).ToList();
+            Assert.That(rows, Has.Exactly(1).Items);
+            Assert.That(rows.Single().DecimalField("PERCENTVESTED"), Is.EqualTo(expectedVestedPercent));
+            Assert.That(rows.Single().DecimalField("CURRENTEXPENSE") / rows.Single().DecimalField("TOTALEXPENSE"), Is.EqualTo(expectedVestedPercent * 0.01m).Within(0.003m));
+        }
+
+        [Test]
+        [Priority(2)]
         public void CancellationDateShouldAffectExpense_TC15816()
         {
             var awardType = AwardType.NQSO;
