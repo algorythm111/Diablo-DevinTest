@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Linq.Expressions;
 using EM.BusinessLogic.Awards;
@@ -7,6 +8,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
+using EM.Entities.Helpers;
 using EM.Entities.LongShares;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
@@ -413,6 +415,51 @@ namespace EM.Entities.Repositories
             }
             return entities.ToList();
         }
+
+        public List<LongSharesLot> GetLongShares(int companyId, int roleId)
+        {
+            try
+            {
+                return this.GetLongSharesRaw(companyId, roleId, null).ToList();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Unable to get long shares list.", ex);
+            }
+            return new List<LongSharesLot>();
+        }
+        public List<LongSharesLot> GetLongSharesForEquityHolder(int companyId, int roleId, int equityHolderId)
+        {
+            try
+            {
+                return this.GetLongSharesRaw(companyId, roleId, equityHolderId).ToList();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Unable to get long shares list.", ex);
+            }
+            return new List<LongSharesLot>();
+        }
+        public LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId)
+        {
+            var longSharesLotDetail = new LongSharesLotDetail();
+
+            try
+            {
+                longSharesLotDetail = context.Database.SqlQuery<LongSharesLotDetail>(
+                    @"begin pkg_ems_long_shares.sp_get_long_shares_details(in_companyid => :COMPANYID, in_roleid => :ROLEID, in_lotid => :LOTID, out_recordset => :RECORDSET); end;",
+                    new object[] {
+                    new OracleParameter("COMPANYID", companyId),
+                    new OracleParameter("ROLEID",    roleId),
+                    new OracleParameter("LOTID",     lotId),
+                    new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).FirstOrDefault();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Unable to get long shares transaction detail.", ex);
+            }
+            return longSharesLotDetail;
+        }
         #endregion
 
         #region private methods
@@ -707,7 +754,102 @@ namespace EM.Entities.Repositories
             RSSalesConfResult.ResultDetail = resultDetail;
 
             return RSSalesConfResult;
-        }            
+        }
+
+        private IEnumerable<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId)
+        {
+            const string sql =
+                @"select
+                    lsl.lotid,
+                    lsl.lotdate,
+                    lsl.numberofshares,
+                    lsl.costbasis,
+                    e.equityholdercode,
+                    f_ems_equityholder_name(e.equityholderid, 'H', :companyid, :roleid) name,
+                    s.securityname,
+                    nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferIntoPartnerAccount'), 0) transferInPartner,
+                    nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferOutOfPartnerAccount'), 0) transferOutPartner,
+                    nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'sale'),0) as sharessold,
+                    (lsl.numberofshares + nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferIntoPartnerAccount'), 0)) -
+                    (nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'sale'),0) + nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferOutOfPartnerAccount'),0)) as availableshares,
+                    lsl.status,
+                    lsl.acquisitionsource as sourceevent,
+                    case
+                        when lsl.acquisitionsource = 'ESPP' then (
+                            select 'OP'||op.offeringperiodnum||'PP'||pp.purchaseperiodnum
+                            from espp_employee_transaction et
+                            inner join espp_purchase_period pp on pp.purchaseperiodid = et.purchaseperiodid
+                            inner join espp_offering_period op on op.offeringperiodid = pp.offeringperiodid
+                            where et.employeetransactionid = lsl.employeetransactionid )
+                        when lsl.acquisitionsource = 'OptionExercise' then (
+                            select og.grantnumber
+                            from bs__ems_stock_option_exercise soe
+                            inner join bs__ems_option_grant og on og.grantid = soe.grantid
+                            where soe.exerciseid = lsl.exerciseid )
+                        when lsl.acquisitionsource = 'RSRelease' then (
+                            select r.awardnumber
+                            from ems_rs_taxable_event rte
+                            inner join ems_rs_award r on r.rsawardid = rte.rsawardid
+                            where rte.rstaxableeventid = lsl.rstaxableeventid )
+                        else null
+                    end as sourceid,
+                    lot.granttype,
+                    lot.grantpricepaymentmethod,
+                    lot.taxpaymentmethod
+                from ems_long_shares_lot lsl
+                inner join ems_equityholder e
+                    on e.equityholderid = lsl.equityholderid
+                inner join bs__ems_securities s
+                    on s.securityid = lsl.securityid
+                left join (
+                    select
+                        ls.lotid,
+                        ls.acquisitionsource,
+                        case when ls.exerciseid is not null then ls.exerciseid
+                            when ls.rstaxableeventid is not null then ls.rstaxableeventid
+                            else null end as txnid,
+                        case when ls.exerciseid is not null then g.optiontypecode
+                            when ls.rstaxableeventid is not null then r.restrictedstocktypecode
+                            else '' end as granttype,
+                        case when ls.exerciseid is not null then ex.grantpricepaymentmethod
+                            when ls.rstaxableeventid is not null then ''
+                            else '' end as grantpricepaymentmethod,
+                        case when ls.exerciseid is not null then ex.taxpaymentmethod
+                            when ls.rstaxableeventid is not null then rte.taxpaymentmethod
+                            else '' end as taxpaymentmethod
+                    from ems_long_shares_lot ls
+                    left join bs__ems_stock_option_exercise ex
+                        on ex.exerciseid = ls.exerciseid
+                    left join bs__ems_option_grant g
+                        on g.grantid = ex.grantid
+                    left join ems_rs_taxable_event rte
+                        on rte.rstaxableeventid = ls.rstaxableeventid
+                    left join ems_rs_award r
+                        on r.rsawardid = rte.rsawardid
+                    where ls.companyid = :companyid 
+                ) lot
+                    on lot.lotid = lsl.lotid
+                where lsl.companyid = :companyid
+                    and (:equityholderid is null or lsl.equityholderid = :equityholderid)
+                order by lsl.lotdate desc";
+            var companyIdParam = new OracleParameter(":companyid", companyId);
+            var roleidParam = new OracleParameter(":roleid", roleId);
+            var eqHolderIdParam = new OracleParameter(":equityholderid", equityHolderId);
+            var qryParams = new object[] { companyIdParam, roleidParam, companyIdParam, companyIdParam, eqHolderIdParam, eqHolderIdParam };
+
+            var entities = context.Database.SqlQuery<LongSharesLot>(sql, qryParams).ToList();
+
+            var awardTrans = new AwardEnumTranslator();
+            return entities.Select(e =>
+            {
+                if (!string.IsNullOrEmpty(e.granttype))
+                {
+                    e.granttype = awardTrans.TranslateAwardType(e.granttype).ToString();
+                }
+                return e;
+            })
+            .ToList();
+        }
         #endregion
     }
 }

@@ -198,7 +198,7 @@ namespace EM.Services.Providers
                     {
                         if (availableRoles.First().Id == 2)
                         {
-                            var companyResult = userSession.AssignParticipantCompanyRole();
+                            var companyResult = userSession.AssignParticipantCompanyRole(null);
                             if (companyResult != "Success")
                             {
                                 if (companyResult == "CompanySuspended")

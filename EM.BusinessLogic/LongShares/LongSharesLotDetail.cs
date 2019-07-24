@@ -4,24 +4,25 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.BusinessLogic.Transactions
+namespace EM.BusinessLogic.LongShares
 {
-    public class LongSharesLot
+    public class LongSharesLotDetail
     {
         public int lotid { get; set; }
         public DateTime? lotdate { get; set; }
-        public decimal numberofshares { get; set; }
         public decimal costbasis { get; set; }
         public string equityholdercode { get; set; }
         public string name { get; set; }
         public string securityname { get; set; }
+        public string tdaaccount { get; set; }
+        public decimal originalshares { get; set; }
         public decimal availableshares { get; set; }
         public decimal sharessold { get; set; }
         public string status { get; set; }
         public string sourceevent { get; set; }
         public string sourceid { get; set; }
-        public string granttype { get; set; }
-        public string grantpricepaymentmethod { get; set; }
-        public string taxpaymentmethod { get; set; }
+        public string lotstatus { get; set; }
+        public string salerestrictiontype { get; set; }
+        public DateTime? salerestrictiondate { get; set; }
     }
 }
