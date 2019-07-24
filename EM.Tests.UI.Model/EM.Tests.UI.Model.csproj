@@ -129,6 +129,7 @@
     <Compile Include="Diablo\TitleBar.cs" />
     <Compile Include="Legacy\BaseLegacyPage.cs" />
     <Compile Include="Legacy\Exceptions\AuthorizationFailedException.cs" />
+    <Compile Include="Legacy\LegacyAuthorizationFailed.cs" />
     <Compile Include="Legacy\LegacyCompanyDetail.cs" />
     <Compile Include="Legacy\LegacySsoSessionEnd.cs" />
     <Compile Include="Legacy\LegacySecured.cs" />

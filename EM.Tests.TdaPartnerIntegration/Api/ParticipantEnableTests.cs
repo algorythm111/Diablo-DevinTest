@@ -14,6 +14,7 @@ using NUnit.Framework;
 using PartnerApi.DTO;
 using EquityHolder = EM.BusinessLogic.Equityholders.EquityHolder;
 using EM.Tests.UI.Model.Portal;
+using EM.Tests.UI.Model.Legacy;
 
 
 namespace EM.Tests.TdaPartnerIntegration.Api
@@ -31,14 +32,15 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             //Check if the Identity Server is running 
             TdaApiClient.IsIdentityServerRunning();
-
-            //Get an access token
-            TdaApiClient.Authorize();
         }
 
         [SetUp]
         public void SetUpEquityHolderPreparation()
         {
+
+            //Get an access token
+            TdaApiClient.Authorize();
+
             //Delete federationId records from the database 
             Db.DeleteFederationIdFromFederationIdMap(federationId);
 
@@ -54,6 +56,10 @@ namespace EM.Tests.TdaPartnerIntegration.Api
             equityHolderEnableBody.AccountActive = true;
             equityHolderEnableBody.AccountNumber = accountNumber;
             equityHolderEnableBody.FederationId = federationId;
+
+            //Verify that the participant is not authorized yet
+            SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
+            new LegacyAuthorizationFailed(Driver).Load();
         }
 
         /// <summary>
@@ -64,11 +70,12 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         public void EnableParticipantRequestAccountActiveTrue_TC43780()
         {
             TdaApiClient.ParticipantEnable(equityHolderEnableBody);
-
+            //Verify that the participant can login through SSO now
             SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
-
-
             new PortalNextDashboard(Driver).Load();
+            var accountExReady = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+
+            Assert.That(accountExReady, Is.True);
         }
 
         /// <summary>
@@ -80,11 +87,39 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolderEnableBody.AccountActive = false;
             TdaApiClient.ParticipantEnable(equityHolderEnableBody);
-
+            //Verify that the participant can login through SSO now
             SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
-
-
             new PortalNextDashboard(Driver).Load();
+            var accountExReady = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+
+            Assert.That(accountExReady, Is.False);
+        }
+
+        /// <summary>
+        /// Add all valid data with accountActive = false, run the API request
+        /// and verify that the account is not Exercise Ready
+        /// Change accountActive = true, run the API request
+        /// and verify that the account is Exercise Ready now
+        /// </summary>
+        [Test]
+        [Priority(2)]
+        public void EnableParticipantRequestAccountActiveFalseThenTrue_TC43780()
+        {
+            equityHolderEnableBody.AccountActive = false;
+            TdaApiClient.ParticipantEnable(equityHolderEnableBody);
+            var accountExReady1 = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+
+            Assert.That(accountExReady1, Is.False);
+
+
+            equityHolderEnableBody.AccountActive = true;
+            TdaApiClient.ParticipantEnable(equityHolderEnableBody);
+            //Verify that the participant can login through SSO now
+            SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
+            new PortalNextDashboard(Driver).Load();
+            var accountExReady2 = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+
+            Assert.That(accountExReady2, Is.True);
         }
     }
 }

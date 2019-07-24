@@ -647,19 +647,37 @@ namespace EM.Tests.Core.Db
         }
 
         /// <summary>
-        /// Returns SAML value from the EMS_SSO_LOG table
-        /// by the given federationId
+        /// Provides info if a participant account is active for a FIX exercise 
         /// </summary>
-        public static void SamlValueFromDatabase(this DbSetup db, string federationId)
+        /// <param name="db"></param>
+        /// <param name="equityHolderId"></param>
+        /// <param name="brokerId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="shareElection"></param>
+        /// <param name="grantPriceMethod"></param>
+        /// <param name="taxPaymentMethod"></param>
+        /// <returns></returns>
+        public static bool IsParticipantAccountExerciseReady(this DbSetup db, int equityHolderId, int brokerId = 101845, int roleId = 6, string shareElection = "SA", string grantPriceMethod = "PROCEEDS", string taxPaymentMethod = "")
         {
- 
-            //This is in the development
+            var p1 = new OracleParameter("equityHolderId", equityHolderId);
+            var p2 = new OracleParameter("brokerId", brokerId);
+            var p3 = new OracleParameter("roleId", roleId);
+            var p4 = new OracleParameter("shareElection", shareElection);
+            var p5 = new OracleParameter("grantPriceMethod", grantPriceMethod);
+            var p6 = new OracleParameter("taxPaymentMethod", taxPaymentMethod);
+
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6 };
+
+            var accountExerciseReadiness = db.Database.Database.SqlQuery<string>(
+                "select pkg_ems_fix_support.ispartacctexerciseready(:equityholderid, :brokerid, :roleid, :shareelection, :grantpricemethod, :taxpaymentmethod) as accountexercisereadiness from dual",
+                parameters).FirstOrDefault();
+
+            if (accountExerciseReadiness == "Y")
+            {
+                return true;
+            }
+            return false;
         }
-
-
-
-
-
 
     }
 }
