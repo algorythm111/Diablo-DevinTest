@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Companies;
@@ -14,6 +15,7 @@ using EM.Entities.Results;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
 using EM.Utilities.Extensions;
+using Newtonsoft.Json;
 using Retry;
 
 namespace EM.Tests.Core.WebApi
@@ -30,6 +32,17 @@ namespace EM.Tests.Core.WebApi
             };
 
             return apiClient.RunStandardReport(filterGraph).CheckSuccess();
+        }
+
+        public static DataSet RunStandardReportAsDataSet(this WebApiClient apiClient, ReportFilterGraph reportFilterGraph)
+        {
+            var report = apiClient.RunStandardReport(reportFilterGraph).CheckSuccess();
+            return JsonConvert.DeserializeObject<DataSet>(report.ReportData);
+        }
+
+        public static DataTable RunStandardReportAsDataTable(this WebApiClient apiClient, ReportFilterGraph reportFilterGraph)
+        {
+            return apiClient.RunStandardReportAsDataSet(reportFilterGraph).Tables[reportFilterGraph.ReportCode];
         }
 
         public static BatchReportQueueEntry GetBatchJob(this WebApiClient apiClient, Action action,

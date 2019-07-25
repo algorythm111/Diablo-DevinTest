@@ -9,7 +9,6 @@ using EM.Tests.Core;
 using EM.Tests.Core.Configuration;
 using EM.Tests.Core.WebApi;
 using System;
-using EM.BusinessLogic.Reports.Enums;
 using EM.Tests.Core.Factory;
 using EM.BusinessLogic.Securities.Enums;
 using Newtonsoft.Json;
@@ -128,46 +127,11 @@ namespace EM.Tests.UI.Api
             securityTransaction.SharesIssued = StaticRandom.GetInt(100, 500);
             ApiClient.CreateSecurityTransaction(securityTransaction);
 
-            var filters = new ReportFilterGraph
-            {
-                ReportCode = ReportsEnum.CommonStockOutstanding.Code(),
-                Filters = new List<ReportFilter>
-                {
-                    new ReportFilter
-                    {
-                        FilterCode = "MonthQuarter",
-                        FilterType = FilterType.DropDown,
-                        ReportFilterItems = new List<ReportFilterItem>
-                        {
-                            new ReportFilterItem {Id = "E", Value = "Exact Dates"}
-                        }
-                    },
-                    new ReportFilter
-                    {
-                        FilterCode = "ReportDateRange",
-                        FilterType = FilterType.DateRange,
-                        ReportFilterItems = new List<ReportFilterItem>
-                        {
-                            new ReportFilterItem {Value = DateTime.Today.AddYears(-20).ToString("MM/dd/yyyy")},
-                            new ReportFilterItem {Value = DateTime.Today.AddYears(20).ToString("MM/dd/yyyy")}
-                        }
-                    },
-                    new ReportFilter
-                    {
-                        FilterCode = "Security",
-                        FilterType = FilterType.DropDown,
-                        ReportFilterItems = new List<ReportFilterItem>
-                        {
-                            new ReportFilterItem {Id = security.Id.ToString(), Value = security.SecurityName}
-                        }
-                    },
-                }
-            };
+            var filters = ReportFilterGraphFactory.CreateReportFilterGraph(ReportsEnum.CommonStockOutstanding.Code())
+                .SetSecurityFilter(security.Id, security.SecurityName);
 
-            var report = ApiClient.RunStandardReport(filters);
-            var dataSet = JsonConvert.DeserializeObject<DataSet>(report.ReportData);
-            var dataTable = dataSet.Tables[ReportsEnum.CommonStockOutstanding.Code()];
-            var row = dataTable.FindRow("securityname", security.SecurityName + " -  Total");
+            var table = ApiClient.RunStandardReportAsDataTable(filters);
+            var row = table.FindRow("securityname", security.SecurityName + " -  Total");
             var sharesIssued = row.DecimalField("sharesissued");
             Assert.That(sharesIssued, Is.EqualTo(securityTransaction.SharesIssued));
         }
