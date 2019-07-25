@@ -432,6 +432,11 @@ namespace EM.Entities.Repositories
         {
             try
             {
+                if (!this.LongSharesFeatureEnabledForParticipant(companyId))
+                {
+                    return new List<LongSharesLot>();
+                }
+
                 return this.GetLongSharesRaw(companyId, roleId, equityHolderId).ToList();
             }
             catch (Exception ex)
@@ -756,6 +761,32 @@ namespace EM.Entities.Repositories
             return RSSalesConfResult;
         }
 
+        private bool LongSharesFeatureEnabledForParticipant(int companyId)
+        {
+            bool enabled = context.EMS_COMPANY_EXTENDED.Where(ce => ce.COMPANYID == companyId && ce.PPT_PRT_SHOWLONGSHARES.ToUpper() == "Y")
+                .Join(
+                    context.EMS_FEATURE_PARTNER_ISSUERS.Where(fpi => fpi.ENABLED.ToUpper() == "Y"),
+                    ce => ce.COMPANYID,
+                    fpi => fpi.COMPANYID,
+                    (ce, fpi) => fpi
+                )
+                .Join(
+                    context.EMS_FEATURE_PARTNERS.Where(fp => fp.ENABLED.ToUpper() == "Y"),
+                    fpi => new { fpi.FEATUREID, fpi.PARTNERID },
+                    fp => new { fp.FEATUREID, fp.PARTNERID },
+                    (fpi, fp) => fp.FEATUREID
+                )
+                .Join(
+                    context.EMS_FEATURES.Where(f => f.FEATURECODE.ToUpper() == "LONGSHARES"),
+                    fp => fp,
+                    f => f.FEATUREID,
+                    (fp, f) => true
+                )
+                .FirstOrDefault();
+
+            return enabled;
+        }
+
         private IEnumerable<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId)
         {
             const string sql =
@@ -770,8 +801,6 @@ namespace EM.Entities.Repositories
                     nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferIntoPartnerAccount'), 0) transferInPartner,
                     nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferOutOfPartnerAccount'), 0) transferOutPartner,
                     nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'sale'),0) as sharessold,
-                    (lsl.numberofshares + nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferIntoPartnerAccount'), 0)) -
-                    (nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'sale'),0) + nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferOutOfPartnerAccount'),0)) as availableshares,
                     lsl.status,
                     lsl.acquisitionsource as sourceevent,
                     case
@@ -846,6 +875,11 @@ namespace EM.Entities.Repositories
                 {
                     e.granttype = awardTrans.TranslateAwardType(e.granttype).ToString();
                 }
+
+                var totalSharesInLot = e.numberofshares + e.transferInPartner;
+                e.sharesSoldOrTransfered = e.sharessold + e.transferOutPartner;
+                e.availableshares = totalSharesInLot - e.sharesSoldOrTransfered;
+                
                 return e;
             })
             .ToList();

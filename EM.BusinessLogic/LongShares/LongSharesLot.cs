@@ -15,15 +15,19 @@ namespace EM.BusinessLogic.LongShares
         public string equityholdercode { get; set; }
         public string name { get; set; }
         public string securityname { get; set; }
-        public decimal availableshares { get; set; }
         public decimal sharessold { get; set; }
         public string status { get; set; }
         public string sourceevent { get; set; }
         public string sourceid { get; set; }
-        public string granttype { get; set; }
         public string grantpricepaymentmethod { get; set; }
         public string taxpaymentmethod { get; set; }
         public decimal transferInPartner { get; set; }
         public decimal transferOutPartner { get; set; }
+
+        #region calculated values
+        public decimal sharesSoldOrTransfered { get; set; }
+        public decimal availableshares { get; set; }
+        public string granttype { get; set; }
+        #endregion
     }
 }

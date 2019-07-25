@@ -15,8 +15,9 @@ namespace EM.BusinessLogic.LongShares
         public decimal costbasis { get; set; }
         public decimal transferInPartner { get; set; }
         public decimal transferOutPartner { get; set; }
-        public decimal availableshares { get; set; }
         public decimal numberofshares { get; set; }
+        public decimal availableshares { get; set; }
+        public decimal sharesSoldOrTransfered { get; set; }
 
         public decimal sharesBlockedFromSale { get; set; }
         public decimal estimatedGain { get; set; }
