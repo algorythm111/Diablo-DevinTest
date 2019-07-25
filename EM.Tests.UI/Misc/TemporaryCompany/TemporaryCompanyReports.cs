@@ -151,7 +151,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                 throw;
             }
 
-            var sharesGrantedInReport = launcher.Data.AsEnumerable().First(r => r.StringField("Item") == "4) Shares granted during the period").DecimalField("Value");
+            var sharesGrantedInReport = launcher.Data.FindRows("Item", "4) Shares granted during the period").First().DecimalField("Value");
             Assert.That(sharesGrantedInReport, Is.EqualTo(sharesGranted).Within(1e-8));
         }
 
@@ -289,7 +289,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                 var rows = csv.AsEnumerable();
                 Assert.Multiple(() =>
                 {
-                    Assert.That(rows.Single(r => r.StringField("PARAMNAME") == "Award Number").StringField("PARAMVALUE"), Does.StartWith(award.AwardNumber), "Award Number");
+                    Assert.That(rows.FindRow("PARAMNAME", "Award Number").StringField("PARAMVALUE"), Does.StartWith(award.AwardNumber), "Award Number");
                     var servicePeriodOverrideRow = rows.Last(r => r.StringField("CATEGORY") == "SERVICE PERIOD OVERRIDE");
                     Assert.That(servicePeriodOverrideRow.DateField("PARAMNAME"), Is.EqualTo(spoAsOfDate));
                     Assert.That(servicePeriodOverrideRow.DateField("PARAMVALUE"), Is.EqualTo(spoExpectedBeginDate).Within(TimeSpan.FromDays(1)));

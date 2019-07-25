@@ -167,7 +167,7 @@ namespace EM.Tests.UI.Api
             var report = ApiClient.RunStandardReport(filters);
             var dataSet = JsonConvert.DeserializeObject<DataSet>(report.ReportData);
             var dataTable = dataSet.Tables[ReportsEnum.CommonStockOutstanding.Code()];
-            var row = dataTable.AsEnumerable().Single(r => r.StringField("securityname") == security.SecurityName + " -  Total");
+            var row = dataTable.FindRow("securityname", security.SecurityName + " -  Total");
             var sharesIssued = row.DecimalField("sharesissued");
             Assert.That(sharesIssued, Is.EqualTo(securityTransaction.SharesIssued));
         }

@@ -173,9 +173,9 @@ namespace EM.Tests.UI.Reports
             Assert.That(launcher.Tables, Has.One.Items, "launcher.Tables");
 
             var rows = launcher.Tables.Single().Data.AsEnumerable();
-            var rsaTotal = rows.Single(r => r.StringField("Award Type") == "RSA Total").DecimalField("Shares Awarded");
-            var rsuTotal = rows.Single(r => r.StringField("Award Type") == "RSU Total").DecimalField("Shares Awarded");
-            var grandTotal = rows.Single(r => r.StringField("Award Type") == "Grand Totals").DecimalField("Shares Awarded");
+            var rsaTotal = rows.FindRow("Award Type", "RSA Total").DecimalField("Shares Awarded");
+            var rsuTotal = rows.FindRow("Award Type", "RSU Total").DecimalField("Shares Awarded");
+            var grandTotal = rows.FindRow("Award Type", "Grand Totals").DecimalField("Shares Awarded");
 
             Assume.That(grandTotal, Is.EqualTo(rsaTotal + rsuTotal), "Bug 41153: Inconsistent rounding in Restricted Stock - Expense Accrual report");
         }
@@ -342,9 +342,9 @@ namespace EM.Tests.UI.Reports
             var ccc = report.Data.Columns;
 
             var participantRows = report.Data.AsEnumerable().Where(r => r.StringField("ID") != "");
-            var grantTypeRow = report.Data.AsEnumerable().Single(r => r.StringField("Name") == "NQSO Total");
-            var planRow = report.Data.AsEnumerable().Single(r => r.StringField("Name") == plan.PlanName + " Total");
-            var grandTotalsRow = report.Data.AsEnumerable().Single(r => r.StringField("Name") == "Grand Totals");
+            var grantTypeRow = report.Data.FindRow("Name", "NQSO Total");
+            var planRow = report.Data.FindRow("Name", plan.PlanName + " Total");
+            var grandTotalsRow = report.Data.FindRow("Name", "Grand Totals");
             var totalsRows = new[] { grantTypeRow, planRow, grandTotalsRow };
 
             var columnsThatShouldBeBlankInTotals = new[] {

@@ -244,6 +244,13 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             return this;
         }
 
+        public ProcessRsEventsPage ClearVestDateRanges()
+        {
+            vestDateStart.WaitDisplayed().Clear();
+            vestDateEnd.WaitDisplayed().Clear();
+            return this;
+        }
+
         public ProcessRsEventsPage SetVestDateRanges(DateTime? startDate, DateTime? endDate)
         {
             return SetVestDateRanges(startDate == null ? null : DiabloHelper.Date(startDate.Value), endDate == null ? null : DiabloHelper.Date(endDate.Value));

@@ -809,7 +809,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Filter by a date interval that includes the grant date, and check that the award appears in the list
             ProcessRsEventsPage.Reload();
             ProcessRsEventsPage.SelectEventType(RsEventTypes.VestWithRelease);
-            ProcessRsEventsPage.SetVestDateRanges("", "");
+            ProcessRsEventsPage.ClearVestDateRanges();
             ProcessRsEventsPage.SetGrantDateRanges(awardDate.AddDays(-1), awardDate.AddDays(1));
             ProcessRsEventsPage.ViewRecords();
             ProcessRsEventsPage.Grid.FilterReset(Column.GrantNumber, award.AwardNumber);
@@ -818,7 +818,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Filter by a date interval that doesn't include the grant date, and check that the award doesn't appear in the list
             ProcessRsEventsPage.Reset();
             ProcessRsEventsPage.SelectEventType(RsEventTypes.VestWithRelease);
-            ProcessRsEventsPage.SetVestDateRanges("", "");
+            ProcessRsEventsPage.ClearVestDateRanges();
             ProcessRsEventsPage.SetGrantDateRanges(awardDate.AddDays(-2), awardDate.AddDays(-3));
             ProcessRsEventsPage.ViewRecordsOrNoRecords();
             if (!ProcessRsEventsPage.NoRecordsDisplayed)
@@ -986,7 +986,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // The award should not be available for Vest with Deferral because there is no market price on the vesting date
             ProcessRsEventsPage.Reload()
                 .SelectEventType(RsEventTypes.VestWithDeferral)
-                .SetVestDateRanges("", "")
+                .ClearVestDateRanges()
                 .EnterGrantNumber(award1.AwardNumber)
                 .ViewRecords();
             Assert.That(ProcessRsEventsPage.Grid.Count, Is.Positive);
@@ -1083,7 +1083,7 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessRsEventsPage.Load()
                 .SelectEventType(eventType)
                 .EnterGrantNumber(award.AwardNumber)
-                .SetVestDateRanges("", "")
+                .ClearVestDateRanges()
                 .ViewRecordsOrNoRecords();
             Assert.That(ProcessRsEventsPage.NoRecordsDisplayed, Is.True, "NoRecordsDisplayed");
 

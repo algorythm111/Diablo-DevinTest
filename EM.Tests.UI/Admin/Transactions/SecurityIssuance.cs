@@ -1286,9 +1286,9 @@ namespace EM.Tests.UI.Admin.Transactions
             // Run the report and verify numbers of shares owned by each participant
             using (var reportData = ReportsManager.RunCsv(ReportsEnum.OwnershipPercentSummaryReport))
             {
-                var rowSource = reportData.AsEnumerable().Single(r => r.StringField("Owner ID") == equityHolderSource.EquityHolderCode);
-                var rowTargetEmployee = reportData.AsEnumerable().Single(r => r.StringField("Owner ID") == equityHolderTargetEmployee.EquityHolderCode);
-                var rowTargetNonEmployee = reportData.AsEnumerable().Single(r => r.StringField("Owner ID") == equityHolderTargetNonEmployee.EquityHolderCode);
+                var rowSource = reportData.FindRow("Owner ID", equityHolderSource.EquityHolderCode);
+                var rowTargetEmployee = reportData.FindRow("Owner ID", equityHolderTargetEmployee.EquityHolderCode);
+                var rowTargetNonEmployee = reportData.FindRow("Owner ID", equityHolderTargetNonEmployee.EquityHolderCode);
                 var sharesOwnedBySource = rowSource.DecimalField("Vested/Owned Option Shares");
                 var sharesOwnedByTargetEmployee = rowTargetEmployee.DecimalField("Vested/Owned Option Shares");
                 var sharesOwnedByTargetNonEmployee = rowTargetNonEmployee.DecimalField("Vested/Owned Option Shares");
