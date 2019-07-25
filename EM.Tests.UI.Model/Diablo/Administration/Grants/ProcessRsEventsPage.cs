@@ -66,8 +66,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
         [FindsBy(How = How.XPath, Using = "//label[@for='Unsuspended']")]
         private IWebElement UnsuspendedLabel;
 
-        [FindsBy(How = How.Id)]
-        private IWebElement Unsuspended;
+        [FindsBy(How = How.Id, Using = "Unsuspended")]
+        private IWebElement UnsuspendedElement;
 
         [FindsBy(How = How.Id)]
         private IWebElement overrideEventDate;
@@ -115,6 +115,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
 
         public bool GridDisplayed => gridContainer.IsDisplayed();
         public bool NoRecordsDisplayed => noRecords.IsDisplayed();
+        public CheckboxElement Unsuspended => new CheckboxElement(UnsuspendedElement);
 
         public ProcessRsEventsPage(IWebDriver driver, ILoadableComponent parentPage)
             : base(driver)
@@ -240,6 +241,13 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
                 vestDateStart.WaitDisplayed().Set(startDate);
             if (endDate != null)
                 vestDateEnd.WaitDisplayed().Set(endDate);
+            return this;
+        }
+
+        public ProcessRsEventsPage ClearVestDateRanges()
+        {
+            vestDateStart.WaitDisplayed().Clear();
+            vestDateEnd.WaitDisplayed().Clear();
             return this;
         }
 

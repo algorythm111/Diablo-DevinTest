@@ -637,8 +637,8 @@ namespace EM.Tests.UI.Admin.Grants
             reportLaunchPage.EnterReportToDate(DateTime.Today.AddYears(50));
             reportLaunchPage.SelectReportType(ReportResponseFormat.Csv);
             var report = DiabloHelper.CsvToDataTable(reportLaunchPage.Actions.RunStandardExpectingDownload());
-            var row1 = report.AsEnumerable().Single(r => r.StringField("GRANTNUMBER") == award1.AwardNumber);
-            var row2 = report.AsEnumerable().Single(r => r.StringField("GRANTNUMBER") == award2.AwardNumber);
+            var row1 = report.FindRow("GRANTNUMBER", award1.AwardNumber);
+            var row2 = report.FindRow("GRANTNUMBER", award2.AwardNumber);
             Assert.That(row1.DecimalField("CURRENTEXPENSE"), Is.LessThan(row2.DecimalField("CURRENTEXPENSE")));
         }
 
