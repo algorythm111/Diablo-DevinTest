@@ -16,6 +16,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
             //    .GreaterThanOrEqualTo(x => x.EquityHolderCompanyInfo.HireDate.Value.Date)
             //    .When(x=>x.GetUniqueAsOfDates().Count > 1)
             //    .WithMessage("Hire date must be less or equal to the lowest 'As Of' date");
+
             RuleFor(x => x.EquityHolderCode).NotEmpty();
             RuleFor(x => x)
                 .Must(x => IsUniqueEquityholderCode(repo, x.EquityHolderCode, x.CompanyId, x.Id))
