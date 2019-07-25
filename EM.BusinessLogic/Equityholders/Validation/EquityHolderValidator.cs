@@ -16,6 +16,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
             //    .GreaterThanOrEqualTo(x => x.EquityHolderCompanyInfo.HireDate.Value.Date)
             //    .When(x=>x.GetUniqueAsOfDates().Count > 1)
             //    .WithMessage("Hire date must be less or equal to the lowest 'As Of' date");
+
             RuleFor(x => x.EquityHolderCode).NotEmpty();
             RuleFor(x => x)
                 .Must(x => IsUniqueEquityholderCode(repo, x.EquityHolderCode, x.CompanyId, x.Id))
@@ -27,7 +28,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
             RuleFor(x => x.ResidentialAddress).SetValidator(new AddressValidator());
             RuleFor(x => x.BusinessAddress).SetValidator(new AddressValidator());
             RuleFor(x => x).Must(x => ValidateTermination(repo, x)).WithMessage("Termination date cannot be prior to any cancellation as of date.");
-            RuleFor(x => x).Must(x => ValidateTerminationWithEventDate(repo, x)).WithMessage("Termination date should be after a taxable event.");
+            RuleFor(x => x).Must(x => ValidateTerminationWithEventDate(repo, x)).WithMessage("Termination date must be on or after any taxable event date for this participant.");
         }
 
 
