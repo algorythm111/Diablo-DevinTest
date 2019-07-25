@@ -1,4 +1,4 @@
-﻿(function () {
+﻿(function() {
     'use strict';
     angular.module("admin.status").controller("statusUploadDataModalController", modalCtrl);
 
@@ -19,7 +19,7 @@
         var dataPromise = statusGateway.getImporterLogData(me.importid);
         promises.push(dataPromise);
 
-        dataPromise.then(function (result) {
+        dataPromise.then(function(result) {
             me.headings = result.data.headings;
             me.errorColumns = result.data.errorColumns;
             me.dataRows = result.data.dataRows;
@@ -44,17 +44,17 @@
                     : err.statusText
                         ? err.statusText
                         : 'Unexpected exception received from server'
-            }
+            };
             modalAlertService.addNewAlert(alert);
             me.spin = false;
         });
 
         $q.all(promises)
-            .then(function (values) {
+            .then(function(values) {
                 me.spin = false;
             });
 
-        me.selectError = function (row) {
+        me.selectError = function(row) {
             var error = row.errors[0][me.errorColumn];
             for (var i = 0; i < row.errors.length; i++) {
                 if (row.errors[i][me.fieldColumn] === row.selectedField) {
@@ -68,15 +68,15 @@
                 }
             }
             return error;
-        }
+        };
 
-        me.ok = function () {
+        me.ok = function() {
             $uibModalInstance.close(null);
-        }
+        };
 
-        me.getExportData = function () {
+        me.getExportData = function() {
             var exportData = [];
-            me.dataRows.forEach(function (row) {
+            me.dataRows.forEach(function(row) {
                 var exportItem = {};
                 me.headings.forEach(function(col, index) {
                     exportItem[col] = row.values[index];
@@ -87,7 +87,7 @@
                 exportData.push(exportItem);
 
                 if (row.errors.length > 1) {
-                    row.errors.forEach(function (err, index) {
+                    row.errors.forEach(function(err, index) {
                         if (index > 0) {
                             var exportAdditionalError = {};
                             me.headings.forEach(function(col, index) {
@@ -102,12 +102,12 @@
                 }
             });
             return exportData;
-        }
+        };
 
-        me.getExportHeader = function () {
+        me.getExportHeader = function() {
             var columns = me.headings.concat(me.errorColumns);
             return columns;
-        }
+        };
     }
 
 })();

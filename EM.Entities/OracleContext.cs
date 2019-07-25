@@ -579,6 +579,7 @@ namespace EM.Entities
         public DbSet<IMP_ERRORLOG> IMP_ERRORLOG { get; set; }
         public DbSet<EMS_IMP_ERROR_CODES> EMS_IMP_ERROR_CODES { get; set; }
         public DbSet<EMS_IMPORT_SECURITY> EMS_IMPORT_SECURITY { get; set; }
+        public DbSet<IMP_ERRORLOG_CACHE> IMP_ERRORLOG_CACHE { get; set; }
 
         // taxes
         public DbSet<EMS_TAX_ITEM> EMS_TAX_ITEMS { get; set; }
@@ -1118,6 +1119,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_ERRORLOG_Configuration());
             modelBuilder.Configurations.Add(new EMS_IMP_ERROR_CODES_Configuration());
             modelBuilder.Configurations.Add(new EMS_IMPORT_SECURITY_Configuration());
+            modelBuilder.Configurations.Add(new IMP_ERRORLOG_CACHE_Configuration());
 
 
             // taxes

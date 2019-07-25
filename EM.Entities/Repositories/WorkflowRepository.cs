@@ -17,6 +17,9 @@ using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
+using System.IO;
+using System.Runtime.Serialization.Formatters.Binary;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -77,8 +80,79 @@ namespace EM.Entities.Repositories
                 }).ToList();
         }
 
-        public ImportData GetUploadLogData(int companyId, int runlogId)
+        public ImportData GetUploadLogData(int companyId, int runlogId, int pageNum, int pageSize, out int totalRecords)
         {
+            this.CleanupCachedUploadLogData(maxAgeInDays: 1);
+
+            ImportData importData = this.GetCachedUploadLogData(companyId, runlogId).Result;
+
+            totalRecords = importData.DataRows.Count;
+
+            importData.DataRows = importData.DataRows
+                .Skip((pageNum - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            return importData;
+        }
+
+        private void CleanupCachedUploadLogData(int maxAgeInDays)
+        {
+            context.Database.ExecuteSqlCommand($@"
+                DELETE FROM imp_errorlog_cache
+                WHERE createdDate < (sysdate - interval '{maxAgeInDays}' day)");
+        }
+
+        private async Task<ImportData> GetCachedUploadLogData(int companyId, int runlogId)
+        {
+            // Check for an existing cached ImportData object
+            Importer.IMP_ERRORLOG_CACHE cache = context.IMP_ERRORLOG_CACHE
+                .SingleOrDefault(c => c.RUNLOGID == runlogId);
+
+            ImportData importData = null;
+            BinaryFormatter bf = new BinaryFormatter();
+
+            if (cache == null)
+            {
+                importData = this.GetUploadLogData(companyId, runlogId);
+                using (var ms = new MemoryStream())
+                {
+                    bf.Serialize(ms, importData);
+
+                    cache = new Importer.IMP_ERRORLOG_CACHE()
+                    {
+                        RUNLOGID = runlogId,
+                        ERRORCACHE = ms.ToArray()
+                    };
+
+                    context.IMP_ERRORLOG_CACHE.Add(cache);
+                    _ = context.SaveChangesAsync(); // Don't need to wait for this
+                }
+            }
+            else
+            {
+                using (MemoryStream ms = new MemoryStream(cache.ERRORCACHE))
+                {
+                    try
+                    {
+                        importData = bf.Deserialize(ms) as ImportData;
+                    }
+                    catch
+                    {
+                        // Deserialization issue. Delete the cache and call this method again.
+                        // This will cause the cache to be recreated.
+                        context.IMP_ERRORLOG_CACHE.Remove(cache);
+                        context.SaveChanges();
+                        return await this.GetCachedUploadLogData(companyId, runlogId);
+                    }
+                }
+            }
+
+            return importData;
+        }
+
+        public ImportData GetUploadLogData(int companyId, int runlogId)
+        { 
             var results = new ImportData();
 
             // Get dynamic sql query to retrieve the data.

@@ -1,9 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Workflow;
 using EM.DTO;
 using EM.DTO.Workflow;
 using EM.Entities.Results;
@@ -57,12 +59,17 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("importlogdata/{id}")]
         [ResponseType(typeof(MetaData<ImportDataDTO>))]
-        public HttpResponseMessage GetImportLogData(int id)
+        public HttpResponseMessage GetImportLogData(int id, int pageNum, int pageSize)
         {
-            var data = _workflowRepository.GetUploadLogData(SessionVars.CompanyID, id);
-            var dto = Mapper.Map<ImportDataDTO>(data);
+            ImportData data = _workflowRepository.GetUploadLogData(SessionVars.CompanyID, id, pageNum, pageSize, out int totalRecords);
+            ImportDataDTO dto = Mapper.Map<ImportDataDTO>(data);
 
-            var response = Request.CreateResponseMessage(dto);
+            HttpResponseMessage response = Request.CreateResponseMessage(
+                data: dto,
+                totalRecords: totalRecords,
+                page: pageNum,
+                pageSize: pageSize);
+
             return response;
         }
 

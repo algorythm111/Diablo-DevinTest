@@ -1,14 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.BusinessLogic.Interfaces.Results;
+﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Workflow;
+using System;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IWorkflowRepository
     {
         List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount);
+
+        ImportData GetUploadLogData(int companyId, int runlogId, int pageNum, int pageSize, out int totalRecords);
         ImportData GetUploadLogData(int companyId, int runlogId);
         ISaveResult DeleteUploadLogs(int companyId, int id);
 
