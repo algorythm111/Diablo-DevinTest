@@ -1904,7 +1904,8 @@ namespace EM.Tests.UI.Admin.Grants
         }
 
         [Test]
-        public void DontAllowCancellationOfIRC422NonCompliantIso()
+        [Priority(2)]
+        public void DontAllowCancellationOfIRC422NonCompliantIso_TC44841()
         {
             var marketPrice = 50;
 
@@ -1930,7 +1931,8 @@ namespace EM.Tests.UI.Admin.Grants
         }
 
         [Test]
-        public void AllowCancellationAfterIRC422Split()
+        [Priority(2)]
+        public void AllowCancellationAfterIRC422Split_TC44841()
         {
             var marketPrice = 40;
             var sharesGranted = 3000;
