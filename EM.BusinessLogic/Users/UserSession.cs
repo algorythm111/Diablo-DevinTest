@@ -21,7 +21,6 @@ namespace EM.BusinessLogic.Users
     {
         private readonly IUserRepository _userRepository;
         private readonly ILegacyRepository _legacyRepository;
-        // TODO this should be a global string that can be access through different projects and even solutions
         private const string BEARER_TOKEN = "BEARER_TOKEN";
 
         public string LoginId { get; set; }
