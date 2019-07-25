@@ -1059,5 +1059,43 @@ namespace EM.Tests.UI.Admin.Transactions
             transactionDetailsPage = EquityTransactionsList.OpenTransaction(award.AwardNumber);
             Assert.That(transactionDetailsPage.ParticipantStatusAsEnum, Is.EqualTo(EquityHolderStatus.Terminated));
         }
+
+        [TestCase(AwardType.RSA)]
+        [TestCase(AwardType.CRSU)]
+        public void SuspendVestProcessingDateRange(AwardType awardType)
+        {
+            var eventType = awardType.IsCashSettled() ? RsEventTypes.CrsuPayoutWithRelease : RsEventTypes.VestWithRelease;
+            var awardDate = DateTime.Today.AddMonths(-5);
+            var suspensionBegin = awardDate.AddMonths(11);
+            var suspensionEnd = awardDate.AddMonths(13);
+
+            var award = AwardFactory.CreateAward(awardType, FixtureEntityBin.EquityHolder.Id, FixtureEntityBin.Plan.Id, FixtureEntityBin.VestingTemplateOneYear.Id, FixtureEntityBin.PerformanceCycleOneYear.Id, awardDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            grantDetailsPage.SelectSuspendVestProcessing(AwardSuspensionType.Other);
+            grantDetailsPage.EnterSuspenseEffectiveDate(suspensionBegin);
+            grantDetailsPage.EnterSuspenseReleaseDate(suspensionEnd);
+            grantDetailsPage.Actions.Save();
+
+            // An award with suspension should not appear in the list unless "Unsuspended" is checked
+            ProcessRsEventsPage.Load()
+                .SelectEventType(eventType)
+                .EnterGrantNumber(award.AwardNumber)
+                .SetVestDateRanges("", "")
+                .ViewRecordsOrNoRecords();
+            Assert.That(ProcessRsEventsPage.NoRecordsDisplayed, Is.True, "NoRecordsDisplayed");
+
+            // Select "Unsuspended" and find the award in the list
+            ProcessRsEventsPage.Reset()
+                .SelectEventType(eventType)
+                .EnterGrantNumber(award.AwardNumber);
+            ProcessRsEventsPage.Unsuspended.Select();
+            ProcessRsEventsPage.SetVestDateRanges(awardDate, suspensionEnd);
+            ProcessRsEventsPage.ViewRecords();
+            Assert.That(ProcessRsEventsPage.Grid.Count, Is.EqualTo(1), "Grid.Count");
+            Assert.That(ProcessRsEventsPage.Grid.GetColumn(Column.GrantNumber).Single(), Is.EqualTo(award.AwardNumber), "AwardNumber");
+        }
     }
 }
