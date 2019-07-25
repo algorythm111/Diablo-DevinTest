@@ -90,6 +90,8 @@ namespace EM.Tests
         public ISeedCapitalRepository SeedCapitalRepository => _container.GetInstance<SeedCapitalRepository>();
         public ISessionProvider SessionProvider => _container.GetInstance<ISessionProvider>();
 
+        public ILongSharesRepository LongSharesRepository => _container.GetInstance<ILongSharesRepository>();
+
         public SessionScaffolder SessionScaffolder { get; private set; }
 
         protected BaseTest()
@@ -178,6 +180,7 @@ namespace EM.Tests
             container.Register<ITokenStoreRepository, TokenStoreRepository>(Lifestyle.Scoped);
             container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
             container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
+            container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));

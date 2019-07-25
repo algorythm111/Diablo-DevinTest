@@ -467,6 +467,18 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
+        #region Public non-interface methods
+        public decimal CalculateSharesAvailableForSale(decimal lotShares, decimal sharesTransferedInto, decimal sharesSold, decimal sharesTransferedOut)
+        {
+            return (lotShares + sharesTransferedInto) - (sharesSold + sharesTransferedOut);
+        }
+
+        public decimal CalculateSharesSoldOrTransfered(decimal lotShares, decimal sharesTransferedOut)
+        {
+            return lotShares + sharesTransferedOut;
+        }
+        #endregion
+
         #region private methods
         private decimal GetSharesOutstanding(int lotId, decimal lotNumberOfShares)
         {
@@ -875,10 +887,8 @@ namespace EM.Entities.Repositories
                 {
                     e.granttype = awardTrans.TranslateAwardType(e.granttype).ToString();
                 }
-
-                var totalSharesInLot = e.numberofshares + e.transferInPartner;
-                e.sharesSoldOrTransfered = e.sharessold + e.transferOutPartner;
-                e.availableshares = totalSharesInLot - e.sharesSoldOrTransfered;
+                e.sharesSoldOrTransfered = this.CalculateSharesSoldOrTransfered(e.sharessold, e.transferOutPartner);
+                e.availableshares = this.CalculateSharesAvailableForSale(e.numberofshares, e.transferInPartner, e.sharessold, e.transferOutPartner);
                 
                 return e;
             })
