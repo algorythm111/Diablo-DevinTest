@@ -153,7 +153,7 @@ namespace EM.Tests.UI.Admin.Grants
             award.SharesGranted = originalSharesGranted;
             award = TestTemporaryEntities.CreateAndGetAward(award, false);
 
-            var vestingSchedule = new GrantDetailsVestingSchedule(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var vestingSchedule = new GrantDetailsVestingSchedule(Driver, award.AwardType, award.Id, SecuredPage);
             vestingSchedule.Load();
             var segments = vestingSchedule.GetSegments();
             Assert.That(segments, Has.Exactly(4).Items);

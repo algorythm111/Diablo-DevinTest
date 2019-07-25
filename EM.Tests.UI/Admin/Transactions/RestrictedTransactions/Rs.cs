@@ -321,7 +321,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.EnterCancellationDate(DateTime.Today);
             cancellationPage.EnterEffectiveDate(DateTime.Today);
@@ -402,7 +402,7 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessRsEventsPage.Load().Process(awardNumber, RsEventTypes.VestWithRelease);
 
             // Open the award profile page and check the number of released shares
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.VestedReleasedAsDecimal, Is.EqualTo(sharesGranted));
 
             // Open the transaction list and delete one of the 4 transactions
@@ -412,7 +412,7 @@ namespace EM.Tests.UI.Admin.Transactions
             EquityTransactionsActions.DeleteSelectedAndConfirm();
 
             // Open the award profile page and check the new number of released shares
-            grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.VestedReleasedAsDecimal, Is.EqualTo(expectedReleasedSharesAfterDeletingTransaction));
         }
 
@@ -493,7 +493,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open award profile and file an 83(b) election
-            var awardDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var awardDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             awardDetailsPage.Select83bElection(true);
             awardDetailsPage.Enter83bFilingDate(awardDate);
             awardDetailsPage.Actions.Save();
@@ -516,7 +516,7 @@ namespace EM.Tests.UI.Admin.Transactions
             EquityTransactionsList.Actions.DeleteSelectedAction();
 
             // Open award profile and remove the 83(b) election
-            awardDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            awardDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             awardDetailsPage.Select83bElection(false);
             awardDetailsPage.Actions.Save();
 
@@ -619,7 +619,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award = TestTemporaryEntities.CreateAndGetAward(award, false);
 
             // Open the award profile page and check if 83(b) elections are available
-            var detailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var detailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             if (awardType == AwardType.PSSM || awardType == AwardType.PSSB || awardType == AwardType.CPSUB)
                 Assume.That(detailsPage.Opted83bEnabled, Is.EqualTo(expected83bEnabled), "Bug 34189:UX - 83(b) election field in award profile is enabled for PSS and CPSUB awards");
             Assert.That(detailsPage.Opted83bEnabled, Is.EqualTo(expected83bEnabled));
@@ -809,7 +809,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Filter by a date interval that includes the grant date, and check that the award appears in the list
             ProcessRsEventsPage.Reload();
             ProcessRsEventsPage.SelectEventType(RsEventTypes.VestWithRelease);
-            ProcessRsEventsPage.SetVestDateRanges("", "");
+            ProcessRsEventsPage.ClearVestDateRanges();
             ProcessRsEventsPage.SetGrantDateRanges(awardDate.AddDays(-1), awardDate.AddDays(1));
             ProcessRsEventsPage.ViewRecords();
             ProcessRsEventsPage.Grid.FilterReset(Column.GrantNumber, award.AwardNumber);
@@ -818,7 +818,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Filter by a date interval that doesn't include the grant date, and check that the award doesn't appear in the list
             ProcessRsEventsPage.Reset();
             ProcessRsEventsPage.SelectEventType(RsEventTypes.VestWithRelease);
-            ProcessRsEventsPage.SetVestDateRanges("", "");
+            ProcessRsEventsPage.ClearVestDateRanges();
             ProcessRsEventsPage.SetGrantDateRanges(awardDate.AddDays(-2), awardDate.AddDays(-3));
             ProcessRsEventsPage.ViewRecordsOrNoRecords();
             if (!ProcessRsEventsPage.NoRecordsDisplayed)
@@ -986,7 +986,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // The award should not be available for Vest with Deferral because there is no market price on the vesting date
             ProcessRsEventsPage.Reload()
                 .SelectEventType(RsEventTypes.VestWithDeferral)
-                .SetVestDateRanges("", "")
+                .ClearVestDateRanges()
                 .EnterGrantNumber(award1.AwardNumber)
                 .ViewRecords();
             Assert.That(ProcessRsEventsPage.Grid.Count, Is.Positive);
@@ -1058,6 +1058,44 @@ namespace EM.Tests.UI.Admin.Transactions
             EquityTransactionsList.Load();
             transactionDetailsPage = EquityTransactionsList.OpenTransaction(award.AwardNumber);
             Assert.That(transactionDetailsPage.ParticipantStatusAsEnum, Is.EqualTo(EquityHolderStatus.Terminated));
+        }
+
+        [TestCase(AwardType.RSA)]
+        [TestCase(AwardType.CRSU)]
+        public void SuspendVestProcessingDateRange(AwardType awardType)
+        {
+            var eventType = awardType.IsCashSettled() ? RsEventTypes.CrsuPayoutWithRelease : RsEventTypes.VestWithRelease;
+            var awardDate = DateTime.Today.AddMonths(-5);
+            var suspensionBegin = awardDate.AddMonths(11);
+            var suspensionEnd = awardDate.AddMonths(13);
+
+            var award = AwardFactory.CreateAward(awardType, FixtureEntityBin.EquityHolder.Id, FixtureEntityBin.Plan.Id, FixtureEntityBin.VestingTemplateOneYear.Id, FixtureEntityBin.PerformanceCycleOneYear.Id, awardDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            grantDetailsPage.SelectSuspendVestProcessing(AwardSuspensionType.Other);
+            grantDetailsPage.EnterSuspenseEffectiveDate(suspensionBegin);
+            grantDetailsPage.EnterSuspenseReleaseDate(suspensionEnd);
+            grantDetailsPage.Actions.Save();
+
+            // An award with suspension should not appear in the list unless "Unsuspended" is checked
+            ProcessRsEventsPage.Load()
+                .SelectEventType(eventType)
+                .EnterGrantNumber(award.AwardNumber)
+                .ClearVestDateRanges()
+                .ViewRecordsOrNoRecords();
+            Assert.That(ProcessRsEventsPage.NoRecordsDisplayed, Is.True, "NoRecordsDisplayed");
+
+            // Select "Unsuspended" and find the award in the list
+            ProcessRsEventsPage.Reset()
+                .SelectEventType(eventType)
+                .EnterGrantNumber(award.AwardNumber);
+            ProcessRsEventsPage.Unsuspended.Select();
+            ProcessRsEventsPage.SetVestDateRanges(awardDate, suspensionEnd);
+            ProcessRsEventsPage.ViewRecords();
+            Assert.That(ProcessRsEventsPage.Grid.Count, Is.EqualTo(1), "Grid.Count");
+            Assert.That(ProcessRsEventsPage.Grid.GetColumn(Column.GrantNumber).Single(), Is.EqualTo(award.AwardNumber), "AwardNumber");
         }
     }
 }

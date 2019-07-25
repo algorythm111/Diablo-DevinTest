@@ -139,7 +139,7 @@ namespace EM.Tests.UI.Espp
 
             using (var report = ReportsManager.RunCsv(ReportsEnum.PurchasePeriodAndReservesReport))
             {
-                var rows = report.AsEnumerable().Where(r => r.StringField("ESPPPLANNAME") == plan.PlanName).ToList();
+                var rows = report.FindRows("ESPPPLANNAME", plan.PlanName).ToList();
                 var initialReserveShares = plan.PlanReserves.Single().ReserveShares;
                 Assert.Multiple(() =>
                 {

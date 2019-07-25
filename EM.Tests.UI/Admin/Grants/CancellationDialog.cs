@@ -159,7 +159,7 @@ namespace EM.Tests.UI.Admin.Grants
                 }
             }
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
@@ -242,7 +242,7 @@ namespace EM.Tests.UI.Admin.Grants
                 ProcessPerformanceEvents.CompleteCycle(PerformanceEventType.PerformanceNqVesting, award.AwardNumber, 100);
             }
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             var optionExercisePage = GrantsListActions.NewOptionExercise();
@@ -322,7 +322,7 @@ namespace EM.Tests.UI.Admin.Grants
             NewOptionExercisePage.SelectTaxesDuePaymentMethod(TaxPaymentMethod.CashCheck);
             NewOptionExercisePage.SaveExercise();
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, 100);
@@ -1904,7 +1904,8 @@ namespace EM.Tests.UI.Admin.Grants
         }
 
         [Test]
-        public void DontAllowCancellationOfIRC422NonCompliantIso()
+        [Priority(2)]
+        public void DontAllowCancellationOfIRC422NonCompliantIso_TC44841()
         {
             var marketPrice = 50;
 
@@ -1927,6 +1928,54 @@ namespace EM.Tests.UI.Admin.Grants
             var cancellationsPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load();
             var dialog = cancellationsPage.ClickNewCancellationExpectingDialog();
             Assert.That(dialog.ModalBodyText, Does.Contain("This grant is not in compliance with IRC 422(d), the ISO 100K rule. The grant must first be split before a cancellation can be processed."));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void AllowCancellationAfterIRC422Split_TC44841()
+        {
+            var marketPrice = 40;
+            var sharesGranted = 3000;
+            var remainingSharesGranted = 100000 / marketPrice;
+
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.AddMarketPrices(DateTime.Today.AddDays(15), 30, marketPrice);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
+            plan.PlanName = GetNextName();
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateISO(equityHolder.Id, plan.Id);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesGranted;
+            award = ApiClient.CreateAndGetAward(award, true);
+
+            // Process IRC 422 Adjustment
+            var grantDetailsPage = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var alert = grantDetailsPage.Actions.Iso422Adjustment().ProcessAdjustment();
+            Assert.That(alert.IsSuccess);
+            Assert.That(grantDetailsPage.SharesGrantedAndOriginalSharesGrantedAsDecimals, Is.EqualTo(new[] { remainingSharesGranted, award.SharesGranted }));
+
+            // Cancel half of the remaining ISO shares
+            var cancellationsPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var cancellationPage = cancellationsPage.NewCancellation();
+            cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, 50);
+            cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Single().SharesCancelled, Is.EqualTo(remainingSharesGranted * 0.5m));
+
+            // Open the complementary NQSO grant
+            GrantsList.Load().FilterByGrantNumber(award.AwardNumber + "N").Open(0);
+
+            // Cancel half of the NQSO shares
+            cancellationsPage = GrantDetailsTabBar.OpenCancellations();
+            cancellationPage = cancellationsPage.NewCancellation();
+            cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, 50);
+            cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Single().SharesCancelled, Is.EqualTo((award.SharesGranted - remainingSharesGranted) * 0.5m));
         }
 
         public enum SharesVestedAtCancellation

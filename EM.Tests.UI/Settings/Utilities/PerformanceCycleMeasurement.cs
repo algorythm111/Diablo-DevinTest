@@ -77,7 +77,7 @@ namespace EM.Tests.UI.Settings.Utilities
             award.SetSharesGranted(400);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
             var grantDetailsProfile = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage);
-            var grantDetailsPerformance = new GrantDetailsPerformance(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPerformance = new GrantDetailsPerformance(Driver, award.AwardType, award.Id, SecuredPage);
 
             ProcessPerformanceEvents.Reload().PerformanceBanking(award.AwardNumber, factor);
             ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, factor);

@@ -23,6 +23,7 @@ using EM.Tests.Core.WebApi;
 using Assert = NUnit.Framework.Assert;
 using System.IO;
 using EM.BusinessLogic.Securities.Enums;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions.Details;
 
 namespace EM.Tests.UI.Admin.Communications
 {
@@ -467,6 +468,36 @@ namespace EM.Tests.UI.Admin.Communications
             Assert.That(portal.Portfolio.GetGrant(award.AwardNumber).AcceptDisplayed, Is.True);
         }
 
+        [TestCase(SecurityType.ConvertibleDebt, GrantActionStatus.Accepted)]
+        [TestCase(SecurityType.Safe, GrantActionStatus.Declined)]
+        public void ResetSeedCapitalStatus(SecurityType securityType, GrantActionStatus grantActionStatus)
+        {
+            var grantPackageCode = GetNextName();
+            var grantPackageCodeId = TestTemporaryEntities.CreateLookup(LookupCategory.GrantPackageCode, grantPackageCode, GetNextName());
+
+            var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, securityType, TestData.SecurityId.AwardShares, GetNextName());
+            seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
+
+            var issuance = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital, FixtureEntityBin.EquityHolder.Id, GetNextName());
+            issuance.GrantPkgCode = grantPackageCodeId;
+            issuance.GrantActionSetupCode = (int)GrantActionSetup.AcceptanceRequested;
+            issuance.Id = TestTemporaryEntities.CreateSeedCapitalIssuance(issuance);
+            issuance = ApiClient.GetSeedCapitalTransaction(issuance.Id);
+
+            var issuanceDetail = new SeedCapitalTransactionDetail(Driver, issuance.Id, SecuredPage).Load();
+            issuanceDetail.SelectGrantActionStatus(grantActionStatus);
+            issuanceDetail.Actions.Save();
+
+            OnlineGrantCommunications.Load();
+            OnlineGrantCommunications.SelectGrantPackageCode(grantPackageCode);
+            OnlineGrantCommunications.OpenSeedCapital();
+            Assert.That(OnlineGrantCommunications.Grid.GetColumnOfEnums<GrantActionStatus>(OnlineGrantCommunications.Column.GrantActionStatus).Single(), Is.EqualTo(grantActionStatus));
+
+            OnlineGrantCommunications.Grid.SelectAll();
+            OnlineGrantCommunications.ResetSelectedGrantStatus();
+            Assert.That(OnlineGrantCommunications.Grid.GetColumnOfEnums<GrantActionStatus>(OnlineGrantCommunications.Column.GrantActionStatus).Single(), Is.EqualTo(GrantActionStatus.None));
+        }
+
         [Test]
         [Category(TestCategory.NonTdaPortal)]
         public void GrantShouldNotBeAvailableForAcceptanceAfterUnrelease()
@@ -516,6 +547,35 @@ namespace EM.Tests.UI.Admin.Communications
             OnlineGrantCommunications.Reload();
             OnlineGrantCommunications.SelectGrantPackageCode(grantPackageCode);
             Assert.That(OnlineGrantCommunications.DetailListTabBarDisplayed, Is.EqualTo(hasSeedCapital));
+        }
+
+        [TestCase(SecurityType.ConvertibleDebt)]
+        [TestCase(SecurityType.Safe)]
+        public void SeedCapitalIssuanceInOnlineGrantCommunications(SecurityType securityType)
+        {
+            var grantPackageCode = GetNextName();
+            var grantPackageCodeId = TestTemporaryEntities.CreateLookup(LookupCategory.GrantPackageCode, grantPackageCode, GetNextName());
+
+            var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, securityType, TestData.SecurityId.AwardShares, GetNextName());
+            seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
+
+            var issuance = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital, FixtureEntityBin.EquityHolder.Id, GetNextName());
+            issuance.GrantPkgCode = grantPackageCodeId;
+            issuance.GrantActionSetupCode = (int)GrantActionSetup.AcceptanceRequested;
+            issuance.Id = TestTemporaryEntities.CreateSeedCapitalIssuance(issuance);
+            issuance = ApiClient.GetSeedCapitalTransaction(issuance.Id);
+
+            OnlineGrantCommunications.Reload();
+            OnlineGrantCommunications.SelectGrantPackageCode(grantPackageCode);
+            OnlineGrantCommunications.OpenSeedCapital();
+
+            Assert.That(OnlineGrantCommunications.Grid.Count, Is.EqualTo(1));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumn(OnlineGrantCommunications.Column.ParticipantId).Single(), Is.EqualTo(FixtureEntityBin.EquityHolder.EquityHolderCode));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumn(OnlineGrantCommunications.Column.Name).Single(), Is.EqualTo(FixtureEntityBin.EquityHolder.BusinessObject.DisplayName.Trim()));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumn(OnlineGrantCommunications.Column.SecurityName).Single(), Is.EqualTo(seedCapital.SecurityName));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumnOfDecimals(OnlineGrantCommunications.Column.PricipalIssued).Single(), Is.EqualTo(issuance.DebtIssued));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumnOfEnums<GrantActionSetup>(OnlineGrantCommunications.Column.GrantActionSetup).Single(), Is.EqualTo((GrantActionSetup)issuance.GrantActionSetupCode));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumnOfDates(OnlineGrantCommunications.Column.IssueDate).Single(), Is.EqualTo(issuance.IssueDate));
         }
     }
 }

@@ -2130,11 +2130,11 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<SaveResult>(HttpMethod.Delete, path);
         }
 
-        public SeedCapital GetSeedCapitalTransaction(int id)
+        public SeedCapitalSecurityTransaction GetSeedCapitalTransaction(int id)
         {
             string path = $"/EM/api/seedcapital/transactions/{id}";
-            var dto = MakeRawApiCall<MetaData<SeedCapitalDto>>(HttpMethod.Get, path);
-            return Mapper.Map<SeedCapital>(dto.Data);
+            var dto = MakeRawApiCall<MetaData<SeedCapitalSecurityTransactionDTO>>(HttpMethod.Get, path);
+            return Mapper.Map<SeedCapitalSecurityTransaction>(dto.Data);
         }
 
         public SaveResult UpdateSeedCapitalTransaction(SeedCapitalSecurityTransaction seedCapitalTransaction)

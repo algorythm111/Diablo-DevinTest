@@ -555,6 +555,44 @@ namespace EM.Tests.UI.Admin.Grants
 
         [Test]
         [Priority(2)]
+        public void ExpenseAccrualWithCustomVestingSchedule_TC44335()
+        {
+            var awardNumber = GetNextName();
+            var awardDate = DateTime.Today.AddYears(-4);
+            var expenseReportDate = awardDate.AddYears(2);
+            var sharesVestedInFirstThreeTranches = 26.087m;
+            var expectedVestedPercent = sharesVestedInFirstThreeTranches * 2;
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            plan.SharePrecision = 4;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateRSA(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = awardNumber;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var vestingSchedulePage = new GrantDetailsVestingSchedule(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var vestingScheduleModal = vestingSchedulePage.MaintenanceActions.ModifyVestingSchedule();
+            vestingScheduleModal.Segments[0].EnterShares(sharesVestedInFirstThreeTranches);
+            vestingScheduleModal.Segments[1].EnterShares(26.087m);
+            vestingScheduleModal.Segments[2].EnterShares(26.087m);
+            vestingScheduleModal.Save();
+
+            var reportLaunchPage = ReportsManager.Load(ReportsEnum.RestrictedStockExpenseAccrualbyPlan);
+            reportLaunchPage.SelectPeriod(PeriodType.ExactDates);
+            reportLaunchPage.EnterReportToDate(expenseReportDate);
+            reportLaunchPage.SelectPlan(plan.PlanName);
+            reportLaunchPage.SelectReportType(ReportResponseFormat.Csv);
+            var report = DiabloHelper.CsvToDataTable(reportLaunchPage.Actions.RunStandardExpectingDownload());
+            var rows = report.AsEnumerable().Where(r => (string)r["AWARDNUMBER"] == awardNumber).ToList();
+            Assert.That(rows, Has.Exactly(1).Items);
+            Assert.That(rows.Single().DecimalField("PERCENTVESTED"), Is.EqualTo(expectedVestedPercent));
+            Assert.That(rows.Single().DecimalField("CURRENTEXPENSE") / rows.Single().DecimalField("TOTALEXPENSE"), Is.EqualTo(expectedVestedPercent * 0.01m).Within(0.003m));
+        }
+
+        [Test]
+        [Priority(2)]
         public void CancellationDateShouldAffectExpense_TC15816()
         {
             var awardType = AwardType.NQSO;
@@ -579,14 +617,14 @@ namespace EM.Tests.UI.Admin.Grants
             award2.SetSharesGranted(sharesGranted);
             award2 = TestTemporaryEntities.CreateAndGetAward(award2, true);
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award1.Id.ToString(), SecuredPage).Load();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award1.Id, SecuredPage).Load();
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.ApplyPercentage(cancellationDate1, cancellationDate1, 100);
             Assert.That(cancellationPage.Items.Select(x => x.ContinueToVest), Is.All.EqualTo(0));
             Assert.That(cancellationPage.Items.Sum(x => x.Cancel), Is.EqualTo(sharesGranted));
             cancellationPage.CancellationActions.ProcessCancellations();
 
-            grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award2.Id.ToString(), SecuredPage).Load();
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award2.Id, SecuredPage).Load();
             cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.ApplyPercentage(cancellationDate2, cancellationDate2, 100);
             Assert.That(cancellationPage.Items.Select(x => x.ContinueToVest), Is.All.EqualTo(0));
@@ -599,8 +637,8 @@ namespace EM.Tests.UI.Admin.Grants
             reportLaunchPage.EnterReportToDate(DateTime.Today.AddYears(50));
             reportLaunchPage.SelectReportType(ReportResponseFormat.Csv);
             var report = DiabloHelper.CsvToDataTable(reportLaunchPage.Actions.RunStandardExpectingDownload());
-            var row1 = report.AsEnumerable().Single(r => r.StringField("GRANTNUMBER") == award1.AwardNumber);
-            var row2 = report.AsEnumerable().Single(r => r.StringField("GRANTNUMBER") == award2.AwardNumber);
+            var row1 = report.FindRow("GRANTNUMBER", award1.AwardNumber);
+            var row2 = report.FindRow("GRANTNUMBER", award2.AwardNumber);
             Assert.That(row1.DecimalField("CURRENTEXPENSE"), Is.LessThan(row2.DecimalField("CURRENTEXPENSE")));
         }
 

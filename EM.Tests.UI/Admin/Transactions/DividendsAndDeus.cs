@@ -618,7 +618,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Cancel the remaining tranche
-            new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Reload();
+            new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Reload();
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
             var newCancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             newCancellationPage.EnterCancellationDate(cancellationDate);

@@ -8,6 +8,11 @@ using System.Linq;
 using EM.Tests.Core;
 using EM.Tests.Core.Configuration;
 using EM.Tests.Core.WebApi;
+using System;
+using EM.Tests.Core.Factory;
+using EM.BusinessLogic.Securities.Enums;
+using Newtonsoft.Json;
+using System.Data;
 
 namespace EM.Tests.UI.Api
 {
@@ -107,6 +112,28 @@ namespace EM.Tests.UI.Api
             var reportCode = reportsEnum.Code();
             var reportResult = ApiClient.RunStandardReport(reportCode, isSummary).CheckSuccess();
             Assert.That(reportResult.Report.ReportCode, Is.EqualTo(reportCode));
+        }
+
+        [Test]
+        public void Api_ReportController_RunStandardReport_CommonStockOutstanding()
+        {
+            var security = SecurityFactory.CreateSecurity(CompanyId, SecurityType.CommonStock, GetNextName());
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var securityTransaction = TransactionFactory.CreateSecurityTransaction(equityHolder, security);
+            securityTransaction.SharesIssued = StaticRandom.GetInt(100, 500);
+            ApiClient.CreateSecurityTransaction(securityTransaction);
+
+            var filters = ReportFilterGraphFactory.CreateReportFilterGraph(ReportsEnum.CommonStockOutstanding.Code())
+                .SetSecurityFilter(security.Id, security.SecurityName);
+
+            var table = ApiClient.RunStandardReportAsDataTable(filters);
+            var row = table.FindRow("securityname", security.SecurityName + " -  Total");
+            var sharesIssued = row.DecimalField("sharesissued");
+            Assert.That(sharesIssued, Is.EqualTo(securityTransaction.SharesIssued));
         }
 
         [TestCase(ReportsEnum.EmployeeForm3921)]

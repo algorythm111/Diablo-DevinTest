@@ -32,8 +32,6 @@
                     deVestingSegment.vestDate = new Date(deVestingSegment.vestDate);                    
                     vm.totalShares += deVestingSegment.shares;
                 });
-
-                vm.totalShares = parseFloat(vm.totalShares).toFixed(vm.precision);
             });
             getPromise.catch(function (err) {
 
@@ -43,6 +41,7 @@
                 modalAlertService.addNewAlert(alert);
             });
             getPromise.finally(function () {
+                vm.totalShares = +vm.totalShares.toFixed(vm.precision);
                 vm.isLoadingModal = false;
             });
         }
@@ -67,15 +66,16 @@
                 alert.message = "Error while getting deu vesting segment info.";
                 modalAlertService.addNewAlert(alert);
             });
-            getPromise.finally(function() {
+            getPromise.finally(function () {
+                vm.totalShares = +vm.totalShares.toFixed(vm.precision);
                 vm.isLoadingModal = false;
             });
         }
 
         vm.saveVestingSchedule = function () {
-
+            modalAlertService.clearAlerts();
             // validation
-            var alert = { type: "danger", message: ""};
+            alert = { type: "danger", message: ""};
             
             var activeForm = $scope.deuScheduleForm;
             if (activeForm.$invalid) {
@@ -87,6 +87,9 @@
             vm.deuVestingScheduleDetails.deVestingSegments.forEach(function(deVestingSegment) {
                 segmentShareTotal += deVestingSegment.shares;
             });
+
+            segmentShareTotal = +segmentShareTotal.toFixed(vm.precision);
+
             if (segmentShareTotal !== vm.totalShares) {
                 alert.message = "The shares in tranches do not add up to the total shares.";
                 modalAlertService.addNewAlert(alert);
