@@ -87,13 +87,11 @@ namespace EM.Entities.Repositories
                                         lseventerror.ERRORDESCRIPTION = ((ConfirmationError)e).GetDescription();
                                         lseventerror.LOGDATE = DateTime.Now;
                                         context.EMS_LONG_SHARES_EVENT_ERRORS.Add(lseventerror);
-                                        context.SaveChanges();
                                     });
                                 }
+                                lsLot.STATUS = LotStatus.Error.ToString();
                             }
-
-                            // Check if Result == 200 (Shares Deposit Confirmed Successful)
-                            if (d.Result == 200)
+                            else 
                             {
                                 // Update Lot Status based on the sum of the Shares Deposit Confirmed successfully.
                                 decimal totalSharesConfirmed = GetTotalSharesConfirmed(d.LotId, TransactionType.Deposit.ToString(), TransactionStatus.Confirmed.ToString());
@@ -101,10 +99,6 @@ namespace EM.Entities.Repositories
                                 {
                                     lsLot.STATUS = LotStatus.Active.ToString();
                                 }
-                            }
-                            else
-                            {
-                                lsLot.STATUS = LotStatus.Error.ToString();
                             }
                             context.SaveChanges();
                         }
