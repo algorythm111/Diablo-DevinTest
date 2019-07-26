@@ -706,6 +706,9 @@ namespace EM.Tests.UI.Portal
         [TestCase(44900, AwardType.ISO, AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck)]
         [TestCase(44901, AwardType.NQSO, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.StockSwap)]
         [TestCase(44902, AwardType.ISO, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.StockSwap)]
+        [TestCase(0, AwardType.PNQ, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.FromAccount)]
+        [TestCase(0, AwardType.PNQ, AwardPaymentMethod.SellAll, TaxPaymentMethod.SellAll)]
+        [TestCase(0, AwardType.PNQ, AwardPaymentMethod.CashCheck, TaxPaymentMethod.SellToCover)]
         [TestCase(0, AwardType.NQSO, AwardPaymentMethod.StockSwap, TaxPaymentMethod.PayrollWithholding)]
         [TestCase(0, AwardType.ISO, AwardPaymentMethod.Loan, TaxPaymentMethod.WithholdToCover)]
         [TestCase(0, AwardType.SSAR, AwardPaymentMethod.Loan, TaxPaymentMethod.CashCheck)]
@@ -714,11 +717,13 @@ namespace EM.Tests.UI.Portal
         public void ExerciseStatusAfterElectionOnPortal(int tc, AwardType awardType, AwardPaymentMethod awardPaymentMethod, TaxPaymentMethod taxPaymentMethod)
         {
             var expectedExerciseStatus =
-                awardPaymentMethod == AwardPaymentMethod.SellAll || awardPaymentMethod == AwardPaymentMethod.SellToCover || taxPaymentMethod == TaxPaymentMethod.SellToCover
+                awardPaymentMethod == AwardPaymentMethod.SellAll ||
+                awardPaymentMethod == AwardPaymentMethod.SellToCover ||
+                taxPaymentMethod == TaxPaymentMethod.SellToCover
                     ? ExerciseStatus.Elected
                     : ExerciseStatus.Transacted;
 
-            var awardDate = DateTime.Today.AddDays(-2);
+            var awardDate = DateTime.Today.AddMonths(-2);
 
             plan.AddAllAllowedPaymentAndShareElectionMethods();
             ApiClient.UpdatePlan(plan).CheckSuccess();
@@ -727,6 +732,12 @@ namespace EM.Tests.UI.Portal
             award.AwardNumber = GetNextName();
             award.GrantPrice = 1;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            if (awardType == AwardType.PNQ)
+            {
+                ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, 100);
+                ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.PerformanceNqVesting, 100);
+            }
 
             CompleteExerciseOnPortal(awardType, awardPaymentMethod, taxPaymentMethod, award.AwardNumber, equityHolderAccount);
 
