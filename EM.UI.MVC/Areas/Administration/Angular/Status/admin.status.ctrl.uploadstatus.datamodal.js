@@ -15,14 +15,22 @@
         me.keyColumn = 0;
         me.fieldColumn = 0;
         me.errorColumn = 0;
+        me.currentPage = 1;
+        me.pageSize = 100;
+        me.totalRows = 0;
+        me.fetchingData = true;
+
         var promises = [];
-        var dataPromise = statusGateway.getImporterLogData(me.importid);
+        var dataPromise = getPage(me.importid, me.currentPage, me.pageSize);
         promises.push(dataPromise);
 
         dataPromise.then(function(result) {
+            me.fetchingData = false;
             me.headings = result.data.headings;
             me.errorColumns = result.data.errorColumns;
             me.dataRows = result.data.dataRows;
+            me.totalRows = result.totalResults;
+
             for (var i = 0; me.errorColumns && i < me.errorColumns.length; i++) {
                 if (me.errorColumns[i].toUpperCase() === 'KEY') {
                     me.keyColumn = i;
@@ -108,6 +116,25 @@
             var columns = me.headings.concat(me.errorColumns);
             return columns;
         };
+
+        me.pageChanged = function() {
+            me.spin = true;
+            me.fetchingData = true;
+
+            var dataPromise = getPage(me.importid, me.currentPage, me.pageSize)
+                .then(function(result) {
+                    me.dataRows = result.data.dataRows;
+                    me.fetchingData = false;
+                });
+
+            dataPromise.finally(function() {
+                me.spin = false;
+            });
+        };
+
+        function getPage(importId, pageNum, pageSize) {
+            return statusGateway.getImporterLogData(importId, pageNum, pageSize);
+        }
     }
 
 })();

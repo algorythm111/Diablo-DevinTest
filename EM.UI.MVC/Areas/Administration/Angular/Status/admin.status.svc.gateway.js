@@ -55,8 +55,8 @@
         me.getImporterLogData = function(importLogId, pageNum, pageSize) {
             var impResource = gatewaySvc.createResourceWithParams('/EM/api/workflow/importlogdata/:id', {
                 id: importLogId,
-                pageNum: pageNum || 1,
-                pageSize: pageSize || 100
+                pageNum: pageNum,
+                pageSize: pageSize
             });
             return impResource.query().$promise;
         };
