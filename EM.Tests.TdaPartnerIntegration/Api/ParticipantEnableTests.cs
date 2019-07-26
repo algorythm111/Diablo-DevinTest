@@ -23,9 +23,13 @@ namespace EM.Tests.TdaPartnerIntegration.Api
     class ParticipantEnableTests : BaseTdaPartnerIntegrationApi
     {
         private EquityHolder equityHolder;
+        private EquityHolder equityHolder2;
         private EquityHolderEnable equityHolderEnableBody;
+        private EquityHolderEnable equityHolderEnableBody2;
         private string samlFileName = "TdaSamlsmgEA7NVijG62rexROw80fWTz1reJunR8jHwCTKNpXM=.xml";
         private string federationId = "smgEA7NVijG62rexROw80fWTz1reJunR8jHwCTKNpXM=";
+        private string federationId2 = "Hpgkj5xt5rIJ4NI1t+Pri6WViqhdTHoiyUheZPfJAQA=";
+        
 
         [OneTimeSetUp]
         public void OneTimeSetUp()
@@ -43,11 +47,13 @@ namespace EM.Tests.TdaPartnerIntegration.Api
 
             //Delete federationId records from the database 
             Db.DeleteFederationIdFromFederationIdMap(federationId);
+            Db.DeleteFederationIdFromFederationIdMap(federationId2);
+
 
             var accountNumber = StaticRandom.GetDigits(9);
             //Create an equity holder
             equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
-            equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             //Create an API body request object
             equityHolderEnableBody = new EquityHolderEnable();
@@ -283,5 +289,51 @@ namespace EM.Tests.TdaPartnerIntegration.Api
             var accountExReady = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
             Assert.That(accountExReady, Is.False);
         }
+
+        /// <summary>
+        /// Create multiple equity holders,
+        /// add all valid data and run the API requests in parallel
+        /// </summary>
+        [Test]
+        [Priority(2)]
+        public void ParticipantEnableMultipleRequestsInParallel_TC()
+        {
+            //Create an additional equity holder
+            equityHolder2 = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
+            equityHolder2.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder2);
+
+            //Create an API body request object for the second equityholder
+            var accountNumber2 = StaticRandom.GetDigits(9);
+
+            equityHolderEnableBody2 = new EquityHolderEnable();
+            equityHolderEnableBody2.TickerSymbol = Db.FixTickerSymbolFromDatabase(TdaClientCompanyId);
+            equityHolderEnableBody2.EquityHolderCode = equityHolder2.EquityHolderCode;
+            equityHolderEnableBody2.AccountActive = false;
+            equityHolderEnableBody2.AccountNumber = accountNumber2;
+            equityHolderEnableBody2.FederationId = federationId2;
+
+            Parallel.ForEach(new[] { equityHolderEnableBody, equityHolderEnableBody2 },
+                enableBody => 
+                TdaApiClient.ParticipantEnableWithDifferentStatusCodes(enableBody));
+
+            var accountNumberFromDatabase1 = Db.GetAccountNumberFromDatabase(CompanyId, equityHolderEnableBody.EquityHolderCode);
+            var accountNumberFromDatabase2 = Db.GetAccountNumberFromDatabase(CompanyId, equityHolderEnableBody2.EquityHolderCode);
+            Assert.That(equityHolderEnableBody.AccountNumber, Is.EqualTo(accountNumberFromDatabase1));
+            Assert.That(equityHolderEnableBody2.AccountNumber, Is.EqualTo(accountNumberFromDatabase2));
+
+            var accountActiveFlag1 = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+            var accountActiveFlag2 = Db.IsParticipantAccountExerciseReady(equityHolder2.Id);
+            Assert.That(accountActiveFlag1, Is.EqualTo(equityHolderEnableBody.AccountActive));
+            Assert.That(accountActiveFlag2, Is.EqualTo(equityHolderEnableBody2.AccountActive));
+
+            var federationIdFromDatabase1 = Db.FederationIdFromDatabase(CompanyId, equityHolderEnableBody.EquityHolderCode);
+            var federationIdFromDatabase2 = Db.FederationIdFromDatabase(CompanyId, equityHolderEnableBody2.EquityHolderCode);
+            Assert.That(federationIdFromDatabase1, Is.EqualTo(equityHolderEnableBody.FederationId));
+            Assert.That(federationIdFromDatabase2, Is.EqualTo(equityHolderEnableBody2.FederationId));
+        }
+
+
+
+
     }
 }
