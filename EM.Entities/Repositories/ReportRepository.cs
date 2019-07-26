@@ -4402,7 +4402,7 @@ namespace EM.Entities.Repositories
                     if (reader.HasRows)
                     {
                         //dataTable = SimpleSafeLoad(reader, result);
-                        ds = SafeLoad(reader, result);
+                        ds = SafeLoadV1(reader, result);
                         //UpdateColumnPrecisionLength(ds, result);
 
                     }
