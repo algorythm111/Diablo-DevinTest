@@ -948,7 +948,13 @@ namespace EM.Entities.Repositories
                 {
                     depositResponse.ForEach(d =>
                     {
-                        UpdateLotDepositStatus(d);
+                        var entity = context.EMS_LONG_SHARES_EVENT_LOG
+                                            .Where(t => t.LOTID == d.LotId
+                                                     && t.EVENTSTATUS == TransactionStatus.Queued.ToString()
+                                                     && t.EVENTTYPE == TransactionType.Deposit.ToString())
+                                                .FirstOrDefault();
+                        entity.EVENTSTATUS = (d.Result == 200) ? TransactionStatus.Requested.ToString() : TransactionStatus.Queued.ToString();
+                        entity.LASTMODDATETIME = DateTime.Now;
                     });
                     context.SaveChanges();
                 }
@@ -962,16 +968,6 @@ namespace EM.Entities.Repositories
             return depositResponse;
         }
 
-        private void UpdateLotDepositStatus(DepositResponse deposit)
-        {
-            var entity = context.EMS_LONG_SHARES_EVENT_LOG
-                                .Where(t => t.LOTID == deposit.LotId
-                                         && t.EVENTSTATUS == TransactionStatus.Queued.ToString()
-                                         && t.EVENTTYPE == TransactionType.Deposit.ToString())
-                                    .FirstOrDefault();
-            entity.EVENTSTATUS = (deposit.Result == 200) ? TransactionStatus.Requested.ToString() : TransactionStatus.Queued.ToString();
-            entity.LASTMODDATETIME = DateTime.Now;
-        }
         private bool LongSharesFeatureEnabledForParticipant(int companyId)
         {
             bool enabled = context.EMS_COMPANY_EXTENDED.Where(ce => ce.COMPANYID == companyId && ce.PPT_PRT_SHOWLONGSHARES.ToUpper() == "Y")
