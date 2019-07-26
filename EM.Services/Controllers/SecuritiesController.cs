@@ -550,5 +550,24 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponseMessage(dtos);
             return response;
         }
+
+
+        /// <summary>
+        /// Used by Partner Integration solution- End point for Partner Role only.
+        /// </summary>
+        /// <param name="tickerSymbol"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="500">Errors getting Prior date FMV from ticker symbol.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("priorDateFMV")]
+        [ResponseType(typeof(decimal))]
+        public HttpResponseMessage GetPriorDayFMVByTickerSymbol(string tickerSymbol)
+        {
+            SecurityPriorDateFmv priorDateFmvData = _securitiesRepository.GetPriorDateFMV(tickerSymbol);
+            var response = Request.CreateResponse(HttpStatusCode.OK, priorDateFmvData);
+            return response;
+        }
     }
 }

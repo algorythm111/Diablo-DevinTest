@@ -7201,7 +7201,6 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        #region Participant options, grants, longshares, espp data 
         public int? GetEquityHolderByAccountNumber(string accountNumber, int brokerId)
         {
             DbRawSqlQuery<EquityHolderAccount> equityHolderAccounts = context.Database.SqlQuery<EquityHolderAccount>("SELECT EQUITYHOLDERID,DECRYPT(ACCOUNTNUMBER) AS ACCOUNTNUMBER FROM EMS_PARTICIPANT_ADVISOR WHERE BROKERID = :BROKERID", brokerId);
@@ -7210,6 +7209,16 @@ namespace EM.Entities.Repositories
             return equityHolderId; 
         }
 
-        #endregion
+        public string GetTickerSymbolByEquityHolderId(int equityHolderId)
+        {
+            string tickerSymbol = "";
+            var entity = context.EMS_EQUITYHOLDERS.Where(e => e.EQUITYHOLDERID == equityHolderId).FirstOrDefault();
+
+            if(entity!= null)
+            {
+                tickerSymbol = context.BS__EMS_COMPANIES.Where(c => c.COMPANYID == entity.COMPANYID).FirstOrDefault().TICKERSYMBOL;
+            }
+            return tickerSymbol;
+        }
     }
 }
