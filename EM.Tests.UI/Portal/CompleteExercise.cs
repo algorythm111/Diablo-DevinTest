@@ -706,6 +706,16 @@ namespace EM.Tests.UI.Portal
         [TestCase(44900, AwardType.ISO, AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck)]
         [TestCase(44901, AwardType.NQSO, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.StockSwap)]
         [TestCase(44902, AwardType.ISO, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.StockSwap)]
+        [TestCase(44903, AwardType.NQSO, AwardPaymentMethod.SellAll, TaxPaymentMethod.SellAll, true)]
+        [TestCase(44904, AwardType.ISO, AwardPaymentMethod.SellAll, TaxPaymentMethod.SellAll, true)]
+        [TestCase(44905, AwardType.NQSO, AwardPaymentMethod.SellToCover, TaxPaymentMethod.SellToCover, true)]
+        [TestCase(44906, AwardType.ISO, AwardPaymentMethod.SellToCover, TaxPaymentMethod.SellToCover, true)]
+        [TestCase(44907, AwardType.NQSO, AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount, true)]
+        [TestCase(44908, AwardType.ISO, AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount, true)]
+        [TestCase(44909, AwardType.NQSO, AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, true)]
+        [TestCase(44910, AwardType.ISO, AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, true)]
+        [TestCase(44911, AwardType.NQSO, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.WithholdToCover, true)]
+        [TestCase(44912, AwardType.ISO, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.WithholdToCover, true)]
         [TestCase(0, AwardType.PNQ, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.FromAccount)]
         [TestCase(0, AwardType.PNQ, AwardPaymentMethod.SellAll, TaxPaymentMethod.SellAll)]
         [TestCase(0, AwardType.PNQ, AwardPaymentMethod.CashCheck, TaxPaymentMethod.SellToCover)]
@@ -714,9 +724,10 @@ namespace EM.Tests.UI.Portal
         [TestCase(0, AwardType.SSAR, AwardPaymentMethod.Loan, TaxPaymentMethod.CashCheck)]
         [TestCase(0, AwardType.CSAR, AwardPaymentMethod.FromAccount, TaxPaymentMethod.PayrollWithholding)]
         [TestCase(0, AwardType.CSAR, AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.Loan)]
-        public void ExerciseStatusAfterElectionOnPortal(int tc, AwardType awardType, AwardPaymentMethod awardPaymentMethod, TaxPaymentMethod taxPaymentMethod)
+        public void ExerciseStatusAfterElectionOnPortal(int tc, AwardType awardType, AwardPaymentMethod awardPaymentMethod, TaxPaymentMethod taxPaymentMethod, bool requireApproval = false)
         {
             var expectedExerciseStatus =
+                requireApproval ||
                 awardPaymentMethod == AwardPaymentMethod.SellAll ||
                 awardPaymentMethod == AwardPaymentMethod.SellToCover ||
                 taxPaymentMethod == TaxPaymentMethod.SellToCover
@@ -733,13 +744,19 @@ namespace EM.Tests.UI.Portal
             award.GrantPrice = 1;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
+            if (requireApproval)
+            {
+                award.PlanProvisionOverride.RequireExerciseApproval = true;
+                ApiClient.UpdateAward(award);
+            }
+
             if (awardType == AwardType.PNQ)
             {
                 ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, 100);
                 ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.PerformanceNqVesting, 100);
             }
 
-            CompleteExerciseOnPortal(awardType, awardPaymentMethod, taxPaymentMethod, award.AwardNumber, equityHolderAccount);
+            CompleteExerciseOnPortal(awardType, awardPaymentMethod, taxPaymentMethod, award.AwardNumber, equityHolderAccount, requireApproval);
 
             EquityTransactionsList.Load();
             var transactionDetailsPage = EquityTransactionsList.OpenTransaction(award.AwardNumber);
