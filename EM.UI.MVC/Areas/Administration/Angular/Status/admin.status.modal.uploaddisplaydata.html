@@ -40,7 +40,7 @@
 <div class="modal-footer">
     <div>
         <ul uib-pagination
-            ng-if="ctrl.dataRows.length"
+            ng-if="ctrl.dataRows.length && ctrl.dataRows.length < ctrl.totalRows"
             ng-disabled="ctrl.fetchingData"
             total-items="ctrl.totalRows"
             items-per-page="ctrl.pageSize"
