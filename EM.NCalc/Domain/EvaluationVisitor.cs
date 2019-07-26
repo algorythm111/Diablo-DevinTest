@@ -101,6 +101,18 @@ namespace EM.NCalc.Domain
             double n;
             return double.TryParse(value.ToString(), out n);
         }
+        private static string CheckDate(String date)
+        {
+            try
+            {
+                DateTime dt = DateTime.Parse(date.Replace("'",""));
+                return "DATEVALUE(" + date + ")";
+            }
+            catch
+            {
+                return date;
+            }
+        }
         public override void Visit(BinaryExpression expression)
         {
             // simulate Lazy<Func<>> behavior for late evaluation
@@ -192,7 +204,7 @@ namespace EM.NCalc.Domain
 
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = expression.LeftExpression + " = " + expression.RightExpression;
+                        ExcelNativeFormulaResult = expression.LeftExpression + " = " + CheckDate(expression.RightExpression.ToString());
                     }
                     else
                     {
@@ -210,7 +222,7 @@ namespace EM.NCalc.Domain
 
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = expression.LeftExpression + " > " + expression.RightExpression;
+                        ExcelNativeFormulaResult = expression.LeftExpression + " > " + CheckDate(expression.RightExpression.ToString());
                     }
                     else
                     {
@@ -228,7 +240,7 @@ namespace EM.NCalc.Domain
 
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = expression.LeftExpression + " >= " + expression.RightExpression;
+                        ExcelNativeFormulaResult = expression.LeftExpression + " >= " + CheckDate(expression.RightExpression.ToString());
                     }
                     else
                     {
@@ -246,7 +258,8 @@ namespace EM.NCalc.Domain
 
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = expression.LeftExpression + " < " + expression.RightExpression;
+                        ExcelNativeFormulaResult = expression.LeftExpression + " < " + CheckDate(expression.RightExpression.ToString());
+
                     }
                     else
                     {
@@ -264,7 +277,7 @@ namespace EM.NCalc.Domain
 
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = expression.LeftExpression + " <= " + expression.RightExpression;
+                        ExcelNativeFormulaResult = expression.LeftExpression + " <= " + CheckDate(expression.RightExpression.ToString());
                     }
                     else
                     {
