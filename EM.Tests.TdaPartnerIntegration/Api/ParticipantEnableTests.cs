@@ -14,6 +14,7 @@ using NUnit.Framework;
 using PartnerApi.DTO;
 using EquityHolder = EM.BusinessLogic.Equityholders.EquityHolder;
 using EM.Tests.UI.Model.Portal;
+using EM.Tests.UI.Model.Legacy;
 
 
 namespace EM.Tests.TdaPartnerIntegration.Api
@@ -31,14 +32,15 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             //Check if the Identity Server is running 
             TdaApiClient.IsIdentityServerRunning();
-
-            //Get an access token
-            TdaApiClient.Authorize();
         }
 
         [SetUp]
         public void SetUpEquityHolderPreparation()
         {
+
+            //Get an access token
+            TdaApiClient.Authorize();
+
             //Delete federationId records from the database 
             Db.DeleteFederationIdFromFederationIdMap(federationId);
 
@@ -54,6 +56,10 @@ namespace EM.Tests.TdaPartnerIntegration.Api
             equityHolderEnableBody.AccountActive = true;
             equityHolderEnableBody.AccountNumber = accountNumber;
             equityHolderEnableBody.FederationId = federationId;
+
+            //Verify that the participant is not authorized yet
+            SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
+            new LegacyAuthorizationFailed(Driver).Load();
         }
 
         /// <summary>
@@ -64,11 +70,12 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         public void EnableParticipantRequestAccountActiveTrue_TC43780()
         {
             TdaApiClient.ParticipantEnable(equityHolderEnableBody);
-
+            //Verify that the participant can login through SSO now
             SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
-
-
             new PortalNextDashboard(Driver).Load();
+            var accountExReady = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+
+            Assert.That(accountExReady, Is.True);
         }
 
         /// <summary>
@@ -80,11 +87,201 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolderEnableBody.AccountActive = false;
             TdaApiClient.ParticipantEnable(equityHolderEnableBody);
-
+            //Verify that the participant can login through SSO now
             SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
-
-
             new PortalNextDashboard(Driver).Load();
+            var accountExReady = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+
+            Assert.That(accountExReady, Is.False);
+        }
+
+        /// <summary>
+        /// Add all valid data with accountActive = false, run the API request
+        /// and verify that the account is not Exercise Ready
+        /// Change accountActive = true, run the API request
+        /// and verify that the account is Exercise Ready now
+        /// </summary>
+        [Test]
+        [Priority(2)]
+        public void EnableParticipantRequestAccountActiveFalseThenTrue_TC43780()
+        {
+            equityHolderEnableBody.AccountActive = false;
+            TdaApiClient.ParticipantEnable(equityHolderEnableBody);
+            var accountExReady1 = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+
+            Assert.That(accountExReady1, Is.False);
+
+
+            equityHolderEnableBody.AccountActive = true;
+            TdaApiClient.ParticipantEnable(equityHolderEnableBody);
+            //Verify that the participant can login through SSO now
+            SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
+            new PortalNextDashboard(Driver).Load();
+            var accountExReady2 = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+
+            Assert.That(accountExReady2, Is.True);
+        }
+
+        /// <summary>
+        ///  Add all valid data with the incorrect ticker symbol  and run the API request
+        /// </summary>
+        [Test]
+        [Priority(2)]
+        public void ParticipantEnableWithIncorrectTickerSymbol_TC43781()
+        {
+            equityHolderEnableBody.TickerSymbol = StaticRandom.GetAlphanumericString(2) + Db.FixTickerSymbolFromDatabase(TdaClientCompanyId);
+            var enableParticipant = TdaApiClient.ParticipantEnableWithDifferentStatusCodes(equityHolderEnableBody);
+
+            Assert.That(enableParticipant.StatusCode, Is.EqualTo(403));
+            Assert.That(enableParticipant.ReasonPhrase, Is.EqualTo("Forbidden"));
+
+            //Verify that the participant is not authorized 
+            SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
+            new LegacyAuthorizationFailed(Driver).Load();
+
+            var accountExReady = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+            Assert.That(accountExReady, Is.False);
+        }
+
+        /// <summary>
+        ///  Add all valid data with the incorrect (non-existent) equity holder code  and run the API request
+        /// </summary>
+        [Test]
+        [Priority(2)]
+        public void ParticipantEnableWithIncorrectEquityHolderCode_TC43781()
+        {
+            equityHolderEnableBody.EquityHolderCode = StaticRandom.GetAlphanumericString(5) + equityHolder.EquityHolderCode;
+            var enableParticipant = TdaApiClient.ParticipantEnableWithDifferentStatusCodes(equityHolderEnableBody);
+
+            Assert.That(enableParticipant.StatusCode, Is.EqualTo(404));
+            Assert.That(enableParticipant.ReasonPhrase, Is.EqualTo("Not Found"));
+
+            //Verify that the participant is not authorized 
+            SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
+            new LegacyAuthorizationFailed(Driver).Load();
+
+            var accountExReady = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+            Assert.That(accountExReady, Is.False);
+        }
+
+        /// <summary>
+        ///  Add all valid data with the empty ticker symbol field and run the API request
+        /// </summary>
+        [Test]
+        [Priority(2)]
+        public void ParticipantEnableWithEmptyTickerSymbol_TC43781()
+        {
+            equityHolderEnableBody.TickerSymbol = null;
+            var enableParticipant = TdaApiClient.ParticipantEnableWithDifferentStatusCodes(equityHolderEnableBody);
+
+            Assert.That(enableParticipant.StatusCode, Is.EqualTo(400));
+            Assert.That(enableParticipant.ReasonPhrase, Is.EqualTo("Bad Request"));
+            Assert.That(enableParticipant.Errors["TickerSymbol"],
+                Is.EqualTo(new[] { "The TickerSymbol field is required." }));
+
+
+            //Verify that the participant is not authorized 
+            SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
+            new LegacyAuthorizationFailed(Driver).Load();
+
+            var accountExReady = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+            Assert.That(accountExReady, Is.False);
+        }
+
+        /// <summary>
+        ///  Add all valid data with the empty equity holder field and run the API request
+        /// </summary>
+        [Test]
+        [Priority(2)]
+        public void ParticipantEnableWithEmptyEquityHolderCode_TC43781()
+        {
+            equityHolderEnableBody.EquityHolderCode = null;
+            var enableParticipant = TdaApiClient.ParticipantEnableWithDifferentStatusCodes(equityHolderEnableBody);
+
+            Assert.That(enableParticipant.StatusCode, Is.EqualTo(400));
+            Assert.That(enableParticipant.ReasonPhrase, Is.EqualTo("Bad Request"));
+            Assert.That(enableParticipant.Errors["EquityHolderCode"],
+                Is.EqualTo(new[] { "The EquityHolderCode field is required." }));
+
+
+            //Verify that the participant is not authorized 
+            SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
+            new LegacyAuthorizationFailed(Driver).Load();
+
+            var accountExReady = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+            Assert.That(accountExReady, Is.False);
+        }
+
+        /// <summary>
+        ///  Add all valid data with the empty account number field and run the API request
+        /// </summary>
+        [Test]
+        [Priority(2)]
+        public void ParticipantEnableWithEmptyAccountNumber_TC43781()
+        {
+            equityHolderEnableBody.AccountNumber = null;
+            var enableParticipant = TdaApiClient.ParticipantEnableWithDifferentStatusCodes(equityHolderEnableBody);
+
+            Assert.That(enableParticipant.StatusCode, Is.EqualTo(400));
+            Assert.That(enableParticipant.ReasonPhrase, Is.EqualTo("Bad Request"));
+            Assert.That(enableParticipant.Errors["AccountNumber"],
+                Is.EqualTo(new[] { "The AccountNumber field is required." }));
+
+
+            //Verify that the participant is not authorized 
+            SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
+            new LegacyAuthorizationFailed(Driver).Load();
+
+            var accountExReady = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+            Assert.That(accountExReady, Is.False);
+        }
+
+        /// <summary>
+        ///  Add all valid data with the empty federation Id field and run the API request
+        /// </summary>
+        [Test]
+        [Priority(2)]
+        public void ParticipantEnableWithEmptyFederationId_TC43781()
+        {
+            equityHolderEnableBody.FederationId = null;
+            var enableParticipant = TdaApiClient.ParticipantEnableWithDifferentStatusCodes(equityHolderEnableBody);
+
+            Assert.That(enableParticipant.StatusCode, Is.EqualTo(400));
+            Assert.That(enableParticipant.ReasonPhrase, Is.EqualTo("Bad Request"));
+            Assert.That(enableParticipant.Errors["FederationId"],
+                Is.EqualTo(new[] { "The FederationId field is required." }));
+
+
+            //Verify that the participant is not authorized 
+            SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
+            new LegacyAuthorizationFailed(Driver).Load();
+
+            var accountExReady = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+            Assert.That(accountExReady, Is.False);
+        }
+
+        /// <summary>
+        ///  Add all valid data with the empty accountActive field and run the API request
+        /// </summary>
+        [Test]
+        [Priority(2)]
+        public void ParticipantEnableWithEmptyAccountActive_TC43781()
+        {
+            equityHolderEnableBody.AccountActive = null;
+            var enableParticipant = TdaApiClient.ParticipantEnableWithDifferentStatusCodes(equityHolderEnableBody);
+
+            Assert.That(enableParticipant.StatusCode, Is.EqualTo(400));
+            Assert.That(enableParticipant.ReasonPhrase, Is.EqualTo("Bad Request"));
+            Assert.That(enableParticipant.Errors["AccountActive"],
+                Is.EqualTo(new[] { "The AccountActive field is required." }));
+
+
+            //Verify that the participant is not authorized 
+            SsoHelper.LogInUsingSamlResponse(Driver, EnvironmentManager.Instance.GetInputFile("SamlResponses\\" + samlFileName));
+            new LegacyAuthorizationFailed(Driver).Load();
+
+            var accountExReady = Db.IsParticipantAccountExerciseReady(equityHolder.Id);
+            Assert.That(accountExReady, Is.False);
         }
     }
 }

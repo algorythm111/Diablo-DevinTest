@@ -292,10 +292,17 @@ namespace EM.Tests.TdaPartnerIntegration.Api
                 participantAuthBody);
         }
 
-        public AuthResponse ParticipantEnable(EquityHolderEnable equityHolderEnable)
+        public AuthResponse ParticipantEnable(EquityHolderEnable participantEnableBody)
         {
             string path = "/Partner/Api/Account/ParticipantEnable?api-version=1.0";
-            return MakeApiCall<AuthResponse, EquityHolderEnable>(HttpMethod.Put, path, equityHolderEnable);
+            return MakeApiCall<AuthResponse, EquityHolderEnable>(HttpMethod.Put, path, participantEnableBody);
+        }
+
+        public UnsuccessfulApiResponse ParticipantEnableWithDifferentStatusCodes(EquityHolderEnable participantEnableBody)
+        {
+            string path = "/Partner/Api/Account/ParticipantEnable?api-version=1.0";
+            return MakeApiCallWithDifferentStatusCodes(HttpMethod.Put, path,
+                participantEnableBody);
         }
     }
 }

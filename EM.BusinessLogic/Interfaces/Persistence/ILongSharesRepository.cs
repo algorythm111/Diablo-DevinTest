@@ -15,5 +15,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         RSSalesConfirmationResponse RSSalesConfirmation(int userId, RSSalesConfirmationRequests bo);
         void QueueLotsForProcessing();
         void ProcessQueuedLotTransactions();
+        List<LongSharesLot> GetLongShares(int companyId, int roleId);
+        LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId);
+        List<LongSharesLot> GetLongSharesForEquityHolder(int companyId, int roleId, int equityHolderId);
     }
 }
