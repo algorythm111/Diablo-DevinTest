@@ -4183,73 +4183,7 @@ namespace EM.Entities.Repositories
 
         #endregion Seed Capital
 
-        #region Long Shares
-        public List<LongSharesLot> GetLongShares(int companyId, int roleId)
-        {
-            var longSharesList = new List<LongSharesLot>();
-
-            try
-            {
-                var entities = context.Database.SqlQuery<LongSharesLot>(
-                    @"begin pkg_ems_long_shares.sp_get_long_shares(in_companyid => :COMPANYID, in_roleid => :ROLEID, out_recordset => :RECORDSET); end;",
-                    new object[] {
-                    new OracleParameter("COMPANYID", companyId),
-                    new OracleParameter("ROLEID",    roleId),
-                    new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
-
-                LongSharesLot lsData;
-                var awardTrans = new AwardEnumTranslator();
-                foreach (var entity in entities)
-                {
-                    lsData = new LongSharesLot();
-                    lsData.lotid = entity.lotid;
-                    lsData.lotdate = entity.lotdate;
-                    lsData.numberofshares = entity.numberofshares;
-                    lsData.costbasis = entity.costbasis;
-                    lsData.equityholdercode = entity.equityholdercode;
-                    lsData.name = entity.name;
-                    lsData.securityname = entity.securityname;
-                    lsData.availableshares = entity.availableshares;
-                    lsData.sharessold = entity.sharessold;
-                    lsData.status = entity.status;
-                    lsData.sourceevent = entity.sourceevent;
-                    lsData.sourceid = entity.sourceid;
-                    lsData.granttype = entity.granttype;
-                    if (!string.IsNullOrEmpty(entity.granttype)) {
-                        lsData.granttype = awardTrans.TranslateAwardType(entity.granttype).ToString();
-                    }                    
-                    lsData.grantpricepaymentmethod = entity.grantpricepaymentmethod;
-                    lsData.taxpaymentmethod = entity.taxpaymentmethod;
-                    longSharesList.Add(lsData);
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Error("Unable to get long shares list.", ex);
-            }
-            return longSharesList;
-        }
-        public LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId)
-        {
-            var longSharesLotDetail = new LongSharesLotDetail();
-
-            try
-            {
-                longSharesLotDetail = context.Database.SqlQuery<LongSharesLotDetail>(
-                    @"begin pkg_ems_long_shares.sp_get_long_shares_details(in_companyid => :COMPANYID, in_roleid => :ROLEID, in_lotid => :LOTID, out_recordset => :RECORDSET); end;",
-                    new object[] {
-                    new OracleParameter("COMPANYID", companyId),
-                    new OracleParameter("ROLEID",    roleId),
-                    new OracleParameter("LOTID",     lotId),
-                    new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).FirstOrDefault();
-            }
-            catch (Exception ex)
-            {
-                Log.Error("Unable to get long shares transaction detail.", ex);
-            }
-            return longSharesLotDetail;
-        }
-
+        [Obsolete]
         public List<LongSharesTransaction> GetLongSharesTransactions(int lotId)
         {
             var result =
@@ -4270,6 +4204,5 @@ namespace EM.Entities.Repositories
 
             return !result.Any() ? new List<LongSharesTransaction>() : result;
         }
-        #endregion Long Shares
     }
 }

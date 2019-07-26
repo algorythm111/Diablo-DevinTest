@@ -145,6 +145,8 @@ node_modules
 #Legacy Assembly refs
 AssemblyReferences
 
+EM.Services/EM.Services.XML
+
 #legacy proj user settings
 *.vbproj.user
 *.csproj.user
