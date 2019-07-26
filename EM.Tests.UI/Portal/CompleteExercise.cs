@@ -695,17 +695,23 @@ namespace EM.Tests.UI.Portal
             Assert.That(transactionPage.ExerciseStatusAsEnum, Is.EqualTo(ExerciseStatus.Elected));
         }
 
-        [TestCase(AwardType.NQSO, AwardPaymentMethod.SellAll, TaxPaymentMethod.SellAll)]
-        [TestCase(AwardType.ISO, AwardPaymentMethod.SellToCover, TaxPaymentMethod.SellToCover)]
-        [TestCase(AwardType.NQSO, AwardPaymentMethod.SellToCover, TaxPaymentMethod.CashCheck)]
-        [TestCase(AwardType.NQSO, AwardPaymentMethod.CashCheck, TaxPaymentMethod.SellToCover)]
-        [TestCase(AwardType.SSAR, AwardPaymentMethod.Loan, TaxPaymentMethod.CashCheck)]
-        [TestCase(AwardType.CSAR, AwardPaymentMethod.FromAccount, TaxPaymentMethod.PayrollWithholding)]
-        [TestCase(AwardType.CSAR, AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.Loan)]
-        [TestCase(AwardType.ISO, AwardPaymentMethod.Loan, TaxPaymentMethod.WithholdToCover)]
-        [TestCase(AwardType.ISO, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.StockSwap)]
-        [TestCase(AwardType.NQSO, AwardPaymentMethod.StockSwap, TaxPaymentMethod.PayrollWithholding)]
-        public void ExerciseStatusAfterElectionOnPortal(AwardType awardType, AwardPaymentMethod awardPaymentMethod, TaxPaymentMethod taxPaymentMethod)
+        [TestCase(44893, AwardType.NQSO, AwardPaymentMethod.SellAll, TaxPaymentMethod.SellAll)]
+        [TestCase(44894, AwardType.ISO, AwardPaymentMethod.SellAll, TaxPaymentMethod.SellAll)]
+        [TestCase(44895, AwardType.NQSO, AwardPaymentMethod.SellToCover, TaxPaymentMethod.CashCheck)]
+        [TestCase(44895, AwardType.NQSO, AwardPaymentMethod.CashCheck, TaxPaymentMethod.SellToCover)]
+        [TestCase(44896, AwardType.ISO, AwardPaymentMethod.SellToCover, TaxPaymentMethod.SellToCover)]
+        [TestCase(44897, AwardType.NQSO, AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount)]
+        [TestCase(44898, AwardType.ISO, AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount)]
+        [TestCase(44899, AwardType.NQSO, AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck)]
+        [TestCase(44900, AwardType.ISO, AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck)]
+        [TestCase(44901, AwardType.NQSO, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.StockSwap)]
+        [TestCase(44902, AwardType.ISO, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.StockSwap)]
+        [TestCase(0, AwardType.NQSO, AwardPaymentMethod.StockSwap, TaxPaymentMethod.PayrollWithholding)]
+        [TestCase(0, AwardType.ISO, AwardPaymentMethod.Loan, TaxPaymentMethod.WithholdToCover)]
+        [TestCase(0, AwardType.SSAR, AwardPaymentMethod.Loan, TaxPaymentMethod.CashCheck)]
+        [TestCase(0, AwardType.CSAR, AwardPaymentMethod.FromAccount, TaxPaymentMethod.PayrollWithholding)]
+        [TestCase(0, AwardType.CSAR, AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.Loan)]
+        public void ExerciseStatusAfterElectionOnPortal(int tc, AwardType awardType, AwardPaymentMethod awardPaymentMethod, TaxPaymentMethod taxPaymentMethod)
         {
             var expectedExerciseStatus =
                 awardPaymentMethod == AwardPaymentMethod.SellAll || awardPaymentMethod == AwardPaymentMethod.SellToCover || taxPaymentMethod == TaxPaymentMethod.SellToCover
