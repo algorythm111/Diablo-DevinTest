@@ -8,9 +8,9 @@ namespace EM.BusinessLogic.LongShares
 {
     public class DepositRequest
     {
-        public decimal DepositID { get; set; }
+        public int DepositID { get; set; }
         public string AccountNumber { get; set; }
-        public decimal LotId { get; set; }
+        public int LotId { get; set; }
         public string TickerSymbol { get; set; }
         public decimal NumberOfShares { get; set; }
         public decimal CostBasis { get; set; }

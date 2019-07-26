@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,45 +14,63 @@ namespace EM.BusinessLogic.DomainServices
 {
     public class PartnerAPIClient
     {
-        private Dictionary<string, string> PartnerDictionary { get; set; }
-        private string BaseUrl { get; set; }
-        private string Token { get; set; }
-        public int APIMaxRetryCount { get; set; }
-        public int PartnerId { get; set; }
-        public int PartnerCompanyId { get; set; }
+        private readonly static HttpClient httpClient = new HttpClient();
+        private Dictionary<string, string> _partnerDictionary { get; set; }
+        private string _baseUrl { get; set; }
+        private string _token { get; set; }
+        public int _apiMaxRetryCount { get; set; }
+        public int _partnerId { get; set; }
+        public int _partnerCompanyId { get; set; }
 
-        public PartnerAPIClient(Dictionary<string, string> _partnerDictionary, int partnerId, int partnerCompanyId)
+        public PartnerAPIClient(Dictionary<string, string> partnerDictionary, int partnerId, int partnerCompanyId)
         {
-            PartnerDictionary = _partnerDictionary;
-            PartnerId = partnerId;
-            PartnerCompanyId = partnerCompanyId;
-            BaseUrl = GetPartnerDictionaryKeyValue("LS_BaseURL");
+            _partnerDictionary = partnerDictionary;
+            _partnerId = partnerId;
+            _partnerCompanyId = partnerCompanyId;
+            _baseUrl = GetPartnerDictionaryKeyValue("LS_BaseURL");
             var retryCount = 0;
-            APIMaxRetryCount = (int.TryParse(GetPartnerDictionaryKeyValue("LS_APIMaxRetry"), out retryCount)) ? retryCount : 3;
+            _apiMaxRetryCount = (int.TryParse(GetPartnerDictionaryKeyValue("LS_APIMaxRetry"), out retryCount)) ? retryCount : 3;
         }
 
-        public List<DepositResponse> SendDepositRequest(string jsonRequest, out HttpStatusCode statusCode)
+        public async Task<T> SendDepositRequestAsync<T>(string jsonRequest)
         {
-            RequestToken();
+            await RequestToken();
             var sharesDepositUrl = GetPartnerDictionaryKeyValue("LS_SharesDepositUrl");
-            var depositResponse  = PostData<List<DepositResponse>>(BaseUrl, sharesDepositUrl, Token, jsonRequest, out statusCode);
-            return depositResponse;
+            string url = string.Format("{0}{1}", _baseUrl, sharesDepositUrl);
+            using (HttpRequestMessage msg = new HttpRequestMessage(HttpMethod.Post, url))
+            {
+                msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+                msg.Headers.Accept.Clear();
+                msg.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                msg.Content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
+                using (var response = await httpClient.SendAsync(msg, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+                {
+                    using (Stream responseStream = response.Content.ReadAsStreamAsync().Result)
+                    using (StreamReader sr = new StreamReader(responseStream))
+                    using (JsonReader jr = new JsonTextReader(sr))
+                    {
+                        JsonSerializer serializer = new JsonSerializer();
+                        var deserializedResponse = serializer.Deserialize<T>(jr);
+                        return deserializedResponse;
+                    }
+                }
+            }
         }
 
         private string GetPartnerDictionaryKeyValue(string keyName)
         {
             string keyValue = string.Empty;
 
-            if (PartnerDictionary != null
-            && PartnerDictionary.ContainsKey(keyName)
-            && !string.IsNullOrWhiteSpace(PartnerDictionary[keyName]))
+            if (_partnerDictionary != null
+            &&  _partnerDictionary.ContainsKey(keyName)
+            &&  !string.IsNullOrWhiteSpace(_partnerDictionary[keyName]))
             {
-                keyValue = PartnerDictionary[keyName];
+                keyValue = _partnerDictionary[keyName];
             }
             return keyValue;
         }
 
-        private void RequestToken()
+        private async Task RequestToken()
         {
             string accessToken  = string.Empty;
             string username     = GetPartnerDictionaryKeyValue("LS_RequestTokenUserName");
@@ -61,66 +80,30 @@ namespace EM.BusinessLogic.DomainServices
             string contentType  = GetPartnerDictionaryKeyValue("LS_RequestTokenContentType");
             string tokenKeyName = GetPartnerDictionaryKeyValue("LS_RequestTokenKeyName");
 
-            var authValue = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{password}")));
-            var baseAddress = new Uri(BaseUrl);
-
-            using (HttpClient client = new HttpClient())
+            string url = string.Format("{0}{1}", _baseUrl, tokenUrl);
+            using (HttpRequestMessage msg = new HttpRequestMessage(HttpMethod.Post, url))
             {
-                client.BaseAddress = baseAddress;
-                client.DefaultRequestHeaders.Authorization = authValue;
-                client.DefaultRequestHeaders.Accept.Clear();
-                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                var response = client.PostAsync(tokenUrl, new StringContent(string.Format("grant_type={0}", grantType), Encoding.UTF8, contentType)).Result;
-                if (response.IsSuccessStatusCode)
+                msg.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{password}")));
+                msg.Headers.Accept.Clear();
+                msg.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                msg.Content = new StringContent(string.Format("grant_type={0}", grantType), Encoding.UTF8, contentType);
+                using (var response = await httpClient.SendAsync(msg, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
                 {
-                    var result = response.Content.ReadAsStringAsync();
-                    Dictionary<string, string> jsonResponse = JsonConvert.DeserializeObject<Dictionary<string, string>>(result.Result);
-                    if (jsonResponse != null
-                    && jsonResponse.ContainsKey(tokenKeyName)
-                    && !string.IsNullOrWhiteSpace(jsonResponse[tokenKeyName]))
+                    using (Stream responseStream = response.Content.ReadAsStreamAsync().Result)
+                    using (StreamReader sr = new StreamReader(responseStream))
+                    using (JsonReader jr = new JsonTextReader(sr))
                     {
-                        Token = jsonResponse[tokenKeyName];
+                        JsonSerializer serializer = new JsonSerializer();
+                        var jsonResponse = serializer.Deserialize<Dictionary<string, string>>(jr);
+                        if (jsonResponse != null
+                        &&  jsonResponse.ContainsKey(tokenKeyName)
+                        &&  !string.IsNullOrWhiteSpace(jsonResponse[tokenKeyName]))
+                        {
+                            _token = jsonResponse[tokenKeyName];
+                        }
                     }
                 }
             }
-        }
-
-        private T PostData<T>(string baseUrl, string route, string token, string jsonRequest, out HttpStatusCode statusCode)
-        {
-            var authValue = new AuthenticationHeaderValue("Bearer", token);
-            var baseAddress = new Uri(baseUrl);
-            HttpClient client = new HttpClient();
-            client.BaseAddress = baseAddress;
-            client.DefaultRequestHeaders.Authorization = authValue;
-            client.DefaultRequestHeaders.Accept.Clear();
-            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            var response = client.PostAsync(route, new StringContent(jsonRequest, Encoding.UTF8, "application/json")).Result;
-            var deserialized = ReadResponse<T>(response, out statusCode);
-            return deserialized;
-        }
-
-        private T ReadResponse<T>(HttpResponseMessage response, out HttpStatusCode statusCode)
-        {
-            if (response == null)
-            {
-                throw new ArgumentNullException(nameof(response));
-            }
-            if (response.Content == null)
-            {
-                throw new NullReferenceException($"Object reference not set to an instance of an object (Object Name: {nameof(response.Content)}).");
-            }
-            string result = response.Content.ReadAsStringAsync().Result;
-            if (response.StatusCode != HttpStatusCode.Accepted)
-            {
-            }
-
-            T rehydrated = default(T);
-            if (!string.IsNullOrWhiteSpace(result))
-            {
-                rehydrated = JsonConvert.DeserializeObject<T>(result);
-            }
-            statusCode = response.StatusCode;
-            return rehydrated;
         }
     }
 }

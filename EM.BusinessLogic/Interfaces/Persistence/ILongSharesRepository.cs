@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Awards;
