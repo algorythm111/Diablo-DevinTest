@@ -426,22 +426,22 @@ namespace EM.Entities.Repositories
 
         public void ProcessQueuedLotTransactions()
         {
-            try
-            {
-                var partners = context.EMS_FEATURE_PARTNERS
-                    .Join(context.PARTINT_PARTNERS,
-                        fp => fp.PARTNERID,
-                        pp => pp.PARTNERID,
-                        (fp, pp) => new {
-                            featurecode = fp.EMS_FEATURE.FEATURECODE,
-                            enabled = fp.ENABLED,
-                            partnerId = pp.PARTNERID,
-                            companyId = pp.COMPANYID
-                        })
-                    .Where(fp => fp.featurecode == FeatureCode.LongShares.ToString()
-                            && fp.enabled == "Y")
-                    .ToList();
+            var partners = context.EMS_FEATURE_PARTNERS
+                .Join(context.PARTINT_PARTNERS,
+                    fp => fp.PARTNERID,
+                    pp => pp.PARTNERID,
+                    (fp, pp) => new {
+                        featurecode = fp.EMS_FEATURE.FEATURECODE,
+                        enabled = fp.ENABLED,
+                        partnerId = pp.PARTNERID,
+                        companyId = pp.COMPANYID
+                    })
+                .Where(fp => fp.featurecode == FeatureCode.LongShares.ToString()
+                        && fp.enabled == "Y")
+                .ToList();
 
+            if (partners != null)
+            {
                 partners.ForEach(p =>
                 {
                     try
@@ -462,11 +462,6 @@ namespace EM.Entities.Repositories
                         Log.Error(string.Format("Hangfire: Unable to Process Queued Lot Transactions for partner {0}", p.partnerId), ex);
                     }
                 });
-
-            }
-            catch (Exception ex)
-            {
-                Log.Error("Hangfire: Unable to Process Queued Lot Transactions", ex);
             }
         }
 
