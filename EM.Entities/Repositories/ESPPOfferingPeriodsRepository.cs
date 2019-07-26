@@ -5968,7 +5968,6 @@ namespace EM.Entities.Repositories
                                                         where op.COMPANYID == companyId
                                                               && ee.WITHDRAWDATE == null
                                                               && ee.EQUITYHOLDERID == validEquityHolderId
-                                                              && op.OFFERINGENDDATE >= DateTime.Today
                                                               && op.OFFERINGBEGINDATE <= (from op1 in context.ESPP_OFFERING_PERIODS
                                                                                              join ep1 in context.ESPP_ENROLLMENT_PERIODS
                                                                                                    on op1.OFFERINGPERIODID equals ep1.OFFERINGPERIODID
