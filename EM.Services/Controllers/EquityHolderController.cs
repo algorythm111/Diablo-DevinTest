@@ -1884,12 +1884,12 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="404">Participant record not found</response>
         [HttpGet]
-        [Route("tickerSymbolByEquityHolderId")]
+        [Route("{equityHolderId:int}/tickerSymbolByEquityHolderId")]
         [ResponseType(typeof(string))]
         public HttpResponseMessage GetTickerSymbol(int equityHolderId)
         {
             string tickerSymbol = _equityHolderRepository.GetTickerSymbolByEquityHolderId(equityHolderId);
-            return Request.CreateResponse(equityHolderId);
+            return Request.CreateResponse(tickerSymbol);
         }
 
 

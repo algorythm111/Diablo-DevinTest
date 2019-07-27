@@ -562,11 +562,12 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         [HttpGet]
         [Route("priorDateFMV")]
-        [ResponseType(typeof(decimal))]
+        [ResponseType(typeof(SecurityPriorDateFmvDTO))]
         public HttpResponseMessage GetPriorDayFMVByTickerSymbol(string tickerSymbol)
         {
             SecurityPriorDateFmv priorDateFmvData = _securitiesRepository.GetPriorDateFMV(tickerSymbol);
-            var response = Request.CreateResponse(HttpStatusCode.OK, priorDateFmvData);
+            SecurityPriorDateFmvDTO securityPriorDateFmvDTO = Mapper.Map<SecurityPriorDateFmvDTO>(priorDateFmvData);
+            var response = Request.CreateResponse(HttpStatusCode.OK, securityPriorDateFmvDTO);
             return response;
         }
     }
