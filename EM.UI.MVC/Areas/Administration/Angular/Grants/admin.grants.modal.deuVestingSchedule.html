@@ -138,7 +138,7 @@
             </div>
             <div class="col-sm-3">
                 <div class="form-group">
-                    <input type="number" step="1" id="shares-{{::$index}}" name="shares-{{::$index}}" class="form-control input-sm" ng-model="segment.shares" element-modifier="inputValModifier" required ng-readonly="!segment.isShareEditable"/>
+                    <input type="number" id="shares-{{::$index}}" name="shares-{{::$index}}" class="form-control input-sm" ng-model="segment.shares" step="1" element-modifier="inputValModifier" required ng-readonly="!segment.isShareEditable" ng-change="ctrl.onVestingScheduleSharesChange($index)"/>
                 </div>
             </div>
             <div class="col-sm-3">

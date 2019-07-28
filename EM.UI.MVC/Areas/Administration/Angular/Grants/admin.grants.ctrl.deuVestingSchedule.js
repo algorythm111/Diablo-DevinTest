@@ -90,7 +90,7 @@
 
             segmentShareTotal = +segmentShareTotal.toFixed(vm.precision);
 
-            if (segmentShareTotal !== vm.totalShares) {
+            if (segmentShareTotal > vm.totalShares) {
                 alert.message = "The shares in tranches do not add up to the total shares.";
                 modalAlertService.addNewAlert(alert);
                 return;
@@ -105,8 +105,14 @@
                 .updateDEVestingSegments(divEquivId, convertedDate, vm.deuVestingScheduleDetails.deVestingSegments);
             putPromise.then(function(result) {
                 if (result.successful) {
-                    modalAlertService.clearAlerts();
-                    modalAlertService.createSavedAlert();
+                    $uibModalInstance.close();
+                } else {
+                    if (result.errors && result.errors.length > 0) {
+                        result.errors.forEach(function(err) {
+                            alert = { type: 'danger', message: err };
+                            modalAlertService.addNewAlert(alert);
+                        });
+                    }
                 }
             });
             putPromise.catch(function (err) {
@@ -115,7 +121,6 @@
             });
             putPromise.finally(function() {
                 vm.isLoadingModal = false;
-
             });
 
         }
@@ -123,6 +128,11 @@
         vm.exitModal = function () {
             $uibModalInstance.dismiss();
         }
+
+        vm.onVestingScheduleSharesChange = function(index) {
+            vm.deuVestingScheduleDetails.deVestingSegments[index].shares =
+                +vm.deuVestingScheduleDetails.deVestingSegments[index].shares.toFixed(vm.precision);
+        };
 
     }
 
