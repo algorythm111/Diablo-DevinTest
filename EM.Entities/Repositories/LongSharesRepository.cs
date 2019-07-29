@@ -391,8 +391,8 @@ namespace EM.Entities.Repositories
                 OriginalSharesAquired = (int)x.NUMBEROFSHARES,
                 PurchasePrice = x.COSTBASIS.Value,
                 ShareSource = x.ACQUISITIONSOURCE,
-                SharesSold = (decimal?)OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "Purchase"),
-                SharesAvailable = x.NUMBEROFSHARES - ((decimal?)OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "Purchase")?? (decimal?)OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "Purchase")),
+                SharesSold = (OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "LSSale") != null)? OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "LSSale") : 0,
+                SharesAvailable = x.NUMBEROFSHARES - (OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "LSSale") != null ? OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "LSSale") : 0),
             });
 
             return entities.ToList();

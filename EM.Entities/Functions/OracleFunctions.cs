@@ -36,7 +36,7 @@ namespace EM.Entities.Functions
         /// <param name="in_transactiontype"></param>
         /// <returns></returns>
         [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_GET_TRANSACTION_SHARES")]
-        public static decimal F_WRAP_GET_TRANSACTION_SHARES(decimal in_lotid, string in_transactiontype)
+        public static decimal? F_WRAP_GET_TRANSACTION_SHARES(decimal in_lotid, string in_transactiontype)
         {
             // must be called from EF and not here
             throw new NotSupportedException();
