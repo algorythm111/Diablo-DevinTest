@@ -79,8 +79,30 @@
             
             var activeForm = $scope.deuScheduleForm;
             if (activeForm.$invalid) {
-                alert.message = "There are missing fields required for save. See the fields indicated below.";
-                modalAlertService.addNewAlert(alert);
+                var errorFields = [];
+                for (var error in activeForm.$error) {
+                    if (activeForm.$error.hasOwnProperty(error)) {
+                        activeForm.$error[error].forEach(function (err) {
+                                var field = { errType: error, segment: parseInt(err.$name.split('-')[1]) + 1 };
+                                errorFields.push(field);
+                        });
+                    }
+                }
+                errorFields.sort(function(a, b) {
+                    return a.segment - b.segment;
+                }).forEach(function (errorField) {
+                    var alertError = { type: "danger", message: "" };
+                    switch (errorField.errType) {
+                        case 'inputNumberPrecisionValidationForbiddenValue':
+                            alertError.message = 'The shares field with seg#' + errorField.segment + ' has wrong precision. The maximum precision allowed here is ' + vm.precision + '.';
+                            break;
+                        case 'required':
+                            alertError.message = 'The shares field with seg#' + errorField.segment + ' is required.';
+                            break;
+                    default:
+                    }
+                    modalAlertService.addNewAlert(alertError);
+                });
                 return;
             }
             var segmentShareTotal = 0;
@@ -90,7 +112,7 @@
 
             segmentShareTotal = +segmentShareTotal.toFixed(vm.precision);
 
-            if (segmentShareTotal > vm.totalShares) {
+            if (segmentShareTotal !== vm.totalShares) {
                 alert.message = "The shares in tranches do not add up to the total shares.";
                 modalAlertService.addNewAlert(alert);
                 return;
