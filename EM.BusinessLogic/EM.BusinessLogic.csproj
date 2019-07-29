@@ -249,6 +249,7 @@
     <Compile Include="Dividends\DEUVestingScheduleDetails.cs" />
     <Compile Include="Dividends\DEVestingSegment.cs" />
     <Compile Include="DomainServices\FileTransfer.cs" />
+    <Compile Include="DomainServices\PartnerAPIClient.cs" />
     <Compile Include="DomainServices\Sendgrid.cs" />
     <Compile Include="DomainServices\SendgridSandbox.cs" />
     <Compile Include="Equityholders\EquityHolderAccount.cs" />
@@ -489,6 +490,8 @@
     <Compile Include="Interfaces\Validation\ITaxValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\ITransactionValidationRepository.cs" />
     <Compile Include="LongShares\Deposit.cs" />
+    <Compile Include="LongShares\DepositRequest.cs" />
+    <Compile Include="LongShares\DepositResponse.cs" />
     <Compile Include="LongShares\Enums\ConfirmationError.cs" />
     <Compile Include="LongShares\Enums\LotStatus.cs" />
     <Compile Include="LongShares\Enums\ResultCodes.cs" />
@@ -501,6 +504,7 @@
     <Compile Include="LongShares\RSSalesConfirmationRequests.cs" />
     <Compile Include="LongShares\RSSalesConfirmation.cs" />
     <Compile Include="LongShares\RSSalesConfirmationResponse.cs" />
+    <Compile Include="LongShares\SharesDepositRequests.cs" />
     <Compile Include="LongShares\Transaction.cs" />
     <Compile Include="LongShares\SharesDepositConfirmed.cs" />
     <Compile Include="LongShares\Lot.cs" />
