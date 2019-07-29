@@ -152,6 +152,7 @@
     <Content Include="InputFiles\SamlResponses\TdaSamlsmgEA7NVijG62rexROw80fWTz1reJunR8jHwCTKNpXM=.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="InputFiles\SamlResponses\TdaSaml_Hpgkj5xt5rIJ4NI1t+Pri6WViqhdTHoiyUheZPfJAQA=.xml" />
     <Content Include="Lib\PartnerApi.DTO.dll" />
   </ItemGroup>
   <ItemGroup>
