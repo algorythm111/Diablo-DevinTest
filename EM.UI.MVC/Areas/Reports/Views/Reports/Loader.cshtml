@@ -173,7 +173,7 @@
         </div>
     </div>
 
-    <div id='jqxWidget'>
+    <div id='jqxWidget' onclick="interactiveReport.keepAlive()>
         <div id="grid">
         </div>
     </div>
@@ -436,6 +436,10 @@
             me.reportUserCode;
             me.hashinputvar;
             me.hashnumber;
+            //keepAlive
+            me.lastTimeUpdate;
+            me.waitingTime;
+            me.keepAliveUrl
 
             //save report params
             me.interactiveDataId;
@@ -627,6 +631,22 @@
                         me.addAlert(alert);
                     });
             }
+            function keepAlive() {
+                var currTime = new Date();
+                if (getNextUpdateTime() <= currTime) {
+                    var request = new XMLHttpRequest();
+                    request.open('PUT', me.keepAliveUrl);
+                    request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
+                    request.setRequestHeader("Authorization", "Bearer " + me.token);
+                    request.send();
+                    me.lastTimeUpdate = currTime;
+                    console.log("Updating");
+                }
+
+            }
+            function getNextUpdateTime() {
+                return new Date(me.lastTimeUpdate.getTime() + me.waitingTime)
+            }
 
             me.addAlert = function (alert) {
                 var container = document.getElementById('alertContainer');
@@ -680,6 +700,11 @@
                         me.hashnumber = Math.abs(hashvalue(me.hashinputvar)) + Math.round(Math.random() * 1000);
                         me.reportUserCode = "USER" + String(me.hashnumber);
                         me.reportCategory = "USER DEFINED";
+
+                        //keepAlive
+                        me.lastTimeUpdate = new Date();
+                        me.waitingTime = 15 * 60000;
+                        me.keepAliveUrl = '/EM/api/reports/KeepAlive';
 
                         me.reportSubcategories = subCategories;
                         me.token = token;
@@ -770,6 +795,9 @@
                 },
                 deleteComputedColumn: function (ctrl, def) {
                     deleteComputedColumn(ctrl, def);
+                },
+                keepAlive: function () {
+                    keepAlive();
                 }
 
             };

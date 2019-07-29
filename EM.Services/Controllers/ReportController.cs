@@ -217,6 +217,12 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        [HttpPut]
+        [Route("KeepAlive")]
+        public void KeepAlive()
+        {
+        }
+
         /// <summary>
         /// Updates a report's favorite status
         /// </summary>
