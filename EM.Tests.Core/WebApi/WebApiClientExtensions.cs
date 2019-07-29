@@ -42,7 +42,7 @@ namespace EM.Tests.Core.WebApi
 
         public static DataTable RunStandardReportAsDataTable(this WebApiClient apiClient, ReportFilterGraph reportFilterGraph)
         {
-            return apiClient.RunStandardReportAsDataSet(reportFilterGraph).Tables[reportFilterGraph.ReportCode];
+            return apiClient.RunStandardReportAsDataSet(reportFilterGraph).Tables[0];
         }
 
         public static BatchReportQueueEntry GetBatchJob(this WebApiClient apiClient, Action action,

@@ -23,6 +23,8 @@ using EM.Tests.Core.Enums;
 using EM.Tests.UI.Flows;
 using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
 using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
+using EM.Tests.Core.WebApi;
+using EM.Tests.UI.Model.Components;
 
 namespace EM.Tests.UI.Settings.Plans
 {
@@ -98,6 +100,65 @@ namespace EM.Tests.UI.Settings.Plans
             }
         }
 
+        [Priority(2)]
+        [TestCase(AwardType.ISO)]
+        [TestCase(AwardType.RSA)]
+        [TestCase(AwardType.CPSUM)]
+        public void ValidatingAwardWithInsufficientReserveShares_TC44842(AwardType grantType)
+        {
+            const int reserveShares = 1000;
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.PlanName = GetNextName();
+            plan.ReserveShares = new List<ReserveShares> { new ReserveShares {
+                Shares = reserveShares,
+                AsOfDate = plan.EffectiveDate
+            } };
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var reportFilters = ReportFilterGraphFactory.CreateReportFilterGraph(ReportsEnum.PlanShareReserveHistory.Code())
+                .SetPlanFilter(plan.Id, plan.PlanName);
+            var reportDataSet = ApiClient.RunStandardReportAsDataSet(reportFilters);
+            Assert.That(reportDataSet.Tables.Count, Is.Zero);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            NewGrantParticipant.Reload().Select(equityHolder.EquityHolderCode);
+            var basic = NewGrantParticipant.Next();
+            basic.SelectPlan(plan.PlanName);
+            basic.EnterGrantDate(DiabloHelper.Today());
+            basic.SelectGrantType(grantType);
+            basic.SelectVestingTemplate(TestData.VestingTemplateName.Cliff5Years);
+            basic.EnterSharesGranted(reserveShares + 1);
+            if (grantType.IsOptionGrant())
+                basic.EnterGrantPrice(10);
+            else
+                basic.EnterMarketPrice(10);
+            if (grantType.IsPerformance())
+            {
+                basic.SelectPerformanceTreatmentType(PerformanceTreatmentType.Market);
+                basic.SelectPerformanceAwardType(grantType.GetPerformanceAwardType());
+                basic.EnterMetricName("metric");
+            }
+
+            var confirmPage = basic.Next();
+            Assert.That(confirmPage.Grantees.Single().ErrorMessage, Does.Contain("Insufficient reserve shares"));
+
+            confirmPage.Grantees.Single().EnterSharesGranted(reserveShares);
+            confirmPage.Validate();
+            confirmPage.Create();
+
+            GrantsList.Load();
+            GrantsList.FilterByPlan(plan.PlanName);
+            GrantsList.Grid.SelectRow(0);
+            GrantsList.Actions.ActivateSelectedPendingAndConfirm();
+
+            var reportTable = ApiClient.RunStandardReportAsDataTable(reportFilters);
+            var reportRow = reportTable.FindRow("paramvalue", "<strong>Ending Balance:</strong>");
+            var reserveBalance = reportRow.DecimalField("paramvalue3");
+            Assert.That(reserveBalance, Is.EqualTo(0));
+        }
 
         [Test]
         [Priority(2)]
