@@ -296,7 +296,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         /// </summary>
         [Test]
         [Priority(2)]
-        public void ParticipantEnableMultipleRequestsInParallel_TC()
+        public void ParticipantEnableMultipleRequestsInParallel_TC43780()
         {
             //Create an additional equity holder
             equityHolder2 = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
@@ -326,8 +326,10 @@ namespace EM.Tests.TdaPartnerIntegration.Api
             Assert.That(accountActiveFlag1, Is.EqualTo(equityHolderEnableBody.AccountActive));
             Assert.That(accountActiveFlag2, Is.EqualTo(equityHolderEnableBody2.AccountActive));
 
-            var federationIdFromDatabase1 = Db.FederationIdFromDatabase(CompanyId, equityHolderEnableBody.EquityHolderCode);
-            var federationIdFromDatabase2 = Db.FederationIdFromDatabase(CompanyId, equityHolderEnableBody2.EquityHolderCode);
+            //TDA is being used as the provider for all tests fo now
+            var providerId = 101845;
+            var federationIdFromDatabase1 = Db.FederationIdFromDatabase(CompanyId, equityHolderEnableBody.EquityHolderCode, providerId);
+            var federationIdFromDatabase2 = Db.FederationIdFromDatabase(CompanyId, equityHolderEnableBody2.EquityHolderCode, providerId);
             Assert.That(federationIdFromDatabase1, Is.EqualTo(equityHolderEnableBody.FederationId));
             Assert.That(federationIdFromDatabase2, Is.EqualTo(equityHolderEnableBody2.FederationId));
         }

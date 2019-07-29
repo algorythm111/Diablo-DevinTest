@@ -713,7 +713,7 @@ namespace EM.Tests.Core.Db
         /// <param name="equityHolderCode"></param>
         /// <param name="providerId"></param>
         /// <returns></returns>
-        public static string FederationIdFromDatabase(this DbSetup db, int companyId, string equityHolderCode, int providerId = 101845)
+        public static string FederationIdFromDatabase(this DbSetup db, int companyId, string equityHolderCode, int providerId)
         {
             string federationIdValue = (from fm in db.Database.EMS_SSO_FEDERATIONID_MAP
                                  where fm.TABLENAME == "EMS_EQUITYHOLDER"
