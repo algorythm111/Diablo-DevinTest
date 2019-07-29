@@ -251,6 +251,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
                 return this;
             }
 
+            public Grantee EnterSharesGranted(decimal value)
+            {
+                return EnterSharesGranted(value.ToString());
+            }
+
             public Grantee EnterGrantPrice(string value)
             {
                 grantPrice.Set(value);

@@ -719,5 +719,19 @@ namespace EM.Tests.UI.Settings.Securities
             var alert = NewOptionExercisePage.SaveExerciseExpectingError();
             Assert.That(alert.MessageText, Is.EqualTo("Currently in Black Out"));
         }
+
+        [Test]
+        [Priority(2)]
+        public void BlackoutPeriodGridColumns_TC44339()
+        {
+            var expectedColumns = new[] {
+                SecurityDetailBlackoutPeriods.Column.Name,
+                SecurityDetailBlackoutPeriods.Column.BlackoutBegin,
+                SecurityDetailBlackoutPeriods.Column.BlackoutEnd
+            };
+
+            var blackoutPeriodsPage = new SecurityDetailBlackoutPeriods(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
+            Assert.That(blackoutPeriodsPage.Grid.Headers, Is.EquivalentTo(expectedColumns));
+        }
     }
 }
