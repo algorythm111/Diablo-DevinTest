@@ -242,18 +242,7 @@ namespace EM.Tests.UI.Admin.Grants
             basic.SelectPlan(plan.PlanName);
             basic.EnterGrantDate(DateTime.Today);
             basic.SelectVestingTemplate(TestData.VestingTemplateName.OneMonth);
-            basic.EnterSharesGranted(reservedShares + 1);
-            if (awardType.IsOptionGrant())
-                basic.EnterGrantPrice(1);
-            if (awardType.IsPerformance())
-            {
-                basic.SelectPerformanceTreatmentType(PerformanceTreatmentType.Market);
-                if (awardType.IsBankingModel())
-                    basic.SelectPerformanceCycle(cycleName);
-                else
-                    basic.EnterMetricName("metric");
-                basic.EnterMarketPrice(10);
-            }
+            basic.FillGrantDetails(awardType, reservedShares + 1, 1, cycleName);
 
             var page = basic.Next();
 

@@ -78,21 +78,7 @@ namespace EM.Tests.UI.Settings.Plans
             basic.EnterGrantDate(DiabloHelper.Date(grantDate));
             basic.SelectGrantType(grantType);
             basic.SelectVestingTemplate(TestData.VestingTemplateName.Cliff5Years);
-            basic.EnterSharesGranted(shares);
-            if (grantType.IsOptionGrant())
-                basic.EnterGrantPrice(10);
-            else
-                basic.EnterMarketPrice(10);
-            if (grantType.IsPerformance())
-            {
-                basic.SelectPerformanceTreatmentType(PerformanceTreatmentType.Market);
-                if (grantType != AwardType.PNQ)
-                    basic.SelectPerformanceAwardType(grantType.GetPerformanceAwardType());
-                if (grantType.IsBankingModel())
-                    basic.SelectPerformanceCycle(PerformanceCycleParameter.CycleScheduleName);
-                else
-                    basic.EnterMetricName("metric");
-            }
+            basic.FillGrantDetails(grantType, shares, 10, PerformanceCycleParameter.CycleScheduleName);
 
             foreach (var item in basic.Next().Grantees)
             {
@@ -130,17 +116,7 @@ namespace EM.Tests.UI.Settings.Plans
             basic.EnterGrantDate(DiabloHelper.Today());
             basic.SelectGrantType(grantType);
             basic.SelectVestingTemplate(TestData.VestingTemplateName.Cliff5Years);
-            basic.EnterSharesGranted(reserveShares + 1);
-            if (grantType.IsOptionGrant())
-                basic.EnterGrantPrice(10);
-            else
-                basic.EnterMarketPrice(10);
-            if (grantType.IsPerformance())
-            {
-                basic.SelectPerformanceTreatmentType(PerformanceTreatmentType.Market);
-                basic.SelectPerformanceAwardType(grantType.GetPerformanceAwardType());
-                basic.EnterMetricName("metric");
-            }
+            basic.FillGrantDetails(grantType, reserveShares + 1, 10, PerformanceCycleParameter.CycleScheduleName);
 
             var confirmPage = basic.Next();
             Assert.That(confirmPage.Grantees.Single().ErrorMessage, Does.Contain("Insufficient reserve shares"));
