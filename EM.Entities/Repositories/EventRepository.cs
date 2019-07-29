@@ -2399,6 +2399,14 @@ namespace EM.Entities.Repositories
                             ProcessPerformanceOptionBankingEvent(a, performanceFactor, companyId, userId);
                             break;
                     }
+
+                    // repurchase cancelled shares at banking event for PSS only, the others don't have certificates issued at award date
+                    // this way they get cancelled even if processed at 0%
+                    if (a.CancelledShares > 0 && a.AwardType == "PSS")
+                    {
+                        ProcessPerformanceAndCreateRepurchase(a.Id, a.CancelledShares, a.EndDate, userId, null, null, null);
+                    }
+
                     result.BankingEventsProcessed++;
                     result.RecordsChanged += 1;
                 }
@@ -2688,6 +2696,7 @@ namespace EM.Entities.Repositories
                     if (performanceAwardType == PerformanceAwardType.Multiplier)
                     {
                         ProcessPerformanceAwardBankingEvent(a, performanceEventType, performanceFactor, companyId, userId);
+                        // will also repurchase cancelled shares and WHTC shares
                         ProcessPerformanceEvents(companyId, userId, a.Id, a.VestDate, a.EventTargetShares, performanceFactor, adj, a.DeuEventShares, deuAdj);
                         // override if Other or Vesting Date selected
                         if (processAward.OverrideAcctEffectiveDateType != null)
@@ -2704,6 +2713,7 @@ namespace EM.Entities.Repositories
                             if (tempVestfactor != null)
                             {
                                 var vestFactor = Math.Round((double)tempVestfactor * 100, 2);
+                                // will also repurchase WHTC shares, banking awards process repurchase of cancelled shares at performance banking event
                                 ProcessPerformanceEvents(companyId, userId, a.Id, a.VestDate, sharesVesting, (decimal)vestFactor, a.IncrementalShares, a.DeuEventShares, deuAdj);
                                 // override if Other or Vesting Date selected
                                 if (processAward.OverrideAcctEffectiveDateType != null)
@@ -2711,7 +2721,7 @@ namespace EM.Entities.Repositories
                                     OverrideAccountingEffectiveDate(processAward.OverrideAcctEffectiveDateType.ToInt(), processAward.OverrideAcctEffectiveDate, a, userId, result);
                                 }
 
-                                if (adj < 0)
+                                if (adj < 0 && a.AwardType != AwardType.PSS.ToString())
                                 {
                                     ProcessPerformanceAndCreateRepurchase(a.Id, -1 * adj, a.VestDate, userId, null, null, null);
                                 }
