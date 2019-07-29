@@ -1218,10 +1218,8 @@ namespace EM.Entities.Repositories
         {
             SecurityPriorDateFmv securityPriorDatePrices = null;
             decimal companyId = context.BS__EMS_COMPANIES.Where(c => c.TICKERSYMBOL.ToUpper() == tickerSymbol.ToUpper()).FirstOrDefault().COMPANYID;
-            var securityId = context.BS__EMS_SECURITIES.Where(s => s.COMPANYID == companyId).FirstOrDefault().SECURITYID;
-            //TODO(Dheeraj): This has to be changed to prior date
-            DateTime priorDate = DateTime.Today.Date.AddMonths(-1);
-            var entity = context.BS__EMS_SECURITY_MARKET_PRICES.Where(x => x.PRICEDATE == priorDate && x.SECURITYID == securityId).FirstOrDefault();
+            decimal securityId = context.BS__EMS_SECURITIES.Where(s => s.COMPANYID == companyId).FirstOrDefault().SECURITYID;
+            var entity = context.BS__EMS_SECURITY_MARKET_PRICES.Where(x => x.SECURITYID == securityId).OrderByDescending(x=> x.PRICEDATE).FirstOrDefault();
             if (entity != null)
             {
                 securityPriorDatePrices = new SecurityPriorDateFmv()

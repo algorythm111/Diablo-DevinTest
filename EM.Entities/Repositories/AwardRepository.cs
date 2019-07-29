@@ -8470,7 +8470,6 @@ namespace EM.Entities.Repositories
 
             var entities = context.EMS_RS_AWARDS.Where(g => g.EQUITYHOLDERID == equityHolderId).Select(x => new EquityHolderRSGrant()
             {
-                //TODO(Dheeraj) : should the return types be integers or decimals? nullable, non-nullable? As of dates?
                 AwardNumber = x.AWARDNUMBER,
                 AwardDate = x.AWARDDATE,
                 Type = x.RESTRICTEDSTOCKTYPECODE,
