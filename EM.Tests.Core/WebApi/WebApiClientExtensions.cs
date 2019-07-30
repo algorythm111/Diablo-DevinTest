@@ -253,5 +253,11 @@ namespace EM.Tests.Core.WebApi
             }
             return apiClient.UpdateCompany(company);
         }
+
+        public static List<RestrictedStockEvent> GetRestrictedAwardEventsByAwardId(this WebApiClient apiClient, int id)
+        {
+            var filters = new Dictionary<string, List<string>>() { { "grantId", new List<string> { id.ToString() } } };
+            return apiClient.GetRestrictedAwardEvents(filters);
+        }
     }
 }

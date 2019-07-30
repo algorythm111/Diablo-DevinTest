@@ -1247,8 +1247,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Process Vest with Release
             ApiClient.ProcessRestrictedAwardEvent(TaxEventType.VestWithRelease, award.Id, award.AwardNumber, firstTrancheDate);
-            var filters = new Dictionary<string, List<string>>() { { "grantId", new List<string> { award.Id.ToString() } } };
-            var transaction = ApiClient.GetRestrictedAwardEvents(filters).Single();
+            var transaction = ApiClient.GetRestrictedAwardEventsByAwardId(award.Id).Single();
             Assert.That(transaction.SharesWithheldForTaxes, Is.Positive);
             var expectedSharesOwned =
                 awardType == AwardType.RSU ?
