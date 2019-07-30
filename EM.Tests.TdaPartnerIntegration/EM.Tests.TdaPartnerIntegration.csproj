@@ -127,6 +127,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Api\ApiRequestsWithSpecialConditionsTests.cs" />
     <Compile Include="Api\BaseTdaPartnerIntegrationApi.cs" />
     <Compile Include="Api\Dto\TokenRequestDto.cs" />
     <Compile Include="Api\Dto\TokenResponseDto.cs" />
