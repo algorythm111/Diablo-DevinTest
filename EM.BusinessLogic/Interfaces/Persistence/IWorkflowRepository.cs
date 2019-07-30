@@ -1,8 +1,8 @@
-﻿using EM.BusinessLogic.Interfaces.Results;
+﻿using System;
+using System.Collections.Generic;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Workflow;
-using System;
-using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {

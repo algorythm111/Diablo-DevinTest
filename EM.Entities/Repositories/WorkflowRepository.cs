@@ -19,7 +19,6 @@ using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
