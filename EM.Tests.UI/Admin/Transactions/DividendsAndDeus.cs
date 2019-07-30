@@ -29,6 +29,8 @@ using EM.Tests.Core.Enums;
 using EM.Tests.Core.Extensions;
 using EM.Tests.Core.Factory;
 using Assert = NUnit.Framework.Assert;
+using EM.BusinessLogic.Taxes.Enums;
+using EM.Tests.Core.WebApi;
 
 namespace EM.Tests.UI.Admin.Transactions
 {
@@ -1207,6 +1209,77 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(profilePage.OutstandingSharesAsDecimal, Is.EqualTo((sharesPerTranche + deuSharesPerTranche) * 3));
             Assume.That(profilePage.VestedBalanceAsDecimal, Is.EqualTo((sharesPerTranche + deuSharesPerTranche) * 4),
                 "DE shares are double-counted in Vested Shares calculation");
+        }
+
+        [Priority(2)]
+        [Test]
+        public void CreateDividendAfterWithholdToCover_TC44719()
+        {
+            var sharesGranted = 400;
+            var awardDate = DateTime.Today.AddMonths(-18);
+            var dividendName = GetNextName();
+
+            // Create a security
+            var security = SecurityFactory.CreateSecurity(CompanyId, securityName: GetNextName());
+            security.AddMarketPrices(awardDate.AddMonths(13), 60, 20);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a tax item            
+            var taxItem = TaxItemFactory.CreateTaxItem(TestData.Country.UnitedStates, TestData.State.Maine, GetNextName());
+            taxItem.ApplyTo = TaxAddressApplication.Residence;
+            taxItem.AddRate(DateTime.Today.AddYears(-10), 10);
+            taxItem.Id = TestTemporaryEntities.CreateTaxItemAndSaveTransactions(taxItem);
+
+            // Create a participant the tax item applies to
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.WithAddress(BusinessLogic.Enums.AddressType.Residential, taxItem.Country, taxItem.StateOrProvince);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesGranted;
+            //award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+            var firstTrancheDate = award.VestingSchedules.Single().VestingSegments[0].VestDate;
+
+            // Set tax election for Vest with Release to Withhold to Cover
+            award.SetAwardProcessingDefault(TransactionType.FullRSTax, ElectionMethod.WithholdToCover, AwardPaymentMethod.WithholdToCover, ShareElectionMethod.HoldRemaining);
+            ApiClient.UpdateAward(award);
+
+            // Process Vest with Release
+            ApiClient.ProcessRestrictedAwardEvent(TaxEventType.VestWithRelease, award.Id, award.AwardNumber, firstTrancheDate);
+            var filters = new Dictionary<string, List<string>>() { { "grantId", new List<string> { award.Id.ToString() } } };
+            var transaction = ApiClient.GetRestrictedAwardEvents(filters).Single();
+            Assert.That(transaction.SharesWithheldForTaxes, Is.Positive);
+            var expectedSharesOwned = sharesGranted / 4 - transaction.SharesWithheldForTaxes;
+
+            // Create a dividend
+            NewDividend.Reload();
+            NewDividend.EnterIdentifier(dividendName);
+            NewDividend.EnterRecordDate(firstTrancheDate.AddMonths(1));
+            NewDividend.EnterPaymentIssueDate(firstTrancheDate.AddMonths(1));
+            NewDividend.TypeDividend.Select();
+            NewDividend.EnterDeclarationDate(firstTrancheDate.AddMonths(1));
+            NewDividend.AppliesToSecurity.Select();
+            NewDividend.SelectSecurity(security.SecurityName);
+            NewDividend.PaymentMethodCash.Select();
+            NewDividend.SelectCalculationMethod(CalculationMethod.CashPerShare);
+            NewDividend.EnterCashAmount(0.25m);
+            var dividendPreviewPage = NewDividend.Actions.PreviewDividendDeuCreation();
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1), "Grid.Count");
+            Assert.That(dividendPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(expectedSharesOwned), "Total Shares/Units Held");
+            Assert.That(dividendPreviewPage.Grid.GetColumnOfDecimals(NewDividendPreview.Column.SharesUnitsHeld).Single(), Is.EqualTo(expectedSharesOwned), "Shares/Units Held");
+            dividendPreviewPage.ProcessAll();
+
+            // Chech the number of shares held in the dividend list
+            DividendsAndDeusSummary.Load();
+            DividendsAndDeusSummary.Grid.FilterReset("DIV/DE IDENTIFIER", dividendName);
+            Assert.That(DividendsAndDeusSummary.Grid.GetColumnOfDecimals("UNDERLYING SHARES HELD").Single(), Is.EqualTo(expectedSharesOwned), "UNDERLYING SHARES HELD");
         }
     }
 }
