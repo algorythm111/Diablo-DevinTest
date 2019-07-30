@@ -581,6 +581,7 @@
     <Compile Include="Securities\BlackoutAssignment.cs" />
     <Compile Include="Securities\Enums\DividendsAccrualFrequencyType.cs" />
     <Compile Include="Securities\Enums\DividendsPaidUponType.cs" />
+    <Compile Include="Securities\SecurityPriorDateFmv.cs" />
     <Compile Include="Securities\SeedCapital.cs" />
     <Compile Include="Securities\Enums\AccrualDaysType.cs" />
     <Compile Include="Securities\Enums\InterestCalculationFrequencyType.cs" />

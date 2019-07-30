@@ -8,14 +8,12 @@ namespace EM.DTO.Awards
 {
     public class EquityHolderESPPPurchaseDTO
     {
-        public int PlanNumber { get; set; }
-        public int OfferingPeriodNumber { get; set; }
-        public int PurchasePeriodNumber { get; set; }
-        public int SharesPurchased { get; set; }
-        public decimal PurchasePrice { get; set; }
+        public decimal? PlanNumber { get; set; }
+        public string OfferingPeriodNumber { get; set; }
+        public decimal? PurchasePeriodNumber { get; set; }
+        public decimal? SharesPurchased { get; set; }
+        public decimal? PurchasePrice { get; set; }
         public DateTime PurchaseDate { get; set; }
-        public decimal PurchaseDateFMV { get; set; }
-        public int SharesSold { get; set; }
-        public int SharesAvailableForSale { get; set; }
+        public decimal? PurchaseDateFMV { get; set; }
     }
 }

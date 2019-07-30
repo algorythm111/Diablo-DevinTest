@@ -15,7 +15,5 @@ namespace EM.BusinessLogic.Awards
         public decimal? PurchasePrice { get; set; }
         public DateTime PurchaseDate { get; set; }
         public decimal? PurchaseDateFMV { get; set; }
-        public int SharesSold { get; set; }
-        public int SharesAvailableForSale { get; set; }
     }
 }
