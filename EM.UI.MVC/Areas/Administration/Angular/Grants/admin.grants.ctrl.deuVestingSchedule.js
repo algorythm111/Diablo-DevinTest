@@ -94,7 +94,7 @@
                     var alertError = { type: "danger", message: "" };
                     switch (errorField.errType) {
                         case 'inputNumberPrecisionValidationForbiddenValue':
-                            alertError.message = 'The shares field with seg#' + errorField.segment + ' has wrong precision. The maximum precision allowed here is ' + vm.precision + '.';
+                            alertError.message = 'The shares field with seg#' + errorField.segment + ' has the wrong precision. The maximum precision allowed here is ' + vm.precision + '.';
                             break;
                         case 'required':
                             alertError.message = 'The shares field with seg#' + errorField.segment + ' is required.';
