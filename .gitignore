@@ -148,3 +148,8 @@ AssemblyReferences
 #legacy proj user settings
 *.vbproj.user
 *.csproj.user
+
+# Generated files
+/EM.UI.MVC/Content/primary.css
+/EM.UI.MVC/Content/primary.css.map
+/EM.UI.MVC/Content/primary.min.css
