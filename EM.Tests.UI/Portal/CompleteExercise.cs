@@ -543,8 +543,7 @@ namespace EM.Tests.UI.Portal
             security.SecurityName = GetNextName();
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
@@ -597,8 +596,7 @@ namespace EM.Tests.UI.Portal
             security.SecurityName = GetNextName();
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.AddAllAllowedPaymentAndShareElectionMethods();
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -670,8 +668,7 @@ namespace EM.Tests.UI.Portal
             security.SecurityName = GetNextName();
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());

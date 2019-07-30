@@ -566,8 +566,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Create a plan.
             // Initially, the action for termination is set to "forfeit in 7 days"
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetTerminationConfiguration(awardType, TerminationType.Disability, TerminationAction.Forfeit, TerminationExercisePeriod.Days, 7);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 

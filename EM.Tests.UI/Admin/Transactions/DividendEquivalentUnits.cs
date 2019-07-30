@@ -364,8 +364,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var expectedTotalDeus = sharesGranted * deuAmount / deuFmv;
 
             // Create a plan with "Remaining Schedule" as the DEU vesting method
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetDividendEquivalentConfiguration(AwardType.RSU, DividendEquivalentType.EitherCashOrStock, DividendEquivalentVestingMethod.EntireSchedule);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -446,8 +445,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var deuName = GetNextName();
 
             // Create a plan with "Remaining Schedule" as the DEU vesting method
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetDividendEquivalentConfiguration(AwardType.RSU, DividendEquivalentType.EitherCashOrStock, DividendEquivalentVestingMethod.EntireSchedule);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -520,8 +518,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var newVestingScheduleDate = new DateTime(2017, 7, 31);
 
             // Create a plan with "Remaining Schedule" as the DEU vesting method
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetDividendEquivalentConfiguration(AwardType.RSU, DividendEquivalentType.EitherCashOrStock, DividendEquivalentVestingMethod.RemainingSchedule);
             var deRoundingRule = plan.RoundingRuleDefinitions.Single(d =>
                 d.RoundingCategory == RoundingCategory.ShareCalculation &&

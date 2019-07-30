@@ -431,8 +431,7 @@ namespace EM.Tests.UI.Admin.Transactions
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant
@@ -483,8 +482,7 @@ namespace EM.Tests.UI.Admin.Transactions
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create an award
@@ -552,8 +550,7 @@ namespace EM.Tests.UI.Admin.Transactions
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
             // Create a plan with Sell To Cover as the default tax payment method
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.AddAllTaxPaymentMethods();
             var taxPaymentConfiguration = plan.FindTaxPaymentConfiguration(awardType, transactionType);
             taxPaymentConfiguration.DefaultTaxPaymentMethod = taxPaymentMethod;
@@ -648,8 +645,7 @@ namespace EM.Tests.UI.Admin.Transactions
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant
@@ -965,8 +961,7 @@ namespace EM.Tests.UI.Admin.Transactions
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant

@@ -374,8 +374,7 @@ namespace EM.Tests.UI.Settings.Plans
 
         private StockIncentivePlan CreatePlanAndChangeFmvDefinition(FairMarketValueCategory fairMarketValueCategory, PlanFmvDefinition planFmvDefinition, PriceDay priceDay, ExchangeClosedRule exchangeClosedRule, FMVBasis fmvBasis)
         {
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.AddAllTaxPaymentMethods();
             plan.AddAllAllowedPaymentAndShareElectionMethods();
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
