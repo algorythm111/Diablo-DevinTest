@@ -1283,5 +1283,61 @@ namespace EM.Tests.UI.Admin.Transactions
             DividendsAndDeusSummary.Grid.FilterReset(DividendsAndDeusSummary.Column.DivDeIdentifier, dividendName);
             Assert.That(DividendsAndDeusSummary.Grid.GetColumnOfDecimals(DividendsAndDeusSummary.Column.UnderlyingSharesHeld).Single(), Is.EqualTo(expectedSharesOwned), DividendsAndDeusSummary.Column.UnderlyingSharesHeld);
         }
+
+        // See the Bug 36092: Shares held from option exercises are doubled, and therefore the dividend payout is doubled.
+        [TestCase(DividendEquivalentType.Cash)]
+        [TestCase(DividendEquivalentType.Stock)]
+        public void CreateSecurityDividendAfterExercise(DividendEquivalentType dividendEquivalentType)
+        {
+            var sharesGranted = 400;
+            var sharesToExercise = 82;
+            var awardDate = DateTime.Today.AddMonths(-18);
+            var dividendName = GetNextName();
+
+            // Create a security
+            var security = SecurityFactory.CreateSecurity(CompanyId, securityName: GetNextName());
+            security.AddMarketPrices(awardDate.AddMonths(13), 60, 20);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesGranted;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+            var firstTrancheDate = award.VestingSchedules.Single().VestingSegments[0].VestDate;
+            var dividendDate = firstTrancheDate.AddMonths(1);
+
+            // Process an exercise
+            var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(award);
+            exerciseSubmission.SharesToExercise = sharesToExercise;
+            exerciseSubmission.ExerciseStatus = ExerciseStatus.Settled;
+            exerciseSubmission.ExerciseDate = firstTrancheDate;
+            ApiClient.SubmitNewExercise(exerciseSubmission);
+
+            // Create a dividend
+            NewDividend.Reload();
+            NewDividendPreview dividendPreviewPage;
+            if (dividendEquivalentType == DividendEquivalentType.Stock)
+                dividendPreviewPage = NewDividend.CreateStockDividend(dividendName, dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30, 30);
+            else
+                dividendPreviewPage = NewDividend.CreateCashDividend(dividendName, dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30);
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1), "Grid.Count");
+            Assert.That(dividendPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesToExercise), "Total Shares/Units Held");
+            Assert.That(dividendPreviewPage.Grid.GetColumnOfDecimals(NewDividendPreview.Column.SharesUnitsHeld).Single(), Is.EqualTo(sharesToExercise), "Shares/Units Held");
+            dividendPreviewPage.ProcessAll();
+
+            // Chech the number of shares held in the dividend list
+            DividendsAndDeusSummary.Load();
+            DividendsAndDeusSummary.Grid.FilterReset(DividendsAndDeusSummary.Column.DivDeIdentifier, dividendName);
+            Assert.That(DividendsAndDeusSummary.Grid.GetColumnOfDecimals(DividendsAndDeusSummary.Column.UnderlyingSharesHeld).Single(), Is.EqualTo(sharesToExercise), DividendsAndDeusSummary.Column.UnderlyingSharesHeld);
+        }
     }
 }

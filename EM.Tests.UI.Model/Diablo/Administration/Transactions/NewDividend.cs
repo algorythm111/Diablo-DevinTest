@@ -534,5 +534,25 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 
             return new NewDividendActions(driver).Load().PreviewDividendDeuCreation();
         }
+
+        public NewDividendPreview CreateStockDividend(string identifier, DateTime recordDate, DateTime paymentDate, DateTime declarationDate, string security, decimal rate, decimal fmv, decimal taxableCompFmv)
+        {
+            EnterIdentifier(identifier);
+            EnterRecordDate(recordDate);
+            EnterPaymentIssueDate(paymentDate);
+            TypeDividend.Select();
+            EnterDeclarationDate(declarationDate);
+            AppliesToSecurity.Select();
+            SelectSecurity(security);
+            PaymentMethodStock.Select();
+            EnterTaxableCompFMV(taxableCompFmv);
+            SelectRounding(RoundingRule.Standard54);
+            CalculateMethodRate.Select();
+            EnterCashAmount(rate);
+            CalculationPriceFmvForPurchaseDate.Select();
+            EnterFmvForRecordDate(fmv);
+
+            return new NewDividendActions(driver).Load().PreviewDividendDeuCreation();
+        }
     }
 }
