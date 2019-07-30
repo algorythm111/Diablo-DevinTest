@@ -1205,9 +1205,10 @@ namespace EM.Tests.UI.Admin.Transactions
         }
 
         [Priority(2)]
-        [TestCase(DividendEquivalentType.Cash)]
-        [TestCase(DividendEquivalentType.Stock)]
-        public void CreateDividendAfterWithholdToCover_TC44719(DividendEquivalentType dividendEquivalentType)
+        [TestCase(AwardType.RSU, DividendEquivalentType.Cash)]
+        [TestCase(AwardType.RSU, DividendEquivalentType.Stock)]
+        [TestCase(AwardType.RSA, DividendEquivalentType.Cash)]
+        public void CreateDividendAfterWithholdToCover_TC44719(AwardType awardType, DividendEquivalentType dividendEquivalentType)
         {
             var sharesGranted = 400;
             var awardDate = DateTime.Today.AddMonths(-18);
@@ -1234,9 +1235,9 @@ namespace EM.Tests.UI.Admin.Transactions
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create an award
-            var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
+            var award = (IRestrictedAward)AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, null, awardDate);
             award.AwardNumber = GetNextName();
-            award.SharesGranted = sharesGranted;
+            award.SetSharesGranted(sharesGranted);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
             var firstTrancheDate = award.VestingSchedules.Single().VestingSegments[0].VestDate;
 
@@ -1249,7 +1250,10 @@ namespace EM.Tests.UI.Admin.Transactions
             var filters = new Dictionary<string, List<string>>() { { "grantId", new List<string> { award.Id.ToString() } } };
             var transaction = ApiClient.GetRestrictedAwardEvents(filters).Single();
             Assert.That(transaction.SharesWithheldForTaxes, Is.Positive);
-            var expectedSharesOwned = sharesGranted / 4 - transaction.SharesWithheldForTaxes;
+            var expectedSharesOwned =
+                awardType == AwardType.RSU ?
+                sharesGranted / 4 - transaction.SharesWithheldForTaxes :
+                sharesGranted - transaction.SharesWithheldForTaxes;
 
             // Create a dividend
             NewDividend.Reload();
