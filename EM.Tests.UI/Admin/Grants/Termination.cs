@@ -182,8 +182,7 @@ namespace EM.Tests.UI.Admin.Grants
             var terminationDate = DateTime.Today.AddDays(-5);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Open the termination tab in plan settings and change termination actions for PSU
@@ -304,8 +303,7 @@ namespace EM.Tests.UI.Admin.Grants
             var sharesGranted = 200;
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant
@@ -488,8 +486,7 @@ namespace EM.Tests.UI.Admin.Grants
             var sharesPerTranche = 25;
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Change the termination settings in the plan profile

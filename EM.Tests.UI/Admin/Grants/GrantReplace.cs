@@ -184,8 +184,7 @@ namespace EM.Tests.UI.Admin.Grants
             DateTime newAwardDate = DateTime.Today.AddDays(-3);
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a temporary participant
@@ -251,8 +250,7 @@ namespace EM.Tests.UI.Admin.Grants
             DateTime awardWithVestedSharesDate = DateTime.Today.AddYears(-1).AddMonths(-6);
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a temporary participant
@@ -296,8 +294,7 @@ namespace EM.Tests.UI.Admin.Grants
             int numSharesVested = numSharesGranted / 4;
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a temporary participant
@@ -353,8 +350,7 @@ namespace EM.Tests.UI.Admin.Grants
             AwardType awardType = AwardType.RSU;
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a temporary participant
@@ -452,8 +448,7 @@ namespace EM.Tests.UI.Admin.Grants
             string vestingTemplate = TestData.VestingTemplateName.FourYear25;
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a temporary participant
@@ -520,8 +515,7 @@ namespace EM.Tests.UI.Admin.Grants
             string vestingTemplate = TestData.VestingTemplateName.FourYear25;
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a temporary participant
@@ -660,8 +654,7 @@ namespace EM.Tests.UI.Admin.Grants
             AwardType newAwardType = AwardType.RSA;
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SharePrecision = 3;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 

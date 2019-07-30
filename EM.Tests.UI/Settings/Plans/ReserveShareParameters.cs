@@ -94,8 +94,7 @@ namespace EM.Tests.UI.Settings.Plans
         {
             const int reserveShares = 1000;
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.ReserveShares = new List<ReserveShares> { new ReserveShares {
                 Shares = reserveShares,
                 AsOfDate = plan.EffectiveDate
@@ -170,8 +169,7 @@ namespace EM.Tests.UI.Settings.Plans
             var expectedEndingBalance = initialReserveShares - (returnCancelled ? sharesGranted * multiplier / 100m : sharesGranted);
 
             // Create a temporary plan with a reserve share parameter
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.ReserveShares = new List<ReserveShares> { new ReserveShares {
                 Shares = initialReserveShares,
                 AsOfDate = planDate
@@ -231,8 +229,7 @@ namespace EM.Tests.UI.Settings.Plans
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create a temporary plan with default termination configuration (forfeit in 0 months for every grant type)
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.ReserveShares = new List<ReserveShares> { new ReserveShares {
                 Shares = initialReserveShares,
                 AsOfDate = awardDate.AddYears(-10)
@@ -291,8 +288,7 @@ namespace EM.Tests.UI.Settings.Plans
             DateTime cancellationDate = DateTime.Today.AddDays(-3);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.ReserveShares = new List<ReserveShares> { new ReserveShares {
                 Shares = initialReserveShares,
                 AsOfDate = awardDate.AddYears(-10)
@@ -343,8 +339,7 @@ namespace EM.Tests.UI.Settings.Plans
             var expectedEndingBalance = initialReserveShares - (applyMaxPerfFactor ? sharesGranted * maxPerfFactor / 100m : sharesGranted);
 
             // Create a temporary plan with a reserve share parameter
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.ReserveShares = new List<ReserveShares> { new ReserveShares {
                 Shares = initialReserveShares,
                 AsOfDate = planDate

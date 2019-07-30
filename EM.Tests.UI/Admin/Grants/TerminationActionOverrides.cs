@@ -50,8 +50,7 @@ namespace EM.Tests.UI.Admin.Grants
             };
 
             // Create a plan.
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var terminationConfigurations = plan.TerminationConfigurations.Single(t => t.AwardType == awardType.StripPerformanceAwardType()).TerminationConfigurations;
             foreach (TerminationType terminationType in terminationTypes)
             {
@@ -122,8 +121,7 @@ namespace EM.Tests.UI.Admin.Grants
             var terminationAction = TerminationAction.ProrateWithContinueVest;
 
             // Create a plan.
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Open the Termination tab in plan settings and set termination action

@@ -4,9 +4,9 @@
 
     angular.module('admin.grants').controller('adminGrantsDividendEquivalentsController', controllerFn);
 
-    controllerFn.$inject = ["grantService", "$scope", "$uibModal", "$localStorage"];
+    controllerFn.$inject = ["grantService", "$scope", "$uibModal", "$localStorage", "uiAlertsService"];
 
-    function controllerFn(grantService, $scope, $uibModal, $localStorage) {
+    function controllerFn(grantService, $scope, $uibModal, $localStorage, uiAlertsService) {
 
         var vm = this;
         vm.grantService = grantService;
@@ -49,7 +49,8 @@
         function formatNumber() {
             return 'formatNumberLocale:' + precision;
         }
-       vm.showDEUScheduleModal = function (rowEntity) {
+        vm.showDEUScheduleModal = function (rowEntity) {
+            uiAlertsService.clearAlerts();
             var uibModalInsance = $uibModal.open({
                 templateUrl: "/em/Areas/Administration/Angular/Grants/admin.grants.modal.deuVestingSchedule.html",
                 controller: "adminGrantsDeuVestingScheduleController",
@@ -65,7 +66,8 @@
             });
 
             uibModalInsance.result.then(function () {
-
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createSavedAlert();
             });
         }
 

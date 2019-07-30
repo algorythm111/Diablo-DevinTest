@@ -132,8 +132,7 @@ namespace EM.Tests.UI.Admin.Participants
             var grantDate = DateTime.Now.AddYears(-2).AddDays(-1);
             var securityId = TestData.SecurityId.OptionShares;
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, securityId);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, securityId, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
             var planDetailsTermination = new PlanDetailsTermination(Driver, plan.Id.ToString(), SecuredPage);
 
@@ -190,8 +189,7 @@ namespace EM.Tests.UI.Admin.Participants
         {
             var awardDate = DateTime.SpecifyKind(DateTime.Today.AddYears(-2), DateTimeKind.Unspecified);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetDividendEquivalentConfiguration(AwardType.RSU, DividendEquivalentType.EitherCashOrStock, DividendEquivalentVestingMethod.EntireSchedule);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 

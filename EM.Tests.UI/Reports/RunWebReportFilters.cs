@@ -297,8 +297,7 @@ namespace EM.Tests.UI.Reports
             var fromDate = new DateTime(2017, 9, 1);
             var toDate = new DateTime(2017, 9, 30);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());

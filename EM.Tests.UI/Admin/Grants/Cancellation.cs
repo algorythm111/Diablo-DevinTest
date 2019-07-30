@@ -92,8 +92,7 @@ namespace EM.Tests.UI.Admin.Grants
             var participantDetailsPage = ParticipantsList.Load().FilterById(equityHolder.EquityHolderCode).OpenFirst(ParticipantsList.Column.ParticipantId, equityHolder.EquityHolderCode);
 
             // Create a temporary plan with default termination configuration (forfeit in 0 months for every grant type)
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = FixtureTemporaryEntities.CreatePlan(plan);
 
             // Create an award
@@ -146,8 +145,7 @@ namespace EM.Tests.UI.Admin.Grants
             var participantDetailsPage = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
 
             // Create a temporary plan with default termination configuration (forfeit in 0 months for every grant type)
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             // Create an award
@@ -208,8 +206,7 @@ namespace EM.Tests.UI.Admin.Grants
             var participantDetailsPage = ParticipantsList.Load().FilterById(equityHolder.EquityHolderCode).OpenFirst(ParticipantsList.Column.ParticipantId, equityHolder.EquityHolderCode);
 
             // Create a temporary plan with all option types set to expire in 6 years
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             foreach (PlanProvision provision in plan.PlanProvisions)
             {
                 provision.ExpirationYears = expirationYears;
@@ -268,8 +265,7 @@ namespace EM.Tests.UI.Admin.Grants
             var participantDetailsPage = ParticipantsList.Load().FilterById(equityHolder.EquityHolderCode).OpenFirst(ParticipantsList.Column.ParticipantId, equityHolder.EquityHolderCode);
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             foreach (PlanProvision provision in plan.PlanProvisions)
             {
                 provision.ExpirationYears = expirationYears;
@@ -342,8 +338,7 @@ namespace EM.Tests.UI.Admin.Grants
             var participantDetailsPage = ParticipantsList.Load().FilterById(equityHolder.EquityHolderCode).OpenFirst(ParticipantsList.Column.ParticipantId, equityHolder.EquityHolderCode);
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = FixtureTemporaryEntities.CreatePlan(plan);
 
             // Open the plan details page
@@ -422,8 +417,7 @@ namespace EM.Tests.UI.Admin.Grants
             var participantDetailsPage = ParticipantsList.Load().FilterById(equityHolder.EquityHolderCode).OpenFirst(ParticipantsList.Column.ParticipantId, equityHolder.EquityHolderCode);
 
             // Create a temporary plan with default termination configuration (forfeit in 0 months for every grant type)
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = FixtureTemporaryEntities.CreatePlan(plan);
 
             // Create an award
@@ -515,8 +509,7 @@ namespace EM.Tests.UI.Admin.Grants
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetTerminationConfigurationForAllGrantTypesAndAllReasons(TerminationAction.Forfeit, TerminationExercisePeriod.Months, 1);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -713,8 +706,7 @@ namespace EM.Tests.UI.Admin.Grants
             DateTime expectedExerciseExpirationDate = terminationDate.AddMonths(planForfeitInMonths);
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetTerminationConfiguration(awardType, terminationType, TerminationAction.Forfeit, TerminationExercisePeriod.Months, planForfeitInMonths);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -954,8 +946,7 @@ namespace EM.Tests.UI.Admin.Grants
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create a temporary plan with default termination configuration (forfeit immediately)
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create an award
@@ -1047,8 +1038,7 @@ namespace EM.Tests.UI.Admin.Grants
             DateTime terminationDate = DateTime.Today.AddMonths(-1).AddDays(-10);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetTerminationConfigurationForAllReasons(awardType.StripPerformanceAwardType(), TerminationAction.Forfeit, TerminationExercisePeriod.Days, 1);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 

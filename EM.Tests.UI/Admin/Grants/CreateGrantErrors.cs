@@ -218,8 +218,7 @@ namespace EM.Tests.UI.Admin.Grants
         {
             var reservedShares = 100;
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.ReserveShares = new List<ReserveShares>() { new ReserveShares() { AsOfDate = plan.EffectiveDate, Shares = reservedShares } };
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 

@@ -113,8 +113,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
         {
             var sharesGranted = decimal.Parse(sharesGrantedAsString);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -163,8 +162,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             security.SecurityName = GetNextName();
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
@@ -220,8 +218,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var spoAsOfDate = awardDate.AddMonths(1);
             var spoEndDate = awardDate.AddYears(1).AddMonths(2);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, vestingTemplateOneYear.Id, null, awardDate);
