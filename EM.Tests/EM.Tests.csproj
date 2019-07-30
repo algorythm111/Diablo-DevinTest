@@ -419,6 +419,7 @@
     <Compile Include="MappingTests\ESPPNotificationMapperTests.cs" />
     <Compile Include="MappingTests\SecurityMapperTests.cs" />
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
+    <Compile Include="RepositoryTests\LongSharesRepositoryTests.cs" />
     <Compile Include="RepositoryTests\PartnerItegrationRepositoryTests.cs" />
     <Compile Include="RepositoryTests\FeatureRepositoryTests.cs" />
     <Compile Include="RepositoryTests\SeedCapitalRepositoryTests.cs" />

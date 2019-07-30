@@ -35,15 +35,18 @@ namespace EM.Services.Controllers
         private readonly ITransactionRepository _transactionRepository;
         private readonly ITransactionValidationRepository _transValRepository;
         private readonly IEventRepository _eventRepository;
+        private readonly ILongSharesRepository _longsharesRepository;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
-        public TransactionController(ITransactionRepository transactionRepository, ITransactionValidationRepository transValRepository, IEventRepository eventRepository)
+        public TransactionController(ITransactionRepository transactionRepository, ITransactionValidationRepository transValRepository,
+            IEventRepository eventRepository, ILongSharesRepository longSharesRepository)
         {
             _transactionRepository = transactionRepository;
             _transValRepository = transValRepository;
             _eventRepository = eventRepository;
+            _longsharesRepository = longSharesRepository;
         }
 
         #region Exercise
@@ -1084,7 +1087,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<LongSharesLotDTO>>))]
         public HttpResponseMessage GetLongShares()
         {
-            var longshares = _transactionRepository.GetLongShares(SessionVars.CompanyID, SessionVars.RoleID);
+            var longshares = _longsharesRepository.GetLongShares(SessionVars.CompanyID, SessionVars.RoleID);
             var dtos = Mapper.Map<List<LongSharesLotDTO>>(longshares);
             return Request.CreateResponseMessage(dtos);
         }
@@ -1100,7 +1103,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(LongSharesLotDetailDTO))]
         public HttpResponseMessage GetLongSharesLotDetail(int id)
         {
-            var bos = _transactionRepository.GetLongSharesLotDetail(SessionVars.CompanyID, SessionVars.RoleID, id);
+            var bos = _longsharesRepository.GetLongSharesLotDetail(SessionVars.CompanyID, SessionVars.RoleID, id);
             var dto = Mapper.Map<LongSharesLotDetailDTO>(bos);
             return Request.CreateResponse(dto);
         }

@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using EM.BusinessLogic.Transactions;
+using EM.BusinessLogic.LongShares;
 using EM.DTO.Transactions;
 
 namespace EM.Services.Mappings.ToDTO.Transasctions

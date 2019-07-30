@@ -122,6 +122,8 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<NotificationRepository>(x => x.QueueItemsForProcessing(), "*/15 * * * *");
                     RecurringJob.AddOrUpdate<NotificationRepository>(x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
                     RecurringJob.AddOrUpdate<NotificationRepository>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
+                    RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
+                    RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
                 }
                 catch (Exception e)
                 {

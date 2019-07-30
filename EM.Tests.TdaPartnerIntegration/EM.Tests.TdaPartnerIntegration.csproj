@@ -96,6 +96,7 @@
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />
     <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Drawing" />
     <Reference Include="System.Net" />
     <Reference Include="System.Net.Http, Version=4.1.1.3, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Net.Http.4.3.4\lib\net46\System.Net.Http.dll</HintPath>
@@ -118,6 +119,12 @@
     </Reference>
     <Reference Include="System.Xml" />
     <Reference Include="System.Xml.Linq" />
+    <Reference Include="WebDriver, Version=3.141.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Selenium.WebDriver.3.141.0\lib\net45\WebDriver.dll</HintPath>
+    </Reference>
+    <Reference Include="WebDriver.Support, Version=3.141.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Selenium.Support.3.141.0\lib\net45\WebDriver.Support.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Api\BaseTdaPartnerIntegrationApi.cs" />
@@ -142,6 +149,10 @@
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>
+    <Content Include="InputFiles\SamlResponses\TdaSamlsmgEA7NVijG62rexROw80fWTz1reJunR8jHwCTKNpXM=.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\TdaSaml_Hpgkj5xt5rIJ4NI1t+Pri6WViqhdTHoiyUheZPfJAQA=.xml" />
     <Content Include="Lib\PartnerApi.DTO.dll" />
   </ItemGroup>
   <ItemGroup>
@@ -160,6 +171,10 @@
     <ProjectReference Include="..\EM.Tests.Core\EM.Tests.Core.csproj">
       <Project>{B16364D0-3BCB-448E-8C72-D76A6882A784}</Project>
       <Name>EM.Tests.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.Tests.UI.Model\EM.Tests.UI.Model.csproj">
+      <Project>{4b22ded7-8e67-4833-994d-049124a7bedb}</Project>
+      <Name>EM.Tests.UI.Model</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Tests.UI\EM.Tests.UI.csproj">
       <Project>{A1C9B0ED-F568-42A9-96C1-F983271D67FD}</Project>

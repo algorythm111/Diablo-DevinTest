@@ -678,9 +678,11 @@
     <Compile Include="Integrations\EMS_INTG_VALIDATION_ERRORS.cs" />
     <Compile Include="IOracleContext.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_ERROR_Configuration.cs" />
+    <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_LOG_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_LOT_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_TRANSACTION_Configuration.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_EVENT_ERROR.cs" />
+    <Compile Include="LongShares\EMS_LONG_SHARES_EVENT_LOG.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_LOT.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_TRANSACTION.cs" />
     <Compile Include="Lookups\BS__EMS_STATUS_CODE_LOOKUP.cs" />

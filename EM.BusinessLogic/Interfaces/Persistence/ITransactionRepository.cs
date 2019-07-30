@@ -73,10 +73,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         #endregion Seed Capital
 
-        #region Long Shares
-        List<LongSharesLot> GetLongShares(int companyId, int roleId);
-        LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId);
+        [Obsolete]
         List<LongSharesTransaction> GetLongSharesTransactions(int lotId);
-        #endregion Long Shares
     }
 }

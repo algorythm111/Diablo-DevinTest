@@ -404,12 +404,12 @@ namespace EM.Tests.Core.Db
         public static int TotalTokensFromDatabase(this DbSetup db, string equityHolderCode)
         {
             var tokenValueCount = (from e in db.Database.EMS_EQUITYHOLDERS
-                join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
-                join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
-                join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
-                join v in db.Database.TOKEN_VALIDITY on t.TOKENVALIDITYID equals v.TOKENVALIDITYID
-                where e.EQUITYHOLDERCODE == equityHolderCode
-                select t.TOKENVALUE).Count();
+                                   join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
+                                   join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
+                                   join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
+                                   join v in db.Database.TOKEN_VALIDITY on t.TOKENVALIDITYID equals v.TOKENVALIDITYID
+                                   where e.EQUITYHOLDERCODE == equityHolderCode
+                                   select t.TOKENVALUE).Count();
             return tokenValueCount;
         }
 
@@ -431,12 +431,12 @@ namespace EM.Tests.Core.Db
         public static decimal GetTokenStoreIdFromDatabase(this DbSetup db, string equityHolderCode)
         {
             var tokenStoreId = (from e in db.Database.EMS_EQUITYHOLDERS
-                join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
-                join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
-                join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
-                join v in db.Database.TOKEN_VALIDITY on t.TOKENVALIDITYID equals v.TOKENVALIDITYID
-                where e.EQUITYHOLDERCODE == equityHolderCode
-                select t.TOKENSTOREID).FirstOrDefault();
+                                join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
+                                join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
+                                join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
+                                join v in db.Database.TOKEN_VALIDITY on t.TOKENVALIDITYID equals v.TOKENVALIDITYID
+                                where e.EQUITYHOLDERCODE == equityHolderCode
+                                select t.TOKENSTOREID).FirstOrDefault();
             return tokenStoreId;
         }
 
@@ -444,13 +444,13 @@ namespace EM.Tests.Core.Db
         {
             var tokenStoreId = GetTokenStoreIdFromDatabase(db, equityHolderCode);
             var numberOfAttempts = (from e in db.Database.EMS_EQUITYHOLDERS
-                join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
-                join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
-                join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
-                join v in db.Database.TOKEN_VALIDITY on t.TOKENVALIDITYID equals v.TOKENVALIDITYID
-                where e.EQUITYHOLDERCODE == equityHolderCode
-                      && t.TOKENSTOREID == tokenStoreId
-                select t.ATTEMPTS).FirstOrDefault();
+                                    join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
+                                    join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
+                                    join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
+                                    join v in db.Database.TOKEN_VALIDITY on t.TOKENVALIDITYID equals v.TOKENVALIDITYID
+                                    where e.EQUITYHOLDERCODE == equityHolderCode
+                                          && t.TOKENSTOREID == tokenStoreId
+                                    select t.ATTEMPTS).FirstOrDefault();
             return numberOfAttempts.ToInt();
         }
 
@@ -470,13 +470,13 @@ namespace EM.Tests.Core.Db
         public static string GetTokenValueFromDatabase(this DbSetup db, string tokenValidityCode, string equityHolderCode)
         {
             string tokenValue = (from e in db.Database.EMS_EQUITYHOLDERS
-                              join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
-                              join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
-                              join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
-                              join v in db.Database.TOKEN_VALIDITY on t.TOKENVALIDITYID equals v.TOKENVALIDITYID
-                              where v.TOKENVALIDITYCODE == tokenValidityCode
-                                    && e.EQUITYHOLDERCODE == equityHolderCode
-                              select t.TOKENVALUE).FirstOrDefault();
+                                 join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
+                                 join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
+                                 join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
+                                 join v in db.Database.TOKEN_VALIDITY on t.TOKENVALIDITYID equals v.TOKENVALIDITYID
+                                 where v.TOKENVALIDITYCODE == tokenValidityCode
+                                       && e.EQUITYHOLDERCODE == equityHolderCode
+                                 select t.TOKENVALUE).FirstOrDefault();
             return tokenValue;
         }
 
@@ -555,11 +555,11 @@ namespace EM.Tests.Core.Db
         public static void DeleteOnboardingTokens(this DbSetup db, string equityHolderCode)
         {
             var tokenValues = (from e in db.Database.EMS_EQUITYHOLDERS
-                join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
-                join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
-                join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
-                where e.EQUITYHOLDERCODE == equityHolderCode
-                select t);
+                               join q in db.Database.NOTIFICATION_QUEUE on e.EQUITYHOLDERID equals q.EQUITYHOLDERID
+                               join nt in db.Database.NOTIFICATION_TOKENS on q.QUEUEID equals nt.QUEUEID
+                               join t in db.Database.TOKEN_STORE on nt.TOKENSTOREID equals t.TOKENSTOREID
+                               where e.EQUITYHOLDERCODE == equityHolderCode
+                               select t);
             log.Debug($"Deleting {tokenValues.Count()} items from TOKEN_STORE table where EQUITYHOLDERCODE = {equityHolderCode}");
             db.Database.TOKEN_STORE.RemoveRange(tokenValues);
             db.Database.SaveChanges();
@@ -587,7 +587,7 @@ namespace EM.Tests.Core.Db
             tokenRecord.NOTVALIDBEFORE = futureDate;
             db.Database.SaveChanges();
         }
-        
+
 
         /// <summary>
         /// Updates the token validity id to "Used" for the given equity holder
@@ -634,10 +634,96 @@ namespace EM.Tests.Core.Db
             UpdateTokenValidityId(db, equityHolderCode, 6);
         }
 
+        /// <summary>
+        /// Deletes all records, which are stored in the EMS_SSO_FEDERATIONID_MAP table
+        /// and related to the given federationId
+        /// </summary>
+        public static void DeleteFederationIdFromFederationIdMap(this DbSetup db, string federationId)
+        {
+            var items = db.Database.EMS_SSO_FEDERATIONID_MAP.Where(x => x.FEDERATIONID == federationId);
+            log.Debug($"Deleting {items.Count()} items from EMS_SSO_FEDERATIONID_MAP table where FEDERATIONID = {federationId}");
+            db.Database.EMS_SSO_FEDERATIONID_MAP.RemoveRange(items);
+            db.Database.SaveChanges();
+        }
 
+        /// <summary>
+        /// Provides info if a participant account is active for a FIX exercise 
+        /// </summary>
+        /// <param name="db"></param>
+        /// <param name="equityHolderId"></param>
+        /// <param name="brokerId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="shareElection"></param>
+        /// <param name="grantPriceMethod"></param>
+        /// <param name="taxPaymentMethod"></param>
+        /// <returns></returns>
+        public static bool IsParticipantAccountExerciseReady(this DbSetup db, int equityHolderId, int brokerId = 101845, int roleId = 6, string shareElection = "SA", string grantPriceMethod = "PROCEEDS", string taxPaymentMethod = "")
+        {
+            var p1 = new OracleParameter("equityHolderId", equityHolderId);
+            var p2 = new OracleParameter("brokerId", brokerId);
+            var p3 = new OracleParameter("roleId", roleId);
+            var p4 = new OracleParameter("shareElection", shareElection);
+            var p5 = new OracleParameter("grantPriceMethod", grantPriceMethod);
+            var p6 = new OracleParameter("taxPaymentMethod", taxPaymentMethod);
 
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6 };
 
+            var accountExerciseReadiness = db.Database.Database.SqlQuery<string>(
+                "select pkg_ems_fix_support.ispartacctexerciseready(:equityholderid, :brokerid, :roleid, :shareelection, :grantpricemethod, :taxpaymentmethod) as accountexercisereadiness from dual",
+                parameters).FirstOrDefault();
 
+            if (accountExerciseReadiness == "Y")
+            {
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Returns an account number
+        /// </summary>
+        /// <param name="db"></param>
+        /// <param name="companyId"></param>
+        /// <param name="equityHolderCode"></param>
+        /// <param name="brokerId"></param>
+        /// <returns></returns>
+        public static string GetAccountNumberFromDatabase(this DbSetup db, int companyId, string equityHolderCode, int brokerId = 101845)
+        {
+            var p1 = new OracleParameter("brokerId", brokerId);
+            var p2 = new OracleParameter("companyId", companyId);
+            var p3 = new OracleParameter("equityHolderCode", equityHolderCode);
+
+            var parameters = new object[] { p1, p2, p3 };
+
+            var accountNumber = db.Database.Database.SqlQuery<string>(
+                "select (f_decrypt(pa.accountnumber)) from ems_participant_advisor pa " +
+                "join ems_equityholder e on pa.equityholderid = e.equityholderid " +
+                "where pa.brokerid = :brokerId and e.companyid = :companyId and e.equityholdercode = :equityHolderCode",
+                parameters).FirstOrDefault();
+
+            return accountNumber;
+        }
+
+        /// <summary>
+        /// Returns FederationId by the equity holder code
+        /// It's important to have TABLENAME == "EMS_EQUITYHOLDER" and FIELDNAME == "EQUITYHOLDERCODE"
+        /// </summary>
+        /// <param name="db"></param>
+        /// <param name="companyId"></param>
+        /// <param name="equityHolderCode"></param>
+        /// <param name="providerId"></param>
+        /// <returns></returns>
+        public static string FederationIdFromDatabase(this DbSetup db, int companyId, string equityHolderCode, int providerId = 101845)
+        {
+            string federationIdValue = (from fm in db.Database.EMS_SSO_FEDERATIONID_MAP
+                                 where fm.TABLENAME == "EMS_EQUITYHOLDER"
+                                     && fm.FIELDNAME == "EQUITYHOLDERCODE"
+                                     && fm.FIELDVALUE == equityHolderCode
+                                     && fm.PROVIDERID == providerId
+                                     && fm.COMPANYID == companyId
+                                 select fm.FEDERATIONID).FirstOrDefault();
+            return federationIdValue;
+        }
 
     }
 }
