@@ -9,7 +9,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IWorkflowRepository
     {
         List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount);
-
         ImportData GetUploadLogData(int companyId, int runlogId);
         ISaveResult DeleteUploadLogs(int companyId, int id);
 
