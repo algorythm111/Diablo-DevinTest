@@ -917,7 +917,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Find the dividend on the Summary page
             DividendsAndDeusSummary.Reload();
             DividendsAndDeusSummary.Grid.FilterReset();
-            DividendsAndDeusSummary.Grid.FilterBy("DIV/DE IDENTIFIER", dividend.Identifier);
+            DividendsAndDeusSummary.Grid.FilterBy(DividendsAndDeusSummary.Column.DivDeIdentifier, dividend.Identifier);
             Assert.That(DividendsAndDeusSummary.Grid.Count, Is.EqualTo(1));
 
             // Open the dividend detail page
@@ -1061,7 +1061,7 @@ namespace EM.Tests.UI.Admin.Transactions
             TestTemporaryEntities.QueueDividendEquivalentDeletion(truncatedDividendName);
 
             DividendsAndDeusSummary.Grid.FilterReset();
-            DividendsAndDeusSummary.Grid.FilterBy("DIV/DE IDENTIFIER", truncatedDividendName);
+            DividendsAndDeusSummary.Grid.FilterBy(DividendsAndDeusSummary.Column.DivDeIdentifier, truncatedDividendName);
             Assert.That(DividendsAndDeusSummary.Grid.Count, Is.EqualTo(1));
         }
 
@@ -1277,8 +1277,8 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Chech the number of shares held in the dividend list
             DividendsAndDeusSummary.Load();
-            DividendsAndDeusSummary.Grid.FilterReset("DIV/DE IDENTIFIER", dividendName);
-            Assert.That(DividendsAndDeusSummary.Grid.GetColumnOfDecimals("UNDERLYING SHARES HELD").Single(), Is.EqualTo(expectedSharesOwned), "UNDERLYING SHARES HELD");
+            DividendsAndDeusSummary.Grid.FilterReset(DividendsAndDeusSummary.Column.DivDeIdentifier, dividendName);
+            Assert.That(DividendsAndDeusSummary.Grid.GetColumnOfDecimals(DividendsAndDeusSummary.Column.UnderlyingSharesHeld).Single(), Is.EqualTo(expectedSharesOwned), DividendsAndDeusSummary.Column.UnderlyingSharesHeld);
         }
     }
 }
