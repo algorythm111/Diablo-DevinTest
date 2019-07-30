@@ -1205,8 +1205,9 @@ namespace EM.Tests.UI.Admin.Transactions
         }
 
         [Priority(2)]
-        [Test]
-        public void CreateDividendAfterWithholdToCover_TC44719()
+        [TestCase(DividendEquivalentType.Cash)]
+        [TestCase(DividendEquivalentType.Stock)]
+        public void CreateDividendAfterWithholdToCover_TC44719(DividendEquivalentType dividendEquivalentType)
         {
             var sharesGranted = 400;
             var awardDate = DateTime.Today.AddMonths(-18);
@@ -1236,7 +1237,6 @@ namespace EM.Tests.UI.Admin.Transactions
             var award = AwardFactory.CreateRSU(equityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, awardDate);
             award.AwardNumber = GetNextName();
             award.SharesGranted = sharesGranted;
-            //award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
             var firstTrancheDate = award.VestingSchedules.Single().VestingSegments[0].VestDate;
 
@@ -1260,7 +1260,13 @@ namespace EM.Tests.UI.Admin.Transactions
             NewDividend.EnterDeclarationDate(firstTrancheDate.AddMonths(1));
             NewDividend.AppliesToSecurity.Select();
             NewDividend.SelectSecurity(security.SecurityName);
-            NewDividend.PaymentMethodCash.Select();
+            NewDividend.SelectPaymentMethod(dividendEquivalentType);
+            if (dividendEquivalentType == DividendEquivalentType.Stock)
+            {
+                NewDividend.EnterTaxableCompFMV(20);
+                NewDividend.SelectRounding(RoundingRule.Standard54);
+                NewDividend.CalculationPriceUnderlyingSharesPurchasePrice.Select();
+            }
             NewDividend.SelectCalculationMethod(CalculationMethod.CashPerShare);
             NewDividend.EnterCashAmount(0.25m);
             var dividendPreviewPage = NewDividend.Actions.PreviewDividendDeuCreation();
