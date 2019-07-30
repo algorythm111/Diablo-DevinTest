@@ -10,7 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount);
 
-        ImportData GetUploadLogData(int companyId, int runlogId, int pageNum, int pageSize, out int totalRecords);
         ImportData GetUploadLogData(int companyId, int runlogId);
         ISaveResult DeleteUploadLogs(int companyId, int id);
 

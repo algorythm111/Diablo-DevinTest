@@ -18,14 +18,13 @@
         me.currentPage = 1;
         me.pageSize = 100;
         me.totalRows = 0;
-        me.fetchingData = true;
+        me.currentPageDataRows = [];
 
         var promises = [];
-        var dataPromise = getPage(me.importid, me.currentPage, me.pageSize);
+        var dataPromise = statusGateway.getImporterLogData(importlog.id);
         promises.push(dataPromise);
 
         dataPromise.then(function(result) {
-            me.fetchingData = false;
             me.headings = result.data.headings;
             me.errorColumns = result.data.errorColumns;
             me.dataRows = result.data.dataRows;
@@ -42,6 +41,7 @@
                     me.errorColumn = i;
                 }
             }
+            me.pageChanged();
             me.initialized = true;
         }, function(err) {
             modalAlertService.clearAlerts();
@@ -118,23 +118,11 @@
         };
 
         me.pageChanged = function() {
-            me.spin = true;
-            me.fetchingData = true;
+            var first = (me.currentPage - 1) * me.pageSize;
+            var last = me.currentPage * me.pageSize + 1;
 
-            var dataPromise = getPage(me.importid, me.currentPage, me.pageSize)
-                .then(function(result) {
-                    me.dataRows = result.data.dataRows;
-                    me.fetchingData = false;
-                });
-
-            dataPromise.finally(function() {
-                me.spin = false;
-            });
+            me.currentPageDataRows = me.dataRows.slice(first, last);
         };
-
-        function getPage(importId, pageNum, pageSize) {
-            return statusGateway.getImporterLogData(importId, pageNum, pageSize);
-        }
     }
 
 })();

@@ -80,18 +80,11 @@ namespace EM.Entities.Repositories
                 }).ToList();
         }
 
-        public ImportData GetUploadLogData(int companyId, int runlogId, int pageNum, int pageSize, out int totalRecords)
+        public ImportData GetUploadLogData(int companyId, int runlogId)
         {
             this.CleanupCachedUploadLogData(maxAgeInDays: 1);
 
-            ImportData importData = this.GetCachedUploadLogData(companyId, runlogId).Result;
-
-            totalRecords = importData.DataRows.Count;
-
-            importData.DataRows = importData.DataRows
-                .Skip((pageNum - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
+            ImportData importData = this.GetCachedUploadLogData(companyId, runlogId);
 
             return importData;
         }
@@ -103,18 +96,53 @@ namespace EM.Entities.Repositories
                 WHERE createdDate < (sysdate - interval '{maxAgeInDays}' day)");
         }
 
-        private async Task<ImportData> GetCachedUploadLogData(int companyId, int runlogId)
+        private ImportData GetCachedUploadLogData(int companyId, int runlogId)
         {
             // Check for an existing cached ImportData object
             Importer.IMP_ERRORLOG_CACHE cache = context.IMP_ERRORLOG_CACHE
                 .SingleOrDefault(c => c.RUNLOGID == runlogId);
 
-            ImportData importData = null;
             BinaryFormatter bf = new BinaryFormatter();
 
             if (cache == null)
             {
-                importData = this.GetUploadLogData(companyId, runlogId);
+                return createAndCacheImportData();
+            }
+
+            using (MemoryStream ms = new MemoryStream(cache.ERRORCACHE))
+            {
+                try
+                {
+                    ImportData importData = bf.Deserialize(ms) as ImportData;
+
+                    if (importData.DataRows == null)
+                    {
+                        return recreateImportDataCache();
+                    }
+
+                    return importData;
+                }
+                catch
+                {
+                    // Deserialization issue. Delete the cache and recreate it.
+                    return recreateImportDataCache();
+                }
+            }
+
+            // Local function which deletes the import data cache record and recreates it
+            ImportData recreateImportDataCache()
+            {
+                context.IMP_ERRORLOG_CACHE.Remove(cache);
+                context.SaveChanges();
+
+                return createAndCacheImportData();
+            }
+
+            // Local function which creates import data and caches it in the database
+            ImportData createAndCacheImportData()
+            {
+                ImportData importData = this.CreateUploadLogData(companyId, runlogId);
+
                 using (var ms = new MemoryStream())
                 {
                     bf.Serialize(ms, importData);
@@ -126,32 +154,14 @@ namespace EM.Entities.Repositories
                     };
 
                     context.IMP_ERRORLOG_CACHE.Add(cache);
-                    _ = context.SaveChangesAsync(); // Don't need to wait for this
+                    context.SaveChanges();
                 }
-            }
-            else
-            {
-                using (MemoryStream ms = new MemoryStream(cache.ERRORCACHE))
-                {
-                    try
-                    {
-                        importData = bf.Deserialize(ms) as ImportData;
-                    }
-                    catch
-                    {
-                        // Deserialization issue. Delete the cache and call this method again.
-                        // This will cause the cache to be recreated.
-                        context.IMP_ERRORLOG_CACHE.Remove(cache);
-                        context.SaveChanges();
-                        return await this.GetCachedUploadLogData(companyId, runlogId);
-                    }
-                }
-            }
 
-            return importData;
+                return importData;
+            }
         }
 
-        public ImportData GetUploadLogData(int companyId, int runlogId)
+        private ImportData CreateUploadLogData(int companyId, int runlogId)
         { 
             var results = new ImportData();
 

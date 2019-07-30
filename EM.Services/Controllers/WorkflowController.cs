@@ -59,16 +59,17 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("importlogdata/{id}")]
         [ResponseType(typeof(MetaData<ImportDataDTO>))]
-        public HttpResponseMessage GetImportLogData(int id, int pageNum, int pageSize)
+        public HttpResponseMessage GetImportLogData(int id)
         {
-            ImportData data = _workflowRepository.GetUploadLogData(SessionVars.CompanyID, id, pageNum, pageSize, out int totalRecords);
+            ImportData data = _workflowRepository.GetUploadLogData(SessionVars.CompanyID, id);
             ImportDataDTO dto = Mapper.Map<ImportDataDTO>(data);
+            int totalRecords = data.DataRows?.Count ?? 0;
 
             HttpResponseMessage response = Request.CreateResponseMessage(
                 data: dto,
                 totalRecords: totalRecords,
-                page: pageNum,
-                pageSize: pageSize);
+                page: 1,
+                pageSize: totalRecords);
 
             return response;
         }

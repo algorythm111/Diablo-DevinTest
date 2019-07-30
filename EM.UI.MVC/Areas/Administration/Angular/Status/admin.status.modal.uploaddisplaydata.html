@@ -15,7 +15,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr ng-repeat="row in ctrl.dataRows track by $index">
+                    <tr ng-repeat="row in ctrl.currentPageDataRows track by $index">
                         <td ng-class="{ 'certent-color': row.errors.length }" ng-repeat="value in row.values track by $index">{{value}}</td>
                         <td ng-if="row.errors.length == 0" ng-repeat="col in ctrl.errorColumns track by $index"></td>
                         <td ng-if="row.errors.length == 1" ng-class="{ 'certent-color': row.errors.length }" ng-repeat="col in ctrl.errorColumns track by $index">{{row.errors[0][$index]}}</td>
@@ -37,20 +37,18 @@
         </div>
     </treasure-overlay-spinner>
 </div>
-<div class="modal-footer">
-    <div>
-        <ul uib-pagination
-            ng-if="ctrl.dataRows.length && ctrl.dataRows.length < ctrl.totalRows"
-            ng-disabled="ctrl.fetchingData"
-            total-items="ctrl.totalRows"
-            items-per-page="ctrl.pageSize"
-            max-size="10"
-            force-ellipses="true"
-            ng-model="ctrl.currentPage"
-            ng-change="ctrl.pageChanged()"></ul>
-    </div>
-    <button type="button" class="btn btn-primary" ng-show="ctrl.dataRows.length" ng-csv="ctrl.getExportData()" filename="data.csv" csv-header="ctrl.getExportHeader()">Export</button>
-    <button class="btn pull-right" type="button" ng-click="ctrl.ok()">
+<div id="uploadDataModalFooter" class="modal-footer">
+    <ul uib-pagination
+        total-items="ctrl.totalRows"
+        items-per-page="ctrl.pageSize"
+        max-size="5"
+        force-ellipses="true"
+        rotate="true"
+        boundary-link-numbers="true"
+        ng-model="ctrl.currentPage"
+        ng-change="ctrl.pageChanged()"></ul>
+    <button id="btnExport" class="btn btn-primary" type="button" ng-show="ctrl.dataRows.length" ng-csv="ctrl.getExportData()" filename="data.csv" csv-header="ctrl.getExportHeader()">Export</button>
+    <button id="btnClose" class="btn" type="button" ng-click="ctrl.ok()">
         Close
     </button>
 </div>
