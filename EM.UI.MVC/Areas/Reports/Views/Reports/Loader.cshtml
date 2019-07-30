@@ -634,13 +634,39 @@
             function keepAlive() {
                 var currTime = new Date();
                 if (getNextUpdateTime() <= currTime) {
-                    var request = new XMLHttpRequest();
-                    request.open('PUT', me.keepAliveUrl);
-                    request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
-                    request.setRequestHeader("Authorization", "Bearer " + me.token);
-                    request.send();
-                    me.lastTimeUpdate = currTime;
-                    console.log("Updating");
+                    var promise = new Promise(function (resolve, reject) {
+
+                        var request = new XMLHttpRequest();
+                        request.open('PUT', me.keepAliveUrl);
+                        request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
+                        request.setRequestHeader("Authorization", "Bearer " + me.token);
+
+                        request.onload = function () {
+                            if (request.status === 204) {
+                                me.lastTimeUpdate = currTime;
+                                resolve(request.response);
+                            }
+                            else {
+                                reject(request.response);
+
+                            }
+                        };
+                        request.onerror = function () {
+                            reject(request.response);//"Request failed"
+                        };
+                        request.send();
+                    });
+                    promise.then(
+                        function (data) {
+                            console.log("Session time is updated");
+                        })
+                        .catch(
+                            function (error) {
+                                me.clearAlerts();
+                                alert.type = "danger";
+                                alert.message = "Session timeout";
+                                me.addAlert(alert);
+                            });
                 }
 
             }
@@ -703,7 +729,7 @@
 
                         //keepAlive
                         me.lastTimeUpdate = new Date();
-                        me.waitingTime = 15 * 60000;
+                        me.waitingTime = 1 * 60000;
                         me.keepAliveUrl = '/EM/api/reports/KeepAlive';
 
                         me.reportSubcategories = subCategories;
