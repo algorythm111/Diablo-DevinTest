@@ -7211,13 +7211,11 @@ namespace EM.Entities.Repositories
 
         public string GetTickerSymbolByEquityHolderId(int equityHolderId)
         {
-            string tickerSymbol = "";
-            var entity = context.EMS_EQUITYHOLDERS.Where(e => e.EQUITYHOLDERID == equityHolderId).FirstOrDefault();
+            string tickerSymbol = (from equityHolder in context.EMS_EQUITYHOLDERS
+                                  join company in context.BS__EMS_COMPANIES on equityHolder.COMPANYID equals company.COMPANYID
+                                  where equityHolder.EQUITYHOLDERID == equityHolderId
+                                  select company.TICKERSYMBOL).FirstOrDefault();
 
-            if(entity!= null)
-            {
-                tickerSymbol = context.BS__EMS_COMPANIES.Where(c => c.COMPANYID == entity.COMPANYID).FirstOrDefault().TICKERSYMBOL;
-            }
             return tickerSymbol;
         }
     }
