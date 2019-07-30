@@ -654,8 +654,7 @@ namespace EM.Tests.UI.Admin.Grants
         [Priority(2)]
         public void CreateAwardWithPerformanceTreatment_TC23718(AwardType awardType, PerformanceTreatmentType performanceTreatment)
         {
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var cycle = PerformanceCycleFactory.PerformanceCycle(plan.Id, plan.PlanName);
@@ -695,8 +694,7 @@ namespace EM.Tests.UI.Admin.Grants
             var prefix = StaticRandom.GetString().Substring(0, 5);
             var suffix = StaticRandom.GetString().Substring(0, 5);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             if (awardType == AwardType.PNQ)
@@ -738,8 +736,7 @@ namespace EM.Tests.UI.Admin.Grants
             security.AddMarketPrices(awardDate.AddDays(15), 30, marketPrice);
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -771,8 +768,7 @@ namespace EM.Tests.UI.Admin.Grants
             security.AddMarketPrices(awardDate.AddDays(15), 30, marketPriceAtGrant);
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -905,12 +901,10 @@ namespace EM.Tests.UI.Admin.Grants
             security2.AddMarketPrices(awardDate.AddDays(15), 30, marketPrice2);
             security2.Id = TestTemporaryEntities.CreateSecurity(security2);
 
-            var plan1 = PlanFactory.CreateStockIncentivePlan(CompanyId, security1.Id);
-            plan1.PlanName = GetNextName();
+            var plan1 = PlanFactory.CreateStockIncentivePlan(CompanyId, security1.Id, GetNextName());
             plan1.Id = TestTemporaryEntities.CreatePlan(plan1);
 
-            var plan2 = PlanFactory.CreateStockIncentivePlan(CompanyId, security2.Id);
-            plan2.PlanName = GetNextName();
+            var plan2 = PlanFactory.CreateStockIncentivePlan(CompanyId, security2.Id, GetNextName());
             plan2.Id = TestTemporaryEntities.CreatePlan(plan2);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -950,8 +944,7 @@ namespace EM.Tests.UI.Admin.Grants
             security.AddMarketPrices(awardDate2.AddDays(15), 30, marketPrice2);
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);

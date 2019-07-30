@@ -249,8 +249,7 @@ namespace EM.Tests.UI.Settings.Utilities
             security.AddMarketPrices(vestingDate.AddDays(15), 30, marketPrice2);
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var taxItem = TaxItemFactory.CreateTaxItem(TestData.Country.UnitedStates, TestData.State.California, GetNextName());
@@ -303,8 +302,7 @@ namespace EM.Tests.UI.Settings.Utilities
             security.AddMarketPrices(vestingDate.AddDays(15), 30, marketPrice2);
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var taxItems = new List<TaxItem>();

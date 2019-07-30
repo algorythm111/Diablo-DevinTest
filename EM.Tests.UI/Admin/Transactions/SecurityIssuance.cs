@@ -135,8 +135,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var sharesToRepurchase = partial ? 45 : sharesGranted;
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, Security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, Security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant
@@ -994,8 +993,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var sharesGranted = 280;
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, Security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, Security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant located in California (to ensure there will be taxes)
@@ -1055,8 +1053,7 @@ namespace EM.Tests.UI.Admin.Transactions
         public void ChangingNumberOfSharesWithheldForTaxes_TC31869()
         {
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, Security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, Security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant located in California (to ensure there will be taxes)

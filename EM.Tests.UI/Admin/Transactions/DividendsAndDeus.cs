@@ -1,4 +1,4 @@
-﻿using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Dividends.Enums;
@@ -683,8 +683,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var terminationType = TerminationType.Voluntary;
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
             deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.SetTerminationConfiguration(awardType, terminationType, TerminationAction.Forfeit);
@@ -759,8 +758,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var deuDate = DateTime.Today.AddDays(-5);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
             deConfiguration.DividendEquivalentType = DividendEquivalentType.Stock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
@@ -820,8 +818,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var deuDate = DateTime.Today.AddDays(-5);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             foreach (DividendEquivalentConfiguration deConfiguration in plan.DividendEquivalentConfigurations)
                 deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
@@ -944,8 +941,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var sharesGranted = 1000;
             var expectedUnitsHeld = "250";
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.DividendEquivalentConfigurations.Single(x => x.AwardType == AwardType.RSU).DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -995,8 +991,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var expectedUnvestedShares = sharesGranted * 3 / 4; // 1 of 4 tranches will be vested on the payment date
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
             deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
@@ -1038,8 +1033,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var overlyLongDividendName = GetNextName();
             overlyLongDividendName += new string('a', characterLimit + 1 - overlyLongDividendName.Length);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             foreach (var deConfiguration in plan.DividendEquivalentConfigurations)
                 deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
@@ -1165,8 +1159,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var awardDate = DateTime.Today.AddMonths(-15);
             var deuDate = awardDate.AddMonths(1);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == AwardType.RSU);
             deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);

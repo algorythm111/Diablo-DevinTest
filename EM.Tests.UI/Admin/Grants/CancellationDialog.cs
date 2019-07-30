@@ -227,8 +227,7 @@ namespace EM.Tests.UI.Admin.Grants
             int numSharesVestedAtCancellation = numSharesGranted * 3 / 4;
             int numSharesToCancel = numSharesGranted - numSharesExercised;
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.FourYear25, null, date);
@@ -294,8 +293,7 @@ namespace EM.Tests.UI.Admin.Grants
             int numSharesVestedAtCancellation = numSharesGranted * 3 / 4;
             int numSharesToCancel = numSharesGranted - numSharesExercised;
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.FourYear25, null, date);
@@ -430,8 +428,7 @@ namespace EM.Tests.UI.Admin.Grants
             int numSharesGranted = 160;
             var date = DateTime.Today.AddMonths(-3);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle, date);
@@ -458,8 +455,7 @@ namespace EM.Tests.UI.Admin.Grants
             int numSharesToCancel = 20;
             var date = DateTime.Today.AddMonths(-5);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle, date);
@@ -496,8 +492,7 @@ namespace EM.Tests.UI.Admin.Grants
             var expectedPerformanceSharesIncremental = Math.Max(0, expectedSharesEarned - numSharesRemainingAfterCancellation);
             var date = DateTime.Today.AddMonths(-1);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle, date);
@@ -1480,8 +1475,7 @@ namespace EM.Tests.UI.Admin.Grants
             var cancellationDate = DateTime.Today.AddMonths(-2);
             var deuDate = awardDate.AddMonths(1);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == AwardType.RSU);
             deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
@@ -1588,8 +1582,7 @@ namespace EM.Tests.UI.Admin.Grants
             var cancellationDate = DateTime.Today.AddMonths(-2);
             var deuDates = new[] { awardDate.AddMonths(2), awardDate.AddMonths(4), awardDate.AddMonths(6) };
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == AwardType.RSU);
             deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
@@ -1913,8 +1906,7 @@ namespace EM.Tests.UI.Admin.Grants
             security.AddMarketPrices(DateTime.Today.AddDays(15), 30, marketPrice);
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -1942,8 +1934,7 @@ namespace EM.Tests.UI.Admin.Grants
             security.AddMarketPrices(DateTime.Today.AddDays(15), 30, marketPrice);
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
