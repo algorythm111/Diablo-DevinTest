@@ -494,6 +494,11 @@ namespace EM.Entities.Repositories
             }
             return new List<LongSharesLot>();
         }
+        public LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId)
+        {
+            var longShareDetail = GetLongSharesLotDetail(companyId, roleId, lotId);
+            return longShareDetail;
+        }
         public LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId)
         {
             var longSharesLotDetail = new LongSharesLotDetail();
