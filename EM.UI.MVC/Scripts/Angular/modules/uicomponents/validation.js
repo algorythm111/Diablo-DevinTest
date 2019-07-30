@@ -152,17 +152,17 @@ angular.module('uic').factory('inputValModifier', [
     }
 ]);
 
-angular.module('uic')
-    .run([
+angular.module('uic').run([
         'validator',
         'inputValModifier',
-        //'labelValModifier',
         function (validator, inputValModifier) {
-        	validator.registerDomModifier(inputValModifier.key, inputValModifier);
-
-            //defaultErrorMessageResolver.getErrorMessages().then(function(errorMessages) {
-            //    errorMessages['mustcontainword'] = 'Please enter the word "{0}"';
-            //    errorMessages['nameRequired'] = 'Please enter your name :-)';
-            //});
+            validator.registerDomModifier(inputValModifier.key, inputValModifier);
+        }
+    ])
+    .run([
+        'defaultErrorMessageResolver', function(defaultErrorMessageResolver) {
+            defaultErrorMessageResolver.getErrorMessages().then(function(errorMessages) {
+                errorMessages['inputNumberPrecisionValidationForbiddenValue'] = 'This field has an invalid precision';
+            });
         }
     ]);
