@@ -1089,6 +1089,73 @@ namespace EM.Entities.Repositories
             })
             .ToList();
         }
+
+        private LongSharesLotDetail GetLotDetailsRaw(int companyId, int roleId, int equityHolderId, int lotId)
+        {
+            const string sql =
+                @"select lsl.lotid,
+                    lsl.lotdate,
+                    lsl.costbasis,
+                    lsl.numberofshares,
+                    e.equityholdercode,
+                    f_ems_equityholder_name(e.equityholderid, 'H', :companyid, :roleid) name,
+                    s.securityname,
+                    (select f_decrypt(pa.accountnumber)
+                       from ems_participant_advisor pa
+                      inner join bs__ems_company c
+                         on c.companydedicatedfixbroker = pa.brokerid
+                      where c.companyid = :companyid
+                        and pa.equityholderid = e.equityholderid
+                        and rownum = 1) as tdaaccount,
+                    lsl.numberofshares as originalshares,
+                    nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferIntoPartnerAccount'), 0) transferInPartner,
+                    nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferOutOfPartnerAccount'), 0) transferOutPartner,
+                    lsl.status,
+                    lsl.acquisitionsource as sourceevent,
+                    case when lsl.acquisitionsource = 'ESPP'           then (select 'OP'||op.offeringperiodnum||'PP'||pp.purchaseperiodnum
+                                                                               from espp_employee_transaction et
+                                                                              inner join espp_purchase_period pp on pp.purchaseperiodid = et.purchaseperiodid
+                                                                              inner join espp_offering_period op on op.offeringperiodid = pp.offeringperiodid
+                                                                              where et.employeetransactionid = lsl.employeetransactionid)
+                         when lsl.acquisitionsource = 'OptionExercise' then (select og.grantnumber
+                                                                               from bs__ems_stock_option_exercise soe
+                                                                              inner join bs__ems_option_grant og on og.grantid = soe.grantid
+                                                                              where soe.exerciseid = lsl.exerciseid)
+                         when lsl.acquisitionsource = 'RSRelease'      then (select r.awardnumber
+                                                                               from ems_rs_taxable_event rte
+                                                                              inner join ems_rs_award r on r.rsawardid = rte.rsawardid
+                                                                              where rte.rstaxableeventid = lsl.rstaxableeventid)
+                         else null
+                     end as sourceid,
+                    null as lotstatus,
+                    null as salerestrictiontype,
+                    null as salerestrictiondate
+               from ems_long_shares_lot lsl
+              inner join ems_equityholder e
+                 on e.equityholderid = lsl.equityholderid
+              inner join bs__ems_securities s
+                 on s.securityid = lsl.securityid
+              where lsl.lotid = :lotId
+                and lsl.equityholderid = :equityholderid";
+
+            var companyIdParam = new OracleParameter(":companyid", companyId);
+            var roleidParam = new OracleParameter(":roleid", roleId);
+            var eqHolderIdParam = new OracleParameter(":equityholderid", equityHolderId);
+            var lotIdParam = new OracleParameter(":lotId", lotId);
+            var qryParams = new object[] { companyIdParam, roleidParam, companyIdParam, lotIdParam, eqHolderIdParam };
+
+            var entities = context.Database.SqlQuery<LongSharesLotDetail>(sql, qryParams).ToList();
+
+            var awardTrans = new AwardEnumTranslator();
+            return entities.Select(e =>
+            {
+                e.sharessold = this.CalculateSharesSoldOrTransfered(e.sharessold, e.transferOutPartner);
+                e.availableshares = this.CalculateSharesAvailableForSale(e.numberofshares, e.transferInPartner, e.sharessold, e.transferOutPartner);
+
+                return e;
+            })
+            .FirstOrDefault();
+        }
         #endregion
     }
 }

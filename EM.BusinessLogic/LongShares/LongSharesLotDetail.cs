@@ -24,5 +24,8 @@ namespace EM.BusinessLogic.LongShares
         public string lotstatus { get; set; }
         public string salerestrictiontype { get; set; }
         public DateTime? salerestrictiondate { get; set; }
+        public decimal transferInPartner { get; set; }
+        public decimal transferOutPartner { get; set; }
+        public decimal numberofshares { get; set; }
     }
 }
