@@ -2506,9 +2506,9 @@ namespace EM.Tests.Core.WebApi
         /// <summary>
         /// Repurchases a security issuance
         /// </summary>
-        public SaveResult RepurchaseSecurityTransaction(int id, Repurchase repurchase)
+        public SaveResult RepurchaseSecurityTransaction(Repurchase repurchase)
         {
-            var path = $"/em/api/transaction/securitytransactions/{id}/repurchase";
+            string path = $"/EM/api/transaction/securitytransactions/{repurchase.OriginalSecurityTransactionId}/repurchase";
             return MakeApiCall<SaveResult, SaveResult, Repurchase, RepurchaseDTO>(HttpMethod.Post, path, repurchase);
         }
 
