@@ -79,8 +79,30 @@
             
             var activeForm = $scope.deuScheduleForm;
             if (activeForm.$invalid) {
-                alert.message = "There are missing fields required for save. See the fields indicated below.";
-                modalAlertService.addNewAlert(alert);
+                var errorFields = [];
+                for (var error in activeForm.$error) {
+                    if (activeForm.$error.hasOwnProperty(error)) {
+                        activeForm.$error[error].forEach(function (err) {
+                                var field = { errType: error, segment: parseInt(err.$name.split('-')[1]) + 1 };
+                                errorFields.push(field);
+                        });
+                    }
+                }
+                errorFields.sort(function(a, b) {
+                    return a.segment - b.segment;
+                }).forEach(function (errorField) {
+                    var alertError = { type: "danger", message: "" };
+                    switch (errorField.errType) {
+                        case 'inputNumberPrecisionValidationForbiddenValue':
+                            alertError.message = 'The shares field with seg#' + errorField.segment + ' has the wrong precision. The maximum precision allowed here is ' + vm.precision + '.';
+                            break;
+                        case 'required':
+                            alertError.message = 'The shares field with seg#' + errorField.segment + ' is required.';
+                            break;
+                    default:
+                    }
+                    modalAlertService.addNewAlert(alertError);
+                });
                 return;
             }
             var segmentShareTotal = 0;
@@ -105,8 +127,14 @@
                 .updateDEVestingSegments(divEquivId, convertedDate, vm.deuVestingScheduleDetails.deVestingSegments);
             putPromise.then(function(result) {
                 if (result.successful) {
-                    modalAlertService.clearAlerts();
-                    modalAlertService.createSavedAlert();
+                    $uibModalInstance.close();
+                } else {
+                    if (result.errors && result.errors.length > 0) {
+                        result.errors.forEach(function(err) {
+                            alert = { type: 'danger', message: err };
+                            modalAlertService.addNewAlert(alert);
+                        });
+                    }
                 }
             });
             putPromise.catch(function (err) {
@@ -115,7 +143,6 @@
             });
             putPromise.finally(function() {
                 vm.isLoadingModal = false;
-
             });
 
         }
@@ -123,6 +150,11 @@
         vm.exitModal = function () {
             $uibModalInstance.dismiss();
         }
+
+        vm.onVestingScheduleSharesChange = function(index) {
+            vm.deuVestingScheduleDetails.deVestingSegments[index].shares =
+                +vm.deuVestingScheduleDetails.deVestingSegments[index].shares.toFixed(vm.precision);
+        };
 
     }
 

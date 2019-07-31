@@ -353,6 +353,7 @@ namespace EM.Entities
         DbSet<EMS_IMPORT_SECURITY> EMS_IMPORT_SECURITY { get; set; }
         DbSet<IMP_RUNLOG> IMP_RUNLOG { get; set; }
         DbSet<IMP_ERRORLOG> IMP_ERRORLOG { get; set; }
+        DbSet<IMP_ERRORLOG_CACHE> IMP_ERRORLOG_CACHE { get; set; }
         DbSet<EMS_IMP_ERROR_CODES> EMS_IMP_ERROR_CODES { get; set; }
         DbSet<EMS_SECTION16_EVENT_LOG> EMS_SECTION16_EVENT_LOG { get; set; }
         DbSet<EMS_INTG> EMS_INTG { get; set; }

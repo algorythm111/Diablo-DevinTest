@@ -504,6 +504,13 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupprofile.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupProfileDetails.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.peergroupprofile.html" />
+    <Content Include="Scripts\Angular\modules\uicomponents\inputNumberPrecisionValidation.js" />
+    <Content Include="Content\primary.css">
+      <DependentUpon>primary.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\primary.min.css">
+      <DependentUpon>primary.css</DependentUpon>
+    </Content>
     <Content Include="Scripts\Angular\modules\util\util.filter.floorNumber.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.percentage.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedcapital.module.js" />
@@ -2027,9 +2034,6 @@
     <Content Include="Content\LegacyStyles\treasure-overlay-spinner.css.map">
       <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
     </Content>
-    <Content Include="Content\primary.css.map">
-      <DependentUpon>primary.css</DependentUpon>
-    </Content>
     <Content Include="Content\LegacyStyles\Areas\login.css.map">
       <DependentUpon>login.css</DependentUpon>
     </Content>
@@ -2188,12 +2192,6 @@
     <Content Include="Content\Styles\general.scss" />
     <Content Include="Content\Styles\sass_vars.scss" />
     <Content Include="Content\Styles\Mixins\_v-align.scss" />
-    <Content Include="Content\primary.css">
-      <DependentUpon>primary.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\primary.min.css">
-      <DependentUpon>primary.css</DependentUpon>
-    </Content>
     <Content Include="Content\Site.css" />
     <Content Include="Content\LegacyStyles\Areas\login-legacy.css">
       <DependentUpon>login-legacy.scss</DependentUpon>
@@ -2263,6 +2261,7 @@
     <Content Include="Scripts\Angular\modules\util\util.polyfills.js" />
     <Content Include="Scripts\currentContext.js" />
     <Content Include="App.config" />
+    <Content Include="Content\Styles\Areas\Administration\Status\uploadStatus.scss" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
     <Content Include="Scripts\jquery-2.1.4.min.js" />
