@@ -1404,5 +1404,41 @@ namespace EM.Tests.UI.Admin.Transactions
             DividendsAndDeusSummary.Grid.FilterReset(DividendsAndDeusSummary.Column.DivDeIdentifier, dividendName);
             Assert.That(DividendsAndDeusSummary.Grid.GetColumnOfDecimals(DividendsAndDeusSummary.Column.UnderlyingSharesHeld), Is.EquivalentTo(new[] { expectedSharesOwned + sharesToTransfer }), DividendsAndDeusSummary.Column.UnderlyingSharesHeld);
         }
+
+        // See the Bug 36092: Shares owned by terminated participants were being included in the list when issuing dividends. Only shares owned by active participants are now included.
+        [TestCase(DividendEquivalentType.Cash)]
+        [TestCase(DividendEquivalentType.Stock)]
+        public void DontShowTerminatedParticipantInDividendPreview(DividendEquivalentType dividendEquivalentType)
+        {
+            var issueDate = DateTime.Today.AddMonths(-10);
+            var terminationDate = DateTime.Today.AddMonths(-5);
+            var dividendDate = DateTime.Today;
+
+            // Create a security
+            var security = SecurityFactory.CreateSecurity(CompanyId, securityName: GetNextName());
+            security.AddMarketPrices(issueDate.AddMonths(1), 60, 20);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an security issuance
+            var securityTransaction = TransactionFactory.CreateSecurityTransaction(equityHolder, security);
+            securityTransaction.IssueDate = issueDate;
+            securityTransaction.Id = ApiClient.CreateSecurityTransaction(securityTransaction).CreatedId();
+
+            // Terminate the participant
+            ApiClient.TerminateEquityHolder(equityHolder.Id, terminationDate, TermReason.Involuntary);
+
+            // Create a dividend
+            NewDividend.Reload();
+            NewDividendPreview dividendPreviewPage;
+            if (dividendEquivalentType == DividendEquivalentType.Stock)
+                dividendPreviewPage = NewDividend.CreateStockDividend(GetNextName(), dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30, 30);
+            else
+                dividendPreviewPage = NewDividend.CreateCashDividend(GetNextName(), dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30);
+            Assume.That(dividendPreviewPage.Grid.Count, Is.Zero, "Grid.Count / Bug 36092: UX - IS4972 When issuing cash or stock dividends:  Shares owned due to option exercise are doubled, repurchased shares showing as held");
+        }
     }
 }
