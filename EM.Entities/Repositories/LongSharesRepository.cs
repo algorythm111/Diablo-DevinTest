@@ -56,7 +56,7 @@ namespace EM.Entities.Repositories
                             EMS_LONG_SHARES_EVENT_LOG lsEventLog = new EMS_LONG_SHARES_EVENT_LOG();
                             lsEventLog.EVENTDATE = DateTime.Now;
                             lsEventLog.EVENTTYPE = TransactionType.Deposit.ToString();
-                            lsEventLog.EVENTSTATUS = (d.Result == 200) ? TransactionStatus.Confirmed.ToString() : TransactionStatus.Error.ToString();
+                            lsEventLog.EVENTSTATUS = (d.Result == (int)ResultCodes.SUCCESSFUL) ? TransactionStatus.Confirmed.ToString() : TransactionStatus.Error.ToString();
                             lsEventLog.LOTID = lsLot.LOTID;
                             lsEventLog.DEPOSITID = d.DepositID;
                             lsEventLog.NUMBEROFSHARES = lsLot.NUMBEROFSHARES.Value;
@@ -69,7 +69,7 @@ namespace EM.Entities.Repositories
                             //save changes
                             result.RecordsChanged += context.SaveChanges();
 
-                            if (d.Result != 200)
+                            if (d.Result != (int)ResultCodes.SUCCESSFUL)
                             {
                                 if (d.ResultDetail != null && d.ResultDetail.Count > 0)
                                 {
@@ -945,10 +945,10 @@ namespace EM.Entities.Repositories
                                                 .FirstOrDefault();
                         var eventId = entity.EVENTID;
 
-                        entity.EVENTSTATUS = (d.Result == 200) ? TransactionStatus.Requested.ToString() : TransactionStatus.Queued.ToString();
+                        entity.EVENTSTATUS = (d.Result == (int)ResultCodes.SUCCESSFUL) ? TransactionStatus.Requested.ToString() : TransactionStatus.Queued.ToString();
                         entity.LASTMODDATETIME = DateTime.Now;
 
-                        if (d.Result != 200)
+                        if (d.Result != (int)ResultCodes.SUCCESSFUL)
                         {
                             if (d.ResultDetails != null && d.ResultDetails.Count > 0)
                             {
