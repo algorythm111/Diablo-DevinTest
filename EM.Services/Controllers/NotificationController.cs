@@ -230,7 +230,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// check if equityholder is eligible to receive onboarding notification -  
+        /// check if equityholder is eligible to receive onboarding notification -  used in partner integration solution
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
