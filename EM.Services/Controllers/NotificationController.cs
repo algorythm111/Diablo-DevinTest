@@ -228,5 +228,21 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }
         }
+
+        /// <summary>
+        /// check if equityholder is eligible to receive onboarding notification -  
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("isOnboardingEligible")]
+        [ResponseType(typeof(bool))]
+        public HttpResponseMessage IsOnboardingEligible(string equityHolderId, string notificationGroupCode)
+        {
+            bool isOnboardingEligible = _notificationRepository.IsParticipantOnboardingEligible(Int32.Parse(equityHolderId), SessionVars.CompanyID, SessionVars.RoleID);
+            return Request.CreateResponse(isOnboardingEligible);
+        }
     }
 }
