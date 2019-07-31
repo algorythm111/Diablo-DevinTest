@@ -669,6 +669,7 @@
     <Compile Include="ToDTO\Securities\Enums\ToIssueStatusEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\Enums\ToIssueTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\Enums\ToSecurityTypeEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Securities\SecurityPriorDateFmvDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToAuthorizedSharesDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToBlackoutAssignmentDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToBlackoutPeriodDTOProfile.cs" />

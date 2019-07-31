@@ -501,6 +501,8 @@
     <Compile Include="LongShares\LongSharesLotPptDto.cs" />
     <Compile Include="LongShares\LotDetails.cs" />
     <Compile Include="LongShares\RSSaleConfirmationResult.cs" />
+    <Compile Include="LongShares\RSSaleRequests.cs" />
+    <Compile Include="LongShares\RSReleaseRequest.cs" />
     <Compile Include="LongShares\RSSalesConfirmationRequests.cs" />
     <Compile Include="LongShares\RSSalesConfirmation.cs" />
     <Compile Include="LongShares\RSSalesConfirmationResponse.cs" />
@@ -581,6 +583,7 @@
     <Compile Include="Securities\BlackoutAssignment.cs" />
     <Compile Include="Securities\Enums\DividendsAccrualFrequencyType.cs" />
     <Compile Include="Securities\Enums\DividendsPaidUponType.cs" />
+    <Compile Include="Securities\SecurityPriorDateFmv.cs" />
     <Compile Include="Securities\SeedCapital.cs" />
     <Compile Include="Securities\Enums\AccrualDaysType.cs" />
     <Compile Include="Securities\Enums\InterestCalculationFrequencyType.cs" />
