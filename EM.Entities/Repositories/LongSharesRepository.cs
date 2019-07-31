@@ -363,14 +363,6 @@ namespace EM.Entities.Repositories
 
         public List<LongShare> GetEquityHolderLongshares(int equityHolderId)
         {
-            //TODO(Dheeraj): WIP
-
-            var sql = @"begin
-                          -- Call the procedure
-                          pkg_ems_long_shares.GetDataDiscrepancies(incompanyid => :incompanyid,
-                                                                outcursor => :outcursor);
-                        end;";
-
             var entities = context.EMS_LONG_SHARES_LOTS.Where(l => l.EQUITYHOLDERID == equityHolderId).Select(x => new LongShare()
             {
                 LotId = (int)x.LOTID,
@@ -378,19 +370,10 @@ namespace EM.Entities.Repositories
                 OriginalSharesAquired = (int)x.NUMBEROFSHARES,
                 PurchasePrice = x.COSTBASIS.Value,
                 ShareSource = x.ACQUISITIONSOURCE,
-                SharesSold = 0,
-                SharesAvailable = 0
+                SharesSold = (OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "LSSale") != null)? OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "LSSale") : 0,
+                SharesAvailable = x.NUMBEROFSHARES - (OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "LSSale") != null ? OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "LSSale") : 0),
             });
 
-
-            foreach(var entity in entities)
-            {
-                var p1 = new OracleParameter("in_lotid", entity.LotId);
-                var p2 = new OracleParameter("in_transactiontype", "purchase");
-                var parameters = new object[] { p1, p2 };
-
-                entity.SharesSold = context.Database.SqlQuery<int>(sql, parameters).ToInt();
-            }
             return entities.ToList();
         }
 

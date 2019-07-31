@@ -11,7 +11,7 @@ namespace EM.DTO.Awards
         public string GrantNumber { get; set; }
         public DateTime GrantDate { get; set; }
         public string Type { get; set; }
-        public decimal GrantDateFMV { get; set; }
+        public decimal? GrantDateFMV { get; set; }
         public decimal? Price { get; set; }
         public decimal? SharesGranted { get; set; }
         public decimal? SharesVested { get; set; }

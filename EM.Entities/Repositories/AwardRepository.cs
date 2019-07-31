@@ -8464,17 +8464,14 @@ namespace EM.Entities.Repositories
 
             var entities = context.EMS_RS_AWARDS.Where(g => g.EQUITYHOLDERID == equityHolderId).Select(x => new EquityHolderRSGrant()
             {
-                //TODO(Dheeraj) : should the return types be integers or decimals? nullable, non-nullable? As of dates?
                 AwardNumber = x.AWARDNUMBER,
                 AwardDate = x.AWARDDATE,
                 Type = x.RESTRICTEDSTOCKTYPECODE,
                 AwardDateFMV = x.MARKETPRICEATAWARD,
                 SharesAwarded = x.SHARESORUNITSISSUED,
-                SharesVested = (decimal?)OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
-                SharesUnvested = 0, // where to get?
-                SharesVestedAndDeferred = 0,// where to get?
-                SharesUnvestedAndDeferred = 0,//where to get?
-                SharesReleasable = 0 // where to get?
+                SharesVested = OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
+                SharesCancelled = (decimal?)OracleFunctions.F_WRAP_RS_SHARES_CANCELLED(x.RSAWARDID, x.VESTINGSTOPDATE ?? asOfDate, "ALL"), 
+                SharesUnvested = x.SHARESORUNITSISSUED - (OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate)) - (decimal?)OracleFunctions.F_WRAP_RS_SHARES_CANCELLED(x.RSAWARDID, x.VESTINGSTOPDATE ?? asOfDate, "ALL"),
             });
 
             return entities.ToList();

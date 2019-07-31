@@ -1869,19 +1869,29 @@ namespace EM.Services.Controllers
             Partner partner = _partnerIntegrationRepository.GetPartnerByUserId(SessionVars.UserID);
 
             // get equityholderid by account number 
-            int? equityHolderId = _equityHolderRepository.GetEquityHolderByAccountNumber(accountNumber, partner.CompanyId);
-
-            //if account number doesn't exist or doesn't belong to tda 
-            if(equityHolderId == null)
-            {
-
-            }
-
-            //get option data associated with the equity holder 
+            int? equityHolderId = _equityHolderRepository.GetEquityHolderByAccountNumber(accountNumber, partner.CompanyId); 
             
-
             return Request.CreateResponse(equityHolderId);
         }
+
+        /// <summary>
+        /// Gets the ticker symbol of company equityholder belongs to 
+        /// end point used by partner integration solution- partner role
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="404">Participant record not found</response>
+        [HttpGet]
+        [Route("{equityHolderId:int}/tickerSymbolByEquityHolderId")]
+        [ResponseType(typeof(string))]
+        public HttpResponseMessage GetTickerSymbol(int equityHolderId)
+        {
+            string tickerSymbol = _equityHolderRepository.GetTickerSymbolByEquityHolderId(equityHolderId);
+            return Request.CreateResponse(tickerSymbol);
+        }
+
 
         /// <summary>
         /// Creates a participant advisor record for the associated equity holder
