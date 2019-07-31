@@ -31,6 +31,7 @@ using EM.Tests.Core.Factory;
 using Assert = NUnit.Framework.Assert;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.Tests.Core.WebApi;
+using EM.BusinessLogic.Transactions;
 
 namespace EM.Tests.UI.Admin.Transactions
 {
@@ -1278,7 +1279,7 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(dividendPreviewPage.Grid.GetColumnOfDecimals(NewDividendPreview.Column.SharesUnitsHeld).Single(), Is.EqualTo(expectedSharesOwned), "Shares/Units Held");
             dividendPreviewPage.ProcessAll();
 
-            // Chech the number of shares held in the dividend list
+            // Check the number of shares held in the dividend list
             DividendsAndDeusSummary.Load();
             DividendsAndDeusSummary.Grid.FilterReset(DividendsAndDeusSummary.Column.DivDeIdentifier, dividendName);
             Assert.That(DividendsAndDeusSummary.Grid.GetColumnOfDecimals(DividendsAndDeusSummary.Column.UnderlyingSharesHeld).Single(), Is.EqualTo(expectedSharesOwned), DividendsAndDeusSummary.Column.UnderlyingSharesHeld);
@@ -1334,10 +1335,110 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(dividendPreviewPage.Grid.GetColumnOfDecimals(NewDividendPreview.Column.SharesUnitsHeld).Single(), Is.EqualTo(sharesToExercise), "Shares/Units Held");
             dividendPreviewPage.ProcessAll();
 
-            // Chech the number of shares held in the dividend list
+            // Check the number of shares held in the dividend list
             DividendsAndDeusSummary.Load();
             DividendsAndDeusSummary.Grid.FilterReset(DividendsAndDeusSummary.Column.DivDeIdentifier, dividendName);
             Assert.That(DividendsAndDeusSummary.Grid.GetColumnOfDecimals(DividendsAndDeusSummary.Column.UnderlyingSharesHeld).Single(), Is.EqualTo(sharesToExercise), DividendsAndDeusSummary.Column.UnderlyingSharesHeld);
+        }
+
+        [TestCase(DividendEquivalentType.Cash)]
+        [TestCase(DividendEquivalentType.Stock)]
+        public void CreateSecurityDividendAfterManualRepurchaseAndTransfer(DividendEquivalentType dividendEquivalentType)
+        {
+            var sharesToIssue = StaticRandom.GetInt(500, 1000);
+            var sharesToRepurchase = StaticRandom.GetInt(100, sharesToIssue - 200);
+            var sharesToTransfer = StaticRandom.GetInt(50, sharesToIssue - sharesToRepurchase - 50);
+            var expectedSharesOwned = sharesToIssue - sharesToRepurchase - sharesToTransfer;
+            var issueDate = DateTime.Today.AddMonths(-18);
+            var dividendDate = DateTime.Today;
+            var dividendName = GetNextName();
+
+            // Create a security
+            var security = SecurityFactory.CreateSecurity(CompanyId, securityName: GetNextName());
+            security.AddMarketPrices(issueDate.AddMonths(1), 60, 20);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an security issuance
+            var securityTransaction = TransactionFactory.CreateSecurityTransaction(equityHolder, security);
+            securityTransaction.IssueDate = issueDate;
+            securityTransaction.SharesIssued = sharesToIssue;
+            securityTransaction.Id = ApiClient.CreateSecurityTransaction(securityTransaction).CreatedId();
+
+            // Repurchase some shares
+            var repurchase = TransactionFactory.CreateRepurchase(securityTransaction.Id, issueDate.AddDays(10), sharesToRepurchase, 25);
+            ApiClient.RepurchaseSecurityTransaction(repurchase);
+
+            // Transfer some more shares to another participant
+            Dictionary<string, List<string>> filters = new Dictionary<string, List<string>> { { "registeredOwner.equityHolderCode", new List<string> { equityHolder.EquityHolderCode } } };
+            var activeSecurityTransactionId = ApiClient.GetSecurityTransactions(filters).Single(x => x.IssueStatus == IssueStatus.Active && x.IssueType == IssueType.StockSale).Id;
+            var transfer = TransactionFactory.CreateSecurityTransfer(activeSecurityTransactionId, issueDate.AddDays(20), sharesToTransfer, FixtureEntityBin.EquityHolder.Id);
+            ApiClient.TransferSecurityTransaction(activeSecurityTransactionId, new List<SecurityTransfer> { transfer });
+
+            // Create a dividend
+            NewDividend.Reload();
+            NewDividendPreview dividendPreviewPage;
+            if (dividendEquivalentType == DividendEquivalentType.Stock)
+                dividendPreviewPage = NewDividend.CreateStockDividend(dividendName, dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30, 30);
+            else
+                dividendPreviewPage = NewDividend.CreateCashDividend(dividendName, dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30);
+            Assert.That(dividendPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(expectedSharesOwned + sharesToTransfer), "Total Shares/Units Held");
+
+            // Check the number of shares owned by the first participant
+            dividendPreviewPage.Grid.FilterReset(NewDividendPreview.Column.Name, equityHolder.LastName);
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1), "Grid.Count");
+            Assert.That(dividendPreviewPage.Grid.GetColumnOfDecimals(NewDividendPreview.Column.SharesUnitsHeld).Single(), Is.EqualTo(expectedSharesOwned), "Shares/Units Held");
+
+            // Check the number of shares owned by the second participant
+            dividendPreviewPage.Grid.FilterReset(NewDividendPreview.Column.Name, FixtureEntityBin.EquityHolder.BusinessObject.LastName);
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1), "Grid.Count");
+            Assert.That(dividendPreviewPage.Grid.GetColumnOfDecimals(NewDividendPreview.Column.SharesUnitsHeld).Single(), Is.EqualTo(sharesToTransfer), "Shares/Units Held");
+
+            dividendPreviewPage.ProcessAll();
+
+            // Check the number of shares held in the dividend list
+            DividendsAndDeusSummary.Load();
+            DividendsAndDeusSummary.Grid.FilterReset(DividendsAndDeusSummary.Column.DivDeIdentifier, dividendName);
+            Assert.That(DividendsAndDeusSummary.Grid.GetColumnOfDecimals(DividendsAndDeusSummary.Column.UnderlyingSharesHeld), Is.EquivalentTo(new[] { expectedSharesOwned + sharesToTransfer }), DividendsAndDeusSummary.Column.UnderlyingSharesHeld);
+        }
+
+        // See the Bug 36092: Shares owned by terminated participants were being included in the list when issuing dividends. Only shares owned by active participants are now included.
+        [TestCase(DividendEquivalentType.Cash)]
+        [TestCase(DividendEquivalentType.Stock)]
+        public void DontShowTerminatedParticipantInDividendPreview(DividendEquivalentType dividendEquivalentType)
+        {
+            var issueDate = DateTime.Today.AddMonths(-10);
+            var terminationDate = DateTime.Today.AddMonths(-5);
+            var dividendDate = DateTime.Today;
+
+            // Create a security
+            var security = SecurityFactory.CreateSecurity(CompanyId, securityName: GetNextName());
+            security.AddMarketPrices(issueDate.AddMonths(1), 60, 20);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an security issuance
+            var securityTransaction = TransactionFactory.CreateSecurityTransaction(equityHolder, security);
+            securityTransaction.IssueDate = issueDate;
+            securityTransaction.Id = ApiClient.CreateSecurityTransaction(securityTransaction).CreatedId();
+
+            // Terminate the participant
+            ApiClient.TerminateEquityHolder(equityHolder.Id, terminationDate, TermReason.Involuntary);
+
+            // Create a dividend
+            NewDividend.Reload();
+            NewDividendPreview dividendPreviewPage;
+            if (dividendEquivalentType == DividendEquivalentType.Stock)
+                dividendPreviewPage = NewDividend.CreateStockDividend(GetNextName(), dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30, 30);
+            else
+                dividendPreviewPage = NewDividend.CreateCashDividend(GetNextName(), dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30);
+            Assume.That(dividendPreviewPage.Grid.Count, Is.Zero, "Grid.Count / Bug 36092: UX - IS4972 When issuing cash or stock dividends:  Shares owned due to option exercise are doubled, repurchased shares showing as held");
         }
     }
 }
