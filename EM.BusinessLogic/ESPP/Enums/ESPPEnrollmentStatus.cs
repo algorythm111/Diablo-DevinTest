@@ -13,6 +13,8 @@ namespace EM.BusinessLogic.ESPP.Enums
         Suspend,
         [Description("Suspend, Refund")]
         Suspend_Refund,
-        Withdraw
+        Withdraw,
+        [Description("Suspend, Withdraw, Refund")]
+        Suspend_Withdraw_Refund
     }
 }
