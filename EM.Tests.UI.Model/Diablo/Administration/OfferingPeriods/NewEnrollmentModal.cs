@@ -75,12 +75,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
             return this;
         }
 
-        public NewEnrollmentModal EnterEnrollmentDate(string value)
-        {
-            enrollmentDate.Set(value);
-            return this;
-        }
-        public NewEnrollmentModal EnterEnrollmentDate(DateTime value) => EnterEnrollmentDate(DiabloHelper.Date(value));
+        //public NewEnrollmentModal EnterEnrollmentDate(string value)
+        //{
+        //    enrollmentDate.Set(value);
+        //    return this;
+        //}
+        //public NewEnrollmentModal EnterEnrollmentDate(DateTime value) => EnterEnrollmentDate(DiabloHelper.Date(value));
 
         public NewEnrollmentModal EnterElectionDate(string value)
         {
@@ -118,11 +118,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
             return new OfferingPeriodsDetailsEnrollment(driver).Load();
         }
 
-        public OfferingPeriodsDetailsEnrollment Save(int enrollmentPeriodId, string pptCode, DateTime enrollmentDate, DateTime electionDate, ElectionContributionMethod amountType, decimal electionAmount)
+        public OfferingPeriodsDetailsEnrollment Save(int enrollmentPeriodId, string pptCode, /*DateTime enrollmentDate, */DateTime electionDate, ElectionContributionMethod amountType, decimal electionAmount)
         {
             SelectEnrollmentPeriod(enrollmentPeriodId);
             EnterParticipant(pptCode);
-            EnterEnrollmentDate(enrollmentDate);
+            //EnterEnrollmentDate(enrollmentDate);
             EnterElectionDate(electionDate);
             SelectAmountType(amountType);
             EnterAmount(electionAmount);

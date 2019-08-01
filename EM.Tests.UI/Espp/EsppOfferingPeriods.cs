@@ -508,7 +508,7 @@ namespace EM.Tests.UI.Espp
             var newEnrollmentDialog = enrollmentsPage.Actions.NewEnrollment();
             newEnrollmentDialog.SelectEnrollmentPeriod(enrollmentPeriod.Id);
             newEnrollmentDialog.EnterParticipant(equityHolder.EquityHolderCode);
-            newEnrollmentDialog.EnterEnrollmentDate(purchasePeriod.PurchaseDate.Value);
+            //newEnrollmentDialog.EnterEnrollmentDate(purchasePeriod.PurchaseDate.Value);
             newEnrollmentDialog.EnterElectionDate(purchasePeriod.PurchaseDate.Value);
             newEnrollmentDialog.SelectAmountType(ElectionContributionMethod.Percentage);
             newEnrollmentDialog.EnterAmount(3);
@@ -555,7 +555,7 @@ namespace EM.Tests.UI.Espp
             var newEnrollmentDialog = enrollmentsPage.Actions.NewEnrollment();
             newEnrollmentDialog.SelectEnrollmentPeriod(enrollmentPeriod.Id);
             newEnrollmentDialog.EnterParticipant(equityHolder.EquityHolderCode);
-            newEnrollmentDialog.EnterEnrollmentDate(enrollmentDate);
+            //newEnrollmentDialog.EnterEnrollmentDate(enrollmentDate);
             newEnrollmentDialog.EnterElectionDate(enrollmentDate);
             newEnrollmentDialog.SelectAmountType(ElectionContributionMethod.Dollar);
             newEnrollmentDialog.EnterAmount(10);
@@ -673,7 +673,7 @@ namespace EM.Tests.UI.Espp
             newEnrollmentDialog.SelectAmountType(ElectionContributionMethod.Percentage);
             newEnrollmentDialog.EnterAmount(1);
 
-            newEnrollmentDialog.EnterEnrollmentDate(offeringPeriodBeginDate.AddDays(-1));
+            /*newEnrollmentDialog.EnterEnrollmentDate(offeringPeriodBeginDate.AddDays(-1));
             newEnrollmentDialog.EnterElectionDate(enrollmentPeriodBeginDate);
             var alert = newEnrollmentDialog.SaveExpectingAlert();
             Assert.That(alert.MessageText, Does.StartWith("The Enrollment Date should be between "));
@@ -684,9 +684,9 @@ namespace EM.Tests.UI.Espp
             Assert.That(alert.MessageText, Does.StartWith("The Enrollment Date should be between "));
             alert.Close();
 
-            newEnrollmentDialog.EnterEnrollmentDate(offeringPeriodBeginDate);
+            newEnrollmentDialog.EnterEnrollmentDate(offeringPeriodBeginDate);*/
             newEnrollmentDialog.EnterElectionDate(enrollmentPeriodBeginDate.AddDays(-1));
-            alert = newEnrollmentDialog.SaveExpectingAlert();
+            var alert = newEnrollmentDialog.SaveExpectingAlert();
             Assert.That(alert.MessageText, Does.StartWith("The election date should be between "));
             alert.Close();
 
