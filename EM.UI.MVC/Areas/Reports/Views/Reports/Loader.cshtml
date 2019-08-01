@@ -623,13 +623,13 @@
                         CustomJQX.callDeleteAction(sendbackctrl, retStatus, true);
                     })
                     .catch(
-                    function (error) {
-                        CustomJQX.callDeleteAction(sendbackctrl, 'failed', true);
-                        me.clearAlerts();
-                        alert.type = "danger";
-                        alert.message = error;
-                        me.addAlert(alert);
-                    });
+                        function (error) {
+                            CustomJQX.callDeleteAction(sendbackctrl, 'failed', true);
+                            me.clearAlerts();
+                            alert.type = "danger";
+                            alert.message = error;
+                            me.addAlert(alert);
+                        });
             }
             function keepAlive() {
                 var currTime = new Date();
@@ -637,12 +637,12 @@
                     var promise = new Promise(function (resolve, reject) {
 
                         var request = new XMLHttpRequest();
-                        request.open('PUT', me.keepAliveUrl);
+                        request.open('GET', me.keepAliveUrl);
                         request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
                         request.setRequestHeader("Authorization", "Bearer " + me.token);
 
                         request.onload = function () {
-                            if (request.status === 204) {
+                            if (request.status === 200) {
                                 me.lastTimeUpdate = currTime;
                                 resolve(request.response);
                             }
@@ -657,11 +657,11 @@
                         request.send();
                     });
                     promise.then(
-                        function (data) {
+                        function () {
                             console.log("Session time is updated");
                         })
                         .catch(
-                            function (error) {
+                            function () {
                                 me.clearAlerts();
                                 alert.type = "danger";
                                 alert.message = "Session timeout";
@@ -670,6 +670,7 @@
                 }
 
             }
+
             function getNextUpdateTime() {
                 return new Date(me.lastTimeUpdate.getTime() + me.waitingTime)
             }
@@ -696,6 +697,7 @@
             me.logTimeStart = function () {
                 console.log('Start report intiization : ' + new Date().toLocaleString());
             }
+
             me.logTimeEnd = function () {
                 console.log('End report intiization : ' + new Date().toLocaleString());
             }
@@ -760,6 +762,7 @@
                         document.getElementById("reportUserCode").value = me.reportUserCode;
                         document.getElementById("reportCategory").value = me.reportCategory;
                         document.getElementById("reportTitle").value = me.reportTitle;
+                        keepAlive();
                     }
                     catch (e) {
                         console.log(e);

@@ -52,6 +52,10 @@
         // for form
         me.formFilterObj = initFormFilterObj();
 
+        //for keepAlive
+        me.lastTimeUpdate = new Date();
+        me.waitingTime = 15 * 60000;
+
         var resetReport = function () {
             me.report = {};
             me.report.frequency = "";
@@ -820,6 +824,25 @@
             });
             return promise;
         };
+
+        me.keepAlive = function () {
+            var currTime = new Date();
+            if (getNextUpdateTime() <= currTime) {
+                var promise = me.gateway.keepAlive();
+                promise.then(function () {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert('Timeout Session');
+                    me.lastTimeUpdate = currTime;
+                });
+                promise.catch(function () {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert('Timeout Session');
+                });
+            }
+        }
+        function getNextUpdateTime() {
+            return new Date(me.lastTimeUpdate.getTime() + me.waitingTime)
+        }
 
         function getCleanFilters() {
             var filterObj = newFilterObject(me.reportFilterObj);

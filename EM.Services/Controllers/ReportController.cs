@@ -217,7 +217,7 @@ namespace EM.Services.Controllers
             return response;
         }
 
-        [HttpPut]
+        [HttpGet]
         [Route("KeepAlive")]
         public void KeepAlive()
         {

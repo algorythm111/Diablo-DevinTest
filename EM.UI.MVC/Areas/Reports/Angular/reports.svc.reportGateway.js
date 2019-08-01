@@ -115,6 +115,11 @@
             return saveCustomReport.update(customInteractiveReport).$promise;
         };
 
+        me.keepAlive = function () {
+            var getRecentReportsResource = gatewaySvc.createResource("/EM/api/reports/KeepAlive");
+            return getRecentReportsResource.query().$promise;
+        };
+
     }
 
 })();
