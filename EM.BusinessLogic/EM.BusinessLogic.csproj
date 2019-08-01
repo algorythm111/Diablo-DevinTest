@@ -489,6 +489,7 @@
     <Compile Include="Interfaces\Results\ICalculationResult.cs" />
     <Compile Include="Interfaces\Validation\ITaxValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\ITransactionValidationRepository.cs" />
+    <Compile Include="LongShares\DepositConfResult.cs" />
     <Compile Include="LongShares\Deposit.cs" />
     <Compile Include="LongShares\DepositRequest.cs" />
     <Compile Include="LongShares\DepositResponse.cs" />
@@ -506,6 +507,7 @@
     <Compile Include="LongShares\RSSalesConfirmationRequests.cs" />
     <Compile Include="LongShares\RSSalesConfirmation.cs" />
     <Compile Include="LongShares\RSSalesConfirmationResponse.cs" />
+    <Compile Include="LongShares\SharesDepositConfirmedResponse.cs" />
     <Compile Include="LongShares\SharesDepositRequests.cs" />
     <Compile Include="LongShares\Transaction.cs" />
     <Compile Include="LongShares\SharesDepositConfirmed.cs" />
