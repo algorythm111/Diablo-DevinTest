@@ -483,7 +483,7 @@ namespace EM.Entities.Repositories
         }
         public LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId)
         {
-            LongSharesLotDetail longShareDetail = GetLongSharesLotDetail(companyId, roleId, lotId);
+            LongSharesLotDetail longShareDetail = GetLotDetailsRaw(companyId, roleId, equityHolderId, lotId);
             return longShareDetail;
         }
         public LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId)
