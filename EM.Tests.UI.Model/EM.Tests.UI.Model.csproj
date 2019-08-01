@@ -116,7 +116,7 @@
     <Compile Include="Legacy\LegacySecured.cs" />
     <Compile Include="Legacy\LegacyUnauthorized.cs" />
     <Compile Include="Misc\ContivioChatPopup.cs" />
-    <Compile Include="Misc\HelpHome.cs" />
+    <Compile Include="Misc\HelpPage.cs" />
     <Compile Include="Misc\EsppHelpHome.cs" />
     <Compile Include="OldPortal\BasePortalPage.cs" />
     <Compile Include="Components\DataRowCollectionExtensions.cs" />
