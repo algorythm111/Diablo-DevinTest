@@ -44,23 +44,10 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="ComponentSpace.SAML2, Version=2.4.0.11, Culture=neutral, PublicKeyToken=7c51d97b3a0a8ff9, processorArchitecture=MSIL" />
-    <Reference Include="Microsoft.AspNet.Identity.Core">
-      <HintPath>..\packages\Microsoft.AspNet.Identity.Core.2.2.1\lib\net45\Microsoft.AspNet.Identity.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.AspNet.Identity.EntityFramework">
-      <HintPath>..\packages\Microsoft.AspNet.Identity.EntityFramework.2.2.1\lib\net45\Microsoft.AspNet.Identity.EntityFramework.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.QualityTools.Testing.Fakes, Version=12.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="Microsoft.VisualStudio.QualityTools.UnitTestFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <Private>False</Private>
+    <Reference Include="ComponentSpace.SAML2, Version=2.4.0.11, Culture=neutral, PublicKeyToken=7c51d97b3a0a8ff9, processorArchitecture=MSIL">
+      <HintPath>..\EM.BusinessLogic\Libs\ComponentSpace.SAML2.dll</HintPath>
     </Reference>
     <Reference Include="PresentationFramework" />
-    <Reference Include="RetryHelper, Version=2.1.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\RetryHelper.2.1.0\lib\net45\RetryHelper.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
@@ -625,33 +612,13 @@
     <None Include="Utilities\Kill-Chrome.ps1" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
-      <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
-      <Name>EM.BusinessLogic</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
-      <Project>{13c6ae75-6fd7-4a47-9f67-c75443f4f1e5}</Project>
-      <Name>EM.DTO</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\EM.Entities\EM.Entities.csproj">
-      <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
-      <Name>EM.Entities</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\EM.Services.Mappings\EM.Services.Mappings.csproj">
-      <Project>{e62a90d9-5636-4475-aa05-c61fcb2f0e1d}</Project>
-      <Name>EM.Services.Mappings</Name>
-    </ProjectReference>
     <ProjectReference Include="..\EM.Tests.Core\EM.Tests.Core.csproj">
-      <Project>{B16364D0-3BCB-448E-8C72-D76A6882A784}</Project>
+      <Project>{b16364d0-3bcb-448e-8c72-d76a6882a784}</Project>
       <Name>EM.Tests.Core</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Tests.Ui.Model\EM.Tests.UI.Model.csproj">
       <Project>{4b22ded7-8e67-4833-994d-049124a7bedb}</Project>
       <Name>EM.Tests.UI.Model</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
-      <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
-      <Name>EM.Utilities</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
@@ -971,6 +938,9 @@
     <PackageReference Include="System.Threading">
       <Version>4.0.11</Version>
     </PackageReference>
+    <PackageReference Include="EM.BusinessLogic" Version="19.*" />
+    <PackageReference Include="EM.Entities" Version="19.*" />
+    <PackageReference Include="EM.Utilities" Version="19.*" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ProjectExtensions />
