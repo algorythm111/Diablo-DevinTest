@@ -419,9 +419,7 @@ namespace EM.Entities.Repositories
                 SharesPurchased = x.TRANSACTIONSHARES,
                 PurchasePrice = x.PURCHASEPRICE,
                 PurchaseDate = x.TRANSACTIONDATE,
-                PurchaseDateFMV = x.ESPP_PURCHASE.FMVONPURCHDATE,
-                SharesSold = 0, // Where to get? 
-                SharesAvailableForSale = 0 // Where to get?
+                PurchaseDateFMV = x.ESPP_PURCHASE.FMVONPURCHDATE
             });
             return entities.ToList();
         }

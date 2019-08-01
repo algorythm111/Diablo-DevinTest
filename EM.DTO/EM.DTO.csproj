@@ -196,6 +196,7 @@
     <Compile Include="Integrations\IssuerIntegrationTransferStatusErrorDTO.cs" />
     <Compile Include="Log\LogRequestDTO.cs" />
     <Compile Include="CapControls\CapTableInfoDTO.cs" />
+    <Compile Include="LongShares\DepositConfResultDTO.cs" />
     <Compile Include="LongShares\DepositDTO.cs" />
     <Compile Include="LongShares\HoldingDTO.cs" />
     <Compile Include="LongShares\LotDetailsDTO.cs" />
@@ -205,6 +206,7 @@
     <Compile Include="LongShares\RSSalesConfirmationResponseDTO.cs" />
     <Compile Include="LongShares\SharesDepositConfirmedDTO.cs" />
     <Compile Include="LongShares\LotDTO.cs" />
+    <Compile Include="LongShares\SharesDepositConfirmedResponseDTO.cs" />
     <Compile Include="LongShares\TransactionDTO.cs" />
     <Compile Include="Lookup\ExchangeRateOptionsDTO.cs" />
     <Compile Include="Lookup\LookupCategoryDTO.cs" />
@@ -239,6 +241,7 @@
     <Compile Include="Reports\SubmitBatchOptionsDTO.cs" />
     <Compile Include="SchemaProperties\SchemaPropertyDTO.cs" />
     <Compile Include="Section16\Section16EventDTO.cs" />
+    <Compile Include="Securities\SecurityPriorDateFmvDTO.cs" />
     <Compile Include="Securities\SeedCapitalConversionDto.cs" />
     <Compile Include="Securities\SeedCapitalDto.cs" />
     <Compile Include="Securities\InterestRateDto.cs" />

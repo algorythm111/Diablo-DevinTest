@@ -16,7 +16,5 @@ namespace EM.Entities.LongShares
         public string ERRORDESCRIPTION { get; set; }
         public DateTime? LOGDATE { get; set; }
         public virtual EMS_LONG_SHARES_LOT EMS_LONG_SHARES_LOT { get; set; }
-        public virtual EMS_LONG_SHARES_EVENT_LOG EMS_LONG_SHARES_EVENT_LOG { get; set; }
-
     }
 }

@@ -391,6 +391,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToIssueTypeEnumDTOProfile());
                 config.AddProfile(new ToSecurityOptionsDTOProfile());
                 config.AddProfile(new ToBlackoutAssignmentDTOProfile());
+                config.AddProfile(new SecurityPriorDateFmvDTOProfile());
 
                 // convertible securities / seed capital
                 config.AddProfile(new ToSeedCapitalDtoProfile());
@@ -882,6 +883,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToRSSalesConfirmationResultDTOProfile());
                 config.AddProfile(new ToRSSalesConfirmationResponseDTOProfile());
                 config.AddProfile(new ToLongSharesLotPptDtoProfile());
+                config.AddProfile(new ToDepositConfResultDTOProfile());
+                config.AddProfile(new ToSharesDepositConfirmedResponseDTOProfile());
 
                 //Notifications
                 config.AddProfile(new FromNotificationTokenDTOProfile());

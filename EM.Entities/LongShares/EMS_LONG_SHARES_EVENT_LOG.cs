@@ -20,7 +20,7 @@ namespace EM.Entities.LongShares
         public decimal LOTID { get; set; }
         public decimal DEPOSITID { get; set; }
         public decimal NUMBEROFSHARES { get; set; }
-        public DateTime DATEACQUIRED { get; set; }
+        public DateTime? DATEACQUIRED { get; set; }
         public decimal TAXFUNDAMOUNT { get; set; }
         public decimal EXERCISEFUNDAMOUNT { get; set; }
         public decimal COVERAMOUNT { get; set; }
@@ -29,7 +29,7 @@ namespace EM.Entities.LongShares
         public decimal SHARESSOLD { get; set; }
         public decimal SALEPRICE { get; set; }
         public decimal REMAININGTOBESOLD { get; set; }
-        public DateTime TRANSFERDATETIME { get; set; }
+        public DateTime? TRANSFERDATETIME { get; set; }
         public decimal SHARESTRANSFERRED { get; set; }
         public decimal COSTBASIS { get; set; }
         public decimal RETRYCOUNT { get; set; }
