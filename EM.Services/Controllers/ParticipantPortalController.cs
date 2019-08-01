@@ -38,7 +38,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("longshares")]
-        [ResponseType(typeof(List<LongSharesLotPptDto>))]
+        [ResponseType(typeof(LongSharesPptResponse))]
         public HttpResponseMessage GetLongShares()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -46,7 +46,12 @@ namespace EM.Services.Controllers
                 companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID);
 
             var dtos = Mapper.Map<List<LongSharesLotPptDto>>(equityHolderlongshares);
-            HttpResponseMessage response = Request.CreateResponse(dtos);
+            HttpResponseMessage response = Request.CreateResponse(new LongSharesPptResponse {
+                LongShares = dtos,
+                // TODO values below will be wired up to XIGNITE in the follow up story
+                CompanyTicker = "Ticker_Placeholder",
+                CurrentMarketPrice = 123.45
+            });
             return response;
         }
     }
