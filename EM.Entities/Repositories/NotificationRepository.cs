@@ -581,11 +581,8 @@ namespace EM.Entities.Repositories
 
                 if (brokerId.HasValue)
                 {
-                    //check for partner relationship / feature enabled etc ???
-
                     var translator = new NotificationEnumTranslator();
 
-                    //TODO(Dheeraj): Change the code to two factor
                     string notificationTypeCode = translator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro);
 
                     List<int> qualifyingEquityHolderIds = context.Database.SqlQuery<Onboarding>(
