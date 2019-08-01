@@ -47,10 +47,6 @@ namespace EM.Services.Controllers
         {
             var bo = Mapper.Map<SharesDepositConfirmed>(dto);
             var result = _longSharesRepository.SharesDepositConfirmed(SessionVars.UserID, bo);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }            
             var response = Request.CreateResponse(result);
             return response;
         }

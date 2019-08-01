@@ -39,16 +39,35 @@ namespace EM.Entities.Repositories
         }
 
         #region public methods
-        public ISaveResult SharesDepositConfirmed(int userId, SharesDepositConfirmed bo)
+        public SharesDepositConfirmedResponse SharesDepositConfirmed(int userId, SharesDepositConfirmed bo)
         {
-            var result = new SaveResult();
+            var sharesDepositConfirmedResponse = new SharesDepositConfirmedResponse();
+            sharesDepositConfirmedResponse.deposits = new List<DepositConfResult>();
 
             if (bo != null)
             {
                 bo.deposits.ForEach(d =>
                 {
+                    var depositConfirmedResult = new DepositConfResult
+                    {
+                        DepositID = d.DepositID,
+                        LotId     = d.LotId,
+                        Result    = (int)ResultCodes.SUCCESSFUL,
+                        ResultDetail = new List<int>()
+                    };
+
                     try
                     {
+                        // Validate if the SharesDepositRequest exists for the given DepositID
+                        if (!IsLongSharesEventFound(d.LotId, TransactionType.Deposit.ToString(), TransactionStatus.Requested.ToString(), d.DepositID))
+                        {
+                            // Update Result code
+                            depositConfirmedResult.Result = (int)ResultCodes.BAD_REQUEST;
+
+                            // Add error code to resultDetails
+                            depositConfirmedResult.ResultDetail.Add((int)ConfirmationError.DEPOSIT_ID_NOT_FOUND);
+                        }
+
                         var lsLot = context.EMS_LONG_SHARES_LOTS.FirstOrDefault(a => a.LOTID == d.LotId);
                         if (lsLot != null)
                         {
@@ -67,7 +86,7 @@ namespace EM.Entities.Repositories
                             CreateLongSharesEventLog(lsEventLog);
 
                             //save changes
-                            result.RecordsChanged += context.SaveChanges();
+                            context.SaveChanges();
 
                             if (d.Result != (int)ResultCodes.SUCCESSFUL)
                             {
@@ -104,17 +123,33 @@ namespace EM.Entities.Repositories
                             }
                             context.SaveChanges();
                         }
+                        else
+                        {
+                            // Update Result code
+                            depositConfirmedResult.Result = (int)ResultCodes.BAD_REQUEST;
+
+                            // Add error code to resultDetails
+                            depositConfirmedResult.ResultDetail.Add((int)ConfirmationError.LOT_ID_NOT_FOUND);
+                        }
                     }
                     catch (Exception ex)
                     {
                         //catch and log exception
                         Log.Error(string.Format("Failed to update long shares for {0} - ", d.LotId), ex);
-                        result.Errors.Add(string.Format("Database error during save operation for lotid {0}", d.LotId));
+
+                        // Update Result code
+                        depositConfirmedResult.Result = (int)ResultCodes.BAD_REQUEST;
+
+                        // Add error code to resultDetails
+                        depositConfirmedResult.ResultDetail.Add((int)ConfirmationError.UNKNOWN);
                     }
+
+                    // Add deposit result to shares deposit confirmation response
+                    sharesDepositConfirmedResponse.deposits.Add(depositConfirmedResult);
                 });
             }
 
-            return result;
+            return sharesDepositConfirmedResponse;
         }
 
         public int UpdateLots(int companyId, int userId, Lot bo)
@@ -725,7 +760,7 @@ namespace EM.Entities.Repositories
             return totalShares;
         }
 
-        private bool IsLongSharesEventFound(int lotid, string eventType, string eventStatus)
+        private bool IsLongSharesEventFound(int lotid, string eventType, string eventStatus, int depositId = 0)
         {
             int recordCount = 0;
 
@@ -734,7 +769,8 @@ namespace EM.Entities.Repositories
 
                 recordCount = context.EMS_LONG_SHARES_EVENT_LOG.Count(y => y.LOTID == lotid
                                                                         && y.EVENTTYPE == eventType
-                                                                        && y.EVENTSTATUS == eventStatus);
+                                                                        && y.EVENTSTATUS == eventStatus
+                                                                        && (depositId == 0 || y.DEPOSITID == depositId));
             }
             catch (Exception ex)
             {

@@ -42,6 +42,8 @@ namespace EM.BusinessLogic.LongShares.Enums
         [Description("RS Sale request is not found")]
         RSSALE_REQUEST_NOT_FOUND = 704,
         [Description("RS Sale request is already completed.")]
-        RSSALE_REQUEST_COMPLETE = 705
+        RSSALE_REQUEST_COMPLETE = 705,
+        [Description("Deposit ID not found")]
+        DEPOSIT_ID_NOT_FOUND = 706
     }
 }
