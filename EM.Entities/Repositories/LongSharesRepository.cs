@@ -492,13 +492,7 @@ namespace EM.Entities.Repositories
 
             try
             {
-                longSharesLotDetail = context.Database.SqlQuery<LongSharesLotDetail>(
-                    @"begin pkg_ems_long_shares.sp_get_long_shares_details(in_companyid => :COMPANYID, in_roleid => :ROLEID, in_lotid => :LOTID, out_recordset => :RECORDSET); end;",
-                    new object[] {
-                    new OracleParameter("COMPANYID", companyId),
-                    new OracleParameter("ROLEID",    roleId),
-                    new OracleParameter("LOTID",     lotId),
-                    new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).FirstOrDefault();
+                longSharesLotDetail = this.GetLotDetailsRaw(companyId, roleId, null, lotId);
             }
             catch (Exception ex)
             {
@@ -1186,7 +1180,7 @@ namespace EM.Entities.Repositories
             return response;
         }
 
-        private LongSharesLotDetail GetLotDetailsRaw(int companyId, int roleId, int equityHolderId, int lotId)
+        private LongSharesLotDetail GetLotDetailsRaw(int companyId, int roleId, int? equityHolderId, int lotId)
         {
             const string sql =
                 @"select lsl.lotid,
@@ -1232,13 +1226,13 @@ namespace EM.Entities.Repositories
               inner join bs__ems_securities s
                  on s.securityid = lsl.securityid
               where lsl.lotid = :lotId
-                and lsl.equityholderid = :equityholderid";
+                and (:equityholderid is null or lsl.equityholderid = :equityholderid)";
 
             var companyIdParam = new OracleParameter(":companyid", companyId);
             var roleidParam = new OracleParameter(":roleid", roleId);
             var eqHolderIdParam = new OracleParameter(":equityholderid", equityHolderId);
             var lotIdParam = new OracleParameter(":lotId", lotId);
-            var qryParams = new object[] { companyIdParam, roleidParam, companyIdParam, lotIdParam, eqHolderIdParam };
+            var qryParams = new object[] { companyIdParam, roleidParam, companyIdParam, lotIdParam, eqHolderIdParam, eqHolderIdParam };
 
             var entities = context.Database.SqlQuery<LongSharesLotDetail>(sql, qryParams).ToList();
 

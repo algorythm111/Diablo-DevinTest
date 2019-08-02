@@ -694,6 +694,7 @@
     <Compile Include="ToDTO\Taxes\ToTaxPaymentConfigurationDTOProfile.cs" />
     <Compile Include="ToDTO\Taxes\ToTaxWithholdingDTOProfile.cs" />
     <Compile Include="ToDTO\ToEquityHolderLongShareDTOProfile.cs" />
+    <Compile Include="ToDTO\LongShares\ToLongSharesDetailPptDtoProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToCommissionBasisEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToExerciseCancellationReasonEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToExerciseStatusEnumDTOProfile.cs" />

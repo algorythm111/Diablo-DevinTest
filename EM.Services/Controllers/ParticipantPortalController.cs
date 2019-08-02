@@ -1,11 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.LongShares;
-using EM.DTO.Transactions;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -51,14 +47,19 @@ namespace EM.Services.Controllers
             return response;
         }
         
+        /// <summary>
+        /// Returns the details of a Long Share given the Lot's Id
+        /// </summary>
+        /// <param name="lotId"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("longshares/{lotId}")]
-        [ResponseType(typeof(LongSharesLotDetailDTO))]
+        [ResponseType(typeof(LongSharesDetailPptDto))]
         public HttpResponseMessage GetLongSharesDetail(int lotId)
         {
             LongSharesLotDetail equityHolderlongshares = _longSharesRepository.GetLongSharesDetailForEquityHolder(
                 SessionVars.CompanyID, SessionVars.RoleID, SessionVars.ProxyEquityHolderID, lotId);
-            LongSharesLotDetailDTO dto = Mapper.Map<LongSharesLotDetailDTO>(equityHolderlongshares);
+            LongSharesDetailPptDto dto = Mapper.Map<LongSharesDetailPptDto>(equityHolderlongshares);
             HttpResponseMessage response = Request.CreateResponse(dto);
             return response;
         }
