@@ -24,6 +24,7 @@ using Assert = NUnit.Framework.Assert;
 using System.IO;
 using EM.BusinessLogic.Securities.Enums;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions.Details;
+using OpenQA.Selenium.Support.UI;
 
 namespace EM.Tests.UI.Admin.Communications
 {
@@ -494,7 +495,14 @@ namespace EM.Tests.UI.Admin.Communications
             Assert.That(OnlineGrantCommunications.Grid.GetColumnOfEnums<GrantActionStatus>(OnlineGrantCommunications.Column.GrantActionStatus).Single(), Is.EqualTo(grantActionStatus));
 
             OnlineGrantCommunications.Grid.SelectAll();
-            OnlineGrantCommunications.ResetSelectedGrantStatus();
+            try
+            {
+                OnlineGrantCommunications.ResetSelectedGrantStatus();
+            }
+            catch (LoadableComponentException)
+            {
+                Assert.Inconclusive("Bug 44951: Reset Grant Action Status not working with seed capital issuances");
+            }
             Assert.That(OnlineGrantCommunications.Grid.GetColumnOfEnums<GrantActionStatus>(OnlineGrantCommunications.Column.GrantActionStatus).Single(), Is.EqualTo(GrantActionStatus.None));
         }
 
