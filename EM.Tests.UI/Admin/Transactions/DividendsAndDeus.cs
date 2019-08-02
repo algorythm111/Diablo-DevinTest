@@ -1406,9 +1406,10 @@ namespace EM.Tests.UI.Admin.Transactions
         }
 
         // See the Bug 36092: Shares owned by terminated participants were being included in the list when issuing dividends. Only shares owned by active participants are now included.
+        // Aug 2, 2019: As discussed on the QA meeting, the release notes are incorrect. Terminated participants should be eligible for dividends.
         [TestCase(DividendEquivalentType.Cash)]
         [TestCase(DividendEquivalentType.Stock)]
-        public void DontShowTerminatedParticipantInDividendPreview(DividendEquivalentType dividendEquivalentType)
+        public void CreateDividendForTerminatedParticipant(DividendEquivalentType dividendEquivalentType)
         {
             var issueDate = DateTime.Today.AddMonths(-10);
             var terminationDate = DateTime.Today.AddMonths(-5);
@@ -1438,7 +1439,10 @@ namespace EM.Tests.UI.Admin.Transactions
                 dividendPreviewPage = NewDividend.CreateStockDividend(GetNextName(), dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30, 30);
             else
                 dividendPreviewPage = NewDividend.CreateCashDividend(GetNextName(), dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30);
-            Assume.That(dividendPreviewPage.Grid.Count, Is.Zero, "Grid.Count / Bug 36092: UX - IS4972 When issuing cash or stock dividends:  Shares owned due to option exercise are doubled, repurchased shares showing as held");
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1), "Grid.Count");
+            Assert.That(dividendPreviewPage.Grid.GetColumnOfDecimals(NewDividendPreview.Column.SharesUnitsHeld).Single(), Is.EqualTo(securityTransaction.SharesIssued), "Shares/Units Held");
+
+            dividendPreviewPage.ProcessAll();
         }
     }
 }
