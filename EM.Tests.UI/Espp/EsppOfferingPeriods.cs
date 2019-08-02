@@ -699,6 +699,78 @@ namespace EM.Tests.UI.Espp
             newEnrollmentDialog.Save();
         }
 
+        [Test]
+        [Priority(2)]
+        public void NewEnrollmentDateBasedOnPurchasePeriodBeginDate()
+        {
+            var offeringPeriodBeginDate = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Unspecified);
+            var offeringPeriodEndDate = offeringPeriodBeginDate.AddMonths(8);
+            var enrollmentPeriodNumber1 = StaticRandom.GetDigits(8);
+            var enrollmentPeriodBeginDate1 = offeringPeriodBeginDate.AddMonths(-4);
+            var enrollmentPeriodEndDate1 = offeringPeriodBeginDate.AddMonths(-2);
+            var enrollmentPeriodNumber2 = StaticRandom.GetDigits(8);
+            var enrollmentPeriodBeginDate2 = offeringPeriodBeginDate.AddMonths(2);
+            var enrollmentPeriodEndDate2 = offeringPeriodBeginDate.AddMonths(4);
+
+            var plan = EsppFactory.CreateEsppPlan(FixtureEntityBin.Security.Id);
+            plan.Id = EsppTestTemporaryEntities.CreateEsppPlan(plan);
+
+            var equityHolder = FixtureEntityBin.EquityHolder.BusinessObject;
+
+            // Create an offering period with two purchase periods
+            var offeringPeriod = EsppFactory.CreateOfferingPeriod(plan);
+            offeringPeriod.OfferingPeriodNumber = GetNextName();
+            offeringPeriod.OfferingPeriodUnits = "M";
+            offeringPeriod.OfferingPeriodDuration = 6;
+            offeringPeriod.PurchasePeriodDuration = 3;
+            offeringPeriod.BeginDate = offeringPeriodBeginDate;
+            offeringPeriod.EndDate = offeringPeriodEndDate;
+            offeringPeriod.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod);
+
+            var purchasePeriods = EsppApiClient.GetPurchasePeriodsByOfferingPeriod(offeringPeriod.Id).ToList();
+            Assert.That(purchasePeriods, Has.Exactly(2).Items, "purchasePeriods");
+
+            // Create two enrollment periods: one per each purchase period
+            var enrollmentPeriodsPage = new OfferingPeriodsDetailsEnrollmentPeriods(Driver, offeringPeriod.Id, SecuredPage).Load();
+            var newEnrollmentPeriodDialog = enrollmentPeriodsPage.Actions.NewEnrollmentPeriod();
+            newEnrollmentPeriodDialog.SelectAppliesTo(purchasePeriods[0].Id);
+            newEnrollmentPeriodDialog.EnterEnrollmentPeriodNumber(enrollmentPeriodNumber1);
+            newEnrollmentPeriodDialog.EnterOpenDate(enrollmentPeriodBeginDate1);
+            newEnrollmentPeriodDialog.EnterCloseDate(enrollmentPeriodEndDate1);
+            newEnrollmentPeriodDialog.EnterDescription(StaticRandom.GetString());
+            newEnrollmentPeriodDialog.Save();
+
+            newEnrollmentPeriodDialog = enrollmentPeriodsPage.Actions.NewEnrollmentPeriod();
+            newEnrollmentPeriodDialog.SelectAppliesTo(purchasePeriods[1].Id);
+            newEnrollmentPeriodDialog.EnterEnrollmentPeriodNumber(enrollmentPeriodNumber2);
+            newEnrollmentPeriodDialog.EnterOpenDate(enrollmentPeriodBeginDate2);
+            newEnrollmentPeriodDialog.EnterCloseDate(enrollmentPeriodEndDate2);
+            newEnrollmentPeriodDialog.EnterDescription(StaticRandom.GetString());
+            newEnrollmentPeriodDialog.Save();
+
+            var enrollmentPeriods = EsppApiClient.GetEnrollmentPeriodsByOfferingPeriod(offeringPeriod.Id).ToList();
+
+            // Start creating an enrollment
+            var enrollmentsPage = new OfferingPeriodsDetailsEnrollment(Driver, offeringPeriod.Id, SecuredPage).Load();
+            var newEnrollmentDialog = enrollmentsPage.Actions.NewEnrollment();
+
+            // Select the first enrollment period and check that the date is based on the first purchase period
+            newEnrollmentDialog.SelectEnrollmentPeriod(enrollmentPeriods.Single(ep => ep.PurchasePeriodId == purchasePeriods[0].Id).Id);
+            Assert.That(newEnrollmentDialog.EnrollmentDate, Is.EqualTo(purchasePeriods[0].BeginDate));
+
+            // Select the second enrollment period and check that the date is based on the second purchase period
+            newEnrollmentDialog.SelectEnrollmentPeriod(enrollmentPeriods.Single(ep => ep.PurchasePeriodId == purchasePeriods[1].Id).Id);
+            Assert.That(newEnrollmentDialog.EnrollmentDate, Is.EqualTo(purchasePeriods[1].BeginDate));
+
+            // Complete creating an enrollment and check the date in the grid
+            newEnrollmentDialog.EnterParticipant(equityHolder.EquityHolderCode);
+            newEnrollmentDialog.SelectAmountType(ElectionContributionMethod.Percentage);
+            newEnrollmentDialog.EnterAmount(1);
+            newEnrollmentDialog.Save();
+            Assert.That(enrollmentsPage.Grid.GetColumnOfDates(OfferingPeriodsDetailsEnrollment.Column.EnrollmentDate).Single(),
+                Is.EqualTo(purchasePeriods[1].BeginDate));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void EnrollmentRollForward_TC38994(bool enableRollForward)

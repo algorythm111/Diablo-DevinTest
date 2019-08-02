@@ -66,6 +66,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         public NewEnrollmentModal SelectEnrollmentPeriod(int enrollmentPeriodId)
         {
             new SelectElement(enrollmentPeriod).SelectByValue($"number:{enrollmentPeriodId}");
+            driver.WaitForPendingRequestsAndDigestCycle();
             return this;
         }
 
@@ -81,6 +82,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         //    return this;
         //}
         //public NewEnrollmentModal EnterEnrollmentDate(DateTime value) => EnterEnrollmentDate(DiabloHelper.Date(value));
+        public DateTime? EnrollmentDate => GetNullableDate(enrollmentDate);
 
         public NewEnrollmentModal EnterElectionDate(string value)
         {
