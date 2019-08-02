@@ -499,6 +499,7 @@
     <Compile Include="LongShares\Enums\TransactionStatus.cs" />
     <Compile Include="LongShares\Enums\TransactionType.cs" />
     <Compile Include="LongShares\Holding.cs" />
+    <Compile Include="LongShares\LongSharesDetailPptDto.cs" />
     <Compile Include="LongShares\LongSharesLotPptDto.cs" />
     <Compile Include="LongShares\LongSharesPptResponse.cs" />
     <Compile Include="LongShares\LotDetails.cs" />
