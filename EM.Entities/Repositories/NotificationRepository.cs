@@ -572,6 +572,39 @@ namespace EM.Entities.Repositories
 
         }
 
+        public bool IsParticipantOnboardingEligible(int equityHolderId, int companyId, int roleId)
+        {
+            if (_equityHolderRepository.Exists(equityHolderId, companyId))
+            {
+                var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
+                var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
+
+                if (brokerId.HasValue)
+                {
+                    var translator = new NotificationEnumTranslator();
+
+                    string notificationTypeCode = translator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro);
+
+                    List<int> qualifyingEquityHolderIds = context.Database.SqlQuery<Onboarding>(
+                                        @"begin pkg_notification.sp_get_valid_participants(in_companyid => :COMPANYID, in_roleid => :ROLEID,  in_typecode => :TYPECODE, out_recordset => :RECORDSET); end;",
+                                        new object[] {
+                            new OracleParameter("COMPANYID", companyId),
+                            new OracleParameter("ROLEID",    roleId),
+                            new OracleParameter("TYPECODE",  notificationTypeCode),
+                            new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).Select(o => o.equityholderid).ToList();
+
+                    var participantAdvisor = context.EMS_PARTICIPANT_ADVISORS.Where(p => p.EQUITYHOLDERID == equityHolderId && p.BROKERID == brokerId).FirstOrDefault();
+
+                    if (qualifyingEquityHolderIds.Contains(equityHolderId) && (participantAdvisor == null || participantAdvisor.ACCOUNTNUMBER == null))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
         private DateTime GetNextRunTimeOfSchedule(int scheduleId)
         {
             try
