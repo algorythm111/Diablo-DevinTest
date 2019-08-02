@@ -1444,5 +1444,43 @@ namespace EM.Tests.UI.Admin.Transactions
 
             dividendPreviewPage.ProcessAll();
         }
+
+        [TestCase(DividendEquivalentType.Cash)]
+        [TestCase(DividendEquivalentType.Stock)]
+        public void DontAllowToCreateDividendAfterAllSharesRepurchased(DividendEquivalentType dividendEquivalentType)
+        {
+            var issueDate = DateTime.Today.AddMonths(-10);
+            var repurchaseDate = DateTime.Today.AddMonths(-5);
+            var dividendDate = DateTime.Today;
+
+            // Create a security
+            var security = SecurityFactory.CreateSecurity(CompanyId, securityName: GetNextName());
+            security.AddMarketPrices(issueDate.AddMonths(1), 60, 20);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an security issuance
+            var securityTransaction = TransactionFactory.CreateSecurityTransaction(equityHolder, security);
+            securityTransaction.IssueDate = issueDate;
+            securityTransaction.Id = ApiClient.CreateSecurityTransaction(securityTransaction).CreatedId();
+
+            // Repurchase all shares
+            var repurchase = TransactionFactory.CreateRepurchase(securityTransaction.Id, repurchaseDate, securityTransaction.SharesIssued, 25);
+            ApiClient.RepurchaseSecurityTransaction(repurchase);
+
+            // Try to create a dividend
+            NewDividend.Reload();
+            NewDividendPreview dividendPreviewPage;
+            if (dividendEquivalentType == DividendEquivalentType.Stock)
+                dividendPreviewPage = NewDividend.CreateStockDividend(GetNextName(), dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30, 30);
+            else
+                dividendPreviewPage = NewDividend.CreateCashDividend(GetNextName(), dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30);
+
+            // The participant should not be in the list
+            Assert.That(dividendPreviewPage.Grid.Count, Is.Zero, "Grid.Count");
+        }
     }
 }
