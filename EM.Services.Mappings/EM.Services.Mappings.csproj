@@ -577,11 +577,13 @@
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationImportFilterOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationTransferStatusDTOProfile.cs" />
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationTransferStatusErrorDTOProfile.cs" />
+    <Compile Include="ToDTO\LongShares\ToDepositConfResultDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToLongSharesLotPptDtoProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToRSSalesConfirmationResponseDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToRSSalesConfirmationResultDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToHoldingDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToLotDetailsDTOProfile.cs" />
+    <Compile Include="ToDTO\LongShares\ToSharesDepositConfirmedResponseDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToTransactionDTOProfile.cs" />
     <Compile Include="ToDTO\Lookup\ToExchangeRateOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Lookup\ToLookupCategoryDTOProfile.cs" />

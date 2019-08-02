@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface ILongSharesRepository
     {
-        ISaveResult SharesDepositConfirmed(int userId, SharesDepositConfirmed bo);
+        SharesDepositConfirmedResponse SharesDepositConfirmed(int userId, SharesDepositConfirmed bo);
         LotDetails GetLotDetail(int companyId, string accountNumber);
         int UpdateLots(int companyId, int userId, Lot bo);
         List<LongShare> GetEquityHolderLongshares(int equityHolderId);

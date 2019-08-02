@@ -883,6 +883,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToRSSalesConfirmationResultDTOProfile());
                 config.AddProfile(new ToRSSalesConfirmationResponseDTOProfile());
                 config.AddProfile(new ToLongSharesLotPptDtoProfile());
+                config.AddProfile(new ToDepositConfResultDTOProfile());
+                config.AddProfile(new ToSharesDepositConfirmedResponseDTOProfile());
                 config.AddProfile(new ToLongSharesDetailPptDtoProfile());
 
                 //Notifications
