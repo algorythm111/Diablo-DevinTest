@@ -436,8 +436,7 @@ namespace EM.Tests.UI.Admin.Grants
             var grantPackageCode = TestData.GrantPackageCode.Officers;
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             foreach (var d in plan.FairMarketValueDefinitions)
             {
                 d.PriceDay = PriceDay.TransactionDay;

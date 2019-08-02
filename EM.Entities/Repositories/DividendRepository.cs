@@ -782,16 +782,15 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
 
             // get vesting schedule id
-            var vsId =
-                context.EMS_DIV_EQUIVALENTS.Where(x => x.DIVEQUIVALENTSID == divEquivId)
-                    .Select(x => x.VESTINGSCHEDULEID)
-                    .FirstOrDefault();
-            var totalShares = deVestingSegments.Sum(x => x.Shares);
+            var vsId = context.EMS_DIV_EQUIVALENTS.Where(x => x.DIVEQUIVALENTSID == divEquivId).Select(x => x.VESTINGSCHEDULEID).FirstOrDefault();
             if (vsId == null)
             {
-                result.Errors.Add("Cannot locate dividend equivalent.");
+                result.Errors.Add("There was an error saving deu schedule. Cannot locate dividend equivalent. Please refresh grant details and try again.");
+                Log.Error("There was an error saving deu schedule. Cannot locate dividend equivalent. Please refresh grant details and try again.");
                 return result;
             }
+
+            var totalShares = deVestingSegments.Sum(x => x.Shares);
 
             // get latest vesting segments for validation, this is to prevent a tax event is processed in another page or screen while de vesting schedule modal is open in another
             // should move this to validator
@@ -802,34 +801,27 @@ namespace EM.Entities.Repositories
 
                 if (deVestingSegment.IsShareEditable != originalSegments[i].IsShareEditable)
                 {
-                    result.Errors.Add("Error during save operation.");
+                    result.Errors.Add("There was an error saving deu schedule. Please refresh grant details and try again.");
+                    Log.Error("There was an error saving deu schedule. Please refresh grant details and try again.");
                     return result;
                 }
             }
 
             using (var trans = context.Database.BeginTransaction())
             {
-                foreach (var deVestingSegment in deVestingSegments)
-                {
-                    if (deVestingSegment.Shares > 0)
-                    {
-                        var entity =
-                            context.BS__EMS_VESTING_SCHED_SEGMENTS.FirstOrDefault(
-                                x => x.VESTINGSCHEDULEID == vsId && x.SEGMENTID == deVestingSegment.Seg &&
-                                        x.ASOFDATE == asOfDate);
-                        if (entity == null)
-                        {
-                            trans.Rollback();
-                            result.Errors.Add("Cannot locate vesting schedule segment.");
-                            return result;
-                        }
 
-                        entity.SHARESVESTED = deVestingSegment.Shares;
-                        if (totalShares > 0)
+                var segments = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == vsId).ToList();
+                if (segments.Any())
+                {
+                    segments.ForEach(segment =>
+                    {
+                        var seg = deVestingSegments.FirstOrDefault(a => a.Seg == segment.SEGMENTID);
+                        if (seg != null)
                         {
-                            entity.PERCENTVESTED = (double) (deVestingSegment.Shares/totalShares*100);
+                            segment.SHARESVESTED = seg.Shares;
+                            segment.PERCENTVESTED = (double) (seg.Shares / totalShares * 100);
                         }
-                    }
+                    });
                 }
 
                 try
@@ -840,8 +832,8 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     trans.Rollback();
-                    result.Errors.Add("Database error during save operation.");
-                    result.Errors.Add(ex.Message);
+                    result.Errors.Add("There was an error saving deu schedule.");
+                    Log.Error("There was an error saving deu schedule.", ex);
                     return result;
                 }
             }

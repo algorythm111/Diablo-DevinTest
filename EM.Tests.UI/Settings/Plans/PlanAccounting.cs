@@ -155,8 +155,7 @@ namespace EM.Tests.UI.Settings.Plans
             fiscalPeriod.Id = FixtureTemporaryEntities.CreateFiscalPeriod(fiscalPeriod);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Open the accounting tab in the the plan profile and set the "Amortize Expense From" option
@@ -210,8 +209,7 @@ namespace EM.Tests.UI.Settings.Plans
         public void GrantShouldInheritAmortizeExpenseFrom_TC41741(AwardType awardType, ExpenseStartType expenseStartType)
         {
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a performance cycle
@@ -384,8 +382,7 @@ namespace EM.Tests.UI.Settings.Plans
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Open the Valuation Assumptions page and add a Dididend Yield for the security

@@ -1,4 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Awards.Helpers;
+using EM.Tests.Core.Extensions;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.SharedPages;
@@ -87,9 +89,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
         [FindsBy(How = How.Id, Using = "marketPriceAtAward")]
         private IWebElement price;
 
-        [FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadedMarketPrice()']")]
-        [FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadMarketPriceClick()']")]
-        private IWebElement loadedMarketPrice;
+        //[FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadedMarketPrice()']")]
+        //[FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadMarketPriceClick()']")]
+        [FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadMarketPrice()']")]
+        private IWebElement loadMarketPrice;
 
         [FindsBy(How = How.Id)]
         private IWebElement purchasePrice;
@@ -152,7 +155,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
             // no-op
         }
 
-        public string GrantType => grantType.Value();
+        public AwardType GrantType => grantType.Value().GetValueFromDescription<AwardType>();
         public string StockIncentivePlan => stockIncentivePlan.Value();
         public string GrantDate => grantDate.Value();
         public DateTime GrantDateAsDateTime => DiabloHelper.ParseDate(GrantDate);
@@ -585,11 +588,38 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
 
         public decimal LoadMarketPrice()
         {
-            loadedMarketPrice.Click();
+            loadMarketPrice.Click();
             System.Threading.Thread.Sleep(100);
-            loadedMarketPrice.WaitDisplayed(60);
+            loadMarketPrice.WaitDisplayed(60);
             return PriceAsDecimal;
         }
 
+        public NewGrantBasicInfo FillGrantDetails(
+            AwardType awardType,
+            decimal sharesGranted = 100,
+            decimal grantPriceOrMarketPrice = 1,
+            string cycleScheduleName = null,
+            PerformanceTreatmentType performanceTreatmentType = PerformanceTreatmentType.Market,
+            string metric = "metric")
+        {
+            EnterSharesGranted(sharesGranted);
+
+            if (awardType.IsOptionGrant())
+                EnterGrantPrice(grantPriceOrMarketPrice);
+            else
+                EnterMarketPrice(grantPriceOrMarketPrice);
+            if (awardType.IsPerformance())
+            {
+                SelectPerformanceTreatmentType(performanceTreatmentType);
+                if (awardType != AwardType.PNQ)
+                    SelectPerformanceAwardType(awardType.GetPerformanceAwardType());
+                if (awardType.IsBankingModel())
+                    SelectPerformanceCycle(cycleScheduleName);
+                else
+                    EnterMetricName(metric);
+            }
+
+            return this;
+        }
     }
 }

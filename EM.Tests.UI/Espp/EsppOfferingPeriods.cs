@@ -708,7 +708,7 @@ namespace EM.Tests.UI.Espp
 
             var offeringPeriod1 = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
             offeringPeriod1.BeginDate = DateTime.Today.AddMonths(-10);
-            offeringPeriod1.EndDate = offeringPeriod1.BeginDate.Value.AddMonths(6);
+            offeringPeriod1.EndDate = offeringPeriod1.BeginDate.Value.AddMonths(5);
             offeringPeriod1.RollForwardEnrollments = enableRollForward ? "Y" : "N";
             offeringPeriod1.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod1);
 
@@ -716,8 +716,8 @@ namespace EM.Tests.UI.Espp
             enrollmentPeriod1.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod1.Id, enrollmentPeriod1);
 
             var offeringPeriod2 = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
-            offeringPeriod2.BeginDate = offeringPeriod1.EndDate;
-            offeringPeriod2.EndDate = offeringPeriod2.BeginDate.Value.AddMonths(6);
+            offeringPeriod2.BeginDate = offeringPeriod1.BeginDate.Value.AddMonths(7);
+            offeringPeriod2.EndDate = offeringPeriod2.BeginDate.Value.AddMonths(5);
             offeringPeriod2.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod2);
 
             var enrollmentPeriod2 = EsppFactory.CreateEnrollmentPeriod(offeringPeriod2, GetNextName());
@@ -784,7 +784,7 @@ namespace EM.Tests.UI.Espp
             // Create an offering peroid with roll-forward enabled
             var offeringPeriod1 = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
             offeringPeriod1.BeginDate = DateTime.Today.AddMonths(-10);
-            offeringPeriod1.EndDate = offeringPeriod1.BeginDate.Value.AddMonths(6);
+            offeringPeriod1.EndDate = offeringPeriod1.BeginDate.Value.AddMonths(5);
             offeringPeriod1.RollForwardEnrollments = "Y";
             offeringPeriod1.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod1);
 
@@ -798,8 +798,8 @@ namespace EM.Tests.UI.Espp
             // Create a second offering period following the first one. 
             // Once a purchase is completed in the first offering period, all its enrollments will be rolled into this one.
             var offeringPeriod2 = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
-            offeringPeriod2.BeginDate = offeringPeriod1.EndDate;
-            offeringPeriod2.EndDate = offeringPeriod2.BeginDate.Value.AddMonths(6);
+            offeringPeriod2.BeginDate = offeringPeriod1.BeginDate.Value.AddMonths(7);
+            offeringPeriod2.EndDate = offeringPeriod2.BeginDate.Value.AddMonths(5);
             offeringPeriod2.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod2);
 
             var enrollmentPeriod2 = EsppFactory.CreateEnrollmentPeriod(offeringPeriod2, GetNextName());
@@ -988,6 +988,61 @@ namespace EM.Tests.UI.Espp
 
             if (exceptions.Any())
                 throw new InconclusiveException(new AggregateException(exceptions).ToString());
+        }
+
+        [Test]
+        public void OfferingPeriodBeginDateCanBeOnPurchasePeriodEndDate()
+        {
+            var plan = EsppFactory.CreateEsppPlan(FixtureEntityBin.Security.BusinessObject.Id);
+            plan.Id = EsppTestTemporaryEntities.CreateEsppPlan(plan);
+
+            // This participant will be manually enrolled into the first offering period, 
+            // and then automatically enrolled into the second one upon processing the purchase
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an offering peroid with roll-forward enabled
+            var offeringPeriod1 = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
+            offeringPeriod1.BeginDate = DateTime.Today.AddMonths(-10);
+            offeringPeriod1.EndDate = offeringPeriod1.BeginDate.Value.AddMonths(5);
+            offeringPeriod1.RollForwardEnrollments = "Y";
+            offeringPeriod1.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod1);
+
+            var enrollmentPeriod1 = EsppFactory.CreateEnrollmentPeriod(offeringPeriod1, GetNextName());
+            enrollmentPeriod1.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod1.Id, enrollmentPeriod1);
+
+            // Enroll the participant into the first offering period
+            var enrollment1 = EsppFactory.CreateEnrollment(offeringPeriod1, enrollmentPeriod1.Id, equityHolder);
+            enrollment1.Id = EsppTestTemporaryEntities.CreateEnrollment(offeringPeriod1.Id, enrollment1);
+
+            var purchasePeriod = EsppTestTemporaryEntities.ApiClient.GetPurchasePeriodsByOfferingPeriod(offeringPeriod1.Id).First();
+
+            // Create a second offering period
+            var offeringPeriod2 = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
+            offeringPeriod2.BeginDate = purchasePeriod.EndDate.Value;
+            offeringPeriod2.EndDate = offeringPeriod2.BeginDate.Value.AddMonths(5);
+            offeringPeriod2.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod2);
+
+            var enrollmentPeriod2 = EsppFactory.CreateEnrollmentPeriod(offeringPeriod2, GetNextName());
+            enrollmentPeriod2.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod2.Id, enrollmentPeriod2);
+
+            // Create a contribution in order to be able to complete a purchase
+            var contribution = EsppFactory.CreateContribution(purchasePeriod.Id, equityHolder, purchasePeriod.BeginDate.Value);
+            contribution.Id = EsppTestTemporaryEntities.CreateContribution(offeringPeriod1.Id, purchasePeriod.Id, contribution);
+
+            // Complete a purchase
+            var purchasePeriodPurchases = new OfferingPeriodsPurchasePeriodPurchases(Driver, offeringPeriod1.Id, purchasePeriod.Id, SecuredPage);
+            purchasePeriodPurchases.Load();
+            purchasePeriodPurchases.Actions.PreviewPurchase().Preview(purchasePeriod.EndDate.Value, purchasePeriod.EndDate.Value, 100);
+            purchasePeriodPurchases.Actions.ApproveProcessPurchase();
+
+            // The purchase must be deleted before the contributions used in it
+            EsppTestTemporaryEntities.QueueDisposal(() => EsppTestTemporaryEntities.ApiClient.DeleteEntirePurchase(purchasePeriod.Id).CheckSuccess());
+
+            // Now the enrollment must be rolled forward to the second offering period
+            var enrollmentsPage = new OfferingPeriodsDetailsEnrollment(Driver, offeringPeriod2.Id, SecuredPage).Load();
+            Assert.That(enrollmentsPage.Grid.GetColumn(OfferingPeriodsDetailsEnrollment.Column.ParticipantId),
+                Is.EquivalentTo(new[] { equityHolder.EquityHolderCode }));
         }
     }
 }

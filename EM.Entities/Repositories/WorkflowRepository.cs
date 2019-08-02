@@ -17,6 +17,8 @@ using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
+using System.IO;
+using System.Runtime.Serialization.Formatters.Binary;
 
 namespace EM.Entities.Repositories
 {
@@ -79,6 +81,87 @@ namespace EM.Entities.Repositories
 
         public ImportData GetUploadLogData(int companyId, int runlogId)
         {
+            this.CleanupCachedUploadLogData(maxAgeInDays: 1);
+
+            ImportData importData = this.GetCachedUploadLogData(companyId, runlogId);
+
+            return importData;
+        }
+
+        private void CleanupCachedUploadLogData(int maxAgeInDays)
+        {
+            context.Database.ExecuteSqlCommand($@"
+                DELETE FROM imp_errorlog_cache
+                WHERE createdDate < (sysdate - interval '{maxAgeInDays}' day)");
+        }
+
+        private ImportData GetCachedUploadLogData(int companyId, int runlogId)
+        {
+            // Check for an existing cached ImportData object
+            Importer.IMP_ERRORLOG_CACHE cache = context.IMP_ERRORLOG_CACHE
+                .SingleOrDefault(c => c.RUNLOGID == runlogId);
+
+            BinaryFormatter bf = new BinaryFormatter();
+
+            if (cache == null)
+            {
+                return createAndCacheImportData();
+            }
+
+            using (MemoryStream ms = new MemoryStream(cache.ERRORCACHE))
+            {
+                try
+                {
+                    ImportData importData = bf.Deserialize(ms) as ImportData;
+
+                    if (importData.DataRows == null)
+                    {
+                        return recreateImportDataCache();
+                    }
+
+                    return importData;
+                }
+                catch
+                {
+                    // Deserialization issue. Delete the cache and recreate it.
+                    return recreateImportDataCache();
+                }
+            }
+
+            // Local function which deletes the import data cache record and recreates it
+            ImportData recreateImportDataCache()
+            {
+                context.IMP_ERRORLOG_CACHE.Remove(cache);
+                context.SaveChanges();
+
+                return createAndCacheImportData();
+            }
+
+            // Local function which creates import data and caches it in the database
+            ImportData createAndCacheImportData()
+            {
+                ImportData importData = this.CreateUploadLogData(companyId, runlogId);
+
+                using (var ms = new MemoryStream())
+                {
+                    bf.Serialize(ms, importData);
+
+                    cache = new Importer.IMP_ERRORLOG_CACHE()
+                    {
+                        RUNLOGID = runlogId,
+                        ERRORCACHE = ms.ToArray()
+                    };
+
+                    context.IMP_ERRORLOG_CACHE.Add(cache);
+                    context.SaveChanges();
+                }
+
+                return importData;
+            }
+        }
+
+        private ImportData CreateUploadLogData(int companyId, int runlogId)
+        { 
             var results = new ImportData();
 
             // Get dynamic sql query to retrieve the data.

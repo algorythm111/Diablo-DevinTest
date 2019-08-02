@@ -215,6 +215,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
             public decimal SharesGrantedAsDecimal => decimal.Parse(SharesGranted);
             public string GrantPrice => grantPrice.Value();
             public string MarketPrice => marketPrice.Value();
+            public decimal MarketPriceAsDecimal => decimal.Parse(MarketPrice);
             public decimal GrantPriceAsDecimal => decimal.Parse(GrantPrice);
             public string ErrorMessage => errorMessage.Value();
 
@@ -248,6 +249,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
             {
                 sharesGranted.Set(value);
                 return this;
+            }
+
+            public Grantee EnterSharesGranted(decimal value)
+            {
+                return EnterSharesGranted(value.ToString());
             }
 
             public Grantee EnterGrantPrice(string value)

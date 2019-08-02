@@ -37,5 +37,23 @@ namespace EM.Tests.UI.Roles
                 profile.ContinueToLegacy();
             }
         }
+
+        [Test]
+        public void RoleSection16AdminHelpInNavBar_TC42757()
+        {
+            var role = LoginRole.Section16Admin;
+
+            var companyRoleEntry = Db.Database.BS__EMS_COMPANY_ROLES.Single(x => x.ROLEID == (int)role && x.COMPANYID == CompanyId);
+            companyRoleEntry.USENEWUX = "N";
+            Db.Database.SaveChanges();
+
+            LoginPage.Load();
+            var signInPage = LoginPage.Login(Username, Password);
+            signInPage.SelectRole(role);
+            signInPage.SelectCompany(CompanyName);
+            var legacyHome = signInPage.ContinueToLegacy();
+
+            Assert.That(legacyHome.NavBar.Items, Does.Contain("System Help").IgnoreCase);
+        }
     }
 }

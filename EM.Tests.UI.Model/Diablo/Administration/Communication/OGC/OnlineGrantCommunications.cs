@@ -17,7 +17,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.OGC
     {
         private const string PATH = "/EM/Administration/Communication/Index";
         private const string FRAGMENT = "/OGC";
-        private const string FRAGMENT_WITH_SELECTED_PACKAGE_REGEX = "/OGC/Grants/\\d+";
+        private const string FRAGMENT_WITH_GRANTS_REGEX = "/OGC/Grants/\\d+";
+        private const string FRAGMENT_WITH_SEED_CAPITAL_REGEX = "/OGC/SeedCapital/\\d+";
 
         public static class Column
         {
@@ -25,6 +26,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.OGC
             public static readonly string ParticipantId = "PARTICIPANT ID";
             public static readonly string GrantNumber = "GRANT NUMBER";
             public static readonly string GrantActionStatus = "GRANT ACTION STATUS";
+            public static readonly string SeedCapitalId = "SEED CAPITAL ID";
+            public static readonly string SecurityName = "SECURITY NAME";
+            public static readonly string PricipalIssued = "PRICIPAL ISSUED";
+            public static readonly string GrantActionSetup = "GRANT ACTION SETUP";
+            public static readonly string Released = "RELEASED";
+            public static readonly string IssueDate = "ISSUE DATE";
         }
 
         #region Elements
@@ -44,6 +51,15 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.OGC
 
         [FindsBy(How = How.CssSelector, Using = "[ng-click='ctrl.resetSelectedGrantStatus()']")]
         private IWebElement resetSelectedGrantStatus;
+
+        [FindsBy(How = How.CssSelector, Using = ".card-body [ng-show='ctrl.selectedPackageCode !== null'] .nav-tabs-title")]
+        private IWebElement detailListTabBar;
+
+        [FindsBy(How = How.CssSelector, Using = ".card-body [ng-show='ctrl.selectedPackageCode !== null'] .nav-tabs-title [ui-sref^='OnlineGrantCommunications.Grants']")]
+        private IWebElement grantsTab;
+
+        [FindsBy(How = How.CssSelector, Using = ".card-body [ng-show='ctrl.selectedPackageCode !== null'] .nav-tabs-title [ui-sref^='OnlineGrantCommunications.SeedCapital']")]
+        private IWebElement seedCapitalTab;
 
 #pragma warning restore 649
         #endregion
@@ -98,6 +114,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.OGC
 
         public IReadOnlyList<string> GrantPackageCodes => grantPackageCode.Values();
 
+        public bool DetailListTabBarDisplayed => detailListTabBar.IsDisplayed();
+
         public OnlineGrantCommunications SelectGrantPackageCode(string value)
         {
             log.Debug($"OnlineGrantCommunications.SelectGrantPackageCode({value})");
@@ -106,7 +124,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.OGC
             RetryHelper.Instance
                 .Try(() => new UriBuilder(driver.Url).Fragment)
                 .WithTimeLimit(TimeSpan.FromSeconds(30))
-                .Until(f => new Regex(FRAGMENT_WITH_SELECTED_PACKAGE_REGEX).IsMatch(f));
+                .Until(f => new Regex(FRAGMENT_WITH_GRANTS_REGEX).IsMatch(f));
 
             Grid.Load();
             return this;
@@ -143,6 +161,24 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.OGC
             resetSelectedGrantStatus.Click();
             new Alert(driver).ExpectingSuccess().Load();
             driver.WaitForDiabloSpinner(2, 30);
+        }
+
+        public void OpenGrants()
+        {
+            grantsTab.Click();
+            var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
+            wait.Until(d => grantsTab.ClassContains("tab-title-active")
+                && new Regex(FRAGMENT_WITH_GRANTS_REGEX).IsMatch(new UriBuilder(driver.Url).Fragment));
+            driver.WaitForDiabloSpinner();
+        }
+
+        public void OpenSeedCapital()
+        {
+            seedCapitalTab.Click();
+            var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
+            wait.Until(d => seedCapitalTab.ClassContains("tab-title-active")
+                && new Regex(FRAGMENT_WITH_SEED_CAPITAL_REGEX).IsMatch(new UriBuilder(driver.Url).Fragment));
+            driver.WaitForDiabloSpinner();
         }
 
         public class Item : BaseComponent
