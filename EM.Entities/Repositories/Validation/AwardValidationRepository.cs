@@ -17,7 +17,7 @@ using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories.Validation
 {
-    public class AwardValidationRepository : BaseRepository,IAwardValidationRepository
+    public class AwardValidationRepository : BaseRepository, IAwardValidationRepository
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ISecuritiesRepository _securitiesRepository;
@@ -89,11 +89,12 @@ namespace EM.Entities.Repositories.Validation
             if (_equityHolder == null)
             {
                 _equityHolder = _equityHolderRepository.FindById(equityHolderId, companyId, grantDate);
-            } else if (_equityHolder.Id != equityHolderId)
+            }
+            else if (_equityHolder.Id != equityHolderId)
             {
                 _equityHolder = _equityHolderRepository.FindById(equityHolderId, companyId, grantDate);
             }
-            
+
         }
 
         public bool IsEmployee()
@@ -123,7 +124,7 @@ namespace EM.Entities.Repositories.Validation
             var equityHolder = _equityHolderRepository.FindById(model.EquityHolder.Id, companyId, model.GrantDate);
             if (equityHolder.EquityHolderCompanyInfo.Relationship == EquityHolderRelationship.NonEmployee)
             {
-                saveResult.Errors.Add("ISO cannot be granted to a non-emplyee");
+                saveResult.Errors.Add("ISO cannot be granted to a non-employee");
                 saveResult.CreatedIds.Add(model.EquityHolder.Id);
                 return saveResult;
             }
@@ -171,12 +172,22 @@ namespace EM.Entities.Repositories.Validation
                     // create vesting scheudles
                     _awardRepository.CreateVestingSchedules(newGrantId, userId, "GRT");
 
-                    // check if there needs any adjusted shares
-                    var hasAdjshares = Validate422ISO(newGrantId);
-                    if (hasAdjshares)
+                    var invalid422dISO = Validate422dISO(newGrantId);
+                    var invalid422bISO = model.GrantPrice < model.MarketPriceAtAward;
+                    if (invalid422dISO && invalid422bISO)
+                    {
+                        saveResult.Errors.Add("Some or all shares must be converted to NQSOs per IRS rule 422(d).  " +
+                                              "Grant price cannot be less than Fair Market Value per IRS rule 422(b).");
+                    }
+                    else if (invalid422dISO)
                     {
                         saveResult.Errors.Add("Some or all shares must be converted to NQSOs per IRS rule 422(d).");
                         saveResult.CreatedIds.Add(model.EquityHolder.Id);
+                    }
+                    // 422b ISO validation
+                    else if (invalid422bISO)
+                    {
+                        saveResult.Errors.Add("Grant price cannot be less than Fair Market Value per IRS rule 422(b).");
                     }
 
                     // get the new grant plan id and option type code
@@ -191,7 +202,7 @@ namespace EM.Entities.Repositories.Validation
                                         OptionTypeCode = p.NEXTGRANTNBRLOCATION == "P" ? "P" : g.OPTIONTYPECODE,
                                         VestingScheduleId = g.VESTINGSCHEDULEID,
                                         VestingStartDate = g.VESTINGSTARTDATE
-                                        
+
                                     }).ToList();
                     //Deduct one from grantnumber automatically incremented by create temp grant
                     foreach (var entity in entities)
@@ -250,7 +261,7 @@ namespace EM.Entities.Repositories.Validation
             return saveResult;
         }
 
-        public bool Validate422ISO(int grantId)
+        public bool Validate422dISO(int grantId)
         {
 
             var adjShares = context.Database.SqlQuery<decimal?>("select F_BS__EMS_422_SHARE_ADJUSTMENT(:grantid) as shareadjustment from dual", grantId).FirstOrDefault();
@@ -261,7 +272,7 @@ namespace EM.Entities.Repositories.Validation
         {
             var p1 = new OracleParameter("RSAWARDID", awardId);
             var p2 = new OracleParameter("ASOFDATE", asOf);
-            var parameters = new object[] { p1, p2};
+            var parameters = new object[] { p1, p2 };
 
             var errorCode =
                 context.Database.SqlQuery<int?>(
