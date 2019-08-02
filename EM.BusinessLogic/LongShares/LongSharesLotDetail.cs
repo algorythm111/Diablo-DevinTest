@@ -16,7 +16,6 @@ namespace EM.BusinessLogic.LongShares
         public string securityname { get; set; }
         public string tdaaccount { get; set; }
         public decimal originalshares { get; set; }
-        public decimal availableshares { get; set; }
         public decimal sharessold { get; set; }
         public string status { get; set; }
         public string sourceevent { get; set; }
@@ -24,5 +23,13 @@ namespace EM.BusinessLogic.LongShares
         public string lotstatus { get; set; }
         public string salerestrictiontype { get; set; }
         public DateTime? salerestrictiondate { get; set; }
+        public decimal transferInPartner { get; set; }
+        public decimal transferOutPartner { get; set; }
+        public decimal numberofshares { get; set; }
+
+        #region Calculated Shares
+        public decimal sharesSoldOrTransfered { get; set; }
+        public decimal availableshares { get; set; }
+        #endregion
     }
 }
