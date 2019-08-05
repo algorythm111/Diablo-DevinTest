@@ -99,6 +99,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             return new GrantDetailsTransactions(driver).Load();
         }
 
+        public Alert SaveExpectingError()
+        {
+            saveVestingScheduleButton.ClickOnceReady();
+            return new Alert(driver).ExpectingError().Load();
+        }
+
         public GrantDetailsTransactions Exit()
         {
             ClickExitModal();

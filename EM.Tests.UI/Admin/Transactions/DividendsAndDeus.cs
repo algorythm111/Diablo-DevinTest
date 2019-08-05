@@ -542,6 +542,55 @@ namespace EM.Tests.UI.Admin.Transactions
         }
 
         [Test]
+        public void DontAllowToSaveDividendEquivalentVestingSegmentsNotAddingUpToTotal()
+        {
+            var awardType = AwardType.RSU;
+
+            // Create a plan with DEUs enabled
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(FixtureEntityBin.EquityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, DateTime.Today.AddMonths(-6));
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = 2000;
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Create a DEU
+            var deu = DividendFactory.CreateDeu(award, GetNextName(), DividendEquivalentType.Stock);
+            deu.Transactions = ApiClient.GetDividendEquivalentPreview(deu);
+            TestTemporaryEntities.CreateDividendEquivalent(deu);
+
+            // Open transactions tab in the award detail
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
+
+            // Click on a row in the dividend equivalent grid and wait for the dialog to appear
+            var modal = awardTransactionsPage.OpenDividendEquivalentVestingSchedule(0);
+
+            // Change the Shares values so that their sum exceeds the total, and try to save
+            modal.Segments[1].EnterShares(modal.Segments[1].SharesAsDecimal + 1);
+            modal.SaveExpectingError().Close();
+
+            // Change the Shares values so that their sum is below of the total, and try to save
+            modal.Segments[2].EnterShares(modal.Segments[2].SharesAsDecimal - 4);
+            modal.SaveExpectingError().Close();
+
+            // Change the Shares values so that their sum matches the total
+            modal.Segments[3].EnterShares(modal.Segments[3].SharesAsDecimal + 3);
+            var newDeuShares = modal.Segments.Select(s => s.SharesAsDecimal).ToList();
+
+            // Save, reopen the dialog, and check that the Shares column contains the new values
+            modal.Save();
+            awardTransactionsPage.DividendEquivalentsGrid.ClickRow(0);
+            modal = new DividendEquivalentVestingScheduleModal(Driver).Load();
+            var deuShares = modal.Segments.Select(s => s.SharesAsDecimal).ToList();
+            Assert.That(deuShares, Is.EqualTo(newDeuShares));
+        }
+
+        [Test]
         [Priority(1)]
         public void StockDeuWarning_TC33420()
         {
