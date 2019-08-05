@@ -530,7 +530,7 @@ namespace EM.Tests.UI.Admin.Transactions
                 modal.Segments[segmentIndex].EnterShares(newDeuShares[segmentIndex]);
 
             // Save, reload the page, and reopen the dialog
-            Assume.That(modal.Save, Throws.Nothing, "Bug 33595:UX - Unable to modify Dividend Equivalent Vesting Schedule");
+            Assert.That(modal.Save, Throws.Nothing, "Bug 33595:UX - Unable to modify Dividend Equivalent Vesting Schedule");
             GrantDetailsActions.Save();
             awardTransactionsPage.Reload();
             awardTransactionsPage.DividendEquivalentsGrid.ClickRow(0);
