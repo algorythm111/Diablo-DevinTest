@@ -1133,6 +1133,97 @@ namespace EM.Tests.UI.Admin.Transactions
             });
         }
 
+        [TestCase(AwardType.PSUB, 100, 100, 75, 125)]
+        [TestCase(AwardType.PSSB, 100, 100, 75, 125)]
+        [TestCase(AwardType.PSSB, 75, 140, 100, 100)]
+        [TestCase(AwardType.PSSB, 75, 80, 85, 90)]
+        [TestCase(AwardType.PSSB, 90, 130, 85, 90)]
+        public void MultiCyclePerformanceBankingSecurityTransactions(AwardType awardType, params int[] performanceFactors)
+        {
+            var awardDate = new DateTime(2016, 2, 10);
+            var sharesPerTranche = 1000;
+            var expectedSharesEarned = performanceFactors.Select(f => sharesPerTranche * f / 100m).ToArray();
+            var expectedTotalSharesIssued = expectedSharesEarned.Sum();
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a performance cycle
+            var metric = new PerformanceMetricSegment
+            {
+                MetricNumber = 1,
+                MetricName = "Single Metric",
+                PercentOfCycleSegmentShares = 100,
+                MinimumPerformanceFactor = 10,
+                MaximumPerformanceFactor = 500
+            };
+            var performanceCycleSegments = Enumerable.Range(1, 4).Select(i =>
+                new PerformanceCycleSegment
+                {
+                    CycleNumber = i,
+                    Time = 1,
+                    Unit = "Quarter(s)",
+                    PercentSharesGranted = 25,
+                    PerformanceMetricSegments = new List<PerformanceMetricSegment> { metric }
+                }
+            );
+            var performanceCycle = new PerformanceCycleParameter()
+            {
+                PerformanceAwardType = PerformanceAwardType.Banking,
+                CycleScheduleName = GetNextName(),
+                UseGrantDateForCycleStartFlag = "Y",
+                CycleStartDate = null,
+                StockOptionPlans = new Dictionary<int, string> { { plan.Id, plan.PlanName } },
+                PerformanceCycleSegments = performanceCycleSegments.ToList()
+            };
+            performanceCycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(performanceCycle);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = (IPerformanceRestrictedAward)AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, performanceCycle.Id, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesPerTranche * 4;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var cycleEndDates = award.PerformanceCycleSegments.Select(pcs => pcs.CycleEndDate).ToArray();
+
+            // Process vesting
+            for (int cycleIndex = 0; cycleIndex < 4; ++cycleIndex)
+            {
+                ProcessPerformanceEvents.Reload();
+                ProcessPerformanceEvents.SelectEventType(PerformanceEventType.PerformanceBanking);
+                ProcessPerformanceEvents.ClearCycleDateRange();
+                ProcessPerformanceEvents.EnterPerformanceFactor(performanceFactors[cycleIndex]);
+                ProcessPerformanceEvents.ViewRecords();
+                ProcessPerformanceEvents.FilterByGrantNumber(award.AwardNumber);
+                ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEvents.Column.MetricName, metric.MetricName);
+                var numSelected = ProcessPerformanceEvents.Grid.SelectAllWhere(row => DiabloHelper.ParseDate(row[ProcessPerformanceEvents.Column.EndDate]) == cycleEndDates[cycleIndex]);
+                Assert.That(numSelected, Is.EqualTo(1));
+                ProcessPerformanceEvents.Actions.ProcessSelectedAndConfirm();
+            }
+            ProcessPerformanceEvents.Reload().VestWithReleaseBanking(award.AwardNumber);
+
+            // Open Transactions tab in the award details and verify the number of shares issued
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
+            var taxableEventRows = awardTransactionsPage.TaxableEventsGrid.GetData().AsEnumerable();
+            var eventShares = taxableEventRows.Where(r => r.EnumField<TaxEventType>("Event Type") == TaxEventType.VestWithRelease || r.EnumField<TaxEventType>("Event Type") == TaxEventType.CPSUPayoutWithRelease)
+                .Select(r => r.DecimalField("Award Shares Taxed")).ToArray();
+            var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
+            var securityShares = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(eventShares, Is.EqualTo(new[] { expectedTotalSharesIssued }), "Award Shares Taxed");
+                Assert.That(securityShares.Sum(), Is.EqualTo(expectedTotalSharesIssued), "Shares Issued");
+                // TODO: Check the number of shares issued after every banking event, not just the total
+            });
+        }
+
         [TestCase(AwardType.PSSM)]
         [TestCase(AwardType.PSSB)]
         [Priority(1)]
