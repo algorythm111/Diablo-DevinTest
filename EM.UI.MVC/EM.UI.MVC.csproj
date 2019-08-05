@@ -511,6 +511,10 @@
     <Content Include="Content\primary.min.css">
       <DependentUpon>primary.css</DependentUpon>
     </Content>
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.messagesListController.js" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.route.js" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.svc.editorGateway.js" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.svc.editorService.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.floorNumber.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.percentage.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedcapital.module.js" />
@@ -2261,6 +2265,8 @@
     <Content Include="Scripts\Angular\modules\util\util.polyfills.js" />
     <Content Include="Scripts\currentContext.js" />
     <Content Include="App.config" />
+    <Content Include="Areas\Settings\Views\DashboardEditor\Index.cshtml" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.module.js" />
     <Content Include="Content\Styles\Areas\Administration\Status\uploadStatus.scss" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
@@ -2523,6 +2529,7 @@
     <Compile Include="Areas\Navigation\Controllers\NavigationController.cs" />
     <Compile Include="Areas\Navigation\NavigationAreaRegistration.cs" />
     <Compile Include="Areas\Administration\Controllers\CapControlsController.cs" />
+    <Compile Include="Areas\Settings\Controllers\DashboardEditorController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPForfeiturePercentageController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPLookupsController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPParticipantPortalController.cs" />

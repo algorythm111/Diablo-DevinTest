@@ -94,6 +94,20 @@ namespace EM.Services.Controllers
         /// 
         /// </summary>
         /// <returns></returns>
+        [Route("messageslist")]
+        [ResponseType(typeof(MetaData<List<DashboardMessageDTO>>))]
+        [HttpGet]
+        public HttpResponseMessage GetDashboardMessagesList()
+        {
+            var bo = _siteRepository.GetAllDashboardMessages();
+            var dto = Mapper.Map<List<DashboardMessageDTO>>(bo);
+            return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
         [Route("messages")]
         [ResponseType(typeof(MetaData<List<DashboardMessageDTO>>))]
         [HttpGet]

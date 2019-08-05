@@ -1,0 +1,21 @@
+﻿@{
+    ViewBag.Title = "DashboardEditor";
+    Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
+}
+
+<div id="settings.dashboardEditor">
+    <div ng-controller="settingsMessagesListController as ctrl">
+
+        @* Directive controls list page *@
+        <list-page
+            name="{{ctrl.pageName}}"
+            datasourcepromise="ctrl.datasourcePromise"
+            actionlist="ctrl.actionList"
+            columndefs="ctrl.columnDefs"
+            selectedrows="ctrl.selectedMessages"
+            spinnerstatus="ctrl.spinnerStatus"
+            usegridalert="'true'">
+        </list-page>
+
+    </div>
+</div>

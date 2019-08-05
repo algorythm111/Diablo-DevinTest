@@ -19,6 +19,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string IsNewLoginEnabled();
         List<string> GetAccessibleMenus(int roleId, int companyId = 0);
         List<DashboardMessage> GetDashboardMessages(int roleId);
+        List<DashboardMessage> GetAllDashboardMessages();
         bool ShowClassicExperienceSwitcher(int companyId, int roleId);
         List<string> GetReadonlyMenusForRole(int roleId);
         List<ESPPMilestone> GetESPPMilestones(int companyId);

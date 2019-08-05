@@ -90,6 +90,38 @@ namespace EM.Entities.Repositories
             return dashboardMessages;
         }
 
+        public List<DashboardMessage> GetAllDashboardMessages()
+        {
+            var today = DateTime.Now;
+            var entities = (from hm in context.EMS_HOMEPAGE_MESSAGES
+                select new
+                {
+                    Id = hm.HOMEPAGEMSGID,
+                    Role = hm.ROLEID,
+                    FirstDisplayDate = hm.FIRSTDISPLAYDATE,
+                    LastDisplayDate = hm.LASTDISPLAYDATE,
+                    MessageTitle = hm.MESSAGETITLE,
+                    Message = hm.MESSAGE,
+                    Widget = hm.WIDGET
+                }).ToList();
+            var dashboardMessages = new List<DashboardMessage>();
+            foreach (var item in entities)
+            {
+                var dm = new DashboardMessage();
+                dm.Id = item.Id.ToInt();
+                dm.RoleId = item.Role.ToInt();
+                dm.FirstDisplayDate = item.FirstDisplayDate;
+                dm.LastDisplayDate = item.LastDisplayDate;
+                dm.MessageTitle = item.MessageTitle;
+                dm.Message = item.Message;
+                dm.Widget = item.Widget == null ? WidgetEnum.Amt : WidgetEnumTranslator.Translate(item.Widget);
+
+                dashboardMessages.Add(dm);
+            }
+
+            return dashboardMessages;
+        }
+
         public List<ESPPUploadStatus> GetESPPUploadStatus(int companyId)
         {
             var entities = context.IMP_RUNLOG.Where(x => x.COMPANYID == companyId && x.FILENAME.ToUpper().Contains("ESPP")).Select(x => new
