@@ -20,12 +20,12 @@
                 </h1>
             </div>
 
-            <div class="col-sm-offset-2 col-sm-2 align-right">
+            <div class="col-sm-offset-2 col-sm-2 align-right" ng-click="ctrl.reportService.keepAlive()">
                 <i class="fa fa-eye fa-2x report-icon-quicklook" aria-hidden="true" ng-click="ctrl.quickLook()"><a href="#"></a></i>
                 <span class="quicklook-text" ng-click="ctrl.quickLook()">Quick Look</span>
             </div>
 
-            <div class="col-sm-2">
+            <div class="col-sm-2" ng-click="ctrl.reportService.keepAlive()">
                     
                     <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg">
                     </actions-dropdown>

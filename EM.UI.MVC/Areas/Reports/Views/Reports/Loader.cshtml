@@ -642,7 +642,7 @@
                         request.setRequestHeader("Authorization", "Bearer " + me.token);
 
                         request.onload = function () {
-                            if (request.status === 200) {
+                            if (request.status === 204) {
                                 me.lastTimeUpdate = currTime;
                                 resolve(request.response);
                             }
@@ -731,7 +731,7 @@
 
                         //keepAlive
                         me.lastTimeUpdate = new Date();
-                        me.waitingTime = 1 * 60000;
+                        me.waitingTime = 15 * 60000;
                         me.keepAliveUrl = '/EM/api/reports/KeepAlive';
 
                         me.reportSubcategories = subCategories;

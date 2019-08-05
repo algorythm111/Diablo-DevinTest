@@ -824,14 +824,13 @@
             });
             return promise;
         };
-
+        
         me.keepAlive = function () {
             var currTime = new Date();
             if (getNextUpdateTime() <= currTime) {
                 var promise = me.gateway.keepAlive();
                 promise.then(function () {
                     uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert('Timeout Session');
                     me.lastTimeUpdate = currTime;
                 });
                 promise.catch(function () {
@@ -839,10 +838,11 @@
                     uiAlertsService.createErrorAlert('Timeout Session');
                 });
             }
-        }
+        };
+
         function getNextUpdateTime() {
             return new Date(me.lastTimeUpdate.getTime() + me.waitingTime)
-        }
+        };
 
         function getCleanFilters() {
             var filterObj = newFilterObject(me.reportFilterObj);
@@ -850,7 +850,7 @@
             filterObj.isCustomBirt = me.report.isCustomBirt;
 
             return filterObj;
-        }
+        };
 
         function newFilterObject(filters) {
             var filterObj = {};
