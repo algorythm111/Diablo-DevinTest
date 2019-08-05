@@ -1091,7 +1091,7 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.Multiple(() =>
             {
                 Assert.That(eventShares, Is.EqualTo(new[] { expectedTotalSharesIssued }), "Award Shares Taxed");
-                Assert.That(securityShares, Is.EqualTo(new[] { expectedTotalSharesIssued }), "Shares Issued");
+                Assert.That(securityShares.Sum(), Is.EqualTo(expectedTotalSharesIssued), "Shares Issued");
             });
 
             // Open the detail page for the taxable event and verify the number of shares
