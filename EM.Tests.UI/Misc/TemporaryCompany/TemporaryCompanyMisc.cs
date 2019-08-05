@@ -804,5 +804,53 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             Assert.That(companyEntity.LASTMODUSERID, Is.EqualTo(UserId));
             Assert.That(companyExtendedEntity.PPT_ENBL_EXER, Is.EqualTo(newEnableExerciseVisibility ? "Y" : "N"));
         }
+
+        [Test]
+        public void DontAllowToSaveDividendEquivalentVestingSegmentsWithExcessivePrecision_TC45081()
+        {
+            var awardType = AwardType.RSU;
+
+            // Set the DEU precision to 3
+            var company = ApiClient.GetCompany(CompanyId);
+            company.DeuPrecision = 3;
+            ApiClient.UpdateCompany(company).CheckSuccess();
+
+            // Create a plan with DEUs enabled
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, FixtureEntityBin.Security.Id);
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(FixtureEntityBin.EquityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateFourYear25.Id, DateTime.Today.AddMonths(-6));
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = 2000;
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Create a DEU
+            var deu = DividendFactory.CreateDeu(award, GetNextName(), DividendEquivalentType.Stock);
+            deu.Transactions = ApiClient.GetDividendEquivalentPreview(deu);
+            TestTemporaryEntities.CreateDividendEquivalent(deu);
+
+            // Open transactions tab in the award detail
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
+
+            // Click on a row in the dividend equivalent grid and wait for the dialog to appear
+            var modal = awardTransactionsPage.OpenDividendEquivalentVestingSchedule(0);
+            var deuShares = modal.Segments.Select(s => s.SharesAsDecimal).ToList();
+
+            // Enter a number of shares with 4 digits after the decimal point and try to save
+            modal.Segments[1].EnterShares(1.1234m);
+            modal.Segments[2].EnterShares(modal.Total - modal.Segments[0].SharesAsDecimal - modal.Segments[1].SharesAsDecimal - modal.Segments[3].SharesAsDecimal);
+            var alert = modal.SaveExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo("The shares field with seg#2 has the wrong precision. The maximum precision allowed here is 3."));
+            alert.Close();
+
+            // Enter a number of shares with 3 digits after the decimal point and save
+            modal.Segments[1].EnterShares(1.123m);
+            modal.Segments[2].EnterShares(modal.Total - modal.Segments[0].SharesAsDecimal - modal.Segments[1].SharesAsDecimal - modal.Segments[3].SharesAsDecimal);
+            modal.Save();
+        }
     }
 }
