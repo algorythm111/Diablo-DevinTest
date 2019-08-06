@@ -212,7 +212,7 @@ namespace EM.Tests.UI.Settings.Utilities
                 detailsType = TransactionDetailsType.RSEvent;
             }
 
-            var transactionDetails = new TransactionDetails(Driver, SecuredPage, id, detailsType);
+            var transactionDetails = new TransactionDetails(Driver, id, detailsType, SecuredPage);
             transactionDetails.Load();
             transactionDetails.AddTaxItem(taxItem.Name, TaxItemType.Rate, 10);
 

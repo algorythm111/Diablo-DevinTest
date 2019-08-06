@@ -121,7 +121,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrAdminPerformanceEventActions_TC28562()
         {
-            var transactionDetails = new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.PssmEvent.Id, TransactionDetails.TransactionDetailsType.PerformanceEvent).Load();
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.PssmEvent.Id, TransactionDetails.TransactionDetailsType.PerformanceEvent, SecuredPage).Load();
             transactionDetails.Actions.Load();
             Assert.False(transactionDetails.Actions.SaveDisplayed);
             Assert.False(transactionDetails.Actions.SaveAndExitDisplayed);
@@ -138,7 +138,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrAdminRsEventActions_TC28562()
         {
-            var transactionDetails = new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.RsaRsEvent.Id, TransactionDetails.TransactionDetailsType.RSEvent).Load();
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.RsaRsEvent.Id, TransactionDetails.TransactionDetailsType.RSEvent, SecuredPage).Load();
             transactionDetails.Actions.Load();
             Assert.False(transactionDetails.Actions.SaveDisplayed, "TransactionDetailsActions.SaveDisplayed");
             Assert.False(transactionDetails.Actions.SaveAndExitDisplayed, "TransactionDetailsActions.SaveAndExitDisplayed");
@@ -160,7 +160,7 @@ namespace EM.Tests.UI.Roles
 
             var exercise = TransactionFactory.CreateExerciseSubmission(award);
             exercise.Id = TestTemporaryEntities.CreateExercise(exercise);
-            var transactionDetails = new TransactionDetails(Driver, SecuredPage, exercise.Id, TransactionDetails.TransactionDetailsType.Detail);
+            var transactionDetails = new TransactionDetails(Driver, exercise.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage);
 
             transactionDetails.Load();
             Assert.True(TransactionDetailsTabBar.ExerciseDetailsDisplayed);

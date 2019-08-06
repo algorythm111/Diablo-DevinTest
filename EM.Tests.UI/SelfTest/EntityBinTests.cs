@@ -45,7 +45,7 @@ namespace EM.Tests.UI.SelfTest
         [Test]
         public void IsoExerciseTest()
         {
-            new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.IsoExercise.Id, TransactionDetails.TransactionDetailsType.Detail).Load();
+            new TransactionDetails(Driver, FixtureEntityBin.IsoExercise.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage).Load();
             new ExerciseOrderDetails(Driver, FixtureEntityBin.IsoExercise.Id, SecuredPage).Load();
         }
 
@@ -62,7 +62,7 @@ namespace EM.Tests.UI.SelfTest
         [Test]
         public void RsaRsEventTest()
         {
-            new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.RsaRsEvent.Id, TransactionDetails.TransactionDetailsType.RSEvent).Load();
+            new TransactionDetails(Driver, FixtureEntityBin.RsaRsEvent.Id, TransactionDetails.TransactionDetailsType.RSEvent, SecuredPage).Load();
         }
     }
 }

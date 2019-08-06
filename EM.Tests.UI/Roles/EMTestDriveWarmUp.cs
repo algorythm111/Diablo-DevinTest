@@ -206,7 +206,7 @@ namespace EM.Tests.UI.Roles
         [Test]
         public void TransactionDetails()
         {
-            new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.IsoExercise.Id, TransactionDetailsType.Detail).Load();
+            new TransactionDetails(Driver, FixtureEntityBin.IsoExercise.Id, TransactionDetailsType.Detail, SecuredPage).Load();
         }
 
         [Test]

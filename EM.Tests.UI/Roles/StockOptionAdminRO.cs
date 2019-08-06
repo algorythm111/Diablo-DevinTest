@@ -152,7 +152,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleStockOptionAdminRORsEventDetailsHasNoSaveActions_TC28546()
         {
-            var transactionDetails = new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.RsaRsEvent.Id, TransactionDetails.TransactionDetailsType.RSEvent).Load();
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.RsaRsEvent.Id, TransactionDetails.TransactionDetailsType.RSEvent, SecuredPage).Load();
             transactionDetails.Actions.Load();
             Assert.False(transactionDetails.Actions.SaveDisplayed);
             Assert.False(transactionDetails.Actions.SaveAndExitDisplayed);
@@ -185,7 +185,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleStockOptionAdminROSecurityTransactionDetailsHasNoWriteActions_TC28546()
         {
-            new SecurityTransactionDetails(Driver, SecuredPage, FixtureEntityBin.SecurityTransaction.Id).Load();
+            new SecurityTransactionDetails(Driver, FixtureEntityBin.SecurityTransaction.Id, SecuredPage).Load();
             SecurityTransactionDetailsActions.Load();
             Assert.False(SecurityTransactionDetailsActions.SaveDisplayed);
             Assert.False(SecurityTransactionDetailsActions.SaveAndExitDisplayed);
@@ -209,7 +209,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleStockOptionAdminROWarrantDetailsHasNoWriteActions_TC28546()
         {
-            new WarrantDetails(Driver, SecuredPage, FixtureEntityBin.Warrant.Id).Load();
+            new WarrantDetails(Driver, FixtureEntityBin.Warrant.Id, SecuredPage).Load();
             WarrantDetailsActions.Load();
             Assert.False(WarrantDetailsActions.SaveDisplayed);
             Assert.False(WarrantDetailsActions.SaveAndExitDisplayed);

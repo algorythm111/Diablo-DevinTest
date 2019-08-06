@@ -231,7 +231,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleSOATransactionsROSecurityTransactionDetailsActionsMenu()
         {
-            new SecurityTransactionDetails(Driver, SecuredPage, FixtureEntityBin.SecurityTransaction.Id).Load();
+            new SecurityTransactionDetails(Driver, FixtureEntityBin.SecurityTransaction.Id, SecuredPage).Load();
             SecurityTransactionDetailsActions.Load();
             Assert.True(SecurityTransactionDetailsActions.SaveDisplayed);
             Assert.True(SecurityTransactionDetailsActions.SaveAndExitDisplayed);
@@ -255,7 +255,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleSOATransactionsROWarrantDetailsActionsMenu()
         {
-            new WarrantDetails(Driver, SecuredPage, FixtureEntityBin.Warrant.Id).Load();
+            new WarrantDetails(Driver, FixtureEntityBin.Warrant.Id, SecuredPage).Load();
             WarrantDetailsActions.Load();
             Assert.True(WarrantDetailsActions.SaveDisplayed);
             Assert.True(WarrantDetailsActions.SaveAndExitDisplayed);

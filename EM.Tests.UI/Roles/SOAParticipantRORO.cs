@@ -187,7 +187,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleSoaParticipantROReadOnlyRsEventDetailsHasNoSaveActions_TC28749()
         {
-            var transactionDetails = new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.RsaRsEvent.Id, TransactionDetails.TransactionDetailsType.RSEvent).Load();
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.RsaRsEvent.Id, TransactionDetails.TransactionDetailsType.RSEvent, SecuredPage).Load();
             transactionDetails.Actions.Load();
             Assert.False(transactionDetails.Actions.SaveDisplayed);
             Assert.False(transactionDetails.Actions.SaveAndExitDisplayed);
@@ -222,7 +222,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleSoaParticipantROReadOnlySecurityTransactionDetailsHasNoWriteActions_TC28749()
         {
-            new SecurityTransactionDetails(Driver, SecuredPage, FixtureEntityBin.SecurityTransaction.Id).Load();
+            new SecurityTransactionDetails(Driver, FixtureEntityBin.SecurityTransaction.Id, SecuredPage).Load();
             SecurityTransactionDetailsActions.Load();
             Assert.False(SecurityTransactionDetailsActions.SaveDisplayed);
             Assert.False(SecurityTransactionDetailsActions.SaveAndExitDisplayed);
@@ -248,7 +248,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleSoaParticipantROReadOnlyWarrantDetailsHasNoWriteActions_TC28749()
         {
-            new WarrantDetails(Driver, SecuredPage, FixtureEntityBin.Warrant.Id).Load();
+            new WarrantDetails(Driver, FixtureEntityBin.Warrant.Id, SecuredPage).Load();
             WarrantDetailsActions.Load();
             Assert.False(WarrantDetailsActions.SaveDisplayed);
             Assert.False(WarrantDetailsActions.SaveAndExitDisplayed);

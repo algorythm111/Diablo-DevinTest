@@ -127,7 +127,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesReadOnlyPerformanceEventActionsMenu_TC28748()
         {
-            var transactionDetails = new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.PssmEvent.Id, TransactionDetailsType.PerformanceEvent);
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.PssmEvent.Id, TransactionDetailsType.PerformanceEvent, SecuredPage);
             transactionDetails.Load();
             transactionDetails.Actions.Load();
             Assert.Multiple(() =>
@@ -144,7 +144,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesReadOnlyRsEventActionsMenu_TC28748()
         {
-            var transactionDetails = new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.RsaRsEvent.Id, TransactionDetailsType.RSEvent).Load();
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.RsaRsEvent.Id, TransactionDetailsType.RSEvent, SecuredPage).Load();
             transactionDetails.Actions.Load();
             Assert.Multiple(() =>
             {
@@ -169,7 +169,7 @@ namespace EM.Tests.UI.Roles
             var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(award);
             exerciseSubmission.Id = TestTemporaryEntities.CreateExercise(exerciseSubmission);
 
-            var TransactionDetails = new TransactionDetails(Driver, SecuredPage, exerciseSubmission.Id, TransactionDetailsType.Detail);
+            var TransactionDetails = new TransactionDetails(Driver, exerciseSubmission.Id, TransactionDetailsType.Detail, SecuredPage);
             TransactionDetails.Load();
 
             Assert.True(TransactionDetailsTabBar.ExerciseDetailsDisplayed);

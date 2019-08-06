@@ -188,7 +188,7 @@ namespace EM.Tests.UI.Settings.Utilities
             }
 
             var eventType = award is IRestrictedAward ? TransactionDetailsType.RSEvent : TransactionDetailsType.Detail;
-            var details = new TransactionDetails(Driver, SecuredPage, eventId, eventType);
+            var details = new TransactionDetails(Driver, eventId, eventType, SecuredPage);
             var income = details.Load().OrdinaryIncomeAsDecimal;
             var item = details.TaxItems.FirstOrDefault(i => i.Item.Equals(taxItem.Name));
             details.FocusTaxItemsSection();

@@ -576,7 +576,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             exerciseSubmission.Id = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedIds.Single();
 
             // Open the exercise detail page
-            var transactionPage = new TransactionDetails(Driver, SecuredPage, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail).Reload();
+            var transactionPage = new TransactionDetails(Driver, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage).Reload();
             Assert.That(transactionPage.GrantNumber, Is.EqualTo(award.AwardNumber));
 
             // Open the summary dialog

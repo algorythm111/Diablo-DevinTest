@@ -37,7 +37,7 @@ namespace EM.Tests.UI.Admin.Transactions
             exerciseSubmission.ExerciseStatus = ExerciseStatus.Transacted;
             exerciseSubmission.Id = TestTemporaryEntities.CreateExercise(exerciseSubmission);
 
-            var page = new TransactionDetails(Driver, SecuredPage, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail);
+            var page = new TransactionDetails(Driver, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage);
             page.Load();
             Assert.That(page.SharesExercisedAsDecimal, Is.Positive);
             var taxName = page.TaxItemNames.First(s => !string.IsNullOrEmpty(s));
@@ -69,7 +69,7 @@ namespace EM.Tests.UI.Admin.Transactions
             exerciseSubmission.ExerciseStatus = ExerciseStatus.Transacted;
             exerciseSubmission.Id = TestTemporaryEntities.CreateExercise(exerciseSubmission);
 
-            var page = new TransactionDetails(Driver, SecuredPage, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail);
+            var page = new TransactionDetails(Driver, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage);
             page.Load();
 
             page.Actions.SaveAsSettled();
@@ -106,7 +106,7 @@ namespace EM.Tests.UI.Admin.Transactions
             exerciseSubmission.Id = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedIds.Single();
 
             // Open Transaction Details and remember the taxes
-            var transactionDetails = new TransactionDetails(Driver, SecuredPage, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail);
+            var transactionDetails = new TransactionDetails(Driver, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage);
             transactionDetails.Load();
             var taxesOriginal = transactionDetails.TaxItems.Select(t => t.Item).ToList();
 
@@ -163,7 +163,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var ytdTaxes1 = participantTaxPage.TaxWithholdings.Select(t => new { t.TaxItem, t.YtdAmountAsDecimal }).ToList();
 
             // Open Transaction Details and remember the taxes
-            var transactionDetails = new TransactionDetails(Driver, SecuredPage, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail);
+            var transactionDetails = new TransactionDetails(Driver, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage);
             transactionDetails.Load();
             var taxesOriginal = transactionDetails.TaxItems.Select(t => t.CostAsDecimal).ToList();
 

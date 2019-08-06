@@ -132,7 +132,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesPerformanceEventActionsMenu()
         {
-            var transactionDetails = new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.PssmEvent.Id, TransactionDetails.TransactionDetailsType.PerformanceEvent).Load();
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.PssmEvent.Id, TransactionDetails.TransactionDetailsType.PerformanceEvent, SecuredPage).Load();
             transactionDetails.Actions.Load();
             Assert.True(transactionDetails.Actions.SaveDisplayed);
             Assert.True(transactionDetails.Actions.SaveAndExitDisplayed);
@@ -145,7 +145,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesRsEventActionsMenu()
         {
-            var transactionDetails = new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.RsaRsEvent.Id, TransactionDetails.TransactionDetailsType.RSEvent).Load();
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.RsaRsEvent.Id, TransactionDetails.TransactionDetailsType.RSEvent, SecuredPage).Load();
             transactionDetails.Actions.Load();
             Assert.True(transactionDetails.Actions.SaveDisplayed);
             Assert.True(transactionDetails.Actions.SaveAndExitDisplayed);
@@ -158,7 +158,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesExerciseDetailsTabsAndMenu()
         {
-            var transactionDetails = new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.IsoExercise.Id, TransactionDetails.TransactionDetailsType.Detail).Load();
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.IsoExercise.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage).Load();
 
             Assert.True(TransactionDetailsTabBar.ExerciseDetailsDisplayed);
             Assert.True(TransactionDetailsTabBar.OrderDetailsDisplayed);
