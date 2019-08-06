@@ -10,17 +10,6 @@ using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.Enums;
-using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
-using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
-using EM.Tests.UI.Model.Diablo.Administration.Transactions;
-using EM.Tests.UI.Model.Diablo.Administration.Transactions.Details;
-using EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs;
-using EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs;
-using EM.Tests.UI.Model.Diablo.Settings.Utilities.LookupTables;
-using EM.Tests.UI.Model.Diablo.Settings.Utilities.PerformanceCycles;
-using EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems;
-using EM.Tests.UI.Model.Diablo.Settings.Utilities.VestingTemplates;
-using EM.Utilities.Extensions;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using System;
@@ -29,7 +18,6 @@ using System.Linq;
 using EM.Tests.Core;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
-using static EM.Tests.UI.Model.Diablo.Administration.Transactions.TransactionDetails;
 
 namespace EM.Tests.UI.TestBase
 {
@@ -117,20 +105,10 @@ namespace EM.Tests.UI.TestBase
         public class SecurityBin
         {
             public Security BusinessObject => lazyBusinessObject.Value;
-            public SecurityDetailGeneral SecurityDetailGeneral => lazySecurityDetailGeneral.Value;
-            public SecurityDetailPrices SecurityDetailPrices => lazySecurityDetailPrices.Value;
-            public SecurityDetailSplits SecurityDetailSplits => lazySecurityDetailSplits.Value;
-            public SecurityDetailAuthorizedShares SecurityDetailAuthorizedShares => lazySecurityDetailAuthorizedShares.Value;
-            public SecurityDetailBlackoutPeriods SecurityDetailBlackoutPeriods => lazySecurityDetailBlackoutPeriods.Value;
             public int Id => BusinessObject.Id;
             public string SecurityName => BusinessObject.SecurityName;
 
             private Lazy<Security> lazyBusinessObject;
-            private Lazy<SecurityDetailGeneral> lazySecurityDetailGeneral;
-            private Lazy<SecurityDetailPrices> lazySecurityDetailPrices;
-            private Lazy<SecurityDetailSplits> lazySecurityDetailSplits;
-            private Lazy<SecurityDetailAuthorizedShares> lazySecurityDetailAuthorizedShares;
-            private Lazy<SecurityDetailBlackoutPeriods> lazySecurityDetailBlackoutPeriods;
 
             public SecurityBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, int companyId)
             {
@@ -141,45 +119,16 @@ namespace EM.Tests.UI.TestBase
                     security.Id = temporaryEntities.CreateSecurity(security);
                     return security;
                 });
-
-                lazySecurityDetailGeneral = new Lazy<SecurityDetailGeneral>(() =>
-                    new SecurityDetailGeneral(driver, BusinessObject.Id, securedPage));
-
-                lazySecurityDetailPrices = new Lazy<SecurityDetailPrices>(() =>
-                    new SecurityDetailPrices(driver, BusinessObject.Id, securedPage));
-
-                lazySecurityDetailSplits = new Lazy<SecurityDetailSplits>(() =>
-                    new SecurityDetailSplits(driver, BusinessObject.Id, securedPage));
-
-                lazySecurityDetailAuthorizedShares = new Lazy<SecurityDetailAuthorizedShares>(() =>
-                    new SecurityDetailAuthorizedShares(driver, BusinessObject.Id, securedPage));
-
-                lazySecurityDetailBlackoutPeriods = new Lazy<SecurityDetailBlackoutPeriods>(() =>
-                    new SecurityDetailBlackoutPeriods(driver, BusinessObject.Id, securedPage));
             }
         }
 
         public class PlanBin
         {
             public StockIncentivePlan BusinessObject => lazyBusinessObject.Value;
-            public PlanDetailsGeneral PlanDetailsGeneral => lazyPlanDetailsGeneral.Value;
-            public PlanDetailsAccounting PlanDetailsAccounting => lazyPlanDetailsAccounting.Value;
-            public PlanDetailsFmv PlanDetailsFmv => lazyPlanDetailsFmv.Value;
-            public PlanDetailsRounding PlanDetailsRounding => lazyPlanDetailsRounding.Value;
-            public DividendEquivalents PlanDetailsDividendEquivalents => lazyPlanDetailsDividendEquivalents.Value;
-            public PlanDetailsTransactions PlanDetailsTransactions => lazyPlanDetailsTransactions.Value;
-            public PlanDetailsTermination PlanDetailsTermination => lazyPlanDetailsTermination.Value;
             public int Id => BusinessObject.Id;
             public string PlanName => BusinessObject.PlanName;
 
             private Lazy<StockIncentivePlan> lazyBusinessObject;
-            private Lazy<PlanDetailsGeneral> lazyPlanDetailsGeneral;
-            private Lazy<PlanDetailsAccounting> lazyPlanDetailsAccounting;
-            private Lazy<PlanDetailsFmv> lazyPlanDetailsFmv;
-            private Lazy<PlanDetailsRounding> lazyPlanDetailsRounding;
-            private Lazy<DividendEquivalents> lazyPlanDetailsDividendEquivalents;
-            private Lazy<PlanDetailsTransactions> lazyPlanDetailsTransactions;
-            private Lazy<PlanDetailsTermination> lazyPlanDetailsTermination;
 
             public PlanBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, int companyId, SecurityBin securityBin)
             {
@@ -189,47 +138,16 @@ namespace EM.Tests.UI.TestBase
                     plan.Id = temporaryEntities.CreatePlan(plan);
                     return plan;
                 });
-
-                lazyPlanDetailsGeneral = new Lazy<PlanDetailsGeneral>(() =>
-                    new PlanDetailsGeneral(driver, BusinessObject.Id.ToString(), securedPage));
-
-                lazyPlanDetailsAccounting = new Lazy<PlanDetailsAccounting>(() =>
-                    new PlanDetailsAccounting(driver, BusinessObject.Id, securedPage));
-
-                lazyPlanDetailsFmv = new Lazy<PlanDetailsFmv>(() =>
-                    new PlanDetailsFmv(driver, BusinessObject.Id, securedPage));
-
-                lazyPlanDetailsRounding = new Lazy<PlanDetailsRounding>(() =>
-                    new PlanDetailsRounding(driver, BusinessObject.Id, securedPage));
-
-                lazyPlanDetailsDividendEquivalents = new Lazy<DividendEquivalents>(() =>
-                    new DividendEquivalents(driver, BusinessObject.Id.ToString(), securedPage));
-
-                lazyPlanDetailsTransactions = new Lazy<PlanDetailsTransactions>(() =>
-                    new PlanDetailsTransactions(driver, BusinessObject.Id, securedPage));
-
-                lazyPlanDetailsTermination = new Lazy<PlanDetailsTermination>(() =>
-                    new PlanDetailsTermination(driver, BusinessObject.Id.ToString(), securedPage));
             }
         }
 
         public class EquityHolderBin
         {
             public EquityHolder BusinessObject => lazyBusinessObject.Value;
-            public ParticipantDetailsProfile ParticipantDetailsProfile => lazyParticipantDetailsProfile.Value;
-            public ParticipantDetailsEmpl ParticipantDetailsEmpl => lazyParticipantDetailsEmpl.Value;
-            public ParticipantDetailsContact ParticipantDetailsContact => lazyParticipantDetailsContact.Value;
-            public ParticipantDetailsCompensation ParticipantDetailsCompensation => lazyParticipantDetailsCompensation.Value;
-            public ParticipantDetailsTax ParticipantDetailsTax => lazyParticipantDetailsTax.Value;
             public int Id => BusinessObject.Id;
             public string EquityHolderCode => BusinessObject.EquityHolderCode;
 
             private Lazy<EquityHolder> lazyBusinessObject;
-            private Lazy<ParticipantDetailsProfile> lazyParticipantDetailsProfile;
-            private Lazy<ParticipantDetailsEmpl> lazyParticipantDetailsEmpl;
-            private Lazy<ParticipantDetailsContact> lazyParticipantDetailsContact;
-            private Lazy<ParticipantDetailsCompensation> lazyParticipantDetailsCompensation;
-            private Lazy<ParticipantDetailsTax> lazyParticipantDetailsTax;
 
             public EquityHolderBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, int companyId)
             {
@@ -240,21 +158,6 @@ namespace EM.Tests.UI.TestBase
                     equityHolder.Id = temporaryEntities.CreateEquityHolder(equityHolder);
                     return equityHolder;
                 });
-
-                lazyParticipantDetailsProfile = new Lazy<ParticipantDetailsProfile>(() =>
-                    new ParticipantDetailsProfile(driver, BusinessObject.Id, securedPage));
-
-                lazyParticipantDetailsEmpl = new Lazy<ParticipantDetailsEmpl>(() =>
-                    new ParticipantDetailsEmpl(driver, BusinessObject.Id.ToString(), securedPage));
-
-                lazyParticipantDetailsContact = new Lazy<ParticipantDetailsContact>(() =>
-                    new ParticipantDetailsContact(driver, BusinessObject.Id.ToString(), securedPage));
-
-                lazyParticipantDetailsCompensation = new Lazy<ParticipantDetailsCompensation>(() =>
-                    new ParticipantDetailsCompensation(driver, BusinessObject.Id.ToString(), securedPage));
-
-                lazyParticipantDetailsTax = new Lazy<ParticipantDetailsTax>(() =>
-                    new ParticipantDetailsTax(driver, BusinessObject.Id.ToString(), securedPage));
             }
         }
 
@@ -266,7 +169,6 @@ namespace EM.Tests.UI.TestBase
             public string ScheduleName => BusinessObject.ScheduleName;
 
             private Lazy<VestingTemplate> lazyBusinessObject;
-            private Lazy<VestingTemplateDetails> lazyVestingTemplateDetails;
 
             public VestingTemplateBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities)
                 : this(driver, securedPage, temporaryEntities, () => VestingTemplateFactory.CreateOneDay())
@@ -281,9 +183,6 @@ namespace EM.Tests.UI.TestBase
                     vestingTemplate.Id = temporaryEntities.CreateVestingTemplate(vestingTemplate);
                     return vestingTemplate;
                 });
-
-                lazyVestingTemplateDetails = new Lazy<VestingTemplateDetails>(() =>
-                    new VestingTemplateDetails(driver, securedPage, BusinessObject.Id.ToString()));
             }
         }
 
@@ -295,7 +194,6 @@ namespace EM.Tests.UI.TestBase
             public string CycleScheduleName => BusinessObject.CycleScheduleName;
 
             private Lazy<PerformanceCycleParameter> lazyBusinessObject;
-            private Lazy<PerformanceCyclesDetails> lazyPerformanceCyclesDetails;
 
             public PerformanceCycleBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, PlanBin planBin)
                 : this(driver, securedPage, temporaryEntities, planBin,
@@ -312,9 +210,6 @@ namespace EM.Tests.UI.TestBase
                     cycle.Id = temporaryEntities.CreatePerformanceCycleParameter(cycle);
                     return cycle;
                 });
-
-                lazyPerformanceCyclesDetails = new Lazy<PerformanceCyclesDetails>(() =>
-                    new PerformanceCyclesDetails(driver, securedPage, BusinessObject.Id));
             }
         }
 
@@ -334,27 +229,15 @@ namespace EM.Tests.UI.TestBase
                     taxItem.Id = temporaryEntities.CreateTaxItem(taxItem);
                     return taxItem;
                 });
-
-                var lazyTaxItemDetail = new Lazy<TaxItemDetail>(() =>
-                    new TaxItemDetail(driver, BusinessObject.Id, securedPage));
             }
         }
 
         public class IsoBin
         {
             public ISO BusinessObject => lazyBusinessObject.Value;
-            public GrantDetailsProfile GrantDetailsProfile => lazyGrantDetailsProfile.Value;
-            public GrantDetailsVestingSchedule GrantDetailsVestingSchedule => lazyGrantDetailsVestingSchedule.Value;
-            public GrantDetailsOverrides GrantDetailsOverrides => lazyGrantDetailsOverrides.Value;
-            public GrantDetailsTransactions GrantDetailsTransactions => lazyGrantDetailsTransactions.Value;
-            public GrantDetailsCancellations GrantDetailsCancellations => lazyGrantDetailsCancellations.Value;
+            public int Id => BusinessObject.Id;
 
             private Lazy<ISO> lazyBusinessObject;
-            private Lazy<GrantDetailsProfile> lazyGrantDetailsProfile;
-            private Lazy<GrantDetailsVestingSchedule> lazyGrantDetailsVestingSchedule;
-            private Lazy<GrantDetailsOverrides> lazyGrantDetailsOverrides;
-            private Lazy<GrantDetailsTransactions> lazyGrantDetailsTransactions;
-            private Lazy<GrantDetailsCancellations> lazyGrantDetailsCancellations;
 
             public IsoBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, EquityHolderBin equityHolderBin, PlanBin planBin, VestingTemplateBin vestingTemplateBin)
             {
@@ -368,33 +251,15 @@ namespace EM.Tests.UI.TestBase
                     award = temporaryEntities.CreateAndGetAward(award, true);
                     return award;
                 });
-
-                lazyGrantDetailsProfile = new Lazy<GrantDetailsProfile>(() =>
-                    new GrantDetailsProfile(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsVestingSchedule = new Lazy<GrantDetailsVestingSchedule>(() =>
-                    new GrantDetailsVestingSchedule(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsOverrides = new Lazy<GrantDetailsOverrides>(() =>
-                    new GrantDetailsOverrides(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsTransactions = new Lazy<GrantDetailsTransactions>(() =>
-                    new GrantDetailsTransactions(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsCancellations = new Lazy<GrantDetailsCancellations>(() =>
-                    new GrantDetailsCancellations(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
             }
         }
 
         public class IsoExerciseBin
         {
             public ExerciseSubmission BusinessObject => lazyBusinessObject.Value;
-            public TransactionDetails TransactionDetails => lazyTransactionDetails.Value;
-            public ExerciseOrderDetails ExerciseOrderDetails => lazyExerciseOrderDetails.Value;
+            public int Id => BusinessObject.Id;
 
             private Lazy<ExerciseSubmission> lazyBusinessObject;
-            private Lazy<TransactionDetails> lazyTransactionDetails;
-            private Lazy<ExerciseOrderDetails> lazyExerciseOrderDetails;
 
             public IsoExerciseBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, IsoBin isoBin)
             {
@@ -405,30 +270,15 @@ namespace EM.Tests.UI.TestBase
                     exercise.Id = temporaryEntities.CreateExercise(exercise);
                     return exercise;
                 });
-
-                lazyTransactionDetails = new Lazy<TransactionDetails>(() =>
-                    new TransactionDetails(driver, securedPage, BusinessObject.Id, TransactionDetailsType.Detail));
-
-                lazyExerciseOrderDetails = new Lazy<ExerciseOrderDetails>(() =>
-                    new ExerciseOrderDetails(driver, BusinessObject.Id, securedPage));
             }
         }
 
         public class RsaBin
         {
             public RSA BusinessObject => lazyBusinessObject.Value;
-            public GrantDetailsProfile GrantDetailsProfile => lazyGrantDetailsProfile.Value;
-            public GrantDetailsVestingSchedule GrantDetailsVestingSchedule => lazyGrantDetailsVestingSchedule.Value;
-            public GrantDetailsOverrides GrantDetailsOverrides => lazyGrantDetailsOverrides.Value;
-            public GrantDetailsTransactions GrantDetailsTransactions => lazyGrantDetailsTransactions.Value;
-            public GrantDetailsCancellations GrantDetailsCancellations => lazyGrantDetailsCancellations.Value;
+            public int Id => BusinessObject.Id;
 
             private Lazy<RSA> lazyBusinessObject;
-            private Lazy<GrantDetailsProfile> lazyGrantDetailsProfile;
-            private Lazy<GrantDetailsVestingSchedule> lazyGrantDetailsVestingSchedule;
-            private Lazy<GrantDetailsOverrides> lazyGrantDetailsOverrides;
-            private Lazy<GrantDetailsTransactions> lazyGrantDetailsTransactions;
-            private Lazy<GrantDetailsCancellations> lazyGrantDetailsCancellations;
 
             public RsaBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, EquityHolderBin equityHolderBin, PlanBin planBin, VestingTemplateBin vestingTemplateBin)
             {
@@ -443,31 +293,15 @@ namespace EM.Tests.UI.TestBase
                     award = temporaryEntities.CreateAndGetAward(award, true);
                     return award;
                 });
-
-                lazyGrantDetailsProfile = new Lazy<GrantDetailsProfile>(() =>
-                    new GrantDetailsProfile(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsVestingSchedule = new Lazy<GrantDetailsVestingSchedule>(() =>
-                    new GrantDetailsVestingSchedule(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsOverrides = new Lazy<GrantDetailsOverrides>(() =>
-                    new GrantDetailsOverrides(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsTransactions = new Lazy<GrantDetailsTransactions>(() =>
-                    new GrantDetailsTransactions(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsCancellations = new Lazy<GrantDetailsCancellations>(() =>
-                    new GrantDetailsCancellations(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
             }
         }
 
         public class RsaRsEventBin
         {
             public ExerciseAndEvent BusinessObject => lazyBusinessObject.Value;
-            public TransactionDetails TransactionDetails => lazyTransactionDetails.Value;
+            public int Id => BusinessObject.Id;
 
             private Lazy<ExerciseAndEvent> lazyBusinessObject;
-            private Lazy<TransactionDetails> lazyTransactionDetails;
 
             public RsaRsEventBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, RsaBin rsaBin)
             {
@@ -481,27 +315,15 @@ namespace EM.Tests.UI.TestBase
                         };
                     return temporaryEntities.ApiClient.GetExercisesAndEvents(filter).Single();
                 });
-
-                lazyTransactionDetails = new Lazy<TransactionDetails>(() =>
-                    new TransactionDetails(driver, securedPage, BusinessObject.Id, TransactionDetailsType.RSEvent));
             }
         }
 
         public class RsuBin
         {
             public RSU BusinessObject => lazyBusinessObject.Value;
-            public GrantDetailsProfile GrantDetailsProfile => lazyGrantDetailsProfile.Value;
-            public GrantDetailsVestingSchedule GrantDetailsVestingSchedule => lazyGrantDetailsVestingSchedule.Value;
-            public GrantDetailsOverrides GrantDetailsOverrides => lazyGrantDetailsOverrides.Value;
-            public GrantDetailsTransactions GrantDetailsTransactions => lazyGrantDetailsTransactions.Value;
-            public GrantDetailsCancellations GrantDetailsCancellations => lazyGrantDetailsCancellations.Value;
+            public int Id => BusinessObject.Id;
 
             private Lazy<RSU> lazyBusinessObject;
-            private Lazy<GrantDetailsProfile> lazyGrantDetailsProfile;
-            private Lazy<GrantDetailsVestingSchedule> lazyGrantDetailsVestingSchedule;
-            private Lazy<GrantDetailsOverrides> lazyGrantDetailsOverrides;
-            private Lazy<GrantDetailsTransactions> lazyGrantDetailsTransactions;
-            private Lazy<GrantDetailsCancellations> lazyGrantDetailsCancellations;
 
             public RsuBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, EquityHolderBin equityHolderBin, PlanBin planBin, VestingTemplateBin vestingTemplateBin)
             {
@@ -511,31 +333,15 @@ namespace EM.Tests.UI.TestBase
                     award = temporaryEntities.CreateAndGetAward(award, true);
                     return award;
                 });
-
-                lazyGrantDetailsProfile = new Lazy<GrantDetailsProfile>(() =>
-                    new GrantDetailsProfile(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsVestingSchedule = new Lazy<GrantDetailsVestingSchedule>(() =>
-                    new GrantDetailsVestingSchedule(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsOverrides = new Lazy<GrantDetailsOverrides>(() =>
-                    new GrantDetailsOverrides(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsTransactions = new Lazy<GrantDetailsTransactions>(() =>
-                    new GrantDetailsTransactions(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsCancellations = new Lazy<GrantDetailsCancellations>(() =>
-                    new GrantDetailsCancellations(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
             }
         }
 
         public class RsuRsEventBin
         {
             public ExerciseAndEvent BusinessObject => lazyBusinessObject.Value;
-            public TransactionDetails TransactionDetails => lazyTransactionDetails.Value;
+            public int Id => BusinessObject.Id;
 
             private Lazy<ExerciseAndEvent> lazyBusinessObject;
-            private Lazy<TransactionDetails> lazyTransactionDetails;
 
             public RsuRsEventBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, RsuBin rsaBin)
             {
@@ -549,27 +355,15 @@ namespace EM.Tests.UI.TestBase
                         };
                     return temporaryEntities.ApiClient.GetExercisesAndEvents(filter).Single();
                 });
-
-                lazyTransactionDetails = new Lazy<TransactionDetails>(() =>
-                    new TransactionDetails(driver, securedPage, BusinessObject.Id, TransactionDetailsType.RSEvent));
             }
         }
 
         public class PssmBin
         {
             public PSSM BusinessObject => lazyBusinessObject.Value;
-            public GrantDetailsProfile GrantDetailsProfile => lazyGrantDetailsProfile.Value;
-            public GrantDetailsVestingSchedule GrantDetailsVestingSchedule => lazyGrantDetailsVestingSchedule.Value;
-            public GrantDetailsOverrides GrantDetailsOverrides => lazyGrantDetailsOverrides.Value;
-            public GrantDetailsTransactions GrantDetailsTransactions => lazyGrantDetailsTransactions.Value;
-            public GrantDetailsCancellations GrantDetailsCancellations => lazyGrantDetailsCancellations.Value;
+            public int Id => BusinessObject.Id;
 
             private Lazy<PSSM> lazyBusinessObject;
-            private Lazy<GrantDetailsProfile> lazyGrantDetailsProfile;
-            private Lazy<GrantDetailsVestingSchedule> lazyGrantDetailsVestingSchedule;
-            private Lazy<GrantDetailsOverrides> lazyGrantDetailsOverrides;
-            private Lazy<GrantDetailsTransactions> lazyGrantDetailsTransactions;
-            private Lazy<GrantDetailsCancellations> lazyGrantDetailsCancellations;
 
             public PssmBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, EquityHolderBin equityHolderBin, PlanBin planBin, VestingTemplateBin vestingTemplateBin)
             {
@@ -579,31 +373,15 @@ namespace EM.Tests.UI.TestBase
                     award = temporaryEntities.CreateAndGetAward(award, true);
                     return award;
                 });
-
-                lazyGrantDetailsProfile = new Lazy<GrantDetailsProfile>(() =>
-                    new GrantDetailsProfile(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsVestingSchedule = new Lazy<GrantDetailsVestingSchedule>(() =>
-                    new GrantDetailsVestingSchedule(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsOverrides = new Lazy<GrantDetailsOverrides>(() =>
-                    new GrantDetailsOverrides(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsTransactions = new Lazy<GrantDetailsTransactions>(() =>
-                    new GrantDetailsTransactions(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
-
-                lazyGrantDetailsCancellations = new Lazy<GrantDetailsCancellations>(() =>
-                    new GrantDetailsCancellations(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
             }
         }
 
         public class PssmEventBin
         {
             public ExerciseAndEvent BusinessObject => lazyBusinessObject.Value;
-            public TransactionDetails TransactionDetails => lazyTransactionDetails.Value;
+            public int Id => BusinessObject.Id;
 
             private Lazy<ExerciseAndEvent> lazyBusinessObject;
-            private Lazy<TransactionDetails> lazyTransactionDetails;
 
             public PssmEventBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, PssmBin pssmBin)
             {
@@ -629,20 +407,15 @@ namespace EM.Tests.UI.TestBase
                     var exercisesAndEvents = temporaryEntities.ApiClient.GetExercisesAndEvents(filters);
                     return exercisesAndEvents.Single(x => x.GrantNumber == pssmBin.BusinessObject.AwardNumber);
                 });
-
-                lazyTransactionDetails = new Lazy<TransactionDetails>(() =>
-                    new TransactionDetails(driver, securedPage, BusinessObject.Id, TransactionDetailsType.PerformanceEvent)
-                );
             }
         }
 
         public class WarrantBin
         {
             public Warrant BusinessObject => lazyBusinessObject.Value;
-            public WarrantDetails WarrantDetails => lazyWarrantDetails.Value;
+            public int Id => BusinessObject.Id;
 
             private Lazy<Warrant> lazyBusinessObject;
-            private Lazy<WarrantDetails> lazyWarrantDetails;
 
             public WarrantBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, EquityHolderBin equityHolder, SecurityBin security)
             {
@@ -653,19 +426,15 @@ namespace EM.Tests.UI.TestBase
                     warrant.Id = temporaryEntities.CreateWarrant(warrant);
                     return warrant;
                 });
-
-                lazyWarrantDetails = new Lazy<WarrantDetails>(() =>
-                    new WarrantDetails(driver, securedPage, BusinessObject.Id.ToString()));
             }
         }
 
         public class SecurityTransactionBin
         {
             public SecurityTransaction BusinessObject => lazyBusinessObject.Value;
-            public SecurityTransactionDetails SecurityTransactionDetails => lazySecurityTransactionDetails.Value;
+            public int Id => BusinessObject.Id;
 
             private Lazy<SecurityTransaction> lazyBusinessObject;
-            private Lazy<SecurityTransactionDetails> lazySecurityTransactionDetails;
 
             public SecurityTransactionBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities, EquityHolderBin equityHolder, SecurityBin security)
             {
@@ -675,19 +444,15 @@ namespace EM.Tests.UI.TestBase
                     securityTransaction.Id = temporaryEntities.CreateSecurityTransactions(securityTransaction);
                     return securityTransaction;
                 });
-
-                lazySecurityTransactionDetails = new Lazy<SecurityTransactionDetails>(() =>
-                    new SecurityTransactionDetails(driver, securedPage, BusinessObject.Id.ToString()));
             }
         }
 
         public class GrantPackageCodeBin
         {
             public LookupCategoryValueDomain BusinessObject => lazyBusinessObject.Value;
-            public LookupDetails LookupDetails => lazyLookupDetails.Value;
+            public int Id => BusinessObject.Id;
 
             public Lazy<LookupCategoryValueDomain> lazyBusinessObject;
-            public Lazy<LookupDetails> lazyLookupDetails;
 
             public GrantPackageCodeBin(IWebDriver driver, ILoadableComponent securedPage, TemporaryEntities temporaryEntities)
             {
@@ -697,9 +462,6 @@ namespace EM.Tests.UI.TestBase
                     lookup.Id = temporaryEntities.CreateLookup(lookup);
                     return lookup;
                 });
-
-                lazyLookupDetails = new Lazy<LookupDetails>(() =>
-                    new LookupDetails(driver, securedPage, BusinessObject.Id));
             }
         }
     }

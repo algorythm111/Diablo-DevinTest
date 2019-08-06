@@ -33,7 +33,7 @@ namespace EM.Tests.UI.Admin.Transactions
     {
         private StockIncentivePlan plan;
         private EquityHolder equityHolder;
-        private DividendEquivalents dividendEquivalents;
+        private PlanDetailsDividendEquivalents dividendEquivalents;
 
         [OneTimeSetUp]
         public void OneTimeSetUp()
@@ -51,7 +51,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             plan.ReserveShares = new List<ReserveShares> { new ReserveShares { Shares = 1000000, AsOfDate = new DateTime(2001, 1, 1), Comment = nameof(DividendEquivalentUnits) } };
             plan.Id = FixtureTemporaryEntities.CreatePlan(plan);
-            dividendEquivalents = new DividendEquivalents(Driver, plan.Id.ToString(), SecuredPage);
+            dividendEquivalents = new PlanDetailsDividendEquivalents(Driver, plan.Id, SecuredPage);
 
             equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);

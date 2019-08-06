@@ -315,7 +315,7 @@ namespace EM.Tests.UI.Admin.Participants
         [Priority(1)]
         public void NoPasswordFieldsInParticipantProfile_TC32443()
         {
-            var page = FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
+            var page = new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
             Assert.That(page.PasswordElements, Is.Empty);
             Assert.That(page.InputElements, Is.Not.Empty);
         }

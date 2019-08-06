@@ -1080,7 +1080,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             transactionDetailsPage.AddTaxItem(manuallyAddedTaxItem, TaxItemType.Rate, 8);
             transactionDetailsPage.Actions.RecalculateAndSave();
 
-            var participantTaxPage = new ParticipantDetailsTax(Driver, equityHolder.Id.ToString(), SecuredPage).Load();
+            var participantTaxPage = new ParticipantDetailsTax(Driver, equityHolder.Id, SecuredPage).Load();
             var participantTaxItems = participantTaxPage.TaxWithholdings.Select(tw => tw.TaxItem).ToArray();
             Assert.That(participantTaxItems, Does.Contain(taxItem.Name));
             Assume.That(participantTaxItems, Does.Contain(manuallyAddedTaxItem), "Bug 36067: Manually added taxes don't appear in participant's tax withholdings");

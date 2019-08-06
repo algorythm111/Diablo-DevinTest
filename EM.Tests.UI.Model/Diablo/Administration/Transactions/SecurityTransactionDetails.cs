@@ -107,6 +107,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
             Actions = new SecurityTransactionDetailsActions(driver);
         }
 
+        public SecurityTransactionDetails(IWebDriver driver, ILoadableComponent parentPage, int id)
+            : this(driver, parentPage, id.ToString()) { }
+
         protected override bool EvaluateLoadedStatus()
         {
             if (!driver.CurrentPathEqualsTo(PATH))

@@ -147,7 +147,7 @@ namespace EM.Tests.UI.Settings.Utilities
             TaxItemDetailsActions.Save();
 
             // Open the participant details and set the YTD withholding amount
-            var participantDetailsTax = new ParticipantDetailsTax(Driver, equityHolder.Id.ToString(), SecuredPage);
+            var participantDetailsTax = new ParticipantDetailsTax(Driver, equityHolder.Id, SecuredPage);
             participantDetailsTax.Load().Add(2017, taxItem.Name, ytdTaxWithholding);
             var contact = ParticipantDetailsTabBar.OpenContact();
             contact.EnterWorkAddress1(address).SelectWorkState(state).SelectWorkCountry(country).EnterWorkAddressAsOf("1/1/2001");
@@ -276,7 +276,7 @@ namespace EM.Tests.UI.Settings.Utilities
             ApiClient.SaveTaxItemTransactions(transactions);
 
             // Start with $0 of supplemental income and $100000 of total income
-            var participantCompensationPage = new ParticipantDetailsCompensation(Driver, equityHolder.Id.ToString(), SecuredPage).Load();
+            var participantCompensationPage = new ParticipantDetailsCompensation(Driver, equityHolder.Id, SecuredPage).Load();
             participantCompensationPage.Set(awardDate.Year, nonSupplementalCompensation, 0);
             participantCompensationPage.Actions.Save();
 
@@ -397,7 +397,7 @@ namespace EM.Tests.UI.Settings.Utilities
             ApiClient.SaveTaxItemTransactions(transactions);
 
             // Start with $1000 of income
-            var participantCompensationPage = new ParticipantDetailsCompensation(Driver, equityHolder.Id.ToString(), SecuredPage).Load();
+            var participantCompensationPage = new ParticipantDetailsCompensation(Driver, equityHolder.Id, SecuredPage).Load();
             participantCompensationPage.Set(year, initialCompensation, initialCompensation);
             participantCompensationPage.Actions.Save();
 

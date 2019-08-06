@@ -150,7 +150,7 @@ namespace EM.Tests.UI.Settings.Utilities
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             var grantDetailsProfile = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage);
-            var participantDetailsContact = new ParticipantDetailsContact(Driver, equityHolder.Id.ToString(), SecuredPage);
+            var participantDetailsContact = new ParticipantDetailsContact(Driver, equityHolder.Id, SecuredPage);
             var taxItemDetail = new TaxItemDetail(Driver, taxItem.Id, SecuredPage);
 
             grantDetailsProfile.Load();

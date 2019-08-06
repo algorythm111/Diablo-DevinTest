@@ -8,7 +8,7 @@ using System;
 
 namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
 {
-    public class DividendEquivalents : BaseEmPage<DividendEquivalents>
+    public class PlanDetailsDividendEquivalents : BaseEmPage<PlanDetailsDividendEquivalents>
     {
         const string PATH = "/em/Settings/Plan/Detail/";
         const string FRAGMENT = "/DividendEquivalents";
@@ -44,10 +44,10 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         #endregion
 
         readonly ILoadableComponent parentPage;
-        readonly string id;
+        readonly int? id;
         readonly string path;
 
-        public DividendEquivalents(IWebDriver driver)
+        public PlanDetailsDividendEquivalents(IWebDriver driver)
             : this(driver, null, null) { }
 
         /// <summary>
@@ -55,15 +55,15 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         /// </summary>
         /// <param name="driver"></param>
         /// <param name="parentPage"></param>
-        public DividendEquivalents(IWebDriver driver, ILoadableComponent parentPage)
+        public PlanDetailsDividendEquivalents(IWebDriver driver, ILoadableComponent parentPage)
             : this(driver, null, parentPage) { }
 
-        public DividendEquivalents(IWebDriver driver, string id, ILoadableComponent parentPage)
+        public PlanDetailsDividendEquivalents(IWebDriver driver, int? id, ILoadableComponent parentPage)
             : base(driver, TimeSpan.FromSeconds(30))
         {
             this.parentPage = parentPage;
             this.id = id;
-            this.path = string.IsNullOrEmpty(id) ? PATH : PATH + "/" + id;
+            this.path = id == null ? PATH : PATH + "/" + id;
         }
 
         protected override bool EvaluateLoadedStatus()
@@ -91,59 +91,59 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
             }
         }
 
-        public DividendEquivalents SelectCpsuRate(string value)
+        public PlanDetailsDividendEquivalents SelectCpsuRate(string value)
         {
             cpsuDividendEquivalentRate.Set(value);
             return this;
         }
 
-        public DividendEquivalents SelectCpsuVestingMethod(string value)
+        public PlanDetailsDividendEquivalents SelectCpsuVestingMethod(string value)
         {
             cpsuDividendEquivalentVestingMethod.Set(value);
             return this;
         }
 
-        public DividendEquivalents SelectCrsuRate(string value)
+        public PlanDetailsDividendEquivalents SelectCrsuRate(string value)
         {
             crsuDividendEquivalentRate.Set(value);
             return this;
         }
 
-        public DividendEquivalents SelectCrsuRate(DividendEquivalentType value)
+        public PlanDetailsDividendEquivalents SelectCrsuRate(DividendEquivalentType value)
         {
             return SelectCrsuRate(value.GetDescription());
         }
 
-        public DividendEquivalents SelectCrsuVestingMethod(string value)
+        public PlanDetailsDividendEquivalents SelectCrsuVestingMethod(string value)
         {
             crsuDividendEquivalentVestingMethod.Set(value);
             return this;
         }
 
-        public DividendEquivalents SelectPsuRate(string value)
+        public PlanDetailsDividendEquivalents SelectPsuRate(string value)
         {
             psuDividendEquivalentRate.Set(value);
             return this;
         }
 
-        public DividendEquivalents SelectPsuVestingMethod(string value)
+        public PlanDetailsDividendEquivalents SelectPsuVestingMethod(string value)
         {
             psuDividendEquivalentVestingMethod.Set(value);
             return this;
         }
 
-        public DividendEquivalents SelectRsuRate(string value)
+        public PlanDetailsDividendEquivalents SelectRsuRate(string value)
         {
             rsuDividendEquivalentRate.Set(value);
             return this;
         }
 
-        public DividendEquivalents SelectRsuRate(DividendEquivalentType value)
+        public PlanDetailsDividendEquivalents SelectRsuRate(DividendEquivalentType value)
         {
             return SelectRsuRate(value.GetDescription());
         }
 
-        public DividendEquivalents SelectRsuVestingMethod(string value)
+        public PlanDetailsDividendEquivalents SelectRsuVestingMethod(string value)
         {
             rsuDividendEquivalentVestingMethod.Set(value);
             return this;

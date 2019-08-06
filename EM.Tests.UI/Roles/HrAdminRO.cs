@@ -62,7 +62,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrAdminReadOnlyParticipantDetailsTabs_TC28747()
         {
-            FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
+            new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
             Assert.True(ParticipantDetailsTabBar.ProfileDisplayed, "ProfileDisplayed");
             Assert.True(ParticipantDetailsTabBar.EmploymentDisplayed, "EmploymentDisplayed");
             Assert.True(ParticipantDetailsTabBar.ContactDisplayed, "ContactDisplayed");
@@ -136,7 +136,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrAdminReadOnlyPerformanceEventActionsMenu_TC28747()
         {
-            var transactionDetails = FixtureEntityBin.PssmEvent.TransactionDetails.Load();
+            var transactionDetails = new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.PssmEvent.Id, TransactionDetailsType.PerformanceEvent).Load();
             transactionDetails.Actions.Load();
             Assert.False(transactionDetails.Actions.SaveDisplayed);
             Assert.False(transactionDetails.Actions.SaveAndExitDisplayed);
@@ -153,7 +153,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrAdminReadOnlyRsEventActionsMenu_TC28747()
         {
-            var transactionDetails = FixtureEntityBin.RsaRsEvent.TransactionDetails.Load();
+            var transactionDetails = new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.RsaRsEvent.Id, TransactionDetailsType.RSEvent).Load();
             transactionDetails.Actions.Load();
             Assert.False(transactionDetails.Actions.SaveDisplayed, "TransactionDetailsActions.SaveDisplayed");
             Assert.False(transactionDetails.Actions.SaveAndExitDisplayed, "TransactionDetailsActions.SaveAndExitDisplayed");

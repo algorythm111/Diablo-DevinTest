@@ -24,7 +24,15 @@ using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using OpenQA.Selenium.Support.UI;
 using System;
+using EM.BusinessLogic.Awards.Enums;
 using EM.Tests.Core.Enums;
+using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions.Details;
+using EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs;
+using EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs;
+using static EM.Tests.UI.Model.Diablo.Administration.Transactions.TransactionDetails;
 
 namespace EM.Tests.UI.Roles
 {
@@ -132,31 +140,31 @@ namespace EM.Tests.UI.Roles
         [Test]
         public void EquityHolderProfile()
         {
-            FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
+            new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
         }
 
         [Test]
         public void EquityHolderEmployment()
         {
-            FixtureEntityBin.EquityHolder.ParticipantDetailsEmpl.Load();
+            new ParticipantDetailsEmpl(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
         }
 
         [Test]
         public void EquityHolderContact()
         {
-            FixtureEntityBin.EquityHolder.ParticipantDetailsContact.Load();
+            new ParticipantDetailsContact(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
         }
 
         [Test]
         public void EquityHolderTaxWithholding()
         {
-            FixtureEntityBin.EquityHolder.ParticipantDetailsTax.Load();
+            new ParticipantDetailsTax(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
         }
 
         [Test]
         public void EquityHolderTaxCompensation()
         {
-            FixtureEntityBin.EquityHolder.ParticipantDetailsCompensation.Load();
+            new ParticipantDetailsCompensation(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
         }
     }
 
@@ -165,31 +173,31 @@ namespace EM.Tests.UI.Roles
         [Test]
         public void GrantDetailsProfile()
         {
-            FixtureEntityBin.Iso.GrantDetailsProfile.Load();
+            new GrantDetailsProfile(Driver, AwardType.ISO, FixtureEntityBin.Iso.Id, SecuredPage).Load();
         }
 
         [Test]
         public void GrantDetailsVestingSchedule()
         {
-            FixtureEntityBin.Iso.GrantDetailsVestingSchedule.Load();
+            new GrantDetailsVestingSchedule(Driver, AwardType.ISO, FixtureEntityBin.Iso.Id, SecuredPage).Load();
         }
 
         [Test]
         public void GrantDetailsOverrides()
         {
-            FixtureEntityBin.Iso.GrantDetailsOverrides.Load();
+            new GrantDetailsOverrides(Driver, AwardType.ISO, FixtureEntityBin.Iso.Id, SecuredPage).Load();
         }
 
         [Test]
         public void GrantDetailsTransactions()
         {
-            FixtureEntityBin.Iso.GrantDetailsTransactions.Load();
+            new GrantDetailsTransactions(Driver, AwardType.ISO, FixtureEntityBin.Iso.Id, SecuredPage).Load();
         }
 
         [Test]
         public void GrantDetailsCancellations()
         {
-            FixtureEntityBin.Iso.GrantDetailsCancellations.Load();
+            new GrantDetailsCancellations(Driver, AwardType.ISO, FixtureEntityBin.Iso.Id, SecuredPage).Load();
         }
     }
 
@@ -198,13 +206,13 @@ namespace EM.Tests.UI.Roles
         [Test]
         public void TransactionDetails()
         {
-            FixtureEntityBin.IsoExercise.TransactionDetails.Load();
+            new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.IsoExercise.Id, TransactionDetailsType.Detail).Load();
         }
 
         [Test]
         public void ExerciseOrderDetails()
         {
-            FixtureEntityBin.IsoExercise.ExerciseOrderDetails.Load();
+            new ExerciseOrderDetails(Driver, FixtureEntityBin.IsoExercise.Id, SecuredPage).Load();
         }
     }
 
@@ -213,31 +221,31 @@ namespace EM.Tests.UI.Roles
         [Test]
         public void SecurityDetailGeneral()
         {
-            FixtureEntityBin.Security.SecurityDetailGeneral.Load();
+            new SecurityDetailGeneral(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
         }
 
         [Test]
         public void SecurityDetailPrices()
         {
-            FixtureEntityBin.Security.SecurityDetailPrices.Load();
+            new SecurityDetailPrices(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
         }
 
         [Test]
         public void SecurityDetailAuthorizedShares()
         {
-            FixtureEntityBin.Security.SecurityDetailAuthorizedShares.Load();
+            new SecurityDetailAuthorizedShares(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
         }
 
         [Test]
         public void SecurityDetailSplits()
         {
-            FixtureEntityBin.Security.SecurityDetailSplits.Load();
+            new SecurityDetailSplits(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
         }
 
         [Test]
         public void SecurityDetailBlackoutPeriods()
         {
-            FixtureEntityBin.Security.SecurityDetailBlackoutPeriods.Load();
+            new SecurityDetailBlackoutPeriods(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
         }
     }
 
@@ -247,43 +255,43 @@ namespace EM.Tests.UI.Roles
         [Test]
         public void PlanDetailsGeneral()
         {
-            FixtureEntityBin.Plan.PlanDetailsGeneral.Load();
+            new PlanDetailsGeneral(Driver, FixtureEntityBin.Plan.Id, SecuredPage).Load();
         }
 
         [Test]
         public void PlanDetailsAccounting()
         {
-            FixtureEntityBin.Plan.PlanDetailsAccounting.Load();
+            new PlanDetailsAccounting(Driver, FixtureEntityBin.Plan.Id, SecuredPage).Load();
         }
 
         [Test]
         public void PlanDetailsFmv()
         {
-            FixtureEntityBin.Plan.PlanDetailsFmv.Load();
+            new PlanDetailsFmv(Driver, FixtureEntityBin.Plan.Id, SecuredPage).Load();
         }
 
         [Test]
         public void PlanDetailsRounding()
         {
-            FixtureEntityBin.Plan.PlanDetailsRounding.Load();
+            new PlanDetailsRounding(Driver, FixtureEntityBin.Plan.Id, SecuredPage).Load();
         }
 
         [Test]
         public void PlanDetailsDividendEquivalents()
         {
-            FixtureEntityBin.Plan.PlanDetailsDividendEquivalents.Load();
+            new PlanDetailsDividendEquivalents(Driver, FixtureEntityBin.Plan.Id, SecuredPage).Load();
         }
 
         [Test]
         public void PlanDetailsTransactions()
         {
-            FixtureEntityBin.Plan.PlanDetailsTransactions.Load();
+            new PlanDetailsTransactions(Driver, FixtureEntityBin.Plan.Id, SecuredPage).Load();
         }
 
         [Test]
         public void PlanDetailsTermination()
         {
-            FixtureEntityBin.Plan.PlanDetailsTermination.Load();
+            new PlanDetailsTermination(Driver, FixtureEntityBin.Plan.Id, SecuredPage).Load();
         }
     }
 }

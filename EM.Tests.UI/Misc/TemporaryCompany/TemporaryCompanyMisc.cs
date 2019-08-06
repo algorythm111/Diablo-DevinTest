@@ -270,7 +270,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             Assert.That(additionalTax, Is.GreaterThan(0));
 
             // Check the tax amount in participant details
-            var participantDetailsTax = new ParticipantDetailsTax(Driver, equityHolder.Id.ToString(), SecuredPage).Reload();
+            var participantDetailsTax = new ParticipantDetailsTax(Driver, equityHolder.Id, SecuredPage).Reload();
             var withheldTax = participantDetailsTax.TaxWithholdings.Where(x => x.TaxItem == taxItem.Name);
             Assert.That(withheldTax, Has.Exactly(1).Items);
             if (withheldTax.Single().YtdAmountAsDecimal == totalTaxesDue - additionalTax)

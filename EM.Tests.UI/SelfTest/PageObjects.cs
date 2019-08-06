@@ -312,7 +312,7 @@ namespace EM.Tests.UI.SelfTest
 
         private void CanChangePlanTerminationSettings(string grant, string action, string periodType)
         {
-            var page = new PlanDetailsTermination(Driver, "97481", SecuredPage).Load();
+            var page = new PlanDetailsTermination(Driver, 97481, SecuredPage).Load();
             var num = StaticRandom.GetIntAsString(1, 100);
             var cfg = page.GetConfig(grant);
 

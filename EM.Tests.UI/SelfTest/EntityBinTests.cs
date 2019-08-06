@@ -1,4 +1,10 @@
-﻿using EM.Tests.UI.TestBase;
+﻿using EM.BusinessLogic.Awards.Enums;
+using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions.Details;
+using EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs;
+using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 
 namespace EM.Tests.UI.SelfTest
@@ -9,54 +15,54 @@ namespace EM.Tests.UI.SelfTest
         [Test]
         public void EquityHolderTest()
         {
-            FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
-            FixtureEntityBin.EquityHolder.ParticipantDetailsEmpl.Load();
-            FixtureEntityBin.EquityHolder.ParticipantDetailsContact.Load();
-            FixtureEntityBin.EquityHolder.ParticipantDetailsTax.Load();
-            FixtureEntityBin.EquityHolder.ParticipantDetailsCompensation.Load();
+            new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
+            new ParticipantDetailsEmpl(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
+            new ParticipantDetailsContact(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
+            new ParticipantDetailsTax(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
+            new ParticipantDetailsCompensation(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
         }
 
         [Test]
         public void SecurityTest()
         {
-            FixtureEntityBin.Security.SecurityDetailGeneral.Load();
-            FixtureEntityBin.Security.SecurityDetailPrices.Load();
+            new SecurityDetailGeneral(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
+            new SecurityDetailPrices(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
             // EntityBin.Security.SecurityDetailSplits.Load(); // TODO fix load
-            FixtureEntityBin.Security.SecurityDetailBlackoutPeriods.Load();
-            FixtureEntityBin.Security.SecurityDetailAuthorizedShares.Load();
+            new SecurityDetailBlackoutPeriods(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
+            new SecurityDetailAuthorizedShares(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
         }
 
         [Test]
         public void IsoTest()
         {
-            FixtureEntityBin.Iso.GrantDetailsProfile.Load();
-            FixtureEntityBin.Iso.GrantDetailsVestingSchedule.Load();
-            FixtureEntityBin.Iso.GrantDetailsTransactions.Load();
-            FixtureEntityBin.Iso.GrantDetailsOverrides.Load();
-            FixtureEntityBin.Iso.GrantDetailsCancellations.Load();
+            new GrantDetailsProfile(Driver, AwardType.ISO, FixtureEntityBin.Iso.Id, SecuredPage).Load();
+            new GrantDetailsVestingSchedule(Driver, AwardType.ISO, FixtureEntityBin.Iso.Id, SecuredPage).Load();
+            new GrantDetailsTransactions(Driver, AwardType.ISO, FixtureEntityBin.Iso.Id, SecuredPage).Load();
+            new GrantDetailsOverrides(Driver, AwardType.ISO, FixtureEntityBin.Iso.Id, SecuredPage).Load();
+            new GrantDetailsCancellations(Driver, AwardType.ISO, FixtureEntityBin.Iso.Id, SecuredPage).Load();
         }
 
         [Test]
         public void IsoExerciseTest()
         {
-            FixtureEntityBin.IsoExercise.TransactionDetails.Load();
-            FixtureEntityBin.IsoExercise.ExerciseOrderDetails.Load();
+            new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.IsoExercise.Id, TransactionDetails.TransactionDetailsType.Detail).Load();
+            new ExerciseOrderDetails(Driver, FixtureEntityBin.IsoExercise.Id, SecuredPage).Load();
         }
 
         [Test]
         public void RsaTest()
         {
-            FixtureEntityBin.Rsa.GrantDetailsProfile.Load();
-            FixtureEntityBin.Rsa.GrantDetailsVestingSchedule.Load();
-            FixtureEntityBin.Rsa.GrantDetailsTransactions.Load();
-            FixtureEntityBin.Rsa.GrantDetailsOverrides.Load();
-            FixtureEntityBin.Rsa.GrantDetailsCancellations.Load();
+            new GrantDetailsProfile(Driver, AwardType.RSA, FixtureEntityBin.Rsa.Id, SecuredPage).Load();
+            new GrantDetailsVestingSchedule(Driver, AwardType.RSA, FixtureEntityBin.Rsa.Id, SecuredPage).Load();
+            new GrantDetailsTransactions(Driver, AwardType.RSA, FixtureEntityBin.Rsa.Id, SecuredPage).Load();
+            new GrantDetailsOverrides(Driver, AwardType.RSA, FixtureEntityBin.Rsa.Id, SecuredPage).Load();
+            new GrantDetailsCancellations(Driver, AwardType.RSA, FixtureEntityBin.Rsa.Id, SecuredPage).Load();
         }
 
         [Test]
         public void RsaRsEventTest()
         {
-            FixtureEntityBin.RsaRsEvent.TransactionDetails.Load();
+            new TransactionDetails(Driver, SecuredPage, FixtureEntityBin.RsaRsEvent.Id, TransactionDetails.TransactionDetailsType.RSEvent).Load();
         }
     }
 }

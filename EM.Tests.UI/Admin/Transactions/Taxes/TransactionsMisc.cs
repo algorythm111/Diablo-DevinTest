@@ -159,7 +159,7 @@ namespace EM.Tests.UI.Admin.Transactions
             exerciseSubmission.Id = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedIds.Single();
 
             // Open the Tax Withholdings page and remember the YTD amount
-            var participantTaxPage = new ParticipantDetailsTax(Driver, equityHolder.Id.ToString(), SecuredPage).Load();
+            var participantTaxPage = new ParticipantDetailsTax(Driver, equityHolder.Id, SecuredPage).Load();
             var ytdTaxes1 = participantTaxPage.TaxWithholdings.Select(t => new { t.TaxItem, t.YtdAmountAsDecimal }).ToList();
 
             // Open Transaction Details and remember the taxes
