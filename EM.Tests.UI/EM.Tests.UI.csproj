@@ -482,7 +482,6 @@
     <Compile Include="TestBase\BrowserUtils.cs" />
     <Compile Include="TestBase\ChromeDevTools.cs" />
     <Compile Include="TestBase\DriverManager.cs" />
-    <Compile Include="TestBase\EntityBin.cs" />
     <Compile Include="TestBase\IncludeExcludeBrowserAttribute.cs" />
     <Compile Include="TestBase\LoggableWebDriver.cs" />
     <Compile Include="TestBase\BaseDiabloTest.cs" />
