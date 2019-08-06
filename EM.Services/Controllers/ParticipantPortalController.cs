@@ -1,10 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.LongShares;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -38,7 +35,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("longshares")]
-        [ResponseType(typeof(List<LongSharesLotPptDto>))]
+        [ResponseType(typeof(LongSharesPptResponse))]
         public HttpResponseMessage GetLongShares()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -46,7 +43,30 @@ namespace EM.Services.Controllers
                 companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID);
 
             var dtos = Mapper.Map<List<LongSharesLotPptDto>>(equityHolderlongshares);
-            HttpResponseMessage response = Request.CreateResponse(dtos);
+            HttpResponseMessage response = Request.CreateResponse(new LongSharesPptResponse {
+                LongShares = dtos,
+                // TODO values below will be wired up to XIGNITE in the follow up story
+                CompanyTicker = "Ticker_Placeholder",
+                CurrentMarketPrice = 123.45
+            });
+            return response;
+        }
+        
+        /// <summary>
+        /// Returns the details of a Long Share given the Lot's Id
+        /// </summary>
+        /// <param name="lotId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("longshares/{lotId}")]
+        [ResponseType(typeof(LongSharesDetailPptDto))]
+        public HttpResponseMessage GetLongSharesDetail(int lotId)
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            LongSharesLotDetail equityHolderlongshares = _longSharesRepository.GetLongSharesDetailForEquityHolder(
+                companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID, lotId);
+            LongSharesDetailPptDto dto = Mapper.Map<LongSharesDetailPptDto>(equityHolderlongshares);
+            HttpResponseMessage response = Request.CreateResponse(dto);
             return response;
         }
     }
