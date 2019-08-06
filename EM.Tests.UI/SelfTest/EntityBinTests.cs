@@ -27,7 +27,7 @@ namespace EM.Tests.UI.SelfTest
         {
             new SecurityDetailGeneral(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
             new SecurityDetailPrices(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
-            // EntityBin.Security.SecurityDetailSplits.Load(); // TODO fix load
+            new SecurityDetailSplits(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
             new SecurityDetailBlackoutPeriods(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
             new SecurityDetailAuthorizedShares(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
         }
