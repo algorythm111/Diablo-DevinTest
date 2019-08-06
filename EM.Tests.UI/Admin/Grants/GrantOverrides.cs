@@ -585,7 +585,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantProfilePage.Actions.Save();
 
             // Open the plan settings page and change the action to "forfeit in 0 months"
-            var planTerminationSettingsPage = new PlanDetailsTermination(Driver, plan.Id.ToString(), SecuredPage).Load();
+            var planTerminationSettingsPage = new PlanDetailsTermination(Driver, plan.Id, SecuredPage).Load();
             var section = planTerminationSettingsPage.GetConfig(awardType);
             section.Set(termReason, TerminationAction.Forfeit, TerminationExercisePeriod.Months, 0);
             PlanDetailsActions.Save();

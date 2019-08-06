@@ -173,6 +173,7 @@
     <Compile Include="Factory\TaxItemFactory.cs" />
     <Compile Include="Factory\TransactionFactory.cs" />
     <Compile Include="Factory\VestingTemplateFactory.cs" />
+    <Compile Include="WebApi\EntityBin.cs" />
     <Compile Include="WebApi\ISaveResultExtensions.cs" />
     <Compile Include="PriorityAttribute.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

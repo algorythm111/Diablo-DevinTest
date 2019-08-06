@@ -29,7 +29,7 @@ namespace EM.Tests.UI.Admin.Participants
         {
             equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
-            page = new ParticipantDetailsEmpl(Driver, equityHolder.Id.ToString(), SecuredPage);
+            page = new ParticipantDetailsEmpl(Driver, equityHolder.Id, SecuredPage);
 
             // create fiscal period
             fiscalPeriod = new FiscalPeriod

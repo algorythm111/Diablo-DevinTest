@@ -264,9 +264,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         public TransactionDetailsActions<TransactionDetails> Actions { get; }
 
         public TransactionDetails(IWebDriver driver)
-                : this(driver, null, -1, TransactionDetailsType.Unknown) { }
+                : this(driver, -1, TransactionDetailsType.Unknown, null) { }
 
-        public TransactionDetails(IWebDriver driver, ILoadableComponent parentPage, int id, TransactionDetailsType type)
+        public TransactionDetails(IWebDriver driver, int id, TransactionDetailsType type, ILoadableComponent parentPage)
                 : base(driver)
         {
             this.parentPage = parentPage;

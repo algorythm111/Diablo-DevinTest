@@ -141,7 +141,7 @@ namespace EM.Tests.UI.Admin.Transactions.Taxes
                     { "grantNumber", new [] { award.AwardNumber }.ToList() }
                 };
                 var id = ApiClient.GetExercisesAndEvents(filter).Single().Id;
-                details = new TransactionDetails(Driver, SecuredPage, id, TransactionDetails.TransactionDetailsType.PerformanceEvent);
+                details = new TransactionDetails(Driver, id, TransactionDetails.TransactionDetailsType.PerformanceEvent, SecuredPage);
             }
             // RSA, RSP, RSU
             else if (award is RestrictedAward)
@@ -154,7 +154,7 @@ namespace EM.Tests.UI.Admin.Transactions.Taxes
                     { "grantNumber", new [] { award.AwardNumber }.ToList() }
                 };
                 var id = ApiClient.GetExercisesAndEvents(filter).Single().Id;
-                details = new TransactionDetails(Driver, SecuredPage, id, TransactionDetails.TransactionDetailsType.RSEvent);
+                details = new TransactionDetails(Driver, id, TransactionDetails.TransactionDetailsType.RSEvent, SecuredPage);
             }
 
             // PNQ
@@ -196,7 +196,7 @@ namespace EM.Tests.UI.Admin.Transactions.Taxes
                 exerciseSubmission.ExerciseStatus = ExerciseStatus.Transacted;
                 exerciseSubmission.FMVforExerciseDate = stockOptionAward.GrantPrice + 100;
                 exerciseSubmission.Id = TestTemporaryEntities.CreateExercise(exerciseSubmission);
-                details = new TransactionDetails(Driver, SecuredPage, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail);
+                details = new TransactionDetails(Driver, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage);
             }
 
             Assume.That(details, Is.Not.Null);

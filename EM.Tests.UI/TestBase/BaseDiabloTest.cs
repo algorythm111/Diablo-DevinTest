@@ -517,7 +517,7 @@ namespace EM.Tests.UI.TestBase
                 ReportsManager = new ReportsManager(Driver, SecuredPage);
             }
 
-            lazyFixtureEntityBin = new Lazy<EntityBin>(() => new EntityBin(FixtureTemporaryEntities, CompanyId, Driver, SecuredPage));
+            lazyFixtureEntityBin = new Lazy<EntityBin>(() => new EntityBin(FixtureTemporaryEntities, CompanyId));
         }
     }
 }
