@@ -7,6 +7,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
 using OpenQA.Selenium.Support.UI;
 using System;
+using System.Linq;
 
 namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
 {
@@ -57,9 +58,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         public DateFormatEnum EnrollmentDateFormat => DiabloHelper.GetDateFormat(enrollmentDate);
         public DateFormatEnum ElectionDateFormat => DiabloHelper.GetDateFormat(electionDate);
 
-        public NewEnrollmentModal SelectEnrollmentPeriod(string value)
+        public NewEnrollmentModal SelectEnrollmentPeriodByNumber(string value)
         {
-            enrollmentPeriod.Set(value);
+            var enrollmentPeriodSelect = new SelectElement(enrollmentPeriod);
+            var itemText = enrollmentPeriodSelect.Options.Select(x => x.Text).First(x => x.StartsWith(value + " ("));
+            enrollmentPeriod.Set(itemText);
             return this;
         }
 
