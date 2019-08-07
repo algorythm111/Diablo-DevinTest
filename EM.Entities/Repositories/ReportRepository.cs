@@ -326,8 +326,14 @@ namespace EM.Entities.Repositories
                         ReportProcessingOrder = (int)x.REPORTPROCESSINGORDER,
                         CreateCSV = x.CREATECSVFLAG == "Y",
                         CreatePDF = x.CREATEPDFFLAG == "Y",
+                        CreateHTML = x.HTMLFILENAME == "Y",
+                        CreateTSV = x.TSVFILENAME == "Y",
+                        CreateXLSX = x.XLSXFILENAME == "Y",
                         PDFFileName = x.PDFFILENAME,
                         CSVFileName = x.CSVFILENAME,
+                        XLSXFileName = x.XLSXFILENAME,
+                        HTMLFileName = x.HTMLFILENAME,
+                        TSVFileName = x.TSVFILENAME,
                         SummaryOnly = x.SUMMARYONLYFLAG == "Y",
                         PrintLayout = x.EMS_REPORT.PRINTLAYOUT,
                         PaperSize = x.EMS_REPORT.PAPERSIZE
@@ -436,8 +442,14 @@ namespace EM.Entities.Repositories
                 ReportProcessingOrder = (int)x.REPORTPROCESSINGORDER,
                 CreateCSV = x.CREATECSVFLAG == "Y",
                 CreatePDF = x.CREATEPDFFLAG == "Y",
+                CreateHTML = x.CREATEHTMLFLAG == "Y",
+                CreateXLSX = x.CREATEXLSXFLAG == "Y",
+                CreateTSV = x.CREATETSVFLAG == "Y",
                 PDFFileName = x.PDFFILENAME,
                 CSVFileName = x.CSVFILENAME,
+                HTMLFileName = x.HTMLFILENAME,
+                XLSXFileName = x.XLSXFILENAME,
+                TSVFileName = x.TSVFILENAME,
                 SummaryOnly = x.SUMMARYONLYFLAG == "Y",
                 PrintLayout = x.EMS_REPORT.PRINTLAYOUT,
                 PaperSize = x.EMS_REPORT.PAPERSIZE
@@ -604,8 +616,14 @@ namespace EM.Entities.Repositories
 
             entity.CREATECSVFLAG = bre.CreateCSV ? "Y" : "N";
             entity.CREATEPDFFLAG = bre.CreatePDF ? "Y" : "N";
+            entity.CREATEHTMLFLAG = bre.CreateHTML ? "Y" : "N";
+            entity.CREATEXLSXFLAG = bre.CreateXLSX ? "Y" : "N";
+            entity.CREATETSVFLAG = bre.CreateTSV ? "Y" : "N";
             entity.CSVFILENAME = string.IsNullOrEmpty(bre.CSVFileName) ? entity.REPORTCODE + ".csv" : bre.CSVFileName;
             entity.PDFFILENAME = string.IsNullOrEmpty(bre.PDFFileName) ? entity.REPORTCODE + ".pdf" : bre.PDFFileName;
+            entity.HTMLFILENAME = string.IsNullOrEmpty(bre.HTMLFileName) ? entity.REPORTCODE + ".html" : bre.HTMLFileName;
+            entity.XLSXFILENAME = string.IsNullOrEmpty(bre.XLSXFileName) ? entity.REPORTCODE + ".xlsx" : bre.XLSXFileName;
+            entity.TSVFILENAME = string.IsNullOrEmpty(bre.TSVFileName) ? entity.REPORTCODE + ".txt" : bre.TSVFileName;
             entity.SUMMARYONLYFLAG = bre.SummaryOnly ? "Y" : "N";
             entity.LASTMODDATETIME = DateTime.Now;
 
@@ -782,8 +800,14 @@ namespace EM.Entities.Repositories
                         SortOrder = j.JOBSTATUS.StartsWith("R") ? 0 : 1,
                         PdfFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "pdffilename").Max(x => x.PARAMVALUE),
                         CsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "csvfilename").Max(x => x.PARAMVALUE),
+                        //HtmlFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "htmlfilename").Max(x => x.PARAMVALUE),
+                        //XlsxFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "xlsxfilename").Max(x => x.PARAMVALUE),
+                        //TsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "tsvfilename").Max(x => x.PARAMVALUE),
                         IncludeCsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECSVFLAG),
                         IncludePdf = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEPDFFLAG),
+                        //IncludeHtml = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEHTMLFLAG),
+                        //IncludeXlsx = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEXLSXFLAG),
+                        //IncludeTsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATETSVFLAG),
                         DestinationFolder = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "destinationfolder").Max(x => x.PARAMVALUE),
                         ReportCode = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "reportcode").Max(x => x.PARAMVALUE)
                     });
@@ -818,8 +842,14 @@ namespace EM.Entities.Repositories
                 SortOrder = j.JOBSTATUS.StartsWith("R") ? 0 : 1,
                 PdfFileName = "",
                 CsvFileName = "",
+                //HtmlFileName = "",
+                //XlsxFileName = "",
+                //TsvFileName = "",
                 IncludeCsv = "N",
                 IncludePdf = "N",
+                //IncludeHtml = "N",
+                //IncludeXlsx = "N",
+                //IncludeTsv = "N",
                 DestinationFolder = "",
                 ReportCode = ""
             });
@@ -4119,10 +4149,16 @@ namespace EM.Entities.Repositories
             };
             result.Report.DeployContext = DeploymentContext.EASI;
             result.Report.IsCsv = filterGraph.IncludeCSV;
+            result.Report.IsHtml = filterGraph.IncludeHTML;
+            result.Report.IsXlsx = filterGraph.IncludeXLSX;
+            result.Report.IsTsv = filterGraph.IncludeTXT; 
             result.Report.ProcessingOrder = 1;
             result.Report.IsPdf = true;
             result.Report.PdfFileName = $"{result.Report.ReportCode}.pdf";
             result.Report.CsvFileName = $"{result.Report.ReportCode}.csv";
+            result.Report.HtmlFileName = $"{result.Report.ReportCode}.html";
+            result.Report.XlsxFileName = $"{result.Report.ReportCode}.xlsx";
+            result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
             result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters);
 
             // create batch report ln 1148 ems_reports_launch_page

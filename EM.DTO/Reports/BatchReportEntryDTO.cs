@@ -15,8 +15,15 @@ namespace EM.DTO.Reports
         public int ReportProcessingOrder { get; set; }
         public bool CreateCSV { get; set; }
         public bool CreatePDF { get; set; }
+        public bool CreateXLSX { get; set; }
+        public bool CreateHTML { get; set; }
+        public bool CreateTSV { get; set; }
         public string CSVFileName { get; set; }
         public string PDFFileName { get; set; }
+        public string XLSXFileName { get; set; }
+        public string HTMLFileName { get; set; }
+        public string TSVFileName { get; set; }
+
         public bool SummaryOnly { get; set; }
         public string PrintLayout { get; set; }
         public string PaperSize { get; set; }

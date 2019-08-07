@@ -15,6 +15,30 @@
             <div class="col-sm-12">
                 <div class="form form-group">
                     <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="includeHTML" ng-model="ctrl.reportService.handsFree.includeHTML">
+                        <label class="control-label" for="includeHTML">INCLUDE HTML FILE</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="includeXLSX" ng-model="ctrl.reportService.handsFree.includeXLSX">
+                        <label class="control-label" for="includeXLSX">INCLUDE XLSX FILE</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="includeTXT" ng-model="ctrl.reportService.handsFree.includeTXT">
+                        <label class="control-label" for="includeTXT">INCLUDE TXT FILE</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
                         <input type="checkbox" id="emailOnComplete" ng-model="ctrl.reportService.handsFree.emailOnComplete">
                         <label class="control-label" for="emailOnComplete">EMAIL WHEN COMPLETE</label>
                     </div>

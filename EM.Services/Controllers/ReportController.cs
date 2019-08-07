@@ -223,6 +223,20 @@ namespace EM.Services.Controllers
         {
         }
 
+        [HttpDelete]
+        [Route("DeleteReport/{reportCode}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteReport(string reportCode)
+        {
+            //var result = _reportRepository.DeleteReport(reportId, SessionVars.UserID);
+            //if (!result.Successful)
+            //{
+            //    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            //}
+            //var response = Request.CreateResponse(result);
+            //return response;
+            return Request.CreateResponse(HttpStatusCode.Found, "Ok");
+        }
         /// <summary>
         /// Updates a report's favorite status
         /// </summary>
