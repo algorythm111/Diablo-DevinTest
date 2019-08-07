@@ -24,7 +24,9 @@
             var parsedDate = asOfDate.toJSON().slice(0, 10),
                 // IE requires explicit json property names apparently
                 requestParams = { asOfDate: parsedDate, filters: filters, page: page, pageSize: pageSize, sort: sort, options: true };
-            return vm.gateway.createResourceWithParams("/em/api/seedcapital/transactionsAndOptions", requestParams)
+            //return vm.gateway.createResourceWithParams("/em/api/seedcapital/transactionsAndOptions", requestParams)
+            //    .query().$promise;
+            return vm.gateway.createResourceWithParams("/em/api/seedcapital/transactions", requestParams)
                 .query().$promise;
         };
 
@@ -39,7 +41,7 @@
         };
 
         vm.getSeedCapConversion = function (transId) {
-            var seedCapConversionResource = gatewaySvc.createResourceWithParams("/em/api/seedcapital/conversion/:transId", { transId: transId });
+            var seedCapConversionResource = gatewaySvc.createResourceWithParams("/em/api/seedcapital/conversions/:transId", { transId: transId });
             return seedCapConversionResource.query().$promise;
         };
 
