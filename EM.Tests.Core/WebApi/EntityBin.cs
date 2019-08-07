@@ -5,6 +5,7 @@ using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Securities;
@@ -44,8 +45,10 @@ namespace EM.Tests.Core.WebApi
         public SecurityTransactionBin SecurityTransaction { get; }
         public GrantPackageCodeBin GrantPackageCode { get; }
         public TaxItemBin TaxItem { get; }
+        public EsppPlanBin EsppPlan { get; }
+        public EsppOfferingPeriodBin EsppOfferingPeriod { get; }
 
-        public EntityBin(TemporaryEntities temporaryEntities, int companyId)
+        public EntityBin(TemporaryEntities temporaryEntities, TemporaryEntities esppTemporaryEntities, int companyId)
         {
             EquityHolder = new EquityHolderBin(temporaryEntities, companyId);
             Security = new SecurityBin(temporaryEntities, companyId);
@@ -84,6 +87,9 @@ namespace EM.Tests.Core.WebApi
 
             TaxItem = new TaxItemBin(temporaryEntities);
             GrantPackageCode = new GrantPackageCodeBin(temporaryEntities);
+
+            EsppPlan = new EsppPlanBin(esppTemporaryEntities, Security);
+            EsppOfferingPeriod = new EsppOfferingPeriodBin(esppTemporaryEntities, EsppPlan);
         }
 
         public IAward GetAward(AwardType awardType)
@@ -457,6 +463,63 @@ namespace EM.Tests.Core.WebApi
                     var lookup = LookupFactory.CreateLookup(LookupCategory.GrantPackageCode);
                     lookup.Id = temporaryEntities.CreateLookup(lookup);
                     return lookup;
+                });
+            }
+        }
+
+        public class EsppPlanBin
+        {
+            public ESPPPlan BusinessObject => lazyBusinessObject.Value;
+            public int Id => BusinessObject.Id;
+            public string PlanName => BusinessObject.PlanName;
+
+            private Lazy<ESPPPlan> lazyBusinessObject;
+
+            public EsppPlanBin(TemporaryEntities temporaryEntities, SecurityBin securityBin)
+            {
+                lazyBusinessObject = new Lazy<ESPPPlan>(() =>
+                {
+                    var plan = EsppFactory.CreateEsppPlan(securityBin.BusinessObject.Id);
+                    plan.Id = temporaryEntities.CreateEsppPlan(plan);
+                    return plan;
+                });
+            }
+        }
+
+        public class EsppOfferingPeriodBin
+        {
+            public ESPPOfferingPeriod BusinessObject => lazyBusinessObject.Value;
+            public int Id => BusinessObject.Id;
+            public string OfferingPeriodNumber => BusinessObject.OfferingPeriodNumber;
+
+            private Lazy<ESPPOfferingPeriod> lazyBusinessObject;
+
+            public EsppOfferingPeriodBin(TemporaryEntities temporaryEntities, EsppPlanBin planBin)
+            {
+                lazyBusinessObject = new Lazy<ESPPOfferingPeriod>(() =>
+                {
+                    var offeringPeriod = EsppFactory.CreateOfferingPeriod(planBin.BusinessObject);
+                    offeringPeriod.Id = temporaryEntities.CreateOfferingPeriod(offeringPeriod);
+                    return offeringPeriod;
+                });
+            }
+        }
+
+        public class EsppEnrollmentPeriodBin
+        {
+            public ESPPEnrollmentPeriod BusinessObject => lazyBusinessObject.Value;
+            public int Id => BusinessObject.Id;
+            public decimal EnrollmentNumber => BusinessObject.EnrollmentNumber;
+
+            private Lazy<ESPPEnrollmentPeriod> lazyBusinessObject;
+
+            public EsppEnrollmentPeriodBin(TemporaryEntities temporaryEntities, EsppOfferingPeriodBin offeringPeriodBin)
+            {
+                lazyBusinessObject = new Lazy<ESPPEnrollmentPeriod>(() =>
+                {
+                    var enrollmentPeriod = EsppFactory.CreateEnrollmentPeriod(offeringPeriodBin.BusinessObject);
+                    enrollmentPeriod.Id = temporaryEntities.CreateEnrollmentPeriod(offeringPeriodBin.Id, enrollmentPeriod);
+                    return enrollmentPeriod;
                 });
             }
         }

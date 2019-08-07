@@ -159,15 +159,8 @@ namespace EM.Tests.UI.Espp
             var enrollmentPeriod = EsppFactory.CreateEnrollmentPeriod(offeringPeriod, GetNextName());
             enrollmentPeriod.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod.Id, enrollmentPeriod);
 
-            // Create an upcoming OfferingPeriod (ESPP Plan Admin)
-            var offeringPeriod2 = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
-            offeringPeriod2.BeginDate = offeringPeriod.EndDate;
-            offeringPeriod2.EndDate = offeringPeriod2.BeginDate.Value.AddMonths(1);
-            offeringPeriod2.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod2);
-
             // Create an upcoming EnrollmentPeriod (ESPP Plan Admin)
-            var enrollmentPeriod2 = EsppFactory.CreateEnrollmentPeriod(offeringPeriod2, GetNextName());
-            enrollmentPeriod2.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod2.Id, enrollmentPeriod2);
+            EsppTestTemporaryEntities.CreateUpcomingOfferingPeriodWithEnrollmentPeriod(plan, offeringPeriod);
 
             // Create Enrollment (ESPP Plan Admin)
             var enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, equityHolder);
