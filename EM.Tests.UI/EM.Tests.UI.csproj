@@ -616,7 +616,7 @@
       <Project>{b16364d0-3bcb-448e-8c72-d76a6882a784}</Project>
       <Name>EM.Tests.Core</Name>
     </ProjectReference>
-    <ProjectReference Include="..\EM.Tests.Ui.Model\EM.Tests.UI.Model.csproj">
+    <ProjectReference Include="..\EM.Tests.UI.Model\EM.Tests.UI.Model.csproj">
       <Project>{4b22ded7-8e67-4833-994d-049124a7bedb}</Project>
       <Name>EM.Tests.UI.Model</Name>
     </ProjectReference>

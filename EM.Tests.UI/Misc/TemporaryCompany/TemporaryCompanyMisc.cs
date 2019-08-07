@@ -626,7 +626,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             // Open the preview page and check the values measured in shares
             var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
 
-            // TODO: Should underlying shares be rounded according to the plan precicion or the DE precision?
+            // TODO: Should underlying shares be rounded according to the plan precision or the DE precision?
 
             ////Assert.That(dividendPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesGranted).Within(0.001));
             Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1));
@@ -681,7 +681,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var deVestingScheduleModal = awardTransactionsPage.OpenDividendEquivalentVestingSchedule(0);
             if (payment == DividendEquivalentType.Stock)
             {
-                Assert.That(deVestingScheduleModal.Segments.Select(s => s.SharesAsDecimal),
+                Assume.That(deVestingScheduleModal.Segments.Select(s => s.SharesAsDecimal),
                     Is.All.Matches<decimal>(x => x == Math.Floor(x)),
                     "DE share values should be integers / Bug 44519: Issues with multi-tranche fractional DEU distribution");
             }
