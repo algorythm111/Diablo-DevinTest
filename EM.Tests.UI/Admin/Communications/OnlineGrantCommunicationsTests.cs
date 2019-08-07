@@ -535,6 +535,38 @@ namespace EM.Tests.UI.Admin.Communications
                 "Bug 38776: Grant is available for acceptance on the Portal after the package is unreleased");
         }
 
+        [Test]
+        [Category(TestCategory.NonTdaPortal)]
+        public void PendingGrantInPortfolio()
+        {
+            var grantPackageCode = GetNextName();
+
+            TestTemporaryEntities.CreateLookup(LookupCategory.GrantPackageCode, grantPackageCode, GetNextName());
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            var account = TestTemporaryEntities.CreatePortalUser(equityHolder);
+
+            var award = AwardFactory.CreateNQSO(equityHolder.Id);
+            award.AwardNumber = GetNextName();
+            award.GrantPackageCode = grantPackageCode;
+            award.GrantActionSetup = GrantActionSetup.AcceptanceRequested;
+            award = TestTemporaryEntities.CreateAndGetAward(award);
+
+            OnlineGrantCommunications.Reload();
+            OnlineGrantCommunications.SelectGrantPackageCode(grantPackageCode);
+            OnlineGrantCommunicationsActions.ReleaseGrantsInPackageForViewing();
+            Assert.That(OnlineGrantCommunications.Grid.GetColumn(OnlineGrantCommunications.Column.GrantNumber), Is.EqualTo(new[] { award.AwardNumber }));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumn(OnlineGrantCommunications.Column.Released), Is.EqualTo(new[] { "Yes" }));
+
+            var portfolio = new PortalTest(Driver2, account).Portfolio.Load();
+            Assume.That(portfolio.Grants, Is.Empty, "TODO: Should a pending grant be visible to the participant?");
+
+            ApiClient.ActivatePendingOption(award.Id);
+
+            portfolio.Reload();
+            Assert.That(portfolio.Grants.Select(x => x.GrantNumber), Does.Contain(award.AwardNumber));
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void TabBarShouldOnlyBeVisibleForPackagesWithSeedCapitalIssuances(bool hasSeedCapital)
