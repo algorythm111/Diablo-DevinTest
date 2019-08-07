@@ -812,6 +812,9 @@
 
             var filterObj = getCleanFilters();
             filterObj.includeCSV = me.handsFree.includeCSV;
+            filterObj.includeHTML = me.handsFree.includeHTML;
+            filterObj.includeXLSX = me.handsFree.includeXLSX;
+            filterObj.includeTXT = me.handsFree.includeTXT;
             filterObj.emailOnComplete = me.handsFree.emailOnComplete;
             filterObj.emailAddress = me.handsFree.emailAddress;
 
@@ -823,6 +826,10 @@
                 uiAlertsService.addNew("success", null, "The report has been submitted for Hands Free processing. Go to Reports > Batch Reporting > Batch Queue to check status.");
             });
             return promise;
+        };
+
+        me.deleteReport = function (reportId) {
+            return me.gateway.deleteReport(reportId);
         };
         
         me.keepAlive = function () {
