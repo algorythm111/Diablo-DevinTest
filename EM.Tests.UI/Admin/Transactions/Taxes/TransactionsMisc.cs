@@ -228,5 +228,72 @@ namespace EM.Tests.UI.Admin.Transactions
                 Assert.That(taxes6, Is.EquivalentTo(taxesOriginal));
             }
         }
+
+        [Test]
+        public void TaxableEventRecordsReportForVestWithRelease()
+        {
+            var awardDate = DateTime.Today.AddMonths(-30);
+            var marketPrice = 27;
+            var taxAmount = StaticRandom.GetDecimal(10, 100, 2);
+
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.AddMarketPrices(awardDate.AddDays(15), 30, marketPrice);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateRSA(FixtureEntityBin.EquityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, awardDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            ApiClient.ProcessRestrictedAwardEvent(TaxEventType.VestWithRelease, award.Id, award.AwardNumber, award.VestingStopDate.Value);
+
+            var rsEventId = ApiClient.GetRestrictedAwardEventsByAwardId(award.Id).Single().Id;
+            ApiClient.AddTaxItemToRsEvent(rsEventId, false, taxAmount, TestData.TaxItem.Federal, "FED");
+
+            var filters = ReportFilterGraphFactory.CreateReportFilterGraph(ReportsEnum.TaxableEventRecordsbyTransactionDate.Code())
+                .SetPlanFilter(plan.Id, plan.PlanName);
+
+            var table = ApiClient.RunStandardReportAsDataTable(filters);
+            var row = table.FindRow("grantnumber", award.AwardNumber);
+            var totalTaxesPaid = row.DecimalField("totaltaxespaid");
+            Assert.That(totalTaxesPaid, Is.EqualTo(taxAmount));
+        }
+
+        [Test]
+        public void TaxableEventRecordsReportFor83bElection()
+        {
+            var awardDate = DateTime.Today.AddMonths(-30);
+            var marketPrice = 48;
+            var taxAmount = StaticRandom.GetDecimal(10, 100, 2);
+
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.AddMarketPrices(awardDate.AddDays(15), 30, marketPrice);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateRSA(FixtureEntityBin.EquityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, awardDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+            award.Opted83bElection = true;
+            award.FilingDate83b = awardDate;
+            ApiClient.UpdateAward(award);
+
+            ApiClient.ProcessRestrictedAwardEvent(TaxEventType._83b, award.Id, award.AwardNumber, awardDate);
+
+            var rsEventId = ApiClient.GetRestrictedAwardEventsByAwardId(award.Id).Single().Id;
+            ApiClient.AddTaxItemToRsEvent(rsEventId, false, taxAmount, TestData.TaxItem.Federal, "FED");
+
+            var filters = ReportFilterGraphFactory.CreateReportFilterGraph(ReportsEnum.TaxableEventRecordsbyTransactionDate.Code())
+                .SetPlanFilter(plan.Id, plan.PlanName);
+
+            var table = ApiClient.RunStandardReportAsDataTable(filters);
+            var row = table.FindRow("grantnumber", award.AwardNumber);
+            var totalTaxesPaid = row.DecimalField("totaltaxespaid");
+            Assume.That(totalTaxesPaid, Is.EqualTo(taxAmount), "Taxable Event Records report doesn't show amount of taxes paid for 83(b) elections");
+        }
     }
 }
