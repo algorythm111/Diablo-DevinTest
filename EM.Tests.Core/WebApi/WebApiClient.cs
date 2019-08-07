@@ -2408,6 +2408,12 @@ namespace EM.Tests.Core.WebApi
             return ProcessRestrictedAwardEvents(process);
         }
 
+        public RestrictedStockEvent GetRestrictedAwardEvent(int id)
+        {
+            string path = $"/EM/api/transaction/rsevents/{id}";
+            return MakeApiCall<RestrictedStockEvent, RestrictedStockEventDTO>(HttpMethod.Get, path);
+        }
+
         public SaveResult DeleteRestrictedAwardEvent(int id)
         {
             var path = $"/EM/api/transaction/rsevents/delete/{id}";
@@ -2430,6 +2436,32 @@ namespace EM.Tests.Core.WebApi
                 ++page;
             }
             return result;
+        }
+
+        public SaveResult AddTaxItemToExercise(int exerciseId, bool isRate, decimal rateOrAmount, string taxItemName, string taxItemCode)
+        {
+            string path = $"/EM/api/transaction/exercise/{exerciseId}/tax";
+            var simpleNewTaxForEvent = new SimpleNewTaxForEventDTO
+            {
+                IsRate = isRate,
+                RateOrAmount = rateOrAmount,
+                TaxItemName = taxItemName,
+                TaxItemCode = taxItemCode
+            };
+            return MakeApiCall<SaveResult, SaveResult, SimpleNewTaxForEventDTO, SimpleNewTaxForEventDTO>(HttpMethod.Post, path, simpleNewTaxForEvent);
+        }
+
+        public SaveResult AddTaxItemToRsEvent(int rsEventId, bool isRate, decimal rateOrAmount, string taxItemName, string taxItemCode)
+        {
+            string path = $"/EM/api/transaction/rsevents/{rsEventId}/tax";
+            var simpleNewTaxForEvent = new SimpleNewTaxForEventDTO
+            {
+                IsRate = isRate,
+                RateOrAmount = rateOrAmount,
+                TaxItemName = taxItemName,
+                TaxItemCode = taxItemCode
+            };
+            return MakeApiCall<SaveResult, SaveResult, SimpleNewTaxForEventDTO, SimpleNewTaxForEventDTO>(HttpMethod.Post, path, simpleNewTaxForEvent);
         }
 
         /// <summary>
