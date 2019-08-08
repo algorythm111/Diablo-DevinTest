@@ -16,9 +16,11 @@ namespace EM.Tests.UI.Api
 {
     [Category(TestCategory.Smoke)]
     [Category(TestCategory.BamlAndNonBaml)]
-    public class UserAccountControllerTest : BaseDiabloTest
+    public class UserAccountControllerTest : BaseEmTest
     {
         private string equityHolderCode;
+
+        public UserAccountControllerTest() : base(EnvironmentManager.Instance.CompanyId) { }
 
         [OneTimeSetUp]
         public void OneTimeSetUp()
