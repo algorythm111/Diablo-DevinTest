@@ -31,6 +31,9 @@ namespace EM.BusinessLogic.Reports
         public string CsvFileName { get; set; }
         public bool IncludeCsv { get; set; }
         public bool IncludePdf { get; set; }
+        public bool IncludeHTML { get; set; }
+        public bool IncludeXLSX { get; set; }
+        public bool IncludeTSV { get; set; }
         public string DestinationFolder { get; set; }
         public bool PDFExists { get; set; }
         public bool CSVExists { get; set; }

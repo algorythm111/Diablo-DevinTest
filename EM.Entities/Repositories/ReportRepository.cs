@@ -800,14 +800,14 @@ namespace EM.Entities.Repositories
                         SortOrder = j.JOBSTATUS.StartsWith("R") ? 0 : 1,
                         PdfFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "pdffilename").Max(x => x.PARAMVALUE),
                         CsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "csvfilename").Max(x => x.PARAMVALUE),
-                        //HtmlFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "htmlfilename").Max(x => x.PARAMVALUE),
-                        //XlsxFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "xlsxfilename").Max(x => x.PARAMVALUE),
-                        //TsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "tsvfilename").Max(x => x.PARAMVALUE),
+                        HtmlFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "htmlfilename").Max(x => x.PARAMVALUE),
+                        XlsxFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "xlsxfilename").Max(x => x.PARAMVALUE),
+                        TsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "tsvfilename").Max(x => x.PARAMVALUE),
                         IncludeCsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECSVFLAG),
                         IncludePdf = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEPDFFLAG),
-                        //IncludeHtml = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEHTMLFLAG),
-                        //IncludeXlsx = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEXLSXFLAG),
-                        //IncludeTsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATETSVFLAG),
+                        IncludeHtml = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEHTMLFLAG),
+                        IncludeXlsx = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEXLSXFLAG),
+                        IncludeTsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATETSVFLAG),
                         DestinationFolder = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "destinationfolder").Max(x => x.PARAMVALUE),
                         ReportCode = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "reportcode").Max(x => x.PARAMVALUE)
                     });
@@ -842,14 +842,14 @@ namespace EM.Entities.Repositories
                 SortOrder = j.JOBSTATUS.StartsWith("R") ? 0 : 1,
                 PdfFileName = "",
                 CsvFileName = "",
-                //HtmlFileName = "",
-                //XlsxFileName = "",
-                //TsvFileName = "",
+                HtmlFileName = "",
+                XlsxFileName = "",
+                TsvFileName = "",
                 IncludeCsv = "N",
                 IncludePdf = "N",
-                //IncludeHtml = "N",
-                //IncludeXlsx = "N",
-                //IncludeTsv = "N",
+                IncludeHtml = "N",
+                IncludeXlsx = "N",
+                IncludeTsv = "N",
                 DestinationFolder = "",
                 ReportCode = ""
             });
@@ -958,6 +958,9 @@ namespace EM.Entities.Repositories
                 batchEntry.SortOrder = e.SortOrder;
                 batchEntry.IncludeCsv = e.IncludeCsv == "Y";
                 batchEntry.IncludePdf = e.IncludePdf == "Y";
+                batchEntry.IncludeHTML = e.IncludeHtml == "Y";
+                batchEntry.IncludeTSV = e.IncludeTsv == "Y";
+                batchEntry.IncludeXLSX = e.IncludeXlsx == "Y";
                 batchEntry.DestinationFolder = e.DestinationFolder;
                 batchEntry.TotalRunTime = e.JobQueueLogDates.ToString();
 
@@ -969,9 +972,11 @@ namespace EM.Entities.Repositories
                     if (batchEntry.JobStatus.ToString().Trim() == "C" || batchEntry.JobStatus == "CE")
                     {
                         string fileStart = "";
+                        ///I think this part we can porting to BatchReportQueueEntry
                         string txtFileName = "";
                         string xlsxFileName = "";
                         string htmlFileName = "";
+                        ///
 
                         //Check for files only if the job is complete... no point in bothering if the job isn't
                         batchEntry.PdfFileName =
@@ -1635,6 +1640,12 @@ namespace EM.Entities.Repositories
                   Path = x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE == "DestinationFolder").Select(jp => jp.PARAMVALUE),
                   PdfFileName =
                         x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "pdffilename").Select(jp => jp.PARAMVALUE),
+                  HtmlFileName =
+                        x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "htmlfilename").Select(jp => jp.PARAMVALUE),
+                  XlsxFileName =
+                        x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "xlsxfilename").Select(jp => jp.PARAMVALUE),
+                  TsvFileName =
+                        x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "tsvfilename").Select(jp => jp.PARAMVALUE),
                   CsvFileName =
                         x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "csvfilename").Select(jp => jp.PARAMVALUE)
               }).FirstOrDefault();
@@ -1652,7 +1663,26 @@ namespace EM.Entities.Repositories
                 }).FirstOrDefault();
 
 
-            var fileName = fileType == 1 ? batchReport.PdfFileName.First() : batchReport.CsvFileName.First();
+            var fileName = string.Empty;
+            switch (fileType)
+            {
+                case 1:
+                    fileName = batchReport.PdfFileName.First();
+                    break;
+                case 2:
+                    fileName = batchReport.CsvFileName.First();
+                    break;
+                case 3:
+                    fileName = batchReport.HtmlFileName.First();
+                    break;
+                case 4:
+                    fileName = batchReport.XlsxFileName.First();
+                    break;
+                case 5:
+                    fileName = batchReport.TsvFileName.First();
+                    break;
+            }
+
             string outMsg = "";
 
             if (FileTransfer.DeleteFile(ftpServerIp.KeyValue, ftpInfo.ClientCompanyId,
@@ -1673,6 +1703,21 @@ namespace EM.Entities.Repositories
                              "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV','name') FROM DUAL",
                              parameters)
                          .FirstOrDefault();
+                var HtmlFileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'HTML','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+                var XlsxFileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'XLSX','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+                var TsvFileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'TSV','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
 
                 var deploymentInfo =
                     context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppath").Select(x => new
@@ -1709,13 +1754,37 @@ namespace EM.Entities.Repositories
                             File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName);
                         }
                     }
+                    else if (fileType == 3)
+                    {
+                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName))
+                        {
+                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName);
+                        }
+                    }
+                    else if (fileType == 4)
+                    {
+                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName))
+                        {
+                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName);
+                        }
+                    }
+                    else if (fileType == 5)
+                    {
+                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName))
+                        {
+                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName);
+                        }
+                    }
                     else
                     {
                         outMsg = "Unable to delete file.";
                     }
 
                     if (!File.Exists(batchReport.Path.FirstOrDefault() + "\\" + PdfFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName))
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName)
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName)
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName)
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName))
                     {
                         //if all files don't exist then set the status to D
 

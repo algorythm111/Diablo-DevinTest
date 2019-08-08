@@ -38,6 +38,9 @@
                     "<div>" +
                         "<i class=\"glyphicon glyphicon-picture\" ng-if=\"row.entity.pdfExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 1)\">&nbsp;</i>" +
                         "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 2)\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-cloud\" ng-if=\"row.entity.htmlExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 3)\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xlsExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 4)\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-align-justify\" ng-if=\"row.entity.txtExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 5)\">&nbsp;</i>" +
                     "</div>"
             }
         ];
@@ -66,6 +69,12 @@
                         entity.pdfExists = false;
                     else if (type === 2)
                         entity.csvExists = false;
+                    else if (type === 3)
+                        entity.htmlExists = false;
+                    else if (type === 4)
+                        entity.xlsExists = false;
+                    else if (type === 5)
+                        entity.txtExists = false;
                     if (!entity.pdfExists && !entity.csvExists) {
                         entity.jobStatus = "D";
                     }
