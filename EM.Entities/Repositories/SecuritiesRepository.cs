@@ -1217,9 +1217,16 @@ namespace EM.Entities.Repositories
         public SecurityPriorDateFmv GetPriorDateFMV(string tickerSymbol)
         {
             SecurityPriorDateFmv securityPriorDatePrices = null;
-            decimal companyId = context.BS__EMS_COMPANIES.Where(c => c.TICKERSYMBOL.ToUpper() == tickerSymbol.ToUpper()).FirstOrDefault().COMPANYID;
-            decimal securityId = context.BS__EMS_SECURITIES.Where(s => s.COMPANYID == companyId).FirstOrDefault().SECURITYID;
-            var entity = context.BS__EMS_SECURITY_MARKET_PRICES.Where(x => x.SECURITYID == securityId).OrderByDescending(x=> x.PRICEDATE).FirstOrDefault();
+
+            BS__EMS_SECURITY_MARKET_PRICE entity = context.BS__EMS_COMPANIES
+                .Join(context.BS__EMS_SECURITY_MARKET_PRICES,
+                company => company.EMS_COMPANY_EXTENDED.PPTPORTALMARKETPRICESECURITYID,
+                prices => prices.SECURITYID,
+                (company, prices) => new { company, prices })
+                .Where(x => x.company.TICKERSYMBOL.ToUpper() == tickerSymbol.ToUpper())
+                .OrderByDescending(x => x.prices.PRICEDATE).FirstOrDefault().prices;
+
+
             if (entity != null)
             {
                 securityPriorDatePrices = new SecurityPriorDateFmv()
