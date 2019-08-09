@@ -1293,6 +1293,64 @@ namespace EM.Tests.UI.Admin.Transactions
                 "The initial security issuance must be active");
         }
 
+        [TestCase(91, 85, 70, 95)]
+        [TestCase(120, 85, 70, 111)]
+        [TestCase(120, 125, 130, 80)]
+        public void PerformanceBankingDeletion(params int[] performanceFactors)
+        {
+            var awardDate = new DateTime(2016, 2, 10);
+            var numSegments = performanceFactors.Length;
+            var sharesPerSegment = 300;
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a performance cycle
+            var performanceCycle =
+                PerformanceCycleFactory.CreatePerformanceCycleSingleMetricMultipleSegments(plan.Id, plan.PlanName,
+                    1, "Quarter(s)", numSegments, GetNextName());
+            performanceCycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(performanceCycle);
+            var metricName = performanceCycle.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricName;
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreatePSSB(equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, performanceCycle.Id, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesPerSegment * numSegments;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Process all banking events
+            for (int cycleIndex = 0; cycleIndex < numSegments; ++cycleIndex)
+                ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, new[] { metricName }, performanceFactors[cycleIndex]);
+
+            // Delete the banking events one by one and check the remaining security transactions after each deletion
+            for (var eventIndexToDelete = 3; eventIndexToDelete >= 0; --eventIndexToDelete)
+            {
+                BankingCycleEvents.Load();
+                BankingCycleEvents.Grid.FilterReset(BankingCycleEvents.Column.GrantNumber, award.AwardNumber);
+                Assert.That(BankingCycleEvents.Grid.Count, Is.EqualTo(eventIndexToDelete + 1));
+                Assert.That(BankingCycleEvents.Grid.IsRowSelectable(eventIndexToDelete), Is.True);
+                BankingCycleEvents.Grid.SelectRow(eventIndexToDelete);
+                BankingCycleEvents.Actions.DeleteSelectedAndConfirm();
+
+                var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.PSSB, award.Id, SecuredPage).Load();
+                var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
+                var activeSharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
+                    .Select(r => r.DecimalField("Shares Issued")).ToArray();
+                var purchases = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.Purchase)
+                    .Select(r => r.DecimalField("Shares Issued")).ToArray();
+
+                var remainingPerformanceFactors = performanceFactors.Take(eventIndexToDelete).ToArray();
+                var expectedPurchases = remainingPerformanceFactors.Where(pf => pf < 100).Select(pf => sharesPerSegment * (100 - pf) / 100m).ToArray();
+                Assert.That(purchases, Is.EqualTo(expectedPurchases));
+                Assert.That(activeSharesIssued.Sum(), Is.EqualTo(sharesPerSegment * numSegments - expectedPurchases.Sum()));
+            }
+        }
+
         [TestCase(AwardType.PSSM)]
         [TestCase(AwardType.PSSB)]
         [Priority(1)]
