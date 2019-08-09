@@ -39,14 +39,6 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
     public class TemporaryCompanyMisc : BaseDiabloTempCompanyTest
     {
         private Security security;
-        private VestingTemplate vestingTemplateOneMonth;
-
-        [OneTimeSetUp]
-        public void OneTimeSetUp()
-        {
-            vestingTemplateOneMonth = VestingTemplateFactory.CreateOneMonth("One Month");
-            vestingTemplateOneMonth.Id = FixtureTemporaryEntities.CreateVestingTemplate(vestingTemplateOneMonth);
-        }
 
         [SetUp]
         public void SetUp()
@@ -68,7 +60,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create a grant
-            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, vestingTemplateOneMonth.Id, DateTime.Today.AddYears(-1));
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateOneMonth.Id, DateTime.Today.AddYears(-1));
             award.AwardNumber = GetNextName();
             award = ApiClient.CreateAndGetAward(award, true);
 
@@ -342,7 +334,6 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             foreach (var deConfiguration in plan.DividendEquivalentConfigurations)
                 deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
-
 
             // Change the DEU precision setting
             CompanyGeneral.Load();
@@ -726,6 +717,9 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             plan.AddAllAllowedPaymentAndShareElectionMethods();
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
+            // Need to re-login for userProfileLocal to update
+            LoginPage.Load();
+
             // Create a participant
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
@@ -811,9 +805,9 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var awardType = AwardType.RSU;
 
             // Set the DEU precision to 3
-            var company = ApiClient.GetCompany(CompanyId);
-            company.DeuPrecision = 3;
-            ApiClient.UpdateCompany(company).CheckSuccess();
+            CompanyGeneral.Load();
+            CompanyGeneral.EnterDeuPrecision(3);
+            CompanyActions.SaveAndExit();
 
             // Create a plan with DEUs enabled
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, FixtureEntityBin.Security.Id);
