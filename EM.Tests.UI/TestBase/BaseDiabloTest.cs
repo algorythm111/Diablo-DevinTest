@@ -257,10 +257,7 @@ namespace EM.Tests.UI.TestBase
         // Managers
         public ReportsManager ReportsManager { get; private set; }
 
-        protected EntityBin FixtureEntityBin => lazyFixtureEntityBin.Value;
         protected SecuredPage.LoginType LoginType { get; private set; }
-
-        private Lazy<EntityBin> lazyFixtureEntityBin;
 
         // this is needed unless WebDriver issue is fixed: https://github.com/SeleniumHQ/selenium/pull/4029
         private static object thisLock = new object();
@@ -516,8 +513,6 @@ namespace EM.Tests.UI.TestBase
                 //Managers
                 ReportsManager = new ReportsManager(Driver, SecuredPage);
             }
-
-            lazyFixtureEntityBin = new Lazy<EntityBin>(() => new EntityBin(FixtureTemporaryEntities, EsppFixtureTemporaryEntities, CompanyId));
         }
     }
 }
