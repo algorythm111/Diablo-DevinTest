@@ -82,6 +82,29 @@ namespace EM.BusinessLogic.DomainServices
             return false;
         }
 
+        public async Task<bool> SendUpdateLotsRequestAsync(string jsonRequest)
+        {
+            await RequestToken();
+            var updateLotsRequestUrl = GetPartnerDictionaryKeyValue("LS_UpdateLotsUrl");
+            string url = string.Format("{0}{1}", _baseUrl, updateLotsRequestUrl);
+            using (HttpRequestMessage msg = new HttpRequestMessage(new HttpMethod("PATCH"), url))
+            {
+                msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+                msg.Headers.Accept.Clear();
+                msg.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                msg.Content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
+                using (var response = await httpClient.SendAsync(msg, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+                {
+                    if (response.StatusCode == HttpStatusCode.OK
+                    || response.StatusCode == HttpStatusCode.Accepted)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
         private string GetPartnerDictionaryKeyValue(string keyName)
         {
             string keyValue = string.Empty;

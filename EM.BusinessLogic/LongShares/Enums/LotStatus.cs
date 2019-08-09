@@ -3,9 +3,12 @@
     public enum LotStatus
     {
         Created,
+        Queued,
         Pending,
         Active,
         InActive,
-        Error
+        Error,
+        RequestFailed,
+        DepositFailed
     }
 }

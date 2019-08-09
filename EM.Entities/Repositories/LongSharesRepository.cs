@@ -15,6 +15,7 @@ using EM.Entities.Features;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.LongShares;
+using EM.Entities.PartnerIntegration;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
@@ -44,108 +45,28 @@ namespace EM.Entities.Repositories
             var sharesDepositConfirmedResponse = new SharesDepositConfirmedResponse();
             sharesDepositConfirmedResponse.deposits = new List<DepositConfResult>();
 
+            var updateLotRequests = new UpdateLotsRequests();
+            updateLotRequests.lots = new List<UpdateLot>();
+
             if (bo != null)
             {
                 bo.deposits.ForEach(d =>
                 {
-                    var depositConfirmedResult = new DepositConfResult
-                    {
-                        DepositID = d.DepositID,
-                        LotId     = d.LotId,
-                        Result    = (int)ResultCodes.SUCCESSFUL,
-                        ResultDetail = new List<int>()
-                    };
-
-                    try
-                    {
-                        // Validate if the SharesDepositRequest exists for the given DepositID
-                        if (!IsLongSharesEventFound(d.LotId, TransactionType.Deposit.ToString(), TransactionStatus.Requested.ToString(), d.DepositID))
-                        {
-                            // Update Result code
-                            depositConfirmedResult.Result = (int)ResultCodes.BAD_REQUEST;
-
-                            // Add error code to resultDetails
-                            depositConfirmedResult.ResultDetail.Add((int)ConfirmationError.DEPOSIT_ID_NOT_FOUND);
-                        }
-
-                        var lsLot = context.EMS_LONG_SHARES_LOTS.FirstOrDefault(a => a.LOTID == d.LotId);
-                        if (lsLot != null)
-                        {
-                            // Create an entry in the ems_long_shares_event_log for the SharesDepositConfirmation.
-                            EMS_LONG_SHARES_EVENT_LOG lsEventLog = new EMS_LONG_SHARES_EVENT_LOG();
-                            lsEventLog.EVENTDATE = DateTime.Now;
-                            lsEventLog.EVENTTYPE = TransactionType.Deposit.ToString();
-                            lsEventLog.EVENTSTATUS = (d.Result == (int)ResultCodes.SUCCESSFUL) ? TransactionStatus.Confirmed.ToString() : TransactionStatus.Error.ToString();
-                            lsEventLog.LOTID = lsLot.LOTID;
-                            lsEventLog.DEPOSITID = d.DepositID;
-                            lsEventLog.NUMBEROFSHARES = lsLot.NUMBEROFSHARES.Value;
-                            lsEventLog.DATEACQUIRED = lsLot.LOTDATE.Value;
-                            lsEventLog.TRANSFERDATETIME = null;
-                            lsEventLog.LASTMODUSERID = userId;
-                            lsEventLog.LASTMODDATETIME = DateTime.Now;
-                            CreateLongSharesEventLog(lsEventLog);
-
-                            //save changes
-                            context.SaveChanges();
-
-                            if (d.Result != (int)ResultCodes.SUCCESSFUL)
-                            {
-                                if (d.ResultDetail != null && d.ResultDetail.Count > 0)
-                                {
-                                    d.ResultDetail.ForEach(e =>
-                                    {
-                                        // Add the resultdetail into the ems_long_shares_event_error
-                                        EMS_LONG_SHARES_EVENT_ERROR lseventerror;
-                                        lseventerror = new EMS_LONG_SHARES_EVENT_ERROR();
-                                        var lsEventErrorId =
-                                            context.Database.SqlQuery<Int64>(
-                                                "select seq_ems_longshares_event_error.NextVal from dual").FirstOrDefault();
-
-                                        lseventerror.LSEVENTERRORID = lsEventErrorId;
-                                        lseventerror.LOTID = d.LotId;
-                                        lseventerror.TRANSACTIONID = d.DepositID;
-                                        lseventerror.ERRORCODE = e;
-                                        lseventerror.ERRORDESCRIPTION = ((ConfirmationError)e).GetDescription();
-                                        lseventerror.LOGDATE = DateTime.Now;
-                                        context.EMS_LONG_SHARES_EVENT_ERRORS.Add(lseventerror);
-                                    });
-                                }
-                                lsLot.STATUS = LotStatus.Error.ToString();
-                            }
-                            else 
-                            {
-                                // Update Lot Status based on the sum of the Shares Deposit Confirmed successfully.
-                                decimal totalSharesConfirmed = GetTotalSharesConfirmed(d.LotId, TransactionType.Deposit.ToString(), TransactionStatus.Confirmed.ToString());
-                                if (totalSharesConfirmed >= lsLot.NUMBEROFSHARES && lsLot.STATUS != "Active")
-                                {
-                                    lsLot.STATUS = LotStatus.Active.ToString();
-                                }
-                            }
-                            context.SaveChanges();
-                        }
-                        else
-                        {
-                            // Update Result code
-                            depositConfirmedResult.Result = (int)ResultCodes.BAD_REQUEST;
-
-                            // Add error code to resultDetails
-                            depositConfirmedResult.ResultDetail.Add((int)ConfirmationError.LOT_ID_NOT_FOUND);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        //catch and log exception
-                        Log.Error(string.Format("Failed to update long shares for {0} - ", d.LotId), ex);
-
-                        // Update Result code
-                        depositConfirmedResult.Result = (int)ResultCodes.BAD_REQUEST;
-
-                        // Add error code to resultDetails
-                        depositConfirmedResult.ResultDetail.Add((int)ConfirmationError.UNKNOWN);
-                    }
+                    // Process Deposit Confirmation
+                    var depositConfResult = ProcessDepositConfirmation(userId, d);
 
                     // Add deposit result to shares deposit confirmation response
-                    sharesDepositConfirmedResponse.deposits.Add(depositConfirmedResult);
+                    sharesDepositConfirmedResponse.deposits.Add(depositConfResult);
+
+                    if (d.Result == (int)ResultCodes.SUCCESSFUL 
+                    &&  depositConfResult.Result == (int)ResultCodes.SUCCESSFUL)
+                    {
+                        // Get Lot Sale Information
+                        //GetLotSaleInfo(d.LotId);
+                        var updLot = new UpdateLot();
+
+                        updateLotRequests.lots.Add(updLot);
+                    }
                 });
             }
 
@@ -270,6 +191,38 @@ namespace EM.Entities.Repositories
             }
 
             return lotId;
+        }
+
+        public bool UpdateLots(int companyId, UpdateLotsRequests updLotsReq)
+        {
+            var result = true;
+
+            try
+            {
+                // Get Partner Info
+                var partner = GetPartner(companyId);
+                if (partner != null)
+                {
+                    // Get the ParnerDictionary records for Long Shares
+                    var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.PARTNERID.ToInt());
+                    if (partnerDictionary != null)
+                    {
+                        // Create an instance of the PatnerAPIClient
+                        var partnerApiClient = new PartnerAPIClient(partnerDictionary, partner.PARTNERID.ToInt(), partner.COMPANYID.ToInt());
+
+                        result = SendUpdateLotsRequestAsync(partnerApiClient, updLotsReq).Result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                result = false;
+
+                //catch and log exception
+                Log.Error("Failed to update lots - ", ex);
+            }
+
+            return result;
         }
 
         public LotDetails GetLotDetail(int companyId, string accountNumber)
@@ -423,7 +376,7 @@ namespace EM.Entities.Repositories
                 {
                     // Queue Long Shares Lot Deposit Transaction
                     QueueLongSharesLots(entity, TransactionType.Deposit.ToString());
-                    entity.STATUS = LotStatus.Pending.ToString();
+                    entity.STATUS = LotStatus.Queued.ToString();
 
                     // If Acquisition source is RSRelease and Tax Payment Method = STC
                     // Queue long shares lot RSSale Transaction 
@@ -955,6 +908,7 @@ namespace EM.Entities.Repositories
                     else
                     {
                         entity.EVENTSTATUS = TransactionStatus.Error.ToString();
+                        UpdateLotStatus(entity.LOTID.ToInt(), LotStatus.RequestFailed.ToString());
                     }
                     context.SaveChanges();
                 }
@@ -1005,6 +959,10 @@ namespace EM.Entities.Repositories
                                     context.EMS_LONG_SHARES_EVENT_ERRORS.Add(lseventerror);
                                 });
                             }
+                        }
+                        else
+                        {
+                            UpdateLotStatus(entity.LOTID.ToInt(), LotStatus.Pending.ToString());
                         }
                         context.SaveChanges();
                     });                    
@@ -1281,6 +1239,133 @@ namespace EM.Entities.Repositories
                 return e;
             })
             .FirstOrDefault();
+        }
+
+        private DepositConfResult ProcessDepositConfirmation(int userId, Deposit d)
+        {
+            var depositConfirmedResult = new DepositConfResult
+            {
+                DepositID = d.DepositID,
+                LotId = d.LotId,
+                Result = (int)ResultCodes.SUCCESSFUL,
+                ResultDetail = new List<int>()
+            };
+
+            try
+            {
+                // Validate if the SharesDepositRequest exists for the given DepositID
+                if (!IsLongSharesEventFound(d.LotId, TransactionType.Deposit.ToString(), TransactionStatus.Requested.ToString(), d.DepositID))
+                {
+                    // Update Result code
+                    depositConfirmedResult.Result = (int)ResultCodes.BAD_REQUEST;
+
+                    // Add error code to resultDetails
+                    depositConfirmedResult.ResultDetail.Add((int)ConfirmationError.DEPOSIT_ID_NOT_FOUND);
+                }
+
+                var lsLot = context.EMS_LONG_SHARES_LOTS.FirstOrDefault(a => a.LOTID == d.LotId);
+                if (lsLot != null)
+                {
+                    // Create an entry in the ems_long_shares_event_log for the SharesDepositConfirmation.
+                    EMS_LONG_SHARES_EVENT_LOG lsEventLog = new EMS_LONG_SHARES_EVENT_LOG();
+                    lsEventLog.EVENTDATE = DateTime.Now;
+                    lsEventLog.EVENTTYPE = TransactionType.Deposit.ToString();
+                    lsEventLog.EVENTSTATUS = (d.Result != (int)ResultCodes.SUCCESSFUL || depositConfirmedResult.Result != (int)ResultCodes.SUCCESSFUL) ? TransactionStatus.Invalid.ToString() : TransactionStatus.Confirmed.ToString();
+                    lsEventLog.LOTID = lsLot.LOTID;
+                    lsEventLog.DEPOSITID = d.DepositID;
+                    lsEventLog.NUMBEROFSHARES = lsLot.NUMBEROFSHARES.Value;
+                    lsEventLog.DATEACQUIRED = lsLot.LOTDATE.Value;
+                    lsEventLog.TRANSFERDATETIME = null;
+                    lsEventLog.LASTMODUSERID = userId;
+                    lsEventLog.LASTMODDATETIME = DateTime.Now;
+                    CreateLongSharesEventLog(lsEventLog);
+
+                    //save changes
+                    context.SaveChanges();
+
+                    if (d.Result != (int)ResultCodes.SUCCESSFUL)
+                    {
+                        if (d.ResultDetail != null && d.ResultDetail.Count > 0)
+                        {
+                            d.ResultDetail.ForEach(e =>
+                            {
+                                // Add the resultdetail into the ems_long_shares_event_error
+                                EMS_LONG_SHARES_EVENT_ERROR lseventerror;
+                                lseventerror = new EMS_LONG_SHARES_EVENT_ERROR();
+                                var lsEventErrorId =
+                                    context.Database.SqlQuery<Int64>(
+                                        "select seq_ems_longshares_event_error.NextVal from dual").FirstOrDefault();
+
+                                lseventerror.LSEVENTERRORID = lsEventErrorId;
+                                lseventerror.LOTID = d.LotId;
+                                lseventerror.TRANSACTIONID = d.DepositID;
+                                lseventerror.ERRORCODE = e;
+                                lseventerror.ERRORDESCRIPTION = ((ConfirmationError)e).GetDescription();
+                                lseventerror.LOGDATE = DateTime.Now;
+                                context.EMS_LONG_SHARES_EVENT_ERRORS.Add(lseventerror);
+                            });
+                        }
+                        lsLot.STATUS = LotStatus.DepositFailed.ToString();
+                    }
+                    else
+                    {
+                        // Update Lot Status based on the sum of the Shares Deposit Confirmed successfully.
+                        decimal totalSharesConfirmed = GetTotalSharesConfirmed(d.LotId, TransactionType.Deposit.ToString(), TransactionStatus.Confirmed.ToString());
+                        if (depositConfirmedResult.Result == (int)ResultCodes.SUCCESSFUL
+                        &&  totalSharesConfirmed >= lsLot.NUMBEROFSHARES 
+                        &&  lsLot.STATUS != "Active")
+                        {
+                            lsLot.STATUS = LotStatus.Active.ToString();
+                        }
+                    }
+                    context.SaveChanges();
+                }
+                else
+                {
+                    // Update Result code
+                    depositConfirmedResult.Result = (int)ResultCodes.BAD_REQUEST;
+
+                    // Add error code to resultDetails
+                    depositConfirmedResult.ResultDetail.Add((int)ConfirmationError.LOT_ID_NOT_FOUND);
+                }
+            }
+            catch (Exception ex)
+            {
+                //catch and log exception
+                Log.Error(string.Format("Failed to update long shares for {0} - ", d.LotId), ex);
+
+                // Update Result code
+                depositConfirmedResult.Result = (int)ResultCodes.BAD_REQUEST;
+
+                // Add error code to resultDetails
+                depositConfirmedResult.ResultDetail.Add((int)ConfirmationError.UNKNOWN);
+            }
+
+            return depositConfirmedResult;
+        }
+
+        private void UpdateLotStatus(int lotId, string lotStatus)
+        {
+            var lot = context.EMS_LONG_SHARES_LOTS.Where(l => l.LOTID == lotId).FirstOrDefault();
+            lot.STATUS = lotStatus;
+            lot.LASTMODDATETIME = DateTime.Now;
+        }
+
+        private PARTINT_PARTNER GetPartner(int issuerCompanyId)
+        {
+            var issuer = context.PARTINT_ISSUERS.Where(i => i.COMPANYID == issuerCompanyId).FirstOrDefault();
+            if (issuer != null)
+            {
+                return context.PARTINT_PARTNERS.Where(p => p.PARTNERID == issuer.PARTNERID).FirstOrDefault();                
+            }
+            return null;
+        }
+
+        private async Task<bool> SendUpdateLotsRequestAsync(PartnerAPIClient partnerApiClient, UpdateLotsRequests updLotsRequests)
+        {
+            var jsonRequest = JsonConvert.SerializeObject(updLotsRequests);
+            var response = await partnerApiClient.SendUpdateLotsRequestAsync(jsonRequest);
+            return response;
         }
         #endregion
     }
