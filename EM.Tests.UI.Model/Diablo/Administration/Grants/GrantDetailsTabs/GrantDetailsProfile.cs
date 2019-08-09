@@ -641,10 +641,20 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             return this;
         }
 
+        public GrantDetailsProfile EnterSuspenseEffectiveDate(DateTime value)
+        {
+            return EnterSuspenseEffectiveDate(DiabloHelper.Date(value));
+        }
+
         public GrantDetailsProfile EnterSuspenseReleaseDate(string value)
         {
             suspenseReleaseDate.Set(value);
             return this;
+        }
+
+        public GrantDetailsProfile EnterSuspenseReleaseDate(DateTime value)
+        {
+            return EnterSuspenseReleaseDate(DiabloHelper.Date(value));
         }
 
         public GrantDetailsProfile EnterGrantComment(string value)

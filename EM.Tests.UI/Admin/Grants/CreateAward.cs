@@ -344,14 +344,12 @@ namespace EM.Tests.UI.Admin.Grants
                 .SetMarketPriceAtGrant("0")
                 .EnterSharesGranted("123");
 
-            var alert = basic.SelectPlan(TestData.PlanName.OptionPlan)
+            var confirmPage = basic.SelectPlan(TestData.PlanName.OptionPlan)
                 .EnterGrantDate(grantDate)
                 .SelectVestingTemplate(TestData.VestingTemplateName.FourYear25)
-                .NextExpectingError();
+                .Next();
 
-            Assert.That(alert.MessageText, Does.Contain("Market Price at Grant must be greater than 0."));
-            Assert.True(alert.IsError, "Alert must be of Danger type");
-            Assert.False(alert.IsSuccess, "Alert must not be of Success type");
+            Assert.That(confirmPage.Grantees.Single().MarketPriceAsDecimal, Is.Positive);
         }
 
         [Test]
@@ -656,8 +654,7 @@ namespace EM.Tests.UI.Admin.Grants
         [Priority(2)]
         public void CreateAwardWithPerformanceTreatment_TC23718(AwardType awardType, PerformanceTreatmentType performanceTreatment)
         {
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var cycle = PerformanceCycleFactory.PerformanceCycle(plan.Id, plan.PlanName);
@@ -697,8 +694,7 @@ namespace EM.Tests.UI.Admin.Grants
             var prefix = StaticRandom.GetString().Substring(0, 5);
             var suffix = StaticRandom.GetString().Substring(0, 5);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             if (awardType == AwardType.PNQ)
@@ -740,8 +736,7 @@ namespace EM.Tests.UI.Admin.Grants
             security.AddMarketPrices(awardDate.AddDays(15), 30, marketPrice);
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -773,8 +768,7 @@ namespace EM.Tests.UI.Admin.Grants
             security.AddMarketPrices(awardDate.AddDays(15), 30, marketPriceAtGrant);
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -890,6 +884,91 @@ namespace EM.Tests.UI.Admin.Grants
             var grantPackages = newGrantDetailsPage.GrantPackageCodeOptions.Skip(1);
             Assert.That(grantPackages, Is.SupersetOf(new[] { lookup1.Value, lookup2.Value }));
             Assert.That(grantPackages, Is.Ordered.Ascending.Using((IComparer<string>)StringComparer.Ordinal));
+        }
+
+        [Test]
+        public void LoadMarketPriceAfterChangingPlan()
+        {
+            var awardDate = DateTime.Today.AddYears(-2);
+            var marketPrice1 = 50;
+            var marketPrice2 = 32;
+
+            var security1 = SecurityFactory.CreateSecurity(CompanyId);
+            security1.AddMarketPrices(awardDate.AddDays(15), 30, marketPrice1);
+            security1.Id = TestTemporaryEntities.CreateSecurity(security1);
+
+            var security2 = SecurityFactory.CreateSecurity(CompanyId);
+            security2.AddMarketPrices(awardDate.AddDays(15), 30, marketPrice2);
+            security2.Id = TestTemporaryEntities.CreateSecurity(security2);
+
+            var plan1 = PlanFactory.CreateStockIncentivePlan(CompanyId, security1.Id, GetNextName());
+            plan1.Id = TestTemporaryEntities.CreatePlan(plan1);
+
+            var plan2 = PlanFactory.CreateStockIncentivePlan(CompanyId, security2.Id, GetNextName());
+            plan2.Id = TestTemporaryEntities.CreatePlan(plan2);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var newGrantDetailsPage = NewGrantParticipant.Reload()
+                .Select(equityHolder.EquityHolderCode)
+                .Next()
+                .EnterGrantDate(awardDate)
+                .SelectPlan(plan1.PlanName);
+            var nqsoDetails = newGrantDetailsPage.SelectNqsoGrantType();
+            nqsoDetails
+                .EnterSharesGranted(100)
+                .SelectVestingTemplate(TestData.VestingTemplateName.Cliff);
+
+            nqsoDetails.ClickLoadMarketPrice();
+            Assert.That(nqsoDetails.GrantPriceAsDecimal, Is.EqualTo(marketPrice1));
+
+            newGrantDetailsPage.SelectPlan(plan2.PlanName);
+            nqsoDetails.ClickLoadMarketPrice();
+            Assert.That(nqsoDetails.GrantPriceAsDecimal, Is.EqualTo(marketPrice2));
+
+            var confirmPage = newGrantDetailsPage.Next();
+            Assert.That(confirmPage.Grantees.Single().GrantPriceAsDecimal, Is.EqualTo(marketPrice2));
+        }
+
+        [Test]
+        public void LoadMarketPriceAfterChangingDate()
+        {
+            var awardDate1 = DateTime.Today.AddYears(-2);
+            var awardDate2 = DateTime.Today.AddYears(-1);
+            var marketPrice1 = 12;
+            var marketPrice2 = 21;
+
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.AddMarketPrices(awardDate1.AddDays(15), 30, marketPrice1);
+            security.AddMarketPrices(awardDate2.AddDays(15), 30, marketPrice2);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var newGrantDetailsPage = NewGrantParticipant.Reload()
+                .Select(equityHolder.EquityHolderCode)
+                .Next()
+                .EnterGrantDate(awardDate1)
+                .SelectPlan(plan.PlanName);
+            var rsuDetails = newGrantDetailsPage.SelectRsuGrantType();
+            rsuDetails
+                .EnterSharesGranted(100)
+                .SelectVestingTemplate(TestData.VestingTemplateName.Cliff);
+
+            rsuDetails.ClickLoadMarketPrice();
+            Assert.That(rsuDetails.MarketPriceAtGrant, Is.EqualTo(marketPrice1));
+
+            newGrantDetailsPage.EnterGrantDate(awardDate2);
+            rsuDetails.ClickLoadMarketPrice();
+            Assert.That(rsuDetails.MarketPriceAtGrant, Is.EqualTo(marketPrice2));
+
+            var confirmPage = newGrantDetailsPage.Next();
+            Assert.That(confirmPage.Grantees.Single().MarketPriceAsDecimal, Is.EqualTo(marketPrice2));
         }
     }
 }

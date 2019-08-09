@@ -2130,11 +2130,11 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<SaveResult>(HttpMethod.Delete, path);
         }
 
-        public SeedCapital GetSeedCapitalTransaction(int id)
+        public SeedCapitalSecurityTransaction GetSeedCapitalTransaction(int id)
         {
             string path = $"/EM/api/seedcapital/transactions/{id}";
-            var dto = MakeRawApiCall<MetaData<SeedCapitalDto>>(HttpMethod.Get, path);
-            return Mapper.Map<SeedCapital>(dto.Data);
+            var dto = MakeRawApiCall<MetaData<SeedCapitalSecurityTransactionDTO>>(HttpMethod.Get, path);
+            return Mapper.Map<SeedCapitalSecurityTransaction>(dto.Data);
         }
 
         public SaveResult UpdateSeedCapitalTransaction(SeedCapitalSecurityTransaction seedCapitalTransaction)
@@ -2506,9 +2506,9 @@ namespace EM.Tests.Core.WebApi
         /// <summary>
         /// Repurchases a security issuance
         /// </summary>
-        public SaveResult RepurchaseSecurityTransaction(int id, Repurchase repurchase)
+        public SaveResult RepurchaseSecurityTransaction(Repurchase repurchase)
         {
-            var path = $"/em/api/transaction/securitytransactions/{id}/repurchase";
+            string path = $"/EM/api/transaction/securitytransactions/{repurchase.OriginalSecurityTransactionId}/repurchase";
             return MakeApiCall<SaveResult, SaveResult, Repurchase, RepurchaseDTO>(HttpMethod.Post, path, repurchase);
         }
 

@@ -92,8 +92,7 @@ namespace EM.Tests.UI.Admin.Grants
             var participantDetailsPage = ParticipantsList.Load().FilterById(equityHolder.EquityHolderCode).OpenFirst(ParticipantsList.Column.ParticipantId, equityHolder.EquityHolderCode);
 
             // Create a temporary plan with default termination configuration (forfeit in 0 months for every grant type)
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = FixtureTemporaryEntities.CreatePlan(plan);
 
             // Create an award
@@ -107,7 +106,7 @@ namespace EM.Tests.UI.Admin.Grants
             participantDetailsPage.Reload().Terminate(terminationDate, TermReason.Involuntary);
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Check if the grant is cancelled
@@ -146,8 +145,7 @@ namespace EM.Tests.UI.Admin.Grants
             var participantDetailsPage = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
 
             // Create a temporary plan with default termination configuration (forfeit in 0 months for every grant type)
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             // Create an award
@@ -160,7 +158,7 @@ namespace EM.Tests.UI.Admin.Grants
             participantDetailsPage.Reload().Terminate(terminationDate, TermReason.Involuntary);
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Check that the grant status is "Inactive" and all shares are cancelled
@@ -208,8 +206,7 @@ namespace EM.Tests.UI.Admin.Grants
             var participantDetailsPage = ParticipantsList.Load().FilterById(equityHolder.EquityHolderCode).OpenFirst(ParticipantsList.Column.ParticipantId, equityHolder.EquityHolderCode);
 
             // Create a temporary plan with all option types set to expire in 6 years
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             foreach (PlanProvision provision in plan.PlanProvisions)
             {
                 provision.ExpirationYears = expirationYears;
@@ -226,7 +223,7 @@ namespace EM.Tests.UI.Admin.Grants
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Check if the grant status is still "Active"
@@ -268,8 +265,7 @@ namespace EM.Tests.UI.Admin.Grants
             var participantDetailsPage = ParticipantsList.Load().FilterById(equityHolder.EquityHolderCode).OpenFirst(ParticipantsList.Column.ParticipantId, equityHolder.EquityHolderCode);
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             foreach (PlanProvision provision in plan.PlanProvisions)
             {
                 provision.ExpirationYears = expirationYears;
@@ -291,7 +287,7 @@ namespace EM.Tests.UI.Admin.Grants
             ApiClient.CreateMarketPrices(plan.Security.Id, marketPriceEndDates.ToArray());
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Check if the grant status is still "Active"
@@ -342,8 +338,7 @@ namespace EM.Tests.UI.Admin.Grants
             var participantDetailsPage = ParticipantsList.Load().FilterById(equityHolder.EquityHolderCode).OpenFirst(ParticipantsList.Column.ParticipantId, equityHolder.EquityHolderCode);
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = FixtureTemporaryEntities.CreatePlan(plan);
 
             // Open the plan details page
@@ -368,7 +363,7 @@ namespace EM.Tests.UI.Admin.Grants
             participantDetailsPage.Reload().Terminate(terminationDate, TermReason.ForCause);
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Try to exercise shares from the details page and check that an error message appears
@@ -422,8 +417,7 @@ namespace EM.Tests.UI.Admin.Grants
             var participantDetailsPage = ParticipantsList.Load().FilterById(equityHolder.EquityHolderCode).OpenFirst(ParticipantsList.Column.ParticipantId, equityHolder.EquityHolderCode);
 
             // Create a temporary plan with default termination configuration (forfeit in 0 months for every grant type)
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = FixtureTemporaryEntities.CreatePlan(plan);
 
             // Create an award
@@ -481,7 +475,7 @@ namespace EM.Tests.UI.Admin.Grants
             participantDetailsPage.Reload().Terminate(terminationDate, TermReason.Involuntary);
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Check if the grant is cancelled
@@ -515,8 +509,7 @@ namespace EM.Tests.UI.Admin.Grants
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetTerminationConfigurationForAllGrantTypesAndAllReasons(TerminationAction.Forfeit, TerminationExercisePeriod.Months, 1);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -531,7 +524,7 @@ namespace EM.Tests.UI.Admin.Grants
             participantDetailsPage.Reload().Terminate(terminationDate, TermReason.Involuntary);
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
             Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(numSharesVestedBeforeTermination));
             Assert.That(grantDetailsPage.CancelledSharesAsDecimal, Is.EqualTo(numSharesGranted - numSharesVestedBeforeTermination));
@@ -625,7 +618,7 @@ namespace EM.Tests.UI.Admin.Grants
             participantDetailsPage.Reload().Terminate(terminationDate, TermReason.Involuntary);
 
             // Open the Details page for the created grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             // Check the grant status
@@ -678,7 +671,7 @@ namespace EM.Tests.UI.Admin.Grants
             award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
 
             // Set termination action
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Reload();
             Assert.That(grantDetailsPage.OptionExpirationDate, Is.Not.Empty);
             grantDetailsPage.SelectTerminationAction(terminationReason, TerminationAction.Forfeit, TerminationExercisePeriod.Months, forfeitInMonths);
@@ -688,7 +681,7 @@ namespace EM.Tests.UI.Admin.Grants
             new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage).Load().Terminate(terminationDate, terminationReason);
 
             // Open the Details page for the grant
-            grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
 
             // Check Exercise Expiration Date
             Assert.That(grantDetailsPage.ExerciseExpirationDateAsDateTime, Is.EqualTo(expectedExerciseExpirationDate));
@@ -713,8 +706,7 @@ namespace EM.Tests.UI.Admin.Grants
             DateTime expectedExerciseExpirationDate = terminationDate.AddMonths(planForfeitInMonths);
 
             // Create a temporary plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetTerminationConfiguration(awardType, terminationType, TerminationAction.Forfeit, TerminationExercisePeriod.Months, planForfeitInMonths);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -731,7 +723,7 @@ namespace EM.Tests.UI.Admin.Grants
             new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage).Load().Terminate(terminationDate, terminationReason);
 
             // Open the Details page for the grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Reload();
 
             // Set termination action for "Involuntary" to Forfeit in 3 months
@@ -767,7 +759,7 @@ namespace EM.Tests.UI.Admin.Grants
             award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
 
             // Set termination action for "Involuntary" to Forfeit in 12 months
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Reload();
             Assert.That(grantDetailsPage.OptionExpirationDate, Is.Not.Empty);
             grantDetailsPage.SelectTerminationAction(terminationReason, TerminationAction.Forfeit, TerminationExercisePeriod.Months, forfeitInMonths);
@@ -777,7 +769,7 @@ namespace EM.Tests.UI.Admin.Grants
             new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage).Load().Terminate(terminationDate, terminationReason);
 
             // Open the Details page for the grant
-            grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
 
             // Check Option Expiration Date and Exercise Expiration Date
             Assert.That(grantDetailsPage.OptionExpirationDateAsDateTime, Is.EqualTo(award.OptionExpirationDate));
@@ -820,7 +812,7 @@ namespace EM.Tests.UI.Admin.Grants
                 ProcessPerformanceEvents.VestWithReleaseMultiplier(award.AwardNumber, performanceFactor);
 
             // Open the Cancellations page for the award
-            new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             var cancellationDialog = GrantDetailsTabBar.OpenCancellations();
 
             // Verify values in the cancellation table
@@ -851,7 +843,7 @@ namespace EM.Tests.UI.Admin.Grants
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open the Details page for the grant
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Reload();
 
             // Set termination action for "Involuntary" to Forfeit in 3 months
@@ -863,7 +855,7 @@ namespace EM.Tests.UI.Admin.Grants
             new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage).Load().Terminate(terminationDate, terminationReason);
 
             // Open the cancellations page and check cancellation reasons
-            new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
             var cancellationReasons = grantCancellationsPage.Items.Select(c => c.ReasonAsEnum);
             // The tranche vested before termination is expired, the 3 unvested tranches are cancelled due to termination
@@ -912,7 +904,7 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.That(expirationDate, Is.EqualTo(expectedExpirationDate));
 
             // Open the details page for the grant and check the expiration date
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.ExerciseExpirationDateAsDateTime, Is.EqualTo(expectedExpirationDate));
         }
 
@@ -954,8 +946,7 @@ namespace EM.Tests.UI.Admin.Grants
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create a temporary plan with default termination configuration (forfeit immediately)
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create an award
@@ -1027,7 +1018,7 @@ namespace EM.Tests.UI.Admin.Grants
                 ProcessPerformanceEvents.VestWithReleaseMultiplier(award.AwardNumber, performanceFactor);
 
             // Open the Cancellations page for the award
-            new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             var cancellationsPage = GrantDetailsTabBar.OpenCancellations();
 
             // Verify values in the cancellation table
@@ -1047,8 +1038,7 @@ namespace EM.Tests.UI.Admin.Grants
             DateTime terminationDate = DateTime.Today.AddMonths(-1).AddDays(-10);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetTerminationConfigurationForAllReasons(awardType.StripPerformanceAwardType(), TerminationAction.Forfeit, TerminationExercisePeriod.Days, 1);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -1065,7 +1055,7 @@ namespace EM.Tests.UI.Admin.Grants
             new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage).Load().Terminate(terminationDate, TermReason.Involuntary);
 
             // Open the Cancellations page for the award
-            new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             var cancellationsPage = GrantDetailsTabBar.OpenCancellations();
 
             // Verify values in the cancellation table

@@ -56,7 +56,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award.ReleaseDateAfterDeferral = DateTime.Now.AddMonths(-1);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
             var grantDetailsProfile = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage);
-            var grantDetailsTransactions = new GrantDetailsTransactions(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsTransactions = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage);
 
             grantDetailsTransactions.Load();
             Assert.That(grantDetailsTransactions.SecurityTransactionsGrid.Count, Is.Zero);

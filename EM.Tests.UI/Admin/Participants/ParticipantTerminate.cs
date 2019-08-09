@@ -106,7 +106,7 @@ namespace EM.Tests.UI.Admin.Participants
 
             foreach (var grant in awards)
             {
-                var grantDetailsCancellations = new GrantDetailsCancellations(Driver, grant.AwardType.GetDescription(), grant.Id.ToString(), SecuredPage);
+                var grantDetailsCancellations = new GrantDetailsCancellations(Driver, grant.AwardType, grant.Id, SecuredPage);
                 grantDetailsCancellations.Load();
                 Assert.That(grantDetailsCancellations.Items.Select(i => i.CancellationDateAsDateTime), Is.All.EqualTo(terminationDate));
             }
@@ -132,8 +132,7 @@ namespace EM.Tests.UI.Admin.Participants
             var grantDate = DateTime.Now.AddYears(-2).AddDays(-1);
             var securityId = TestData.SecurityId.OptionShares;
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, securityId);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, securityId, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
             var planDetailsTermination = new PlanDetailsTermination(Driver, plan.Id.ToString(), SecuredPage);
 
@@ -190,8 +189,7 @@ namespace EM.Tests.UI.Admin.Participants
         {
             var awardDate = DateTime.SpecifyKind(DateTime.Today.AddYears(-2), DateTimeKind.Unspecified);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetDividendEquivalentConfiguration(AwardType.RSU, DividendEquivalentType.EitherCashOrStock, DividendEquivalentVestingMethod.EntireSchedule);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 

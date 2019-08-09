@@ -82,5 +82,27 @@ namespace EM.Tests.Core.Factory
                 SharesToRepurchase = securityTransaction.SharesIssued,
             };
         }
+
+        public static Repurchase CreateRepurchase(int id, DateTime date, decimal shares, decimal price)
+        {
+            return new Repurchase
+            {
+                OriginalSecurityTransactionId = id,
+                RepurchaseDate = date,
+                SharesToRepurchase = shares,
+                RepurchasePrice = price
+            };
+        }
+
+        public static SecurityTransfer CreateSecurityTransfer(int securityTransactionId, DateTime date, int sharesToTransfer, int equityholderId)
+        {
+            return new SecurityTransfer
+            {
+                OriginalSecurityTransactionId = securityTransactionId,
+                TransferDate = date,
+                SharesTransferred = sharesToTransfer,
+                TargetEquityholderId = equityholderId
+            };
+        }
     }
 }

@@ -35,7 +35,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
         [FindsBy(How = How.Id)]
         private IWebElement marketPriceAtAward;
 
-        [FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadMarketPriceClick()']")]
+        //[FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadMarketPriceClick()']")]
+        [FindsBy(How = How.XPath, Using = "//*[@ng-click='ctrl.loadMarketPrice()']")]
         private IWebElement LoadMarketPrice;
 
         [FindsBy(How = How.Id)]
@@ -180,6 +181,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
         public string AwardLabelsValue => awardLabelsMultiselect.Value();
         public string GrantPrice => grantPrice.Value();
         public decimal GrantPriceAsDecimal => decimal.Parse(GrantPrice);
+        public decimal MarketPriceAtGrant => GetDecimal(marketPriceAtAward);
 
         // Setters
         public T EnterGrantPrice(string value)

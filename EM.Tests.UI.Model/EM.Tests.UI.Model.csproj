@@ -76,11 +76,13 @@
     <Compile Include="Components\BaseComponent.cs" />
     <Compile Include="Components\BaseEmComponent.cs" />
     <Compile Include="Components\CookieCollectionExtensions.cs" />
+    <Compile Include="Components\DataTableExtensions.cs" />
     <Compile Include="Components\GridFieldAttribute.cs" />
     <Compile Include="Diablo\Administration\Communication\NotificationCenter\ActivationNotifications.cs" />
     <Compile Include="Diablo\Administration\Dispositions\EsppDispositionsDetailActions.cs" />
     <Compile Include="Diablo\Administration\Grants\GrantDetailsTabs\AccountingEffectiveDateModal.cs" />
     <Compile Include="Diablo\Administration\Grants\GrantDetailsTabs\GrantDetailsNewCancellation.cs" />
+    <Compile Include="Diablo\Administration\Grants\GrantDetailsTabs\VestingScheduleModificationConfirmationModal.cs" />
     <Compile Include="Diablo\Administration\OfferingPeriods\EnrollmentProfile.cs" />
     <Compile Include="Diablo\Administration\OfferingPeriods\NewContributionModal.cs" />
     <Compile Include="Diablo\Administration\OfferingPeriods\NewEnrollmentModal.cs" />
@@ -281,6 +283,7 @@
     <Compile Include="OldPortal\Portfolio\GrantDetails.cs" />
     <Compile Include="OldPortal\WelcomeModal.cs" />
     <Compile Include="Portal\PortalNextDashboard.cs" />
+    <Compile Include="Portal\PortalNextPage.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Diablo\Administration\Communication\DocumentLibrary\DocumentLibrary.cs" />
     <Compile Include="Diablo\Administration\Communication\DocumentLibrary\DocumentDetails.cs" />

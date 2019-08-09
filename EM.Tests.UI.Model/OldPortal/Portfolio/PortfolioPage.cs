@@ -104,9 +104,9 @@ namespace EM.Tests.UI.Model.OldPortal
                 return false;
             }
 
-            if (pageTitle.Text != "Portfolio")
+            if (pageTitle.Text.Trim() != "Portfolio")
             {
-                UnableToLoadMessage = "[Portal PortfolioPage] Title not loaded";
+                UnableToLoadMessage = "[Portal PortfolioPage] Invalid Title: " + pageTitle.Text;
                 return false;
             }
 
@@ -211,7 +211,7 @@ namespace EM.Tests.UI.Model.OldPortal
                 this.driver = driver;
             }
 
-            public string GrantNumber => grantNumber.Text;
+            public string GrantNumber => grantNumber.Text.Trim();
             public bool TaxElectionDisplayed => taxElection.IsDisplayed();
             public bool EditElectionDisplayed => editTaxElection.IsDisplayed();
             public bool TaxElectionOrEditElectionDisplayed => TaxElectionDisplayed || EditElectionDisplayed;

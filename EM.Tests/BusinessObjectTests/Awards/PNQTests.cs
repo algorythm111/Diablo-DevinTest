@@ -335,7 +335,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             updatedAward.EquityHolder = new EquityHolder() { Id = equityHolderId };
             updatedAward.ExpenseStartType = ExpenseStartType.VestingStartDate;
             updatedAward.GrantActionDate = DateTime.Now.Date.AddDays(10);
-            updatedAward.GrantActionSetup = GrantActionSetup.AcceptanceEnforced;
+            updatedAward.GrantActionSetup = GrantActionSetup.AcceptanceRequired;
             updatedAward.GrantActionStatus = GrantActionStatus.Declined;
             updatedAward.GrantPackageCode = "RDOM";
             updatedAward.RetirementEligibilityDate = DateTime.Now.Date.AddYears(20);

@@ -1,0 +1,17 @@
+﻿#uploadDataModalFooter {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+
+    ul[uib-pagination] {
+        margin: 0;
+    }
+
+    button {
+        display: inline-block;
+    }
+
+    #btnExport {
+        margin-left: 30px;
+    }
+}

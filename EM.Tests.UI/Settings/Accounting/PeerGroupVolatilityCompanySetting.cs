@@ -13,7 +13,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
     {
         [TestCase(false)]
         [TestCase(true)]
-        public void TestPeerGroupVolatilityCompanySetting(bool enabled)
+        public void TestPeerGroupVolatilityCompanySetting_TC44685(bool enabled)
         {
             var companyEntity = Db.Database.BS__EMS_COMPANIES.Single(c => c.COMPANYID == CompanyId);
             companyEntity.PEERGROUPVOLATILITYENABLEDFLAG = enabled ? "Y" : "N";

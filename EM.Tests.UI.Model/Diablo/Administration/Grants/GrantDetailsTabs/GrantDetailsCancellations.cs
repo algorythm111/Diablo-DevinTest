@@ -159,10 +159,16 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             return newCancellationPage;
         }
 
-        public ConfirmDialog ClickNewCancellationExpectingDialog()
+        public ConfirmDialog ClickNewCancellationExpectingRedirectAndDialog()
         {
             createNewCancellation.ScrollIntoView(false).Click();
             new GrantDetailsNewCancellation(driver).Load();
+            return new ConfirmDialog(driver).Load();
+        }
+
+        public ConfirmDialog ClickNewCancellationExpectingDialog()
+        {
+            createNewCancellation.ScrollIntoView(false).Click();
             return new ConfirmDialog(driver).Load();
         }
 
