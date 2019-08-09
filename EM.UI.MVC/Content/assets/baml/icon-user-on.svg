@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 23" width="24" height="23">
+	<defs>
+		<image width="26" height="25" id="img1" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAZCAYAAAAv3j5gAAAC40lEQVRIS71WQU4bQRCs3uGWQ+AF+AextWOfzSXXkBfgSLkDL8C8AHhAhHkBcE0OkCue1To/gBdApBy901GhGWt3vLaFFGUOe9jdnuqqrukewX9a8lacsiy3GdPr9V7eErsRaDqdDkXkAMAQQCfZ/BHAvape9fv9+3XAK4EeHh66WZadBYBbVZ2JyMwYM+OGVVV1VbUrIl0AnwjovT8eDAav39PVCuSc2wdwCeDJez9aFRw3C0lNAOwC+GKtvdkIVBTFSFUvVfW03++P27Iry7LT6/UoW2NNp9OxiJwA+JyCNRiFzO5U9SIFoQmqqiJLso2LMp3WNw1gh977vboSDaCiKFjYbWstdV8s59x5qMNPVZ2w8EzKGDNU1bExpltn6JxjAs/W2r24yQIouOsmDQosS1Xd29ramqW2ds4pv9VdF2KY9H58vwByzrGYZFOXBhHIGLOTggQ5n733vdQwzjka4sVaOyKrOtCLqp6vqM1zW4GDO6/bkoi1stbupEBLEvCHIOkkSNroBoHRTFVH6YENcXfW2lcyr48oQVtmUbp1jNqkS/esS9fKiImwfqr6mMoa5OnEOtSd2soobKYicpznOa3cWEVRHKnqSf1sxDMnIqdrYs4a0gWghktSMLpIRLbzPGdzRThzdFXDpTEudfFCupD1oTGm1zYCKFOWZcM6kPf+vq1NhfqUInIR2S6Awkf2r4m19ihmxr7mvT+gs0TkKWG0KyKTLMuuks5A+ffrTm20oHgueNKzLOuoapxDv8KGk8iWibGzMwEAHzgmmCSA3wCuU5cujYmgLQH+APhmjDlv69T1GpJ1VVVU4SuAdwCuUieumkffAQwAjNpmS2oUspvP5yciQrAf1tqP6T8rJ2wwB+dRSUmMMbepSYLFKRv/2yFQnueUb2mtvTNQkvl8ThMw0/cA2P7ZhnhBiaPkCQC7/njdhWXj5SSmFuZP13sfLygcAy+bxvzSPGqj+y/f/QWTSeopPc9ilwAAAABJRU5ErkJggg=="/>
+	</defs>
+	<style>
+		tspan { white-space:pre }
+	</style>
+	<g id="Layer">
+		<use id="Layer" href="#img1" x="-1" y="-1" />
+	</g>
+</svg>

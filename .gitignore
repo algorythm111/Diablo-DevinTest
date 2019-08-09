@@ -153,3 +153,6 @@ AssemblyReferences
 /EM.UI.MVC/Content/primary.css
 /EM.UI.MVC/Content/primary.css.map
 /EM.UI.MVC/Content/primary.min.css
+
+# Help files
+/EM.UI.MVC/help*
