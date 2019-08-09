@@ -504,9 +504,10 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupprofile.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupProfileDetails.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.peergroupprofile.html" />
+    <Content Include="Content\assets\baml\icon-alert-copy-white.svg" />
     <Content Include="Content\assets\baml\icon-alert-hover.svg" />
-    <Content Include="Content\assets\baml\icon-help.svg" />
-    <Content Include="Content\assets\baml\icon-user.svg" />
+    <Content Include="Content\assets\baml\icon-help-on.svg" />
+    <Content Include="Content\assets\baml\icon-user-on.svg" />
     <Content Include="Scripts\Angular\modules\uicomponents\inputNumberPrecisionValidation.js" />
     <Content Include="Content\primary.css">
       <DependentUpon>primary.scss</DependentUpon>
