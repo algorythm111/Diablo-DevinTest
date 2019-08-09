@@ -1133,17 +1133,23 @@ namespace EM.Tests.UI.Admin.Transactions
             });
         }
 
-        [TestCase(AwardType.PSUB, 100, 100, 75, 125)]
         [TestCase(AwardType.PSSB, 100, 100, 75, 125)]
         [TestCase(AwardType.PSSB, 75, 140, 100, 100)]
         [TestCase(AwardType.PSSB, 75, 80, 85, 90)]
         [TestCase(AwardType.PSSB, 90, 130, 85, 90)]
+        [TestCase(AwardType.PSSB, 95, 85, 90, 90)]
+        [TestCase(AwardType.PSSB, 140, 120, 130, 150)]
+        [TestCase(AwardType.PSSB, 90)]
+        [TestCase(AwardType.PSSB, 120)]
         public void MultiCyclePerformanceBankingSecurityTransactions(AwardType awardType, params int[] performanceFactors)
         {
             var awardDate = new DateTime(2016, 2, 10);
-            var sharesPerTranche = 1000;
-            var expectedSharesEarned = performanceFactors.Select(f => sharesPerTranche * f / 100m).ToArray();
+            var numSegments = performanceFactors.Length;
+            var sharesPerSegment = 1000;
+            var expectedSharesEarned = performanceFactors.Select(f => sharesPerSegment * f / 100m).ToArray();
             var expectedTotalSharesIssued = expectedSharesEarned.Sum();
+            var expectedPurchases = performanceFactors.Where(pf => pf < 100)
+                .Select(pf => sharesPerSegment * (100 - pf) / 100m).ToArray();
 
             // Create a plan
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
@@ -1152,7 +1158,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Create a performance cycle
             var performanceCycle =
                 PerformanceCycleFactory.CreatePerformanceCycleSingleMetricMultipleSegments(plan.Id, plan.PlanName,
-                    1, "Quarter(s)", 4, GetNextName());
+                    1, "Quarter(s)", numSegments, GetNextName());
             performanceCycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(performanceCycle);
             var metricName = performanceCycle.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricName;
 
@@ -1163,13 +1169,13 @@ namespace EM.Tests.UI.Admin.Transactions
             // Create an award
             var award = (IPerformanceRestrictedAward)AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, performanceCycle.Id, awardDate);
             award.AwardNumber = GetNextName();
-            award.SharesGranted = sharesPerTranche * 4;
+            award.SharesGranted = sharesPerSegment * numSegments;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             var cycleEndDates = award.PerformanceCycleSegments.Select(pcs => pcs.CycleEndDate).ToArray();
 
             // Process banking and vesting
-            for (int cycleIndex = 0; cycleIndex < 4; ++cycleIndex)
+            for (int cycleIndex = 0; cycleIndex < numSegments; ++cycleIndex)
             {
                 ProcessPerformanceEvents.Reload();
                 ProcessPerformanceEvents.SelectEventType(PerformanceEventType.PerformanceBanking);
@@ -1190,14 +1196,16 @@ namespace EM.Tests.UI.Admin.Transactions
             var eventShares = taxableEventRows.Where(r => r.EnumField<TaxEventType>("Event Type") == TaxEventType.VestWithRelease || r.EnumField<TaxEventType>("Event Type") == TaxEventType.CPSUPayoutWithRelease)
                 .Select(r => r.DecimalField("Award Shares Taxed")).ToArray();
             var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
-            var securityShares = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
+            var activeSharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+            var purchases = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.Purchase)
                 .Select(r => r.DecimalField("Shares Issued")).ToArray();
 
             Assert.Multiple(() =>
             {
                 Assert.That(eventShares, Is.EqualTo(new[] { expectedTotalSharesIssued }), "Award Shares Taxed");
-                Assert.That(securityShares.Sum(), Is.EqualTo(expectedTotalSharesIssued), "Shares Issued");
-                // TODO: Check the number of shares issued after every banking event, not just the total
+                Assert.That(activeSharesIssued.Sum(), Is.EqualTo(expectedTotalSharesIssued), "Shares Issued");
+                Assert.That(purchases, Is.EqualTo(expectedPurchases), "Award Shares Taxed");
             });
         }
 
