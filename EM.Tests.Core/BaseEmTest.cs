@@ -48,6 +48,8 @@ namespace EM.Tests.Core
         private List<string> attachmentPaths;
         private Stopwatch currentTestStopwatch;
 
+        protected TimeSpan CurrentTestTimeElapsed => currentTestStopwatch.Elapsed;
+
         protected BaseEmTest(int companyId)
         {
             CompanyId = companyId;
@@ -200,7 +202,7 @@ namespace EM.Tests.Core
             try
             {
                 var stopwatch = Stopwatch.StartNew();
-                var logEntries = Db.GetDotNetLogs(currentTestStopwatch.Elapsed);
+                var logEntries = Db.GetDotNetLogs(CurrentTestTimeElapsed);
                 log.Debug($"Retrieved {logEntries.Count} records from EMS_DOTNET_LOG in {stopwatch.Elapsed.TotalSeconds} seconds");
 
                 if (logEntries.Any())

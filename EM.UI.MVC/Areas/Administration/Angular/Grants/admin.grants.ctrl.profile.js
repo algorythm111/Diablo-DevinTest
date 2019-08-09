@@ -34,7 +34,7 @@
         me.employeeAwardAccountingMethods = ["Fixed", "Variable"];
         me.performanceTypes = ["Market", "Performance"];
         me.awardSuspensionTypes = ["None", "Termination", "Other"];
-        me.grantActionSetups = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required", "Acceptance Enforced"];
+        me.grantActionSetups = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required"];
         me.grantActionStatuses = ["None", "Pending", "Acknowledged", "Accepted", "Declined"];
 
         me.settingPerformanceCycleForMultiplier = function () {

@@ -34,8 +34,7 @@ namespace EM.Tests.UI.Admin.Transactions
             Security.Id = TestTemporaryEntities.CreateSecurity(Security);
 
             // Create a plan
-            Plan = PlanFactory.CreateStockIncentivePlan(CompanyId, Security.Id);
-            Plan.PlanName = GetNextName();
+            Plan = PlanFactory.CreateStockIncentivePlan(CompanyId, Security.Id, GetNextName());
             Plan.SharePrecision = 8;
             Plan.Id = TestTemporaryEntities.CreatePlan(Plan);
         }

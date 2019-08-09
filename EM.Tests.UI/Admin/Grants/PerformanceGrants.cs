@@ -70,7 +70,7 @@ namespace EM.Tests.UI.Admin.Grants
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             ProcessRsEventsPage.Load().CompleteEvent(RsEventTypes.VestWithRelease, award.AwardNumber); // todo fix sometimes: UI Grid is not visible
-            var page = new GrantDetailsTransactions(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var page = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
             Assert.That(page.TaxableEventsGrid.Count, Is.EqualTo(1));
             Assert.That(page.SecurityTransactionsGrid.Count, Is.EqualTo(1));
             EquityTransactionsList.Load().FilterByGrantNumber(award.AwardNumber);
@@ -94,7 +94,7 @@ namespace EM.Tests.UI.Admin.Grants
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
-            var grantTransactions = new GrantDetailsTransactions(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantTransactions = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage);
 
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease);
 
@@ -128,7 +128,7 @@ namespace EM.Tests.UI.Admin.Grants
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open Performance tab
-            var page = new GrantDetailsPerformance(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var page = new GrantDetailsPerformance(Driver, award.AwardType, award.Id, SecuredPage).Load();
             var min = "9";
             var max = "222";
 
@@ -158,7 +158,7 @@ namespace EM.Tests.UI.Admin.Grants
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
-            var grantDetailsPerformance = new GrantDetailsPerformance(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPerformance = new GrantDetailsPerformance(Driver, award.AwardType, award.Id, SecuredPage);
             grantDetailsPerformance.Load();
             grantDetailsPerformance.EnterMinPerfFactor(minPerformanceFactor);
             grantDetailsPerformance.EnterMaxPerfFactor(maxPerformanceFactor);
@@ -296,7 +296,7 @@ namespace EM.Tests.UI.Admin.Grants
             };
             var awardId = grantManager.Create(awardType).Open().Id;
 
-            var grantDetailsProfile = new GrantDetailsProfile(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Reload();
+            var grantDetailsProfile = new GrantDetailsProfile(Driver, awardType, awardId, SecuredPage).Reload();
             Assert.That(grantDetailsProfile.GrantDateAsDateTime, Is.EqualTo(awardDate));
             Assert.That(grantDetailsProfile.VestingStartDateAsDateTime, Is.EqualTo(vestingStartDate));
 
@@ -335,7 +335,7 @@ namespace EM.Tests.UI.Admin.Grants
             };
             var awardId = grantManager.Create(awardType).Open().Id;
 
-            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Reload();
+            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, awardType, awardId, SecuredPage).Reload();
             VestingScheduleMaintenanceActions.NewVestingSchedule().EnterDate(vestingScheduleDate).Save();
             var modifyVestingScheduleModal = VestingScheduleMaintenanceActions.ModifyVestingSchedule();
             foreach (var segment in modifyVestingScheduleModal.Segments)
@@ -346,7 +346,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             TestCycleSegmentsMatchVestingSchedule(awardType, awardId, awardDate);
 
-            grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Reload();
+            grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, awardType, awardId, SecuredPage).Reload();
             grantDetailsVestingSchedule.ClickScheduleDate(grantDetailsVestingSchedule.ScheduleDates.Count - 1);
             VestingScheduleMaintenanceActions.DeleteAndConfirm();
 
@@ -380,7 +380,7 @@ namespace EM.Tests.UI.Admin.Grants
             };
             var awardId = grantManager.Create(awardType).Open().Id;
 
-            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Reload();
+            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, awardType, awardId, SecuredPage).Reload();
             var vestingDates = grantDetailsVestingSchedule.GetSegments().Select(s => s.Date);
             var grantDetailsPerformance = GrantDetailsTabBar.OpenPerformance();
             var cycleSegments = grantDetailsPerformance.CycleSegments.GetData();
@@ -416,7 +416,7 @@ namespace EM.Tests.UI.Admin.Grants
             award.GrantDate = new DateTime(2016, 1, 1);
             award = TestTemporaryEntities.CreateAndGetAward(award);*/
 
-            var grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Reload();
+            var grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType, awardId, SecuredPage).Reload();
             Assert.That(grantDetailsPerformance.PerformanceScheduleName, Is.EqualTo(vestingTemplateName));
             TestCycleSegmentsMatchVestingSchedule(awardType, awardId, awardDate);
 
@@ -476,7 +476,7 @@ namespace EM.Tests.UI.Admin.Grants
             };
             var awardId = grantManager.Create(awardType).Open().Id;
 
-            var grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Reload();
+            var grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType, awardId, SecuredPage).Reload();
             var cycleSegment = grantDetailsPerformance.CycleSegments.GetData().Rows[0];
             Assert.That(cycleSegment.DateField("Cycle End Date"), Is.EqualTo(awardDate.AddMonths(1)));
             Assert.That(cycleSegment.StringField("Cycle Length"), Is.EqualTo("1 Month(s)"));
@@ -487,7 +487,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantDetailsProfile.SelectPerformanceCycle(performanceCycle.CycleScheduleName);
             grantDetailsProfile.Actions.Save();
 
-            grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Reload();
+            grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType, awardId, SecuredPage).Reload();
             cycleSegment = grantDetailsPerformance.CycleSegments.GetData().Rows[0];
             Assert.That(cycleSegment.DateField("Cycle End Date"), Is.EqualTo(awardDate.AddDays(1)));
             Assert.That(cycleSegment.StringField("Cycle Length"), Is.EqualTo("0 Day(s)"));
@@ -508,26 +508,26 @@ namespace EM.Tests.UI.Admin.Grants
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
-            var grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Reload();
+            var grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType, award.Id, SecuredPage).Reload();
             var cycleRow = grantDetailsPerformance.CycleSegments.GetData().Rows[0];
             Assert.That(cycleRow.StringField("Cycle Length"), Is.EqualTo("1 Year(s)"));
 
-            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Reload();
+            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, awardType, award.Id, SecuredPage).Reload();
             var modifyVestingScheduleModal = VestingScheduleMaintenanceActions.ModifyVestingSchedule();
             modifyVestingScheduleModal.Segments.Single().EnterVestDate(awardDate.AddYears(5));
             modifyVestingScheduleModal.Save();
 
-            grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Reload();
+            grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType, award.Id, SecuredPage).Reload();
             cycleRow = grantDetailsPerformance.CycleSegments.GetData().Rows[0];
             Assert.That(cycleRow.StringField("Cycle Length"), Is.EqualTo("5 Year(s)"));
 
-            grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Reload();
+            grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, awardType, award.Id, SecuredPage).Reload();
             modifyVestingScheduleModal = VestingScheduleMaintenanceActions.ModifyVestingSchedule();
             var newVestingDate = awardDate.AddYears(4).AddDays(15);
             modifyVestingScheduleModal.Segments.Single().EnterVestDate(newVestingDate);
             modifyVestingScheduleModal.Save();
 
-            grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Reload();
+            grantDetailsPerformance = new GrantDetailsPerformance(Driver, awardType, award.Id, SecuredPage).Reload();
             cycleRow = grantDetailsPerformance.CycleSegments.GetData().Rows[0];
             var daysBeforeVesting = (newVestingDate - awardDate).TotalDays - 1;
             Assert.That(cycleRow.StringField("Cycle Length"), Is.EqualTo($"{daysBeforeVesting} Day(s)"));
@@ -562,7 +562,7 @@ namespace EM.Tests.UI.Admin.Grants
 
         private void TestCycleSegmentsMatchVestingSchedule(AwardType awardType, int awardId, DateTime vestingStartDate)
         {
-            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Load();
+            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, awardType, awardId, SecuredPage).Load();
             grantDetailsVestingSchedule.ClickScheduleDate(grantDetailsVestingSchedule.ScheduleDates.Count - 1);
             var vestSegments = grantDetailsVestingSchedule.GetSegments();
             var expectedCycleStartDates = new[] { vestingStartDate.AddDays(1) }.

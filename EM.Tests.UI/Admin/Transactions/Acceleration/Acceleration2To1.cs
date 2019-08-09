@@ -51,7 +51,7 @@ namespace EM.Tests.UI.Admin.Transactions
         {
             var award = CreateAward(awardType);
 
-            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, award.AwardType, award.Id, SecuredPage).Load();
             grantDetailsVestingSchedule.MaintenanceActions.NewVestingSchedule().EnterDate(DiabloHelper.Today()).Save();
             var modal = grantDetailsVestingSchedule.MaintenanceActions.ModifyVestingSchedule();
             modal.Segments[0].EnterVestDate(DateTime.Now).EnterShares(award.SharesGranted);

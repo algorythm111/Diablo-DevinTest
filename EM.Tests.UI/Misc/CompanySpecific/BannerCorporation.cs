@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using EM.Tests.Core;
 using EM.Tests.Core.Enums;
 using Assert = NUnit.Framework.Assert;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs;
 
 namespace EM.Tests.UI.Misc.CompanySpecific
 {
@@ -41,11 +42,11 @@ namespace EM.Tests.UI.Misc.CompanySpecific
 
             // Find the created DEU on the Summary page
             DividendsAndDeusSummary.Grid.FilterReset();
-            DividendsAndDeusSummary.Grid.FilterBy("DIV/DE IDENTIFIER", dividendName);
+            DividendsAndDeusSummary.Grid.FilterBy(DividendsAndDeusSummary.Column.DivDeIdentifier, dividendName);
             Assert.That(DividendsAndDeusSummary.Grid.Count, Is.EqualTo(1));
 
             // Delete the DEU
-            DividendsAndDeusSummary.Grid.SelectAllWhere("DIV/DE IDENTIFIER", dividendName);
+            DividendsAndDeusSummary.Grid.SelectAllWhere(DividendsAndDeusSummary.Column.DivDeIdentifier, dividendName);
             DividendsAndDeusSummaryActions.DeleteSelectedAndConfirm();
         }
     }

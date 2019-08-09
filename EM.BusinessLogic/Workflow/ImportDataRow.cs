@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Workflow
 {
+    [Serializable]
     public class ImportDataRow
     {
         public List<string> Values { get; set; }

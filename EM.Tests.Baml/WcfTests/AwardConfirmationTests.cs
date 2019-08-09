@@ -44,7 +44,7 @@ namespace EM.Tests.Baml.WcfTests
                 bamlClient, NumericPortion(OfferingPeriodNumber), ClientCompanyId, "Money", 100, false, equityHolder.EquityHolderCode);
 
             Assert.That(response.SystemError, Is.False);
-            Assert.That(response.ErrorCode, Is.EqualTo(1047));
+            Assert.That(response.ErrorCode, Is.EqualTo(1047), response.ErrorDescription);
             Assert.That(response.ErrorDescription, Is.EqualTo("Amount contributions prohibited."));
         }
 
@@ -89,7 +89,7 @@ namespace EM.Tests.Baml.WcfTests
                 bamlClient, NumericPortion(OfferingPeriodNumber), ClientCompanyId, "Percentage", 0, false, equityHolder.EquityHolderCode);
 
             Assert.That(response.SystemError, Is.False);
-            Assert.That(response.ErrorCode, Is.EqualTo(1062));
+            Assert.That(response.ErrorCode, Is.EqualTo(1062), response.ErrorDescription);
             Assert.That(response.ErrorDescription, Does.StartWith("Percent contribution is below the minimum "));
         }
 
@@ -112,7 +112,7 @@ namespace EM.Tests.Baml.WcfTests
                 bamlClient, NumericPortion(OfferingPeriodNumber), ClientCompanyId, "Percentage", 25, false, equityHolder.EquityHolderCode);
 
             Assert.That(response.SystemError, Is.False);
-            Assert.That(response.ErrorCode, Is.EqualTo(1061));
+            Assert.That(response.ErrorCode, Is.EqualTo(1061), response.ErrorDescription);
             Assert.That(response.ErrorDescription, Does.StartWith("Percent contribution is above the maximum "));
         }
 
@@ -133,7 +133,7 @@ namespace EM.Tests.Baml.WcfTests
                 bamlClient, NumericPortion(OfferingPeriodNumber), ClientCompanyId, "Percentage", 10, false, equityHolder.EquityHolderCode);
 
             Assert.That(response.SystemError, Is.False);
-            Assert.That(response.ErrorCode, Is.EqualTo(1063));
+            Assert.That(response.ErrorCode, Is.EqualTo(1063), response.ErrorDescription);
             Assert.That(response.ErrorDescription, Is.EqualTo("Percent contributions are prohibited."));
         }
 
@@ -178,7 +178,7 @@ namespace EM.Tests.Baml.WcfTests
                 bamlClient, NumericPortion(OfferingPeriodNumber), ClientCompanyId, "Money", 5, false, equityHolder.EquityHolderCode);
 
             Assert.That(response.SystemError, Is.False);
-            Assert.That(response.ErrorCode, Is.EqualTo(1046));
+            Assert.That(response.ErrorCode, Is.EqualTo(1046), response.ErrorDescription);
             Assert.That(response.ErrorDescription, Does.StartWith("Amount contribution is below the minimum "));
         }
 
@@ -201,7 +201,7 @@ namespace EM.Tests.Baml.WcfTests
                 bamlClient, NumericPortion(OfferingPeriodNumber), ClientCompanyId, "Money", 700, false, equityHolder.EquityHolderCode);
 
             Assert.That(response.SystemError, Is.False);
-            Assert.That(response.ErrorCode, Is.EqualTo(1045));
+            Assert.That(response.ErrorCode, Is.EqualTo(1045), response.ErrorDescription);
             Assert.That(response.ErrorDescription, Does.StartWith("Amount contribution is above the maximum "));
         }
 
@@ -371,7 +371,7 @@ namespace EM.Tests.Baml.WcfTests
             var response = BamlWcfHelper.AwardConfirmation(
                 bamlClient, NumericPortion(NumberOfActiveOfferingPeriodWithClosedEnrollmentPeriod), ClientCompanyId, "Money", amount2, false, equityHolder.EquityHolderCode);
             Assert.That(response.SystemError, Is.False);
-            Assert.That(response.ErrorCode, Is.EqualTo(1041));
+            Assert.That(response.ErrorCode, Is.EqualTo(1041), response.ErrorDescription);
             Assert.That(response.ErrorDescription, Is.EqualTo("Award has ended."));
 
             enrollment = EsppApiClient.GetEnrollment(offeringPeriod.Id, enrollment.Id);

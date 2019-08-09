@@ -160,8 +160,7 @@ namespace EM.Tests.UI.Settings.Utilities
             {
                 // Create event
                 GrantDetailsActions.NewRsEvent().Process(award.AwardNumber, RsEventTypes.VestWithRelease);
-                var filters = new Dictionary<string, List<string>>() { { "grantId", new List<string> { award.Id.ToString() } } };
-                eventId = ApiClient.GetRestrictedAwardEvents(filters).Single().Id;
+                eventId = ApiClient.GetRestrictedAwardEventsByAwardId(award.Id).Single().Id;
             }
             else
             {

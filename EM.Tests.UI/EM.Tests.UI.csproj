@@ -824,10 +824,25 @@
     <Content Include="InputFiles\newtxns.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="InputFiles\SamlResponses\AirbnbInc-emma.baumstarck%40airbnb.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\AirbnbInc-JESSE%40AIRBNB.COM.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="InputFiles\SamlResponses\alex.campbell%40xero.com.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="InputFiles\SamlResponses\AmericanEquityInvestmentLifeHoldingCompany-JTOLMEN.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="InputFiles\SamlResponses\American_Equity-AEL152184-AEL1065.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\AMNHealthcareServicesInc-AGARCIA341.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\ApttusCorporation-ashetty%40apttus.com.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="InputFiles\SamlResponses\ashetty%40apttus.com.xml">
@@ -839,7 +854,16 @@
     <Content Include="InputFiles\SamlResponses\Brittany.Degroot%40us.mcd.com.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="InputFiles\SamlResponses\CareDxInc-MDIXON86.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="InputFiles\SamlResponses\Caryn.Clements%40CrossFirstbank.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\CrossFirstBanksharesInc-Caryn.Clements%40CrossFirstbank.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\DataStaxInc-rick.smith%40datastax.com.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="InputFiles\SamlResponses\david.wilbur%40imperva.com.xml">
@@ -851,13 +875,31 @@
     <Content Include="InputFiles\SamlResponses\erich.schulze%40imperva.com.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="InputFiles\SamlResponses\FirstBusinessFinancialServicesInc-dovokaitys%40firstbusiness.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="InputFiles\SamlResponses\fs.usacs.com-USA44718-15871.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="InputFiles\SamlResponses\gerry.blunt%40imperva.com.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="InputFiles\SamlResponses\IdahoPowerCompany-JED1888.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="InputFiles\SamlResponses\idp.sungardas.com-14032.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\ImpervaInc-DWILBUR11.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\McDonaldsCorporation-BKRZYWIECKI.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\MiMedxGroupInc-DJONES658.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\NationalVisionInc-KKUMARI1.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="InputFiles\SamlResponses\okta.com-Cro92618-F4F19285N.xml">
@@ -872,6 +914,9 @@
     <Content Include="InputFiles\SamlResponses\OLDNATIONAL.COM-Kqhp3Xt7eRoB.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="InputFiles\SamlResponses\OldNationalBancorp-JCLAYBON.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="InputFiles\SamlResponses\onelogin.com-RAYJAM_AHS-861710.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -879,6 +924,15 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="InputFiles\SamlResponses\PERSHING_MAXIM-NXMDWC-NXZ020169.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\PhillipsEdisonCompanyLTD-RADDY1.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\QASSOClientLegacy-ORAIDERS.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\QASSOIssuerFederationID-TFEY_SSO1.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="InputFiles\SamlResponses\QASSOISSUERFEDID-FEY_SSO1.xml">
@@ -893,13 +947,31 @@
     <Content Include="InputFiles\SamlResponses\rick.smith%40datastax.com.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="InputFiles\SamlResponses\SemtechCorporation-JWHALEN27.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="InputFiles\SamlResponses\ssundara%40nerdwallet.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\SungardAvailabilityServices-KGRAFJE1.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="InputFiles\SamlResponses\TCF16196-168158.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="InputFiles\SamlResponses\TCFFinancialCorporation-NJONES98.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="InputFiles\SamlResponses\tdameritrade-glkvW8pp.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\TDAmeritrade-LFRAZIER32.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\UnitedParcelServicesOasisSupplyCorporation-AFAJARDO1.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\USACSManagementGroupLtd-AKNAUT.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="InputFiles\SamlResponses\vincenzo.iozzo%40crowdstrike.com.xml">

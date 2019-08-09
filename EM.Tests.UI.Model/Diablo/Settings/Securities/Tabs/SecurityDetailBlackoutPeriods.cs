@@ -14,6 +14,13 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
         private const string PATH_START = "/em/Settings/Securities/Detail/";
         private const string FRAGMENT = "/BlackoutPeriods";
 
+        public static class Column
+        {
+            public static readonly string Name = "NAME";
+            public static readonly string BlackoutBegin = "BLACKOUT BEGIN";
+            public static readonly string BlackoutEnd = "BLACKOUT END";
+        }
+
         #region Elements
 #pragma warning disable 649
 

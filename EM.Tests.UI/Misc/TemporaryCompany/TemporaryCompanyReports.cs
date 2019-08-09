@@ -113,8 +113,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
         {
             var sharesGranted = decimal.Parse(sharesGrantedAsString);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -151,7 +150,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                 throw;
             }
 
-            var sharesGrantedInReport = launcher.Data.AsEnumerable().First(r => r.StringField("Item") == "4) Shares granted during the period").DecimalField("Value");
+            var sharesGrantedInReport = launcher.Data.FindRows("Item", "4) Shares granted during the period").First().DecimalField("Value");
             Assert.That(sharesGrantedInReport, Is.EqualTo(sharesGranted).Within(1e-8));
         }
 
@@ -163,8 +162,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             security.SecurityName = GetNextName();
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
@@ -220,8 +218,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var spoAsOfDate = awardDate.AddMonths(1);
             var spoEndDate = awardDate.AddYears(1).AddMonths(2);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, vestingTemplateOneYear.Id, null, awardDate);
@@ -289,7 +286,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                 var rows = csv.AsEnumerable();
                 Assert.Multiple(() =>
                 {
-                    Assert.That(rows.Single(r => r.StringField("PARAMNAME") == "Award Number").StringField("PARAMVALUE"), Does.StartWith(award.AwardNumber), "Award Number");
+                    Assert.That(rows.FindRow("PARAMNAME", "Award Number").StringField("PARAMVALUE"), Does.StartWith(award.AwardNumber), "Award Number");
                     var servicePeriodOverrideRow = rows.Last(r => r.StringField("CATEGORY") == "SERVICE PERIOD OVERRIDE");
                     Assert.That(servicePeriodOverrideRow.DateField("PARAMNAME"), Is.EqualTo(spoAsOfDate));
                     Assert.That(servicePeriodOverrideRow.DateField("PARAMVALUE"), Is.EqualTo(spoExpectedBeginDate).Within(TimeSpan.FromDays(1)));
