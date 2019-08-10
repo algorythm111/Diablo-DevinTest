@@ -497,6 +497,7 @@
     <Compile Include="LongShares\Enums\LotSource.cs" />
     <Compile Include="LongShares\Enums\LotStatus.cs" />
     <Compile Include="LongShares\Enums\ResultCodes.cs" />
+    <Compile Include="LongShares\Enums\SaleStatus.cs" />
     <Compile Include="LongShares\Enums\TransactionStatus.cs" />
     <Compile Include="LongShares\Enums\TransactionType.cs" />
     <Compile Include="LongShares\Holding.cs" />
