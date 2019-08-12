@@ -24,6 +24,8 @@ namespace EM.Entities.Repositories
     public class SiteRepository : SessionInfoRepository, ISiteRepository
     {
         private readonly IUserRepository _userRepository;
+        private static readonly log4net.ILog Log =
+            log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         public SiteRepository(IOracleContext databaseContext, IUserRepository userRepository)
             : base(databaseContext)
@@ -128,6 +130,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
+                    Log.Error("Error saving dashboard message", ex);
                     result.Errors.Add("Error saving changes.");
                     return result;
                 }
@@ -158,6 +161,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
+                Log.Error("Error deleting dashboard message", ex);
                 result.Errors.Add("Error deleting dashboard message");
             }
 
@@ -508,6 +512,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
+                Log.Error("Unable to upload image", ex);
                 result.AddError("Unable to upload image");
             }
             return result;
@@ -545,6 +550,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
+                    Log.Error("Database error during image delete operation", ex);
                     result.Errors.Add("Database error during delete operation");
                     trans.Rollback();
                 }
