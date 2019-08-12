@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Securities.Enums.Extensions;
 using EM.DTO.Securities;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
@@ -14,6 +15,8 @@ namespace EM.Services.Mappings.FromDTO.Securities
     /// <seealso cref="Profile"/>
     public class FromSeedCapitalDtoProfile : Profile
     {
+        private static readonly SecurityEnumTranslator _securityEnumTranslator = new SecurityEnumTranslator();
+
         /// <summary>
         /// Configures the mapping profile.
         /// </summary>
@@ -24,17 +27,13 @@ namespace EM.Services.Mappings.FromDTO.Securities
                 .ForMember(d => d.AccrualDays,
                     config => config.ResolveUsing(dto => dto.AccrualDays.ToAccrualDaysType()))
                 .ForMember(d => d.FractionalSharePayoutMethod,
-                    config => config.ResolveUsing(dto =>
-                                                      dto.FractionalSharePayoutMethod.ToFractionalPayoutMethodType()))
+                    config => config.ResolveUsing(dto => dto.FractionalSharePayoutMethod.ToFractionalPayoutMethodType()))
                 .ForMember(d => d.InterestPaymentMethod,
-                    config => config.ResolveUsing(dto =>
-                                                      dto.InterestPaymentMethod.ToInterestPaymentMethodType()))
+                    config => config.ResolveUsing(dto => dto.InterestPaymentMethod.ToInterestPaymentMethodType()))
                 .ForMember(d => d.InterestCalculationFrequency,
-                    config => config.ResolveUsing(dto =>
-                                                      dto.InterestCalculationFrequency
-                                                          .ToInterestCalculationFrequencyType()))
+                    config => config.ResolveUsing(dto => dto.InterestCalculationFrequency.ToInterestCalculationFrequencyType()))
                 .ForMember(d => d.SecurityType,
-                    config => config.ResolveUsing(dto => dto.SecurityType.ToSecurityType()))
+                    config => config.ResolveUsing(dto => _securityEnumTranslator.TranslateSecurityType(dto.SecurityType)))
                 .IgnoreAllNonExisting();
         }
     }

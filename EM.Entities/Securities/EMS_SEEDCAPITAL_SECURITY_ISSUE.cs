@@ -1,21 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using EM.BusinessLogic.Transactions.Enums;
-using EM.Entities.Awards;
 using EM.Entities.Companies;
 using EM.Entities.Equityholders;
-using EM.Entities.Exercises;
-using EM.Entities.Lookups;
-using EM.Entities.Plans;
 
 namespace EM.Entities.Securities
 {
-    [Table("EMS_SEEDCAPITAL_SEC_ISSUE")]
-    public partial class EMS_SEEDCAPITAL_SECURITY_ISSUE
+    public class EMS_SEEDCAPITAL_SECURITY_ISSUE
     {
-        [Key]
         public decimal ID { get; set; }
         public decimal COMPANYID { get; set; }
         public decimal? CERTIFICATENUMBER { get; set; }
@@ -29,12 +20,10 @@ namespace EM.Entities.Securities
         public decimal? ADDITIONALCONVERSIONCOST { get; set; }
         public DateTime? INTERESTSTARTDATE { get; set; }
         public string INTERESTPAYMENTMETHOD { get; set; }
-        // used if seed capital interest rate varies is false, if true this value not used
         public decimal? INTERESTRATE { get; set; }
         public string STATUS { get; set; }
         public string ISSUETYPECODE { get; set; }
         public decimal EQUITYHOLDERID { get; set; }
-        [StringLength(150)]
         public string REGISTEREDNAME { get; set; }
         public decimal SEEDCAPITALID { get; set; }
         public DateTime? CONVERSIONDATE { get; set; }
@@ -51,10 +40,8 @@ namespace EM.Entities.Securities
         public DateTime? REPAYMENTDATE { get; set; }
         public DateTime? DEBTMATURITYDATE { get; set; }
         public decimal? VALUATIONCAP { get; set; }
-        [StringLength(1)]
         public string WARRANTCOVERAGE { get; set; }
         public decimal? WARRANTCOVERAGEPERCENTAGE { get; set; }
-        [StringLength(250)]
         public string ERRORINFO { get; set; }
         public DateTime? LASTMODDATETIME { get; set; }
         public decimal? LASTMODROLEID { get; set; }
@@ -69,5 +56,6 @@ namespace EM.Entities.Securities
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
         // using list here for future implementation of partial conversions
         public virtual List<EMS_SEEDCAPITAL_CONVERSIONS> EMS_SEEDCAPITAL_CONVERSIONS { get; set; }
+        public virtual ICollection<EMS_SEEDCAPITAL_PAYMENT> Payments { get; set; }
     }
 }

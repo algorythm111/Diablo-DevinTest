@@ -1,0 +1,233 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data.Entity;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.Transactions.SeedCapital;
+using EM.Entities.Results;
+using EM.Entities.Securities;
+using EM.Utilities.Extensions;
+using log4net;
+
+namespace EM.Entities.Repositories
+{
+    /// <summary>
+    /// Provides storage and retrieval of <see cref="SeedCapitalPayment"/> related business objects to
+    /// an underlying data store.
+    /// </summary>
+    /// <inheritdoc cref="SeedCapitalRepositoryBase"/>
+    /// <inheritdoc cref="ISeedCapitalPaymentsRepository"/>
+    /// <seealso cref="SeedCapitalRepositoryBase"/>
+    /// <seealso cref="ISeedCapitalPaymentsRepository"/>
+    public class SeedCapitalPaymentsRepository : SeedCapitalRepositoryBase, ISeedCapitalPaymentsRepository
+    {
+        private readonly ISeedCapitalCalculatorService _calculatorService;
+        private readonly ISeedCapitalTransactionRepository _seedCapitalTransactionRepository;
+
+        #region ctors
+
+        /// <summary>
+        /// Initializes the <see cref="SeedCapitalPaymentsRepository"/> type.
+        /// </summary>
+        static SeedCapitalPaymentsRepository()
+        {
+            Logger = LogManager.GetLogger(typeof(SeedCapitalPaymentsRepository));
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SeedCapitalPaymentsRepository"/> class.
+        /// </summary>
+        /// <param name="context">An <see cref="IOracleContext"/> instance used to query the underlying data store.</param>
+        /// <param name="calculatorService">An <see cref="ISeedCapitalCalculatorService"/> implementation instance.</param>
+        /// <param name="seedCapitalTransactionRepository"></param>
+        public SeedCapitalPaymentsRepository(IOracleContext context,
+            ISeedCapitalTransactionRepository seedCapitalTransactionRepository,
+            ISeedCapitalCalculatorService calculatorService)
+            : base(context)
+        {
+            _calculatorService = calculatorService;
+            _seedCapitalTransactionRepository = seedCapitalTransactionRepository;
+        }
+
+        #endregion
+
+        #region public methods
+
+        /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Count"/>
+        public Task<int> Count(int companyId, CancellationToken token)
+        {
+            return Context.SeedCapitalPayments.AsNoTracking()
+                .Where(p => p.CompanyId == companyId)
+                .CountAsync(token);
+        }
+
+        /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Create"/>
+        public async Task<ISaveResult> Create(NewSeedCapitalPayments payments, int roleId, int userId,
+            CancellationToken token)
+        {
+            var result = new SaveResult();
+
+            foreach (var issuanceId in payments.IssuanceIds) {
+
+                if (token.IsCancellationRequested) {
+                    result.Warnings.Add("Request cancelled");
+                    break;
+                }
+
+                var issuance = await _seedCapitalTransactionRepository.Get(issuanceId, payments.CompanyId, token,
+                    new[]
+                    {
+                        nameof(EMS_SEEDCAPITAL_SECURITY_ISSUE.EMS_EQUITYHOLDER),
+                        nameof(EMS_SEEDCAPITAL_SECURITY_ISSUE.EmsSeedCapital),
+                        nameof(EMS_SEEDCAPITAL_SECURITY_ISSUE.Payments)
+                    });
+
+                if (issuance == null) {
+                    result.Errors.Add($"Seed Capital Issuance with ID '{issuanceId}' could not be found");
+                    continue;
+                }
+
+                decimal amountToInterest;
+                decimal amountToPrincipal = 0;
+
+                var interestPaymentsToDate = GetTotalAmountOfPaymentsToDate(issuance, DateTime.Now.Date);
+                var totalInterestAccrued = Math.Round(_calculatorService.CalculateInterestAccruedToDate(issuance,
+                    DateTime.Now.Date), 2);
+
+                var amountOfInterestMinusPreviousPayments = totalInterestAccrued - interestPaymentsToDate;
+                
+                if (payments.PayCurrentInterestAccrued) {
+                    amountToInterest = amountOfInterestMinusPreviousPayments;
+                } else {
+                    amountToInterest = payments.PartialInterestFixedAmount > 0
+                        ? Math.Round(payments.PartialInterestFixedAmount, 2)
+                        : Math.Round((payments.PartialInterestPercentageAmount / 100) * amountOfInterestMinusPreviousPayments, 2);
+                }
+
+                if (amountToInterest > amountOfInterestMinusPreviousPayments) {
+                    result.Errors.Add($"Unable to create a payment for Seed Capital ID '{issuance.SeedCapitalIdNumber}'" +
+                                      $"in the amount of {amountToInterest:C} as it exceeds the amount of interest " +
+                                      $"acrrued {amountOfInterestMinusPreviousPayments:C}");
+                    continue;
+                }
+
+                // TODO Add principal payment logic
+
+                var newPaymentEntity = new EMS_SEEDCAPITAL_PAYMENT
+                                       {
+                                           AmountAppliedToPrincipal = amountToPrincipal,
+                                           AmountAppliedToInterest = amountToInterest,
+                                           CompanyId = payments.CompanyId,
+                                           EquityHolderId = issuance.EquityHolderId,
+                                           Id = await GetNewPaymentPrimaryKeyAsync(token),
+                                           IssuanceId = issuanceId,
+                                           PaymentDate = payments.PaymentDate.Date,
+                                           RoleId = roleId,
+                                           UserId = userId
+                                       };
+
+                Context.SeedCapitalPayments.Add(newPaymentEntity);
+
+                result.CreatedIds.Add(newPaymentEntity.Id);
+            }
+
+            try {
+                result.RecordsChanged += await Context.SaveChangesAsync(token);
+            } catch (SystemException exception) {
+                var innerException = GetInnermostException(exception);
+                Logger.Error("An error occurred createing payments for a Seed Capital issuance; " +
+                             $"{innerException.GetType().FullName}: {innerException.Message}", exception);
+                result.Errors.Add("An error occurred creating or saving a Seed Capital issuance; " +
+                                      $"{innerException.Message}");
+            }
+
+            return result;
+        }
+
+        /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Delete"/>
+        public Task<ISaveResult> Delete(int id, int companyId, CancellationToken token)
+        {
+            throw new NotImplementedException(nameof(Delete));
+        }
+
+        /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Get(int,int,CancellationToken)"/>
+        public Task<SeedCapitalPayment> Get(int id, int companyId, CancellationToken token)
+        {
+            return Context.SeedCapitalPayments.AsNoTracking()
+                .Where(p => p.Id == id && p.CompanyId == companyId)
+                .Include(p => p.Issuance)
+                .Include(p => p.EquityHolder)
+                .FirstOrDefaultAsync(token)
+                .ContinueWith(task => Map(task.Result), token);
+        }
+
+        /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Get(int,CancellationToken)"/>
+        public Task<List<SeedCapitalPayment>> Get(int issuanceId, CancellationToken token)
+        {
+            return Context.SeedCapitalPayments.AsNoTracking()
+                .Where(p => p.IssuanceId == issuanceId)
+                .Include(p => p.Issuance)
+                .Include(p => p.EquityHolder)
+                .ToListAsync(token)
+                .ContinueWith(task => task.Result.Select(Map).ToList(), token);
+        }
+
+        /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Get(int,int,int,IDictionary{string,List{object}},string,bool,CancellationToken)"/>
+        public Task<List<SeedCapitalPayment>> Get(int companyId, int pageSize, int page,
+            IDictionary<string, List<object>> filters = null, string sortColumn = null,
+            bool sortDescending = true, CancellationToken token = default(CancellationToken))
+        {
+            if (string.IsNullOrWhiteSpace(sortColumn)) {
+                sortColumn = nameof(EMS_SEEDCAPITAL_PAYMENT.PaymentDate);
+            }
+
+            return Context.SeedCapitalPayments.AsNoTracking()
+                .Where(p => p.CompanyId == companyId)
+                .Include(p => p.Issuance)
+                .Include(p => p.EquityHolder)
+                .FilterBy(filters)
+                .OrderByProperty(sortColumn, sortDescending)
+                .Skip(pageSize * (page - 1))
+                .Take(pageSize)
+                .ToListAsync(token)
+                .ContinueWith(task => task.Result.Select(Map).ToList(), token);
+        }
+
+        /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Update"/>
+        public Task<ISaveResult> Update(SeedCapitalPayment payment, CancellationToken token)
+        {
+            throw new NotImplementedException(nameof(Update));
+        }
+
+        #endregion
+
+        #region private methods
+
+        /// <summary>
+        /// Asynchronously creates a new primary key for a <see cref="EMS_SEEDCAPITAL_PAYMENT"/> entity
+        /// using the sequence <c>SEQ_EMS_SEEDCAPITAL_PAYMENTS</c>.
+        /// </summary>
+        /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
+        /// <returns>A <see cref="Task{TResult}"/> representing the asyncrhonous operation. The
+        /// <see cref="Task{TResult}.Result"/> property will contain the new primary key value if the
+        /// operation succeeds.</returns>
+        private Task<int> GetNewPaymentPrimaryKeyAsync(CancellationToken token)
+        {
+            const string commandText = "SELECT SEQ_EMS_SEEDCAPITAL_PAYMENTS.NEXTVAL FROM DUAL";
+            return Context.Database.SqlQuery<int>(commandText).SingleAsync(token);
+        }
+
+        private static decimal GetTotalAmountOfPaymentsToDate(SeedCapitalIssuance issuance, DateTime asOfDateTime)
+        {
+            return issuance.Payments.Where(p => p.PaymentDate <= asOfDateTime)
+                .Select(p => p.AmountAppliedToInterest)
+                .Sum();
+        }
+
+        #endregion
+    }
+}

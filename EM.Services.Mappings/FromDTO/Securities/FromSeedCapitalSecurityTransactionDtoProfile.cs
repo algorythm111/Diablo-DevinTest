@@ -1,9 +1,7 @@
-﻿using System;
-using AutoMapper;
+﻿using AutoMapper;
+using EM.BusinessLogic.Securities.Enums.Extensions;
 using EM.BusinessLogic.Transactions;
-using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Transactions;
-using EM.Entities.Helpers;
 
 namespace EM.Services.Mappings.FromDTO.Securities
 {
@@ -19,9 +17,12 @@ namespace EM.Services.Mappings.FromDTO.Securities
         protected override void Configure()
         {
             Mapper.CreateMap<SeedCapitalSecurityTransactionDTO, SeedCapitalSecurityTransaction>()
-                .ForMember(source => source.IssueTypeCode, config => config.ResolveUsing(t => ReverseSecurityEnumMapping.MapNullableIssueType(t.IssueTypeCode)))
-                .ForMember(source => source.Status, config => config.ResolveUsing(t => ReverseSecurityEnumMapping.MapSeedCapitalSecurityIssueStatus(t.Status)))
-                .ForMember(d => d.InterestPaymentMethod, config => config.ResolveUsing(dto => dto.InterestPaymentMethod.ToInterestPaymentMethodType()));
+                .ForMember(source => source.IssueTypeCode,
+                    config => config.ResolveUsing(dto => ReverseSecurityEnumMapping.MapNullableIssueType(dto.IssueTypeCode)))
+                .ForMember(source => source.Status,
+                    config => config.ResolveUsing(dto => ReverseSecurityEnumMapping.MapSeedCapitalSecurityIssueStatus(dto.Status)))
+                .ForMember(source => source.InterestPaymentMethod,
+                    config => config.ResolveUsing(dto => dto.InterestPaymentMethod.ToInterestPaymentMethodType()));
         }
     }
 }

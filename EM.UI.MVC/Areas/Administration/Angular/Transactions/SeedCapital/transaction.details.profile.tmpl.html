@@ -1,0 +1,603 @@
+﻿<div class="row" ng-form="profile.service.issuanceDetailsForm">
+  <div class="col-sm-12">
+    <div class="bottom-buffer pull-right">
+      <button class="btn btn-default pull-right" ng-click="profile.toggleCardVisibility()">{{profile.collapseButtonText}}</button>
+    </div>
+  </div>
+  <div class="col-sm-12">
+    <fieldset ng-disabled="profile.isIssuanceConverted()">
+      <uib-accordion close-others="false">
+        <uib-accordion-group class="card card-default" is-open="profile.cardVisibility.participantDetail">
+          <uib-accordion-heading>
+            <span class="card-heading no-border no-border">Participant Detail</span>
+            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': profile.cardVisibility.participantDetail, 'glyphicon-chevron-right': !profile.cardVisibility.participantDetail}"></i>
+          </uib-accordion-heading>
+          <div class="card-body">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="control-label" for="participantId">PARTICIPANT ID</label>
+                <input class="input-sm form-control" element-modifier="inputValModifier" id="participantId"
+                       ng-value="profile.service.issuance.equityHolder.equityHolderCode" readonly required type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="control-label" for="participantName">PARTICIPANT NAME</label>
+                <input class="form-control input-sm" element-modifier="inputValModifier" id="participantName" name="participantName"
+                       ng-value="profile.service.issuance.registeredName" readonly required type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="participantStatus">STATUS</label>
+                <input class="form-control input-sm" id="participantStatus"
+                       ng-value="profile.service.issuance.equityHolder.equityHolderCompanyInfo.status" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="control-label" for="terminationDate">TERMINATION DATE</label>
+                <input class="form-control input-sm" element-modifier="inputValModifier" id="terminationDate"
+                       ng-value="profile.service.issuance.equityHolder.equityHolderCompanyInfo.terminationDate" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="relationship">PARTICIPANT RELATIONSHIP</label>
+                <input class="form-control input-sm" element-modifier="inputValModifier" id="relationship"
+                       ng-model="profile.service.issuance.equityHolder.equityHolderCompanyInfo.relationship" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form form-group">
+                <label class="control-label" for="taxId">PARTICIPANT TAX ID</label>
+                <div class="input-group">
+                  <input class="form-control input-sm z-index-default" id="taxId" ng-disabled="profile.taxIdVisible"
+                         ng-keyup="profile.concealPassword()" ng-value="profile.taxIdValue" readonly type="text" />
+                  <div class="input-group-addon background-color-white no-border" ng-click="profile.toggleTaxIdVisibility()">
+                    <span aria-hidden="true" ng-class="{'glyphicon glyphicon-eye-close': profile.taxIdVisible, 'glyphicon glyphicon-eye-open': !profile.taxIdVisible}"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </uib-accordion-group>
+
+        <uib-accordion-group class="card card-default" is-open="profile.cardVisibility.issuanceDetail">
+          <uib-accordion-heading>
+            <span class="card-heading  no-border no-border">Seed Capital Detail</span>
+            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': profile.cardVisibility.issuanceDetail, 'glyphicon-chevron-right': !profile.cardVisibility.issuanceDetail}"></i>
+          </uib-accordion-heading>
+          <div class="card-body">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="dateIssued">ISSUE DATE</label>
+                <date-picker-input date-model="profile.service.issuance.dateIssued" element-modifier="inputValModifier"
+                                   input-id="dateIssued" input-name="dateIssued" is-required="true">
+                </date-picker-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="boardApprovalDate">BOARD APPROVAL DATE</label>
+                <date-picker-input date-model="profile.service.issuance.boardApprovalDate" element-modifier="inputValModifier"
+                                   input-id="boardApprovalDate" input-name="boardApprovalDate" is-required="true">
+                </date-picker-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="seedCapitalIdNumber">SEED CAPITAL ID NUMBER</label>
+                <input class="form-control input-sm" element-modifier="inputValModifier" id="seedCapitalIdNumber"
+                       ng-model="profile.service.issuance.seedCapitalIdNumber" required type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="securityName">SECURITY NAME</label>
+                <input class="form-control input-sm" id="securityName"
+                       ng-value="profile.service.issuance.seedCapitalSecurity.displaySecurityName"
+                       readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="principalIssued">PRINCIPAL ISSUED</label>
+                <input class="form-control input-sm" element-modifier="inputValModifier" format-numbers id="principalIssued"
+                       ng-max="profile.service.issuance.seedCapitalSecurity.maxAuthorizedPrincipal"
+                       ng-model="profile.service.issuance.principalIssued" required type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="conversionPrice">CONVERSION PRICE PER SHARE</label>
+                <input class="form-control input-sm" element-modifier="inputValModifier" format-numbers id="conversionPrice"
+                       ng-model="profile.service.issuance.conversionPrice" required type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="discountPercentage">DISCOUNT %</label>
+                <input class="form-control input-sm" element-modifier="inputValModifier" format-numbers id="discountPercentage"
+                       ng-model="profile.service.issuance.discountPercentage" type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="additionalCost">ADDITIONAL CONVERSION COST</label>
+                <input class="form-control input-sm" element-modifier="inputValModifier" format-numbers id="additionalCost"
+                       ng-model="profile.service.issuance.additionalConversionCost" type="text" />
+              </div>
+            </div>
+            <div ng-if="profile.isConvertibleDebtIssuance()">
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label class="form-label" for="interestStartDate">INTEREST START DATE</label>
+                  <date-picker-input date-model="profile.service.issuance.interestStartDate" element-modifier="inputValModifier"
+                                     input-id="interestStartDate" input-name="interestStartDate" is-required="true">
+                  </date-picker-input>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label class="control-label" for="interestPaymentMethod">INTEREST PAYMENT METHOD</label>
+                  <select class="form-control input-sm" element-modifier="inputValModifier" id="interestPaymentMethod" is-required="true"
+                          ng-model="profile.service.issuance.interestPaymentMethod"
+                          ng-options="method.value as method.value for method in profile.service.options.interestPaymentMethods"></select>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label class="form-label" for="interestRate" title="Variable interest must be changed in settings">INTEREST RATE %</label>
+                  <input class="form-control input-sm" element-modifier="inputValModifier" format-numbers id="interestRate"
+                         ng-disabled="profile.service.issuance.seedCapitalSecurity.interestRateVariesOverTime"
+                         ng-model="profile.service.issuance.interestRate"
+                         ng-required="!profile.service.issuance.seedCapitalSecurity.interestRateVariesOverTime" type="text" />
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label class="form-label" for="interestAccruedToDate">INTEREST ACCRUED TO DATE</label>
+                  <input class="form-control input-sm" format-numbers id="interestAccruedToDate"
+                         ng-model="profile.service.issuance.interestAccruedToDate" readonly type="text" />
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label class="form-label" for="interestPaymentAmount">INTEREST PAID IN CASH</label>
+                  <input class="form-control input-sm" format-numbers id="interestPaymentAmount"
+                         ng-model="profile.service.issuance.interestPaymentAmount" readonly type="text" />
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="estimatedConversionShares">ESTIMATED CONVERSION SHARES TO DATE</label>
+                <input class="form-control input-sm" format-numbers id="estimatedConversionShares"
+                       ng-model="profile.service.issuance.estimatedConversionSharesToDate" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="control-label" for="conversionSecurity">CONVERSION SECURITY</label>
+                <select class="form-control input-sm" element-modifier="inputValModifier" id="conversionSecurity" is-required="true"
+                        name="conversionSecurity" ng-model="profile.service.issuance.conversionSecurityId"
+                        ng-options="conversionSecurity.id as conversionSecurity.value for conversionSecurity in profile.service.options.conversionSecuritiesList"></select>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="conversionAmountToDate">CONVERSION AMOUNT TO DATE</label>
+                <input class="form-control input-sm" format-numbers id="conversionAmountToDate"
+                       ng-model="profile.service.issuance.conversionAmountToDate" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3" ng-if="profile.isConvertibleDebtIssuance()">
+              <div class="form-group">
+                <label class="form-label" for="debtMaturityDate">DEBT MATURITY DATE</label>
+                <date-picker-input date-model="profile.service.issuance.debtMaturityDate" element-modifier="inputValModifier"
+                                   input-id="debtMaturityDate" input-name="debtMaturityDate" is-required="true">
+                </date-picker-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="valuationCap">VALUATION CAP AMOUNT</label>
+                <input class="form-control input-sm" element-modifier="inputValModifier" format-numbers id="valuationCap"
+                       input-name="valuationCap" ng-model="profile.service.issuance.valuationCap" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form form-group">
+                <label>&nbsp;</label>
+                <div class="checkbox checkbox-primary" for="warrantCoverage">
+                  <input class="form-control input-sm" element-modifier="inputValModifier" id="warrantCoverage"
+                         ng-change="profile.setWarrantCoverageMinimum()" ng-model="profile.service.issuance.warrantCoverage"
+                         type="checkbox">
+                  <label class="control-label" for="warrantCoverage">WARRANT COVERAGE</label>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-3" ng-if="profile.service.issuance.warrantCoverage">
+              <div class="form-group">
+                <label class="form-label" for="warrantCoveragePercentage">WARRANT COVERAGE %</label>
+                <input class="form-control input-sm" element-modifier="inputValModifier" format-numbers id="warrantCoveragePercentage"
+                       input-name="warrantCoveragePercentage" ng-min="0"
+                       ng-model="profile.service.issuance.warrantCoveragePercentage"
+                       ng-required="profile.service.issuance.warrantCoverage" />
+              </div>
+            </div>
+            <div class="col-sm-3" ng-if="profile.isConvertibleDebtIssuance()">
+              <div class="form-group">
+                <label class="form-label" for="estimatedTotalConversionShares">ESTIMATED TOTAL CONVERSION SHARES</label>
+                <input class="form-control input-sm" format-numbers id="estimatedTotalConversionShares"
+                       ng-model="profile.service.issuance.estimatedConversionSharesToMaturityDate" readonly type="text" />
+              </div>
+            </div>
+          </div>
+        </uib-accordion-group>
+
+        <uib-accordion-group class="card card-default" is-open="profile.cardVisibility.onlineAcceptance">
+          <uib-accordion-heading>
+            <span class="card-heading no-border no-border">Online Acceptance</span>
+            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': profile.cardVisibility.onlineAcceptance, 'glyphicon-chevron-right': !profile.cardVisibility.onlineAcceptance}"></i>
+          </uib-accordion-heading>
+          <div class="card-body">
+            <div class="col-sm-3">
+              <div class="form form-group">
+                <label class="control-label" for="grantPackage">GRANT PACKAGE CODE</label>
+                <select class="form-control input-sm" element-modifier="inputValModifier" id="grantPackage" name="grantPackage"
+                        ng-model="profile.service.issuance.grantPackageCode"
+                        ng-options="item.id as item.value for item in profile.service.options.grantPackageCodesList | orderBy: 'value'">
+                  <option value="">None</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form form-group">
+                <label class="control-label" for="grantActionSetup">GRANT ACTION SETUP</label>
+                <select class="form-control input-sm" element-modifier="inputValModifier" id="grantActionSetup" name="grantActionSetup"
+                        ng-model="profile.service.issuance.grantActionSetupCode"
+                        ng-options="item.id as item.value for item in profile.service.options.grantActionSetupList | orderBy: 'id'" required>
+                  <option></option>
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form form-group">
+                <label class="control-label" for="grantActionStatus">GRANT ACTION STATUS</label>
+                <select class="form-control input-sm" element-modifier="inputValModifier" id="grantActionStatus" name="grantActionStatus"
+                        ng-model="profile.service.issuance.grantActionStatusCode"
+                        ng-options="item.id as item.value for item in profile.service.options.grantActionStatusList | orderBy: 'id'" required>
+                  <option></option>
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form form-group">
+                <label class="control-label" for="specialInstructions">SPECIAL INSTRUCTIONS</label>
+                <select class="form-control input-sm" element-modifier="inputValModifier" id="specialInstructions" name="specialInstructions"
+                        ng-model="profile.service.issuance.specialInstructionsCode"
+                        ng-options="item.id as item.value for item in profile.service.options.specialInstructionsList" required>
+                  <option></option>
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form form-group">
+                <label class="control-label" for="grantActionAcceptByDate">GRANT ACCEPT BY DATE</label>
+                <date-picker-input date-model="profile.service.issuance.grantActionAcceptByDate" element-modifier="inputValModifier"
+                                   input-id="grantActionAcceptByDate" input-name="grantActionAcceptByDate" is-required="false">
+                </date-picker-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form form-group">
+                <label class="control-label" for="grantActionStatusChangedByName">GRANT ACTION STATUS CHANGED BY NAME</label>
+                <input class="form-control input-sm" id="grantActionStatusChangedByName" name="grantActionStatusChangedByName"
+                       ng-value="profile.service.issuance.grantStatusChangeName" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form form-group">
+                <label class="control-label" for="grantActionChangedByLoginId">GRANT ACTION STATUS CHANGED BY ID</label>
+                <input class="form-control input-sm" id="grantActionChangedByLoginId" name="grantActionChangedByLoginId"
+                       ng-value="profile.service.issuance.grantActionChangedByLoginId" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form form-group">
+                <label class="control-label" for="grantActionStatusChangeTimestmap">GRANT ACTION STATUS CHANGED DATE</label>
+                <input class="form-control input-sm" id="grantActionStatusChangeTimestmap" name="grantActionStatusChangeTimestmap"
+                       ng-value="profile.service.issuance.grantActionChangeDateTime" readonly type="text" />
+              </div>
+            </div>
+          </div>
+        </uib-accordion-group>
+
+        <uib-accordion-group class="card card-default" is-open="profile.cardVisibility.eventDetail">
+          <uib-accordion-heading>
+            <span class="card-heading  no-border no-border">Event Detail</span>
+            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': profile.cardVisibility.eventDetail, 'glyphicon-chevron-right': !profile.cardVisibility.eventDetail}"></i>
+          </uib-accordion-heading>
+          <div class="card-body">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="eventDate">EVENT DATE</label>
+                <input class="form-control input-sm" id="eventDate" name="eventDate"
+                       ng-value="profile.service.issuance.eventDate" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="eventType">EVENT TYPE</label>
+                <input class="form-control input-sm" id="eventType" name="eventType"
+                       ng-value="profile.service.issuance.securityTransaction.issueType" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group ">
+                <label for="EventDiscount" class="form-label">EVENT DISCOUNT %</label>
+                <input class="form-control input-sm" format-numbers id="EventDiscount" name="EventDiscount"
+                       ng-model="profile.service.issuance.eventDiscount" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="eventPricePerShare">EVENT PRICE PER SHARE</label>
+                <input class="form-control input-sm" format-numbers id="eventPricePerShare" name="eventPricePerShare"
+                       ng-model="profile.service.issuance.conversion.pricePerShare" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="principalConverted">PRINCIPAL CONVERTED</label>
+                <input class="form-control input-sm" format-numbers id="principalConverted" name="principalConverted"
+                       ng-model="profile.service.issuance.conversion.principal" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3" ng-if="profile.isConvertibleDebtIssuance()">
+              <div class="form-group">
+                <label class="form-label" for="interestConverted">INTEREST CONVERTED</label>
+                <input class="form-control input-sm" format-numbers id="interestConverted" name="interestConverted"
+                       ng-model="profile.service.issuance.conversion.conversionInterest" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="additionalConversionCost">ADDITIONAL CONVERSION COST</label>
+                <input class="form-control input-sm" format-numbers id="additionalConversionCost" name="additionalConversionCost"
+                       ng-model="profile.service.issuance.conversion.additionalConversionCost" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="totalConversionAmount">TOTAL CONVERSION AMOUNT</label>
+                <input class="form-control input-sm" format-numbers id="totalConversionAmount" name="totalConversionAmount"
+                       ng-model="profile.service.issuance.conversion.totalConversionAmount" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="eventConversionSecurity">CONVERSION SECURITY</label>
+                <input class="form-control input-sm" id="eventConversionSecurity" name="eventConversionSecurity"
+                       ng-value="profile.service.issuance.security.securityName" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="eventConversionResidual">CONVERSION RESIDUAL</label>
+                <input class="form-control input-sm" format-numbers id="eventConversionResidual" name="eventConversionResidual"
+                       ng-model="profile.service.issuance.conversion.conversionResidual" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="totalSharesConverted">TOTAL SHARES CONVERTED</label>
+                <input class="form-control input-sm" format-numbers id="totalSharesConverted" name="totalSharesConverted"
+                       ng-model="profile.service.issuance.conversion.conversionShares" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="calculatedConversionShares" class="form-label">CALCULATED CONVERSION SHARES</label>
+                <input class="form-control input-sm " format-numbers id="calculatedConversionShares" name="calculatedConversionShares"
+                       ng-model="profile.service.issuance.conversion.calculatedConversionShares" readonly type="text" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="form-label" for="eventInterestOverridden">EVENT INTEREST OVERRIDE</label>
+                <input class="form-control input-sm" id="eventInterestOverridden" name="eventInterestOverridden"
+                       ng-value="profile.service.issuance.conversion.conversionInterestOverridden | yesNo" readonly type="text" />
+              </div>
+            </div>
+          </div>
+        </uib-accordion-group>
+
+        <uib-accordion-group class="card card-default" is-open="profile.cardVisibility.securityOwner">
+          <uib-accordion-heading>
+            <span class="card-heading  no-border no-border">Security Owner</span>
+            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': profile.cardVisibility.securityOwner, 'glyphicon-chevron-right': !profile.cardVisibility.securityOwner}"></i>
+          </uib-accordion-heading>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label class="form-label" for="registeredOwner">REGISTERED OWNER</label>
+                  <input class="form-control input-sm" disabled id="registeredOwner"
+                         ng-value="profile.service.issuance.equityHolder.displayName" readonly type="text" />
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label class="form-label" for="taxIdOrSsn">TAX ID OR SSN</label>
+                  <input class="form-control input-sm" disabled id="taxIdOrSsn"
+                         ng-value="profile.service.issuance.equityHolder.taxID" readonly type="text" />
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label class="form-label" for="address1">ADDRESS</label>
+                  <input class="form-control input-sm" disabled id="address1"
+                         ng-value="profile.service.issuance.equityHolder.residentialAddress.addressLine1" readonly type="text" />
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <input class="form-control input-sm" disabled id="address2"
+                         ng-value="profile.service.issuance.equityHolder.residentialAddress.addressLine2" readonly type="text" />
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <input class="form-control input-sm" disabled id="address3"
+                         ng-value="profile.service.issuance.equityHolder.residentialAddress.addressLine3" readonly type="text" />
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <input class="form-control input-sm" disabled id="address4"
+                         ng-value="profile.service.issuance.equityHolder.residentialAddress.addressLine4" readonly type="text" />
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label class="form-label">CITY</label>
+                  <input class="form-control input-sm" disabled id="city"
+                         ng-value="profile.service.issuance.equityHolder.residentialAddress.city" readonly type="text" />
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label class="form-label" for="state">STATE</label>
+                  <input class="form-control input-sm" disabled id="state"
+                         ng-value="profile.service.issuance.equityHolder.residentialAddress.state" readonly type="text" />
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label class="form-label" for="zipCode">ZIP CODE/POSTAL CODE</label>
+                  <input type="text" class="form-control input-sm" id="zipCode" disabled
+                         ng-value="profile.service.issuance.equityHolder.residentialAddress.postalCode" />
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label class="form-label" for="country">COUNTRY</label>
+                  <input class="form-control input-sm" disabled id="country"
+                         ng-value="profile.service.issuance.equityHolder.residentialAddress.country" readonly type="text" />
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label class="form-label">PHONE</label>
+                  <input class="form-control input-sm" disabled id="phone"
+                         ng-value="profile.service.issuance.equityHolder.residentialAddress.phone" readonly type="text" />
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label class="form-label" for="ownerCategory">SECURITY OWNER CATEGORY</label>
+                  <input class="form-control input-sm" disabled id="ownerCategory"
+                         ng-value="profile.service.issuance.equityHolder.equityHolderInfo.securityHolderCategory" readonly type="text" />
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label class="form-label" for="ownerGroup">SECURITY OWNER GROUP</label>
+                  <input class="form-control input-sm" disabled id="ownerGroup"
+                         ng-value="profile.service.issuance.equityHolder.equityHolderInfo.securityHolderGroup" readonly type="text" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </uib-accordion-group>
+
+        <uib-accordion-group class="card card-default" is-open="profile.cardVisibility.securityIssuances">
+          <uib-accordion-heading>
+            <span class="card-heading  no-border no-border">Security Issuances</span>
+            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': profile.cardVisibility.securityIssuances, 'glyphicon-chevron-right': !profile.cardVisibility.securityIssuances}"></i>
+          </uib-accordion-heading>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-sm-2">
+                <label class="form-label">Security</label>
+              </div>
+              <div class="col-sm-2">
+                <label class="form-label">Certificate Number</label>
+              </div>
+              <div class="col-sm-2">
+                <label class="form-label">Registered Name</label>
+              </div>
+              <div class="col-sm-1">
+                <label class="form-label">Issue Type</label>
+              </div>
+              <div class="col-sm-1">
+                <label class="form-label">Source</label>
+              </div>
+              <div class="col-sm-1 no-padding-left">
+                <label class="form-label">Issued Shares</label>
+              </div>
+              <div class="col-sm-1">
+                <label class="form-label">Issue Date</label>
+              </div>
+              <div class="col-sm-1">
+                <label class="form-label">Share Price</label>
+              </div>
+              <div class="col-sm-1">
+                <label class="form-label">Transferred Status</label>
+              </div>
+            </div>
+            <div class="row" ng-if="profile.isIssuanceConverted()">
+              <div ng-class="['col-sm-2', {'hyperlink-text': profile.isSecurityAccessible()}]" ng-click="profile.viewSecurityDetail(profile.service.issuance.conversionSecurityId)">
+                {{::profile.service.issuance.securityTransaction.security.securityName}}
+              </div>
+              <div class="col-sm-2">
+                {{::profile.service.issuance.securityTransaction.certificateNumber}}
+              </div>
+              <div class="col-sm-2">
+                {{::profile.service.issuance.registeredName}}
+              </div>
+              <div class="col-sm-1">
+                {{::profile.service.issuance.securityTransaction.issueType}}
+              </div>
+              <div class="col-sm-1">
+                {{::profile.service.issuance.seedCapitalSecurity.securityName}}
+              </div>
+              <div class="col-sm-1 no-padding-left">
+                {{::profile.service.issuance.securityTransaction.sharesIssued}}
+              </div>
+              <div class="col-sm-1">
+                {{::profile.service.issuance.securityTransaction.issueDate | date: "MM/dd/yyyy"}}
+              </div>
+              <div class="col-sm-1">
+                {{::profile.service.issuance.securityTransaction.sharePrice | currency}}
+              </div>
+              <div class="col-sm-1">
+                {{::profile.service.issuance.securityTransaction.issueStatus}}
+              </div>
+            </div>
+          </div>
+        </uib-accordion-group>
+      </uib-accordion>
+    </fieldset>
+  </div>
+</div>
