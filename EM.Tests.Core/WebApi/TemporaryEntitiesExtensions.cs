@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Equityholders;
+﻿using System.Linq;
+using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Users;
@@ -31,6 +32,17 @@ namespace EM.Tests.Core.WebApi
             //add tax item to transactions
             var transactions = temporaryEntities.ApiClient.GetTaxItemTransactions();
             transactions.ForEach(t => t.TaxItems.Add(taxItem));
+            temporaryEntities.ApiClient.SaveTaxItemTransactions(transactions).CheckSuccess();
+
+            return taxItem.Id;
+        }
+
+        public static int CreateTaxItemForTransactionType(this TemporaryEntities temporaryEntities, TaxItem taxItem, string transactionTypeCode)
+        {
+            taxItem.Id = temporaryEntities.CreateTaxItem(taxItem);
+
+            var transactions = temporaryEntities.ApiClient.GetTaxItemTransactions();
+            transactions.Single(x => x.TransactionTypeCode == transactionTypeCode).TaxItems.Add(taxItem);
             temporaryEntities.ApiClient.SaveTaxItemTransactions(transactions).CheckSuccess();
 
             return taxItem.Id;

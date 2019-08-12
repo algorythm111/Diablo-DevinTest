@@ -21,9 +21,11 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using EM.BusinessLogic.Enums;
 using EM.Tests.Core;
 using EM.Tests.Core.Extensions;
 using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Transactions
@@ -1349,6 +1351,112 @@ namespace EM.Tests.UI.Admin.Transactions
                 Assert.That(purchases, Is.EqualTo(expectedPurchases));
                 Assert.That(activeSharesIssued.Sum(), Is.EqualTo(sharesPerSegment * numSegments - expectedPurchases.Sum()));
             }
+        }
+
+        [TestCase(91, 85, 70, 95)]
+        [TestCase(90, 115, 120, 70)]
+        [TestCase(120, 125, 130, 80)]
+        [TestCase(115)]
+        [TestCase(85)]
+        public void PssbVestWithReleaseWithholdToCover(params int[] performanceFactors)
+        {
+            var awardDate = new DateTime(2016, 2, 10);
+            var numSegments = performanceFactors.Length;
+            var sharesPerSegment = 500;
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a performance cycle
+            var performanceCycle =
+                PerformanceCycleFactory.CreatePerformanceCycleSingleMetricMultipleSegments(plan.Id, plan.PlanName,
+                    1, "Quarter(s)", numSegments, GetNextName());
+            performanceCycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(performanceCycle);
+
+            // Create a tax item
+            var taxItem = TaxItemFactory.CreateTaxItem(TestData.Country.UnitedStates, TestData.State.Utah);
+            taxItem.Name = GetNextName();
+            taxItem.AddRate(DateTime.Today.AddYears(-10), 5);
+            taxItem.Id = TestTemporaryEntities.CreateTaxItemForTransactionType(taxItem, "FullRSTax");
+
+            // Create a participant the tax item applies to
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.WithAddress(AddressType.Residential, taxItem.Country, taxItem.StateOrProvince);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreatePSSB(equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, performanceCycle.Id, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesPerSegment * numSegments;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Set tax election for Vest with Release to Withhold to Cover
+            award.SetAwardProcessingDefault(TransactionType.FullRSTax, ElectionMethod.WithholdToCover, AwardPaymentMethod.WithholdToCover, ShareElectionMethod.HoldRemaining);
+            ApiClient.UpdateAward(award);
+
+            // Process all banking events
+            for (int cycleIndex = 0; cycleIndex < numSegments; ++cycleIndex)
+                ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, performanceFactors[cycleIndex]);
+
+            // Open award details and look at the number of shares issued
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.PSSB, award.Id, SecuredPage).Load();
+            var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
+            var activeSharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+            var purchases = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.Purchase)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+
+            // At this point, the banking cancellations should be repurchased, but not the WTC cancellation.
+            // Also, the incremental shares shouldn't be issued yet. See the Bug 34968.
+            var expectedPurchasesAfterBanking = performanceFactors.Where(pf => pf < 100).Select(pf => sharesPerSegment * (100 - pf) / 100m).ToArray();
+            Assert.That(purchases, Is.EqualTo(expectedPurchasesAfterBanking));
+            Assert.That(activeSharesIssued.Sum(), Is.EqualTo(sharesPerSegment * numSegments - expectedPurchasesAfterBanking.Sum()));
+
+            // All the banking cancellations should be in the cancellation list
+            var awardCancellationsPage = new GrantDetailsCancellations(Driver, AwardType.PSSB, award.Id, SecuredPage).Load();
+            Assert.That(awardCancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(expectedPurchasesAfterBanking));
+
+            // Process Vest with Release
+            ProcessPerformanceEvents.Load().VestWithReleaseBanking(award.AwardNumber);
+
+            // Find the number of shares withheld
+            EquityTransactionsList.Load();
+            var transactionDetails = EquityTransactionsList.OpenTransaction(award.AwardNumber);
+            var sharesWithheld = transactionDetails.SharesWithheldAsDecimal;
+            Assert.That(sharesWithheld, Is.Positive);
+
+            // Open award details and look at the number of shares issued again
+            awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.PSSB, award.Id, SecuredPage).Load();
+            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
+            activeSharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+            purchases = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.Purchase)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+
+            // Now the WTC shares should be repurchased and incremental shared issued
+            var expectedPurchasesAfterVesting = expectedPurchasesAfterBanking.Concat(new[] { sharesWithheld });
+            var expectedIncrementalShares = performanceFactors.Where(pf => pf > 100).Select(pf => sharesPerSegment * (pf - 100) / 100m).Sum();
+            var expectedTotalSharesIssued = sharesPerSegment * numSegments - expectedPurchasesAfterVesting.Sum() + expectedIncrementalShares;
+            Assert.That(purchases, Is.EqualTo(expectedPurchasesAfterVesting));
+            Assert.That(activeSharesIssued.Sum(), Is.EqualTo(expectedTotalSharesIssued));
+
+            // Delete the Vest with Release event
+            awardTransactionsPage.TaxableEventsGrid.SelectAll();
+            awardTransactionsPage.DeleteTaxableEventsAndConfirm();
+
+            // Security transactions should go back to the state before the vesting event
+            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
+            activeSharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+            purchases = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.Purchase)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+            Assert.That(purchases, Is.EqualTo(expectedPurchasesAfterBanking));
+            Assert.That(activeSharesIssued.Sum(), Is.EqualTo(sharesPerSegment * numSegments - expectedPurchasesAfterBanking.Sum()));
+
+            // All the banking cancellations should still be in the cancellation list
+            awardCancellationsPage = new GrantDetailsCancellations(Driver, AwardType.PSSB, award.Id, SecuredPage).Load();
+            Assert.That(awardCancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(expectedPurchasesAfterBanking));
         }
 
         [TestCase(AwardType.PSSM)]
