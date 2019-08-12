@@ -243,6 +243,7 @@ namespace EM.Services.Controllers
 
             foreach (var model in models) {
                 var issuance = Mapper.Map<SeedCapitalIssuance>(model);
+                issuance.CompanyId = SessionVars.CompanyID;
 
                 var result = await issuance.SaveAsync(_seedCapitalTransactionRepository, SessionVars.UserID,
                     SessionVars.RoleID, token);
@@ -252,7 +253,7 @@ namespace EM.Services.Controllers
 
                 metaResult.Errors = metaResult.Errors.Union(result.Errors).ToList();
                 metaResult.Messages = metaResult.Messages.Union(result.Messages).ToList();
-                metaResult.Warnings = metaResult.Warnings.Union(result.Warnings).ToList();
+                metaResult.Warnings = metaResult.Warnings.Union(result.Warnings ?? Enumerable.Empty<string>()).ToList();
             }
 
             if (metaResult.Successful) {
