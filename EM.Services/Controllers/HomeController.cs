@@ -1,14 +1,20 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Net;
 using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
+using EM.BusinessLogic.Home;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
 using EM.DTO.Companies;
 using EM.DTO.Home;
 using EM.DTO.Users;
+using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
@@ -117,6 +123,49 @@ namespace EM.Services.Controllers
             var dto = Mapper.Map<List<DashboardMessageDTO>>(bo);
             return Request.CreateResponseMessage(dto);
         }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        [Route("messages")]
+        [ResponseType(typeof(SaveResult))]
+        [HttpPut]
+        public HttpResponseMessage PutDashboardMessages(DashboardMessageDTO dashboardMessageDto)
+        {
+            DashboardMessage item;
+            try
+            {
+                item = Mapper.Map<DashboardMessage>(dashboardMessageDto);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unable to map dashboard message dto", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Problem saving dashboard message");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = _siteRepository.SaveDashboardMessage(item); ;
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        [Route("messages/{messageId:int}")]
+        [ResponseType(typeof(SaveResult))]
+        [HttpDelete]
+        public HttpResponseMessage DeleteDashboardMessages(int messageId)
+        {
+            var result = _siteRepository.DeleteDashboardMessage(messageId);
+            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        }
         /// <summary>
         /// 
         /// </summary>
@@ -164,7 +213,62 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <para name="imageType"></para>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [Route("image/{imageType}")]
+        [ResponseType(typeof(byte[]))]
+        [SkipURLCheck]
+        [HttpGet]
+        public HttpResponseMessage DownloadImage(int imageType)
+        {
+            var image = _siteRepository.DownloadImage(imageType);
+            var response = Request.CreateResponseMessage(image);
+            return response;
+        }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="imageType"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("image/{imageType}")]
+        [ResponseType(typeof(SaveResult))]
+        public async Task<HttpResponseMessage> UploadImage(int imageType)
+        {
+            var result = new SaveResult();
+            var imageAsByteArray = await Request.Content.ReadAsByteArrayAsync();
 
+            if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["ENV"]) && ConfigurationManager.AppSettings["ENV"].ToString().ToUpper() == "BAML")
+            {
+                if (!FileScanner.ScanImage(imageAsByteArray))
+                {
+                    result.Errors.Add("Invalid file upload");
+                    return CreateErrorResponse(result.Errors);
+                }
+            }
+
+            var response = _siteRepository.UploadImage(SessionVars.UserID, "", imageAsByteArray, imageType);
+            return Request.CreateResponse(response);
+        }
+       
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="imageType"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("image/{imageType}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteImage(int imageType)
+        {
+            var result = _siteRepository.DeleteImage(SessionVars.UserID, imageType);
+            return Request.CreateResponse(result);
+        }
+                
     }
 }

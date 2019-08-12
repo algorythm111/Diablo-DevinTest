@@ -29,7 +29,7 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.announcements.length > 0">
-                            <widget-announcement messages="headerCtrl.dashboardMessages.announcements"></widget-announcement>
+                            <widget-announcement messages="headerCtrl.dashboardMessages.announcements" image="headerCtrl.imageAnnouncement"></widget-announcement>
                         </div>
                         <div class="col-sm-6" ng-if="headerCtrl.state.roleId === 23 || headerCtrl.state.roleId === 30741">
                             <widget-espp-milestones datasourcepromise="headerCtrl.esppMilestonesData"></widget-espp-milestones>

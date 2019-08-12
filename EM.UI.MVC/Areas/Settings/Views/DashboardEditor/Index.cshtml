@@ -1,21 +1,53 @@
-﻿@{
-    ViewBag.Title = "DashboardEditor";
+﻿
+@{
+    ViewBag.Title = "Dashboard Editor";
     Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
 }
 
 <div id="settings.dashboardEditor">
-    <div ng-controller="settingsMessagesListController as ctrl">
+    <div ng-controller="settingsDashboardEditorHeaderController as headerCtrl">
 
-        @* Directive controls list page *@
-        <list-page
-            name="{{ctrl.pageName}}"
-            datasourcepromise="ctrl.datasourcePromise"
-            actionlist="ctrl.actionList"
-            columndefs="ctrl.columnDefs"
-            selectedrows="ctrl.selectedMessages"
-            spinnerstatus="ctrl.spinnerStatus"
-            usegridalert="'true'">
-        </list-page>
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8 pull-left">
+                    <h1>
+                        <a class="disabled-gray">Dashboard Editor</a>
+                    </h1>
+                </div>
+            </div>
+
+            <div class="row static-third-row">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+
+            <div class="row static-second-row">
+                <div class="col-sm-12">
+
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation">
+                            <a role="tab" ui-sref="Messages" ui-sref-active="tab-title-active">Messages Editor</a>
+                        </li>
+                        <li role="presentation">
+                            <a role="tab" ui-sref="Images" ui-sref-active="tab-title-active">Images Editor</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div><!-- End title bar -->
+
+        <div class="row-spacer"></div>
+        <div class="container-fluid static-header-view-container">
+            <div class="row">
+                <div class="col-sm-12">
+
+                    <div ui-view></div>
+
+                </div>
+            </div>
+        </div>
 
     </div>
 </div>

@@ -1,5 +1,4 @@
 ﻿(function () {
-    'use strict';
 
     angular
         .module('settings.dashboardEditor')
@@ -14,19 +13,13 @@
         $stateProvider.state('Messages', {
             url: '/Messages',
             templateUrl: '/EM/Areas/Settings/Angular/DashboardEditor/settings.dashboardEditor.tmpl.Messages.html',
-            controller: 'settingsDashboardEditorMessagesController as ctrl',
-            onEnter: function () {
-                currentContext.set('SETTINGS.DASHBOARDEDITOR.MESSAGES');
-            }
+            controller: 'settingsMessagesListController as ctrl',
         });
 
         $stateProvider.state('Images', {
             url: '/Images',
             templateUrl: '/EM/Areas/Settings/Angular/DashboardEditor/settings.dashboardEditor.tmpl.Images.html',
-            controller: 'settingsDashboardEditorImagesController as ctrl',
-            onEnter: function () {
-                currentContext.set('SETTINGS.DASHBOARDEDITOR.IMAGES');
-            }
+            controller: 'settingsImagesListController as ctrl',
         });
     }
 })();
