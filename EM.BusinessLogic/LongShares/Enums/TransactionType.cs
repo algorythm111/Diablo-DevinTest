@@ -6,6 +6,7 @@
         LSSale,
         RSSale,
         TransferIntoPartnerAccount,
-        TransferOutOfPartnerAccount
+        TransferOutOfPartnerAccount,
+        UpdateLot
     }
 }

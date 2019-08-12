@@ -20,5 +20,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LongSharesLot> GetLongSharesForEquityHolder(int companyId, int roleId, int equityHolderId);
         LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId);
         bool UpdateLots(int companyId, List<int> lotIds);
+        void CreateSharesDepositRequest(int companyId, List<int> lotIds);
     }
 }
