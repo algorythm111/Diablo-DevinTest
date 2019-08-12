@@ -594,7 +594,8 @@ namespace EM.Entities.Repositories
                                   de.DIVDATE,
                                   de.RSAWARDID,
                                   rs.AWARDNUMBER,
-                                  p.DEVESTINGMETHOD
+                                  p.DEVESTINGMETHOD,
+                                  p.DIVEQUIV
                               }).FirstOrDefault();
 
             if (deuEntity.DEVESTINGMETHOD == "E")
@@ -606,6 +607,7 @@ namespace EM.Entities.Repositories
                 deuVestingScheduleDetails.DEVestMethod = "Remaining";
             }
 
+            deuVestingScheduleDetails.DivEquivType = deuEntity.DIVEQUIV;
             deuVestingScheduleDetails.DESequenceNumber = deuEntity.DESEQUENCENUMBER;
             deuVestingScheduleDetails.GrantNumber = deuEntity.AWARDNUMBER;
             deuVestingScheduleDetails.DividendEquivalentUnits = deuEntity.NRSHARES;
@@ -639,10 +641,9 @@ namespace EM.Entities.Repositories
 
             deuVestingScheduleDetails.DEVestingSegments = GetDEVestingSegments(divEquivId,
                 deuVestingScheduleDetails.VestingScheduleAsOfDates[0]);
-
+            
             deuVestingScheduleDetails.IsScheduleEditable =
-                deuVestingScheduleDetails.DEVestingSegments.Any(x => x.IsShareEditable);
-
+                deuVestingScheduleDetails.DEVestingSegments.Any(x => x.IsShareEditable && x.DivEquiv != "A");  //do not allow editing the schedule for accruals
 
             return deuVestingScheduleDetails;
         }
@@ -651,13 +652,19 @@ namespace EM.Entities.Repositories
         {
             var segmentGrp = from vss in context.BS__EMS_VESTING_SCHED_SEGMENTS
                          from de in context.EMS_DIV_EQUIVALENTS
-                         where vss.VESTINGSCHEDULEID == de.VESTINGSCHEDULEID && de.DIVEQUIVALENTSID == divEquivId && vss.ASOFDATE == asOfDate
+                         from dp in context.EMS_DIV_EQUIV_PAYMENTS
+                             where vss.VESTINGSCHEDULEID == de.VESTINGSCHEDULEID && de.DIVEQUIVALENTSID == divEquivId && vss.ASOFDATE == asOfDate
+                                && dp.DIVEQUIVPAYMENTID == de.DIVEQUIVPAYMENTID
                          select new
                          {
                              vss.SEGMENTID,
                              vss.SHARESVESTED,
+                             vss.CASHDEU,
+                             vss.CASHDEUINTEREST,
+                             vss.CASHDEUCANCELLED,
                              vss.VESTDATE,
-                             de.RSAWARDID
+                             de.RSAWARDID,
+                             dp.DIVEQUIV
                          };
 
             var entities = (from schedule in segmentGrp
@@ -669,9 +676,13 @@ namespace EM.Entities.Repositories
                         {
                             schedule.SEGMENTID,
                             schedule.SHARESVESTED,
+                            schedule.CASHDEU,
+                            schedule.CASHDEUINTEREST,
+                            schedule.CASHDEUCANCELLED,
                             schedule.VESTDATE,
                             schedule.RSAWARDID,
-                            se.EVENTDATE
+                            se.EVENTDATE,
+                            schedule.DIVEQUIV
                         }).OrderBy(schedule => schedule.VESTDATE).ToList();
 
             var devestingSegments = new List<DEVestingSegment>();
@@ -682,9 +693,14 @@ namespace EM.Entities.Repositories
                 {
                     Seg = entity.SEGMENTID,
                     Shares = entity.SHARESVESTED ?? 0,
+                    CashDeu = entity.CASHDEU,
+                    CashDeuInterest = entity.CASHDEUINTEREST,
+                    CashDeuCancelled = entity.CASHDEUCANCELLED,
                     Frequency = "Once at End",
                     VestDate = entity.VESTDATE.Value,
-                    IsShareEditable = entity.EVENTDATE == null
+                    IsShareEditable = entity.EVENTDATE == null,
+                    IsCashDeuEditable =  (entity.EVENTDATE == null && entity.DIVEQUIV == "A"),
+                    DivEquiv = entity.DIVEQUIV
                 };
                 devestingSegments.Add(devestingSegment);
             }
@@ -792,21 +808,6 @@ namespace EM.Entities.Repositories
 
             var totalShares = deVestingSegments.Sum(x => x.Shares);
 
-            // get latest vesting segments for validation, this is to prevent a tax event is processed in another page or screen while de vesting schedule modal is open in another
-            // should move this to validator
-            var originalSegments = GetDEVestingSegments(divEquivId, asOfDate);
-            for (int i = 0, m = deVestingSegments.Count; i < m; i++)
-            {
-                var deVestingSegment = deVestingSegments[i];
-
-                if (deVestingSegment.IsShareEditable != originalSegments[i].IsShareEditable)
-                {
-                    result.Errors.Add("There was an error saving deu schedule. Please refresh grant details and try again.");
-                    Log.Error("There was an error saving deu schedule. Please refresh grant details and try again.");
-                    return result;
-                }
-            }
-
             using (var trans = context.Database.BeginTransaction())
             {
 
@@ -819,7 +820,9 @@ namespace EM.Entities.Repositories
                         if (seg != null)
                         {
                             segment.SHARESVESTED = seg.Shares;
-                            segment.PERCENTVESTED = (double) (seg.Shares / totalShares * 100);
+                            segment.PERCENTVESTED = totalShares == 0 ? 0 : (double) (seg.Shares / totalShares * 100);
+                            segment.CASHDEU = (decimal) seg.CashDeu;
+                            segment.CASHDEUCANCELLED = (decimal) seg.CashDeuCancelled;
                         }
                     });
                 }

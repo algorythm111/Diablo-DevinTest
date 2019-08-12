@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Dividends;
+using EM.BusinessLogic.Dividends.Enums;
 using EM.BusinessLogic.Interfaces.Results;
 
 namespace EM.BusinessLogic.Interfaces.Persistence

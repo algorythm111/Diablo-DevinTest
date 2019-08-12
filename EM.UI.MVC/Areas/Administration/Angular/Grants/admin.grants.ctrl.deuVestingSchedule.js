@@ -13,13 +13,21 @@
         vm.deuVestingScheduleDetails = {};
         vm.selectedAsOfDate = null;
         vm.totalShares = 0;
+        vm.totalCashDeu = 0;  //cash accrued type only
+        vm.totalCashDeuInterest = 0;  //cash accrued type only
+        vm.totalCashPlusInterest = 0;  //cash accrued type only
+        // earned = any cash + interest for vest dates prior to and including today, unearned is after (parameterize with asofdate for use in other areas)
+        vm.totalCashDeuEarned = 0; // to calculate later once we have cash accrued cancellation complete, must subtract cancellations
+        vm.totalCashDeuUnEarned = 0; // to calculate later once we have cash accrued cancellation complete, must subtract cancellations
 
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
+        vm.cashPrecision = 4  //match field from create new cash deu;
 
         initVestingScheduleData();
 
         function initVestingScheduleData() {
             vm.isLoadingModal = true;
+            vm.showCashColumn = false;
             var getPromise = grantService.getDEUVestingScheduleDetails(divEquivId);
             getPromise.then(function (result) {
 
@@ -31,7 +39,18 @@
                 vm.deuVestingScheduleDetails.deVestingSegments.forEach(function (deVestingSegment) {
                     deVestingSegment.vestDate = new Date(deVestingSegment.vestDate);                    
                     vm.totalShares += deVestingSegment.shares;
+                    vm.totalCashDeu += deVestingSegment.cashDeu;
+                    vm.totalCashDeuInterest += deVestingSegment.cashDeuInterest;
+                    vm.totalCashPlusInterest += deVestingSegment.cashDeu + deVestingSegment.cashDeuInterest;
                 });
+
+                vm.totalCashDeu = parseFloat(vm.totalCashDeu.toFixed(vm.cashPrecision));
+                vm.totalCashDeuInterest = parseFloat(vm.totalCashDeuInterest.toFixed(vm.cashPrecision));
+                vm.totalCashPlusInterest = parseFloat(vm.totalCashPlusInterest.toFixed(vm.cashPrecision));
+                
+                if (vm.deuVestingScheduleDetails.divEquivType === "A") {
+                    vm.showCashColumn = true;
+                }
             });
             getPromise.catch(function (err) {
 
@@ -117,6 +136,8 @@
                 modalAlertService.addNewAlert(alert);
                 return;
             }
+
+            // we do not allow to save changes for cash accrued due to interest calculation
 
             vm.isLoadingModal = true;
 

@@ -10,6 +10,7 @@ namespace EM.DTO.Dividend
     {
         public decimal? DESequenceNumber { get; set; }
         public string GrantNumber { get; set; }
+        public string DivEquivType { get; set; }
         public decimal? DividendEquivalentUnits { get; set; }
         public decimal Vested { get; set; }
         public decimal Unvested { get; set; }

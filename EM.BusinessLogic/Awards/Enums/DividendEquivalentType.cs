@@ -9,6 +9,8 @@ namespace EM.BusinessLogic.Awards.Enums
         [Description("Either Cash Or Stock")]
         EitherCashOrStock,
         Cash,
-        Stock
+        Stock,
+        [Description("Cash Accrued")]
+        CashAccrued
     }
 }
