@@ -164,8 +164,7 @@ namespace EM.Tests.UI.Settings.Plans
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a blackout period
@@ -254,8 +253,7 @@ namespace EM.Tests.UI.Settings.Plans
             var prefix = StaticRandom.GetString().Substring(0, 5);
             var suffix = StaticRandom.GetString().Substring(0, 5);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);

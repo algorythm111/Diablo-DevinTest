@@ -1005,8 +1005,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var expectedTotalSharesIncremental = expectedSharesIncremental.Sum(x => x.Sum());
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a performance cycle

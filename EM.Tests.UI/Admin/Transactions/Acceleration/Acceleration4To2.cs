@@ -63,7 +63,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
         private void SingleMethod(int performanceFactor, PerformanceRestrictedAward award)
         {
-            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, award.AwardType, award.Id, SecuredPage);
             var grantDetailsProfile = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage);
 
             ProcessPerformanceEvents.Load();

@@ -7,6 +7,14 @@ namespace EM.BusinessLogic.ESPP.Enums
         Unenrolled,
         Enrolled,
         [Description("Enroll Forward")]
-        RollForward
+        RollForward,
+        [Description("Withdraw, Refund")]
+        Withdraw_Refund,
+        Suspend,
+        [Description("Suspend, Refund")]
+        Suspend_Refund,
+        Withdraw,
+        [Description("Suspend, Withdraw, Refund")]
+        Suspend_Withdraw_Refund
     }
 }

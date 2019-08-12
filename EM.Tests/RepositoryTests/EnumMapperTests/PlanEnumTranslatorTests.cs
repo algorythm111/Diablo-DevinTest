@@ -260,7 +260,6 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             Assert.Equal(GrantActionSetup.Acknowledgement, translator.TranslateGrantActionSetup(1));
             Assert.Equal(GrantActionSetup.AcceptanceRequested, translator.TranslateGrantActionSetup(2));
             Assert.Equal(GrantActionSetup.AcceptanceRequired, translator.TranslateGrantActionSetup(3));
-            Assert.Equal(GrantActionSetup.AcceptanceEnforced, translator.TranslateGrantActionSetup(4));
         }
 
         [Fact]
@@ -272,7 +271,6 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             Assert.Equal(1, translator.TranslateGrantActionSetup(GrantActionSetup.Acknowledgement));
             Assert.Equal(2, translator.TranslateGrantActionSetup(GrantActionSetup.AcceptanceRequested));
             Assert.Equal(3, translator.TranslateGrantActionSetup(GrantActionSetup.AcceptanceRequired));
-            Assert.Equal(4, translator.TranslateGrantActionSetup(GrantActionSetup.AcceptanceEnforced));
         }
 
         [Fact]

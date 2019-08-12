@@ -19,6 +19,7 @@
     <SccProvider>SAK</SccProvider>
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
+    <EmbedAllSources>true</EmbedAllSources>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -136,7 +137,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Db\PARTINT_API_LOG.cs" />
     <Compile Include="Factory\DividendFactory.cs" />
+    <Compile Include="Factory\ReportFilterGraphFactory.cs" />
     <Compile Include="WebApi\ApiRequestException.cs" />
     <Compile Include="BaseEmTest.cs" />
     <Compile Include="Configuration\EnvironmentManager.cs" />

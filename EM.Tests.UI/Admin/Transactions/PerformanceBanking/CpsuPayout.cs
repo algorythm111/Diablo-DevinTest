@@ -38,7 +38,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award.MaximumPerformanceFactor = 200;
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
-            var grantDetailsTransactions = new GrantDetailsTransactions(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsTransactions = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage);
             var grantDetailsProfile = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage);
 
             grantDetailsTransactions.Load();

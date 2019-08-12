@@ -49,8 +49,7 @@ namespace EM.Tests.UI.Admin.Grants
             var withExercisePeriod = units != null;
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Open the termination tab in plan settings and change the termination action
@@ -79,7 +78,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Open the award profile page and check the number of vested shares, grant status and expiration date
             var expectedSharesVested = terminationAction == TerminationAction.Accelerate ? sharesGranted : 0;
             var expectedAwardStatus = terminationAction == TerminationAction.ContinueVest || terminationAction == TerminationAction.ProrateWithContinueVest || awardType.IsOptionGrant() && terminationAction == TerminationAction.Accelerate ? GrantStatus.Active : GrantStatus.Inactive;
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(expectedSharesVested));
             Assert.That(grantDetailsPage.GrantStatusAsEnum, Is.EqualTo(expectedAwardStatus));
             DateTime? exerciseExpirationDate = null;

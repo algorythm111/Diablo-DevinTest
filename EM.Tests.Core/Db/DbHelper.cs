@@ -116,6 +116,17 @@ namespace EM.Tests.Core.Db
             return db.Database.Database.SqlQuery<EMS_DOTNET_LOG>(sql, p1).ToList();
         }
 
+        public static List<PARTINT_API_LOG> GetParticipantIntegrationApiLogs(this DbSetup db, TimeSpan interval)
+        {
+            var p1 = new OracleParameter("INT", interval.TotalSeconds);
+
+            var sql = @"select * from PARTINT_API_LOG 
+                where LOGLEVEL <> 'INFO' and DATETIME > SYSDATE - numtodsinterval(:INT + 30, 'second')
+                order by DATETIME desc";
+
+            return db.Database.Database.SqlQuery<PARTINT_API_LOG>(sql, p1).ToList();
+        }
+
         public static decimal GetUserId(this DbSetup Db, string Username)
         {
             return Db.Database.BS__EMS_USERS.Single(x => x.LOGINID == Username.ToUpper()).USERID;

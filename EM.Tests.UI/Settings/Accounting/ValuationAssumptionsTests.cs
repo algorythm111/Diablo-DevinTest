@@ -59,7 +59,7 @@ namespace EM.Tests.UI.Settings.Accounting
             ValuationAssumptions.Reload().ExpandAll();
             ValuationAssumptions.AddNewExpectedTerm(experienceGroupName, asOfDate, vestingPeriods, expectedTerm, daysAfterVest);
 
-            var row = ValuationAssumptions.ExpectedTermGrid.GetData().AsEnumerable().Single(r => r.StringField(ExpectedTermGridColumn.ExperienceGroup) == experienceGroupName);
+            var row = ValuationAssumptions.ExpectedTermGrid.GetData().FindRow(ExpectedTermGridColumn.ExperienceGroup, experienceGroupName);
             Assert.That(row.DateField(ExpectedTermGridColumn.EffectiveDate), Is.EqualTo(asOfDate));
             Assert.That(row.StringField(ExpectedTermGridColumn.VestingPeriod), Is.EqualTo(vestingPeriods));
             if (expectedTerm != null)

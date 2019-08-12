@@ -384,6 +384,8 @@ namespace EM.Tests.Baml.WcfTests
                 out TimeEnd,
                 out TimeStart);
 
+            Assert.That(SystemError, Is.False, ErrorDescription);
+            Assert.That(awards, Is.Not.Null, "awards");
             Assert.That(awards.Select(a => a.AwardID), Does.Contain(NumericPortion(offeringPeriod.OfferingPeriodNumber)));
         }
 

@@ -65,8 +65,7 @@ namespace EM.Tests.UI.Settings.Utilities
             security.SecurityName = GetNextName();
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             foreach (var d in plan.FairMarketValueDefinitions)
             {
                 d.PriceDay = PriceDay.TransactionDay;

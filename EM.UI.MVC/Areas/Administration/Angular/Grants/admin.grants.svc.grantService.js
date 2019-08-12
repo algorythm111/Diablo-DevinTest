@@ -27,7 +27,7 @@
 
         //setting fixed options
         vm.awardOptions.grantTypes = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "CRSU", "PSS", "PSU", "CPSU", "PNQ"];
-        vm.awardOptions.grantActionSetup = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required", "Acceptance Enforced"];
+        vm.awardOptions.grantActionSetup = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required"];
         vm.awardOptions.specialInstructions = ["None", "Bypass", "No Reporting", "Special Process"];
         vm.awardOptions.performanceTreatmentTypes = ["Market", "Performance"];
         vm.awardOptions.cancellationReasons = ["Termination", "Performance", "Expiration", "Modification"];
@@ -671,6 +671,11 @@
             vm.isOption = isOption;
             vm.isPerformanceOption = isPerformanceOption;
         }
+
+        vm.validateIso422d = function(grantId) {
+            var isValidPromise = grantGateway.validateIso422d(grantId);
+            return isValidPromise;
+        };
 
         // create new stock options
         vm.createISO = function (newGrantDTO, isValidateOnly, isCancelReplace, alsoValidateIRC422) {

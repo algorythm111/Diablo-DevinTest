@@ -258,8 +258,7 @@ namespace EM.Tests.UI.Portal
             company.ParticipantPortalConfiguration.OtherSettings.EnableExerciseVisibility = true;
             ApiClient.UpdateCompany(company).CheckSuccess();
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             foreach (var paymentMethod in allPaymentMethods)
                 plan.AddAllowedTaxPaymentMethod(planSettingsAwardType, paymentMethod);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);

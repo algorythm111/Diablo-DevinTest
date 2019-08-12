@@ -472,6 +472,26 @@ namespace EM.Services.Controllers
             return ProcessResponse(masterResult);
         }
 
+        [HttpGet]
+        [Route("options/iso/{id}/validateIso422d")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        public HttpResponseMessage ValidateISO422d(int id)
+        {
+            try
+            {
+                var isValid = _validationRepository.Validate422dISO(id);
+                var returnObj = new PrimitiveDTO { Value = isValid };
+                var response = Request.CreateResponse(returnObj);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while validating ISO IRC 422(d)" + id, ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while validating ISO IRC 422(d)");
+            }
+            
+        }
+
 
         /// <summary>
         /// This api call will fetch the correct grant price for each iso dtos passed depending on grant date, planid and equityholder id

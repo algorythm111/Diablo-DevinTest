@@ -139,7 +139,6 @@ namespace EM.Entities.Helpers
             if (code == 1) return GrantActionSetup.Acknowledgement;
             if (code == 2) return GrantActionSetup.AcceptanceRequested;
             if (code == 3) return GrantActionSetup.AcceptanceRequired;
-            if (code == 4) return GrantActionSetup.AcceptanceEnforced;
             throw new ArgumentException("Cannot translate " + code + " to a GrantActionSetup enum");
         }
 
@@ -149,7 +148,6 @@ namespace EM.Entities.Helpers
             if (code == GrantActionSetup.Acknowledgement) return 1;
             if (code == GrantActionSetup.AcceptanceRequested) return 2;
             if (code == GrantActionSetup.AcceptanceRequired) return 3;
-            if (code == GrantActionSetup.AcceptanceEnforced) return 4;
             throw new ArgumentException("Unsupported value for " + code);
         }
 
