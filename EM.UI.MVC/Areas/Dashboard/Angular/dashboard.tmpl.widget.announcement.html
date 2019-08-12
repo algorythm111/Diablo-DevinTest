@@ -8,8 +8,8 @@
         <div class="card-body widget-card">
             <div class="row">
                 <div class="col-sm-3">
-                    <img id="dashboardAnnouncementsImg" src="../Content/Certent/vector_409_11_64.png" />
-                    <img id="dashboardAnnouncementsImg-baml" src="../Content/assets/baml/core_icon.png" />
+                    <img id="dashboardAnnouncementsImg" ng-src="{{vm.widgetImageAnn}}" />
+                    <img id="dashboardAnnouncementsImg-baml" ng-src="{{vm.widgetImageAnn}}" />
                 </div>
                 <div class="col-sm-9">
                     <div ng-repeat="item in vm.messages">
