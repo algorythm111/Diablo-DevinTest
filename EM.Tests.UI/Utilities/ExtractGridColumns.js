@@ -1,7 +1,7 @@
 ﻿$('.ui-grid-contents-wrapper').each((i, grid) => {
     var columns = $(grid).scope().uiGrid.columnDefs;
     var columnClassDefinition = "public static class Column\n{\n";
-    var rowClassDefinition = "public class Row\n{\n";
+    var rowClassDefinition = "public class Row : UiGrid.UiGridRow\n{\n";
     columns.forEach(c => {
         var name = pascalCase(c.displayName.replace(/%/g, 'Percent').replace(/\(.*\)/g, ''));
         var type = c.type == 'number' ? 'decimal?' : c.type == 'date' ? 'DateTime?' : 'string';
@@ -11,6 +11,9 @@
     }
     )
     columnClassDefinition += "}\n";
+    rowClassDefinition += "\n";
+    rowClassDefinition += "    public Row(IEnumerable<string> headers, IWebElement element)\n";
+    rowClassDefinition += "        : base(headers, element) { }\n";
     rowClassDefinition += "}\n";
 
     console.log(columnClassDefinition);
