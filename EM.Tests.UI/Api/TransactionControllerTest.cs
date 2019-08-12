@@ -197,5 +197,55 @@ namespace EM.Tests.UI.Api
         {
             ApiClient.GetOrders();
         }
+
+        [Test]
+        public void Api_TransactionController_AddTaxItemToExercise()
+        {
+            var taxName = TestData.TaxItem.Federal;
+            var rate = StaticRandom.GetDecimal(1, 10, 2);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var nqso = AwardFactory.CreateNQSO(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.Cliff, DateTime.Today.AddYears(-1));
+            nqso.AwardNumber = GetNextName();
+            nqso = TestTemporaryEntities.CreateAndGetAward(nqso, true);
+
+            var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(nqso);
+            var transactionId = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedId();
+
+            ApiClient.AddTaxItemToExercise(transactionId, true, rate, taxName, "FED");
+
+            var exercise = ApiClient.GetExercise(transactionId);
+            Assert.That(exercise.TaxItems, Has.One.Items);
+            Assert.That(exercise.TaxItems.Single().TaxItemName, Is.EqualTo(taxName));
+            Assert.That(exercise.TaxItems.Single().Rate, Is.EqualTo(rate));
+        }
+
+        [Test]
+        public void Api_TransactionController_AddTaxItemToRsEvent()
+        {
+            var taxName = TestData.TaxItem.Federal;
+            var rate = StaticRandom.GetDecimal(1, 10, 2);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var rsu = AwardFactory.CreateRSU(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.Cliff);
+            rsu.AwardNumber = GetNextName();
+            rsu = TestTemporaryEntities.CreateAndGetAward(rsu, true);
+
+            var vestingProcessResult = ApiClient.ProcessRestrictedAwardEvent(TaxEventType.VestWithRelease, rsu.Id, rsu.AwardNumber, rsu.VestingStopDate.Value);
+            vestingProcessResult.CheckSuccess();
+
+            var rsEventId = ApiClient.GetRestrictedAwardEventsByAwardId(rsu.Id).Single().Id;
+
+            ApiClient.AddTaxItemToRsEvent(rsEventId, true, rate, taxName, "FED");
+
+            var rsEvent = ApiClient.GetRestrictedAwardEvent(rsEventId);
+            Assert.That(rsEvent.TaxItems, Has.One.Items);
+            Assert.That(rsEvent.TaxItems.Single().TaxItemName, Is.EqualTo(taxName));
+            Assert.That(rsEvent.TaxItems.Single().Rate, Is.EqualTo(rate));
+        }
     }
 }

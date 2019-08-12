@@ -1,5 +1,9 @@
-﻿namespace EM.DTO.Transactions
+﻿using System;
+using EM.DTO.Securities;
+
+namespace EM.DTO.Transactions
 {
+    [Obsolete("Use " + nameof(SeedCapitalIssuanceDto) + " instead")]
     public class SeedCapitalSecurityTransactionWithOptionsDTO : SeedCapitalSecurityTransactionDTO
     {
         public decimal? CashResidual { get; set; }

@@ -5,7 +5,9 @@ using System.Web.Http;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Services;
 using EM.Entities;
 using EM.Entities.Repositories;
 using EM.Entities.Repositories.Validation;
@@ -192,7 +194,10 @@ namespace EM.Services
             container.Register<IUserManagementRepository, UserManagementRepository>(Lifestyle.Scoped);
             container.Register<IESPPNotificationPreferenceRepository, ESPPNotificationPreferenceRepository>(Lifestyle.Scoped);
             container.Register<ICapControlsRepository, CapControlsRepository>(Lifestyle.Scoped);
+            container.Register<ISeedCapitalCalculatorService, SeedCapitalCalculatorService>(Lifestyle.Scoped);
             container.Register<ISeedCapitalRepository, SeedCapitalRepository>(Lifestyle.Scoped);
+            container.Register<ISeedCapitalPaymentsRepository, SeedCapitalPaymentsRepository>(Lifestyle.Scoped);
+            container.Register<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider, ServerPathProvider>(Lifestyle.Scoped);
@@ -204,7 +209,5 @@ namespace EM.Services
             container.Verify();
             return container;
         }
-
-
     }
 }

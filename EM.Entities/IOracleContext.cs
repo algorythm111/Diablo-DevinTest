@@ -428,9 +428,11 @@ namespace EM.Entities
         DbSet<EMS_SCHEMA_PROPERTY_MAST_NAME> EMS_SCHEMA_PROPERTY_MAST_NAME { get; set; }
         DbSet<EMS_SCHEMA_PROPERTY_MAST_VALUE> EMS_SCHEMA_PROPERTY_MAST_VALUE { get; set; }
 
-        DbSet<EmsSeedCapital> SeedCapital { get; set; }
-        IDbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
-        IDbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
+        // Seed Capital related DbSet properties
+        DbSet<EmsSeedCapital>                 SeedCapital               { get; set; }
+        DbSet<EMS_SEEDCAPITAL_CONVERSIONS>    SeedCapitalConversions    { get; set; }
+        DbSet<EmsVariableInterestRate>        VariableInterestRates     { get; set; }
+        DbSet<EMS_SEEDCAPITAL_PAYMENT>        SeedCapitalPayments       { get; set; }
         DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
 
         // brought over from IdentityDbContext

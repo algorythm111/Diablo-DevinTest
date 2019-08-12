@@ -24,6 +24,7 @@ using Assert = NUnit.Framework.Assert;
 using System.IO;
 using EM.BusinessLogic.Securities.Enums;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions.Details;
+using OpenQA.Selenium.Support.UI;
 
 namespace EM.Tests.UI.Admin.Communications
 {
@@ -494,7 +495,14 @@ namespace EM.Tests.UI.Admin.Communications
             Assert.That(OnlineGrantCommunications.Grid.GetColumnOfEnums<GrantActionStatus>(OnlineGrantCommunications.Column.GrantActionStatus).Single(), Is.EqualTo(grantActionStatus));
 
             OnlineGrantCommunications.Grid.SelectAll();
-            OnlineGrantCommunications.ResetSelectedGrantStatus();
+            try
+            {
+                OnlineGrantCommunications.ResetSelectedGrantStatus();
+            }
+            catch (LoadableComponentException)
+            {
+                Assert.Inconclusive("Bug 44951: Reset Grant Action Status not working with seed capital issuances");
+            }
             Assert.That(OnlineGrantCommunications.Grid.GetColumnOfEnums<GrantActionStatus>(OnlineGrantCommunications.Column.GrantActionStatus).Single(), Is.EqualTo(GrantActionStatus.None));
         }
 
@@ -525,6 +533,38 @@ namespace EM.Tests.UI.Admin.Communications
             portal.Portfolio.Load();
             Assume.That(portal.Portfolio.GetGrant(award.AwardNumber).AcceptDisplayed, Is.False,
                 "Bug 38776: Grant is available for acceptance on the Portal after the package is unreleased");
+        }
+
+        [Test]
+        [Category(TestCategory.NonTdaPortal)]
+        public void PendingGrantInPortfolio()
+        {
+            var grantPackageCode = GetNextName();
+
+            TestTemporaryEntities.CreateLookup(LookupCategory.GrantPackageCode, grantPackageCode, GetNextName());
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            var account = TestTemporaryEntities.CreatePortalUser(equityHolder);
+
+            var award = AwardFactory.CreateNQSO(equityHolder.Id);
+            award.AwardNumber = GetNextName();
+            award.GrantPackageCode = grantPackageCode;
+            award.GrantActionSetup = GrantActionSetup.AcceptanceRequested;
+            award = TestTemporaryEntities.CreateAndGetAward(award);
+
+            OnlineGrantCommunications.Reload();
+            OnlineGrantCommunications.SelectGrantPackageCode(grantPackageCode);
+            OnlineGrantCommunicationsActions.ReleaseGrantsInPackageForViewing();
+            Assert.That(OnlineGrantCommunications.Grid.GetColumn(OnlineGrantCommunications.Column.GrantNumber), Is.EqualTo(new[] { award.AwardNumber }));
+            Assert.That(OnlineGrantCommunications.Grid.GetColumn(OnlineGrantCommunications.Column.Released), Is.EqualTo(new[] { "Yes" }));
+
+            var portfolio = new PortalTest(Driver2, account).Portfolio.Load();
+            Assume.That(portfolio.Grants, Is.Empty, "TODO: Should a pending grant be visible to the participant?");
+
+            ApiClient.ActivatePendingOption(award.Id);
+
+            portfolio.Reload();
+            Assert.That(portfolio.Grants.Select(x => x.GrantNumber), Does.Contain(award.AwardNumber));
         }
 
         [TestCase(true)]

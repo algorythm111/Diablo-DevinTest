@@ -353,7 +353,6 @@
     <Compile Include="Functions\F_WRAP_TAX_TRANS_TYPE_CODE_Convention.cs" />
     <Compile Include="Helpers\ConnectorEnumTranslator.cs" />
     <Compile Include="Helpers\ReflectionHelper.cs" />
-    <Compile Include="Helpers\SeedCapitalEnumExtensions.cs" />
     <Compile Include="Helpers\DividendEnumTranslator.cs" />
     <Compile Include="Helpers\DividendsAccrualFrequencyTypeTranslator.cs" />
     <Compile Include="Helpers\DividendsPaidUponTypeEnumTranslator.cs" />
@@ -792,6 +791,7 @@
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\Infrastructure\ConversionCalculator.cs" />
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
+    <Compile Include="Repositories\SeedCapitalPaymentsRepository.cs" />
     <Compile Include="Repositories\SeedCapitalRepository.cs" />
     <Compile Include="Repositories\ESPPProviderRepository.cs" />
     <Compile Include="Repositories\ESPPNotificationPreferenceRepository.cs" />
@@ -827,6 +827,8 @@
     <Compile Include="Repositories\Rule701SummaryRepository.cs" />
     <Compile Include="Repositories\SchemaPropertiesRepository.cs" />
     <Compile Include="Repositories\SearchRepository.cs" />
+    <Compile Include="Repositories\SeedCapitalRepositoryBase.cs" />
+    <Compile Include="Repositories\SeedCapitalTransactionRepository.cs" />
     <Compile Include="Repositories\SessionInfoRepository.cs" />
     <Compile Include="Repositories\StockLedgerRepository.cs" />
     <Compile Include="Repositories\UserManagementRepository.cs" />
@@ -839,8 +841,10 @@
     <Compile Include="SchemaProperties\EMS_SCHEMA_PROPERTY_MAST_NAME.cs" />
     <Compile Include="SchemaProperties\EMS_SCHEMA_PROPERTY_MAST_VALUE.cs" />
     <Compile Include="Securities\Configurations\EMS_SEEDCAPITAL_CONVERSIONS_Configuration.cs" />
+    <Compile Include="Securities\Configurations\EMS_SEEDCAPITAL_PAYMENT_Configuration.cs" />
     <Compile Include="Securities\Configurations\EMS_SEEDCAPITAL_SECURITY_ISSUE_Configuration.cs" />
     <Compile Include="Securities\EMS_SEEDCAPITAL_CONVERSIONS.cs" />
+    <Compile Include="Securities\EMS_SEEDCAPITAL_PAYMENT.cs" />
     <Compile Include="Securities\EMS_SEEDCAPITAL_SECURITY_ISSUE.cs" />
     <Compile Include="Securities\Configurations\EmsSeedCapitalConfiguration.cs" />
     <Compile Include="Securities\Configurations\EmsVariableInterestRateConfiguration.cs" />

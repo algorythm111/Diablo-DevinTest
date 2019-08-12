@@ -576,7 +576,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             exerciseSubmission.Id = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedIds.Single();
 
             // Open the exercise detail page
-            var transactionPage = new TransactionDetails(Driver, SecuredPage, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail).Reload();
+            var transactionPage = new TransactionDetails(Driver, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage).Reload();
             Assert.That(transactionPage.GrantNumber, Is.EqualTo(award.AwardNumber));
 
             // Open the summary dialog
@@ -1080,7 +1080,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             transactionDetailsPage.AddTaxItem(manuallyAddedTaxItem, TaxItemType.Rate, 8);
             transactionDetailsPage.Actions.RecalculateAndSave();
 
-            var participantTaxPage = new ParticipantDetailsTax(Driver, equityHolder.Id.ToString(), SecuredPage).Load();
+            var participantTaxPage = new ParticipantDetailsTax(Driver, equityHolder.Id, SecuredPage).Load();
             var participantTaxItems = participantTaxPage.TaxWithholdings.Select(tw => tw.TaxItem).ToArray();
             Assert.That(participantTaxItems, Does.Contain(taxItem.Name));
             Assume.That(participantTaxItems, Does.Contain(manuallyAddedTaxItem), "Bug 36067: Manually added taxes don't appear in participant's tax withholdings");

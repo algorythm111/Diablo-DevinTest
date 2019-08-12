@@ -1,0 +1,29 @@
+﻿<div ng-form="esppGeneralForm">
+    <!-- card header -->
+    <div class="card-heading">
+        General Settings
+        <!--<div class="col-sm-3 pull-right text-right" >
+            <button type="button" class="input input-sm btn btn-primary" ng-click="ctrl.saveChanges()">
+                SAVE CHANGES
+            </button>
+        </div>-->
+    </div>
+
+    <div class="card-body">
+        <div ng-form="accountingSetupForm" role="form">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label" for="reportParametersOnCsv">REPORT PARAMETERS ON CSV</label>
+                        <select name="reportParametersOnsCsv" id="reportParametersOnCsv" class="input-sm form-control" element-modifier="inputValModifier"
+                                ng-model="ctrl.companySvc.company.reportParametersOnCsv"
+                                ng-options="key as value for (key, value) in ctrl.companySvc.options.reportParametersOnCsv"></select>
+                    </div>
+                </div>
+
+            </div>
+
+
+         </div>
+    </div>
+</div>

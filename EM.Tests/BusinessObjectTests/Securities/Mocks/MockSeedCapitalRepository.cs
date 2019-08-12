@@ -8,7 +8,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
-using EM.Entities.Helpers;
+using EM.BusinessLogic.Securities.Enums.Extensions;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Tests.Fixtures;
@@ -80,6 +80,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                     PreMoneyValuation = null,
                     PostMoneyValuation = null,
                     SecurityName = "Test 1",
+                    SecurityType = SecurityType.ConvertibleDebt,
                     SecurityTypeId = (int)SecurityType.ConvertibleDebt,
                     SeedCapitalStartingNumber = 5,
                     SequenceNumber = GetNextSequenceNumber(5),
@@ -104,6 +105,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                     PreMoneyValuation = null,
                     PostMoneyValuation = null,
                     SecurityName = "Test 2",
+                    SecurityType = SecurityType.ConvertibleDebt,
                     SecurityTypeId = (int)SecurityType.ConvertibleDebt,
                     SeedCapitalStartingNumber = 4,
                     SequenceNumber = GetNextSequenceNumber(6),
@@ -128,6 +130,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                     PreMoneyValuation = null,
                     PostMoneyValuation = null,
                     SecurityName = "Test 2",
+                    SecurityType = SecurityType.ConvertibleDebt,
                     SecurityTypeId = (int)SecurityType.ConvertibleDebt,
                     SeedCapitalStartingNumber = 50,
                     SequenceNumber = GetNextSequenceNumber(6),
@@ -152,6 +155,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                     PreMoneyValuation = null,
                     PostMoneyValuation = null,
                     SecurityName = "Test 3",
+                    SecurityType = SecurityType.ConvertibleDebt,
                     SecurityTypeId = (int)SecurityType.ConvertibleDebt,
                     SeedCapitalStartingNumber = 10,
                     SequenceNumber = GetNextSequenceNumber(5),
@@ -176,6 +180,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                     PreMoneyValuation = null,
                     PostMoneyValuation = null,
                     SecurityName = "Test 4",
+                    SecurityType = SecurityType.ConvertibleDebt,
                     SecurityTypeId = (int)SecurityType.ConvertibleDebt,
                     SeedCapitalStartingNumber = 20,
                     SequenceNumber = GetNextSequenceNumber(2),
@@ -200,6 +205,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                     PreMoneyValuation = null,
                     PostMoneyValuation = null,
                     SecurityName = "Test 5",
+                    SecurityType = SecurityType.ConvertibleDebt,
                     SecurityTypeId = (int)SecurityType.ConvertibleDebt,
                     SeedCapitalStartingNumber = 30,
                     SequenceNumber = GetNextSequenceNumber(6),
@@ -224,6 +230,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                     PreMoneyValuation = 1200000m,
                     PostMoneyValuation = 2000000m,
                     SecurityName = "Test 6",
+                    SecurityType = SecurityType.ConvertibleDebt,
                     SecurityTypeId = (int)SecurityType.ConvertibleDebt,
                     SeedCapitalStartingNumber = 40,
                     SequenceNumber = GetNextSequenceNumber(2),
@@ -248,6 +255,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                     PreMoneyValuation = null,
                     PostMoneyValuation = null,
                     SecurityName = "Test 7",
+                    SecurityType = SecurityType.ConvertibleDebt,
                     SecurityTypeId = (int)SecurityType.ConvertibleDebt,
                     SeedCapitalStartingNumber = 1,
                     SequenceNumber = GetNextSequenceNumber(1),

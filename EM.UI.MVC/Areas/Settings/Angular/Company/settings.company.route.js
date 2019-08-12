@@ -13,32 +13,43 @@
 
         $stateProvider
             .state('General',
-            {
-                url: '/General',
-                templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.general.html',
-                controller: 'settingsCompanyGeneral as ctrl',
-                onEnter: function () {
-                    currentContext.set('SETTINGS.COMPANY.GENERAL');
-                }
-            })
+                {
+                    url: '/General',
+                    templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.general.html',
+                    controller: 'settingsCompanyGeneral as ctrl',
+                    onEnter: function () {
+                        var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
+                        if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf("SETTINGS.COMPANY.GENERAL") >= 0) {
+                            currentContext.set('SETTINGS.COMPANY.GENERAL');
+                        } /// we have to do this for ESPP roles.                        
+                    }
+                })
             .state('BrokerList',
-            {
-                url: '/BrokerList',
-                templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.brokerlist.html',
-                controller: 'settingsCompanyBrokerListController as ctrl',
-                onEnter: function () {
-                    currentContext.set('SETTINGS.COMPANY.BROKER');
-                }
-            })
+                {
+                    url: '/BrokerList',
+                    templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.brokerlist.html',
+                    controller: 'settingsCompanyBrokerListController as ctrl',
+                    onEnter: function () {
+                        currentContext.set('SETTINGS.COMPANY.BROKER');
+                    }
+                })
             .state('ConfigureParticipantPortal',
-            {
-                url: '/ConfigureParticipantPortal',
-                templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.configpptportal.html',
-                controller: 'settingsCompanyConfigPPTPortalController as ctrl',
+                {
+                    url: '/ConfigureParticipantPortal',
+                    templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.configpptportal.html',
+                    controller: 'settingsCompanyConfigPPTPortalController as ctrl',
+                    onEnter: function () {
+                        currentContext.set('SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL');
+                    }
+                })
+            .state('ESPPGeneral', {
+                url: '/ESPPGeneral',
+                templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.esppGeneral.html',
+                controller: 'settingsCompanyGeneralesppGeneral as ctrl',
                 onEnter: function () {
-                    currentContext.set('SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL');
+                    currentContext.set('SETTINGS.COMPANY.ESPPGENERAL');
                 }
-            });
+            });        
     }
 
 })();

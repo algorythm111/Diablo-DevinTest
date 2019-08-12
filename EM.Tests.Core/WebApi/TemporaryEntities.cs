@@ -210,7 +210,7 @@ namespace EM.Tests.Core.WebApi
             return purchases;
         }
 
-        public int CreateEspPayrollData(ESPPEquityholderPayrollData model)
+        public int CreateEsppPayrollData(ESPPEquityholderPayrollData model)
         {
             var result = apiClient.CreateEspPayrollData(model);
             result.CheckSuccess();

@@ -134,7 +134,7 @@ namespace EM.Tests.UI.Admin.Participants
 
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, securityId, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
-            var planDetailsTermination = new PlanDetailsTermination(Driver, plan.Id.ToString(), SecuredPage);
+            var planDetailsTermination = new PlanDetailsTermination(Driver, plan.Id, SecuredPage);
 
             // Plan Provision Overrides Termination Voluntary Term Action Accelerate Months 6. Involuntary 4 months. For Cause 5 days 
             var cfg = planDetailsTermination.Load().GetConfig(AwardType.NQSO);
