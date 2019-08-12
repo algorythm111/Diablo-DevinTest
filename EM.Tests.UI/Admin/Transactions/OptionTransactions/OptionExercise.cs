@@ -1050,6 +1050,39 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
                 Assert.That(exercisePage.GrantPriceMethodAsEnum, Is.EqualTo(paymentMethod));
         }
 
+        [TestCase(44873, AwardType.NQSO, ExerciseStatus.Transacted, AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount)]
+        [TestCase(44874, AwardType.ISO, ExerciseStatus.Transacted, AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount)]
+        [TestCase(44875, AwardType.NQSO, ExerciseStatus.Transacted, AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck)]
+        [TestCase(44876, AwardType.ISO, ExerciseStatus.Transacted, AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck)]
+        [TestCase(44877, AwardType.NQSO, ExerciseStatus.Transacted, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.WithholdToCover)]
+        [TestCase(44878, AwardType.ISO, ExerciseStatus.Transacted, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.WithholdToCover)]
+        [TestCase(0, AwardType.NQSO, ExerciseStatus.Transacted, AwardPaymentMethod.SellToCover, TaxPaymentMethod.SellToCover)]
+        [Priority(2)]
+        public void NewOptionExerciseStatusShouldNotDependOnPaymentMethod(int tc, AwardType awardType, ExerciseStatus status, AwardPaymentMethod awardPaymentMethod, TaxPaymentMethod taxPaymentMethod)
+        {
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.AddAllAllowedPaymentAndShareElectionMethods();
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create an award
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneMonth, null, DateTime.Today.AddYears(-1));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Process an exercise
+            var exercisePage = NewOptionExercisePage.Reload().Process(equityHolder.EquityHolderCode, award.AwardNumber, paymentMethod: awardPaymentMethod, taxPaymentMethod: taxPaymentMethod, exerciseMode: status);
+
+            // Check the status and payment methods
+            Assert.That(exercisePage.ExerciseStatusAsEnum, Is.EqualTo(status));
+            Assert.That(exercisePage.TaxPaymentMethodAsEnum, Is.EqualTo(taxPaymentMethod));
+            Assert.That(exercisePage.GrantPriceMethodAsEnum, Is.EqualTo(awardPaymentMethod));
+        }
+
         [Test]
         public void ManuallyAddedTaxesInParticipantTaxWithholding()
         {
