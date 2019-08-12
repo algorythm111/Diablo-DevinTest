@@ -41,7 +41,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         #endregion
 
         readonly ILoadableComponent parentPage;
-        readonly string id;
+        readonly int? id;
 
         readonly string fragment;
 
@@ -52,7 +52,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         {
         }
 
-        public WarrantDetails(IWebDriver driver, ILoadableComponent parentPage, string id)
+        public WarrantDetails(IWebDriver driver, int? id, ILoadableComponent parentPage)
             : base(driver, TimeSpan.FromSeconds(30))
         {
             this.parentPage = parentPage;
@@ -62,12 +62,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 
             Actions = new WarrantDetailsActions(driver);
         }
-
-        public WarrantDetails(IWebDriver driver, ILoadableComponent parentPage, int id)
-            : this(driver, parentPage, id.ToString())
-        {
-        }
-
 
         protected override bool EvaluateLoadedStatus()
         {
@@ -83,7 +77,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
                 return false;
             }
 
-            if (id != null && !IdAsString.Equals(id))
+            if (id != null && IdAsString != id.ToString())
             {
                 UnableToLoadMessage = "[WarrantDetails] Invalid UrlId";
                 return false;

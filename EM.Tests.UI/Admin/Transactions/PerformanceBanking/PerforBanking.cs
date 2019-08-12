@@ -21,9 +21,11 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using EM.BusinessLogic.Enums;
 using EM.Tests.Core;
 using EM.Tests.Core.Extensions;
 using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Transactions
@@ -1091,7 +1093,7 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.Multiple(() =>
             {
                 Assert.That(eventShares, Is.EqualTo(new[] { expectedTotalSharesIssued }), "Award Shares Taxed");
-                Assert.That(securityShares, Is.EqualTo(new[] { expectedTotalSharesIssued }), "Shares Issued");
+                Assert.That(securityShares.Sum(), Is.EqualTo(expectedTotalSharesIssued), "Shares Issued");
             });
 
             // Open the detail page for the taxable event and verify the number of shares
@@ -1131,6 +1133,330 @@ namespace EM.Tests.UI.Admin.Transactions
                     }
                 }
             });
+        }
+
+        [TestCase(AwardType.PSSB, 100, 100, 75, 125)]
+        [TestCase(AwardType.PSSB, 75, 140, 100, 100)]
+        [TestCase(AwardType.PSSB, 75, 80, 85, 90)]
+        [TestCase(AwardType.PSSB, 90, 130, 85, 90)]
+        [TestCase(AwardType.PSSB, 95, 85, 90, 90)]
+        [TestCase(AwardType.PSSB, 140, 120, 130, 150)]
+        [TestCase(AwardType.PSSB, 90)]
+        [TestCase(AwardType.PSSB, 120)]
+        public void MultiCyclePerformanceBankingSecurityTransactions(AwardType awardType, params int[] performanceFactors)
+        {
+            var awardDate = new DateTime(2016, 2, 10);
+            var numSegments = performanceFactors.Length;
+            var sharesPerSegment = 1000;
+            var expectedSharesEarned = performanceFactors.Select(f => sharesPerSegment * f / 100m).ToArray();
+            var expectedTotalSharesIssued = expectedSharesEarned.Sum();
+            var expectedPurchases = performanceFactors.Where(pf => pf < 100)
+                .Select(pf => sharesPerSegment * (100 - pf) / 100m).ToArray();
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a performance cycle
+            var performanceCycle =
+                PerformanceCycleFactory.CreatePerformanceCycleSingleMetricMultipleSegments(plan.Id, plan.PlanName,
+                    1, "Quarter(s)", numSegments, GetNextName());
+            performanceCycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(performanceCycle);
+            var metricName = performanceCycle.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricName;
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = (IPerformanceRestrictedAward)AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, performanceCycle.Id, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesPerSegment * numSegments;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var cycleEndDates = award.PerformanceCycleSegments.Select(pcs => pcs.CycleEndDate).ToArray();
+
+            // Process banking and vesting
+            for (int cycleIndex = 0; cycleIndex < numSegments; ++cycleIndex)
+            {
+                ProcessPerformanceEvents.Reload();
+                ProcessPerformanceEvents.SelectEventType(PerformanceEventType.PerformanceBanking);
+                ProcessPerformanceEvents.ClearCycleDateRange();
+                ProcessPerformanceEvents.EnterPerformanceFactor(performanceFactors[cycleIndex]);
+                ProcessPerformanceEvents.ViewRecords();
+                ProcessPerformanceEvents.FilterByGrantNumber(award.AwardNumber);
+                ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEvents.Column.MetricName, metricName);
+                var numSelected = ProcessPerformanceEvents.Grid.SelectAllWhere(row => DiabloHelper.ParseDate(row[ProcessPerformanceEvents.Column.EndDate]) == cycleEndDates[cycleIndex]);
+                Assert.That(numSelected, Is.EqualTo(1));
+                ProcessPerformanceEvents.Actions.ProcessSelectedAndConfirm();
+            }
+            ProcessPerformanceEvents.Reload().VestWithReleaseBanking(award.AwardNumber);
+
+            // Open Transactions tab in the award details and verify the number of shares issued
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
+            var taxableEventRows = awardTransactionsPage.TaxableEventsGrid.GetData().AsEnumerable();
+            var eventShares = taxableEventRows.Where(r => r.EnumField<TaxEventType>("Event Type") == TaxEventType.VestWithRelease || r.EnumField<TaxEventType>("Event Type") == TaxEventType.CPSUPayoutWithRelease)
+                .Select(r => r.DecimalField("Award Shares Taxed")).ToArray();
+            var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
+            var activeSharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+            var purchases = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.Purchase)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(eventShares, Is.EqualTo(new[] { expectedTotalSharesIssued }), "Award Shares Taxed");
+                Assert.That(activeSharesIssued.Sum(), Is.EqualTo(expectedTotalSharesIssued), "Shares Issued");
+                Assert.That(purchases, Is.EqualTo(expectedPurchases), "Award Shares Taxed");
+            });
+        }
+
+        [Test]
+        [Priority(2)]
+        public void PerformanceBankingAtZeroPercent_TC45320()
+        {
+            var awardDate = new DateTime(2016, 2, 10);
+            var sharesPerTranche = 125;
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a performance cycle
+            var performanceCycle =
+                PerformanceCycleFactory.CreatePerformanceCycleSingleMetricMultipleSegments(plan.Id, plan.PlanName,
+                    1, "Quarter(s)", 4, GetNextName());
+            performanceCycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(performanceCycle);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = (IPerformanceRestrictedAward)AwardFactory.CreateAward(AwardType.PSSB, equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, performanceCycle.Id, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesPerTranche * 4;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var cycleEndDates = award.PerformanceCycleSegments.Select(pcs => pcs.CycleEndDate).ToArray();
+
+            // Process a banking event at 0%
+            ProcessPerformanceEvents.Reload();
+            ProcessPerformanceEvents.SelectEventType(PerformanceEventType.PerformanceBanking);
+            ProcessPerformanceEvents.ClearCycleDateRange();
+            ProcessPerformanceEvents.EnterPerformanceFactor(0);
+            ProcessPerformanceEvents.ViewRecords();
+            ProcessPerformanceEvents.FilterByGrantNumber(award.AwardNumber);
+            ProcessPerformanceEvents.Grid.FilterBy(ProcessPerformanceEvents.Column.MetricName, performanceCycle.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricName);
+            var numSelected = ProcessPerformanceEvents.Grid.SelectAllWhere(row => DiabloHelper.ParseDate(row[ProcessPerformanceEvents.Column.EndDate]) == cycleEndDates[0]);
+            Assert.That(numSelected, Is.EqualTo(1));
+            ProcessPerformanceEvents.Actions.ProcessSelectedAndConfirm();
+
+            // Open Transactions tab in the award details
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.PSSB, award.Id, SecuredPage).Load();
+            var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
+
+            // Check the security transaction grid
+            Assert.That(securityTransactionRows, Has.Exactly(3).Items);
+            Assert.That(securityTransactionRows, Has.One.Matches<DataRow>(r =>
+                    r.EnumField<IssueStatus>("Status") == IssueStatus.Repurchased &&
+                    r.EnumField<IssueType>("Type") == IssueType.RestrictedStock &&
+                    r.DecimalField("Shares Issued") == sharesPerTranche * 4),
+                "The initial security issuance must be repurchased");
+            Assert.That(securityTransactionRows, Has.One.Matches<DataRow>(r =>
+                    r.EnumField<IssueStatus>("Status") == IssueStatus.Active &&
+                    r.EnumField<IssueType>("Type") == IssueType.Purchase &&
+                    r.DecimalField("Shares Issued") == sharesPerTranche),
+                "There must be a purchase of the shares from the first tranche");
+            Assert.That(securityTransactionRows, Has.One.Matches<DataRow>(r =>
+                    r.EnumField<IssueStatus>("Status") == IssueStatus.Active &&
+                    r.EnumField<IssueType>("Type") == IssueType.RestrictedStock &&
+                    r.DecimalField("Shares Issued") == sharesPerTranche * 3),
+                "There must be an active security transaction for the remaining shares");
+
+            // Delete the banking event
+            BankingCycleEvents.Load();
+            BankingCycleEvents.Grid.FilterReset(BankingCycleEvents.Column.GrantNumber, award.AwardNumber);
+            Assert.That(BankingCycleEvents.Grid.Count, Is.EqualTo(1));
+            Assert.That(BankingCycleEvents.Grid.IsRowSelectable(0), Is.True);
+            BankingCycleEvents.Grid.SelectRow(0);
+            BankingCycleEvents.Actions.DeleteSelectedAndConfirm();
+
+            // Go back to the Transactions tab
+            awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.PSSB, award.Id, SecuredPage).Load();
+            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
+
+            // Check the security transaction grid again
+            Assert.That(securityTransactionRows, Has.Exactly(1).Items);
+            Assert.That(securityTransactionRows, Has.One.Matches<DataRow>(r =>
+                    r.EnumField<IssueStatus>("Status") == IssueStatus.Active &&
+                    r.EnumField<IssueType>("Type") == IssueType.RestrictedStock &&
+                    r.DecimalField("Shares Issued") == sharesPerTranche * 4),
+                "The initial security issuance must be active");
+        }
+
+        [TestCase(91, 85, 70, 95)]
+        [TestCase(120, 85, 70, 111)]
+        [TestCase(120, 125, 130, 80)]
+        public void PerformanceBankingDeletion(params int[] performanceFactors)
+        {
+            var awardDate = new DateTime(2016, 2, 10);
+            var numSegments = performanceFactors.Length;
+            var sharesPerSegment = 300;
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a performance cycle
+            var performanceCycle =
+                PerformanceCycleFactory.CreatePerformanceCycleSingleMetricMultipleSegments(plan.Id, plan.PlanName,
+                    1, "Quarter(s)", numSegments, GetNextName());
+            performanceCycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(performanceCycle);
+            var metricName = performanceCycle.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricName;
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreatePSSB(equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, performanceCycle.Id, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesPerSegment * numSegments;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Process all banking events
+            for (int cycleIndex = 0; cycleIndex < numSegments; ++cycleIndex)
+                ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, new[] { metricName }, performanceFactors[cycleIndex]);
+
+            // Delete the banking events one by one and check the remaining security transactions after each deletion
+            for (var eventIndexToDelete = 3; eventIndexToDelete >= 0; --eventIndexToDelete)
+            {
+                BankingCycleEvents.Load();
+                BankingCycleEvents.Grid.FilterReset(BankingCycleEvents.Column.GrantNumber, award.AwardNumber);
+                Assert.That(BankingCycleEvents.Grid.Count, Is.EqualTo(eventIndexToDelete + 1));
+                Assert.That(BankingCycleEvents.Grid.IsRowSelectable(eventIndexToDelete), Is.True);
+                BankingCycleEvents.Grid.SelectRow(eventIndexToDelete);
+                BankingCycleEvents.Actions.DeleteSelectedAndConfirm();
+
+                var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.PSSB, award.Id, SecuredPage).Load();
+                var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
+                var activeSharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
+                    .Select(r => r.DecimalField("Shares Issued")).ToArray();
+                var purchases = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.Purchase)
+                    .Select(r => r.DecimalField("Shares Issued")).ToArray();
+
+                var remainingPerformanceFactors = performanceFactors.Take(eventIndexToDelete).ToArray();
+                var expectedPurchases = remainingPerformanceFactors.Where(pf => pf < 100).Select(pf => sharesPerSegment * (100 - pf) / 100m).ToArray();
+                Assert.That(purchases, Is.EqualTo(expectedPurchases));
+                Assert.That(activeSharesIssued.Sum(), Is.EqualTo(sharesPerSegment * numSegments - expectedPurchases.Sum()));
+            }
+        }
+
+        [TestCase(91, 85, 70, 95)]
+        [TestCase(90, 115, 120, 70)]
+        [TestCase(120, 125, 130, 80)]
+        [TestCase(115)]
+        [TestCase(85)]
+        public void PssbVestWithReleaseWithholdToCover(params int[] performanceFactors)
+        {
+            var awardDate = new DateTime(2016, 2, 10);
+            var numSegments = performanceFactors.Length;
+            var sharesPerSegment = 500;
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a performance cycle
+            var performanceCycle =
+                PerformanceCycleFactory.CreatePerformanceCycleSingleMetricMultipleSegments(plan.Id, plan.PlanName,
+                    1, "Quarter(s)", numSegments, GetNextName());
+            performanceCycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(performanceCycle);
+
+            // Create a tax item
+            var taxItem = TaxItemFactory.CreateTaxItem(TestData.Country.UnitedStates, TestData.State.Utah);
+            taxItem.Name = GetNextName();
+            taxItem.AddRate(DateTime.Today.AddYears(-10), 5);
+            taxItem.Id = TestTemporaryEntities.CreateTaxItemForTransactionType(taxItem, "FullRSTax");
+
+            // Create a participant the tax item applies to
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.WithAddress(AddressType.Residential, taxItem.Country, taxItem.StateOrProvince);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreatePSSB(equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneYear, performanceCycle.Id, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesPerSegment * numSegments;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Set tax election for Vest with Release to Withhold to Cover
+            award.SetAwardProcessingDefault(TransactionType.FullRSTax, ElectionMethod.WithholdToCover, AwardPaymentMethod.WithholdToCover, ShareElectionMethod.HoldRemaining);
+            ApiClient.UpdateAward(award);
+
+            // Process all banking events
+            for (int cycleIndex = 0; cycleIndex < numSegments; ++cycleIndex)
+                ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, performanceFactors[cycleIndex]);
+
+            // Open award details and look at the number of shares issued
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.PSSB, award.Id, SecuredPage).Load();
+            var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
+            var activeSharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+            var purchases = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.Purchase)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+
+            // At this point, the banking cancellations should be repurchased, but not the WTC cancellation.
+            // Also, the incremental shares shouldn't be issued yet. See the Bug 34968.
+            var expectedPurchasesAfterBanking = performanceFactors.Where(pf => pf < 100).Select(pf => sharesPerSegment * (100 - pf) / 100m).ToArray();
+            Assert.That(purchases, Is.EqualTo(expectedPurchasesAfterBanking));
+            Assert.That(activeSharesIssued.Sum(), Is.EqualTo(sharesPerSegment * numSegments - expectedPurchasesAfterBanking.Sum()));
+
+            // All the banking cancellations should be in the cancellation list
+            var awardCancellationsPage = new GrantDetailsCancellations(Driver, AwardType.PSSB, award.Id, SecuredPage).Load();
+            Assert.That(awardCancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(expectedPurchasesAfterBanking));
+
+            // Process Vest with Release
+            ProcessPerformanceEvents.Load().VestWithReleaseBanking(award.AwardNumber);
+
+            // Find the number of shares withheld
+            EquityTransactionsList.Load();
+            var transactionDetails = EquityTransactionsList.OpenTransaction(award.AwardNumber);
+            var sharesWithheld = transactionDetails.SharesWithheldAsDecimal;
+            Assert.That(sharesWithheld, Is.Positive);
+
+            // Open award details and look at the number of shares issued again
+            awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.PSSB, award.Id, SecuredPage).Load();
+            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
+            activeSharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+            purchases = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.Purchase)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+
+            // Now the WTC shares should be repurchased and incremental shared issued
+            var expectedPurchasesAfterVesting = expectedPurchasesAfterBanking.Concat(new[] { sharesWithheld });
+            var expectedIncrementalShares = performanceFactors.Where(pf => pf > 100).Select(pf => sharesPerSegment * (pf - 100) / 100m).Sum();
+            var expectedTotalSharesIssued = sharesPerSegment * numSegments - expectedPurchasesAfterVesting.Sum() + expectedIncrementalShares;
+            Assert.That(purchases, Is.EqualTo(expectedPurchasesAfterVesting));
+            Assert.That(activeSharesIssued.Sum(), Is.EqualTo(expectedTotalSharesIssued));
+
+            // Delete the Vest with Release event
+            awardTransactionsPage.TaxableEventsGrid.SelectAll();
+            awardTransactionsPage.DeleteTaxableEventsAndConfirm();
+
+            // Security transactions should go back to the state before the vesting event
+            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
+            activeSharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+            purchases = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.Purchase)
+                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+            Assert.That(purchases, Is.EqualTo(expectedPurchasesAfterBanking));
+            Assert.That(activeSharesIssued.Sum(), Is.EqualTo(sharesPerSegment * numSegments - expectedPurchasesAfterBanking.Sum()));
+
+            // All the banking cancellations should still be in the cancellation list
+            awardCancellationsPage = new GrantDetailsCancellations(Driver, AwardType.PSSB, award.Id, SecuredPage).Load();
+            Assert.That(awardCancellationsPage.Items.Select(x => x.SharesCancelled), Is.EqualTo(expectedPurchasesAfterBanking));
         }
 
         [TestCase(AwardType.PSSM)]

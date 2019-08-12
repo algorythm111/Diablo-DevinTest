@@ -180,9 +180,9 @@ namespace EM.Tests.UI.Espp
 
             var enrollmentsPage = new OfferingPeriodsDetailsEnrollment(Driver, offeringPeriod1.Id, SecuredPage).Load();
             var newEnrollmentDialog = enrollmentsPage.Actions.NewEnrollment();
-            newEnrollmentDialog.SelectEnrollmentPeriod(enrollmentPeriods1[1].Id);
+            newEnrollmentDialog.SelectEnrollmentPeriodById(enrollmentPeriods1[1].Id);
             newEnrollmentDialog.EnterParticipant(equityHolder.EquityHolderCode);
-            newEnrollmentDialog.EnterEnrollmentDate(DateTime.Today);
+            //newEnrollmentDialog.EnterEnrollmentDate(DateTime.Today);
             newEnrollmentDialog.EnterElectionDate(DateTime.Today);
             newEnrollmentDialog.SelectAmountType(contributionMethod);
             newEnrollmentDialog.EnterAmount(amount);

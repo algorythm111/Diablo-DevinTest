@@ -143,7 +143,7 @@ namespace EM.Tests.UI.Admin.Transactions
             details.AddTaxItem(taxItemName2, TaxItemType.Rate, taxRate2);
             details.Actions.SaveAndExit();
 
-            details = new TransactionDetails(Driver, SecuredPage, transactionId, TransactionDetails.TransactionDetailsType.RSEvent);
+            details = new TransactionDetails(Driver, transactionId, TransactionDetails.TransactionDetailsType.RSEvent, SecuredPage);
             details.Load();
             Assert.That(details.TaxItems.Any(x => x.Item == taxItemName1 && x.RateAmountAsDecimal == taxRate1));
             Assert.That(details.TaxItems.Any(x => x.Item == taxItemName2 && x.RateAmountAsDecimal == taxRate2));

@@ -13,9 +13,11 @@ namespace EM.Tests.UI.Api
 {
     [Category(TestCategory.Smoke)]
     [Category(TestCategory.BamlAndNonBaml)]
-    public class PlanControllerTest : BaseDiabloTest
+    public class PlanControllerTest : BaseEmTest
     {
         private int securityId;
+
+        public PlanControllerTest() : base(EnvironmentManager.Instance.CompanyId) { }
 
         [OneTimeSetUp]
         public void OneTimeSetUp()

@@ -57,7 +57,7 @@ namespace EM.Tests.UI.Admin.Participants
             foreach (var eq in EquityHolders)
             {
                 profiles.Add(new ParticipantDetailsProfile(Driver, eq.Id, SecuredPage));
-                employments.Add(new ParticipantDetailsEmpl(Driver, eq.Id.ToString(), SecuredPage));
+                employments.Add(new ParticipantDetailsEmpl(Driver, eq.Id, SecuredPage));
                 participantCodes.Add(eq.EquityHolderCode);
             }
         }

@@ -39,14 +39,6 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
     public class TemporaryCompanyMisc : BaseDiabloTempCompanyTest
     {
         private Security security;
-        private VestingTemplate vestingTemplateOneMonth;
-
-        [OneTimeSetUp]
-        public void OneTimeSetUp()
-        {
-            vestingTemplateOneMonth = VestingTemplateFactory.CreateOneMonth("One Month");
-            vestingTemplateOneMonth.Id = FixtureTemporaryEntities.CreateVestingTemplate(vestingTemplateOneMonth);
-        }
 
         [SetUp]
         public void SetUp()
@@ -68,7 +60,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create a grant
-            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, vestingTemplateOneMonth.Id, DateTime.Today.AddYears(-1));
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateOneMonth.Id, DateTime.Today.AddYears(-1));
             award.AwardNumber = GetNextName();
             award = ApiClient.CreateAndGetAward(award, true);
 
@@ -270,7 +262,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             Assert.That(additionalTax, Is.GreaterThan(0));
 
             // Check the tax amount in participant details
-            var participantDetailsTax = new ParticipantDetailsTax(Driver, equityHolder.Id.ToString(), SecuredPage).Reload();
+            var participantDetailsTax = new ParticipantDetailsTax(Driver, equityHolder.Id, SecuredPage).Reload();
             var withheldTax = participantDetailsTax.TaxWithholdings.Where(x => x.TaxItem == taxItem.Name);
             Assert.That(withheldTax, Has.Exactly(1).Items);
             if (withheldTax.Single().YtdAmountAsDecimal == totalTaxesDue - additionalTax)
@@ -342,7 +334,6 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             foreach (var deConfiguration in plan.DividendEquivalentConfigurations)
                 deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
-
 
             // Change the DEU precision setting
             CompanyGeneral.Load();
@@ -626,7 +617,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             // Open the preview page and check the values measured in shares
             var dividendPreviewPage = new NewDividendActions(Driver).PreviewDividendDeuCreation();
 
-            // TODO: Should underlying shares be rounded according to the plan precicion or the DE precision?
+            // TODO: Should underlying shares be rounded according to the plan precision or the DE precision?
 
             ////Assert.That(dividendPreviewPage.TotalSharesUnitsHeldAsDecimal, Is.EqualTo(sharesGranted).Within(0.001));
             Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1));
@@ -681,7 +672,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var deVestingScheduleModal = awardTransactionsPage.OpenDividendEquivalentVestingSchedule(0);
             if (payment == DividendEquivalentType.Stock)
             {
-                Assert.That(deVestingScheduleModal.Segments.Select(s => s.SharesAsDecimal),
+                Assume.That(deVestingScheduleModal.Segments.Select(s => s.SharesAsDecimal),
                     Is.All.Matches<decimal>(x => x == Math.Floor(x)),
                     "DE share values should be integers / Bug 44519: Issues with multi-tranche fractional DEU distribution");
             }
@@ -725,6 +716,9 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             plan.SharePrecision = 8;
             plan.AddAllAllowedPaymentAndShareElectionMethods();
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Need to re-login for userProfileLocal to update
+            LoginPage.Load();
 
             // Create a participant
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -803,6 +797,54 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             Assert.That(companyEntity.LASTMODDATETIME, Is.EqualTo(Db.SysDate()).Within(TimeSpan.FromMinutes(1)));
             Assert.That(companyEntity.LASTMODUSERID, Is.EqualTo(UserId));
             Assert.That(companyExtendedEntity.PPT_ENBL_EXER, Is.EqualTo(newEnableExerciseVisibility ? "Y" : "N"));
+        }
+
+        [Test]
+        public void DontAllowToSaveDividendEquivalentVestingSegmentsWithExcessivePrecision_TC45081()
+        {
+            var awardType = AwardType.RSU;
+
+            // Set the DEU precision to 3
+            CompanyGeneral.Load();
+            CompanyGeneral.EnterDeuPrecision(3);
+            CompanyActions.SaveAndExit();
+
+            // Create a plan with DEUs enabled
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, FixtureEntityBin.Security.Id);
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(FixtureEntityBin.EquityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateFourYear25.Id, DateTime.Today.AddMonths(-6));
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = 2000;
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Create a DEU
+            var deu = DividendFactory.CreateDeu(award, GetNextName(), DividendEquivalentType.Stock);
+            deu.Transactions = ApiClient.GetDividendEquivalentPreview(deu);
+            TestTemporaryEntities.CreateDividendEquivalent(deu);
+
+            // Open transactions tab in the award detail
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
+
+            // Click on a row in the dividend equivalent grid and wait for the dialog to appear
+            var modal = awardTransactionsPage.OpenDividendEquivalentVestingSchedule(0);
+            var deuShares = modal.Segments.Select(s => s.SharesAsDecimal).ToList();
+
+            // Enter a number of shares with 4 digits after the decimal point and try to save
+            modal.Segments[1].EnterShares(1.1234m);
+            modal.Segments[2].EnterShares(modal.Total - modal.Segments[0].SharesAsDecimal - modal.Segments[1].SharesAsDecimal - modal.Segments[3].SharesAsDecimal);
+            var alert = modal.SaveExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo("The shares field with seg#2 has the wrong precision. The maximum precision allowed here is 3."));
+            alert.Close();
+
+            // Enter a number of shares with 3 digits after the decimal point and save
+            modal.Segments[1].EnterShares(1.123m);
+            modal.Segments[2].EnterShares(modal.Total - modal.Segments[0].SharesAsDecimal - modal.Segments[1].SharesAsDecimal - modal.Segments[3].SharesAsDecimal);
+            modal.Save();
         }
     }
 }

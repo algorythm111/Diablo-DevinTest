@@ -48,6 +48,10 @@
             return me.gateway.getBatchReportsPromise();
         };
 
+        me.getImagePromise = function (imageType) {
+            return me.gateway.getImagePromise(imageType);
+        };
+
     }
 
 })();

@@ -7,6 +7,9 @@ using System;
 using EM.Tests.Core;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions;
+using EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs;
+using EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs;
 using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Roles
@@ -88,7 +91,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleSoaParticipantROParticipantDetailsActionsMenu()
         {
-            FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
+            new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
             ParticipantDetailsActions.Load();
 
             Assume.That(ParticipantDetailsActions.SaveDisplayed, Is.False,
@@ -122,7 +125,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleSoaParticipantROParticipantDetailsTabs()
         {
-            FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
+            new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
             Assert.True(ParticipantDetailsTabBar.ProfileDisplayed);
             Assert.True(ParticipantDetailsTabBar.EmploymentDisplayed);
             Assert.True(ParticipantDetailsTabBar.ContactDisplayed);
@@ -195,7 +198,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleSoaParticipantROSecurityTransactionDetailsActionsMenu()
         {
-            FixtureEntityBin.SecurityTransaction.SecurityTransactionDetails.Load();
+            new SecurityTransactionDetails(Driver, FixtureEntityBin.SecurityTransaction.Id, SecuredPage).Load();
             SecurityTransactionDetailsActions.Load();
             Assert.True(SecurityTransactionDetailsActions.SaveDisplayed);
             Assert.True(SecurityTransactionDetailsActions.SaveAndExitDisplayed);
@@ -219,7 +222,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleSoaParticipantROWarrantDetailsActionsMenu()
         {
-            FixtureEntityBin.Warrant.WarrantDetails.Load();
+            new WarrantDetails(Driver, FixtureEntityBin.Warrant.Id, SecuredPage).Load();
             WarrantDetailsActions.Load();
             Assert.True(WarrantDetailsActions.SaveDisplayed);
             Assert.True(WarrantDetailsActions.SaveAndExitDisplayed);
@@ -299,7 +302,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleSoaParticipantROSecurityDetailsTabs()
         {
-            FixtureEntityBin.Security.SecurityDetailGeneral.Load();
+            new SecurityDetailGeneral(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
             Assert.True(SecurityDetailsTabBar.GeneralDisplayed);
             Assert.True(SecurityDetailsTabBar.PricesDisplayed);
             Assert.True(SecurityDetailsTabBar.AuthorizedSharesDisplayed);
@@ -312,7 +315,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleSoaParticipantROPlanDetailsTabs()
         {
-            FixtureEntityBin.Plan.PlanDetailsGeneral.Load();
+            new PlanDetailsGeneral(Driver, FixtureEntityBin.Plan.Id, SecuredPage).Load();
             Assert.True(PlanDetailsTabBar.GeneralDisplayed);
             Assert.True(PlanDetailsTabBar.AccountingDisplayed);
             Assert.True(PlanDetailsTabBar.FMVDisplayed);

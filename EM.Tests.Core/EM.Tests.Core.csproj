@@ -88,6 +88,7 @@
     <Compile Include="Factory\TaxItemFactory.cs" />
     <Compile Include="Factory\TransactionFactory.cs" />
     <Compile Include="Factory\VestingTemplateFactory.cs" />
+    <Compile Include="WebApi\EntityBin.cs" />
     <Compile Include="WebApi\ISaveResultExtensions.cs" />
     <Compile Include="PriorityAttribute.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -102,28 +103,6 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Utilities\AssignRolesToAutom8.sql" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
-      <Project>{EDCDF6A3-552E-4E42-9392-D9DD082FE6E6}</Project>
-      <Name>EM.BusinessLogic</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
-      <Project>{13c6ae75-6fd7-4a47-9f67-c75443f4f1e5}</Project>
-      <Name>EM.DTO</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\EM.Entities\EM.Entities.csproj">
-      <Project>{8149EE10-AA21-4EDD-AB3A-B1FDD39304FC}</Project>
-      <Name>EM.Entities</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\EM.Services.Mappings\EM.Services.Mappings.csproj">
-      <Project>{e62a90d9-5636-4475-aa05-c61fcb2f0e1d}</Project>
-      <Name>EM.Services.Mappings</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
-      <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
-      <Name>EM.Utilities</Name>
-    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config">
@@ -176,6 +155,11 @@
     <PackageReference Include="System.Net.Http.Formatting.Extension">
       <Version>5.2.3</Version>
     </PackageReference>
+    <PackageReference Include="EM.BusinessLogic" Version="19.*" />
+    <PackageReference Include="EM.DTO" Version="19.*" />
+    <PackageReference Include="EM.Entities" Version="19.*" />
+    <PackageReference Include="EM.Services.Mappings" Version="19.*" />
+    <PackageReference Include="EM.Utilities" Version="19.*" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -3,13 +3,19 @@
 
     angular.module('settings.accounting').controller('settingsAcctSetupController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$scope", "validationService", "$localStorage", "$state"];
+    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$scope", "validationService", "$localStorage", "$state", "roleEnum"];
 
-    function controllerFn(accountingSvc, uiAlertsService, $scope, validationService, $localStorage, $state) {
+    function controllerFn(accountingSvc, uiAlertsService, $scope, validationService, $localStorage, $state, roleEnum) {
 
-        if ($localStorage.userProfileLocal.roleId === 250) {
+        if ($localStorage.userProfileLocal.roleId === roleEnum.Modeling) {
             $state.go("Modeling");
             return;
+        }
+
+        // if current role is ESPP Plan Admin, disable some fields in accounting setup page
+        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin_AS) {
+            vm.esppRole = true;
         }
 
         var vm = this;

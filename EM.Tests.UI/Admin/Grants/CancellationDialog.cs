@@ -852,7 +852,19 @@ namespace EM.Tests.UI.Admin.Grants
             modifyVestingScheduleModal.Segments[2].EnterShares(250 - sharesToAccelerate);
             modifyVestingScheduleModal.Save();
 
-            // TODO: Once the bug 33595 is fixed, accelerate DEUs as well
+            decimal[] newDeuShares = null;
+            if (withDeu)
+            {
+                // Accelerate 10 more DE shares from the (former) second tranche to the current date
+                var awardTransactionsPage = GrantDetailsTabBar.OpenTransactions();
+                var modal = awardTransactionsPage.OpenDividendEquivalentVestingSchedule(0);
+                newDeuShares = modal.Segments.Select(s => s.SharesAsDecimal).ToArray();
+                newDeuShares[1] += 10;
+                newDeuShares[2] -= 10;
+                modal.Segments[1].EnterShares(newDeuShares[1]);
+                modal.Segments[2].EnterShares(newDeuShares[2]);
+                modal.Save();
+            }
 
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.EnterCancellationDate(cancellationDate);
@@ -863,16 +875,26 @@ namespace EM.Tests.UI.Admin.Grants
             {
                 Assert.That(cancellationPage.DeuItems.Select(x => x.CancelEnabled),
                     Is.EqualTo(new[] { false, cancellationOfSecondTrancheShouldBeEnabled, true, true, true }));
+                Assert.That(cancellationPage.DeuItems.Select(x => x.Vested + x.Unvested),
+                    Is.EqualTo(newDeuShares));
             }
 
             if (cancellationOfSecondTrancheShouldBeEnabled)
             {
                 cancellationPage.Items[1].EnterCancel(sharesToCancel);
+
+                decimal deSharesToCancel = 0;
                 if (withDeu)
-                    cancellationPage.DeuItems[1].EnterCancel(cancellationPage.DeuItems[1].Unvested / 2);
+                {
+                    deSharesToCancel = cancellationPage.DeuItems[1].Unvested / 2;
+                    cancellationPage.DeuItems[1].EnterCancel(deSharesToCancel);
+                }
+
                 var cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
                 Assert.That(cancellationsPage.Items, Has.One.Items);
                 Assert.That(cancellationsPage.Items.Single().CancellationDateAsDateTime, Is.EqualTo(cancellationDate));
+                Assert.That(cancellationsPage.Items.Single().SharesCancelled, Is.EqualTo(sharesToCancel));
+                Assert.That(cancellationsPage.Items.Single().DeSharesCancelled, Is.EqualTo(deSharesToCancel));
             }
         }
 
