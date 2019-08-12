@@ -97,7 +97,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Gets all the dashboards messages. 
         /// </summary>
         /// <returns></returns>
         [Route("messageslist")]
@@ -111,7 +111,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Gets the dashboard message based on RoleId.
         /// </summary>
         /// <returns></returns>
         [Route("messages")]
@@ -125,7 +125,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Creates new dashboard message.
         /// </summary>
         /// <returns></returns>
         [Route("messages")]
@@ -155,7 +155,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Deleted the dashboard message based on given id. 
         /// </summary>
         /// <returns></returns>
         [Route("messages/{messageId:int}")]
@@ -214,7 +214,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Gets the dashboard image based on the type provided. 
         /// </summary>
         /// <para name="imageType"></para>
         /// <returns></returns>
@@ -231,7 +231,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// Uploads the dashboard image based on the type provided. 
         /// </summary>
         /// <param name="imageType"></param>
         /// <returns></returns>
@@ -257,7 +257,7 @@ namespace EM.Services.Controllers
         }
        
         /// <summary>
-        /// 
+        /// Deletes the dashboard image based on the type provided. 
         /// </summary>
         /// <param name="imageType"></param>
         /// <returns></returns>

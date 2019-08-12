@@ -116,7 +116,7 @@
             uiAlertsService.clearAlerts();
 
             // new custom notification pop up
-            var uibModalInsance = $uibModal.open({
+            var uibModalInstance = $uibModal.open({
                 templateUrl: '/em/Areas/Settings/Angular/DashboardEditor/settings.dashboardEditor.modal.messageNew.html',
                 controller: 'messageNewController',
                 controllerAs: 'ctrl',
@@ -133,7 +133,7 @@
                 }
             });
 
-            uibModalInsance.result.then(function (result) {
+            uibModalInstance.result.then(function (result) {
                 uiAlertsService.addNewAlert(result);
                 $state.reload();
             });

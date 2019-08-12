@@ -76,7 +76,8 @@
             });
         };
 
-        me.viewImageAsModal = function () {
+        /* This is left as placeholder for future iteration where image preview is added
+         me.viewImageAsModal = function () {
             var imgData = me.companySvc.company.participantPortalConfiguration.companyLogoImg;
             var imgName = me.companySvc.company.participantPortalConfiguration.companyLogoName;
             $uibModal.open({
@@ -101,6 +102,6 @@
             var me = this;
             me.dataString = dataString;
             me.imgName = imgName;
-        }
+        }*/
     }
 })();
