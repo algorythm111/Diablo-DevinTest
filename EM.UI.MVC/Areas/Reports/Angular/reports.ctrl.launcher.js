@@ -3,8 +3,8 @@
 
     angular.module("reports").controller("launchReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage", "deleteService"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage, deleteService) {
 
         var me = this;
         var profileStorage = $localStorage["userProfileLocal"];
@@ -282,6 +282,21 @@
             return true;
         };
 
+        me.deleteReport = function () {
+
+            var success = deleteService.confirmAndDelete(
+                'Deleting a report is permanent and cannot be undone. All report details associated with the report will also be permanently deleted.  Continue?',
+                'sm',
+                [me.reportService.report],
+                'reportCode',
+                me,
+                me.reportService.isInitialized.initialized,
+                uiAlertsService,
+                me.reportService.deleteReport,
+                ['reportCode']
+            );
+        };
+
         me.dropDownSelectChange = function (filterName, selectedValue) {
 
             if (filterName === "ESPP Offering Period:") {
@@ -340,6 +355,12 @@
                 displayName: "RUN HANDS-FREE",
                 action: me.runHandsFree,
                 disabled: true
+            },
+            {
+                displayName: "DELETE REPORT",
+                action: me.deleteReport,
+                disabled: true,
+                hide: true 
             }
         ];
 
@@ -490,6 +511,11 @@
                         action.disabled = newVal.isCustomBirt && !newVal.isInteractive; //!newVal.isReportBatchable;
                         //if (!me.hideInteractive && me.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
                         //    action.hide = true;                        
+                    } else if (action.displayName === "DELETE REPORT") {
+
+                        action.hide = !newVal.isCustomBirt;
+                        action.disabled = !newVal.isCustomBirt; //Need more rules
+
                     } else {
                         // action.displayName === "RUN HANDS-FREE"
                         action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;

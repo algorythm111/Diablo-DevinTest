@@ -223,19 +223,27 @@ namespace EM.Services.Controllers
         {
         }
 
-        [HttpDelete]
-        [Route("DeleteReport/{reportCode}")]
-        [ResponseType(typeof(SaveResult))]
+        [HttpGet]
+        [Route("DeleteReport")]
+        [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage DeleteReport(string reportCode)
         {
-            //var result = _reportRepository.DeleteReport(reportId, SessionVars.UserID);
-            //if (!result.Successful)
-            //{
-            //    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            //}
-            //var response = Request.CreateResponse(result);
-            //return response;
-            return Request.CreateResponse(HttpStatusCode.Found, "Ok");
+            var report = _reportRepository.GetReport(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID,
+                reportCode);
+
+            if (report != null)
+            {
+                var result = _reportRepository.DeleteReport(report);
+                return Request.CreateResponse(result);
+            }
+            else
+            {
+                var errorController = new ErrorController();
+
+                return errorController.Handle404();
+
+            }
+            
         }
         /// <summary>
         /// Updates a report's favorite status

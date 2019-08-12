@@ -212,6 +212,8 @@
             </div>
             <div class="row">
                 <div class="col-sm-offset-8 col-sm-4">
+                    <button class="btn btn-primary" type="button" onclick="interactiveReport.deleteReport()" id="btnDelete">Delete Report</button>
+                    <span>&nbsp;&nbsp;</span>
                     <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">Save</button>
                     <span>&nbsp;&nbsp;</span>
                     <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">Save as new</button>
@@ -439,7 +441,10 @@
             //keepAlive
             me.lastTimeUpdate;
             me.waitingTime;
-            me.keepAliveUrl
+            me.keepAliveUrl;
+
+            //deleteReport
+            me.deleteReportUrl;
 
             //save report params
             me.interactiveDataId;
@@ -671,6 +676,44 @@
 
             }
 
+            function deleteReport() {
+
+                var isDeleted = confirm("Deleting a report is permanent and cannot be undone. All report details associated with the report will also be permanently deleted.  Continue?");
+
+                if (isDeleted) {
+                    //me.reportService.deleteReport(me.reportCode)
+                    var promise = new Promise(function (resolve, reject) {
+
+                        var request = new XMLHttpRequest();
+                        request.open('GET', me.deleteReportUrl + "?reportCode=" + me.reportCode);
+                        request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
+                        request.setRequestHeader("Authorization", "Bearer " + me.token);
+
+                        request.onload = function () {
+                            if (request.status === 200) {
+                                resolve(request.response);
+                            }
+                            else {
+                                reject(request.response);
+
+                            }
+                        };
+                        request.onerror = function () {
+                            reject(request.response);//"Request failed"
+                        };
+                        request.send(JSON.stringify({ reportCode: me.reportCode }));
+                    });
+                    promise.then(
+                        function () {
+                            console.log("Deleted");
+                        })
+                        .catch(
+                            function () {
+                                console.log("No deleted");
+                            });
+                }
+            };
+
             function getNextUpdateTime() {
                 return new Date(me.lastTimeUpdate.getTime() + me.waitingTime)
             }
@@ -733,6 +776,9 @@
                         me.lastTimeUpdate = new Date();
                         me.waitingTime = 15 * 60000;
                         me.keepAliveUrl = '/EM/api/reports/KeepAlive';
+                        
+                        //deleteReport
+                        me.deleteReportUrl = '/EM/api/reports/DeleteReport';
 
                         me.reportSubcategories = subCategories;
                         me.token = token;
@@ -745,8 +791,11 @@
                         var controls = document.getElementById("soaControls");
                         if (!(me.roleId == 22 || me.roleId == 23 || me.roleId == 201))
                             controls.style.display = "none";
-                        if (me.isStandard)
+                        if (me.isStandard) {
                             document.getElementById('btnSaveAs').style.display = "none";
+                            document.getElementById('btnDelete').style.display = "none";
+                        }
+                           
                         // create select
                         $('#rptFooter').removeClass('hidden');
                         $('.modalbox').hide();
@@ -827,8 +876,10 @@
                 },
                 keepAlive: function () {
                     keepAlive();
+                },
+                deleteReport: function () {
+                    deleteReport();
                 }
-
             };
 
 
