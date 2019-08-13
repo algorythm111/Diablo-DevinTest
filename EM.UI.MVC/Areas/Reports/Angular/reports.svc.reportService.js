@@ -826,7 +826,7 @@
             var promise = me.gateway.deleteReport(reportId);
             promise.then(function () {
                 uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert("Report deleted. Window will close after 5 seconds");
+                uiAlertsService.createErrorAlert("Report deleted.Redirecting after 5 seconds");
                 setTimeout(function () {
                     me.toReports()
                 }, 5000);
