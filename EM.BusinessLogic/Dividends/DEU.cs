@@ -26,6 +26,8 @@ namespace EM.BusinessLogic.Dividends
         public bool CalculateBothUnvestedAndVested { get; set; }
         public DividendEquivalentType PaymentMethod { get; set; }
         public decimal? PaymentAmountPerUnit { get; set; }
+        public decimal? InterestRate { get; set; }
+        public int? Frequency { get; set; }
         public decimal? FmvForRecordDate { get; set; }
         public DividendOrDividendEquivalent DividendOrDividendEquivalent { get; set; }
         public string AwardOrSecurityType { get; set; }
