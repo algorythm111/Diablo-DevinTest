@@ -24,6 +24,10 @@
 
         me.catSaveState = "SAVE CATEGORIZATION";
 
+        //for keepAlive
+        me.lastTimeUpdate = new Date();
+        me.waitingTime = 15 * 60000;
+
         
         var pathArray = window.location.pathname.split("/");
         var reportCode = pathArray.pop();
@@ -134,10 +138,15 @@
             }
         }
 
-        me.runStandard = function () {
+        me.runStandard = function (withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (me.keepAlive(true, 1)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
-
+            
             me.reportService.isInitialized.initialized = false;
             me.totangoLogging(me.reportService.reportCode);
             var promise = me.reportService.runStandardReport();
@@ -159,10 +168,15 @@
             });
         };
 
-        me.runStandardV1 = function () {
+        me.runStandardV1 = function (withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (me.keepAlive(true, 2)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
-
+            
             me.reportService.isInitialized.initialized = false;
             me.totangoLogging(me.reportService.reportCode);
             var promise = me.reportService.runStandardReportV1();
@@ -184,7 +198,12 @@
             });
         };
 
-        me.runInteractive = function (response) {
+        me.runInteractive = function (withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (me.keepAlive(true, 3)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
 
@@ -200,7 +219,12 @@
             //);
         };
 
-        me.runInteractiveV1 = function (response) {
+        me.runInteractiveV1 = function (withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (me.keepAlive(true, 4)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
 
@@ -216,7 +240,12 @@
             //);
         };
         
-        me.runHandsFree = function () {
+        me.runHandsFree = function (withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (me.keepAlive(true, 5)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
 
@@ -226,6 +255,31 @@
                 controllerAs: "ctrl",
                 size: "sm",
             });
+        };
+
+        me.keepAlive = function (noCompareTime, action) {
+            var currTime = new Date();
+            if (getNextUpdateTime() <= currTime || noCompareTime) {
+                var promise = me.gateway.keepAlive();
+                promise.then(function () {
+                    uiAlertsService.clearAlerts();
+                    me.lastTimeUpdate = currTime;
+                    switch (action)
+                    {
+                        case 1: { me.runStandard(true); break; }
+                        case 2: { me.runStandardV1(true); break; }
+                        case 3: { me.runInteractive(true); break; }
+                        case 4: { me.runInteractiveV1(true); break; }
+                        case 5: { me.runHandsFree(true); break; }
+                        default: { console.log("Session time is updated") }
+                    }
+                });
+                promise.catch(function () {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNew("error", "", "Oops! Session is timeout ");
+                });
+            }
+            return true;
         };
 
         me.dropDownSelectChange = function (filterName, selectedValue) {
@@ -288,6 +342,10 @@
                 disabled: true
             }
         ];
+
+        function getNextUpdateTime() {
+            return new Date(me.lastTimeUpdate.getTime() + me.waitingTime)
+        };
 
         function RunModalPromise(promise, templateUrl, ctrlName, resolveObj) {
             var reportPromise = promise;

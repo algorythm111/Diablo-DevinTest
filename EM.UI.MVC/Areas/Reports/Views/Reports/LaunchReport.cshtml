@@ -20,12 +20,12 @@
                 </h1>
             </div>
 
-            <div class="col-sm-offset-2 col-sm-2 align-right" ng-click="ctrl.reportService.keepAlive()">
+            <div class="col-sm-offset-2 col-sm-2 align-right" ng-click="ctrl.keepAlive(false)">
                 <i class="fa fa-eye fa-2x report-icon-quicklook" aria-hidden="true" ng-click="ctrl.quickLook()"><a href="#"></a></i>
                 <span class="quicklook-text" ng-click="ctrl.quickLook()">Quick Look</span>
             </div>
 
-            <div class="col-sm-2" ng-click="ctrl.reportService.keepAlive()">
+            <div class="col-sm-2" ng-click="ctrl.keepAlive(false)">
                     
                     <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg">
                     </actions-dropdown>
@@ -59,7 +59,7 @@
             <treasure-overlay-spinner active="!ctrl.reportService.isInitialized.initialized">
               
                 <div class="row">
-                    <div class="col-sm-12" ng-click="ctrl.reportService.keepAlive()">
+                    <div class="col-sm-12" ng-click="ctrl.keepAlive(false)">
                         
                         <!-- Run Report Section -->
                         <div class="card card-default">
