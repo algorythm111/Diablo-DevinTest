@@ -494,8 +494,10 @@
     <Compile Include="LongShares\DepositRequest.cs" />
     <Compile Include="LongShares\DepositResponse.cs" />
     <Compile Include="LongShares\Enums\ConfirmationError.cs" />
+    <Compile Include="LongShares\Enums\LotSource.cs" />
     <Compile Include="LongShares\Enums\LotStatus.cs" />
     <Compile Include="LongShares\Enums\ResultCodes.cs" />
+    <Compile Include="LongShares\Enums\SaleStatus.cs" />
     <Compile Include="LongShares\Enums\TransactionStatus.cs" />
     <Compile Include="LongShares\Enums\TransactionType.cs" />
     <Compile Include="LongShares\Holding.cs" />
@@ -514,6 +516,10 @@
     <Compile Include="LongShares\Transaction.cs" />
     <Compile Include="LongShares\SharesDepositConfirmed.cs" />
     <Compile Include="LongShares\Lot.cs" />
+    <Compile Include="LongShares\UpdateLot.cs" />
+    <Compile Include="LongShares\UpdateLotResult.cs" />
+    <Compile Include="LongShares\UpdateLotsRequests.cs" />
+    <Compile Include="LongShares\UpdateLotsResponse.cs" />
     <Compile Include="Lookup\ExchangeRateOptions.cs" />
     <Compile Include="Lookup\LookupCategoryValueDomain.cs" />
     <Compile Include="Lookup\LookupCategoryDomain.cs" />

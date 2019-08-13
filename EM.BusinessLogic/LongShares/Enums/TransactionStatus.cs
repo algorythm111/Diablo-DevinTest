@@ -6,6 +6,7 @@
         Requested,
         Confirmed,
         Error,
-        Completed
+        Completed,
+        Invalid
     }
 }
