@@ -514,6 +514,10 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.profile.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.tmpl.html" />
+    <Content Include="Areas\Settings\Angular\Accounting\ESPPForfeiturePercentage\settings.accounting.ctrl.esppForfeiturePercentage.js" />
+    <Content Include="Areas\Settings\Angular\Accounting\ESPPForfeiturePercentage\settings.accounting.ctrl.esppForfeiturePercentageDetail.js" />
+    <Content Include="Areas\Settings\Angular\Accounting\ESPPForfeiturePercentage\settings.accounting.tmpl.esppforfeitPercentage.html" />
+    <Content Include="Areas\Settings\Angular\Accounting\ESPPForfeiturePercentage\settings.accounting.tmpl.modal.esppForfeiturePercentage.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupprofile.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupProfileDetails.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.peergroupprofile.html" />
@@ -699,11 +703,8 @@
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.tmpl.list.html" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.tmpl.profile.html" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.tmpl.reserveshares.html" />
-    <Content Include="Areas\Settings\Angular\ESPPForfeiturePercentage\settings.esppforfeiturepercentage.ctrl.detail.js" />
-    <Content Include="Areas\Settings\Angular\ESPPForfeiturePercentage\settings.esppforfeiturepercentage.ctrl.list.js" />
-    <Content Include="Areas\Settings\Angular\ESPPForfeiturePercentage\settings.esppforfeiturepercentage.module.js" />
-    <Content Include="Areas\Settings\Angular\ESPPForfeiturePercentage\settings.esppforfeiturepercentage.svc.forfeiturepercentageGateway.js" />
-    <Content Include="Areas\Settings\Angular\ESPPForfeiturePercentage\settings.esppforfeiturepercentage.svc.forfeiturepercentageService.js" />
+    <Content Include="Areas\Settings\Angular\Accounting\ESPPForfeiturePercentage\settings.accounting.svc.esppforfeiturepercentageGateway.js" />
+    <Content Include="Areas\Settings\Angular\Accounting\ESPPForfeiturePercentage\settings.accounting.svc.esppforfeiturepercentageService.js" />
     <Content Include="Areas\Settings\Angular\ESPPLookups\settings.espplookups.ctrl.details.js" />
     <Content Include="Areas\Settings\Angular\ESPPLookups\settings.espplookups.ctrl.list.js" />
     <Content Include="Areas\Settings\Angular\ESPPLookups\settings.espplookups.module.js" />
@@ -2399,7 +2400,6 @@
     <Content Include="Areas\Administration\Views\ESPPOfferingPeriods\OfferingPeriodsDetail.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\ACT_PARTSTMt_EX.cshtml" />
     <Content Include="Areas\Settings\Views\ESPPPlan\PlanDetail.cshtml" />
-    <Content Include="Areas\Settings\Views\ESPPForfeiturePercentage\Index.cshtml" />
     <Content Include="Areas\Settings\Views\ESPPVolatilityRate\Index.cshtml" />
     <Content Include="Areas\Administration\Views\ESPPDispositions\Index.cshtml" />
     <Content Include="Areas\Settings\Views\ESPPVolatilityRate\VolatilityRateDetail.cshtml" />
@@ -2414,7 +2414,6 @@
     <Content Include="Areas\Settings\Views\ESPPLookups\Index.cshtml" />
     <Content Include="Areas\Settings\Views\ESPPLookups\LookupDetail.cshtml" />
     <Content Include="Areas\Settings\Views\ESPPSalaries\SalaryDetail.cshtml" />
-    <Content Include="Areas\Settings\Views\ESPPForfeiturePercentage\ForfeitureDetail.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\LaunchFormReport.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\FormReport.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\FormLauncher.cshtml" />
