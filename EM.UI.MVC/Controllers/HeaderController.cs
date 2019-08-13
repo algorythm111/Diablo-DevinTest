@@ -604,8 +604,7 @@ namespace EM.UI.MVC.Controllers
             settings.SubLinks.Add(company);
             settings.SubLinks.Add(esppPlans);
             settings.SubLinks.Add(esppparticipantportal);
-            settings.SubLinks.Add(esppsalaries);
-            settings.SubLinks.Add(esppforfeituerpercentage);
+            settings.SubLinks.Add(esppsalaries);            
             //settings.SubLinks.Add(esppvolatilityrate);
             settings.SubLinks.Add(espplookups);
             settings.SubLinks.Add(securities);
