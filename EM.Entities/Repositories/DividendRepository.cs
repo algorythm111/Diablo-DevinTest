@@ -643,7 +643,7 @@ namespace EM.Entities.Repositories
                 deuVestingScheduleDetails.VestingScheduleAsOfDates[0]);
             
             deuVestingScheduleDetails.IsScheduleEditable =
-                deuVestingScheduleDetails.DEVestingSegments.Any(x => x.IsShareEditable && x.DivEquiv != "A");  //do not allow editing the schedule for accruals
+                deuVestingScheduleDetails.DEVestingSegments.Any(x => x.IsShareEditable);
 
             return deuVestingScheduleDetails;
         }
@@ -652,9 +652,7 @@ namespace EM.Entities.Repositories
         {
             var segmentGrp = from vss in context.BS__EMS_VESTING_SCHED_SEGMENTS
                          from de in context.EMS_DIV_EQUIVALENTS
-                         from dp in context.EMS_DIV_EQUIV_PAYMENTS
                              where vss.VESTINGSCHEDULEID == de.VESTINGSCHEDULEID && de.DIVEQUIVALENTSID == divEquivId && vss.ASOFDATE == asOfDate
-                                && dp.DIVEQUIVPAYMENTID == de.DIVEQUIVPAYMENTID
                          select new
                          {
                              vss.SEGMENTID,
@@ -663,8 +661,7 @@ namespace EM.Entities.Repositories
                              vss.CASHDEUINTEREST,
                              vss.CASHDEUCANCELLED,
                              vss.VESTDATE,
-                             de.RSAWARDID,
-                             dp.DIVEQUIV
+                             de.RSAWARDID
                          };
 
             var entities = (from schedule in segmentGrp
@@ -681,8 +678,7 @@ namespace EM.Entities.Repositories
                             schedule.CASHDEUCANCELLED,
                             schedule.VESTDATE,
                             schedule.RSAWARDID,
-                            se.EVENTDATE,
-                            schedule.DIVEQUIV
+                            se.EVENTDATE
                         }).OrderBy(schedule => schedule.VESTDATE).ToList();
 
             var devestingSegments = new List<DEVestingSegment>();
@@ -698,8 +694,7 @@ namespace EM.Entities.Repositories
                     CashDeuCancelled = entity.CASHDEUCANCELLED,
                     Frequency = "Once at End",
                     VestDate = entity.VESTDATE.Value,
-                    IsShareEditable = entity.EVENTDATE == null,
-                    DivEquiv = entity.DIVEQUIV
+                    IsShareEditable = entity.EVENTDATE == null
                 };
                 devestingSegments.Add(devestingSegment);
             }

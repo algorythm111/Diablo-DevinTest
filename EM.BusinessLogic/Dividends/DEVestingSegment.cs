@@ -21,7 +21,6 @@ namespace EM.BusinessLogic.Dividends
         public DateTime VestDate { get; set; }
         public decimal SharesFixed { get; set; }
         public bool IsShareEditable { get; set; }
-        public string DivEquiv { get; set; }
 
         public bool IsValid { get; set; }
 
