@@ -518,8 +518,22 @@ namespace EM.Entities.Repositories
         }
         public LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId)
         {
-            LongSharesLotDetail longShareDetail = GetLotDetailsRaw(companyId, roleId, equityHolderId, lotId);
-            return longShareDetail;
+            try
+            {
+                if (!this.LongSharesFeatureEnabledForParticipant(companyId))
+                {
+                    return null;
+                }
+
+                LongSharesLotDetail longShareDetail = GetLotDetailsRaw(companyId, roleId, equityHolderId, lotId);
+                return longShareDetail;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Unable to get long share details.", ex);
+            }
+
+            return null;
         }
         public LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId)
         {
@@ -534,6 +548,27 @@ namespace EM.Entities.Repositories
                 Log.Error("Unable to get long shares transaction detail.", ex);
             }
             return longSharesLotDetail;
+        }
+
+        public IEnumerable<LotTransactionDetails> GetLotTransactions(int equityHolderId, int companyId, int lotId)
+        {
+            try
+            {
+                if (!this.LongSharesFeatureEnabledForParticipant(companyId))
+                {
+                    return Enumerable.Empty<LotTransactionDetails>();
+                }
+
+                
+                return Enumerable.Empty<LotTransactionDetails>();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Unable to get long share transactions", ex);
+            }
+
+            return Enumerable.Empty<LotTransactionDetails>();
+
         }
         #endregion
 
@@ -1281,6 +1316,13 @@ namespace EM.Entities.Repositories
                 return e;
             })
             .FirstOrDefault();
+        }
+
+        private IEnumerable<LotTransactionDetails> GetLotTransactionDetailsRaw(int lotId, int equityHolderId)
+        {
+            this.context.ems_long_shares_lot
+
+            return Enumerable.Empty<LotTransactionDetails>();
         }
         #endregion
     }
