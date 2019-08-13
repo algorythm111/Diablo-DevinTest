@@ -8,7 +8,7 @@ namespace EM.Entities.LongShares
     public partial class EMS_LONG_SHARES_SALE_LOT
     {
         [Key, Column(Order = 0)]
-        public decimal SALEID { get; set; }
+        public decimal? SALEID { get; set; }
         [Key, Column(Order = 1)]
         public decimal? LOTID { get; set; }
         public decimal? SHARES { get; set; }

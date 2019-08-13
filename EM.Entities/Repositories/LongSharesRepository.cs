@@ -324,7 +324,10 @@ namespace EM.Entities.Repositories
             //Get all long shares lots with status of 'Created' for OptionExercise source only
             IQueryable<EMS_LONG_SHARES_LOT> entities = context.EMS_LONG_SHARES_LOTS
                 .Where(n => n.STATUS == LotStatus.Created.ToString()
-                         && n.ACQUISITIONSOURCE == LotSource.OptionExercise.ToString());
+                         && n.ACQUISITIONSOURCE == LotSource.OptionExercise.ToString()
+                         && !context.EMS_LONG_SHARES_EVENT_LOG.Any(l => l.LOTID == n.LOTID
+                                                                     && l.EVENTTYPE == TransactionType.Deposit.ToString()
+                                                                     && l.EVENTSTATUS == TransactionStatus.Queued.ToString()));
 
             foreach (EMS_LONG_SHARES_LOT entity in entities)
             {
@@ -384,6 +387,7 @@ namespace EM.Entities.Repositories
                                              && l.EVENTTYPE == TransactionType.Deposit.ToString()
                                              && l.EMS_LONG_SHARES_LOT.COMPANYID == issuer.COMPANYID
                                              && l.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == LotSource.OptionExercise.ToString())
+                                    .OrderBy(l => l.EVENTID)
                                     .ToList();
 
                                 // Process all queued shares deposit transactions for Option Exercises 
@@ -498,6 +502,7 @@ namespace EM.Entities.Repositories
                                  && l.EVENTTYPE == TransactionType.Deposit.ToString()
                                  && l.EMS_LONG_SHARES_LOT.COMPANYID == companyId
                                  && lotIds.Contains(l.LOTID.ToInt()))
+                        .OrderBy(l => l.EVENTID)
                         .ToList();
 
                     // Process all queued Shares Deposit Requests
@@ -514,43 +519,47 @@ namespace EM.Entities.Repositories
             var result = true;
             var updateLotRequests = new List<UpdateLot>();
 
-            // Get Lot Sale Information
-            var sales = context.EMS_LONG_SHARES_SALE_LOT
-                .Where(s => lotIds.Contains(s.LOTID.ToInt())
-                         && (s.EMS_LONG_SHARES_SALE.STATUS == SaleStatus.Sold.ToString()
-                         ||  s.EMS_LONG_SHARES_SALE.STATUS == SaleStatus.Filled.ToString()))
-                .ToList();
-            if (sales != null)
+            foreach (var lotId in lotIds)
             {
-                foreach (var sale in sales)
+                // Get Lot Sale Information
+                var sales = context.EMS_LONG_SHARES_SALE_LOT
+                    .Where(s => s.LOTID == lotId
+                             && (s.EMS_LONG_SHARES_SALE.STATUS == SaleStatus.Sold.ToString()
+                             ||  s.EMS_LONG_SHARES_SALE.STATUS == SaleStatus.Filled.ToString()))
+                    .ToList();
+                if (sales != null)
                 {
-                    try
+                    foreach (var sale in sales)
                     {
-                        var updLot = new UpdateLot();
-                        updLot.LotId = sale.LOTID.ToInt();
-                        updLot.OrderId = sale.EMS_LONG_SHARES_SALE.FIXORDERID.ToInt();
-                        updLot.Shares = sale.SHARES.ToInt();
-                        updateLotRequests.Add(updLot);
-
-                        // Get the lot information
-                        var lot = context.EMS_LONG_SHARES_LOTS.Where(l => l.LOTID == sale.LOTID).FirstOrDefault();
-
-                        // Create an entry in the ems_long_shares_event_log with status 'Requested'
-                        var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
+                        try
                         {
-                            EVENTTYPE = TransactionType.UpdateLot.ToString(),
-                            EVENTSTATUS = TransactionStatus.Requested.ToString(),
-                            NUMBEROFSHARES = sale.SHARES.Value,
-                            TRANSFERDATETIME = null,
-                            LASTMODUSERID = 0
-                        };
-                        CreateLongSharesEventLog(lot, lsEventLog);
+                            var updLot = new UpdateLot();
+                            updLot.LotId = sale.LOTID.ToInt();
+                            updLot.OrderId = sale.EMS_LONG_SHARES_SALE.FIXORDERID.ToInt();
+                            updLot.Shares = sale.SHARES.ToInt();
+                            updateLotRequests.Add(updLot);
 
-                    }
-                    catch (Exception ex)
-                    {
-                        //catch and log exception
-                        Log.Error(string.Format("Failed to update lots - {0}", sale.LOTID), ex);
+                            // Get the lot information
+                            var lot = context.EMS_LONG_SHARES_LOTS.Where(l => l.LOTID == sale.LOTID).FirstOrDefault();
+
+                            // Create an entry in the ems_long_shares_event_log with status 'Requested'
+                            var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
+                            {
+                                EVENTTYPE = TransactionType.UpdateLot.ToString(),
+                                EVENTSTATUS = TransactionStatus.Requested.ToString(),
+                                NUMBEROFSHARES = sale.SHARES.Value,
+                                TRANSFERDATETIME = null,
+                                LASTMODUSERID = 0
+                            };
+                            CreateLongSharesEventLog(lot, lsEventLog);
+                            context.SaveChanges();
+
+                        }
+                        catch (Exception ex)
+                        {
+                            //catch and log exception
+                            Log.Error(string.Format("Failed to create updateLots request for lotid - {0}", sale.LOTID), ex);
+                        }
                     }
                 }
             }
@@ -579,9 +588,10 @@ namespace EM.Entities.Repositories
                     result = false;
 
                     //catch and log exception
-                    Log.Error("Failed to update lots - ", ex);
+                    Log.Error("Failed to send updateLots request - ", ex);
                 }
             }
+
             return result;
         }
         #endregion
@@ -1507,7 +1517,7 @@ namespace EM.Entities.Repositories
             // Send Update Lot Requests
             var updateLotResponse = SendUpdateLotsRequestAsync(partnerApiClient, updateLotRequests).Result;
 
-            // Update the event status to 'Requested'
+            // Check updateLot Response
             if (updateLotResponse != null)
             {
                 updateLotResponse.ForEach(d =>
@@ -1517,10 +1527,10 @@ namespace EM.Entities.Repositories
 
                     if (lot != null)
                     {
-                        // Create an entry in the ems_long_shares_event_log for the SharesDepositConfirmation.
+                        // Create an entry in the ems_long_shares_event_log for the updateLot Response.
                         var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
                         {
-                            EVENTTYPE = TransactionType.Deposit.ToString(),
+                            EVENTTYPE = TransactionType.UpdateLot.ToString(),
                             EVENTSTATUS = (d.Result == (int)ResultCodes.SUCCESSFUL) ? TransactionStatus.Completed.ToString() : TransactionStatus.Error.ToString(),
                             TRANSFERDATETIME = null,
                             LASTMODUSERID = 0
