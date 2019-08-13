@@ -85,9 +85,13 @@ namespace EM.Tests.Core
         /// </summary>
         /// <param name="minimum">Minimum value to generate</param>
         /// <param name="maximum">Maximum value to generate</param>
-        public static decimal GetDecimal(decimal minimum, decimal maximum)
+        public static decimal GetDecimal(decimal minimum, decimal maximum, int? precision = null)
         {
-            return (decimal)GetDouble((double)minimum, (double)maximum);
+            var value = (decimal)GetDouble((double)minimum, (double)maximum);
+            if (precision == null)
+                return value;
+            else
+                return Math.Truncate(value * (decimal)Math.Pow(10, precision.Value)) / (decimal)Math.Pow(10, precision.Value);
         }
 
         public static string GetAlphanumericString(int len)

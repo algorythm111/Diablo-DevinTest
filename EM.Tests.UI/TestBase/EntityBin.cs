@@ -373,16 +373,16 @@ namespace EM.Tests.UI.TestBase
                     new GrantDetailsProfile(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsVestingSchedule = new Lazy<GrantDetailsVestingSchedule>(() =>
-                    new GrantDetailsVestingSchedule(driver, BusinessObject.AwardType.GetDescription(), BusinessObject.Id.ToString(), securedPage));
+                    new GrantDetailsVestingSchedule(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsOverrides = new Lazy<GrantDetailsOverrides>(() =>
                     new GrantDetailsOverrides(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsTransactions = new Lazy<GrantDetailsTransactions>(() =>
-                    new GrantDetailsTransactions(driver, BusinessObject.AwardType.GetDescription(), BusinessObject.Id.ToString(), securedPage));
+                    new GrantDetailsTransactions(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsCancellations = new Lazy<GrantDetailsCancellations>(() =>
-                    new GrantDetailsCancellations(driver, BusinessObject.AwardType.GetDescription(), BusinessObject.Id.ToString(), securedPage));
+                    new GrantDetailsCancellations(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
             }
         }
 
@@ -448,16 +448,16 @@ namespace EM.Tests.UI.TestBase
                     new GrantDetailsProfile(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsVestingSchedule = new Lazy<GrantDetailsVestingSchedule>(() =>
-                    new GrantDetailsVestingSchedule(driver, BusinessObject.AwardType.GetDescription(), BusinessObject.Id.ToString(), securedPage));
+                    new GrantDetailsVestingSchedule(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsOverrides = new Lazy<GrantDetailsOverrides>(() =>
                     new GrantDetailsOverrides(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsTransactions = new Lazy<GrantDetailsTransactions>(() =>
-                    new GrantDetailsTransactions(driver, BusinessObject.AwardType.GetDescription(), BusinessObject.Id.ToString(), securedPage));
+                    new GrantDetailsTransactions(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsCancellations = new Lazy<GrantDetailsCancellations>(() =>
-                    new GrantDetailsCancellations(driver, BusinessObject.AwardType.GetDescription(), BusinessObject.Id.ToString(), securedPage));
+                    new GrantDetailsCancellations(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
             }
         }
 
@@ -516,16 +516,16 @@ namespace EM.Tests.UI.TestBase
                     new GrantDetailsProfile(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsVestingSchedule = new Lazy<GrantDetailsVestingSchedule>(() =>
-                    new GrantDetailsVestingSchedule(driver, BusinessObject.AwardType.GetDescription(), BusinessObject.Id.ToString(), securedPage));
+                    new GrantDetailsVestingSchedule(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsOverrides = new Lazy<GrantDetailsOverrides>(() =>
                     new GrantDetailsOverrides(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsTransactions = new Lazy<GrantDetailsTransactions>(() =>
-                    new GrantDetailsTransactions(driver, BusinessObject.AwardType.GetDescription(), BusinessObject.Id.ToString(), securedPage));
+                    new GrantDetailsTransactions(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsCancellations = new Lazy<GrantDetailsCancellations>(() =>
-                    new GrantDetailsCancellations(driver, BusinessObject.AwardType.GetDescription(), BusinessObject.Id.ToString(), securedPage));
+                    new GrantDetailsCancellations(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
             }
         }
 
@@ -584,16 +584,16 @@ namespace EM.Tests.UI.TestBase
                     new GrantDetailsProfile(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsVestingSchedule = new Lazy<GrantDetailsVestingSchedule>(() =>
-                    new GrantDetailsVestingSchedule(driver, BusinessObject.AwardType.GetDescription(), BusinessObject.Id.ToString(), securedPage));
+                    new GrantDetailsVestingSchedule(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsOverrides = new Lazy<GrantDetailsOverrides>(() =>
-                    new GrantDetailsOverrides(driver, BusinessObject.AwardType.GetDescription(), BusinessObject.Id.ToString(), securedPage));
+                    new GrantDetailsOverrides(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsTransactions = new Lazy<GrantDetailsTransactions>(() =>
-                    new GrantDetailsTransactions(driver, BusinessObject.AwardType.GetDescription(), BusinessObject.Id.ToString(), securedPage));
+                    new GrantDetailsTransactions(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
 
                 lazyGrantDetailsCancellations = new Lazy<GrantDetailsCancellations>(() =>
-                    new GrantDetailsCancellations(driver, BusinessObject.AwardType.GetDescription(), BusinessObject.Id.ToString(), securedPage));
+                    new GrantDetailsCancellations(driver, BusinessObject.AwardType, BusinessObject.Id, securedPage));
             }
         }
 

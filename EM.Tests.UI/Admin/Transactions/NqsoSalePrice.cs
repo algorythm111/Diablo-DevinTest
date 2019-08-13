@@ -39,8 +39,7 @@ namespace EM.Tests.UI.Admin.Transactions
             decimal salePrice = 60;
 
             // Create plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             var elect = new ExercisePaymentShareElectionConfiguration
             {
                 AwardType = AwardType.NQSO

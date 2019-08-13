@@ -199,54 +199,5 @@ namespace EM.Tests.UI.Api
         {
             ApiClient.GetOrders();
         }
-
-        [Test]
-        public void Api_TransactionController_CreateRepurchaseSecurityTransaction()
-        {
-            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
-            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
-
-            var security = SecurityFactory.CreateSecurity(CompanyId, SecurityType.CommonStock);
-            security.SecurityName = GetNextName();
-            security.Id = TestTemporaryEntities.CreateSecurity(security);
-
-            var securityTransaction = TransactionFactory.CreateSecurityTransaction(equityHolder, security);
-            securityTransaction.Id = TestTemporaryEntities.CreateSecurityTransactions(securityTransaction);
-
-            var repurchase = TransactionFactory.CreateRepurchase(securityTransaction);
-            ApiClient.RepurchaseSecurityTransaction(securityTransaction.Id, repurchase);
-        }
-
-        [Test]
-        public void Api_TransactionController_ExerciseApproval()
-        {
-            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
-            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
-
-            var award = (IStockOption)AwardFactory.CreateISO(equityHolder.Id, awardDate: DateTime.Today.AddYears(-1));
-            award = TestTemporaryEntities.CreateAndGetAward(award, true);
-
-            // set the Require Approval flag
-            // notice that the flag cannot be set when creating an award, thus calling UpdateAward
-            award.AwardNumber = GetNextName();
-            award.PlanProvisionOverride.RequireExerciseApproval = true;
-            ApiClient.UpdateAward(award);
-
-            var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(award);
-            exerciseSubmission.Id = TestTemporaryEntities.CreateExercise(exerciseSubmission);
-
-            var exerciseApproval = new DefaultWait<WebApiClient>(ApiClient) { Timeout = TimeSpan.FromMinutes(3) }.Until(c =>
-                 c.GetPendingExerciseApprovals().FirstOrDefault(x => x.GrantNumber == award.AwardNumber));
-
-            var exercise = ApiClient.GetExercise(exerciseApproval.ExerciseId);
-            Assert.That(exercise.IsApproved, Is.False);
-            Assert.That(exercise.ApprovalDate, Is.Null);
-
-            ApiClient.UpdateExerciseApproval(exerciseApproval.ExerciseId, true);
-
-            var approvedExercise = ApiClient.GetExercise(exerciseApproval.ExerciseId);
-            Assert.That(approvedExercise.IsApproved);
-            Assert.That(approvedExercise.ApprovalDate, Is.EqualTo(DateTime.Today));
-        }
     }
 }

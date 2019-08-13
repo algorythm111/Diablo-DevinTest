@@ -19,7 +19,7 @@ namespace EM.Tests.UI.Settings.Securities
     public class SeedCapital : BaseDiabloTest
     {
         [Test]
-        public void CreateConvertibleDebt()
+        public void CreateConvertibleDebt_TC44596()
         {
             var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
@@ -166,7 +166,7 @@ namespace EM.Tests.UI.Settings.Securities
         }
 
         [Test]
-        public void CreateSafeSecurity()
+        public void CreateSafeSecurity_TC44598()
         {
             var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");

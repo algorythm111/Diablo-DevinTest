@@ -1,6 +1,7 @@
 ﻿using EM.Tests.UI.Model.Diablo.SharedPages;
 using EM.Tests.UI.Model.Components;
 using OpenQA.Selenium;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
 
 namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 {
@@ -14,6 +15,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public ModifyVestingScheduleModal ModifyVestingSchedule()
         {
             ClickOnAction(ActionOptions.ModifyVestingSchedule);
+            new VestingScheduleModificationConfirmationModal(driver).Load().Continue();
             return new ModifyVestingScheduleModal(driver).Load();
         }
 

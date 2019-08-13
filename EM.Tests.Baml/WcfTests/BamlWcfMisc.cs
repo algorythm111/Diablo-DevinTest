@@ -16,14 +16,15 @@ namespace EM.Tests.Baml.WcfTests
 {
     public class BamlWcfMisc : BaseBamlWcfTest
     {
-        private const string ActiveOfferingPeriodNumber = "OFR201901";
-        private const int ActiveOfferingPeriodId = 551642;
+        private const string ActiveOfferingPeriodNumber = "OFR201907"; // TODO: Change it to OFR202001 in Jan 2020
         private ESPPOfferingPeriod activeOfferingPeriod;
 
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
-            activeOfferingPeriod = EsppApiClient.GetOfferingPeriod(ActiveOfferingPeriodId);
+            var offeringPeriods = EsppApiClient.GetOfferingPeriodsByPlan(PrimaryEsppPlan.Id);
+            var activeOfferingPeriodId = offeringPeriods.Single(x => x.OfferingPeriodNumber == ActiveOfferingPeriodNumber).Id;
+            activeOfferingPeriod = EsppApiClient.GetOfferingPeriod(activeOfferingPeriodId);
         }
 
         [Test]

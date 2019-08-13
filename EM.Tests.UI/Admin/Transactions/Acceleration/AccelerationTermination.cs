@@ -92,13 +92,13 @@ namespace EM.Tests.UI.Admin.Transactions
             details1 = new GrantDetailsProfile(Driver, psum.AwardType, psum.Id, SecuredPage).Load();
             Assert.That(details1.OutstandingSharesAsDecimal, Is.EqualTo(0)); // 0 ?
 
-            var details1v = new GrantDetailsVestingSchedule(Driver, psum.AwardType.GetDescription(), psum.Id.ToString(), SecuredPage).Load();
+            var details1v = new GrantDetailsVestingSchedule(Driver, psum.AwardType, psum.Id, SecuredPage).Load();
             Assert.That(details1v.ScheduleDates.Count, Is.EqualTo(2));
 
             details2 = new GrantDetailsProfile(Driver, pssm.AwardType, pssm.Id, SecuredPage).Load();
             Assert.That(details2.OutstandingSharesAsDecimal, Is.EqualTo(0)); // 0 ?
 
-            var details2v = new GrantDetailsVestingSchedule(Driver, pssm.AwardType.GetDescription(), pssm.Id.ToString(), SecuredPage).Load();
+            var details2v = new GrantDetailsVestingSchedule(Driver, pssm.AwardType, pssm.Id, SecuredPage).Load();
             Assert.That(details2v.ScheduleDates.Count, Is.EqualTo(2));
         }
     }

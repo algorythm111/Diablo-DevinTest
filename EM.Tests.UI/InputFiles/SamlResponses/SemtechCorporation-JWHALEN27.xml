@@ -1,0 +1,35 @@
+﻿<saml2p:Response ID="_2873e9b1341df089e888fae61d4fd9c850505a" IssueInstant="2019-07-11T23:22:06Z" Destination="https://app.certent.com/sys/sso/saml/acs.aspx" xmlns:saml2p="urn:oasis:names:tc:SAML:2.0:protocol" Version="2.0"> <saml2:Issuer xmlns:saml2="urn:oasis:names:tc:SAML:2.0:assertion">https://sso.semtech.com/certent</saml2:Issuer><saml2p:Status><saml2p:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success" /></saml2p:Status><saml2:Assertion Version="2.0" ID="_80b9c057d52936e706d416a36fbbf95a1ba991" IssueInstant="2019-07-11T23:22:06Z" xmlns:saml2="urn:oasis:names:tc:SAML:2.0:assertion" xmlns:saml2p="urn:oasis:names:tc:SAML:2.0:protocol"><saml2:Issuer>https://sso.semtech.com/certent</saml2:Issuer><ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#"><ds:SignedInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#"><ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#" /><ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256" /><ds:Reference URI="#_80b9c057d52936e706d416a36fbbf95a1ba991"><ds:Transforms><ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature" /><ds:Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"><ec:InclusiveNamespaces xmlns:ec="http://www.w3.org/2001/10/xml-exc-c14n#" PrefixList="xs" /></ds:Transform></ds:Transforms><ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256" /><ds:DigestValue>UrgbORnavxFFD/nwEDDQbJdZj/eCyz5L/GczrbkDHKE=</ds:DigestValue></ds:Reference></ds:SignedInfo><ds:SignatureValue>iMTkfaSu4h8ZYikSuJJTuRyPqO2acdm8J7CiR68602JsgAyfkhZSMMpSl1MGtXuYBmdEFeFH2XR3tFpxvMoP1Mb7kuENXhUVEIfeIMUosd0Wo/7dsSM3XZmVevhGKVHHD17vMu5yvsYLVU+3kPDOu0BhoChxwNBz4qB85XMsNgfcvcxSke51adULSMfA0DEY913vz8gudbRc9HOmzdKMRXaGTJGur/m7iqOR6poT3nydA7y6oKyvO2Rgyfgh7jlGxf9UiPbBRA277pQveMiH036euVVdDPxBnKELbjK+GUgg7yJ846JvvmEqO8K8b2j3flXcGN0fucbEK+kbLPFMGw==</ds:SignatureValue><ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIIGaDCCBFCgAwIBAgIKNnyCxQABACCsGDANBgkqhkiG9w0BAQ0FADBDMRMwEQYK
+CZImiZPyLGQBGRYDZG9tMRYwFAYKCZImiZPyLGQBGRYGc2VtbmV0MRQwEgYDVQQD
+EwtTZW10ZWNoIENBMjAeFw0xODA3MTAxOTEzMTJaFw0yMDA3MDkxOTEzMTJaMH4x
+CzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRIwEAYDVQQHEwlDYW1h
+cmlsbG8xFTATBgNVBAoTDFNlbXRlY2ggQ29ycDEQMA4GA1UECxMHSVMgRGVwdDEd
+MBsGA1UEAxMUc2FtbGNlcnQzLnNlbW5ldC5kb20wggEiMA0GCSqGSIb3DQEBAQUA
+A4IBDwAwggEKAoIBAQCd2/8HLie+kOSlpWtFTvWynVf51+KULy3PRgSodi9HslZF
+q3DBBKqg8XBz+Y68hNLdLIXfB9y7uU9bXYBsXfruc1DpTxpje504tNKCPrckVEl4
+XNTy7nm6h8QFI39K9nD0hpmEefhTMcgnhTAcFvbWcq+c1MSumF7KYLvTbZlPvzNG
+z583M+a2ScIg+slb77+hZ3yDj38LMX1Jm6nG4p5EHQlXXRDL/b0KBBYg3UIm2/FO
+CFp/0MHDSKiXOhG93yr48VX34UqKZ1U13q3zGGHiE8mkGWUIbqGvtxH5u9jP5Qcp
+Jj7N/isBOv0Y4b32UPP2oph//oaIa0jw+Q3TX1VHAgMBAAGjggIhMIICHTAdBgNV
+HQ4EFgQUeXe9PFPB63ww26XbsUYb2sACHJcwHwYDVR0jBBgwFoAU7YRRaSvdx1pR
+aQz7P3H4xOM7sWMwggEqBgNVHR8EggEhMIIBHTCCARmgggEVoIIBEYYsaHR0cDov
+L2NybC5zZW1uZXQuZG9tL2NybGQvU2VtdGVjaCUyMENBMi5jcmyGK2h0dHA6Ly91
+czAxY2EyL2NlcnRlbnJvbGwvU2VtdGVjaCUyMENBMi5jcmyGgbNsZGFwOi8vL0NO
+PVNlbXRlY2glMjBDQTIsQ049VVMwMUNBMixDTj1DRFAsQ049UHVibGljJTIwS2V5
+JTIwU2VydmljZXMsQ049U2VydmljZXMsQ049Q29uZmlndXJhdGlvbixEQz1zZW1u
+ZXQsREM9ZG9tP2NlcnRpZmljYXRlUmV2b2NhdGlvbkxpc3Q/YmFzZT9vYmplY3RD
+bGFzcz1jUkxEaXN0cmlidXRpb25Qb2ludDBoBggrBgEFBQcBAQRcMFowWAYIKwYB
+BQUHMAKGTGh0dHA6Ly91czAxY2EyLnNlbW5ldC5kb20vQ2VydEVucm9sbC9VUzAx
+Q0EyLnNlbW5ldC5kb21fU2VtdGVjaCUyMENBMigxKS5jcnQwIQYJKwYBBAGCNxQC
+BBQeEgBXAGUAYgBTAGUAcgB2AGUAcjALBgNVHQ8EBAMCBaAwEwYDVR0lBAwwCgYI
+KwYBBQUHAwEwDQYJKoZIhvcNAQENBQADggIBABlu3t2Cuzme9Gr/hokl5j59GvVV
+rOin59GH+zjKkVap0WKfV7cGEnBEIUQwNkNZ/s8+4wmFby6MNSXnQIbSNxSNixTo
+mtF8hD+geQtWzETmK2TsnZ0ruvNKCN3eTchawIZPxsmJl2YwVnVV1cJmMv7XQsOH
+pNRiUSTuH7nJ2oH75OJ8EFZdHiTHcLpbq9BreQfHVJ9wpXed5WHvBKiftAlrsrg3
+LHWjfio4FaE6WmDVNzZ+ko5gdmrvKhtnPh5QkI9NRQjhF683zJIEZdQn0pENReqC
+SuPpZtMdNKUv/BiqWF1lA5m/Hi1OJGO+6DQGf55mWG2bS0AdjYSMNUGSh7Pm5MEs
+Nmw9gFl6HjJ+1dVmJrKUJ5qQC2IijzkOYW+amDab7bDjZ9kA2vLKcPXIwVGpJHdB
+dU0luiryqB5ErhViJmthRVm67Um2AI0+YN5pk9ZtqfI7MC+/7FAWZiR+EK7x4zG2
+dEpk7TQL1pAucm3ALpxHEy9NZiS98nsilMokNX4+JIbLPtnm0MgJsFjB1saUk6Vs
+3JDWI3mDb9X7F8uYoFHznvNcydO32fS0gpsA6jy2GV8ukd+o3IkH5EOTHpxfa0vj
+CwYdDvtZOskjFE6Wc16h1o7VgoeRXko04yWtvRlpH4PVAbj8wWUZ8pcA1P8s5t0A
+TX/YTnqMsUcL7icm</ds:X509Certificate></ds:X509Data></ds:KeyInfo></ds:Signature><saml2:Subject><saml2:NameID Format="urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified">jwhalen@semtech.com</saml2:NameID><saml2:SubjectConfirmation Method="urn:oasis:names:tc:SAML:2.0:cm:bearer"><saml2:SubjectConfirmationData NotOnOrAfter="2019-07-11T23:32:06Z" Recipient="https://app.certent.com/sys/sso/saml/acs.aspx" /></saml2:SubjectConfirmation></saml2:Subject><saml2:Conditions NotBefore="2019-07-11T23:19:06Z" NotOnOrAfter="2019-07-11T23:32:06Z"><saml2:AudienceRestriction><saml2:Audience>app.certent.com</saml2:Audience></saml2:AudienceRestriction></saml2:Conditions><saml2:AuthnStatement AuthnInstant="2019-07-11T23:22:06Z" SessionIndex="_80b9c057d52936e706d416a36fbbf95a1ba991"><saml2:AuthnContext><saml2:AuthnContextClassRef>urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport</saml2:AuthnContextClassRef></saml2:AuthnContext></saml2:AuthnStatement></saml2:Assertion></saml2p:Response>
