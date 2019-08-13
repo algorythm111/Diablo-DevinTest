@@ -8,7 +8,7 @@ using OpenQA.Selenium.Support.PageObjects;
 using OpenQA.Selenium.Support.UI;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
+using EM.BusinessLogic.Taxes.Enums;
 
 namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 {
@@ -248,7 +248,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 
         public class TaxableEventsGridRow : UiGrid.UiGridRow
         {
-            public string EventType => Cell("Event Type").AsString;
+            public TaxEventType EventType => Cell("Event Type").AsEnum<TaxEventType>();
             public DateTime? ProcessedEventDate => Cell("Processed Event Date").AsDate;
             public DateTime? ScheduledDate => Cell("Scheduled Date").AsDate;
             public decimal? AwardSharesTaxed => Cell("Award Shares Taxed").AsDecimal;
@@ -267,10 +267,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public class SecurityTransactionsGridRow : UiGrid.UiGridRow
         {
             public DateTime? IssueDate => Cell("Issue Date").AsDate;
-            public string Type => Cell("Type").AsString;
+            public IssueType Type => Cell("Type").AsEnum<IssueType>();
             public decimal? CertificateNumber => Cell("Certificate Number").AsDecimal;
             public decimal? SharesIssued => Cell("Shares Issued").AsDecimal;
-            public string Status => Cell("Status").AsString;
+            public IssueStatus Status => Cell("Status").AsEnum<IssueStatus>();
             public decimal? SharePrice => Cell("Share Price").AsDecimal;
 
             public SecurityTransactionsGridRow(IEnumerable<string> headers, IWebElement element)
@@ -282,7 +282,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             public decimal? DividendEquivalentId => Cell("Dividend Equivalent ID").AsDecimal;
             public DateTime? RecordDate => Cell("Record Date").AsDate;
             public DateTime? PaymentDate => Cell("Payment Date").AsDate;
-            public string PayoutType => Cell("Payout Type").AsString;
+            public DividendEquivalentType PayoutType => Cell("Payout Type").AsEnum<DividendEquivalentType>();
             public decimal? PaymentRate => Cell("Payment Rate").AsDecimal;
             public decimal? UnvestedAwardSharesOnRecordDate => Cell("Unvested Award Shares on Record Date").AsDecimal;
             public decimal? CashValue => Cell("Cash Value").AsDecimal;
@@ -301,10 +301,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             public decimal? SharesExercised => Cell("Shares Exercised").AsDecimal;
             public decimal? GrantPrice => Cell("Grant Price").AsDecimal;
             public decimal? TaxableGain => Cell("Taxable Gain").AsDecimal;
-            public string GrantPricePaymentMethod => Cell("Grant Price Payment Method").AsString;
-            public string TaxPaymentMethod => Cell("Tax Payment Method").AsString;
-            public string ShareElection => Cell("Share Election").AsString;
-            public string Status => Cell("Status").AsString;
+            public AwardPaymentMethod GrantPricePaymentMethod => Cell("Grant Price Payment Method").AsEnum<AwardPaymentMethod>();
+            public TaxPaymentMethod TaxPaymentMethod => Cell("Tax Payment Method").AsEnum<TaxPaymentMethod>();
+            public ElectionMethod ShareElection => Cell("Share Election").AsEnum<ElectionMethod>();
+            public ExerciseStatus Status => Cell("Status").AsEnum<ExerciseStatus>();
             public DateTime? DateTraded => Cell("Date Traded").AsDate;
 
             public ExercisesGridRow(IEnumerable<string> headers, IWebElement element)
@@ -321,7 +321,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             public DateTime? DispositionDate => Cell("Disposition Date").AsDate;
             public decimal? MarketPriceOnDispositionDate => Cell("Market Price On Disposition Date").AsDecimal;
             public decimal? SharesDisposed => Cell("Shares Disposed").AsDecimal;
-            public string Source => Cell("Source").AsString;
+            public DispositionSource Source => Cell("Source").AsEnum<DispositionSource>();
             public decimal? OrdinaryIncome => Cell("Ordinary Income").AsDecimal;
             public decimal? TransactionAmount => Cell("Transaction Amount").AsDecimal;
 
