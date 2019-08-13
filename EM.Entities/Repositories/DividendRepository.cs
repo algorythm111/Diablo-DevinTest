@@ -607,6 +607,7 @@ namespace EM.Entities.Repositories
                 deuVestingScheduleDetails.DEVestMethod = "Remaining";
             }
 
+            deuVestingScheduleDetails.DivEquivType = deuEntity.DIVEQUIV;
             deuVestingScheduleDetails.DESequenceNumber = deuEntity.DESEQUENCENUMBER;
             deuVestingScheduleDetails.GrantNumber = deuEntity.AWARDNUMBER;
             deuVestingScheduleDetails.DividendEquivalentUnits = deuEntity.NRSHARES;
