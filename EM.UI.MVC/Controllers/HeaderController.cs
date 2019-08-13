@@ -598,6 +598,15 @@ namespace EM.UI.MVC.Controllers
                 Controller = "ESPPLookups",
                 Action = "Index"
             };
+            var dashboardEditor = new NavigationLinkViewModel()
+            {
+                Caption = "DASHBOARD EDITOR",
+                SortOrder = 10,
+                IsVisible = whiteList.Contains("SETTINGS.DASHBOARDEDITOR"),
+                Area = "Settings",
+                Controller = "DashboardEditor",
+                Action = "Index"
+            };
 
 
             settings.SubLinks.Add(company);
@@ -611,6 +620,7 @@ namespace EM.UI.MVC.Controllers
             settings.SubLinks.Add(plans);
             settings.SubLinks.Add(accounting);
             settings.SubLinks.Add(utilities);
+            settings.SubLinks.Add(dashboardEditor);
 
 
             model.NavigationLinks.Add(dashboard);

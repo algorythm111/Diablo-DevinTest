@@ -10,16 +10,16 @@ using System.Web.Http.Description;
 using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Securities;
-using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.BusinessLogic.Transactions.SeedCapital;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Securities;
 using EM.DTO.Transactions;
-using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.Results;
+using EM.Entities.Securities;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
 
@@ -33,9 +33,11 @@ namespace EM.Services.Controllers
     [RoutePrefix("seedcapital")]
     public class SeedCapitalController : BaseController
     {
-        private readonly ISeedCapitalRepository           _seedCapitalRepository;
-        private readonly ITransactionRepository           _transactionRepository;
-        private readonly ITransactionValidationRepository _transactionValidationRepository;
+        private readonly ISeedCapitalCalculatorService     _calculatorService;
+        private readonly ISeedCapitalRepository            _seedCapitalRepository;
+        private readonly ISeedCapitalTransactionRepository _seedCapitalTransactionRepository;
+        private readonly ISeedCapitalPaymentsRepository    _paymentsRepository;
+        private readonly ITransactionRepository            _transactionRepository;
 
         /// <summary>
         /// Intializes a new instance of the <see cref="SeedCapitalController"/> class.
@@ -44,16 +46,21 @@ namespace EM.Services.Controllers
         /// interface used to query and create seed capital records.</param>
         /// <param name="transactionRepository">An implementation of the <see cref="ITransactionRepository"/>
         /// interface used to query and create security transactions.</param>
-        /// <param name="transactionValidationRepository">An implementation of the
-        /// <see cref="ITransactionValidationRepository"/> interface used to validate security transactions.</param>
+        /// <param name="seedCapitalTransactionRepository"></param>
+        /// <param name="calculatorService"></param>
+        /// <param name="paymentsRepository"></param>
         /// <inheritdoc/>
         public SeedCapitalController(ISeedCapitalRepository seedCapitalRepository,
             ITransactionRepository transactionRepository,
-            ITransactionValidationRepository transactionValidationRepository)
+            ISeedCapitalTransactionRepository seedCapitalTransactionRepository,
+            ISeedCapitalCalculatorService calculatorService,
+            ISeedCapitalPaymentsRepository paymentsRepository)
         {
+            _calculatorService = calculatorService;
+            _paymentsRepository = paymentsRepository;
             _seedCapitalRepository = seedCapitalRepository;
+            _seedCapitalTransactionRepository = seedCapitalTransactionRepository;
             _transactionRepository = transactionRepository;
-            _transactionValidationRepository = transactionValidationRepository;
         }
 
         /// <summary>
@@ -90,15 +97,11 @@ namespace EM.Services.Controllers
         public async Task<IHttpActionResult> CalculateAccruedInterest(int id, DateTime asOfDate,
             CancellationToken token)
         {
-            var issuance = _transactionRepository.GetSeedCapitalSecurityTransaction(SessionVars.CompanyID,
-                id);
+            var issuance = await _seedCapitalTransactionRepository.Get(id, SessionVars.CompanyID, token);
 
             if (issuance == null) {
                 return NotFound();
             }
-
-            var security = await _seedCapitalRepository.GetSeedCapitalAsync(Convert.ToInt32(issuance.SeedCapitalId),
-                SessionVars.CompanyID, token);
 
             if (!issuance.InterestStartDate.HasValue) {
                 return BadRequest("Unable to calculate interest accrued for Seed Capital issuance " +
@@ -106,7 +109,7 @@ namespace EM.Services.Controllers
             }
 
             try {
-                var interest = ConversionCalculator.CalculateInterestAccruedToDate(issuance, security, asOfDate);
+                var interest = _calculatorService.CalculateInterestAccruedToDate(issuance, asOfDate);
 
                 return Ok(new {Id = id, Interest = interest});
             } catch (ArgumentException exception) {
@@ -186,9 +189,40 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Creates payment entities for one or more Seed Capital issuances.
+        /// </summary>
+        /// <param name="payments">A <see cref="NewSeedCapitalPaymentsDto"/> instance containing
+        /// data required to create payment entities.</param>
+        /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation
+        /// notifications from the client.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous create operation.</returns>
+        /// <response code="200">OK; payments created successfully.</response>
+        /// <response code="400">Bad Request; The body contained no or otherwise invalid data.</response>
+        [HttpPost]
+        [Route("payments")]
+        [ResponseType(typeof(ISaveResult))]
+        public async Task<IHttpActionResult> CreateSeedCapitalPayments(NewSeedCapitalPaymentsDto payments,
+            CancellationToken token)
+        {
+            if (payments == null || !payments.IssuanceIds.Any()) {
+                return BadRequest("Request body contained no issuance IDs to create payments for");
+            }
+
+            payments.CompanyId = SessionVars.CompanyID;
+            var paymentsObject = Mapper.Map<NewSeedCapitalPaymentsDto, NewSeedCapitalPayments>(payments);
+            var result         = await paymentsObject.SaveAsync(_paymentsRepository, SessionVars.RoleID, SessionVars.UserID, token);
+
+            if (result.Successful) {
+                return Ok(result);
+            }
+
+            return ResponseMessage(Request.CreateResponse(HttpStatusCode.BadRequest, result));
+        }
+
+        /// <summary>
         /// Create one or more seed capital issuance transactions.
         /// </summary>
-        /// <param name="models">An array of one or more <see cref="SeedCapitalSecurityTransactionDTO"/> instances
+        /// <param name="models">An array of one or more <see cref="SeedCapitalIssuanceDto"/> instances
         /// containing the data used to create the new issance transaction resource.</param>
         /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation notifications
         /// from the client.</param>
@@ -198,7 +232,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("transactions")]
         [ResponseType(typeof(ISaveResult))]
-        public async Task<IHttpActionResult> CreateSeedCapitalTransactions(SeedCapitalSecurityTransactionDTO[] models,
+        public async Task<IHttpActionResult> CreateSeedCapitalTransactions(SeedCapitalIssuanceDto[] models,
             CancellationToken token)
         {
             if (models == null || !models.Any()) {
@@ -207,21 +241,20 @@ namespace EM.Services.Controllers
 
             ISaveResult metaResult = new SaveResult();
 
-            await Task.Run(() => {
-                               foreach (var model in models) {
-                                   var transaction = Mapper.Map<SeedCapitalSecurityTransaction>(model);
+            foreach (var model in models) {
+                var issuance = Mapper.Map<SeedCapitalIssuance>(model);
+                issuance.CompanyId = SessionVars.CompanyID;
 
-                                   var result = transaction.Save(_transactionRepository, SessionVars.CompanyID,
-                                       SessionVars.UserID, SessionVars.RoleID, _transactionValidationRepository);
+                var result = await issuance.SaveAsync(_seedCapitalTransactionRepository, SessionVars.UserID,
+                    SessionVars.RoleID, token);
 
-                                   metaResult.CreatedIds.AddRange(result.CreatedIds);
-                                   metaResult.RecordsChanged += result.RecordsChanged;
+                metaResult.CreatedIds.AddRange(result.CreatedIds);
+                metaResult.RecordsChanged += result.RecordsChanged;
 
-                                   metaResult.Errors = metaResult.Errors.Union(result.Errors).ToList();
-                                   metaResult.Messages = metaResult.Messages.Union(result.Messages).ToList();
-                                   metaResult.Warnings = metaResult.Warnings.Union(result.Warnings).ToList();
-                               }
-                           }, token);
+                metaResult.Errors = metaResult.Errors.Union(result.Errors).ToList();
+                metaResult.Messages = metaResult.Messages.Union(result.Messages).ToList();
+                metaResult.Warnings = metaResult.Warnings.Union(result.Warnings ?? Enumerable.Empty<string>()).ToList();
+            }
 
             if (metaResult.Successful) {
                 return Ok(metaResult);
@@ -402,20 +435,105 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(dto);
         }
 
+                /// <summary>
+        /// Gets a collection of seed capital payment objects for the current company.
+        /// </summary>
+        /// <param name="sort"></param>
+        /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation notifications
+        /// from the client.</param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous get operation.</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("payments")]
+        [ResponseType(typeof(List<SeedCapitalPaymentDto>))]
+        public async Task<IHttpActionResult> GetPayments(int pageSize, int page, string filters = null,
+            string sort = null, CancellationToken token = default(CancellationToken))
+        {
+            var deserializedFilters = string.IsNullOrWhiteSpace(filters)
+                ? new Dictionary<string, List<object>>()
+                : JsonConvert.DeserializeObject<Dictionary<string, List<object>>>(filters);
+
+            var sortDto = string.IsNullOrWhiteSpace(sort)
+                ? new SortDTO { SortColumn = nameof(EMS_SEEDCAPITAL_PAYMENT.PaymentDate), SortDescending = true }
+                : JsonConvert.DeserializeObject<SortDTO>(sort);
+
+            var totalPaymentRecords = await _paymentsRepository.Count(SessionVars.CompanyID, token);
+            var payments = await _paymentsRepository.Get(SessionVars.CompanyID, pageSize, page, deserializedFilters,
+                sortDto.SortColumn, sortDto.SortDescending, token);
+            var dtos = Mapper.Map<List<SeedCapitalPaymentDto>>(payments);
+
+            return Ok(dtos, totalPaymentRecords, page, pageSize);
+        }
+
+        /// <summary>
+        /// Gets the number of payment records associated with issuances for the current company.
+        /// </summary>
+        /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation notifications
+        /// from the client.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous get operation.</returns>
+        /// <response code="200">OK</response>
+        [HttpGet]
+        [Route("payments/count")]
+        [ResponseType(typeof(int))]
+        public async Task<IHttpActionResult> GetPaymentsCount(CancellationToken token)
+        {
+            var count = await _paymentsRepository.Count(SessionVars.CompanyID, token);
+            return Ok(count);
+        }
+
+        /// <summary>
+        /// Gets a Seed Capital Issuance entity with the specified ID.
+        /// </summary>
+        /// <param name="id">An <see cref="int"/> value representing the unique ID of the issuance entity
+        /// to retrieve.</param>
+        /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation notifications
+        /// from the client.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous get operation.</returns>
+        /// <response code="200">OK</response>
+        /// <response code="404">The Seed Capital transaction with ID <paramref name="id"/> could not be found.</response>
+        [HttpGet]
+        [Route("transactions/details/{id:int}")]
+        [ResponseType(typeof(SeedCapitalIssuanceDto))]
+        public async Task<IHttpActionResult> GetIssuance([FromUri] int id, CancellationToken token)
+        {
+            var issuance = await _seedCapitalTransactionRepository.Get(id, SessionVars.CompanyID, token);
+
+            if (issuance == null) {
+                return NotFound();
+            }
+
+            var dto = Mapper.Map<SeedCapitalIssuanceDto>(issuance);
+            return Ok(dto);
+        }
+
+        // TODO replace GetSeedCapitalTransactionsAndOptions with GetSeedCapitalTransactions
+        // TODO action methods used by list pages should return a MetaData<T> result, not a list of results; adjust client JavaScript as required
+        // TODO Update route in angularjs gateways
+        // TODO Remove unused paramters (asOfDate)
+        // TODO fix or enable server-side filtering, paginiation and sorting
+
         /// <summary>
         /// Gets a list of Seed Capital transactions for the current company.
         /// </summary>
-        /// <param name="pageSize"></param>
-        /// <param name="page"></param>
-        /// <param name="asOfDate"></param>
-        /// <param name="filters"></param>
-        /// <param name="sort"></param>
-        /// <param name="token"></param>
-        /// <returns></returns>
+        /// <param name="pageSize">The maximum number of results to return.</param>
+        /// <param name="page">The page number requested by the client when pagination is used.</param>
+        /// <param name="filters">A serialized JSON <see cref="string"/> containing property name and one or more
+        /// values that the assoicated properties can equate to reprenting filters to apply to the query.</param>
+        /// <param name="sort">A serialied JSON <see cref="string"/> containing information on how the client
+        /// wants the result set sorted.</param>
+        /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation notifications
+        /// from the client.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("transactions")]
-        [ResponseType(typeof(MetaData<List<SeedCapitalSecurityTransactionDTO>>))]
-        public async Task<IHttpActionResult> GetSeedCapitalTransactions(int pageSize, int page, DateTime asOfDate,
+        [ResponseType(typeof(MetaData<List<SeedCapitalIssuanceDto>>))]
+        public async Task<IHttpActionResult> GetSeedCapitalTransactions(int pageSize, int page,
             string filters = null, string sort = null, CancellationToken token = default(CancellationToken))
         {
             var sortDto = string.IsNullOrWhiteSpace(sort)
@@ -423,18 +541,18 @@ namespace EM.Services.Controllers
                 : JsonConvert.DeserializeObject<SortDTO>(sort);
 
             var deserializedFilters = string.IsNullOrWhiteSpace(filters)
-                ? new Dictionary<string, List<string>>()
-                : JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
+                ? new Dictionary<string, List<object>>()
+                : JsonConvert.DeserializeObject<Dictionary<string, List<object>>>(filters);
 
-            var list = await Task
-                .Run(() =>
-                         _transactionRepository.GetSeedCapitalSecurityTransactions(SessionVars.CompanyID,
-                             pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending),
-                    token);
+            var issuances = await _seedCapitalTransactionRepository.Get(SessionVars.CompanyID, pageSize,
+                page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending, token);
+            var totalRecords = await _seedCapitalTransactionRepository.CountAsync(SessionVars.CompanyID, token);
 
-            var models = Mapper.Map<List<SeedCapitalSecurityTransactionDTO>>(list);
-            return Ok(models);
+            var models = Mapper.Map<List<SeedCapitalIssuanceDto>>(issuances);
+
+            return Ok(models, totalRecords, page, pageSize);
         }
+
 
         /// <summary>
         /// Gets a list of Seed Capital transactions for the current company.
@@ -509,24 +627,29 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Updates an existing security issue
+        /// Updates an existing Seed Capital security issuance.
         /// </summary>
-        /// <returns>ISaveResult</returns>
+        /// <param name="model"></param>
+        /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation notifications
+        /// from the client.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPut]
-        [Route("transactions/{id:int}")]
+        [Route("transactions")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage UpdateSeedCapitalSecurityTransactions(int id,
-            SeedCapitalSecurityTransactionDTO seedCapitalSecurityTransaction)
+        public async Task<IHttpActionResult> UpdateSeedCapitalIssuance([FromBody] SeedCapitalIssuanceDto model,
+            CancellationToken token)
         {
-            seedCapitalSecurityTransaction.Id = id;
-            var bo = Mapper.Map<SeedCapitalSecurityTransaction>(seedCapitalSecurityTransaction);
-            var result = bo.Save(_transactionRepository, SessionVars.CompanyID, SessionVars.RoleID,
-                SessionVars.UserID, _transactionValidationRepository);
-            return !result.Successful
-                ? Request.CreateResponse(HttpStatusCode.BadRequest, result)
-                : Request.CreateResponse(result);
+            var issuance = Mapper.Map<SeedCapitalIssuance>(model);
+            var result = await issuance.SaveAsync(_seedCapitalTransactionRepository, SessionVars.UserID,
+                SessionVars.RoleID, token);
+
+            if (result.Successful) {
+                return Ok(result);
+            }
+
+            return ResponseMessage(Request.CreateResponse(HttpStatusCode.BadRequest, result));
         }
 
         /// <summary>

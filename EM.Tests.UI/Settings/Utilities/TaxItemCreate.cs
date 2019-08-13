@@ -276,9 +276,9 @@ namespace EM.Tests.UI.Settings.Utilities
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.Event83b);
 
             var transactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumn("Event Type").Single(), Is.EqualTo("83b"));
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("Market Value").Single(), Is.EqualTo(marketPrice1));
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("Taxable Gain").Single(), Is.EqualTo(expectedOrdinaryIncome));
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>(GrantDetailsTransactions.TaxableEventsGridColumn.EventType).Single(), Is.EqualTo(TaxEventType._83b));
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.MarketValue).Single(), Is.EqualTo(marketPrice1));
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.TaxableGain).Single(), Is.EqualTo(expectedOrdinaryIncome));
 
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType._83bElection);
             Assert.That(transactionPage.FmvOnEventDateAsDecimal, Is.EqualTo(marketPrice1));

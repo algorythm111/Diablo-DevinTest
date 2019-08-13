@@ -1,9 +1,13 @@
 ﻿using System;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
-using EM.BusinessLogic.Transactions;
+using EM.BusinessLogic.Services;
+using EM.BusinessLogic.Transactions.SeedCapital;
 using EM.Entities.Repositories.Infrastructure;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SimpleInjector;
+using SimpleInjector.Extensions.LifetimeScoping;
 using Xunit;
 using Assert = Xunit.Assert;
 
@@ -12,8 +16,25 @@ namespace EM.Tests.BusinessObjectTests.Securities
     /// <summary>
     /// Tests for verifying results of the <see cref="ConversionCalculator"/> class.
     /// </summary>
-    public sealed class ConversionCalculatorTests
+    public sealed class ConversionCalculatorTests : IDisposable
     {
+        private readonly Container _container;
+
+        public ConversionCalculatorTests()
+        {
+            if (_container == null) {
+                _container = RegisterIocContainer();
+            }
+            _container.BeginLifetimeScope();
+        }
+
+        private ISeedCapitalCalculatorService CalculatorService
+        {
+            get => _container.GetInstance<ISeedCapitalCalculatorService>();
+        }
+
+        #region unit tests
+
         [Fact]
         [Trait("Category", "Unit Test")]
         public void CalculatingInterestWithEndDateLessThanStartDateThrowsArgumentException()
@@ -28,7 +49,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var startDate = new DateTime(2019, 1, 1);
 
             // Act/Assert
-            var exception = Assert.Throws<ArgumentException>(() => ConversionCalculator
+            var exception = Assert.Throws<ArgumentException>(() => CalculatorService
                                                .CalculateCompoundingInterestAccruedToDate(principal,
                                                    startDate, endDate, interestRate, 
                                                    daysInYear,interestCalculationFrequency));
@@ -51,7 +72,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var startDate = new DateTime(2018, 1, 1);
 
             // Act/Assert
-            var exception = Assert.Throws<ArgumentException>(() => ConversionCalculator
+            var exception = Assert.Throws<ArgumentException>(() => CalculatorService
                                                                  .CalculateCompoundingInterestAccruedToDate(principal,
                                                                      startDate, endDate, interestRate, 
                                                                      daysInYear,interestCalculationFrequency));
@@ -74,7 +95,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var startDate = new DateTime(2018, 1, 1);
 
             // Act/Assert
-            var exception = Assert.Throws<ArgumentException>(() => ConversionCalculator
+            var exception = Assert.Throws<ArgumentException>(() => CalculatorService
                                                                  .CalculateCompoundingInterestAccruedToDate(principal,
                                                                      startDate, endDate, interestRate, 
                                                                      daysInYear,interestCalculationFrequency));
@@ -97,7 +118,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var startDate = new DateTime(2018, 1, 1);
 
             // Act/Assert
-            var exception = Assert.Throws<ArgumentException>(() => ConversionCalculator
+            var exception = Assert.Throws<ArgumentException>(() => CalculatorService
                                                                  .CalculateCompoundingInterestAccruedToDate(principal,
                                                                      startDate, endDate, interestRate, 
                                                                      daysInYear,interestCalculationFrequency));
@@ -120,7 +141,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var startDate = new DateTime(2018, 1, 1);
 
             // Act/Assert
-            var exception = Assert.Throws<ArgumentException>(() => ConversionCalculator
+            var exception = Assert.Throws<ArgumentException>(() => CalculatorService
                                                  .CalculateCompoundingInterestAccruedToDate(principal, startDate,
                                                      endDate, interestRate, daysInYear, 
                                                      interestCalculationFrequency));
@@ -151,13 +172,13 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var startDate = new DateTime(2018, 1, 1);
 
             // Act
-            var annualInterestToDate = ConversionCalculator.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
+            var annualInterestToDate = CalculatorService.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
                 startDate, interestToDate, interestRate, daysInYear, InterestCalculationFrequencyType.Annually);
-            var monthlyInterestToDate = ConversionCalculator.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
+            var monthlyInterestToDate = CalculatorService.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
                 startDate, interestToDate, interestRate, daysInYear, InterestCalculationFrequencyType.Monthly);
-            var quarterlyInterestToDate = ConversionCalculator.CalculateCompoundingInterestAccruedToDate(initialPrincipal, 
+            var quarterlyInterestToDate = CalculatorService.CalculateCompoundingInterestAccruedToDate(initialPrincipal, 
                 startDate,interestToDate, interestRate, daysInYear, InterestCalculationFrequencyType.Quarterly);
-            var semiAnnuallyInterestToDate = ConversionCalculator.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
+            var semiAnnuallyInterestToDate = CalculatorService.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
                 startDate, interestToDate, interestRate, daysInYear, InterestCalculationFrequencyType.SemiAnnually);
 
             var roundedAnnualInterestToDate            = Math.Round(annualInterestToDate, roundDecimalsToDigit);
@@ -209,13 +230,13 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var startDate = new DateTime(2018, 1, 1);
 
             // Act
-            var annualInterestToDate = ConversionCalculator.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
+            var annualInterestToDate = CalculatorService.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
                 startDate, interestToDate, interestRate, daysInYear, InterestCalculationFrequencyType.Annually);
-            var monthlyInterestToDate = ConversionCalculator.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
+            var monthlyInterestToDate = CalculatorService.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
                 startDate, interestToDate, interestRate, daysInYear, InterestCalculationFrequencyType.Monthly);
-            var quarterlyInterestToDate = ConversionCalculator.CalculateCompoundingInterestAccruedToDate(initialPrincipal, 
+            var quarterlyInterestToDate = CalculatorService.CalculateCompoundingInterestAccruedToDate(initialPrincipal, 
                 startDate,interestToDate, interestRate, daysInYear, InterestCalculationFrequencyType.Quarterly);
-            var semiAnnuallyInterestToDate = ConversionCalculator.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
+            var semiAnnuallyInterestToDate = CalculatorService.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
                 startDate, interestToDate, interestRate, daysInYear, InterestCalculationFrequencyType.SemiAnnually);
 
             var roundedAnnualInterestToDate            = Math.Round(annualInterestToDate, roundDecimalsToDigit);
@@ -260,26 +281,26 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var endDate   = new DateTime(2018, 12, 31);
             var startDate = new DateTime(2018, 1, 1);
             
-            var issuance = new SeedCapitalSecurityTransaction
+            var issuance = new SeedCapitalIssuance
                            {
-                               DebtIssued = principal,
                                InterestRate = interestRate,
                                InterestStartDate = startDate,
-                           };
-            var security = new SeedCapital
-                           {
-                               AccrualDays = daysInYear,
-                               DebtMaturityDate = debtMaturityDate,
-                               InterestCalculationFrequency = interestCalculationFrequency,
-                               InterestCompounding = true,
-                               InterestPaymentMethod = InterestPaymentMethodType.Accrued,
-                               InterestRate = interestRate
+                               PrincipalIssued = principal,
+                               SeedCapitalSecurity = new SeedCapital
+                                                     {
+                                                         AccrualDays = daysInYear,
+                                                         DebtMaturityDate = debtMaturityDate,
+                                                         InterestCalculationFrequency = interestCalculationFrequency,
+                                                         InterestCompounding = true,
+                                                         InterestPaymentMethod = InterestPaymentMethodType.Accrued,
+                                                         InterestRate = interestRate
+                                                     }
                            };
 
             // Act
-            var interestToDate = ConversionCalculator.CalculateCompoundingInterestAccruedToDate(principal, startDate,
+            var interestToDate = CalculatorService.CalculateCompoundingInterestAccruedToDate(principal, startDate,
                 endDate, interestRate, daysInYear, interestCalculationFrequency);
-            var interestToDateTwo = ConversionCalculator.CalculateInterestAccruedToDate(issuance, security, endDate);
+            var interestToDateTwo = CalculatorService.CalculateInterestAccruedToDate(issuance, endDate);
             var roundedInterestToDate        = Math.Round(interestToDate, 4, MidpointRounding.AwayFromZero);
             var roundedPrincipalPlusInterest = Math.Round(interestToDate + principal, 4, MidpointRounding.AwayFromZero);
 
@@ -305,25 +326,25 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var endDate = new DateTime(2019, 2, 27);
             var startDate = new DateTime(2019, 1, 1);
             
-            var issuance = new SeedCapitalSecurityTransaction
-                           {
-                               DebtIssued = principal,
+            var issuance = new SeedCapitalIssuance
+                           { 
                                InterestRate = interestRate * 100,
-                               InterestStartDate = startDate
-                           };
-            var security = new SeedCapital
-                           {
-                               AccrualDays = daysInYear,
-                               DebtMaturityDate = debtMaturityDate,
-                               InterestCalculationFrequency = interestCalculationFrequency,
-                               InterestCompounding = false,
-                               InterestRate = interestRate * 100
+                               InterestStartDate = startDate,
+                               PrincipalIssued = principal,
+                               SeedCapitalSecurity = new SeedCapital
+                                                     {
+                                                         AccrualDays = daysInYear,
+                                                         DebtMaturityDate = debtMaturityDate,
+                                                         InterestCalculationFrequency = interestCalculationFrequency,
+                                                         InterestCompounding = false,
+                                                         InterestRate = interestRate * 100
+                                                     }
                            };
 
             // Act
-            var interestToDate = ConversionCalculator.CalculateSimpleInterestAccruedToDate(principal, startDate,
+            var interestToDate = CalculatorService.CalculateSimpleInterestAccruedToDate(principal, startDate,
                 endDate, interestRate, daysInYear, interestCalculationFrequency);
-            var interestToDateTwo = ConversionCalculator.CalculateInterestAccruedToDate(issuance, security, endDate);
+            var interestToDateTwo = CalculatorService.CalculateInterestAccruedToDate(issuance, endDate);
             var roundedInterestToDate        = Math.Round(interestToDate, 4, MidpointRounding.AwayFromZero);
             var roundedPrincipalPlusInterest = Math.Round(interestToDate + principal, 4, MidpointRounding.AwayFromZero);
 
@@ -349,25 +370,25 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var endDate = new DateTime(2019, 2, 27);
             var startDate = new DateTime(2019, 1, 1);
             
-            var issuance = new SeedCapitalSecurityTransaction
+            var issuance = new SeedCapitalIssuance
                            {
-                               DebtIssued = principal,
                                InterestRate = interestRate,
-                               InterestStartDate = startDate
-                           };
-            var security = new SeedCapital
-                           {
-                               DebtMaturityDate = debtMaturityDate,
-                               InterestRate = interestRate,
-                               AccrualDays = daysInYear,
-                               InterestCompounding = false,
-                               InterestCalculationFrequency = interestCalculationFrequency
+                               InterestStartDate = startDate,
+                               PrincipalIssued = principal,
+                               SeedCapitalSecurity = new SeedCapital
+                                                     {
+                                                         DebtMaturityDate = debtMaturityDate,
+                                                         InterestRate = interestRate,
+                                                         AccrualDays = daysInYear,
+                                                         InterestCompounding = false,
+                                                         InterestCalculationFrequency = interestCalculationFrequency
+                                                     }
                            };
 
             // Act
-            var interestToDate = ConversionCalculator.CalculateSimpleInterestAccruedToDate(principal, startDate,
+            var interestToDate = CalculatorService.CalculateSimpleInterestAccruedToDate(principal, startDate,
                 endDate, interestRate, daysInYear, interestCalculationFrequency);
-            var interestToDateTwo = ConversionCalculator.CalculateInterestAccruedToDate(issuance, security, endDate);
+            var interestToDateTwo = CalculatorService.CalculateInterestAccruedToDate(issuance, endDate);
             var roundedInterestToDate        = Math.Round(interestToDate, 4, MidpointRounding.AwayFromZero);
             var roundedPrincipalPlusInterest = Math.Round(interestToDate + principal, 4, MidpointRounding.AwayFromZero);
 
@@ -392,26 +413,27 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var debtMaturityDate = new DateTime(2022, 12, 31);
             var endDate = new DateTime(2019, 2, 27);
             var startDate = new DateTime(2019, 1, 1);
-            
-            var issuance = new SeedCapitalSecurityTransaction
+
+            var issuance = new SeedCapitalIssuance
                            {
-                               DebtIssued = principal,
+
                                InterestRate = interestRate * 100,
-                               InterestStartDate = startDate
-                           };
-            var security = new SeedCapital
-                           {
-                               DebtMaturityDate = debtMaturityDate,
-                               InterestRate = interestRate * 100,
-                               AccrualDays = daysInYear,
-                               InterestCompounding = false,
-                               InterestCalculationFrequency = interestCalculationFrequency
+                               InterestStartDate = startDate,
+                               PrincipalIssued = principal,
+                               SeedCapitalSecurity = new SeedCapital
+                                                     {
+                                                         DebtMaturityDate = debtMaturityDate,
+                                                         InterestRate = interestRate * 100,
+                                                         AccrualDays = daysInYear,
+                                                         InterestCompounding = false,
+                                                         InterestCalculationFrequency = interestCalculationFrequency
+                                                     }
                            };
 
             // Act
-            var interestToDate = ConversionCalculator.CalculateSimpleInterestAccruedToDate(principal, startDate,
+            var interestToDate = CalculatorService.CalculateSimpleInterestAccruedToDate(principal, startDate,
                 endDate, interestRate, daysInYear, interestCalculationFrequency);
-            var interestToDateTwo = ConversionCalculator.CalculateInterestAccruedToDate(issuance, security, endDate);
+            var interestToDateTwo = CalculatorService.CalculateInterestAccruedToDate(issuance, endDate);
             var roundedInterestToDate        = Math.Round(interestToDate, 4);
             var roundedPrincipalPlusInterest = Math.Round(interestToDate + principal, 4);
 
@@ -437,25 +459,26 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var endDate          = new DateTime(2019, 2, 27);
             var startDate        = new DateTime(2019, 1, 1);
 
-            var issuance = new SeedCapitalSecurityTransaction
+            var issuance = new SeedCapitalIssuance
                            {
-                               DebtIssued = principal,
+                               
                                InterestRate = interestRate * 100,
-                               InterestStartDate = startDate
-                           };
-            var security = new SeedCapital
-                           {
-                               DebtMaturityDate = debtMaturityDate,
-                               InterestRate = interestRate,
-                               AccrualDays = daysInYear,
-                               InterestCompounding = false,
-                               InterestCalculationFrequency = interestCalculationFrequency
+                               InterestStartDate = startDate,
+                               PrincipalIssued = principal,
+                               SeedCapitalSecurity = new SeedCapital
+                               {
+                                   DebtMaturityDate = debtMaturityDate,
+                                   InterestRate = interestRate,
+                                   AccrualDays = daysInYear,
+                                   InterestCompounding = false,
+                                   InterestCalculationFrequency = interestCalculationFrequency
+                               }
                            };
 
             // Act
-            var interestToDateOne = ConversionCalculator.CalculateSimpleInterestAccruedToDate(principal, startDate,
+            var interestToDateOne = CalculatorService.CalculateSimpleInterestAccruedToDate(principal, startDate,
                 endDate, interestRate, daysInYear, interestCalculationFrequency);
-            var interestToDateTwo               = ConversionCalculator.CalculateInterestAccruedToDate(issuance, security, endDate);
+            var interestToDateTwo               = CalculatorService.CalculateInterestAccruedToDate(issuance, endDate);
             var roundedInterestToDateOne        = Math.Round(interestToDateOne, 4);
             var roundedPrincipalPlusInterestOne = Math.Round(interestToDateOne + principal, 4);
             var roundedInterestToDateTwo        = Math.Round(interestToDateTwo, 4);
@@ -487,26 +510,26 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var endDate          = new DateTime(2019, 2, 27);
             var startDate        = new DateTime(2019, 1, 1);
 
-            var issuance = new SeedCapitalSecurityTransaction
+            var issuance = new SeedCapitalIssuance
                            {
-                               DebtIssued = principal,
                                InterestRate = interestRate * 100,
-                               InterestStartDate = startDate
-                           };
-            var security = new SeedCapital
-                           {
-                               AccrualDays = daysInYear,
-                               DebtMaturityDate = debtMaturityDate,
-                               InterestCalculationFrequency = interestCalculationFrequency,
-                               InterestCompounding = true,
-                               InterestPaymentMethod = InterestPaymentMethodType.Accrued,
-                               InterestRate = interestRate
+                               InterestStartDate = startDate,
+                               PrincipalIssued = principal,
+                               SeedCapitalSecurity = new SeedCapital
+                                                     {
+                                                         AccrualDays = daysInYear,
+                                                         DebtMaturityDate = debtMaturityDate,
+                                                         InterestCalculationFrequency = interestCalculationFrequency,
+                                                         InterestCompounding = true,
+                                                         InterestPaymentMethod = InterestPaymentMethodType.Accrued,
+                                                         InterestRate = interestRate
+                                                     }
                            };
 
             // Act
-            var interestToDateOne = ConversionCalculator.CalculateCompoundingInterestAccruedToDate(principal, 
+            var interestToDateOne = CalculatorService.CalculateCompoundingInterestAccruedToDate(principal, 
                 startDate, endDate, interestRate, daysInYear, interestCalculationFrequency);
-            var interestToDateTwo               = ConversionCalculator.CalculateInterestAccruedToDate(issuance, security, endDate);
+            var interestToDateTwo               = CalculatorService.CalculateInterestAccruedToDate(issuance, endDate);
             var roundedInterestToDateOne        = Math.Round(interestToDateOne, 4);
             var roundedPrincipalPlusInterestOne = Math.Round(interestToDateOne + principal, 4);
             var roundedInterestToDateTwo        = Math.Round(interestToDateTwo, 4);
@@ -538,24 +561,24 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var endDate = new DateTime(2019, 2, 27);
             var startDate = new DateTime(2019, 1, 1);
             
-            var issuance = new SeedCapitalSecurityTransaction
+            var issuance = new SeedCapitalIssuance
                            {
-                               DebtIssued = principal,
                                InterestRate = interestRate * 100,
-                               InterestStartDate = startDate
-                           };
-            var security = new SeedCapital
-                           {
-                               DebtMaturityDate = debtMaturityDate,
-                               InterestRate = interestRate,
-                               AccrualDays = daysInYear,
-                               InterestCalculationFrequency = interestCalculationFrequency
+                               InterestStartDate = startDate,
+                               PrincipalIssued = principal,
+                               SeedCapitalSecurity = new SeedCapital
+                                                     {
+                                                         DebtMaturityDate = debtMaturityDate,
+                                                         InterestRate = interestRate,
+                                                         AccrualDays = daysInYear,
+                                                         InterestCalculationFrequency = interestCalculationFrequency
+                                                     }
                            };
 
             // Act
-            var interestToDateOne = ConversionCalculator.CalculateSimpleInterestAccruedToDate(principal, startDate,
+            var interestToDateOne = CalculatorService.CalculateSimpleInterestAccruedToDate(principal, startDate,
                 endDate, interestRate, daysInYear, interestCalculationFrequency);
-            var interestToDateTwo = ConversionCalculator.CalculateInterestAccruedToDate(issuance, security, endDate);
+            var interestToDateTwo = CalculatorService.CalculateInterestAccruedToDate(issuance, endDate);
             var roundedInterestToDate        = Math.Round(interestToDateOne, 4);
             var roundedPrincipalPlusInterest = Math.Round(interestToDateOne + principal, 4);
 
@@ -581,24 +604,24 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var endDate   = new DateTime(2019, 2, 27);
             var startDate = new DateTime(2019, 1, 1);
 
-            var issuance = new SeedCapitalSecurityTransaction
+            var issuance = new SeedCapitalIssuance
                            {
-                               DebtIssued = principal,
                                InterestRate = interestRate * 100,
-                               InterestStartDate = startDate
-                           };
-            var security = new SeedCapital
-                           {
-                               DebtMaturityDate = debtMaturityDate,
-                               InterestRate = interestRate * 100,
-                               AccrualDays = daysInYear,
-                               InterestCalculationFrequency = interestCalculationFrequency
+                               InterestStartDate = startDate,
+                               PrincipalIssued = principal,
+                               SeedCapitalSecurity = new SeedCapital
+                                                     {
+                                                         DebtMaturityDate = debtMaturityDate,
+                                                         InterestRate = interestRate * 100,
+                                                         AccrualDays = daysInYear,
+                                                         InterestCalculationFrequency = interestCalculationFrequency
+                                                     }
                            };
 
             // Act
-            var interestToDate = ConversionCalculator.CalculateSimpleInterestAccruedToDate(principal, startDate,
+            var interestToDate = CalculatorService.CalculateSimpleInterestAccruedToDate(principal, startDate,
                 endDate, interestRate, daysInYear, interestCalculationFrequency);
-            var interestToDateTwo = ConversionCalculator.CalculateInterestAccruedToDate(issuance, security, endDate);
+            var interestToDateTwo = CalculatorService.CalculateInterestAccruedToDate(issuance, endDate);
             var roundedInterestToDate        = Math.Round(interestToDate, 4);
             var roundedPrincipalPlusInterest = Math.Round(interestToDate + principal, 4);
 
@@ -624,24 +647,24 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var endDate   = new DateTime(2019, 2, 27);
             var startDate = new DateTime(2019, 1, 1);
 
-            var issuance = new SeedCapitalSecurityTransaction
+            var issuance = new SeedCapitalIssuance
                            {
-                               DebtIssued = principal,
                                InterestRate = interestRate,
-                               InterestStartDate = startDate
-                           };
-            var security = new SeedCapital
-                           {
-                               DebtMaturityDate = debtMaturityDate,
-                               InterestRate = interestRate,
-                               AccrualDays = daysInYear,
-                               InterestCalculationFrequency = interestCalculationFrequency
+                               InterestStartDate = startDate,
+                               PrincipalIssued = principal,
+                               SeedCapitalSecurity = new SeedCapital
+                                                     {
+                                                         DebtMaturityDate = debtMaturityDate,
+                                                         InterestRate = interestRate,
+                                                         AccrualDays = daysInYear,
+                                                         InterestCalculationFrequency = interestCalculationFrequency
+                                                     }
                            };
 
             // Act
-            var interestToDate = ConversionCalculator.CalculateSimpleInterestAccruedToDate(principal, startDate,
+            var interestToDate = CalculatorService.CalculateSimpleInterestAccruedToDate(principal, startDate,
                 endDate, interestRate, daysInYear, interestCalculationFrequency);
-            var interestToDateTwo = ConversionCalculator.CalculateInterestAccruedToDate(issuance, security, endDate);
+            var interestToDateTwo = CalculatorService.CalculateInterestAccruedToDate(issuance, endDate);
             var roundedInterestToDate        = Math.Round(interestToDate, 4);
             var roundedPrincipalPlusInterest = Math.Round(interestToDate + principal, 4);
 
@@ -667,24 +690,24 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var endDate   = new DateTime(2019, 2, 27);
             var startDate = new DateTime(2019, 1, 1);
             
-            var issuance = new SeedCapitalSecurityTransaction
+            var issuance = new SeedCapitalIssuance
                            {
-                               DebtIssued = principal,
                                InterestRate = interestRate * 100,
-                               InterestStartDate = startDate
-                           };
-            var security = new SeedCapital
-                           {
-                               DebtMaturityDate = debtMaturityDate,
-                               InterestRate = interestRate * 100,
-                               AccrualDays = daysInYear,
-                               InterestCalculationFrequency = interestCalculationFrequency
+                               InterestStartDate = startDate,
+                               PrincipalIssued = principal,
+                               SeedCapitalSecurity = new SeedCapital
+                                                     {
+                                                         DebtMaturityDate = debtMaturityDate,
+                                                         InterestRate = interestRate * 100,
+                                                         AccrualDays = daysInYear,
+                                                         InterestCalculationFrequency = interestCalculationFrequency
+                                                     }
                            };
 
             // Act
-            var interestToDate = ConversionCalculator.CalculateSimpleInterestAccruedToDate(principal, startDate,
+            var interestToDate = CalculatorService.CalculateSimpleInterestAccruedToDate(principal, startDate,
                 endDate, interestRate, daysInYear, interestCalculationFrequency);
-            var interestToDateTwo = ConversionCalculator.CalculateInterestAccruedToDate(issuance, security, endDate);
+            var interestToDateTwo = CalculatorService.CalculateInterestAccruedToDate(issuance, endDate);
             var roundedInterestToDate        = Math.Round(interestToDate, 4);
             var roundedPrincipalPlusInterest = Math.Round(interestToDate + principal, 4);
 
@@ -694,5 +717,31 @@ namespace EM.Tests.BusinessObjectTests.Securities
             Assert.Equal(expectedInterest, roundedInterestToDate);
             Assert.Equal(expectedInterest + principal, roundedPrincipalPlusInterest);
         }
+
+        #endregion
+
+        #region test setup/takedown
+
+        public void Dispose()
+        {
+            _container?.Dispose();
+        }
+
+        #region private methods
+
+        private static Container RegisterIocContainer()
+        {
+            var container = new Container();
+            container.Options.DefaultScopedLifestyle = new LifetimeScopeLifestyle();
+
+            container.Register<ISeedCapitalCalculatorService, SeedCapitalCalculatorService>(Lifestyle.Scoped);
+
+            container.Verify();
+            return container;
+        }
+
+        #endregion
+
+        #endregion
     }
 }

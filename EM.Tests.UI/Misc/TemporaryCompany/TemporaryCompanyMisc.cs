@@ -39,14 +39,6 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
     public class TemporaryCompanyMisc : BaseDiabloTempCompanyTest
     {
         private Security security;
-        private VestingTemplate vestingTemplateOneMonth;
-
-        [OneTimeSetUp]
-        public void OneTimeSetUp()
-        {
-            vestingTemplateOneMonth = VestingTemplateFactory.CreateOneMonth("One Month");
-            vestingTemplateOneMonth.Id = FixtureTemporaryEntities.CreateVestingTemplate(vestingTemplateOneMonth);
-        }
 
         [SetUp]
         public void SetUp()
@@ -68,7 +60,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create a grant
-            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, vestingTemplateOneMonth.Id, DateTime.Today.AddYears(-1));
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateOneMonth.Id, DateTime.Today.AddYears(-1));
             award.AwardNumber = GetNextName();
             award = ApiClient.CreateAndGetAward(award, true);
 
@@ -343,7 +335,6 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                 deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
-
             // Change the DEU precision setting
             CompanyGeneral.Load();
             CompanyGeneral.EnterDeuPrecision(6);
@@ -470,15 +461,15 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                 var awardTransactionsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
                 if (payment == DividendEquivalentType.Stock)
                 {
-                    var taxableEventRow = awardTransactionsPage.TaxableEventsGrid.GetData().Rows[0];
-                    Assert.That(taxableEventRow.DecimalField("DE Shares Taxed"), Is.EqualTo(actualDeShares / 4).Within(0.001), "DE Shares Taxed / Bug 38808: Fractional dividend equivalents get rounded when processing Vest with Release");
+                    var taxableEventRow = awardTransactionsPage.TaxableEventsGridRows.First();
+                    Assert.That(taxableEventRow.DeSharesTaxed, Is.EqualTo(actualDeShares / 4).Within(0.001), "DE Shares Taxed / Bug 38808: Fractional dividend equivalents get rounded when processing Vest with Release");
                 }
 
-                var dividendRow = awardTransactionsPage.DividendEquivalentsGrid.GetData().Rows[0];
-                Assert.That(dividendRow.DecimalField("Unvested Award Shares on Record Date"), Is.EqualTo(sharesGranted).Within(0.001), "Unvested Award Shares on Record Date");
+                var dividendRow = awardTransactionsPage.DividendEquivalentsGridRows.Single();
+                Assert.That(dividendRow.UnvestedAwardSharesOnRecordDate, Is.EqualTo(sharesGranted).Within(0.001), "Unvested Award Shares on Record Date");
                 if (payment == DividendEquivalentType.Stock)
                 {
-                    Assert.That(dividendRow.DecimalField("Shares Awarded"), Is.EqualTo(expectedDeShares).Within(0.001), "Shares Awarded");
+                    Assert.That(dividendRow.SharesAwarded, Is.EqualTo(expectedDeShares).Within(0.001), "Shares Awarded");
                 }
 
                 // Open the transaction details
@@ -547,9 +538,9 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 
             // Open the Transactions tab in the award details
             var awardTransactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
-            var dividendRow = awardTransactionsPage.DividendEquivalentsGrid.GetData().Rows[0];
-            Assert.That(dividendRow.DecimalField("Shares Awarded"), Is.EqualTo(expectedDeShares).Within(1e-6));
-            Assert.That(dividendRow.DecimalField("DE Shares Cancelled"), Is.EqualTo(expectedDeShares).Within(1e-6));
+            var dividendRow = awardTransactionsPage.DividendEquivalentsGridRows.Single();
+            Assert.That(dividendRow.SharesAwarded, Is.EqualTo(expectedDeShares).Within(1e-6));
+            Assert.That(dividendRow.DeSharesCancelled, Is.EqualTo(expectedDeShares).Within(1e-6));
 
             // Open the Cancellations tab in the award details
             var awardCancellationsPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load();
@@ -666,15 +657,15 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
             if (payment == DividendEquivalentType.Stock)
             {
-                Assume.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfDecimals("DE Shares Taxed").Sum(), Is.EqualTo(actualDeShares),
+                Assume.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.DeSharesTaxed).Sum(), Is.EqualTo(actualDeShares),
                     "DE Shares Taxed / Bug 44519: Issues with multi-tranche fractional DEU distribution");
             }
 
-            var dividendRow = awardTransactionsPage.DividendEquivalentsGrid.GetData().Rows[0];
+            var dividendRow = awardTransactionsPage.DividendEquivalentsGridRows.Single();
             ////Assert.That(dividendRow.DecimalField("Unvested Award Shares on Record Date"), Is.EqualTo(sharesGranted).Within(0.001), "Unvested Award Shares on Record Date");
             if (payment == DividendEquivalentType.Stock)
             {
-                Assert.That(dividendRow.DecimalField("Shares Awarded"), Is.EqualTo(expectedDeShares).Within(0.001), "Shares Awarded");
+                Assert.That(dividendRow.SharesAwarded, Is.EqualTo(expectedDeShares).Within(0.001), "Shares Awarded");
             }
 
             // Open the DE schedule
@@ -725,6 +716,9 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             plan.SharePrecision = 8;
             plan.AddAllAllowedPaymentAndShareElectionMethods();
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Need to re-login for userProfileLocal to update
+            LoginPage.Load();
 
             // Create a participant
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -811,9 +805,9 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var awardType = AwardType.RSU;
 
             // Set the DEU precision to 3
-            var company = ApiClient.GetCompany(CompanyId);
-            company.DeuPrecision = 3;
-            ApiClient.UpdateCompany(company).CheckSuccess();
+            CompanyGeneral.Load();
+            CompanyGeneral.EnterDeuPrecision(3);
+            CompanyActions.SaveAndExit();
 
             // Create a plan with DEUs enabled
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, FixtureEntityBin.Security.Id);

@@ -1,8 +1,9 @@
 ﻿using System;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
+using EM.BusinessLogic.Securities.Enums.Extensions;
 using EM.BusinessLogic.Transactions;
-using EM.Entities.Helpers;
 
 namespace EM.Entities.Repositories.Infrastructure
 {
@@ -10,6 +11,7 @@ namespace EM.Entities.Repositories.Infrastructure
     /// Contains methods used for interest and related calculations for Seed Capital securities
     /// and conversions of those securities.
     /// </summary>
+    [Obsolete("Use the injectable " + nameof (ISeedCapitalCalculatorService) + " instead")]
     public static class ConversionCalculator
     {
         #region public methods
