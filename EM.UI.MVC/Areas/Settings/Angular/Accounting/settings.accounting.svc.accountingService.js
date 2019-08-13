@@ -372,8 +372,8 @@
         }
 
         // Volatility Rates
-        me.getVolatilityRatesPromise = function() {
-            var getVolatilityRatesPromise = accountingGatewaySvc.getVolatilityRatesListPromise();
+        me.getEsppVolatilityRatesPromise = function() {
+            var getVolatilityRatesPromise = accountingGatewaySvc.getEsppVolatilityRatesPromise();
             return getVolatilityRatesPromise;
         }
 
@@ -392,6 +392,42 @@
             return deleteVolatilityRatesPromise;
         }
 
+        //ESPP Volatility Rates
+        me.getEsppSecurityList = function () {
+            return accountingGatewaySvc.getEsppSecurityListPromise();
+        }
+
+        me.getEsppPlanList = function (securityId) {
+            return accountingGatewaySvc.getEsppPlanListPromise(securityId);
+        }
+
+        me.getEsppOfferingPeriods = function (planId) {
+            return accountingGatewaySvc.getEsppOfferingPeriodsPromise(planId);
+        }
+
+        me.getEsppPurchasePeriods = function (offeringPeriodId) {
+            return accountingGatewaySvc.getEsppPurchasePeriodsPromise(offeringPeriodId);
+        }
+
+        me.getEsppVolatilityRateList = function () {
+            return accountingGatewaySvc.getEsppVolatilityRateListPromise();
+        }
+
+        me.deleteEsppVolatilityRatesPromise = function (volatilityRateId) {
+            return accountingGatewaySvc.deleteEsppVolatilityRatesPromise(volatilityRateId);
+        }
+
+        me.getEsppVolatilityRateDetail = function (volatilityRateId) {
+            return accountingGatewaySvc.getEsppVolatilityRateDetailPromise(volatilityRateId);
+        }
+
+        me.createEsppVolatilityRatePromise = function (volatilityRate) {
+            return accountingGatewaySvc.createEsppVolatilityRatePromise(volatilityRate);
+        }
+
+        me.updateEsppVolatilityRate = function (volatilityRate, volatilityRateId) {
+            return accountingGatewaySvc.updateEsppVolatilityRatePromise(volatilityRate, volatilityRateId);
+        }
         // Performance Flags
         me.getPerformanceFlagsPromise = function () {
             var getPerformanceFlagsPromise = accountingGatewaySvc.getPerformanceFlagsPromise();
