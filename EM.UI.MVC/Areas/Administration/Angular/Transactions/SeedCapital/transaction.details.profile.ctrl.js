@@ -12,13 +12,6 @@
             securityIssuances: true,
             securityOwner: true
         },
-        defaultGrantActionSetupList: [
-            { id: 0, value: "None" },
-            { id: 1, value: "Acknowledgement" },
-            { id: 2, value: "Acceptance Requested" },
-            { id: 3, value: "Acceptance Required" },
-            { id: 4, value: "Acceptance Enforced" }
-        ],
         defaultGrantActionStatusList: [
             { id: 4, value: "None" },
             { id: 0, value: "Pending" },
@@ -138,12 +131,14 @@
             issuance.grantActionChangeDateTime === null
                 ? null
                 : moment(new Date(issuance.grantActionChangeDateTime)).format("MM/DD/YYYY h:mm a");
+        issuance.grantActionStatusCode = typeof issuance.grantActionStatusCode === "number"
+            ? issuance.grantActionStatusCode
+            : 4;
     }
 
     function initializeSeedCapitalOptions(controller) {
         var options = controller.service.options, convertObjectToArray = controller.service.objectConvertToArray;
         options.conversionSecuritiesList = convertObjectToArray(options.conversionSecurities);
-        options.grantActionSetupList = constants.defaultGrantActionSetupList;
         options.grantActionSetupList = convertObjectToArray(options.grantActionSetup);
         options.grantActionStatusList = constants.defaultGrantActionStatusList;
         options.grantPackageCodesList = convertObjectToArray(options.grantPackageCodes);
