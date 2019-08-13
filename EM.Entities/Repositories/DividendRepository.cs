@@ -699,7 +699,6 @@ namespace EM.Entities.Repositories
                     Frequency = "Once at End",
                     VestDate = entity.VESTDATE.Value,
                     IsShareEditable = entity.EVENTDATE == null,
-                    IsCashDeuEditable =  (entity.EVENTDATE == null && entity.DIVEQUIV == "A"),
                     DivEquiv = entity.DIVEQUIV
                 };
                 devestingSegments.Add(devestingSegment);

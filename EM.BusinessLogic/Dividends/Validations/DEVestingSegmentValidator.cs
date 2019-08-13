@@ -17,7 +17,6 @@ namespace EM.BusinessLogic.Dividends.Validations
             RuleFor(x => x.VestDate).NotNull();
             RuleFor(x => x.SharesFixed).NotNull();
             RuleFor(x => x.IsShareEditable).NotNull();
-            RuleFor(x => x.IsCashDeuEditable).NotNull();
         }
     }
 }

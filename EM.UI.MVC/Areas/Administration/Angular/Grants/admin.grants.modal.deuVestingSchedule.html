@@ -175,7 +175,7 @@
             </div>
             <div class="col-sm-3" ng-hide="!ctrl.showCashColumn">
                 <div class="form-group">
-                    <input type="number" id="cashDeu-{{::$index}}" name="cashDeu-{{::$index}}" class="form-control input-sm" ng-model="segment.cashDeu" step="0.0001" element-modifier="inputValModifier" required ng-readonly="!segment.isCashDeuEditable" input-number-precision-validation precision="{{ctrl.cashPrecision}}" />
+                    <input type="number" id="cashDeu-{{::$index}}" name="cashDeu-{{::$index}}" class="form-control input-sm" ng-model="segment.cashDeu" step="0.0001" element-modifier="inputValModifier" required ng-readonly="!segment.isShareEditable" input-number-precision-validation precision="{{ctrl.cashPrecision}}" />
                 </div>
             </div>
             <div class="col-sm-3" ng-hide="!ctrl.showCashColumn">
