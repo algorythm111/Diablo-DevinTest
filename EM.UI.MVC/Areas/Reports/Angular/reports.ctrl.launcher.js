@@ -262,25 +262,25 @@
                 displayName: "RUN STANDARD",
                 action: me.runStandard,
                 disabled: true,
-                hide: false // me.hideInteractive
+                hide: me.hideInteractive
             },
             {
                 displayName: "RUN INTERACTIVE",
                 action: me.runInteractive,
                 disabled: true,
-                hide: false //me.hideInteractive
+                hide: me.hideInteractive
             },
             {
                 displayName: "RUN STANDARD CLASSIC",
                 action: me.runStandardV1,
                 disabled: true,
-                hide: false //!me.hideInteractive || me.hideVersion1
+                hide: !me.hideInteractive || me.hideVersion1
             },
             {
                 displayName: "RUN INTERACTIVE CLASSIC",
                 action: me.runInteractiveV1,
                 disabled: true,
-                hide: false //me.hideVersion1
+                hide: me.hideVersion1
             },
             {
                 displayName: "RUN HANDS-FREE",
@@ -411,10 +411,12 @@
             if (typeof (newVal.isInteractive) != "undefined") {
                 me.actionList.forEach(function(action) {
                     if (action.displayName === "RUN INTERACTIVE CLASSIC") {
-                        action.disabled = !newVal.isBirtReport || me.hideVersion1 || newVal.isInteractive;
+                        action.disabled = !newVal.isBirtReport || newVal.isInteractive;
                       //  if (newVal.isBirtReport && !newVal.isInteractive && newVal.reportCode.startsWith("USER"))
                         //    action.hide = false;
                         //action.disabled = newVal.isCustomBirt && newVal.isInteractive || !newVal.isBirtReport;
+                        //if (me.hideInteractive)
+                        //    action.hide = true;
                         action.displayName = (me.hideInteractive) ? "RUN INTERACTIVE" : "RUN INTERACTIVE CLASSIC";
                     } else if (action.displayName === "RUN STANDARD") {
                         //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
@@ -431,7 +433,8 @@
                         //action.disabled = newVal.isCustomBirt;
                         action.disabled = newVal.isCustomBirt && !newVal.isInteractive; //!newVal.isReportBatchable;
                         //if (!me.hideInteractive && me.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
-                        //    action.hide = true;                        
+                        //    action.hide = true;  
+
                     } else {
                         // action.displayName === "RUN HANDS-FREE"
                         action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;
