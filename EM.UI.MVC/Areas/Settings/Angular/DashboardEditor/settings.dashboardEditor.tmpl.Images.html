@@ -1,0 +1,37 @@
+﻿
+<div class="card-body">
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <label class="control-label" for="typeSelection">DASHBOARD WIDGET TYPE</label>
+                <select class="form-control input-sm" ng-model="ctrl.imageType" id="typeSelection" name="typeSelection"
+                        ng-options="item.id as item.value for item in ctrl.typeList | orderBy: 'value'"
+                        required
+                        element-modifier="inputValModifier">
+                    <option value=""></option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <script type="text/ng-template" id="announcementLogoCertent.html">
+            <img width="400" ng-src="{{elControl.dataString}}" alt="{{elControl.imgName}}" />
+        </script>
+        <!--<div ng-hide="true" class="row">-->
+        <div class="col-sm-4">
+            <label for="announcementLogoCertent">DASHBOARD WIDGET IMAGE</label>
+            <file-upload id="announcementLogoCertent" loaded-file="ctrl.imgSelected" accepted-types="ctrl.allowedTypes"></file-upload>
+            <button class="btn btn-primary" id="deleteBtn" ng-click="ctrl.deleteImg()">Delete logo</button>
+        </div>
+        <!--<div class="col-sm-4">
+            <label for="announcementLogoCertentImg">IMAGE PREVIEW</label>
+            <div ng-if="ctrl.announcementLogoCertent !== ''">
+                <img id="announcementLogoCertentImg" ng-click="ctrl.viewImageAsModal()" width="100" ng-src="{{ctrl.announcementLogoCertentImg}}" alt="{{ctrl.announcementLogoCertentName}}"/>
+            </div>
+        </div> -->
+        <div ng-if="ctrl.imgSelected != null" class="col-sm-4">
+            <label for="uploadBtn">UPLOAD & SAVE IMAGE</label>
+            <button class="btn btn-primary" id="uploadBtn" ng-click="ctrl.uploadImg();">UPLOAD</button>
+        </div>
+    </div>
+</div>

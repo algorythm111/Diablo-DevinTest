@@ -14,8 +14,12 @@ namespace EM.BusinessLogic.Transactions.SeedCapital.Validation
             RuleFor(i => i.PrincipalIssued).GreaterThan(0);
             RuleFor(i => i.EquityHolderId).GreaterThan(0);
             RuleFor(i => i.IssuanceType).Must(t => t == IssueType.ConvertibleDebtIssuance || t == IssueType.SafeIssuance);
-            RuleFor(i => i.SeedCapitalIdNumber).NotEmpty()
-                .WithMessage("A valid and unique Seed Capital ID Number is required");
+
+            When(i => i.Id > 0, () => {
+                                    RuleFor(i => i.SeedCapitalIdNumber).NotEmpty()
+                                        .WithMessage("A valid and unique Seed Capital ID Number is required");
+                                });
+
         }
     }
 }
