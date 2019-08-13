@@ -10,11 +10,11 @@
             </tr>
             </thead>
             <tbody>
-                <tr ng-repeat="row in ctrl.data">
+                <tr ng-repeat="row in ctrl.currentPageData">
                     <td>{{row.fileRowNumber}}</td>
                     <td>{{row.clientKeyValue}}</td>
-                    <td ng-repeat="col in ctrl.columns | filter: greaterThan('id',0)">
-                        <span ng-if="ctrl.flagError(row,col)">X</span>
+                    <td ng-repeat="col in ctrl.columns | filter: greaterThan('id', 0)">
+                        <span ng-if="ctrl.flagError(row, col)">X</span>
                     </td>
                 </tr>
             </tbody>
@@ -22,9 +22,19 @@
 
     </treasure-overlay-spinner>
 </div>
-<div class="modal-footer">
-    <button type="button" class="btn btn-primary" ng-csv="ctrl.getExportData()" filename="errors.csv" csv-header="ctrl.getExportHeader()">Export</button>
-    <button class="btn pull-right" type="button" ng-click="ctrl.ok()">
+<div id="uploadErrorDetailModalFooter" class="modal-footer">
+    <ul 
+        uib-pagination
+        total-items="ctrl.totalDataRows"
+        items-per-page="ctrl.pageSize"
+        max-size="5"
+        force-ellipses="true"
+        rotate="true"
+        boundary-link-numbers="true"
+        ng-model="ctrl.currentPage"
+        ng-change="ctrl.pageChanged()"></ul>
+    <button id="btnExport" class="btn btn-primary" type="button" ng-csv="ctrl.getExportData()" filename="errors.csv" csv-header="ctrl.getExportHeader()">Export</button>
+    <button id="btnClose" class="btn" type="button" ng-click="ctrl.ok()">
         Close
     </button>
 </div>
