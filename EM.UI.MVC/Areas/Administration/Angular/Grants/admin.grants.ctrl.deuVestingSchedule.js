@@ -48,7 +48,7 @@
                 vm.totalCashDeuInterest = parseFloat(vm.totalCashDeuInterest.toFixed(vm.cashPrecision));
                 vm.totalCashPlusInterest = parseFloat(vm.totalCashPlusInterest.toFixed(vm.cashPrecision));
                 
-                if (vm.deuVestingScheduleDetails.divEquivType === "A") {
+                if (vm.deuVestingScheduleDetails.deVestingSegments[0].divEquiv === "A") {
                     vm.showCashColumn = true;
                 }
             });
