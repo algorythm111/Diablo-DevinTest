@@ -1,4 +1,5 @@
-﻿using EM.Tests.Core;
+﻿using EM.BusinessLogic.Awards.Enums;
+using EM.Tests.Core;
 using EM.Tests.Core.Enums;
 using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
 using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
@@ -70,7 +71,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesParticipantDetailsTabs()
         {
-            FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
+            new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
             Assert.True(ParticipantDetailsTabBar.ProfileDisplayed);
             Assert.True(ParticipantDetailsTabBar.EmploymentDisplayed);
             Assert.True(ParticipantDetailsTabBar.ContactDisplayed);
@@ -90,7 +91,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesGrantDetailsTabs()
         {
-            FixtureEntityBin.Iso.GrantDetailsProfile.Load();
+            new GrantDetailsProfile(Driver, AwardType.ISO, FixtureEntityBin.Iso.Id, SecuredPage).Load();
             Assert.True(GrantDetailsTabBar.ProfileDisplayed);
             Assert.True(GrantDetailsTabBar.VestingScheduleDisplayed);
             Assert.True(GrantDetailsTabBar.OverridesDisplayed);
@@ -131,7 +132,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesPerformanceEventActionsMenu()
         {
-            var transactionDetails = FixtureEntityBin.PssmEvent.TransactionDetails.Load();
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.PssmEvent.Id, TransactionDetails.TransactionDetailsType.PerformanceEvent, SecuredPage).Load();
             transactionDetails.Actions.Load();
             Assert.True(transactionDetails.Actions.SaveDisplayed);
             Assert.True(transactionDetails.Actions.SaveAndExitDisplayed);
@@ -144,7 +145,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesRsEventActionsMenu()
         {
-            var transactionDetails = FixtureEntityBin.RsaRsEvent.TransactionDetails.Load();
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.RsaRsEvent.Id, TransactionDetails.TransactionDetailsType.RSEvent, SecuredPage).Load();
             transactionDetails.Actions.Load();
             Assert.True(transactionDetails.Actions.SaveDisplayed);
             Assert.True(transactionDetails.Actions.SaveAndExitDisplayed);
@@ -157,7 +158,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesExerciseDetailsTabsAndMenu()
         {
-            var transactionDetails = FixtureEntityBin.IsoExercise.TransactionDetails.Load();
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.IsoExercise.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage).Load();
 
             Assert.True(TransactionDetailsTabBar.ExerciseDetailsDisplayed);
             Assert.True(TransactionDetailsTabBar.OrderDetailsDisplayed);

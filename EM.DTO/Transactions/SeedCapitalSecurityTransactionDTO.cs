@@ -6,6 +6,7 @@ using EM.DTO.Securities;
 
 namespace EM.DTO.Transactions
 {
+    [Obsolete("Use " + nameof(SeedCapitalIssuanceDto) + " instead")]
     public class SeedCapitalSecurityTransactionDTO
     {
         public int Id { get; set; }

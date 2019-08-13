@@ -213,11 +213,14 @@
     <Compile Include="Reports\SubmitBatchOptionsDTO.cs" />
     <Compile Include="SchemaProperties\SchemaPropertyDTO.cs" />
     <Compile Include="Section16\Section16EventDTO.cs" />
+    <Compile Include="Securities\NewSeedCapitalPaymentsDto.cs" />
     <Compile Include="Securities\SeedCapitalConversionDto.cs" />
     <Compile Include="Securities\SeedCapitalDto.cs" />
     <Compile Include="Securities\InterestRateDto.cs" />
     <Compile Include="Securities\RepurchaseDTO.cs" />
+    <Compile Include="Securities\SeedCapitalIssuanceDto.cs" />
     <Compile Include="Securities\SeedCapitalOptionsDto.cs" />
+    <Compile Include="Securities\SeedCapitalPaymentDto.cs" />
     <Compile Include="Taxes\ExerciseTaxItemDTO.cs" />
     <Compile Include="Taxes\TaxItemRateDTO.cs" />
     <Compile Include="Taxes\TaxItemTransactionsDTO.cs" />

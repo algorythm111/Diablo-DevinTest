@@ -1,5 +1,18 @@
 ﻿"use strict";
 (function() {
+
+    /**
+     * Determines if two string values are equal ignoring case and any leading or trailing whitespace.
+     * @param {string} value the value to compare.
+     * @returns {boolean} true if the values are equal; otherwise, false.
+     */
+        String.prototype.equalsIgnoreCase = function(value) {
+            if (typeof this === "string" && typeof value === "string") {
+                return this.trim().toLowerCase() === value.trim().toLowerCase();
+            }
+            return this === value;
+        };
+
     angular.module("admin.transactions.seedcapital",
         [
             "ngAnimate",

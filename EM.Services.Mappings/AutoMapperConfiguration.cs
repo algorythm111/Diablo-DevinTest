@@ -62,7 +62,6 @@ using EM.Services.Mappings.ToDTO.CapControls;
 using EM.Services.Mappings.ToDTO.ESPP.Enums;
 using EM.Services.Mappings.ToDTO.ESPPProvider;
 
-
 namespace EM.Services.Mappings
 {
     /// <summary>
@@ -384,9 +383,11 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToInterestCalculationFrequencyTypeProfile());
                 config.AddProfile(new ToInterestPaymentMethodTypeProfile());
                 config.AddProfile(new ToInterestRateDtoProfile());
+                config.AddProfile(new ToSeedCapitalIssuanceDtoProfile());
                 config.AddProfile(new ToSeedCapitalSecurityTransactionDTOProfile());
                 config.AddProfile(new ToSeedCapitalSecurityTransactionWithOptionsDTOProfile());
                 config.AddProfile(new ToSeedCapitalConversionDtoProfile());
+                config.AddProfile(new ToSeedCapitalPaymentDtoProfile());
 
                 // plans
                 config.AddProfile(new ToExercisePaymentShareElectionConfigurationDTOProfile());
@@ -719,6 +720,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromInterestRateDtoProfile());
                 config.AddProfile(new FromSeedCapitalConversionDtoProfile());
                 config.AddProfile(new FromSeedCapitalSecurityTransactionDtoProfile());
+                config.AddProfile(new FromNewSeedCapitalPaymentsDto());
 
                 // plans
                 config.AddProfile(new FromExercisePaymentShareElectionConfigurationDTOProfile());
@@ -784,6 +786,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromProcessSelectedRsAwardProfile());
                 config.AddProfile(new FromProcessPerfAwardFiltersDTOProfile());
                 config.AddProfile(new FromFixOrderDTOProfile());
+                config.AddProfile(new FromSeedCapitalIssuanceDtoProfile());
 
                 //user accounts
                 config.AddProfile(new FromUserAccountDTOProfile());

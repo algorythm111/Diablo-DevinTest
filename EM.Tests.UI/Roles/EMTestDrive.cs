@@ -1,5 +1,8 @@
-﻿using EM.Tests.Core;
+﻿using EM.BusinessLogic.Awards.Enums;
+using EM.Tests.Core;
 using EM.Tests.Core.Enums;
+using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Reports.ReportLaunch;
 using EM.Tests.UI.TestBase;
@@ -100,7 +103,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void ParticipantActionsHasNoSaveItems_TC28548()
         {
-            var participantDetailsProfile = FixtureEntityBin.EquityHolder.ParticipantDetailsProfile;
+            var participantDetailsProfile = new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage);
             Assume.That(participantDetailsProfile.Load, Throws.Nothing, "Bug 32948:UX - EM Test Drive role - Unable to open the Participant Profile page");
 
             participantDetailsProfile.Load();
@@ -129,7 +132,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void GrantDetailsActionsHasNoSaveItems_TC28548()
         {
-            FixtureEntityBin.Iso.GrantDetailsProfile.Load();
+            new GrantDetailsProfile(Driver, AwardType.ISO, FixtureEntityBin.Iso.Id, SecuredPage).Load();
             GrantDetailsActions.Load();
             Assume.That(GrantDetailsActions.SaveDisplayed, Is.False,
                 "Bug 28570:UX - EM Test Drive role - Save and Delete Actions for Grants and Participants are displayed");

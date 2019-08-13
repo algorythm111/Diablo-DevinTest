@@ -36,12 +36,11 @@ namespace EM.Tests.UI.Admin.Participants
             equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
 
-            var id = equityHolder.Id.ToString();
             participantProfile = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
-            participantEmployment = new ParticipantDetailsEmpl(Driver, id, SecuredPage);
-            participantContact = new ParticipantDetailsContact(Driver, id, SecuredPage);
-            participantTaxWithholding = new ParticipantDetailsTax(Driver, id, SecuredPage);
-            participantCompensation = new ParticipantDetailsCompensation(Driver, id, SecuredPage);
+            participantEmployment = new ParticipantDetailsEmpl(Driver, equityHolder.Id, SecuredPage);
+            participantContact = new ParticipantDetailsContact(Driver, equityHolder.Id, SecuredPage);
+            participantTaxWithholding = new ParticipantDetailsTax(Driver, equityHolder.Id, SecuredPage);
+            participantCompensation = new ParticipantDetailsCompensation(Driver, equityHolder.Id, SecuredPage);
         }
 
         [SetUp]
@@ -776,7 +775,7 @@ namespace EM.Tests.UI.Admin.Participants
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
-            var participantDetailsContact = new ParticipantDetailsContact(Driver, equityHolder.Id.ToString(), SecuredPage);
+            var participantDetailsContact = new ParticipantDetailsContact(Driver, equityHolder.Id, SecuredPage);
             participantDetailsContact.Load();
             participantDetailsContact.EnterHomeAddress1(addressLine1);
             participantDetailsContact.EnterHomeAddress2(addressLine2);
@@ -910,7 +909,7 @@ namespace EM.Tests.UI.Admin.Participants
             participantDetailsPage.EnterExerciseTaxTreatmentAsOf(new DateTime(2016, 12, 8));
             ParticipantDetailsActions.Save();
 
-            var participantEmploymentPage = new ParticipantDetailsEmpl(Driver, equityHolder.Id.ToString(), SecuredPage).Load();
+            var participantEmploymentPage = new ParticipantDetailsEmpl(Driver, equityHolder.Id, SecuredPage).Load();
             participantEmploymentPage.Director.Select();
             participantEmploymentPage.EnterDirectorAsOfDate(new DateTime(2016, 1, 2));
             ParticipantDetailsActions.Save();
