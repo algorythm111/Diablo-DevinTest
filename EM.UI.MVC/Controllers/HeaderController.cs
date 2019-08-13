@@ -571,15 +571,7 @@ namespace EM.UI.MVC.Controllers
                 Controller = "ESPPSalaries",
                 Action = "Index"
             };
-            var esppforfeituerpercentage = new NavigationLinkViewModel()
-            {
-                Caption = "FORFEITURE PERCENTAGE",
-                SortOrder = 7,
-                IsVisible = whiteList.Contains("SETTINGS.ESPPFORFEITUREPERCENTAGE"),
-                Area = "Settings",
-                Controller = "ESPPForfeiturePercentage",
-                Action = "Index"
-            };
+                      
             //var esppvolatilityrate = new NavigationLinkViewModel()
             //{
             //    Caption = "VOLATILITY RATES",
