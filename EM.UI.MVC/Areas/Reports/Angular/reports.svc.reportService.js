@@ -2,8 +2,8 @@
 
     angular.module("reports").service("reportSvc", svcFn);
 
-    svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location", "profileState", "tokenSvc", "reportPopupSvc"];
-    function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, profileState, tokenSvc, reportPopupSvc) {
+    svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location","$window", "profileState", "tokenSvc", "reportPopupSvc"];
+    function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, $window, profileState, tokenSvc, reportPopupSvc) {
         var windowOnload = window.onload || function () { };
         window.onload = function () { windowOnload(); };
         var me = this;
@@ -823,9 +823,43 @@
         };
 
         me.deleteReport = function (reportId) {
-            return me.gateway.deleteReport(reportId);
-        };     
+            var promise = me.gateway.deleteReport(reportId);
+            promise.then(function () {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert("Report deleted. Window will close after 5 seconds");
+                setTimeout(function () {
+                    me.toReports()
+                }, 5000);
+            });
+            promise.catch(function () {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert('Report no delete');
+            });
+        };
         
+        me.keepAlive = function () {
+            var currTime = new Date();
+            if (getNextUpdateTime() <= currTime) {
+                var promise = me.gateway.keepAlive();
+                promise.then(function () {
+                    uiAlertsService.clearAlerts();
+                    me.lastTimeUpdate = currTime;
+                });
+                promise.catch(function () {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert('Timeout Session');
+                });
+            }
+        };
+        me.toReports = function () {
+            var url = protocol + "://" + host + "/EM/Reports/Index";
+            $window.location.href = url;
+        }
+
+        function getNextUpdateTime() {
+            return new Date(me.lastTimeUpdate.getTime() + me.waitingTime)
+        };
+
         function getCleanFilters() {
             var filterObj = newFilterObject(me.reportFilterObj);
             filterObj.isBirtReport = me.report.isBirtReport;
