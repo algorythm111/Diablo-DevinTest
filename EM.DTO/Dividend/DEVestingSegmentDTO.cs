@@ -17,6 +17,5 @@ namespace EM.DTO.Dividend
         public DateTime VestDate { get; set; }
         public decimal SharesFixed { get; set; }
         public bool IsShareEditable { get; set; }
-        public string DivEquiv { get; set; }
     }
 }
