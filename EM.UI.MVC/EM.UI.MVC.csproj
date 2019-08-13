@@ -2396,7 +2396,6 @@
     <Content Include="Areas\Administration\Views\ESPPOfferingPeriods\OfferingPeriodsDetail.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\ACT_PARTSTMt_EX.cshtml" />
     <Content Include="Areas\Settings\Views\ESPPPlan\PlanDetail.cshtml" />
-    <Content Include="Areas\Settings\Views\ESPPForfeiturePercentage\Index.cshtml" />
     <Content Include="Areas\Administration\Views\ESPPDispositions\Index.cshtml" />
     <Content Include="Areas\Administration\Views\ESPPDispositions\DispositionDetail.cshtml" />
     <Content Include="Areas\DeveloperOperations\Views\AuditTable\Index.cshtml" />
