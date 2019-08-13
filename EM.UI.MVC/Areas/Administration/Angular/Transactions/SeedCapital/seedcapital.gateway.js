@@ -1,71 +1,89 @@
 ﻿(function () {
     "use strict";
 
+    var constants = {
+        routes: {
+            activateIssuanceApi: "/em/api/seedcapital/transactions/:id/activate",
+            issuanceConversionApi: "/em/api/seedcapital/conversions/:id",
+            issuanceApi: "/em/api/seedcapital/transactions/:id",
+            issuancesListApi: "/em/api/seedcapital/transactions",
+            issuanceDetailsApi: "/em/api/seedcapital/transactions/details/:id",
+            paymentsApi: "/em/api/seedcapital/payments",
+            paymentsCountApi: "/em/api/seedcapital/payments/count",
+            seedCapitalOptionsApi: "/em/api/seedcapital/options"
+        }
+    };
+
     function SeedCapitalGateway($resource, gatewaySvc) {
         this.gateway = gatewaySvc;
         this.propToArray = this.gateway.propToArray;
-
-        var vm = this;
-
-        vm.getSeedCapitalTransactionsPromise = function(pageSize, page, asOfDate, filters, sort) {
-            // TODO not sure if parsing asOfDate is necessary here; need to watch argument/values
-            var parsedDate = asOfDate.toJSON().slice(0, 10),
-                // IE requires explicit json property names apparently
-                requestParams = { asOfDate: parsedDate, filters: filters, page: page, pageSize: pageSize, sort: sort };
-            return vm.gateway.createResourceWithParams("/em/api/seedcapital/transactions", requestParams)
-                .query().$promise;
-        };
-
-        vm.getSeedCapitalTransactionsAndOptionsPromise = function(pageSize, page, asOfDate, filters, sort) {
-            // TODO not sure if parsing asOfDate is necessary here; need to watch argument/values
-            var parsedDate = asOfDate.toJSON().slice(0, 10),
-                // IE requires explicit json property names apparently
-                requestParams = { asOfDate: parsedDate, filters: filters, options: true, page: page, pageSize: pageSize, sort: sort };
-            return vm.gateway.createResourceWithParams("/em/api/seedcapital/transactionsAndOptions", requestParams)
-                .query().$promise;
-        };
-
-        vm.getSeedCapOptions = function() {
-            var optionsResource = gatewaySvc
-                .createResource("/em/api/seedcapital/options");
-            return optionsResource.query().$promise;
-        };
-
-        vm.getSeedCapTransaction = function(transId) {
-            var seedCapTransactionResource = gatewaySvc
-                .createResourceWithParams("/em/api/seedcapital/transactions/:transId", { transId: transId });
-            return seedCapTransactionResource.query().$promise;
-        };
-
-        vm.getSeedCapConversion = function (transId) {
-            var seedCapConversionResource =
-                gatewaySvc.createResourceWithParams("/em/api/seedcapital/conversion/:transId", { transId: transId });
-            return seedCapConversionResource.query().$promise;
-        };
-
-        vm.saveSeedCapTransaction = function(transaction, transId) {
-            var saveResource = gatewaySvc
-                .createResourceWithParams("/em/api/seedcapital/transactions/:transId", { transId: transId });
-            return saveResource.update(transId, transaction).$promise;
-        };
-
-        vm.activateSeedCapital = function(transId) {
-            var activatePromise =
-                gatewaySvc.createResourceWithParams("/em/api/seedcapital/transactions/:id/activate", { id: transId });
-            return activatePromise.update().$promise;
-        };
-
-        vm.deleteIssuance = function(transId) {
-            var deleteIssuancePromise =
-                gatewaySvc.createResourceWithParams("/em/api/seedcapital/transactions/:id/delete", { id: transId });
-            return deleteIssuancePromise.delete(transId).$promise;
-        };
-
-        vm.reverseConvertedIssuancePromise = function(issuanceId) {
-            return gatewaySvc.createResourceWithParams("/em/api/seedcapital/conversion/:id", { id: issuanceId })
-                .delete().$promise;
-        };
     }
+
+    SeedCapitalGateway.prototype.activateIssuancePromise = function(issuanceId) {
+        return this.gateway.createResourceWithParams(constants.routes.activateIssuanceApi, { id: issuanceId })
+            .update().$promise;
+    };
+
+    SeedCapitalGateway.prototype.createPaymentsPromise = function(payments) {
+        return this.gateway.createResourceWithParams(constants.routes.paymentsApi).set(payments).$promise;
+    };
+
+    SeedCapitalGateway.prototype.deleteIssuancePromise = function(issuanceId) {
+        return this.gateway.createResourceWithParams(constants.routes.issuanceApi, { id: issuanceId })
+            .delete(issuanceId).$promise;
+    };
+
+    SeedCapitalGateway.prototype.getIssuanceConversionPromise = function(issuanceId) {
+        return this.gateway.createResourceWithParams(constants.routes.issuanceConversionApi, { id: issuanceId })
+            .query().$promise;
+    };
+
+    SeedCapitalGateway.prototype.getIssuanceDetailsPromise = function(issuanceId) {
+        return this.gateway.createResourceWithParams(constants.routes.issuanceDetailsApi, { id: issuanceId })
+            .query().$promise;
+    };
+
+    SeedCapitalGateway.prototype.getIssuanceOptionsPromise = function() {
+        return this.gateway.createResource(constants.routes.seedCapitalOptionsApi).query().$promise;
+    };
+
+    SeedCapitalGateway.prototype.getPaymentsCountPromise = function() {
+        return this.gateway.createResource(constants.routes.paymentsCountApi).query().$promise;
+    };
+
+    SeedCapitalGateway.prototype.getPaymentsPromise = function(pageSize, page, filters, sort) {
+        return this.getPaymentsResource(pageSize, page, filters, sort).query().$promise;
+    };
+
+    SeedCapitalGateway.prototype.getPaymentsResource = function(pageSize, page, filters, sort) {
+        var requestParams = {
+            filters: typeof filters === "undefined" || filters === null ? null : filters,
+            page: typeof page === "number" ? page : 1,
+            pageSize: typeof pageSize === "number" ? pageSize : 100,
+            sort: typeof sort === "undefined" || sort === null ? null : sort
+        };
+        return this.gateway.createResourceWithParams(constants.routes.paymentsApi, requestParams);
+    };
+
+    SeedCapitalGateway.prototype.getTransactionsPromise = function(pageSize, page, filters, sort) {
+        return this.getTransactionsResource(pageSize, page, filters, sort).query().$promise;
+    };
+
+    SeedCapitalGateway.prototype.getTransactionsResource = function(pageSize, page, filters, sort) {
+        // IE requires explicit json property names apparently
+        var requestParams = { filters: filters, page: page, pageSize: pageSize, sort: sort };
+        return this.gateway.createResourceWithParams(constants.routes.issuancesListApi, requestParams);
+    };
+
+    SeedCapitalGateway.prototype.reverseConvertedIssuancePromise = function(issuanceId) {
+        return this.gateway.createResourceWithParams(constants.routes.issuanceConversionApi, { id: issuanceId })
+            .delete().$promise;
+    };
+
+    SeedCapitalGateway.prototype.saveSeedCapitalIssuancePromise = function(issuance) {
+        return this.gateway.createResourceWithParams(constants.routes.issuanceApi)
+            .update(issuance).$promise;
+    };
 
     SeedCapitalGateway.$inject = ["$resource", "gatewaySvc"];
     angular.module("admin.transactions.seedcapital").service("seedCapitalGateway", SeedCapitalGateway);

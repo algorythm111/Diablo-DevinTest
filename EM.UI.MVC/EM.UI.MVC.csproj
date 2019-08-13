@@ -500,10 +500,29 @@
     <Content Include="Areas\Administration\Angular\Transactions\PnqVestingEvents\admin.transactions.svc.pnqVestEventGateway.js" />
     <Content Include="Areas\Administration\Angular\Transactions\PnqVestingEvents\admin.transactions.svc.pnqVestEventService.js" />
     <Content Include="Areas\Administration\Angular\Transactions\PnqVestingEvents\admin.transactions.tmpl.pnqVestEventMain.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedcapital.moduleConstants.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newConversion.issuanceDetails.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\seedcapital.gateway.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\seedcapital.service.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.header.ctrl.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.header.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.newpayments.ctrl.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.newpayments.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.payments.ctrl.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.payments.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.profile.ctrl.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.profile.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.ctrl.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupprofile.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupProfileDetails.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.peergroupprofile.html" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.header.js" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.imagesListController.js" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.messageNew.js" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.modal.messageNew.html" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.Images.html" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.messages.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\inputNumberPrecisionValidation.js" />
     <Content Include="Content\primary.css">
       <DependentUpon>primary.scss</DependentUpon>
@@ -511,6 +530,12 @@
     <Content Include="Content\primary.min.css">
       <DependentUpon>primary.css</DependentUpon>
     </Content>
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.messagesListController.js" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.route.js" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.svc.editorGateway.js" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.svc.editorService.js" />
+    <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.esppGeneral.html" />
+    <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.esppGeneral.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.floorNumber.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.percentage.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedcapital.module.js" />
@@ -2261,7 +2286,9 @@
     <Content Include="Scripts\Angular\modules\util\util.polyfills.js" />
     <Content Include="Scripts\currentContext.js" />
     <Content Include="App.config" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.module.js" />
     <Content Include="Content\Styles\Areas\Administration\Status\uploadStatus.scss" />
+    <Content Include="Areas\Settings\Views\DashboardEditor\Index.cshtml" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
     <Content Include="Scripts\jquery-2.1.4.min.js" />
@@ -2523,6 +2550,7 @@
     <Compile Include="Areas\Navigation\Controllers\NavigationController.cs" />
     <Compile Include="Areas\Navigation\NavigationAreaRegistration.cs" />
     <Compile Include="Areas\Administration\Controllers\CapControlsController.cs" />
+    <Compile Include="Areas\Settings\Controllers\DashboardEditorController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPForfeiturePercentageController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPLookupsController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPParticipantPortalController.cs" />

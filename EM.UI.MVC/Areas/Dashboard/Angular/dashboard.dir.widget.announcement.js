@@ -8,13 +8,27 @@
             // bindings
             var vm = this;
             vm.messages = this.messages;
+            vm.widgetImageAnn = this.image;
+            vm.widgetImageAnnBaml = this.image;
+            if (!vm.widgetImageAnn) {
+                vm.widgetImageAnn = "../Content/Certent/vector_409_11_64.png";
+            } else {
+                vm.widgetImageAnn = "data:image/png;base64," + vm.widgetImageAnn;
+            }
+
+            if (!vm.widgetImageAnnBaml) {
+                vm.widgetImageAnnBaml = "../Content/assets/baml/core_icon.png";
+            } else {
+                vm.widgetImageAnnBaml = "data:image/png;base64," + vm.widgetImageAnnBaml;
+            }
         }
 
         return {
             restrict: 'EA',
             scope:
             {
-                messages : "="
+                messages: "=",
+                image: "="
             },
             controller: controller,
             controllerAs: 'vm',

@@ -3,10 +3,17 @@
 
     angular.module('settings.company').controller('settingsCompanyGeneral', ctrlFn);
 
-    ctrlFn.$inject = ["companySvc", "$scope", "validationService"];
-    function ctrlFn(companySvc, $scope, validationService) {
-        var me = this;
+    ctrlFn.$inject = ["companySvc", "$scope", "validationService", "$localStorage", "roleEnum", "$state"];
+    function ctrlFn(companySvc, $scope, validationService, $localStorage, roleEnum, $state) {
+        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin_AS ||
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_REPORTS_ONLY) {
+            $state.go("ESPPGeneral");
+            return;
+        }
 
+       
+        var me = this;
         me.valSvc = validationService;
         me.companySvc = companySvc;
 

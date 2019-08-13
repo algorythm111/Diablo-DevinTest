@@ -8,16 +8,15 @@ using System.Threading.Tasks;
 using System.Web.Http;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
+using EM.BusinessLogic.Securities.Enums.Extensions;
+using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Users;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Securities;
-using EM.DTO.Transactions;
-using EM.Entities.Helpers;
-using EM.Entities.Repositories.Infrastructure;
 using EM.Services.Controllers;
 using EM.Tests.BusinessObjectTests.Securities.Mocks;
 using EM.Tests.Fixtures;
@@ -39,19 +38,55 @@ namespace EM.Tests.APIControllerTests
     /// <inheritdoc cref="BaseTest"/>
     public class SeedCapitalControllerTests : BaseTest
     {
+        public const int DefaultCompanyId = MockSeedCapitalTransactionRepository.DefaultCompanyId;
         private static readonly CancellationTokenSource _cancellationTokenSource
             = new CancellationTokenSource();
 
+        private readonly ISeedCapitalCalculatorService _calculatorService;
+        private readonly ISeedCapitalPaymentsRepository _paymentsRepository;
         private readonly ISeedCapitalRepository _seedCapitalRepository;
+        private readonly ISeedCapitalTransactionRepository _seedCapitalTransactionRepository;
         private readonly ITransactionRepository _transactionRepository;
-        private readonly ITransactionValidationRepository _transactionValidationRepository;
 
         public SeedCapitalControllerTests()
         {
             AutomapperFixture.Initialize();
+            _calculatorService = new SeedCapitalCalculatorService();
+            
             _seedCapitalRepository = new MockSeedCapitalRepository();
+            _seedCapitalTransactionRepository = new MockSeedCapitalTransactionRepository(_seedCapitalRepository);
+            _paymentsRepository = new MockSeedCapitalPaymentsRepository(_seedCapitalTransactionRepository, _calculatorService);
             _transactionRepository = new MockTransactionRepository();
-            _transactionValidationRepository = new MockTransactionValidationRepository();
+        }
+
+        #region unit tests
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public async Task CanCreateSeedCapitalIssuancePaymentResource()
+        {
+            // Arrange
+            const int companyId  = DefaultCompanyId;
+            var       token      = _cancellationTokenSource.Token;
+            var       payments   = await CreateNewSeedCapitalPaymentsDto(companyId, token);
+            var       controller = CreateTestController(companyId);
+
+            ISaveResult         result       = null;
+            IHttpActionResult   actionResult = null;
+            HttpResponseMessage response     = null;
+
+            // Act
+            actionResult = await controller.CreateSeedCapitalPayments(payments, token);
+            response = await actionResult.ExecuteAsync(token);
+            result = await response.Content.ReadAsAsync<ISaveResult>(token);
+
+            // Assert
+            Assert.NotNull(actionResult);
+            Assert.NotNull(response);
+            Assert.True(response.IsSuccessStatusCode);
+            Assert.NotNull(result);
+            Assert.True(result.Successful);
+            Assert.True(result.CreatedIds.Any());
         }
 
         [Fact]
@@ -91,39 +126,40 @@ namespace EM.Tests.APIControllerTests
 
         [Fact]
         [Trait("Category", "Unit Test")]
-        [Description("Verifies that we can get a calculated accrued interest amount form the " +
+        [Description("Verifies that we can get a calculated accrued interest amount from the " +
                      "SeedCapitalController.CalculateAccruedInterest action method (not that the result is" +
                      "necessarily correct; use ConversionCalculatorTests for that)")]
-        public async Task CanGetInterestRateForSeedCapitalTransaction()
+        public async Task CanGetAccruedInterestAmountForSeedCapitalTransaction()
         {
             // Arrange
             var asofDate              = DateTime.Now.AddDays(7);
+            var companyId             = MockSeedCapitalTransactionRepository.DefaultCompanyId;
             var interestStartDate     = new DateTime(2018, 1, 1);
             var now                   = DateTime.Now;
             var token                 = _cancellationTokenSource.Token;
-            var transactionRepository = _transactionRepository as MockTransactionRepository;
+            var transactionRepository = _seedCapitalTransactionRepository as MockSeedCapitalTransactionRepository;
             
             Assert.NotNull(transactionRepository);  // just in case
 
-            var transaction = transactionRepository.GetSeedCapitalSecurityTransactions()
+            var transaction = (await transactionRepository.Get(companyId, 100, 1, token: token))
                 .First(t => t.SeedCapitalId == 2);
 
             Assert.NotNull(transaction);    // just in case
 
             transaction.InterestStartDate = interestStartDate;
 
-            var seedCapital = _seedCapitalRepository.GetSeedCapital((int)transaction.SeedCapitalId,
+            var seedCapital = _seedCapitalRepository.GetSeedCapital(transaction.SeedCapitalId,
                 transaction.CompanyId);
 
             Assert.NotNull(seedCapital);    // just in case
             var interestRate = (transaction.InterestRate ?? seedCapital.InterestRate ?? 0m) / 100;
 
             var currentAccuedInterest = seedCapital.InterestCompounding
-                ? ConversionCalculator.CalculateCompoundingInterestAccruedToDate(transaction.DebtIssued,
+                ? _calculatorService.CalculateCompoundingInterestAccruedToDate(transaction.PrincipalIssued,
                     transaction.InterestStartDate.Value, now,
                     interestRate, seedCapital.AccrualDays, seedCapital.InterestCalculationFrequency,
                     seedCapital.InterestPaymentMethod)
-                : ConversionCalculator.CalculateSimpleInterestAccruedToDate(transaction.DebtIssued,
+                : _calculatorService.CalculateSimpleInterestAccruedToDate(transaction.PrincipalIssued,
                     transaction.InterestStartDate.Value, now,
                     interestRate, seedCapital.AccrualDays, seedCapital.InterestCalculationFrequency,
                     seedCapital.InterestPaymentMethod);
@@ -232,15 +268,14 @@ namespace EM.Tests.APIControllerTests
             var token      = _cancellationTokenSource.Token;
             var controller = CreateTestController(companyId);
 
-            MetaData<List<SeedCapitalSecurityTransactionDTO>> model = null;
+            MetaData<List<SeedCapitalIssuanceDto>> model = null;
             IHttpActionResult   actionResult   = null;
             HttpResponseMessage response       = null;
 
             // Act
-            actionResult = await controller.GetSeedCapitalTransactions(pageSize, pageNumber, DateTime.Now.Date,
-                null, sortJson, token);
+            actionResult = await controller.GetSeedCapitalTransactions(pageSize, pageNumber, null, sortJson, token);
             response = await actionResult.ExecuteAsync(token);
-            model = await response.Content.ReadAsAsync<MetaData<List<SeedCapitalSecurityTransactionDTO>>>(token);
+            model = await response.Content.ReadAsAsync<MetaData<List<SeedCapitalIssuanceDto>>>(token);
 
             // Assert
             Assert.NotNull(actionResult);
@@ -276,6 +311,40 @@ namespace EM.Tests.APIControllerTests
             Assert.True(response.IsSuccessStatusCode);
             Assert.NotNull(seedCapitalDto);
             AssertEquality(security, seedCapitalDto);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public async Task CannotCreateSeedCapitalPaymentResourceWhenInvalid()
+        {
+            // Arrange
+            const int companyId  = DefaultCompanyId;
+            var       token      = _cancellationTokenSource.Token;
+            var       payments   = await CreateNewSeedCapitalPaymentsDto(companyId, token);
+            var       controller = CreateTestController(companyId);
+
+            ISaveResult         result       = null;
+            IHttpActionResult   actionResult = null;
+            HttpResponseMessage response     = null;
+
+            // Act
+            payments.PayCurrentInterestAccrued = true;
+            payments.PayPartialInterestAccrued = true;
+            payments.PartialInterestFixedAmount = 2.5m;
+            payments.PartialInterestPercentageAmount = 85.6m;
+
+            actionResult = await controller.CreateSeedCapitalPayments(payments, token);
+            response = await actionResult.ExecuteAsync(token);
+            result = await response.Content.ReadAsAsync<ISaveResult>(token);
+
+            // Assert
+            Assert.NotNull(actionResult);
+            Assert.NotNull(response);
+            Assert.False(response.IsSuccessStatusCode);
+            Assert.NotNull(result);
+            Assert.Equal(3, result.Errors.Count);
+            Assert.False(result.Successful);
+            Assert.False(result.CreatedIds.Any());
         }
 
         [Fact]
@@ -340,6 +409,8 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
 
+        #endregion
+
         #region test helpers
 
         // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
@@ -377,6 +448,7 @@ namespace EM.Tests.APIControllerTests
             int seedCapitalStartingNumber = 1)
         {
             var number = new Random().Next();
+            var translator = new Entities.Helpers.SecurityEnumTranslator();
 
             var dto = new SeedCapitalDto
                       {
@@ -395,7 +467,7 @@ namespace EM.Tests.APIControllerTests
                           PreMoneyValuation = null,
                           SecurityName = $"Test Seed Capital {number:D}",
                           SecurityType = securityType.GetDescription(),
-                          SecurityTypeId = securityType.ToSecurityTypeId(),
+                          SecurityTypeId = translator.TranslateSecurityType(securityType),
                           SeedCapitalStartingNumber = seedCapitalStartingNumber,
                           ValuationCap = null
                       };
@@ -409,6 +481,24 @@ namespace EM.Tests.APIControllerTests
             }
 
             return dto;
+        }
+
+        private async Task<NewSeedCapitalPaymentsDto> CreateNewSeedCapitalPaymentsDto(int companyId,
+            CancellationToken token)
+        {
+            var issuance  = (await _seedCapitalTransactionRepository.Get(companyId, 10000, 1, token: token))
+                .First(i => i.SeedCapitalSecurity.SecurityType.Equals(SecurityType.ConvertibleDebt));
+
+            return new NewSeedCapitalPaymentsDto
+                      {
+                          CompanyId = companyId,
+                          IssuanceIds = new List<int> { issuance.Id },
+                          PartialInterestFixedAmount = 0m,
+                          PartialInterestPercentageAmount = 0m,
+                          PayCurrentInterestAccrued = true,
+                          PaymentDate = DateTime.Now.Date,
+                          PayPartialInterestAccrued = false
+                      };
         }
 
         private SeedCapitalController CreateTestController(int companyId, int roleId = 22)
@@ -427,7 +517,7 @@ namespace EM.Tests.APIControllerTests
             sessionVariables.RoleID = roleId;
 
             return new SeedCapitalController(_seedCapitalRepository, _transactionRepository,
-                       _transactionValidationRepository)
+                       _seedCapitalTransactionRepository, _calculatorService, _paymentsRepository)
                    {
                        ControllerContext = context
                    };
@@ -449,10 +539,14 @@ namespace EM.Tests.APIControllerTests
 
         #endregion
 
+        #region nested types
+
         internal sealed class CalculateInterestResponse
         {
             public int Id { get; set; }
             public decimal Interest { get; set; }
         }
+
+        #endregion
     }
 }
