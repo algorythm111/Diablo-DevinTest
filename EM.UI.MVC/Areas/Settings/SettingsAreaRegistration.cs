@@ -29,10 +29,7 @@ namespace EM.UI.MVC.Areas.Settings
                 .IncludeDirectory("~/Areas/Settings/Angular/Plans", "*.js", true)
                 .Include("~/Areas/Settings/Angular/ESPP Plans/settings.esppplans.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/ESPP Plans", "*.js", true)
-
-                .Include("~/Areas/Settings/Angular/ESPPForfeiturePercentage/settings.esppforfeiturepercentage.module.js")
-                .IncludeDirectory("~/Areas/Settings/Angular/ESPPForfeiturePercentage", "*.js", true)
-                
+               
                 .Include("~/Areas/Settings/Angular/ESPPSalaries/settings.esppsalaries.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/ESPPSalaries", "*.js", true)
 
