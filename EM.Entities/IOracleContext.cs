@@ -358,6 +358,7 @@ namespace EM.Entities
         DbSet<EMS_IMPORT_SECURITY> EMS_IMPORT_SECURITY { get; set; }
         DbSet<IMP_RUNLOG> IMP_RUNLOG { get; set; }
         DbSet<IMP_ERRORLOG> IMP_ERRORLOG { get; set; }
+        DbSet<IMP_ERRORLOG_CACHE> IMP_ERRORLOG_CACHE { get; set; }
         DbSet<EMS_IMP_ERROR_CODES> EMS_IMP_ERROR_CODES { get; set; }
         DbSet<EMS_SECTION16_EVENT_LOG> EMS_SECTION16_EVENT_LOG { get; set; }
         DbSet<EMS_INTG> EMS_INTG { get; set; }
@@ -453,6 +454,9 @@ namespace EM.Entities
         DbSet<EMS_LONG_SHARES_TRANSACTION> EMS_LONG_SHARES_TRANSACTIONS { get; set; }
         DbSet<EMS_LONG_SHARES_EVENT_ERROR> EMS_LONG_SHARES_EVENT_ERRORS { get; set; }
         DbSet<EMS_LONG_SHARES_EVENT_LOG> EMS_LONG_SHARES_EVENT_LOG { get; set; }
+        DbSet<EMS_LONG_SHARES_SALE> EMS_LONG_SHARES_SALE { get; set; }
+        DbSet<EMS_LONG_SHARES_SALE_LOT> EMS_LONG_SHARES_SALE_LOT { get; set; }
+
 
         DbSet<EMS_SCHEMA_PROPERTY_MAST_NAME> EMS_SCHEMA_PROPERTY_MAST_NAME { get; set; }
         DbSet<EMS_SCHEMA_PROPERTY_MAST_VALUE> EMS_SCHEMA_PROPERTY_MAST_VALUE { get; set; }

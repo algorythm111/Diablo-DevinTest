@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.ServiceModel;
 using System.Text;
@@ -8,6 +9,7 @@ using EM.BusinessLogic.ESPP;
 using EM.Tests.Baml.RetrieveMerrillInfoReference;
 using EM.Tests.Core;
 using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Db;
 using NUnit.Framework;
 
 namespace EM.Tests.Baml.WcfTests
@@ -39,6 +41,25 @@ namespace EM.Tests.Baml.WcfTests
 
             var planId = EsppApiClient.GetEsppPlanList().Single(x => x.PlanName == PlanName).Id;
             PrimaryEsppPlan = EsppApiClient.GetEsppPlan(planId);
+        }
+
+        [TearDown]
+        public void BaseBamlWcfTestTearDown()
+        {
+            if (Failure)
+                SaveParticipantIntegrationLogs(GetLogFileName(TestContext.CurrentContext.Test.FullName, "partint.log"));
+        }
+
+        private void SaveParticipantIntegrationLogs(string fileName)
+        {
+            var logEntries = Db.GetParticipantIntegrationApiLogs(CurrentTestTimeElapsed);
+
+            if (logEntries.Any())
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(fileName));
+                File.WriteAllLines(fileName, logEntries.Select(x => x.ToString()));
+                TestContext.AddTestAttachment(fileName);
+            }
         }
 
         protected int NumericPortion(string s) => int.Parse(string.Join("", s.Where(char.IsDigit)));

@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.Entities.Helpers;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -53,6 +54,34 @@ namespace EM.Entities.Repositories.Validation
                     c.TRANSACTIONDATE > equityHolder.EquityHolderCompanyInfo.TerminationDate));
 
             if (optionResult) return false;
+
+            return true;
+        }
+
+        public bool IsTerminationDateBeforeEventDateForGrant(EquityHolder equityHolder)
+        {
+            var eqh = context.EMS_EQUITYHOLDERS.FirstOrDefault(a =>
+                a.COMPANYID == equityHolder.CompanyId && a.EQUITYHOLDERID == equityHolder.Id &&
+                a.EMS_EQUITYHOLDER_DATA.Any());
+
+            var data = eqh?.EMS_EQUITYHOLDER_DATA.OrderBy(a => a.ASOFDATE).ToList()[eqh.EMS_EQUITYHOLDER_DATA.Count - 1];
+
+            if (data != null && data.STATUSCODE.Equals("T")) return true;
+
+            var translator = new EquityHolderEnumTranslator();
+
+            var terminationType =
+                translator.TranslateTerminationType(equityHolder.EquityHolderCompanyInfo.TerminationType);
+
+            if (!terminationType.HasValue) return true;
+
+            var eventResult = context.EMS_RS_TAXABLE_EVENTS.Any(a =>
+                a.EMS_RS_AWARD.EQUITYHOLDERID == equityHolder.Id &&
+                a.EVENTSCHEDULEDDATE > equityHolder.EquityHolderCompanyInfo.TerminationDate &&
+                a.EMS_RS_AWARD.EMS_RS_AWARD_TERM_ACTION.Any(b =>
+                    b.TERMINATIONTYPELOOKUPID == (int) terminationType && b.TERMINATIONACTION != "V"));
+
+            if (eventResult) return false;
 
             return true;
         }

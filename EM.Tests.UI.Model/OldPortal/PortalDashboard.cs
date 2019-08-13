@@ -60,9 +60,9 @@ namespace EM.Tests.UI.Model.OldPortal
             this.PathEqual(PortalHelper.PortalPath);
             this.FragmentEqual(FRAGMENT);
 
-            if (pageTitle.Text != "Dashboard")
+            if (pageTitle.Text.Trim() != "Dashboard")
             {
-                UnableToLoadMessage = "[PortalDashboard] Invalid Title";
+                UnableToLoadMessage = "[PortalDashboard] Invalid Title: " + pageTitle.Text;
                 return false;
             }
 
@@ -109,7 +109,7 @@ namespace EM.Tests.UI.Model.OldPortal
         public bool ActivityDisplayed => activityWidget.IsDisplayed();
         public bool NewsDisplayed => newsWidget.IsDisplayed();
 
-        public IReadOnlyList<ActionsWidgetItem> Actions => 
+        public IReadOnlyList<ActionsWidgetItem> Actions =>
             actionsWidget.FindElements(By.CssSelector("[ng-repeat='t in tasks']")).
             Select(e => new ActionsWidgetItem(driver, e)).ToList().AsReadOnly();
 

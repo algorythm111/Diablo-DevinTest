@@ -312,7 +312,7 @@ namespace EM.Tests.UI.Admin.Transactions
             }
 
             // Open cancellations page in the grant profile
-            new GrantDetailsProfile(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
             var cancellationItems = grantCancellationsPage.Items;
 
@@ -448,7 +448,7 @@ namespace EM.Tests.UI.Admin.Transactions
             }
 
             // Open cancellations page in the grant profile
-            new GrantDetailsProfile(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
             var cancellationItems = grantCancellationsPage.Items;
 
@@ -588,7 +588,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the created DEU on the Summary page
             DividendsAndDeusSummary.Grid.FilterReset();
-            DividendsAndDeusSummary.Grid.FilterBy("DIV/DE IDENTIFIER", dividendName);
+            DividendsAndDeusSummary.Grid.FilterBy(DividendsAndDeusSummary.Column.DivDeIdentifier, dividendName);
             Assert.That(DividendsAndDeusSummary.Grid.Count, Is.EqualTo(1));
 
             // Open the DEU detail page and find the award in the list

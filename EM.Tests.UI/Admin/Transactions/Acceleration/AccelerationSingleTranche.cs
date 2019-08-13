@@ -65,7 +65,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
-            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsVestingSchedule = new GrantDetailsVestingSchedule(Driver, award.AwardType, award.Id, SecuredPage);
             var grantDetailsProfile = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage);
 
             grantDetailsVestingSchedule.Load();

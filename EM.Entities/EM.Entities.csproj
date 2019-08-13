@@ -383,6 +383,7 @@
     <Compile Include="Home\EMS_HOMEPAGE_MESSAGE.cs" />
     <Compile Include="Importer\Configurations\IMP_DELIMITER_VALIDATION_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_DETAILINPUT_Configuration.cs" />
+    <Compile Include="Importer\Configurations\IMP_ERRORLOG_CACHE_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_MASTERINPUT_Configuration.cs" />
     <Compile Include="Brokers\EMS_AUTOEXSVC.cs" />
     <Compile Include="Brokers\EMS_AUTOEX_COMPANY_CONFIG.cs" />
@@ -394,6 +395,7 @@
     <Compile Include="Connectors\EMS_SCHEDULE.cs" />
     <Compile Include="Importer\IMP_DELIMITER_VALIDATION.cs" />
     <Compile Include="Importer\IMP_DETAILINPUT.cs" />
+    <Compile Include="Importer\IMP_ERRORLOG_CACHE.cs" />
     <Compile Include="Importer\IMP_MASTERINPUT.cs" />
     <Compile Include="Companies\BS__EMS_WEB_SITE_SESSION_SSO.cs" />
     <Compile Include="Companies\Configurations\BS__EMS_WEB_SITE_SESSION_SSO_Configuration.cs" />
@@ -680,10 +682,14 @@
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_ERROR_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_LOG_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_LOT_Configuration.cs" />
+    <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_SALE_Configuration.cs" />
+    <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_SALE_LOT_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_TRANSACTION_Configuration.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_EVENT_ERROR.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_EVENT_LOG.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_LOT.cs" />
+    <Compile Include="LongShares\EMS_LONG_SHARES_SALE.cs" />
+    <Compile Include="LongShares\EMS_LONG_SHARES_SALE_LOT.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_TRANSACTION.cs" />
     <Compile Include="Lookups\BS__EMS_STATUS_CODE_LOOKUP.cs" />
     <Compile Include="Lookups\BS__LOOKUP_CATEGORY.cs" />

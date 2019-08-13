@@ -3,9 +3,9 @@
 *.suo
 .vs/
 */obj/Debug/*
-*dll
+*.dll
 !**/*/PartnerApi.DTO.dll
-
+!**/*/Antlr3.Runtime.dll
 *.user
 
 # Visual Studio cache files
@@ -150,3 +150,8 @@ EM.Services/EM.Services.XML
 #legacy proj user settings
 *.vbproj.user
 *.csproj.user
+
+# Generated files
+/EM.UI.MVC/Content/primary.css
+/EM.UI.MVC/Content/primary.css.map
+/EM.UI.MVC/Content/primary.min.css

@@ -11,6 +11,7 @@ using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using static EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems.TaxItemDetail;
 using Assert = NUnit.Framework.Assert;
+using EM.Tests.UI.Model.Diablo;
 
 namespace EM.Tests.UI.Settings.Utilities
 {
@@ -136,6 +137,38 @@ namespace EM.Tests.UI.Settings.Utilities
             taxItemDetail.Actions.SaveAndExit();
             taxItemDetail.Reload();
             Assert.That(taxItemDetail.DistrictRegion, Is.Empty);
+        }
+
+        [TestCase(3, 6)]
+        [TestCase(5, 2)]
+        [Priority(2)]
+        public void TaxPrecisionInTransactionDetails_TC44718(int taxPrecision, int sharePresicion)
+        {
+            var taxName = GetNextName();
+            var taxRate = StaticRandom.GetDecimal(3, 15, 8);
+
+            NewTaxItem.Load();
+            NewTaxItem.Create(taxName, "TI", TestData.Country.UnitedStates, TaxAddressApplication.Residence, RoundingRule.Standard54, taxPrecision);
+            NewTaxItem.AddNewItem(DateTime.Today.AddYears(-10), TaxType.Rate, taxRate);
+            NewTaxItem.SelectPrecision(taxPrecision);
+            NewTaxItem.Actions.SaveAndExit();
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.SharePrecision = sharePresicion;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateRSA(FixtureEntityBin.EquityHolder.Id, plan.Id);
+            award.SharesGranted = StaticRandom.GetDecimal(100, 1000, 8);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            ApiClient.ProcessRestrictedAwardEvent(TaxEventType.VestWithRelease, award.Id, award.AwardNumber, award.VestingStopDate.Value).CheckSuccess();
+
+            EquityTransactionsList.Load();
+            var transactionPage = EquityTransactionsList.OpenTransaction(award.AwardNumber, TransactionType.FullRSTax);
+            var expectedCost = decimal.Round(award.SharesGranted * transactionPage.FmvOnEventDateAsDecimal * taxRate / 100, taxPrecision, MidpointRounding.AwayFromZero);
+
+            transactionPage.AddTaxItem(taxName, TaxItemType.Rate, taxRate);
+            Assert.That(transactionPage.TaxItems.Single(x => x.Item == taxName).CostAsDecimal, Is.Positive.And.EqualTo(expectedCost));
         }
     }
 }

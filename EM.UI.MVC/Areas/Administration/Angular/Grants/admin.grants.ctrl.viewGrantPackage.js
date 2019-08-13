@@ -17,7 +17,7 @@
         vm.documentList = [];
         vm.isLoadingModal = false;
         var grantActionSetup = vm.grantService.grantPackageModels.grantActionSetup;
-        vm.showAcceptForPart = grantActionSetup === "Acceptance Requested" || grantActionSetup === "Acceptance Required" || grantActionSetup === "Acceptance Enforced";
+        vm.showAcceptForPart = grantActionSetup === "Acceptance Requested" || grantActionSetup === "Acceptance Required";
 
         function initData() {
             vm.isLoadingModal = true;
