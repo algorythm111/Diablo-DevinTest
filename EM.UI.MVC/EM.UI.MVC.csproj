@@ -501,6 +501,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\PnqVestingEvents\admin.transactions.svc.pnqVestEventService.js" />
     <Content Include="Areas\Administration\Angular\Transactions\PnqVestingEvents\admin.transactions.tmpl.pnqVestEventMain.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\newConversion.issuanceDetails.js" />
+    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.esppvolatilityrates.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupprofile.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupProfileDetails.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.peergroupprofile.html" />
@@ -695,11 +696,6 @@
     <Content Include="Areas\Settings\Angular\ESPPSalaries\settings.esppsalaries.module.js" />
     <Content Include="Areas\Settings\Angular\ESPPSalaries\settings.esppsalaries.svc.esppsalariesGateway.js" />
     <Content Include="Areas\Settings\Angular\ESPPSalaries\settings.esppsalaries.svc.esppsalariesService.js" />
-    <Content Include="Areas\Settings\Angular\ESPPVolatilityRate\settings.esppvolatilityrate.ctrl.list.js" />
-    <Content Include="Areas\Settings\Angular\ESPPVolatilityRate\settings.esppvolatilityrate.ctrl.detail.js" />
-    <Content Include="Areas\Settings\Angular\ESPPVolatilityRate\settings.esppvolatilityrate.module.js" />
-    <Content Include="Areas\Settings\Angular\ESPPVolatilityRate\settings.esppvolatilityrate.svc.volatilityrateGateway.js" />
-    <Content Include="Areas\Settings\Angular\ESPPVolatilityRate\settings.esppvolatilityrate.svc.volatilityrateService.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.proratecontinuevestconfirmController.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.modal.prorateContinueVestConfirm.html" />
     <Content Include="Content\assets\certent\favicon.ico" />
@@ -2375,9 +2371,7 @@
     <Content Include="Areas\Reports\Views\Reports\ACT_PARTSTMt_EX.cshtml" />
     <Content Include="Areas\Settings\Views\ESPPPlan\PlanDetail.cshtml" />
     <Content Include="Areas\Settings\Views\ESPPForfeiturePercentage\Index.cshtml" />
-    <Content Include="Areas\Settings\Views\ESPPVolatilityRate\Index.cshtml" />
     <Content Include="Areas\Administration\Views\ESPPDispositions\Index.cshtml" />
-    <Content Include="Areas\Settings\Views\ESPPVolatilityRate\VolatilityRateDetail.cshtml" />
     <Content Include="Areas\Administration\Views\ESPPDispositions\DispositionDetail.cshtml" />
     <Content Include="Areas\DeveloperOperations\Views\AuditTable\Index.cshtml" />
     <Content Include="Areas\DeveloperOperations\Views\SchemaProperties\Index.cshtml" />
@@ -2530,7 +2524,6 @@
     <Compile Include="Areas\Settings\Controllers\ESPPParticipantPortalController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPPlanController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPSalariesController.cs" />
-    <Compile Include="Areas\Settings\Controllers\ESPPVolatilityRateController.cs" />
     <Compile Include="Areas\Settings\Controllers\UtilitiesController.cs" />
     <Compile Include="Areas\Settings\Controllers\SecurityController.cs" />
     <Compile Include="Areas\Settings\Models\PlanDetailViewModel.cs" />

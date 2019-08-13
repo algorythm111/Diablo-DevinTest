@@ -36,8 +36,8 @@ namespace EM.UI.MVC.Areas.Settings
                 .Include("~/Areas/Settings/Angular/ESPPSalaries/settings.esppsalaries.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/ESPPSalaries", "*.js", true)
 
-                .Include("~/Areas/Settings/Angular/ESPPVolatilityRate/settings.esppvolatilityrate.module.js")
-                .IncludeDirectory("~/Areas/Settings/Angular/ESPPVolatilityRate", "*.js", true)
+                //.Include("~/Areas/Settings/Angular/ESPPVolatilityRate/settings.esppvolatilityrate.module.js")
+                //.IncludeDirectory("~/Areas/Settings/Angular/ESPPVolatilityRate", "*.js", true)
 
                 .Include("~/Areas/Settings/Angular/ESPPParticipantPortal/settings.esppparticipantportal.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/ESPPParticipantPortal", "*.js", true)

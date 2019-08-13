@@ -12,6 +12,8 @@
         vm.dividendSection.open = true;
         vm.volatilitiesSection = {};
         vm.volatilitiesSection.open = true;
+        vm.esppVolatilityRates = {};
+        vm.esppVolatilityRates.open = true;
         vm.pgvSection = {};
         vm.pgvSection.open = true;
         vm.peerGroupProfile = {};
@@ -31,10 +33,10 @@
         },0);
         vm.toggleAll = function () {
             if (vm.toggleAllText == "Collapse All") {
-                vm.expectedTermSection.open = vm.dividendSection.open = vm.volatilitiesSection.open = vm.pgvSection.open = vm.peerGroupProfile.open = false;
+                vm.expectedTermSection.open = vm.dividendSection.open = vm.esppVolatilityRates.open = vm.volatilitiesSection.open = vm.pgvSection.open = vm.peerGroupProfile.open = false;
                 vm.toggleAllText = "Expand All";
             } else {
-                vm.expectedTermSection.open = vm.dividendSection.open = vm.volatilitiesSection.open = vm.pgvSection.open = vm.peerGroupProfile.open = true;
+                vm.expectedTermSection.open = vm.dividendSection.open = vm.esppVolatilityRates.open = vm.volatilitiesSection.open = vm.pgvSection.open = vm.peerGroupProfile.open = true;
                 vm.toggleAllText = "Collapse All";
             }
         }
