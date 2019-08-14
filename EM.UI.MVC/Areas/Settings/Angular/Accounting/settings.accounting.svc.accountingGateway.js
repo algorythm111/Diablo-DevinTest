@@ -296,21 +296,8 @@
             return deleteVolatilityRatePromise.delete().$promise;
         }
 
-
-        // Espp Volatility Rates
-        //me.getEsppVolatilityRatesListPromise = function () {
-        //    var getEsppVolatilityRatesPromise = gatewaySvc.createResource('/EM/api/accounting/volatilityrates');
-        //    var deferredValue = $q.defer();
-        //    var actualPromise = getEsppVolatilityRatesPromise.query().$promise;
-        //    actualPromise.then(function (result) {
-        //        deferredValue.resolve(result.data);
-        //    });
-        //    return deferredValue.promise;
-        //}
-
-        me.getEsppVolatilityRatesPromise  = function () {
+        me.getEsppVolatilityRateListPromise  = function () {
             var resource = gatewaySvc.createResource("/em/api/espp/volatilityrate");
-            //return resource.query().$promise;
             var deferredValue = $q.defer();
             var actualPromise = resource.query().$promise;
             actualPromise.then(function (result) {

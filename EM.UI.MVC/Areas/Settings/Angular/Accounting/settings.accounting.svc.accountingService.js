@@ -409,7 +409,7 @@
             return accountingGatewaySvc.getEsppPurchasePeriodsPromise(offeringPeriodId);
         }
 
-        me.getEsppVolatilityRateList = function () {
+        me.getEsppVolatilityRateListPromise = function () {
             return accountingGatewaySvc.getEsppVolatilityRateListPromise();
         }
 
