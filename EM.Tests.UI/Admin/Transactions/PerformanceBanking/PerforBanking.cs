@@ -1603,8 +1603,8 @@ namespace EM.Tests.UI.Admin.Transactions
 
             var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.PSSB, award.Id, SecuredPage).Load();
             var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
-            var sharesIssued = securityTransactionRows.Where(r => r.Type == IssueType.RestrictedStock).Select(r => r.SharesIssued);
-            var sharesWithheld = securityTransactionRows.Where(r => r.Type == IssueType.Purchase).Select(r => r.SharesIssued);
+            var sharesIssued = securityTransactionRows.Where(r => r.Type == IssueType.RestrictedStock).Select(r => r.SharesIssued).ToArray();
+            var sharesWithheld = securityTransactionRows.Where(r => r.Type == IssueType.Purchase).Select(r => r.SharesIssued).ToArray();
             Assert.That(securityTransactionRows.Count(), Is.EqualTo(expectedNumbersOfSecurityTransactions[0]));
 
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.FullRSTax);
