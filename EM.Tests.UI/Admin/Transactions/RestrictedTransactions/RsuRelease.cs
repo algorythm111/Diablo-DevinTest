@@ -472,7 +472,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open the award profile and verify the share amounts
             var transactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
             Assert.That(transactionsPage.TaxableEventsGrid.Count, Is.EqualTo(2));
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>(GrantDetailsTransactions.TaxableEventsGridColumn.EventType), Has.All.EqualTo(RsEventTypes.VestWithDeferral));
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>(GrantDetailsTransactions.TaxableEventsGridColumn.EventType), Has.All.EqualTo(TaxEventType.VestWithDeferral));
             Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.AwardSharesTaxed), Is.EquivalentTo(new[] { tranche1, tranche2 }));
 
             // Complete a release event
