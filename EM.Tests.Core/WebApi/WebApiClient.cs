@@ -2134,8 +2134,7 @@ namespace EM.Tests.Core.WebApi
         public SeedCapitalIssuance GetSeedCapitalTransaction(int id)
         {
             string path = $"/EM/api/seedcapital/transactions/details/{id}";
-            var dto = MakeRawApiCall<MetaData<SeedCapitalIssuanceDto>>(HttpMethod.Get, path);
-            return Mapper.Map<SeedCapitalIssuance>(dto.Data);
+            return MakeApiCall<SeedCapitalIssuance, SeedCapitalIssuanceDto>(HttpMethod.Get, path);
         }
 
         public SaveResult UpdateSeedCapitalTransaction(SeedCapitalIssuance seedCapitalTransaction)

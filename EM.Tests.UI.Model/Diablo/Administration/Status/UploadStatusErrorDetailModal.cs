@@ -58,7 +58,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status
         [FindsBy(How = How.CssSelector, Using = ".modal-dialog [ng-form='errorDetailForm'] table thead > tr > th[ng-repeat='col in ctrl.columns']")]
         IList<IWebElement> tableHeaders;
 
-        [FindsBy(How = How.CssSelector, Using = ".modal-dialog [ng-form='errorDetailForm'] table tbody > tr[ng-repeat='row in ctrl.data']")]
+        [FindsBy(How = How.CssSelector, Using = ".modal-dialog [ng-form='errorDetailForm'] table tbody > tr[ng-repeat='row in ctrl.currentPageData']")]
         IList<IWebElement> tableRows;
 
         [FindsBy(How = How.CssSelector, Using = ".modal-dialog [ng-csv='ctrl.getExportData()']")]
