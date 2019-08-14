@@ -2152,11 +2152,8 @@
     <Content Include="Scripts\Angular\modules\multiselect\multiselectDropdown.js" />
     <Content Include="Scripts\Angular\modules\tour\tour.module.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\actionsdropdown.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\actionsdropdown.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\customcolumns.controller.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\customcolumns.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\customFilterDorpDown.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\datePickerInput.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\dateRange.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\dateRange.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\fileUpload.js" />
@@ -2263,7 +2260,6 @@
     <Content Include="Scripts\Angular\modules\gateway\gateway.constants.js" />
     <Content Include="Scripts\Angular\modules\gateway\gateway.module.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\listpage.template.html" />
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.dir.masker.js" />
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.module.js" />
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.svc.profileState.js" />
