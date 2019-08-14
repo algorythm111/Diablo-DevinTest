@@ -5,7 +5,6 @@
     ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState"];
     function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState) {
         var me = this;
-        
         currentContext.set("REPORTS");
 
         me.reportService = reportSvc;
@@ -46,8 +45,7 @@
 
         // Data load
         var dataPromise = reportGatewaySvc.getAllAvailableReports();
-        me.datasourcePromise = dataPromise;
-       
+        me.datasourcePromise = dataPromise;       
     }
 
 })();

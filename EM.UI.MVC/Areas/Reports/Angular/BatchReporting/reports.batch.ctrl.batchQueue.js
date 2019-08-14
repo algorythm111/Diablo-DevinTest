@@ -75,7 +75,11 @@
                         entity.xlsExists = false;
                     else if (type === 5)
                         entity.txtExists = false;
-                    if (!entity.pdfExists && !entity.csvExists) {
+                    if (!entity.pdfExists
+                        && !entity.csvExists
+                        && !entity.htmlExists
+                        && !entity.xlsExists
+                        && !entity.txtExists) {
                         entity.jobStatus = "D";
                     }
 

@@ -120,6 +120,11 @@
             return getRecentReportsResource.query().$promise;
         };
 
+        me.deleteReport = function (reportCode) {
+            var deleteReport = gatewaySvc.createResourceWithParams("/EM/api/reports/DeleteReport", { reportCode }, false);
+            return deleteReport.query().$promise;
+        };
+
     }
 
 })();

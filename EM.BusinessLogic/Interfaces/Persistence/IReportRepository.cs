@@ -65,6 +65,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateCategorizationOptions(int companyId, string reportCode, ReportOptions options);
         ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId);
         ISaveResult SaveCustomInteractiveReportV1(CustomInteractiveReport customReport, int companyId, int userId);
+        ISaveResult DeleteReport(Report report);
 
         //// Run Reports
         //ISaveResult RunReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph);

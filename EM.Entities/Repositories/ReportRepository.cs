@@ -1846,6 +1846,39 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <summary>
+        /// deletes custom report 
+        /// </summary>
+        /// <param name="reportCode"></param>
+        /// <returns></returns>
+        public ISaveResult DeleteReport(Report report)
+        {          
+            
+            var result = new SaveResult();
+            if (report.IsCustomBirt)
+            {
+                var parameters = new object[]
+                {
+               new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value = report.ReportCode,
+                };
+
+                try
+                {
+                    // delete custom report
+                    context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_DELETE_CUSTOM_REPORT(" +
+                                                           "P_REPORTCODE => :P_REPORTCODE" +
+                                                           ");" +
+                                                           "END;", parameters);
+                }
+                catch (Exception ex)
+                {
+                    result.Errors.Add(ex.Message);
+                }
+            }
+
+            return result;
+        }
+
         public List<BatchReportJob> GetAllBatchJobs(int companyId)
         {
             return QueryBatchJobs(companyId);
@@ -2600,7 +2633,7 @@ namespace EM.Entities.Repositories
                 Frequency = x.EMS_REPORT_FREQUENCY.Where(y => y.COMPANYID == companyId),
                 IsCustomBirt = x.ISCUSTOMBIRT,
                 IsBirtReport = x.ISBIRTREPORT,
-                IsInteractive = x.INTERACTIVEDATA != null && x.INTERACTIVEDATA != ""
+                IsInteractive = x.INTERACTIVEDATA != null 
             });
 
             var reports = new List<Report>();
