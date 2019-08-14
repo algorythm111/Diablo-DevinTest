@@ -4,6 +4,7 @@
 
     directiveFunction.$inject = ["$localStorage"];
     function directiveFunction($localStorage) {
+        var directiveTemplateUrl = "/em/Scripts/Angular/modules/uicomponents/actionsdropdown.template.html";
 
         var controller = function ($scope, $localStorage) {
             var vm = this;
@@ -40,33 +41,8 @@
             controller: ['$scope', "$localStorage", controller],
             controllerAs: 'vm',
             bindToController: true,
-            template: '<div ng-if="vm.actions.length > 0"> ' +
-                '    <div class="pull-right text-right"> ' +
-                '        <button ng-show="vm.actions.length == 1" ' +
-                '                ng-if="!vm.actions[0].hide" ' +
-                '                class="btn btn-primary" ' +
-                '                ng-click="vm.actions[0].action()" ' +
-                '                ng-disabled="vm.actions[0].disabled"> ' +
-                '            {{vm.actions[0].displayName}} ' +
-                '        </button> ' +
-                '        <div class="dropdown" ng-show="vm.actions.length != 1"> ' +
-                '            <button type="button" ng-class="[vm.actionMenuBtnSzClass, vm.disabledBtnClass]" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" > ' +
-                '                {{vm.actionMenuName || \'Actions\'}}                ' +
-                '                <span class="caret"></span> ' +
-                '            </button> ' +
-                '            <ul ng-show="!vm.disabledBtnClass" class="dropdown-menu pull-right actions-dropdown-menu"> ' +
-                '                <li ng-repeat="(i,actionObj) in vm.actions"> ' +
-                '                    <a ng-if="!actionObj.hide && !actionObj.disabled" class="pull-left" ng-click="actionObj.action()"> ' +
-                '                        {{actionObj.displayName}} ' +
-                '                    </a> ' +
-                '                    <a ng-if="actionObj.disabled && !actionObj.hide" class="pull-left" ng-style="actionObj.disabled ? {cursor: \'not-allowed\', opacity: \'0.5\'} : {}"> ' +
-                '                        {{actionObj.displayName}} ' +
-                '                    </a> ' +
-                '                </li> ' +
-                '            </ul> ' +
-                '        </div> ' +
-                '    </div> ' +
-                '</div> '
+            templateUrl: 'actionsdropdown.template.html'
+            //templateUrl: directiveTemplateUrl
         }
     }
 })();

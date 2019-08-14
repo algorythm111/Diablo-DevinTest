@@ -48,25 +48,7 @@
             controller: Controller,
             controllerAs: 'vm',
             bindToController: true,
-            template: '<div class="date-picker"> ' +
-            '<input type="text" class="form-control sdfsdfs input-sm {{vm.customClass}}" id="{{::vm.inputId}}" name="{{::vm.inputName}}" element-modifier="inputValModifier" ng-disabled="vm.isDisabled" ' +
-                'uib-datepicker-popup="{{::vm.userDateFormat}}" ' +
-                'ng-model="vm.dateModel" ' +
-                'is-open="vm.isOpened" ' +
-                'show-button-bar="false" ' +
-                'datepicker-options="vm.dateOptions" ' +
-                'ng-change="vm.dateChange()" ' +
-                'ng-required="vm.isRequired" ' +
-                'ng-readonly="vm.isReadonly" ' +
-                'ng-min="vm.validationMin" ' +
-                'ng-max="vm.validationMax" ' +
-                'ng-blur="vm.focusOut()" ' +
-                'restrict-year-format ="vm.restrictYearFormat" ' +
-                'tabindex="{{vm.inputTabindex}}"/> ' +
-            '<span ng-if="!vm.noButton" class="date-picker-btn" ng-class="{\'date-picker-btn-readonly\' : vm.isReadonly, \'date-picker-btn-disabled\' : vm.isDisabled}"> ' +
-            '<span ng-disabled="vm.isDisabled" ng-click="vm.toggleOpen()" class="glyphicon glyphicon-menu-down" ng-readonly="vm.isReadonly"></span>' +
-            '</span>' +
-            '</div>'
+            templateUrl: 'datePickerInput.template.html'
         }
     }
 })();
