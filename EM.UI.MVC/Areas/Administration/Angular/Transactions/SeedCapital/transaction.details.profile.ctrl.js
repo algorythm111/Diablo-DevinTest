@@ -122,7 +122,10 @@
     }
 
     function initializeOnlineAcceptanceDetails(controller) {
-        var issuance = controller.service.issuance;
+        var issuance = controller.service.issuance,
+            defaultGrantActionStatusCode = constants.defaultGrantActionStatusList.filter(function(code) {
+                return code.value.equalsIgnoreCase("None");
+            })[0];
 
         issuance.grantActionAcceptByDate = typeof issuance.grantActionAcceptByDate === "string"
             ? new Date(issuance.grantActionAcceptByDate)
@@ -133,7 +136,7 @@
                 : moment(new Date(issuance.grantActionChangeDateTime)).format("MM/DD/YYYY h:mm a");
         issuance.grantActionStatusCode = typeof issuance.grantActionStatusCode === "number"
             ? issuance.grantActionStatusCode
-            : 4;
+            : defaultGrantActionStatusCode.id;
     }
 
     function initializeSeedCapitalOptions(controller) {
