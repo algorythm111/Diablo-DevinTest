@@ -466,7 +466,7 @@ namespace EM.Entities.Repositories
             return longSharesLotDetail;
         }
 
-        public IEnumerable<LotTransactionDetails> GetLotTransactions(int equityHolderId, int companyId, int lotId)
+        public IEnumerable<LotTransactionDetails> GetLotTransactions(int lotId, int equityHolderId, int companyId)
         {
             try
             {
@@ -475,8 +475,7 @@ namespace EM.Entities.Repositories
                     return Enumerable.Empty<LotTransactionDetails>();
                 }
 
-
-                return Enumerable.Empty<LotTransactionDetails>();
+                return this.GetLotTransactionDetailsRaw(lotId, equityHolderId);
             }
             catch (Exception ex)
             {
@@ -1045,21 +1044,23 @@ namespace EM.Entities.Repositories
 
         private bool LongSharesFeatureEnabledForParticipant(int companyId)
         {
-            bool enabled = context.EMS_COMPANY_EXTENDED.Where(ce => ce.COMPANYID == companyId && ce.PPT_PRT_SHOWLONGSHARES.ToUpper() == "Y")
+            bool enabled = context.EMS_COMPANY_EXTENDED
+                .AsNoTracking()
+                .Where(ce => ce.COMPANYID == companyId && ce.PPT_PRT_SHOWLONGSHARES.ToUpper() == "Y")
                 .Join(
-                    context.EMS_FEATURE_PARTNER_ISSUERS.Where(fpi => fpi.ENABLED.ToUpper() == "Y"),
+                    context.EMS_FEATURE_PARTNER_ISSUERS.AsNoTracking().Where(fpi => fpi.ENABLED.ToUpper() == "Y"),
                     ce => ce.COMPANYID,
                     fpi => fpi.COMPANYID,
                     (ce, fpi) => fpi
                 )
                 .Join(
-                    context.EMS_FEATURE_PARTNERS.Where(fp => fp.ENABLED.ToUpper() == "Y"),
+                    context.EMS_FEATURE_PARTNERS.AsNoTracking().Where(fp => fp.ENABLED.ToUpper() == "Y"),
                     fpi => new { fpi.FEATUREID, fpi.PARTNERID },
                     fp => new { fp.FEATUREID, fp.PARTNERID },
                     (fpi, fp) => fp.FEATUREID
                 )
                 .Join(
-                    context.EMS_FEATURES.Where(f => f.FEATURECODE.ToUpper() == "LONGSHARES"),
+                    context.EMS_FEATURES.AsNoTracking().Where(f => f.FEATURECODE.ToUpper() == "LONGSHARES"),
                     fp => fp,
                     f => f.FEATUREID,
                     (fp, f) => true
@@ -1301,10 +1302,31 @@ namespace EM.Entities.Repositories
             .FirstOrDefault();
         }
 
-
         private IEnumerable<LotTransactionDetails> GetLotTransactionDetailsRaw(int lotId, int equityHolderId)
         {
-            return Enumerable.Empty<LotTransactionDetails>();
+            return this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
+                .Where(lot => lot.EQUITYHOLDERID == equityHolderId && lot.LOTID == lotId)
+                .Join(
+                    context.EMS_LONG_SHARES_SALE_LOT.AsNoTracking(),
+                    lot => lot.LOTID,
+                    sl => sl.LOTID,
+                    (lot, sl) => sl)
+                .Join(
+                    context.EMS_LONG_SHARES_SALE.AsNoTracking(),
+                    sl => sl.SALEID,
+                    s => s.SALEID,
+                    (sl, s) => new LotTransactionDetails
+                    {
+                        SaleId = (int)s.SALEID,
+                        TransactionType = "Placeholder",
+                        SalePrice = s.SALEPRICE,
+                        Shares = sl.SHARES,
+                        TransactionDate = s.ORDERDATE,
+                        DateExecuted = s.FULFILLDATE,
+                        SaleStatus = s.STATUS
+                    }
+                )
+                .ToList();
         }
 
         private DepositConfResult ProcessDepositConfirmation(int userId, Deposit d)

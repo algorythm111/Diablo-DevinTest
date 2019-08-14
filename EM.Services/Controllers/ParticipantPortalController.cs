@@ -69,5 +69,22 @@ namespace EM.Services.Controllers
             HttpResponseMessage response = Request.CreateResponse(dto);
             return response;
         }
+
+        /// <summary>
+        /// Returns transaction details for a given lot id
+        /// </summary>
+        /// <param name="lotId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("lottransactions/{lotId}")]
+        [ResponseType(typeof(IEnumerable<LotTransactionDetailsPptDto>))]
+        public HttpResponseMessage GetLotTransactions(int lotId)
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            IEnumerable<LotTransactionDetails> lotTransactions = _longSharesRepository.GetLotTransactions(lotId, SessionVars.ProxyEquityHolderID, companyId);
+            List<LotTransactionDetailsPptDto> dtos = Mapper.Map<List<LotTransactionDetailsPptDto>>(lotTransactions);
+            HttpResponseMessage response = Request.CreateResponse(dtos);
+            return response;
+        }
     }
 }

@@ -506,6 +506,7 @@
     <Compile Include="LongShares\LongSharesPptResponse.cs" />
     <Compile Include="LongShares\LotDetails.cs" />
     <Compile Include="LongShares\LotTransactionDetails.cs" />
+    <Compile Include="LongShares\LotTransactionDetailsPptDto.cs" />
     <Compile Include="LongShares\RSSaleConfirmationResult.cs" />
     <Compile Include="LongShares\RSSaleRequests.cs" />
     <Compile Include="LongShares\RSReleaseRequest.cs" />

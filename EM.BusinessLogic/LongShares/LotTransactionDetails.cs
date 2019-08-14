@@ -11,8 +11,9 @@ namespace EM.BusinessLogic.LongShares
         public int SaleId { get; set; }
         public DateTime? TransactionDate { get; set; }
         public string TransactionType { get; set; }
-        public decimal Shares { get; set; }
+        public decimal? Shares { get; set; }
         public DateTime? DateExecuted { get; set; }
-        public decimal SalePrice { get; set; }
+        public decimal? SalePrice { get; set; }
+        public string SaleStatus { get; set; }
     }
 }
