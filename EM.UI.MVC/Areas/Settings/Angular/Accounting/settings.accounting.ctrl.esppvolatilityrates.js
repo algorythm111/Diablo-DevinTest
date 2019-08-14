@@ -172,7 +172,7 @@
         };
 
         vm.reloadData = function () {
-            var reloadDataPromise = accountingSvc.getEsppVolatilityRatesPromise();
+            var reloadDataPromise = accountingSvc.getEsppVolatilityRateListPromise();
             reloadDataPromise.then(function (data) {
                 vm.isInitialized = true;
                 vm.gridOptions.data = data;
@@ -184,7 +184,7 @@
         }
         // Get data
         if (vm.isEsppRole ){
-        var dataPromise = accountingSvc.getEsppVolatilityRatesPromise();
+        var dataPromise = accountingSvc.getEsppVolatilityRateListPromise();
         dataPromise.then(function (data) {
             vm.isInitialized = true;
             vm.gridOptions.data = data;
