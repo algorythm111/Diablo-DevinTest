@@ -454,7 +454,7 @@ namespace EM.Entities.Repositories
             var companyId = 153561; // Set to QA-Lego Team 2 since a company is required 
             var type = WidgetEnumTranslator.Translate((WidgetEnum)imageType);
             if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) &&
-                ConfigurationManager.AppSettings["CompanyName"].ToString().ToUpper() == "BAML")
+                "BAML".Equals(ConfigurationManager.AppSettings["CompanyName"], StringComparison.InvariantCultureIgnoreCase))
             {
                 type = type + "-BAML";
             }
@@ -469,7 +469,7 @@ namespace EM.Entities.Repositories
             var companyId = 153561; // Set to QA-Lego Team 2 since a company is required 
             var type = WidgetEnumTranslator.Translate((WidgetEnum)imageType);
             if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) &&
-                ConfigurationManager.AppSettings["CompanyName"].ToString().ToUpper() == "BAML")
+                "BAML".Equals(ConfigurationManager.AppSettings["CompanyName"], StringComparison.InvariantCultureIgnoreCase))
             {
                 type = type + "-BAML";
             }
@@ -524,7 +524,7 @@ namespace EM.Entities.Repositories
             var companyId = 153561; // Set to QA-Lego Team 2 since a company is required 
             var type = WidgetEnumTranslator.Translate((WidgetEnum)imageType);
             if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) &&
-                ConfigurationManager.AppSettings["CompanyName"].ToString().ToUpper() == "BAML")
+                "BAML".Equals(ConfigurationManager.AppSettings["CompanyName"], StringComparison.InvariantCultureIgnoreCase))
             {
                 type = type + "-BAML";
             }
