@@ -243,15 +243,6 @@ namespace EM.Services.Controllers
             var result = new SaveResult();
             var imageAsByteArray = await Request.Content.ReadAsByteArrayAsync();
 
-            if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["ENV"]) && ConfigurationManager.AppSettings["ENV"].ToString().ToUpper() == "BAML")
-            {
-                if (!FileScanner.ScanImage(imageAsByteArray))
-                {
-                    result.Errors.Add("Invalid file upload");
-                    return CreateErrorResponse(result.Errors);
-                }
-            }
-
             var response = _siteRepository.UploadImage(SessionVars.UserID, "", imageAsByteArray, imageType);
             return Request.CreateResponse(response);
         }
