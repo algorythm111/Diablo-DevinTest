@@ -1304,6 +1304,7 @@ namespace EM.Entities.Repositories
 
         private IEnumerable<LotTransactionDetails> GetLotTransactionDetailsRaw(int lotId, int equityHolderId)
         {
+            var saleStatusesToShow = new[] { SaleStatus.Sold.ToString().ToLower(), SaleStatus.Complete.ToString().ToLower() };
             return this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                 .Where(lot => lot.EQUITYHOLDERID == equityHolderId && lot.LOTID == lotId)
                 .Join(
@@ -1312,13 +1313,13 @@ namespace EM.Entities.Repositories
                     sl => sl.LOTID,
                     (lot, sl) => sl)
                 .Join(
-                    context.EMS_LONG_SHARES_SALE.AsNoTracking(),
+                    context.EMS_LONG_SHARES_SALE.AsNoTracking().Where(sale => saleStatusesToShow.Contains(sale.STATUS.ToLower())),
                     sl => sl.SALEID,
                     s => s.SALEID,
                     (sl, s) => new LotTransactionDetails
                     {
                         SaleId = (int)s.SALEID,
-                        TransactionType = "Placeholder",
+                        TransactionType = "Sale",
                         SalePrice = s.SALEPRICE,
                         Shares = sl.SHARES,
                         TransactionDate = s.ORDERDATE,
