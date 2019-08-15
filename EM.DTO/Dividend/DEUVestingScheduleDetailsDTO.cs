@@ -23,6 +23,8 @@ namespace EM.DTO.Dividend
         public List<DateTime> VestingScheduleAsOfDates { get; set; }
 
         public decimal TotalSegmentShares { get; set; }
+        public DateTime? SelectedAsOfDate { get; set; }
+        public decimal? DivEquivId { get; set; }
         public List<DEVestingSegmentDTO> DEVestingSegments { get; set; }
     }
 }

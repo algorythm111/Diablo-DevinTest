@@ -787,7 +787,7 @@ namespace EM.Entities.Repositories
             return deus;
         }
 
-        public ISaveResult UpdateDEVestingSegments(int divEquivId, DateTime asOfDate, List<DEVestingSegment> deVestingSegments )
+        public ISaveResult UpdateDeVestingScheduleSegments(int divEquivId, DateTime asOfDate, List<DEVestingSegment> deVestingSegments )
         {
             var result = new SaveResult();
 

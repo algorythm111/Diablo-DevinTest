@@ -26,7 +26,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int GetDividendEquivalentTransactionsCount(int companyId);
         DEUVestingScheduleDetails GetDeuVestingScheduleDetails(int divEquivId, int companyId);
         List<DEVestingSegment> GetDEVestingSegments(int divEquivId, DateTime asOfDate);
-        ISaveResult UpdateDEVestingSegments(int divEquivId, DateTime asOfDate, List<DEVestingSegment> deVestingSegments);
+        ISaveResult UpdateDeVestingScheduleSegments(int divEquivId, DateTime asOfDate, List<DEVestingSegment> deVestingSegments);
         ISaveResult DeleteDividendEquivalentTransaction(int dividendEquivId);
         ISaveResult DeleteDividendTransaction(int divTransactionId);
 

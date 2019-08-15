@@ -25,7 +25,7 @@ namespace EM.Services.Controllers
     public class DividendController : BaseController
     {
         private readonly IDividendRepository _dividendRepository;
-        private readonly IDividendValidationRepository _validationRepository;
+        private readonly IDividendValidationRepository _dividendValidationRepository;
         /// <summary>
         /// Default constructor
         /// </summary>
@@ -33,7 +33,7 @@ namespace EM.Services.Controllers
         public DividendController(IDividendRepository dividendRepository, IDividendValidationRepository validationRepo)
         {
             _dividendRepository = dividendRepository;
-            _validationRepository = validationRepo;
+            _dividendValidationRepository = validationRepo;
         }
 
         /// <summary>
@@ -330,31 +330,14 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpPut]
         [Route("{id}/devestingsegments")]
-        [ResponseType(typeof(List<DEVestingSegmentDTO>))]
-        public HttpResponseMessage UpdateDEVestingSegments(int id, DateTime asOfDate, [FromBody]List<DEVestingSegmentDTO> DEVestingSegmentDTOs)
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateDEVestingScheduleSegments(int id, DateTime asOfDate, [FromBody]DEUVestingScheduleDetailsDTO deuVestingScheduleDetailsDTO)
         {
-            var deVestingSegments = Mapper.Map<List<DEVestingSegment>>(DEVestingSegmentDTOs);
-            var result = _validationRepository.HasTaxEventBeenProcessed(id, asOfDate, deVestingSegments);
-            if (!result.Successful)
-            {
-                var response = ProcessResponse(result);
-                return response;
-            }
-            else
-            {
-                foreach (var deVestingSegment in deVestingSegments)
-                {
-                    var validationResult = deVestingSegment.Validate();
-                    if (!validationResult.IsValid)
-                    {
-                        var errFac = new ResultErrorFactory();
-                        return Request.CreateResponse(HttpStatusCode.BadRequest, errFac.GetErrorResult(validationResult));
-                    }
-                }
-                result = _dividendRepository.UpdateDEVestingSegments(id, asOfDate, deVestingSegments);
-                var response = ProcessResponse(result);
-                return response;
-            }
+            var deuVestingScheduleDetails = Mapper.Map<DEUVestingScheduleDetails>(deuVestingScheduleDetailsDTO);
+            
+            var result = deuVestingScheduleDetails.UpdateDeVestingScheduleSegments(_dividendRepository, _dividendValidationRepository, deuVestingScheduleDetails);
+            var response = ProcessResponse(result);
+            return response;
         }
 
         private HttpResponseMessage ProcessResponse(ISaveResult result)

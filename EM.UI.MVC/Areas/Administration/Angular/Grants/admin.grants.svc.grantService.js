@@ -1100,8 +1100,8 @@
             return getPromise;
         };
 
-        vm.updateDEVestingSegments = function (divEquivId, asOfDate, deVestingSegments) {
-            var putPromise = grantGateway.updateDEVestingSegments(divEquivId, asOfDate, deVestingSegments);
+        vm.updateDEVestingSegments = function (deVestingScheduleDetails) {
+            var putPromise = grantGateway.updateDEVestingSegments(deVestingScheduleDetails);
             return putPromise;
         }
 

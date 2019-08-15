@@ -8,6 +8,7 @@ namespace EM.BusinessLogic.Awards.Enums
         NA,
         [Description("Either Cash Or Stock")]
         EitherCashOrStock,
+        [Description("Cash Payout")]
         Cash,
         Stock,
         [Description("Cash Accrued")]

@@ -50,6 +50,7 @@
                 
                 if (vm.deuVestingScheduleDetails.divEquivType === "A") {
                     vm.showCashColumn = true;
+                    vm.deuVestingScheduleDetails.isScheduleEditable = false;
                 }
             });
             getPromise.catch(function (err) {
@@ -143,9 +144,10 @@
 
             modalAlertService.clearAlerts();
             modalAlertService.createSavingAlert();
-            var convertedDate = angular.copy(new Date(vm.selectedAsOfDate));
+            vm.deuVestingScheduleDetails.selectedAsOfDate = angular.copy(new Date(vm.selectedAsOfDate));
+            vm.deuVestingScheduleDetails.divEquivId = divEquivId;
             var putPromise = grantService
-                .updateDEVestingSegments(divEquivId, convertedDate, vm.deuVestingScheduleDetails.deVestingSegments);
+                .updateDEVestingSegments(vm.deuVestingScheduleDetails);
             putPromise.then(function(result) {
                 if (result.successful) {
                     $uibModalInstance.close();

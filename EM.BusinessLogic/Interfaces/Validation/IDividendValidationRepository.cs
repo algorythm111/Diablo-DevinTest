@@ -8,6 +8,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
 {
     public interface IDividendValidationRepository
     {
-        ISaveResult HasTaxEventBeenProcessed(int divEquivId, DateTime asOfDate, List<DEVestingSegment> deVestingSegments);
+        bool HasTaxEventBeenProcessed(DEUVestingScheduleDetails deuVestingScheduleDetails);
     }
 }

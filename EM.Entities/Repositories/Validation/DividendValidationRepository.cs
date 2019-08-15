@@ -23,24 +23,21 @@ namespace EM.Entities.Repositories.Validation
             _dividendRepository = dividendRepository;
         }
 
-        public ISaveResult HasTaxEventBeenProcessed(int divEquivId, DateTime asOfDate, List<DEVestingSegment> deVestingSegments)
+        public bool HasTaxEventBeenProcessed(DEUVestingScheduleDetails deuVestingScheduleDetails) 
         {
-            var result = new SaveResult();
-            // get latest vesting segments to prevent a tax event is processed in another page or screen while de vesting schedule modal is open in another
-            var originalSegments = _dividendRepository.GetDEVestingSegments(divEquivId, asOfDate);
-            for (int i = 0, m = deVestingSegments.Count; i < m; i++)
+            //get latest vesting segments to prevent a tax event is processed in another page or screen while de vesting schedule modal is open in another
+            var originalSegments = _dividendRepository.GetDEVestingSegments(deuVestingScheduleDetails.DivEquivId.ToInt(), deuVestingScheduleDetails.SelectedAsOfDate.ToDateTime());
+            for (int i = 0, m = deuVestingScheduleDetails.DEVestingSegments.Count; i < m; i++)
             {
-                var deVestingSegment = deVestingSegments[i];
+                var deVestingSegment = deuVestingScheduleDetails.DEVestingSegments[i];
 
                 if (deVestingSegment.IsShareEditable != originalSegments[i].IsShareEditable)
                 {
-                    result.Errors.Add("There was an error saving deu schedule. Please refresh grant details and try again.");
-                    Log.Error("There was an error saving deu schedule. Please refresh grant details and try again.");
-                    return result;
+                    return false;
                 }
             }
 
-            return result;
+            return true;
         }
     }
 }
