@@ -26,10 +26,20 @@ namespace EM.BusinessLogic.LongShares
         public decimal transferInPartner { get; set; }
         public decimal transferOutPartner { get; set; }
         public decimal numberofshares { get; set; }
+        public decimal? purchasePeriodNumber { get; set; }
+        public string offeringPeriodNumber { get; set; }
+        public string grantNumber { get; set; }
+        public string awardNumber { get; set; }
+        public decimal? offeringPeriodId { get; set; }
+        public decimal? grantId { get; set; }
+        public decimal? awardId { get; set; }
+        public decimal? exerciseId { get; set; }
 
         #region Calculated Shares
         public decimal sharesSoldOrTransfered { get; set; }
         public decimal availableshares { get; set; }
+        public decimal? brokerId { get; set; }
+        public decimal? equityHolderId { get; set; }
         #endregion
     }
 }

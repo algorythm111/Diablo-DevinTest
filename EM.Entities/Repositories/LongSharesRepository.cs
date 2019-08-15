@@ -1090,48 +1090,25 @@ namespace EM.Entities.Repositories
 
         private List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId)
         {
-            var lotsWithMeta = GetLotDataWithMetaQry()
-                .Join(
-                    this.context.EMS_EQUITYHOLDERS.AsNoTracking(),
-                    qry => qry.Lot.EQUITYHOLDERID,
-                    eq => eq.EQUITYHOLDERID,
-                    (qry, eq) => new
-                    {
-                        eq.EQUITYHOLDERCODE,
-                        qry
-                    }
-                )
-                .Join(
-                    this.context.BS__EMS_SECURITIES.AsNoTracking(),
-                    x => x.qry.Lot.SECURITYID,
-                    s => s.SECURITYID,
-                    (x, s) => new
-                    {
-                        x.qry,
-                        x.EQUITYHOLDERCODE,
-                        s.SECURITYNAME,
-                        x.qry.Lot
-                    }
-                )
-                .Where(x => x.Lot.COMPANYID == companyId && (equityHolderId == null || x.Lot.EQUITYHOLDERID == equityHolderId))
+            var lotDtos = GetLotDataWithMetaQry(companyId, equityHolderId)
                 .Select(x => new LongSharesLot
                 {
                     lotid = (int)x.Lot.LOTID,
                     costbasis = x.Lot.COSTBASIS ?? 0,
-                    equityholdercode = x.EQUITYHOLDERCODE,
-                    grantpricepaymentmethod = x.qry.GrantPayMethod,
-                    granttype = x.qry.GrantType,
+                    equityholdercode = x.EquityHoldeCode,
+                    grantpricepaymentmethod = x.GrantPayMethod,
+                    granttype = x.GrantType,
                     lotdate = x.Lot.LOTDATE,
                     name = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(x.Lot.EQUITYHOLDERID ?? 0, "H", companyId, roleId),
                     numberofshares = x.Lot.NUMBEROFSHARES ?? 0,
-                    securityname = x.SECURITYNAME,
+                    securityname = x.SecurityName,
                     sourceevent = x.Lot.ACQUISITIONSOURCE,
                     status = x.Lot.STATUS,
-                    taxpaymentmethod = x.qry.TaxPayMethod,
-                    purchasePeriodNumber = x.qry.PurchasePeriodNum,
-                    offeringPeriodNumber = x.qry.OfferingPeriodNum,
-                    grantNumber = x.qry.GrantNumber,
-                    awardNumber = x.qry.AwardNumber,
+                    taxpaymentmethod = x.TaxPayMethod,
+                    purchasePeriodNumber = x.PurchasePeriodNum,
+                    offeringPeriodNumber = x.OfferingPeriodNum,
+                    grantNumber = x.GrantNumber,
+                    awardNumber = x.AwardNumber,
 
                     // calculated in memory
                     availableshares = 0,
@@ -1145,10 +1122,10 @@ namespace EM.Entities.Repositories
                 .ToList();
 
             // in-memory calculations
-            var lotIds = lotsWithMeta.Select(l => (decimal)l.lotid).ToArray();
+            var lotIds = lotDtos.Select(l => (decimal)l.lotid).ToArray();
             var lkp = GetLotTransactionSharesLkp(null, lotIds);
             var awardTrans = new AwardEnumTranslator();
-            foreach (var dto in lotsWithMeta)
+            foreach (var dto in lotDtos)
             {
                 if (!string.IsNullOrEmpty(dto.granttype))
                 {
@@ -1166,10 +1143,105 @@ namespace EM.Entities.Repositories
                 dto.sharesSoldOrTransfered = this.CalculateSharesSoldOrTransfered(dto.sharessold, dto.transferOutPartner);
                 dto.availableshares = this.CalculateSharesAvailableForSale(dto.numberofshares, dto.transferInPartner, dto.sharessold, dto.transferOutPartner);
             }
-            return lotsWithMeta;
+            return lotDtos;
         }
 
-        private IQueryable<LotWithMeta> GetLotDataWithMetaQry()
+        private LongSharesLotDetail GetLotDetailsRaw(int companyId, int roleId, int? equityHolderId, int lotId)
+        {
+            var brokerIdQry = this.context.EMS_PARTICIPANT_ADVISORS.AsNoTracking()
+                .Join(
+                    this.context.BS__EMS_COMPANIES.AsNoTracking().Where(c => c.COMPANYID == companyId),
+                    pa => pa.BROKERID,
+                    c => c.COMPANYDEDICATEDFIXBROKER,
+                    (pa, c) => new
+                    {
+                        pa.EQUITYHOLDERID,
+                        pa.BROKERID
+                    }
+                );
+
+            var lotDetails = this.GetLotDataWithMetaQry(companyId, equityHolderId)
+                .Where(qry => qry.Lot.LOTID == lotId)
+                .LeftJoin(
+                    brokerIdQry,
+                    qry => qry.Lot.EQUITYHOLDERID,
+                    b => b.EQUITYHOLDERID,
+                    (qry, b) => new
+                    {
+                        brokerId = b != null ? b.BROKERID : (decimal?)null,
+                        qry
+                    }
+                )
+                .Select(x => new LongSharesLotDetail
+                {
+                    lotid = (int)x.qry.Lot.LOTID,
+                    costbasis = x.qry.Lot.COSTBASIS ?? 0,
+                    equityHolderId = x.qry.Lot.EQUITYHOLDERID,
+                    equityholdercode = x.qry.EquityHoldeCode,
+                    lotdate = x.qry.Lot.LOTDATE,
+                    name = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(x.qry.Lot.EQUITYHOLDERID ?? 0, "H", companyId, roleId),
+                    numberofshares = x.qry.Lot.NUMBEROFSHARES ?? 0,
+                    originalshares = x.qry.Lot.NUMBEROFSHARES ?? 0,
+                    securityname = x.qry.SecurityName,
+                    sourceevent = x.qry.Lot.ACQUISITIONSOURCE,
+                    status = x.qry.Lot.STATUS,
+
+                    purchasePeriodNumber = x.qry.PurchasePeriodNum,
+                    offeringPeriodNumber = x.qry.OfferingPeriodNum,
+                    offeringPeriodId = x.qry.OfferingPeriodId,
+                    grantNumber = x.qry.GrantNumber,
+                    grantId = x.qry.GrantId,
+                    awardNumber = x.qry.AwardNumber,
+                    awardId = x.qry.AwardId,
+                    exerciseId = x.qry.Lot.EXERCISEID,
+                    brokerId = x.brokerId,
+
+                    lotstatus = null,
+                    salerestrictiontype = null,
+                    salerestrictiondate = null,
+
+                    // calculated in memory
+                    availableshares = 0,
+                    sharessold = 0,
+                    sharesSoldOrTransfered = 0,
+                    transferInPartner = 0,
+                    transferOutPartner = 0,
+                    sourceid = null
+                })
+                .FirstOrDefault();
+
+            if (lotDetails == null) { return null; }
+
+            // in-memory calculations
+            var lkp = GetLotTransactionSharesLkp(null, new[] { (decimal)lotDetails.lotid });
+            var awardTrans = new AwardEnumTranslator();
+            lotDetails.sourceid = this.GetLotSourceId(lotDetails.sourceevent,
+                lotDetails.purchasePeriodNumber,
+                lotDetails.offeringPeriodNumber,
+                lotDetails.grantNumber,
+                lotDetails.awardNumber);
+
+            if (lkp.TryGetValue((decimal)lotDetails.lotid, out Dictionary<string, decimal> trx))
+            {
+                lotDetails.sharessold = trx.TryGetValue("sale", out decimal saleShares) ? saleShares : 0;
+                lotDetails.transferOutPartner = trx.TryGetValue("TransferOutOfPartnerAccount", out decimal outShares) ? outShares : 0;
+                lotDetails.transferInPartner = trx.TryGetValue("TransferIntoPartnerAccount", out decimal inShares) ? inShares : 0;
+            }
+
+            lotDetails.sharesSoldOrTransfered = this.CalculateSharesSoldOrTransfered(lotDetails.sharessold, lotDetails.transferOutPartner);
+            lotDetails.availableshares = this.CalculateSharesAvailableForSale(lotDetails.numberofshares,
+                lotDetails.transferInPartner,
+                lotDetails.sharessold,
+                lotDetails.transferOutPartner);
+            if (lotDetails.brokerId.HasValue && lotDetails.equityHolderId.HasValue)
+            {
+                lotDetails.tdaaccount = this.GetAccountNumber((int)lotDetails.brokerId.Value, lotDetails.equityHolderId.Value);
+            }
+
+            return lotDetails;
+        }
+
+        private IQueryable<LotWithMeta> GetLotDataWithMetaQry(int companyId, int? equityHolderId)
         {
             var exercisesAndGrants = this.context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
                 .Join(
@@ -1205,18 +1277,42 @@ namespace EM.Entities.Repositories
                     {
                         x.EMPLOYEETRANSACTIONID,
                         x.PURCHASEPERIODNUM,
-                        op.OFFERINGPERIODNUM
+                        op.OFFERINGPERIODNUM,
+                        op.OFFERINGPERIODID
                     }
                 );
 
             var lotWithMeta = this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
+                .Join(
+                    this.context.EMS_EQUITYHOLDERS.AsNoTracking(),
+                    lot => lot.EQUITYHOLDERID,
+                    eq => eq.EQUITYHOLDERID,
+                    (lot, eq) => new
+                    {
+                        eq.EQUITYHOLDERCODE,
+                        lot
+                    }
+                )
+                .Join(
+                    this.context.BS__EMS_SECURITIES.AsNoTracking(),
+                    x => x.lot.SECURITYID,
+                    s => s.SECURITYID,
+                    (x, s) => new
+                    {
+                        x.lot,
+                        x.EQUITYHOLDERCODE,
+                        s.SECURITYNAME
+                    }
+                )
                 .LeftJoin(
                     exercisesAndGrants,
-                    l => l.EXERCISEID,
+                    l => l.lot.EXERCISEID,
                     eg => eg.exercise.EXERCISEID,
-                    (lot, eg) => new
+                    (l, eg) => new
                     {
-                        lot,
+                        l.lot,
+                        l.EQUITYHOLDERCODE,
+                        l.SECURITYNAME,
                         exercise = eg == null ? null : eg.exercise,
                         grant = eg == null ? null : eg.grant
                     }
@@ -1228,10 +1324,14 @@ namespace EM.Entities.Repositories
                     (x, espp) => new
                     {
                         x.lot,
+                        x.EQUITYHOLDERCODE,
+                        x.SECURITYNAME,
                         x.exercise,
                         x.grant,
                         op = espp == null ? null : espp.OFFERINGPERIODNUM,
-                        pp = espp == null ? null : espp.PURCHASEPERIODNUM
+                        pp = espp == null ? null : espp.PURCHASEPERIODNUM,
+                        offeringPeriodId = espp == null ? (decimal?)null : espp.OFFERINGPERIODID
+
                     }
                 )
                 .LeftJoin(
@@ -1241,15 +1341,21 @@ namespace EM.Entities.Repositories
                     (x, r) => new LotWithMeta
                     {
                         Lot = x.lot,
+                        EquityHoldeCode = x.EQUITYHOLDERCODE,
+                        SecurityName = x.SECURITYNAME,
                         GrantType = x.grant != null ? x.grant.OPTIONTYPECODE : r != null && r.rsAward != null ? r.rsAward.RESTRICTEDSTOCKTYPECODE : "",
                         GrantPayMethod = x.exercise != null ? x.exercise.GRANTPRICEPAYMENTMETHOD : "",
                         TaxPayMethod = x.exercise != null ? x.exercise.TAXPAYMENTMETHOD : r != null && r.rsEvent != null ? r.rsEvent.TAXPAYMENTMETHOD : "",
                         OfferingPeriodNum = x.op,
                         PurchasePeriodNum = x.pp,
+                        OfferingPeriodId = x.offeringPeriodId,
                         GrantNumber = x.grant != null ? x.grant.GRANTNUMBER : "",
-                        AwardNumber = r != null && r.rsAward != null ? r.rsAward.AWARDNUMBER : ""
+                        GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
+                        AwardNumber = r != null && r.rsAward != null ? r.rsAward.AWARDNUMBER : "",
+                        AwardId = r != null && r.rsAward != null ? r.rsAward.RSAWARDID : (decimal?)null
                     }
-                );
+                )
+                .Where(x => x.Lot.COMPANYID == companyId && (equityHolderId == null || x.Lot.EQUITYHOLDERID == equityHolderId));
             return lotWithMeta;
         }
 
@@ -1264,7 +1370,7 @@ namespace EM.Entities.Repositories
                     t.TRANSACTIONSHARES
                 });
 
-            // TODO add sale status filter
+            // TODO add sale lot status and status filter !!!!
             var sales = this.context.EMS_LONG_SHARES_SALE_LOT.AsNoTracking()
                 .Where(sl => lotIds.Contains(sl.LOTID ?? 0))
                 .Join(
@@ -1297,103 +1403,6 @@ namespace EM.Entities.Repositories
                 .ToDictionary(a => a.lotId, a => a.sharesByTrx);
 
             return lkp;
-        }
-
-        [Obsolete]
-        private IEnumerable<LongSharesLot> GetLongSharesRaw_plsql(int companyId, int roleId, int? equityHolderId)
-        {
-            const string sql =
-                @"select
-                    lsl.lotid,
-                    lsl.lotdate,
-                    lsl.numberofshares,
-                    lsl.costbasis,
-                    e.equityholdercode,
-                    f_ems_equityholder_name(e.equityholderid, 'H', :companyid, :roleid) name,
-                    s.securityname,
-                    nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferIntoPartnerAccount'), 0) transferInPartner,
-                    nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferOutOfPartnerAccount'), 0) transferOutPartner,
-                    nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'sale'),0) as sharessold,
-                    lsl.status,
-                    lsl.acquisitionsource as sourceevent,
-                    case
-                        when lsl.acquisitionsource = 'ESPP' then (
-                            select 'OP'||op.offeringperiodnum||'PP'||pp.purchaseperiodnum
-                            from espp_employee_transaction et
-                            inner join espp_purchase_period pp on pp.purchaseperiodid = et.purchaseperiodid
-                            inner join espp_offering_period op on op.offeringperiodid = pp.offeringperiodid
-                            where et.employeetransactionid = lsl.employeetransactionid )
-                        when lsl.acquisitionsource = 'OptionExercise' then (
-                            select og.grantnumber
-                            from bs__ems_stock_option_exercise soe
-                            inner join bs__ems_option_grant og on og.grantid = soe.grantid
-                            where soe.exerciseid = lsl.exerciseid )
-                        when lsl.acquisitionsource = 'RSRelease' then (
-                            select r.awardnumber
-                            from ems_rs_taxable_event rte
-                            inner join ems_rs_award r on r.rsawardid = rte.rsawardid
-                            where rte.rstaxableeventid = lsl.rstaxableeventid )
-                        else null
-                    end as sourceid,
-                    lot.granttype,
-                    lot.grantpricepaymentmethod,
-                    lot.taxpaymentmethod
-                from ems_long_shares_lot lsl
-                inner join ems_equityholder e
-                    on e.equityholderid = lsl.equityholderid
-                inner join bs__ems_securities s
-                    on s.securityid = lsl.securityid
-                left join (
-                    select
-                        ls.lotid,
-                        ls.acquisitionsource,
-                        case when ls.exerciseid is not null then ls.exerciseid
-                            when ls.rstaxableeventid is not null then ls.rstaxableeventid
-                            else null end as txnid,
-                        case when ls.exerciseid is not null then g.optiontypecode
-                            when ls.rstaxableeventid is not null then r.restrictedstocktypecode
-                            else '' end as granttype,
-                        case when ls.exerciseid is not null then ex.grantpricepaymentmethod
-                            when ls.rstaxableeventid is not null then ''
-                            else '' end as grantpricepaymentmethod,
-                        case when ls.exerciseid is not null then ex.taxpaymentmethod
-                            when ls.rstaxableeventid is not null then rte.taxpaymentmethod
-                            else '' end as taxpaymentmethod
-                    from ems_long_shares_lot ls
-                    left join bs__ems_stock_option_exercise ex
-                        on ex.exerciseid = ls.exerciseid
-                    left join bs__ems_option_grant g
-                        on g.grantid = ex.grantid
-                    left join ems_rs_taxable_event rte
-                        on rte.rstaxableeventid = ls.rstaxableeventid
-                    left join ems_rs_award r
-                        on r.rsawardid = rte.rsawardid
-                    where ls.companyid = :companyid 
-                ) lot
-                    on lot.lotid = lsl.lotid
-                where lsl.companyid = :companyid
-                    and (:equityholderid is null or lsl.equityholderid = :equityholderid)
-                order by lsl.lotdate desc";
-            var companyIdParam = new OracleParameter(":companyid", companyId);
-            var roleidParam = new OracleParameter(":roleid", roleId);
-            var eqHolderIdParam = new OracleParameter(":equityholderid", equityHolderId);
-            var qryParams = new object[] { companyIdParam, roleidParam, companyIdParam, companyIdParam, eqHolderIdParam, eqHolderIdParam };
-
-            var entities = context.Database.SqlQuery<LongSharesLot>(sql, qryParams).ToList();
-
-            var awardTrans = new AwardEnumTranslator();
-            return entities.Select(e =>
-            {
-                if (!string.IsNullOrEmpty(e.granttype))
-                {
-                    e.granttype = awardTrans.TranslateAwardType(e.granttype).ToString();
-                }
-                e.sharesSoldOrTransfered = this.CalculateSharesSoldOrTransfered(e.sharessold, e.transferOutPartner);
-                e.availableshares = this.CalculateSharesAvailableForSale(e.numberofshares, e.transferInPartner, e.sharessold, e.transferOutPartner);
-                
-                return e;
-            })
-            .ToList();
         }
 
         private void ProcessQueuedRSSaleItems(PartnerAPIClient partnerApiClient, int companyId, List<int> rsSaleLotIds)
@@ -1465,76 +1474,10 @@ namespace EM.Entities.Repositories
             return response;
         }
 
-        private LongSharesLotDetail GetLotDetailsRaw(int companyId, int roleId, int? equityHolderId, int lotId)
-        {
-            const string sql =
-                @"select lsl.lotid,
-                    lsl.lotdate,
-                    lsl.costbasis,
-                    lsl.numberofshares,
-                    e.equityholdercode,
-                    f_ems_equityholder_name(e.equityholderid, 'H', :companyid, :roleid) name,
-                    s.securityname,
-                    (select f_decrypt(pa.accountnumber)
-                       from ems_participant_advisor pa
-                      inner join bs__ems_company c
-                         on c.companydedicatedfixbroker = pa.brokerid
-                      where c.companyid = :companyid
-                        and pa.equityholderid = e.equityholderid
-                        and rownum = 1) as tdaaccount,
-                    lsl.numberofshares as originalshares,
-                    nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferIntoPartnerAccount'), 0) transferInPartner,
-                    nvl(pkg_ems_long_shares.f_get_transaction_shares(lsl.lotid, 'TransferOutOfPartnerAccount'), 0) transferOutPartner,
-                    lsl.status,
-                    lsl.acquisitionsource as sourceevent,
-                    case when lsl.acquisitionsource = 'ESPP'           then (select 'OP'||op.offeringperiodnum||'PP'||pp.purchaseperiodnum
-                                                                               from espp_employee_transaction et
-                                                                              inner join espp_purchase_period pp on pp.purchaseperiodid = et.purchaseperiodid
-                                                                              inner join espp_offering_period op on op.offeringperiodid = pp.offeringperiodid
-                                                                              where et.employeetransactionid = lsl.employeetransactionid)
-                         when lsl.acquisitionsource = 'OptionExercise' then (select og.grantnumber
-                                                                               from bs__ems_stock_option_exercise soe
-                                                                              inner join bs__ems_option_grant og on og.grantid = soe.grantid
-                                                                              where soe.exerciseid = lsl.exerciseid)
-                         when lsl.acquisitionsource = 'RSRelease'      then (select r.awardnumber
-                                                                               from ems_rs_taxable_event rte
-                                                                              inner join ems_rs_award r on r.rsawardid = rte.rsawardid
-                                                                              where rte.rstaxableeventid = lsl.rstaxableeventid)
-                         else null
-                     end as sourceid,
-                    null as lotstatus,
-                    null as salerestrictiontype,
-                    null as salerestrictiondate
-               from ems_long_shares_lot lsl
-              inner join ems_equityholder e
-                 on e.equityholderid = lsl.equityholderid
-              inner join bs__ems_securities s
-                 on s.securityid = lsl.securityid
-              where lsl.lotid = :lotId
-                and (:equityholderid is null or lsl.equityholderid = :equityholderid)";
-
-            var companyIdParam = new OracleParameter(":companyid", companyId);
-            var roleidParam = new OracleParameter(":roleid", roleId);
-            var eqHolderIdParam = new OracleParameter(":equityholderid", equityHolderId);
-            var lotIdParam = new OracleParameter(":lotId", lotId);
-            var qryParams = new object[] { companyIdParam, roleidParam, companyIdParam, lotIdParam, eqHolderIdParam, eqHolderIdParam };
-
-            var entities = context.Database.SqlQuery<LongSharesLotDetail>(sql, qryParams).ToList();
-
-            var awardTrans = new AwardEnumTranslator();
-            return entities.Select(e =>
-            {
-                e.sharessold = this.CalculateSharesSoldOrTransfered(e.sharessold, e.transferOutPartner);
-                e.availableshares = this.CalculateSharesAvailableForSale(e.numberofshares, e.transferInPartner, e.sharessold, e.transferOutPartner);
-
-                return e;
-            })
-            .FirstOrDefault();
-        }
-
         private IEnumerable<LotTransactionDetails> GetLotTransactionDetailsRaw(int lotId, int equityHolderId)
         {
-            var saleStatusesToShow = new[] { SaleStatus.Sold.ToString().ToLower(), SaleStatus.Complete.ToString().ToLower() };
+            // TODO add status to Sale LOT!!!!
+
             return this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                 .Where(lot => lot.EQUITYHOLDERID == equityHolderId && lot.LOTID == lotId)
                 .Join(
@@ -1543,7 +1486,7 @@ namespace EM.Entities.Repositories
                     sl => sl.LOTID,
                     (lot, sl) => sl)
                 .Join(
-                    context.EMS_LONG_SHARES_SALE.AsNoTracking().Where(sale => saleStatusesToShow.Contains(sale.STATUS.ToLower())),
+                    context.EMS_LONG_SHARES_SALE.AsNoTracking(),
                     sl => sl.SALEID,
                     s => s.SALEID,
                     (sl, s) => new LotTransactionDetails
@@ -1892,10 +1835,15 @@ namespace EM.Entities.Repositories
             public string GrantType { get; set; }
             public string GrantPayMethod { get; set; }
             public string TaxPayMethod { get; set; }
+            public decimal? GrantId { get; set; }
             public string GrantNumber { get; set; }
             public string AwardNumber { get; set; }
+            public decimal? OfferingPeriodId { get; set; }
             public string OfferingPeriodNum { get; set; }
             public decimal? PurchasePeriodNum { get; set; }
+            public string EquityHoldeCode { get; set; }
+            public string SecurityName { get; set; }
+            public decimal? AwardId { get; set; }
         }
     }
 }
