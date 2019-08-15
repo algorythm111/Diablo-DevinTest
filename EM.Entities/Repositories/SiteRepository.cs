@@ -172,10 +172,12 @@ namespace EM.Entities.Repositories
         {
             var today = DateTime.Now;
             var entities = (from hm in context.EMS_HOMEPAGE_MESSAGES
+                join rl in context.BS__EMS_ROLES on hm.ROLEID equals rl.ROLEID
                 select new
                 {
                     Id = hm.HOMEPAGEMSGID,
                     Role = hm.ROLEID,
+                    RoleName = rl.ROLENAME,
                     FirstDisplayDate = hm.FIRSTDISPLAYDATE,
                     LastDisplayDate = hm.LASTDISPLAYDATE,
                     MessageTitle = hm.MESSAGETITLE,
@@ -192,6 +194,7 @@ namespace EM.Entities.Repositories
                 dm.LastDisplayDate = item.LastDisplayDate;
                 dm.MessageTitle = item.MessageTitle;
                 dm.Message = item.Message;
+                dm.RoleName = item.RoleName;
                 dm.Widget = item.Widget == null ? WidgetEnum.Amt : WidgetEnumTranslator.Translate(item.Widget);
 
                 dashboardMessages.Add(dm);
@@ -451,7 +454,7 @@ namespace EM.Entities.Repositories
 
         public byte[] DownloadImage(int imageType)
         {
-            var companyId = 153561; // Set to QA-Lego Team 2 since a company is required 
+            var companyId = 0; // Set to 0 since a company is required to fullfill table requirement. 
             var type = WidgetEnumTranslator.Translate((WidgetEnum)imageType);
             if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) &&
                 "BAML".Equals(ConfigurationManager.AppSettings["CompanyName"], StringComparison.InvariantCultureIgnoreCase))
@@ -466,7 +469,7 @@ namespace EM.Entities.Repositories
         public ISaveResult UploadImage(int userId, string fileName, byte[] imageAsByteArray, int imageType)
         {
             var result = new SaveResult();
-            var companyId = 153561; // Set to QA-Lego Team 2 since a company is required 
+            var companyId = 0; // Set to 0 since a company is required to fullfill table requirement. 
             var type = WidgetEnumTranslator.Translate((WidgetEnum)imageType);
             if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) &&
                 "BAML".Equals(ConfigurationManager.AppSettings["CompanyName"], StringComparison.InvariantCultureIgnoreCase))
@@ -521,7 +524,7 @@ namespace EM.Entities.Repositories
         public ISaveResult DeleteImage(int userID, int imageType)
         {
             var result = new SaveResult();
-            var companyId = 153561; // Set to QA-Lego Team 2 since a company is required 
+            var companyId = 0; // Set to 0 since a company is required to fullfill table requirement. 
             var type = WidgetEnumTranslator.Translate((WidgetEnum)imageType);
             if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) &&
                 "BAML".Equals(ConfigurationManager.AppSettings["CompanyName"], StringComparison.InvariantCultureIgnoreCase))
