@@ -101,7 +101,8 @@ namespace EM.Services
                 try
                 {
                     log.Info("Hangfire starting up");
-                    var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
+                    //var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
+                    var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=192.168.180.75)(PORT=1521))(CONNECT_DATA=(SERVICE_NAME=eneadv11)));Persist Security Info=True;User Id=DHEERAJ;Password=DHEERAJ;");
                     Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
 
                     Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(container));
@@ -249,6 +250,7 @@ namespace EM.Services
             container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
             container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
+            container.Register<LongSharesEnumTranslator>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
