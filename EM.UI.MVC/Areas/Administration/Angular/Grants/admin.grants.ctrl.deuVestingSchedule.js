@@ -147,7 +147,7 @@
             vm.deuVestingScheduleDetails.selectedAsOfDate = angular.copy(new Date(vm.selectedAsOfDate));
             vm.deuVestingScheduleDetails.divEquivId = divEquivId;
             var putPromise = grantService
-                .updateDEVestingSegments(vm.deuVestingScheduleDetails);
+                .updateDEUVestingScheduleDetails(vm.deuVestingScheduleDetails);
             putPromise.then(function(result) {
                 if (result.successful) {
                     $uibModalInstance.close();

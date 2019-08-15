@@ -557,9 +557,9 @@
             return apiResource.query().$promise;
         }
 
-        vm.updateDEVestingSegments = function(deVestingScheduleDetails) {
+        vm.updateDEUVestingScheduleDetails = function(deVestingScheduleDetails) {
             var apiResource = gatewaySvc
-                .createResourceWithParams('/em/api/dividends/:id/devestingsegments', { id: deVestingScheduleDetails.divEquivId, asOfDate: deVestingScheduleDetails.selectedAsOfDate });
+                .createResourceWithParams('/em/api/dividends/:id/deuvestingscheduledetails', { id: deVestingScheduleDetails.divEquivId, asOfDate: deVestingScheduleDetails.selectedAsOfDate });
             return apiResource.update(deVestingScheduleDetails).$promise;
         }
 

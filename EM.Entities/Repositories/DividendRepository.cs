@@ -659,7 +659,6 @@ namespace EM.Entities.Repositories
                              vss.SHARESVESTED,
                              vss.CASHDEU,
                              vss.CASHDEUINTEREST,
-                             vss.CASHDEUCANCELLED,
                              vss.VESTDATE,
                              de.RSAWARDID
                          };
@@ -675,7 +674,6 @@ namespace EM.Entities.Repositories
                             schedule.SHARESVESTED,
                             schedule.CASHDEU,
                             schedule.CASHDEUINTEREST,
-                            schedule.CASHDEUCANCELLED,
                             schedule.VESTDATE,
                             schedule.RSAWARDID,
                             se.EVENTDATE
@@ -691,7 +689,6 @@ namespace EM.Entities.Repositories
                     Shares = entity.SHARESVESTED ?? 0,
                     CashDeu = entity.CASHDEU,
                     CashDeuInterest = entity.CASHDEUINTEREST,
-                    CashDeuCancelled = entity.CASHDEUCANCELLED,
                     Frequency = "Once at End",
                     VestDate = entity.VESTDATE.Value,
                     IsShareEditable = entity.EVENTDATE == null
@@ -816,7 +813,6 @@ namespace EM.Entities.Repositories
                             segment.SHARESVESTED = seg.Shares;
                             segment.PERCENTVESTED = totalShares == 0 ? 0 : (double) (seg.Shares / totalShares * 100);
                             segment.CASHDEU = (decimal) seg.CashDeu;
-                            segment.CASHDEUCANCELLED = (decimal) seg.CashDeuCancelled;
                         }
                     });
                 }

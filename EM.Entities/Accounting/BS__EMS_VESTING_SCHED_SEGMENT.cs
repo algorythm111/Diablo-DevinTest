@@ -47,8 +47,6 @@ namespace EM.Entities.Accounting
         public decimal CASHDEU { get; set; }
         public decimal CASHDEUINTEREST { get; set; }
 
-        public decimal CASHDEUCANCELLED { get; set; }
-
         [Key]
         [DatabaseGeneratedAttribute(DatabaseGeneratedOption.Identity)]
         public decimal TRANCHEID { get; set; }

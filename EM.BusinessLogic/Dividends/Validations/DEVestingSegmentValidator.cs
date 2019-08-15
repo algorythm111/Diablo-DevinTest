@@ -13,7 +13,6 @@ namespace EM.BusinessLogic.Dividends.Validations
             RuleFor(x => x.Shares).NotNull();
             RuleFor(x => x.CashDeu).NotNull();
             RuleFor(x => x.CashDeuInterest).NotNull();
-            RuleFor(x => x.CashDeuCancelled).NotNull();
             RuleFor(x => x.Frequency).NotNull();
             RuleFor(x => x.VestDate).NotNull();
             RuleFor(x => x.SharesFixed).NotNull();

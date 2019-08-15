@@ -12,7 +12,6 @@ namespace EM.DTO.Dividend
         public decimal Shares { get; set; }
         public decimal CashDeu { get; set; }
         public decimal CashDeuInterest { get; set; }
-        public decimal CashDeuCancelled { get; set; }
         public string Frequency { get; set; }
         public DateTime VestDate { get; set; }
         public decimal SharesFixed { get; set; }

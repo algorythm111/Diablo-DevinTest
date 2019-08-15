@@ -329,9 +329,9 @@ namespace EM.Services.Controllers
         /// <param name="DEVestingSegmentDTO"></param>
         /// <returns></returns>
         [HttpPut]
-        [Route("{id}/devestingsegments")]
+        [Route("{id}/deuvestingscheduledetails")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage UpdateDEVestingScheduleSegments(int id, DateTime asOfDate, [FromBody]DEUVestingScheduleDetailsDTO deuVestingScheduleDetailsDTO)
+        public HttpResponseMessage UpdateDEUVestingScheduleDetails(int id, DateTime asOfDate, [FromBody]DEUVestingScheduleDetailsDTO deuVestingScheduleDetailsDTO)
         {
             var deuVestingScheduleDetails = Mapper.Map<DEUVestingScheduleDetails>(deuVestingScheduleDetailsDTO);
             
