@@ -24,7 +24,7 @@
 
         // column definitions to be passed into the list page directive
         me.columnDefs = [
-            { field: 'roleId', displayName: 'ROLE ID', type: 'number', visible: true },
+            { field: 'roleName', displayName: 'ROLE NAME', visible: true },
             { field: 'messageTitle', displayName: 'MESSAGE TITLE', visible: true },
             { field: 'message', displayName: 'MESSAGE', visible: true },
             { field: 'widget', displayName: 'WIDGET', visible: true },
