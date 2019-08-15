@@ -116,17 +116,19 @@ namespace EM.Entities.Repositories
                     var securityId = (sec?.SECURITYID == null) ? 0 : (int)sec.SECURITYID;
 
                     // Create Long Shares Lot 
-                    var lot = new EMS_LONG_SHARES_LOT();
-                    lot.LOTDATE = bo.TransactionDateTime;
-                    lot.SECURITYID = securityId;
-                    lot.COMPANYID = companyId;
-                    lot.EQUITYHOLDERID = equityHolderId;
-                    lot.ACQUISITIONSOURCE = bo.UpdateType;
-                    lot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
-                    lot.COSTBASIS = bo.CostBasis;
-                    lot.NUMBEROFSHARES = bo.NumberOfShares;
-                    lot.LASTMODUSERID = userId;
-                    AddLot(lot);
+                    var newLot = AddLot(new EMS_LONG_SHARES_LOT
+                    {
+                        LOTDATE = bo.TransactionDateTime,
+                        SECURITYID = securityId,
+                        COMPANYID = companyId,
+                        EQUITYHOLDERID = equityHolderId,
+                        ACQUISITIONSOURCE = bo.UpdateType,
+                        STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active),
+                        COSTBASIS = bo.CostBasis,
+                        NUMBEROFSHARES = bo.NumberOfShares,
+                        LASTMODUSERID = userId
+                    });
+                    lotId = newLot.LOTID.ToInt();
                 }
 
                 if (lsLot != null || bo.UpdateType == _lsEnumTranslator.TranslateLotEventType(LotEventType.TransferOutOfPartnerAccount))
