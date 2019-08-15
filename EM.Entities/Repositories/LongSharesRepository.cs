@@ -615,73 +615,64 @@ namespace EM.Entities.Repositories
 
         public void CheckOrderAndUpdateSaleStatus()
         {
+            // Create an instance of Enum Translator
+            var transactionTranslator = new TransactionEnumTranslator();
+            var exerciseTranslator = new ExerciseEnumTranslator();
             var pendingSaleStatus = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending);
 
             // Get all pending sale status from ems_long_shares_sale with FixOrderId != null
             var pendingSales = context.EMS_LONG_SHARES_SALE
-                .Where(s => s.STATUS == pendingSaleStatus
-                         && s.FIXORDERID != null)
+                .Join(context.EMS_ORDERS,
+                      sale => sale.EMS_FIX_ORDER.ORDERID,
+                      order => order.ORDERID,
+                      (sale, order) => new { sale, order })
+                .Join(context.BS__EMS_STOCK_OPTION_EXERCISES,
+                      saleOrder => saleOrder.order.EXERCISEID,
+                      exercise => exercise.EXERCISEID,
+                      (saleOrder, exercise) => new { saleOrder, exercise})
+                .Where(pendingSale => pendingSale.saleOrder.sale.STATUS == pendingSaleStatus
+                                   && pendingSale.saleOrder.sale.FIXORDERID != null)
                 .ToList();
-
-            // Create an instance of Enum Translator
-            var transactionTranslator = new TransactionEnumTranslator();
-            var exerciseTranslator = new ExerciseEnumTranslator();
 
             // Loop thru all the pending sale records then check if the FixOrderStatus (BrokerStatus) = 'FILLED'
             foreach (var pendingSale in pendingSales)
             {
+                // Get Sale ID
+                var saleId = pendingSale.saleOrder.sale.SALEID.ToInt();
+
                 try
                 {
-                    // Get the FIX record
-                    var fixRecord = context.EMS_FIX_ORDERS
-                        .Where(f => f.FIXORDERID == pendingSale.FIXORDERID)
-                        .FirstOrDefault();
-                    if (fixRecord != null)
+                    // Get Order Status
+                    var orderStatus = pendingSale.saleOrder.order.STATUS;
+
+                    // Check if status = 'FILLED', 
+                    if (transactionTranslator.TranslateOrderStatus(orderStatus, true) == OrderStatus.Filled)
                     {
-                        // Get the ems_order record
-                        var order = context.EMS_ORDERS
-                            .Where(o => o.ORDERID == fixRecord.ORDERID
-                                     && o.EXERCISEID != null)
-                            .FirstOrDefault();
-                        if (order != null)
-                        {
-                            // Get the exercise record 
-                            var exercise = context.BS__EMS_STOCK_OPTION_EXERCISES
-                                .Where(e => e.EXERCISEID == order.EXERCISEID)
-                                .FirstOrDefault();
-                            if (exercise != null)
-                            {
-                                // Check if status = 'FILLED', 
-                                if (transactionTranslator.TranslateOrderStatus(order.STATUS, true) == OrderStatus.Filled)
-                                {
-                                    // Update sale status = 'Sold'
-                                    pendingSale.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Sold);
+                        // Update sale status = 'Sold'
+                        pendingSale.saleOrder.sale.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Sold);
 
-                                    // Create ems_long_shares_lot 
-                                    var lot = CreateLotForOptionExercise(exercise.EXERCISEID.ToInt());
+                        // Create ems_long_shares_lot 
+                        var lot = CreateLotForOptionExercise(pendingSale.exercise.EXERCISEID.ToInt());
 
-                                    // Map created lot to ems_long_shares_sale 
-                                    // by creating ems_long_shares_sale_lot record.
-                                    CreateSaleLot(pendingSale.SALEID.ToInt(), lot.LOTID.ToInt(), lot.NUMBEROFSHARES.ToInt(), lot.LASTMODUSERID.ToInt());
-                                }
-                                else if (transactionTranslator.TranslateOrderStatus(order.STATUS, true) == OrderStatus.Cancelled
-                                     || transactionTranslator.TranslateOrderStatus(order.STATUS, true) == OrderStatus.ErroredOut
-                                     || transactionTranslator.TranslateOrderStatus(order.STATUS, true) == OrderStatus.Busted)
-                                {
-                                    // Update sale status = 'Cancelled'
-                                    pendingSale.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Cancelled);
-
-                                    // Update exercise status = 'C' for 'Cancelled'
-                                    exercise.STATUS = exerciseTranslator.TranslateExerciseStatus(ExerciseStatus.Cancelled);
-                                }
-                                context.SaveChanges();
-                            }
-                        }
+                        // Map created lot to ems_long_shares_sale 
+                        // by creating ems_long_shares_sale_lot record.
+                        CreateSaleLot(saleId, lot.LOTID.ToInt(), lot.NUMBEROFSHARES.ToInt(), lot.LASTMODUSERID.ToInt());
                     }
+                    else if (transactionTranslator.TranslateOrderStatus(orderStatus, true) == OrderStatus.Cancelled
+                         || transactionTranslator.TranslateOrderStatus(orderStatus, true) == OrderStatus.ErroredOut
+                         || transactionTranslator.TranslateOrderStatus(orderStatus, true) == OrderStatus.Busted)
+                    {
+                        // Update sale status = 'Cancelled'
+                        pendingSale.saleOrder.sale.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Cancelled);
+
+                        // Update exercise status = 'C' for 'Cancelled'
+                        pendingSale.exercise.STATUS = exerciseTranslator.TranslateExerciseStatus(ExerciseStatus.Cancelled);
+                    }
+                    context.SaveChanges();
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(string.Format("Hangfire: Unable to check order and update sale status for saleid {0}", pendingSale.SALEID), ex);
+                    Log.Error(string.Format("Hangfire: Unable to check order and update sale status for saleid {0}", saleId), ex);
                 }
             }
         }
