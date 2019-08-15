@@ -23,11 +23,15 @@ namespace EM.BusinessLogic.LongShares
         public string taxpaymentmethod { get; set; }
         public decimal transferInPartner { get; set; }
         public decimal transferOutPartner { get; set; }
+        public string granttype { get; set; }
+        public decimal? purchasePeriodNumber { get; set; }
+        public string offeringPeriodNumber { get; set; }
+        public string grantNumber { get; set; }
+        public string awardNumber { get; set; }
 
         #region calculated values
         public decimal sharesSoldOrTransfered { get; set; }
         public decimal availableshares { get; set; }
-        public string granttype { get; set; }
         #endregion
     }
 }

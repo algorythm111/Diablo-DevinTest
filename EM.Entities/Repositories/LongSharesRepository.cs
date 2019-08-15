@@ -423,8 +423,7 @@ namespace EM.Entities.Repositories
                 {
                     return new List<LongSharesLot>();
                 }
-
-                return this.GetLongSharesRaw(companyId, roleId, equityHolderId).ToList();
+                return this.GetLongSharesRaw(companyId, roleId, equityHolderId);
             }
             catch (Exception ex)
             {
@@ -638,6 +637,25 @@ namespace EM.Entities.Repositories
         public decimal CalculateSharesSoldOrTransfered(decimal lotShares, decimal sharesTransferedOut)
         {
             return lotShares + sharesTransferedOut;
+        }
+
+        public string GetLotSourceId(string source, decimal? pp, string op, string grantNum, string awardNum)
+        {
+            switch (source)
+            {
+                case "ESPP":
+                    if (string.IsNullOrEmpty(op) || !pp.HasValue) { return null; }
+                    return $"OP{op}PP{pp}";
+
+                case "OptionExercise":
+                    return grantNum;
+
+                case "RSRelease":
+                    return awardNum;
+
+                default:
+                    return null;
+            }
         }
         #endregion
 
@@ -1070,7 +1088,219 @@ namespace EM.Entities.Repositories
             return enabled;
         }
 
-        private IEnumerable<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId)
+        private List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId)
+        {
+            var lotsWithMeta = GetLotDataWithMetaQry()
+                .Join(
+                    this.context.EMS_EQUITYHOLDERS.AsNoTracking(),
+                    qry => qry.Lot.EQUITYHOLDERID,
+                    eq => eq.EQUITYHOLDERID,
+                    (qry, eq) => new
+                    {
+                        eq.EQUITYHOLDERCODE,
+                        qry
+                    }
+                )
+                .Join(
+                    this.context.BS__EMS_SECURITIES.AsNoTracking(),
+                    x => x.qry.Lot.SECURITYID,
+                    s => s.SECURITYID,
+                    (x, s) => new
+                    {
+                        x.qry,
+                        x.EQUITYHOLDERCODE,
+                        s.SECURITYNAME,
+                        x.qry.Lot
+                    }
+                )
+                .Where(x => x.Lot.COMPANYID == companyId && (equityHolderId == null || x.Lot.EQUITYHOLDERID == equityHolderId))
+                .Select(x => new LongSharesLot
+                {
+                    lotid = (int)x.Lot.LOTID,
+                    costbasis = x.Lot.COSTBASIS ?? 0,
+                    equityholdercode = x.EQUITYHOLDERCODE,
+                    grantpricepaymentmethod = x.qry.GrantPayMethod,
+                    granttype = x.qry.GrantType,
+                    lotdate = x.Lot.LOTDATE,
+                    name = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(x.Lot.EQUITYHOLDERID ?? 0, "H", companyId, roleId),
+                    numberofshares = x.Lot.NUMBEROFSHARES ?? 0,
+                    securityname = x.SECURITYNAME,
+                    sourceevent = x.Lot.ACQUISITIONSOURCE,
+                    status = x.Lot.STATUS,
+                    taxpaymentmethod = x.qry.TaxPayMethod,
+                    purchasePeriodNumber = x.qry.PurchasePeriodNum,
+                    offeringPeriodNumber = x.qry.OfferingPeriodNum,
+                    grantNumber = x.qry.GrantNumber,
+                    awardNumber = x.qry.AwardNumber,
+
+                    // calculated in memory
+                    availableshares = 0,
+                    sharessold = 0,
+                    sharesSoldOrTransfered = 0,
+                    transferInPartner = 0,
+                    transferOutPartner = 0,
+                    sourceid = null
+                })
+                .OrderByDescending(x => x.lotdate)
+                .ToList();
+
+            // in-memory calculations
+            var lotIds = lotsWithMeta.Select(l => (decimal)l.lotid).ToArray();
+            var lkp = GetLotTransactionSharesLkp(null, lotIds);
+            var awardTrans = new AwardEnumTranslator();
+            foreach (var dto in lotsWithMeta)
+            {
+                if (!string.IsNullOrEmpty(dto.granttype))
+                {
+                    dto.granttype = awardTrans.TranslateAwardType(dto.granttype).ToString();
+                }
+
+                dto.sourceid = this.GetLotSourceId(dto.sourceevent, dto.purchasePeriodNumber, dto.offeringPeriodNumber, dto.grantNumber, dto.awardNumber);
+
+                if (lkp.TryGetValue((decimal)dto.lotid, out Dictionary<string, decimal> trx)) {
+                    dto.sharessold = trx.TryGetValue("sale", out decimal saleShares) ? saleShares : 0;
+                    dto.transferOutPartner = trx.TryGetValue("TransferOutOfPartnerAccount", out decimal outShares) ? outShares : 0;
+                    dto.transferInPartner = trx.TryGetValue("TransferIntoPartnerAccount", out decimal inShares) ? inShares : 0;
+                }
+
+                dto.sharesSoldOrTransfered = this.CalculateSharesSoldOrTransfered(dto.sharessold, dto.transferOutPartner);
+                dto.availableshares = this.CalculateSharesAvailableForSale(dto.numberofshares, dto.transferInPartner, dto.sharessold, dto.transferOutPartner);
+            }
+            return lotsWithMeta;
+        }
+
+        private IQueryable<LotWithMeta> GetLotDataWithMetaQry()
+        {
+            var exercisesAndGrants = this.context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
+                .Join(
+                    this.context.BS__EMS_OPTION_GRANTS.AsNoTracking(),
+                    ex => ex.GRANTID,
+                    g => g.GRANTID,
+                    (exercise, grant) => new { exercise, grant }
+                );
+            var rsEventsAndAwards = this.context.EMS_RS_TAXABLE_EVENTS.AsNoTracking()
+                .Join(
+                    this.context.EMS_RS_AWARDS.AsNoTracking(),
+                    rte => rte.RSAWARDID,
+                    r => r.RSAWARDID,
+                    (rsEvent, rsAward) => new { rsEvent, rsAward }
+                );
+            var esppAndPeriods = this.context.ESPP_EMPLOYEE_TRANSACTIONS.AsNoTracking()
+                .Join(
+                    this.context.ESPP_PURCHASE_PERIODS.AsNoTracking(),
+                    espp => espp.PURCHASEPERIODID,
+                    pp => pp.PURCHASEPERIODID,
+                    (espp, pp) => new
+                    {
+                        espp.EMPLOYEETRANSACTIONID,
+                        pp.PURCHASEPERIODNUM,
+                        pp.OFFERINGPERIODID
+                    }
+                ).
+                Join(
+                    this.context.ESPP_OFFERING_PERIODS.AsNoTracking(),
+                    x => x.OFFERINGPERIODID,
+                    op => op.OFFERINGPERIODID,
+                    (x, op) => new
+                    {
+                        x.EMPLOYEETRANSACTIONID,
+                        x.PURCHASEPERIODNUM,
+                        op.OFFERINGPERIODNUM
+                    }
+                );
+
+            var lotWithMeta = this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
+                .LeftJoin(
+                    exercisesAndGrants,
+                    l => l.EXERCISEID,
+                    eg => eg.exercise.EXERCISEID,
+                    (lot, eg) => new
+                    {
+                        lot,
+                        exercise = eg == null ? null : eg.exercise,
+                        grant = eg == null ? null : eg.grant
+                    }
+                )
+                .LeftJoin(
+                    esppAndPeriods,
+                    x => x.lot.EMPLOYEETRANSACTIONID,
+                    espp => espp.EMPLOYEETRANSACTIONID,
+                    (x, espp) => new
+                    {
+                        x.lot,
+                        x.exercise,
+                        x.grant,
+                        op = espp == null ? null : espp.OFFERINGPERIODNUM,
+                        pp = espp == null ? null : espp.PURCHASEPERIODNUM
+                    }
+                )
+                .LeftJoin(
+                    rsEventsAndAwards,
+                    x => x.lot.RSTAXABLEEVENTID,
+                    r => r.rsEvent.RSTAXABLEEVENTID,
+                    (x, r) => new LotWithMeta
+                    {
+                        Lot = x.lot,
+                        GrantType = x.grant != null ? x.grant.OPTIONTYPECODE : r != null && r.rsAward != null ? r.rsAward.RESTRICTEDSTOCKTYPECODE : "",
+                        GrantPayMethod = x.exercise != null ? x.exercise.GRANTPRICEPAYMENTMETHOD : "",
+                        TaxPayMethod = x.exercise != null ? x.exercise.TAXPAYMENTMETHOD : r != null && r.rsEvent != null ? r.rsEvent.TAXPAYMENTMETHOD : "",
+                        OfferingPeriodNum = x.op,
+                        PurchasePeriodNum = x.pp,
+                        GrantNumber = x.grant != null ? x.grant.GRANTNUMBER : "",
+                        AwardNumber = r != null && r.rsAward != null ? r.rsAward.AWARDNUMBER : ""
+                    }
+                );
+            return lotWithMeta;
+        }
+
+        private Dictionary<decimal, Dictionary<string, decimal>> GetLotTransactionSharesLkp(string trxType, decimal[] lotIds)
+        {
+            var trxs = this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
+                .Where(t => lotIds.Contains(t.LOTID ?? 0))
+                .Select(t => new
+                {
+                    t.LOTID,
+                    t.TRANSACTIONTYPE,
+                    t.TRANSACTIONSHARES
+                });
+
+            // TODO add sale status filter
+            var sales = this.context.EMS_LONG_SHARES_SALE_LOT.AsNoTracking()
+                .Where(sl => lotIds.Contains(sl.LOTID ?? 0))
+                .Join(
+                    this.context.EMS_LONG_SHARES_SALE.AsNoTracking(),
+                    sl => sl.SALEID,
+                    s => s.SALEID,
+                    (sl, s) => sl)
+                .Select(sl => new
+                {
+                    sl.LOTID,
+                    TRANSACTIONTYPE = "sale",
+                    TRANSACTIONSHARES = sl.SHARES
+                });
+
+            var sharesByTrxType = trxs.Concat(sales)
+                .Where(u => string.IsNullOrEmpty(trxType) || u.TRANSACTIONTYPE == trxType)
+                .ToList();
+
+            var lkp = sharesByTrxType
+                .GroupBy(u => u.LOTID ?? 0)
+                .Select(grp => new
+                {
+                    lotId = grp.Key,
+                    sharesByTrx = grp
+                        .GroupBy(g => g.TRANSACTIONTYPE)
+                        .ToDictionary(
+                            g => g.Key,
+                            g => g.Select(x => x.TRANSACTIONSHARES ?? 0).Sum())
+                })
+                .ToDictionary(a => a.lotId, a => a.sharesByTrx);
+
+            return lkp;
+        }
+
+        [Obsolete]
+        private IEnumerable<LongSharesLot> GetLongSharesRaw_plsql(int companyId, int roleId, int? equityHolderId)
         {
             const string sql =
                 @"select
@@ -1655,5 +1885,17 @@ namespace EM.Entities.Repositories
             }
         }
         #endregion
+
+        private class LotWithMeta
+        {
+            public EMS_LONG_SHARES_LOT Lot { get; set; }
+            public string GrantType { get; set; }
+            public string GrantPayMethod { get; set; }
+            public string TaxPayMethod { get; set; }
+            public string GrantNumber { get; set; }
+            public string AwardNumber { get; set; }
+            public string OfferingPeriodNum { get; set; }
+            public decimal? PurchasePeriodNum { get; set; }
+        }
     }
 }

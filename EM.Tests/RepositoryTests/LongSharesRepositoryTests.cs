@@ -59,5 +59,35 @@ namespace EM.Tests.RepositoryTests
             // Assert
             Assert.Equal(expected, actual);
         }
+
+        [Theory]
+        [InlineData("ESPP", 10.0, "10", null, null, "OP10PP10")]
+        [InlineData("OptionExercise", null, null, "oe", null, "oe")]
+        [InlineData("RSRelease", null, null, null, "rs", "rs")]
+        public void CalculateLotSourceIdValidInput(string source, double? pp, string op, string grantNum, string awardNum, string expected)
+        {
+            // Arrange
+            // Act
+            string actual = ((LongSharesRepository)LongSharesRepository).GetLotSourceId(source, (decimal?)pp, op, grantNum, awardNum);
+
+            // Assert
+            Assert.Equal(expected, actual);
+        }
+
+        [Theory]
+        [InlineData(null, 10.0, "10", "invalid", "invalid", null)]
+        [InlineData("ESPP", null, "10", null, null, null)]
+        [InlineData("ESPP", 10.0, null, null, null, null)]
+        [InlineData("OptionExercise", null, null, null, null, null)]
+        [InlineData("RSRelease", null, null, null, null, null)]
+        public void CalculateLotSourceIdInvalidInput(string source, double? pp, string op, string grantNum, string awardNum, string expected)
+        {
+            // Arrange
+            // Act
+            string actual = ((LongSharesRepository)LongSharesRepository).GetLotSourceId(source, (decimal?)pp, op, grantNum, awardNum);
+
+            // Assert
+            Assert.Equal(expected, actual);
+        }
     }
 }
