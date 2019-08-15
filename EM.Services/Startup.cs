@@ -101,8 +101,7 @@ namespace EM.Services
                 try
                 {
                     log.Info("Hangfire starting up");
-                    //var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
-                    var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=192.168.180.75)(PORT=1521))(CONNECT_DATA=(SERVICE_NAME=eneadv11)));Persist Security Info=True;User Id=DHEERAJ;Password=DHEERAJ;");
+                    var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
                     Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
 
                     Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(container));
@@ -125,6 +124,7 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<NotificationRepository>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
+                    RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
                 }
                 catch (Exception e)
                 {
