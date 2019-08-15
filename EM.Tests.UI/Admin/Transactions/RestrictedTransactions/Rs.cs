@@ -16,8 +16,10 @@ using EM.Utilities.Extensions;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Enums;
 using EM.Tests.Core;
 using EM.Tests.Core.Factory;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
@@ -26,6 +28,8 @@ using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
 using EM.Tests.Core.Enums;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.Tests.Core.Extensions;
+using EM.Tests.Core.WebApi;
+using EM.Tests.UI.Model.Components;
 
 namespace EM.Tests.UI.Admin.Transactions
 {
@@ -770,7 +774,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open the award details and check that the number of shares withheld matches that in the transaction details
             var grantDetailsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.TaxableEventsGrid.Count, Is.EqualTo(1));
-            var sharesWithheldInAward = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals("Shares Withheld").Single();
+            var sharesWithheldInAward = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.SharesWithheld).Single();
             Assert.That(sharesWithheldInAward, Is.EqualTo(sharesWithheld));
 
             // Open the transaction details and add another tax item
@@ -784,7 +788,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open the award details and check that the number of shares withheld matches the new value
             grantDetailsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.TaxableEventsGrid.Count, Is.EqualTo(1));
-            var sharesWithheldInAward2 = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals("Shares Withheld").Single();
+            var sharesWithheldInAward2 = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.SharesWithheld).Single();
             Assert.That(sharesWithheldInAward2, Is.EqualTo(sharesWithheld2));
         }
 
@@ -1091,6 +1095,70 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessRsEventsPage.ViewRecords();
             Assert.That(ProcessRsEventsPage.Grid.Count, Is.EqualTo(1), "Grid.Count");
             Assert.That(ProcessRsEventsPage.Grid.GetColumn(Column.GrantNumber).Single(), Is.EqualTo(award.AwardNumber), "AwardNumber");
+        }
+
+        [Test]
+        public void DeletingRsaVestWithReleaseShouldDeleteWithholdToCoverRepurchase()
+        {
+            // Create a tax item
+            var taxItem = TaxItemFactory.CreateTaxItem(TestData.Country.UnitedStates, TestData.State.NorthDakota);
+            taxItem.Name = GetNextName();
+            taxItem.AddRate(DateTime.Today.AddYears(-10), 8);
+            taxItem.Id = TestTemporaryEntities.CreateTaxItemForTransactionType(taxItem, "FullRSTax");
+
+            // Create a participant the tax item applies to
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.WithAddress(AddressType.Residential, taxItem.Country, taxItem.StateOrProvince);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateRSA(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.FourYear25);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = StaticRandom.GetInt(300, 1000);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Set tax election for Vest with Release to Withhold to Cover
+            award.SetAwardProcessingDefault(TransactionType.FullRSTax, ElectionMethod.WithholdToCover, AwardPaymentMethod.WithholdToCover, ShareElectionMethod.HoldRemaining);
+            ApiClient.UpdateAward(award);
+
+            // Open award details and look at the number of shares issued
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
+            var activeSharesIssued = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.RestrictedStock)
+                .Select(r => r.SharesIssued).ToArray();
+            var purchases = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.Purchase)
+                .Select(r => r.SharesIssued).ToArray();
+            Assert.That(purchases, Is.Empty);
+            Assert.That(activeSharesIssued, Is.EqualTo(new[] { award.SharesGranted }));
+
+            // Process Vest with Release
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease);
+
+            // Open award details and look at the number of shares issued again
+            awardTransactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var sharesWithheld = awardTransactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.SharesWithheld).ToArray();
+            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
+            activeSharesIssued = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.RestrictedStock)
+                .Select(r => r.SharesIssued).ToArray();
+            purchases = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.Purchase)
+                .Select(r => r.SharesIssued).ToArray();
+
+            // Now the WTC shares should be repurchased
+            Assert.That(purchases, Is.EqualTo(sharesWithheld));
+            Assert.That(activeSharesIssued, Is.EqualTo(new[] { award.SharesGranted - sharesWithheld.Sum() }));
+
+            // Delete the Vest with Release event
+            awardTransactionsPage.TaxableEventsGrid.SelectAll();
+            awardTransactionsPage.DeleteTaxableEventsAndConfirm();
+
+            // Security transactions should go back to the state before the vesting event
+            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
+            activeSharesIssued = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.RestrictedStock)
+                .Select(r => r.SharesIssued).ToArray();
+            purchases = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.Purchase)
+                .Select(r => r.SharesIssued).ToArray();
+            Assert.That(purchases, Is.Empty);
+            Assert.That(activeSharesIssued, Is.EqualTo(new[] { award.SharesGranted }));
         }
     }
 }

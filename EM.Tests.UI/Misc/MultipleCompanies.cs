@@ -180,21 +180,21 @@ namespace EM.Tests.UI.Misc
         {
             string fiscalPeriodCode = StaticRandom.GetString().Substring(0, 8);
 
-            // Log in to the first CompanyName.
+            // Log in to the first company.
             SecuredPage.Login(Username, Password, Role, CompanyName);
 
             //Add a new fiscal period.
             FiscalPeriodSetup.Load();
             FiscalPeriodSetup.AddNew(fiscalPeriodCode, DiabloHelper.ParseDate("1/1/2015"), DiabloHelper.ParseDate("03/30/2015"), FiscalPeriodFrequency.Quarterly);
 
-            // Log in to the second CompanyName.
+            // Log in to the second company.
             SecuredPage.Login(Username, Password, Role, Company2Name);
 
             //Add a new fiscal period.
             FiscalPeriodSetup.Load();
             FiscalPeriodSetup.AddNew(fiscalPeriodCode, DiabloHelper.ParseDate("1/1/2015"), DiabloHelper.ParseDate("03/30/2015"), FiscalPeriodFrequency.Quarterly);
 
-            // Log in back to the first CompanyName.
+            // Log in back to the first company.
             SecuredPage.Login(Username, Password, Role, CompanyName);
 
             // Delete the fiscal period.
@@ -202,10 +202,10 @@ namespace EM.Tests.UI.Misc
             FiscalPeriodSetup.SelectByCode(fiscalPeriodCode);
             FiscalPeriodSetup.DeleteSelectedAndConfirm();
 
-            // Log in back to the second CompanyName.
+            // Log in back to the second company.
             SecuredPage.Login(Username, Password, Role, Company2Name);
 
-            // Verify that the fiscal period is still present in the second CompanyName.
+            // Verify that the fiscal period is still present in the second company.
             FiscalPeriodSetup.Load();
             FiscalPeriodSetup.FilterByCode(fiscalPeriodCode);
             Assert.That(FiscalPeriodSetup.Grid.Count, Is.EqualTo(1));
@@ -224,21 +224,21 @@ namespace EM.Tests.UI.Misc
             string taxEntityCode = "ND" + StaticRandom.GetString().Substring(0, 8);
             string description = TestData.State.NorthDakota;
 
-            // Log in to the first CompanyName.
+            // Log in to the first company.
             SecuredPage.Login(Username, Password, Role, CompanyName);
 
             // Add a new tax entity.
             CorporateTaxEntities.Load();
             CorporateTaxEntities.AddNew(taxEntityCode, description);
 
-            // Log in to the second CompanyName.
+            // Log in to the second company.
             SecuredPage.Login(Username, Password, Role, Company2Name);
 
             // Add a new tax entity.
             CorporateTaxEntities.Load();
             CorporateTaxEntities.AddNew(taxEntityCode, description);
 
-            // Log in back to the first CompanyName.
+            // Log in back to the first company.
             SecuredPage.Login(Username, Password, Role, CompanyName);
 
             // Delete the tax entity.
@@ -248,10 +248,10 @@ namespace EM.Tests.UI.Misc
             Assert.That(selected, Is.EqualTo(1));
             CorporateTaxEntities.DeleteSelectedAndConfirm();
 
-            // Log in back to the second CompanyName.
+            // Log in back to the second company.
             SecuredPage.Login(Username, Password, Role, Company2Name);
 
-            // Verify that the tax entity is still present in the second CompanyName.
+            // Verify that the tax entity is still present in the second company.
             CorporateTaxEntities.Load();
             CorporateTaxEntities.FilterByCode(taxEntityCode);
             Assert.That(CorporateTaxEntities.Grid.Count, Is.EqualTo(1));
@@ -273,7 +273,7 @@ namespace EM.Tests.UI.Misc
             const string EPSPerformanceFactorColumnName = "EPS Performance Factor";
             string performanceFactor = (1 + StaticRandom.GetInt(10000000, 100000000) / 100000000.0).ToString();
 
-            // Log in to the first CompanyName.
+            // Log in to the first company.
             SecuredPage.Login(Username, Password, Role, CompanyName);
 
             //Add a new fiscal period.
@@ -285,7 +285,7 @@ namespace EM.Tests.UI.Misc
             PerformanceSettings.EnterEpfPerformanceFactor(performanceFactor);
             PerformanceSettings.ClickAddNewEpsPerformanceFactor();
 
-            // Log in to the second CompanyName.
+            // Log in to the second company.
             SecuredPage.Login(Username, Password, Role, Company2Name);
 
             //Add a new fiscal period.
@@ -297,7 +297,7 @@ namespace EM.Tests.UI.Misc
             PerformanceSettings.EnterEpfPerformanceFactor(performanceFactor);
             PerformanceSettings.ClickAddNewEpsPerformanceFactor();
 
-            // Log in back to the first CompanyName.
+            // Log in back to the first company.
             SecuredPage.Login(Username, Password, Role, CompanyName);
 
             // Delete the fiscal period.
@@ -309,10 +309,10 @@ namespace EM.Tests.UI.Misc
             PerformanceSettings.EpfGrid.SelectRow(0);
             PerformanceSettings.DeleteSelectedPerformanceFactorAndConfirm();
 
-            // Log in back to the second CompanyName.
+            // Log in back to the second company.
             SecuredPage.Login(Username, Password, Role, Company2Name);
 
-            // Verify that the fiscal period is still present in the second CompanyName.
+            // Verify that the fiscal period is still present in the second company.
             PerformanceSettings.Load();
             PerformanceSettings.ExpandAll();
             PerformanceSettings.EpfGrid.FilterReset();
@@ -334,7 +334,7 @@ namespace EM.Tests.UI.Misc
             string companyB = EnvironmentManager.Instance.Company3;
             string brokerName = TestData.Broker.SanFranciscoAdvisors;
 
-            // Log in to the first CompanyName.
+            // Log in to the first company.
             SecuredPage.Login(Username, Password, Role, companyA);
 
             // If the broker is not in the list, add them.
@@ -347,10 +347,10 @@ namespace EM.Tests.UI.Misc
                 CompanyBrokers.AddBroker();
 
                 Assume.That(CompanyActions.Save, Throws.Nothing,
-                    "Bug 31813:Unable to save CompanyName settings");
+                    "Bug 31813:Unable to save company settings");
             }
 
-            // Log in to the second CompanyName.
+            // Log in to the second company.
             SecuredPage.Login(Username, Password, Role, companyB);
 
             // If the broker is not in the list, add them.
@@ -363,10 +363,10 @@ namespace EM.Tests.UI.Misc
                 CompanyBrokers.AddBroker();
 
                 Assume.That(CompanyActions.Save, Throws.Nothing,
-                    "Bug 31813:Unable to save CompanyName settings");
+                    "Bug 31813:Unable to save company settings");
             }
 
-            // Log in back to the first CompanyName.
+            // Log in back to the first company.
             SecuredPage.Login(Username, Password, Role, companyA);
 
             // Delete the broker.
@@ -375,10 +375,11 @@ namespace EM.Tests.UI.Misc
             CompanyBrokers.RemoveSelected();
             CompanyActions.Save();
 
-            // Log in back to the second CompanyName.
+            // Log in back to the second company.
             SecuredPage.Login(Username, Password, Role, companyB);
 
-            // Verify that the broker is still present in the second CompanyName.
+            // Verify that the broker is still present in the second company.
+            CompanyBrokers.Load();
             brokerNames = CompanyBrokers.Brokers.Select(b => b.BrokerName);
             Assert.That(brokerNames, Does.Contain(brokerName));
 
@@ -395,27 +396,27 @@ namespace EM.Tests.UI.Misc
         {
             string experienceGroupName = GetNextName();
 
-            // Create a temporary Experience Group for the first CompanyName.
+            // Create a temporary Experience Group for the first company.
             TestTemporaryEntities.CreateLookup(LookupCategory.ExperienceGroup, experienceGroupName, "New Hire");
 
-            // Create a temporary Experience Group for the second CompanyName.
+            // Create a temporary Experience Group for the second company.
             TemporaryEntities2.CreateLookup(LookupCategory.ExperienceGroup, experienceGroupName, "New Hire");
 
-            // Log in to the first CompanyName.
+            // Log in to the first company.
             SecuredPage.Login(Username, Password, Role, CompanyName);
 
             // Add an Expected Term.
             ValuationAssumptions.Load().ExpandAll();
             ValuationAssumptions.AddNewExpectedTerm(experienceGroupName, DateTime.Today, "0.08", 10, null);
 
-            // Log in to the second CompanyName.
+            // Log in to the second company.
             SecuredPage.Login(Username, Password, Role, Company2Name);
 
             // Add an Expected Term.
             ValuationAssumptions.Load().ExpandAll();
             ValuationAssumptions.AddNewExpectedTerm(experienceGroupName, DateTime.Today, "0.08", 10, null);
 
-            // Log in back to the first CompanyName.
+            // Log in back to the first company.
             SecuredPage.Login(Username, Password, Role, CompanyName);
 
             // Verify that the Expected Term is still in the list.
@@ -428,7 +429,7 @@ namespace EM.Tests.UI.Misc
             numSelected = ValuationAssumptions.ExpectedTermGrid.SelectAllWhere("Experience Group", experienceGroupName);
             Assert.That(numSelected, Is.EqualTo(0));
 
-            // Log in back to the second CompanyName.
+            // Log in back to the second company.
             SecuredPage.Login(Username, Password, Role, Company2Name);
 
             // Verify that the Expected Term is still in the list.
@@ -448,27 +449,27 @@ namespace EM.Tests.UI.Misc
         {
             string experienceGroupName = GetNextName();
 
-            // Create a temporary Experience Group for the first CompanyName.
+            // Create a temporary Experience Group for the first company.
             TestTemporaryEntities.CreateLookup(LookupCategory.ExperienceGroup, experienceGroupName, TestData.GrantLabel.HceLabel);
 
-            // Create a temporary Experience Group for the second CompanyName.
+            // Create a temporary Experience Group for the second company.
             TemporaryEntities2.CreateLookup(LookupCategory.ExperienceGroup, experienceGroupName, TestData.GrantLabel.HceLabel);
 
-            // Log in to the first CompanyName.
+            // Log in to the first company.
             SecuredPage.Login(Username, Password, Role, CompanyName);
 
             // Add an Estimated Forfeiture.
             EstimatedForfeitures.Load();
             EstimatedForfeitures.AddNew(experienceGroupName, DateTime.Today, "--ALL--", "--ALL--", 5);
 
-            // Log in to the second CompanyName.
+            // Log in to the second company.
             SecuredPage.Login(Username, Password, Role, Company2Name);
 
             // Add an Estimated Forfeiture.
             EstimatedForfeitures.Load();
             EstimatedForfeitures.AddNew(experienceGroupName, DateTime.Today, "--ALL--", "--ALL--", 5);
 
-            // Log in back to the first CompanyName.
+            // Log in back to the first company.
             SecuredPage.Login(Username, Password, Role, CompanyName);
 
             // Verify that the Estimated Forfeiture is still in the list.
@@ -488,7 +489,7 @@ namespace EM.Tests.UI.Misc
                 return numSelected == 0;
             });
 
-            // Log in back to the second CompanyName.
+            // Log in back to the second company.
             SecuredPage.Login(Username, Password, Role, Company2Name);
 
             // Verify that the Estimated Forfeiture is still in the list.

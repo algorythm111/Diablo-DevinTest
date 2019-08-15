@@ -480,7 +480,7 @@ namespace EM.Tests.UI.Admin.Communications
             seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
 
             var issuance = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital, FixtureEntityBin.EquityHolder.Id, GetNextName());
-            issuance.GrantPkgCode = grantPackageCodeId;
+            issuance.GrantPackageCode = grantPackageCodeId;
             issuance.GrantActionSetupCode = (int)GrantActionSetup.AcceptanceRequested;
             issuance.Id = TestTemporaryEntities.CreateSeedCapitalIssuance(issuance);
             issuance = ApiClient.GetSeedCapitalTransaction(issuance.Id);
@@ -580,7 +580,7 @@ namespace EM.Tests.UI.Admin.Communications
                 seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
 
                 var issuance = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital, FixtureEntityBin.EquityHolder.Id, GetNextName());
-                issuance.GrantPkgCode = grantPackageCodeId;
+                issuance.GrantPackageCode = grantPackageCodeId;
                 issuance.Id = TestTemporaryEntities.CreateSeedCapitalIssuance(issuance);
             }
 
@@ -600,7 +600,7 @@ namespace EM.Tests.UI.Admin.Communications
             seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
 
             var issuance = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital, FixtureEntityBin.EquityHolder.Id, GetNextName());
-            issuance.GrantPkgCode = grantPackageCodeId;
+            issuance.GrantPackageCode = grantPackageCodeId;
             issuance.GrantActionSetupCode = (int)GrantActionSetup.AcceptanceRequested;
             issuance.Id = TestTemporaryEntities.CreateSeedCapitalIssuance(issuance);
             issuance = ApiClient.GetSeedCapitalTransaction(issuance.Id);
