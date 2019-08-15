@@ -121,7 +121,7 @@
         };
 
         me.deleteReport = function (reportCode) {
-            var deleteReport = gatewaySvc.createResourceWithParams("/EM/api/reports/DeleteReport", { reportCode }, false);
+            var deleteReport = gatewaySvc.createResourceWithParams("/EM/api/reports/DeleteReport/:code", { code: reportCode }, null, false);
             return deleteReport.query().$promise;
         };
 
