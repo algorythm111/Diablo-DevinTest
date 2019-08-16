@@ -832,6 +832,7 @@
     <Compile Include="Repositories\SessionInfoRepository.cs" />
     <Compile Include="Repositories\StockLedgerRepository.cs" />
     <Compile Include="Repositories\UserManagementRepository.cs" />
+    <Compile Include="Repositories\Validation\DividendValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ESPPValidationRepository.cs" />
     <Compile Include="Results\SaveBankingResetResult.cs" />
     <Compile Include="Results\SaveIsoGrantPriceResult.cs" />

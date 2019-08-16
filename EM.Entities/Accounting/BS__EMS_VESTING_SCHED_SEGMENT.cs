@@ -44,6 +44,9 @@ namespace EM.Entities.Accounting
 
         public DateTime? DATEPERFORMANCEFACTORAPPLIED { get; set; }
 
+        public decimal CASHDEU { get; set; }
+        public decimal CASHDEUINTEREST { get; set; }
+
         [Key]
         [DatabaseGeneratedAttribute(DatabaseGeneratedOption.Identity)]
         public decimal TRANCHEID { get; set; }
