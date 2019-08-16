@@ -337,7 +337,15 @@
                         <div class="form-group">
                             <label class="form-label" for="frequency">FREQUENCY</label>
                             <select name="frequency" ng-model="ctrl.dividend.frequency" class="form-control input-sm" element-modifier="inputValModifier"
-                                    id="frequency" ng-options="item.id as item.value for item in ctrl.frequencies" required>
+                                    id="frequency" ng-options="item.id as item.value for item in ctrl.constants.frequencies | orderBy: item.sortOrder" required>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-2" ng-if="ctrl.visibility.accrualDays">
+                        <div class="form-group">
+                            <label class="form-label" for="accuralDays">Accrual Days</label>
+                            <select name="accuralDays" ng-model="ctrl.dividend.accrualDays" class="form-control input-sm" element-modifier="inputValModifier"
+                                    id="accuralDays" ng-options="item as item for item in ctrl.constants.accrualDays" required>
                             </select>
                         </div>
                     </div>

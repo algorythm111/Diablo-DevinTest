@@ -485,6 +485,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\BankingCycleEvents\admin.transactions.svc.bankingCycleService.js" />
     <Content Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.ctrl.dividendDetail.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grtants.ctrl.warningForBanking.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.factory.dividenContants.js" />
     <Content Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.ctrl.warningForPSU.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.warningForBanking.html" />
     <Content Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.tmpl.dividendPreview.html" />

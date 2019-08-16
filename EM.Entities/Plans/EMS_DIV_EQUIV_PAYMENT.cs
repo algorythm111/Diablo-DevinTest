@@ -43,6 +43,10 @@ namespace EM.Entities.Plans
         [StringLength(25)]
         public string DIVEQUIVALENTIDENTIFIER { get; set; }
 
+        public decimal? INTERESTRATE { get; set; }
+        public int? COMPOUNDINGFREQUENCY { get; set; }
+        public int? ACCRUALDAYS { get; set; }
+
         public virtual BS__EMS_STOCK_OPTION_PLAN BS__EMS_STOCK_OPTION_PLAN { get; set; }
 
         public virtual ICollection<EMS_DIV_EQUIVALENTS> EMS_DIV_EQUIVALENTS { get; set; }
