@@ -30,20 +30,6 @@ namespace EM.Entities.Functions
         }
 
         /// <summary>
-        /// Get Longshares shares Sold. 
-        /// </summary>
-        /// <param name="in_lotid"></param>
-        /// <param name="in_transactiontype"></param>
-        /// <returns></returns>
-        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_GET_TRANSACTION_SHARES")]
-        public static decimal? F_WRAP_GET_TRANSACTION_SHARES(decimal in_lotid, string in_transactiontype)
-        {
-            // must be called from EF and not here
-            throw new NotSupportedException();
-        }
-
-
-        /// <summary>
         /// Wrapper for PKG_EMS_RS_CANCELLATION.f_shares_cancelled
         /// </summary>
         /// <param name="p_rsawardid"></param>
