@@ -7,11 +7,14 @@
     function ctrlFn(companySvc, $scope, validationService, $localStorage, roleEnum, $state) {
         if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||
             $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin_AS ||
-            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_REPORTS_ONLY) {
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_REPORTS_ONLY ||
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS) {
             $state.go("ESPPGeneral");
             return;
         }
 
+        //setting currentcontext as below,  otherwise "SETTINGS.ACCOUNTING" context is always getting set.
+        currentContext.set("SETTINGS.COMPANY.GENERAL");
        
         var me = this;
         me.valSvc = validationService;

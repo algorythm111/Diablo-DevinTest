@@ -5,7 +5,7 @@
 </div>
 <div class="row">
     <div class="col-sm-12">
-        
+
         <uib-accordion close-others="false">
             <!-- Basic information -->
             <!-- Expected Term --->
@@ -260,7 +260,7 @@
             </uib-accordion-group>
 
             <!-- Peer Group Volatility -->
-            <uib-accordion-group class="card card-default" is-open="ctrl.peerGroupProfile.open"  ng-if="ctrl.enablePGV && !ctrl.isEsppRole">
+            <uib-accordion-group class="card card-default" is-open="ctrl.peerGroupProfile.open" ng-if="ctrl.enablePGV && !ctrl.isEsppRole">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Peer Group Profile</span>
                     <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.peerGroupProfile.open, 'glyphicon-chevron-right': !ctrl.peerGroupProfile.open}"></i>
@@ -276,7 +276,7 @@
                                         <div class="row well" ng-if="ctrl.safeForReadOnly">
                                             <div class="form form-group col-sm-4">
                                                 <label class="control-label">TICKER</label>
-                                                <input type="text" class="input-sm form-control" ng-model="ctrl.peerGroupProfile.tickerSymbol" element-modifier="inputValModifier" required/>
+                                                <input type="text" class="input-sm form-control" ng-model="ctrl.peerGroupProfile.tickerSymbol" element-modifier="inputValModifier" required />
                                             </div>
                                             <div class="col-sm-4">
                                                 <div class="form form-group">
@@ -368,7 +368,92 @@
                 </div>
 
             </uib-accordion-group>
+            <!-- ESPP Volatility Rates -->
+            <uib-accordion-group class="card card-default" is-open="ctrl.esppVolatilityRates.open" ng-if="ctrl.isEsppRole">
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Volatility Rates</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.esppVolatilityRates.open, 'glyphicon-chevron-right': !ctrl.esppVolatilityRates.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body" ng-controller="settingsAcctEsppVolatilityRatesController as ctrl">
+                    <treasure-overlay-spinner active="!ctrl.isInitialized">
+                        <div ng-if="ctrl.safeForReadOnly">
+                            <div class="row" ng-form="forms.volatilityRateForm">
+                                <!-- Volatility Rate As of Date -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="volatilityDate">Effective Date</label>
+                                        <date-picker-input input-id="volatilityDate" input-volatilityDate="asOfDate" is-required="true" date-model="ctrl.volatilityRate.volatilityDate" tabindex="5"></date-picker-input>
+                                    </div>
+                                </div>
+                                <!-- Security -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="esppSecurityList">Security</label>
+                                        <select name="name" ng-model="ctrl.volatilityRate.securityId" class="form-control input-sm" element-modifier="inputValModifier" required="required" tabindex="1"
+                                                ng-options="item.id *1 as item.securityName for item in ctrl.esppSecurityList " id="esppSecurityList" ng-change="ctrl.loadPlanList(ctrl.volatilityRate.securityId,true)"></select>
+                                    </div>
+                                </div>
+                                <!-- Plan -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="esppPlanName">Plan</label>
+                                        <select name="name" ng-model="ctrl.volatilityRate.esppPlanId" class="form-control input-sm" element-modifier="inputValModifier" tabindex="2"
+                                                ng-options="item.id*1 as item.planName for item in ctrl.esppPlanList" id="esppPlanList" ng-change="ctrl.loadOfferingPeriodList(ctrl.volatilityRate.esppPlanId,true)"></select>
+                                    </div>
+                                </div>
+                                <!-- Offering Period -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="esppOfferingPeriodName">Offering Period</label>
+                                        <select name="name" ng-model="ctrl.volatilityRate.offeringPeriodId" class="form-control input-sm" element-modifier="inputValModifier" tabindex="3"
+                                                ng-options="item.id*1 as item.offeringPeriodNumber for item in ctrl.esppOfferingPeriodList" id="esppOfferingPeriodList" ng-change="ctrl.loadPurchasePeriodList(ctrl.volatilityRate.offeringPeriodId,true)"></select>
+                                    </div>
+                                </div>
+                                <!-- Purchase Period-->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="esppPurchasePeriodName">Purchase Period</label>
+                                        <select name="name" ng-model="ctrl.volatilityRate.purchasePeriodId" class="form-control input-sm" element-modifier="inputValModifier" tabindex="4"
+                                                ng-options="item.id*1  as item.purchasePeriodNum for item in ctrl.esppPurchasePeriodList " id="esppPurchasePeriodList"></select>
+                                    </div>
+                                </div>
+
+                                <!-- Volatility Rate (%) -->
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="volatilityRate">Rate (21% should be entered as 21.0)</label>
+                                        <input id="volatilityRate" name="volatilityRate" ng-model="ctrl.volatilityRate.volatilityRate" required="required"
+                                                element-modifier="inputValModifier" class="form-control input-sm" type="number"
+                                                tabindex="6" min="0" />
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2 col-sm-offset-8">
+                                    <div class="form form-group">
+                                        <button class="btn btn-primary form-control input-sm" type="button" ng-click="ctrl.createVolatilityRate()">ADD NEW</button>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form form-group align-center">
+
+                                        <button type="button" class="form-control input-sm btn btn-primary"
+                                                ng-disabled="ctrl.selectedEsppVolatilities == 0"
+                                                ng-click="ctrl.deleteSelected()">
+                                            DELETE SELECTED
+                                        </button>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedEsppVolatilities" grid-scope="ctrl.gridScope"></accounting-list>
+                        </div>
+                    </treasure-overlay-spinner>
+                </div>
+            </uib-accordion-group>
         </uib-accordion>
+
     </div>
 </div>
 

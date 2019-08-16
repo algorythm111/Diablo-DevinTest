@@ -77,11 +77,11 @@ namespace EM.Tests.UI.Model.Diablo.Login
                 return false;
             }
 
-            if (TemplateSessionStorage == "{}")
-            {
-                UnableToLoadMessage = "[SecuredPage] ngStorage-templateSessionStorage == {}";
-                return false;
-            }
+            //if (TemplateSessionStorage == "{}")
+            //{
+            //    UnableToLoadMessage = "[SecuredPage] ngStorage-templateSessionStorage == {}";
+            //    return false;
+            //}
 
             if (role != null && UserProfile.RoleId != (int)role)
             {

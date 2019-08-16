@@ -8,6 +8,7 @@ namespace EM.BusinessLogic.Home
     public class DashboardMessage : BaseEntity
     {
         public int RoleId { get; set; }
+        public string RoleName { get; set; }
         public string MessageTitle { get; set; }
         public string Message { get; set; }
         public WidgetEnum Widget { get; set; }

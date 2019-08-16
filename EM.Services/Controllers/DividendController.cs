@@ -6,8 +6,11 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
 using EM.BusinessLogic.Dividends;
+using EM.BusinessLogic.Dividends.Validations;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.DTO;
 using EM.DTO.Awards;
 using EM.DTO.Dividend;
@@ -22,13 +25,15 @@ namespace EM.Services.Controllers
     public class DividendController : BaseController
     {
         private readonly IDividendRepository _dividendRepository;
+        private readonly IDividendValidationRepository _dividendValidationRepository;
         /// <summary>
         /// Default constructor
         /// </summary>
         /// <param name="dividendRepository"></param>
-        public DividendController(IDividendRepository dividendRepository)
+        public DividendController(IDividendRepository dividendRepository, IDividendValidationRepository validationRepo)
         {
             _dividendRepository = dividendRepository;
+            _dividendValidationRepository = validationRepo;
         }
 
         /// <summary>
@@ -324,16 +329,15 @@ namespace EM.Services.Controllers
         /// <param name="DEVestingSegmentDTO"></param>
         /// <returns></returns>
         [HttpPut]
-        [Route("{id}/devestingsegments")]
-        [ResponseType(typeof(List<DEVestingSegmentDTO>))]
-        public HttpResponseMessage UpdateDEVestingSegments(int id, DateTime asOfDate, [FromBody]List<DEVestingSegmentDTO> DEVestingSegmentDTOs)
+        [Route("{id}/deuvestingscheduledetails")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateDEUVestingScheduleDetails(int id, DateTime asOfDate, [FromBody]DEUVestingScheduleDetailsDTO deuVestingScheduleDetailsDTO)
         {
-            var deVestingSegments = Mapper.Map<List<DEVestingSegment>>(DEVestingSegmentDTOs);
-            // should add validation logic to validator and move the validation from repo to here
-            var result = _dividendRepository.UpdateDEVestingSegments(id, asOfDate, deVestingSegments);
+            var deuVestingScheduleDetails = Mapper.Map<DEUVestingScheduleDetails>(deuVestingScheduleDetailsDTO);
+            
+            var result = deuVestingScheduleDetails.UpdateDeVestingScheduleSegments(_dividendRepository, _dividendValidationRepository, deuVestingScheduleDetails);
             var response = ProcessResponse(result);
             return response;
-
         }
 
         private HttpResponseMessage ProcessResponse(ISaveResult result)

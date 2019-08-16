@@ -230,12 +230,13 @@ namespace EM.Entities.Repositories
             }
 
             issuance.Id = await GetNewSeedCapitalIssuancePrimaryKeyAsync(token);
+            issuance.SeedCapitalIdNumber = await GenerateUniqueSeedCapitalIdNumberAsync(issuance.CompanyId,
+                issuance.SeedCapitalId, token);
 
             var entity = new EMS_SEEDCAPITAL_SECURITY_ISSUE
                          {
                              COMPANYID = issuance.CompanyId,
-                             DEBTIDNUMBER = await GenerateUniqueSeedCapitalIdNumberAsync(issuance.CompanyId,
-                                 issuance.SeedCapitalId, token),
+                             DEBTIDNUMBER = issuance.SeedCapitalIdNumber,
                              EQUITYHOLDERID = issuance.EquityHolderId,
                              ID = issuance.Id,
                              SEEDCAPITALID = issuance.SeedCapitalId

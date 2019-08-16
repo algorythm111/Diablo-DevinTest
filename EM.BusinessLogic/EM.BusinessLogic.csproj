@@ -232,6 +232,8 @@
     <Compile Include="Connectors\Validation\TransferJobValidator.cs" />
     <Compile Include="Dividends\DEUVestingScheduleDetails.cs" />
     <Compile Include="Dividends\DEVestingSegment.cs" />
+    <Compile Include="Dividends\Validations\DEUVestingScheduleDetailsValidator.cs" />
+    <Compile Include="Dividends\Validations\DEVestingSegmentValidator.cs" />
     <Compile Include="DomainServices\FileTransfer.cs" />
     <Compile Include="Equityholders\EquityHolderDataRaw.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallow.cs" />
@@ -453,6 +455,7 @@
     <Compile Include="Interfaces\Results\ISaveUserAccountResult.cs" />
     <Compile Include="Interfaces\Results\ISaveVolatilityRateResult.cs" />
     <Compile Include="Interfaces\Services\ISeedCapitalCalculatorService.cs" />
+    <Compile Include="Interfaces\Validation\IDividendValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IESPPValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\ILookupValidationRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISection16Repository.cs" />

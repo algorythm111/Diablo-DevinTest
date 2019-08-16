@@ -51,8 +51,32 @@
                 </div>
             </div>
 
+            <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
+                <div class="form form-group">
+                    <label class="control-label" for="deuCashTotal">DIVIDEND EQUIVALENT CASH AND INTEREST</label>
+                    <input type="text" class="form-control input-sm" name="deuCashTl" id="deuCashTl"
+                           ng-model="ctrl.totalCashPlusInterest" readonly />
+                </div>
+            </div>
+
+            <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
+                <div class="form form-group">
+                    <label class="control-label" for="deuEarned">DIVIDEND EQUIVALENT CASH EARNED</label>
+                    <input type="text" class="form-control input-sm" name="deuEarned" id="deuEarned"
+                           ng-model="ctrl.totalCashDeuEarned" readonly />
+                </div>
+            </div>
+
+            <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
+                <div class="form form-group">
+                    <label class="control-label" for="deuUnEarned">DIVIDEND EQUIVALENT CASH UNEARNED</label>
+                    <input type="text" class="form-control input-sm" name="deuUnEarned" id="deuUnEarned"
+                           ng-model="ctrl.totalCashDeuUnEarned" readonly />
+                </div>
+            </div>
+
             <!-- Vested -->
-            <div class="col-sm-4">
+            <div class="col-sm-4" ng-hide="ctrl.showCashColumn">
                 <div class="form form-group">
                     <label class="control-label" for="vested">VESTED</label>
                     <input type="text" class="form-control input-sm text-right" name="vested" id="vested"
@@ -61,7 +85,7 @@
             </div>
 
             <!-- Unvested -->
-            <div class="col-sm-4">
+            <div class="col-sm-4" ng-hide="ctrl.showCashColumn">
                 <div class="form form-group">
                     <label class="control-label" for="unvested">UNVESTED</label>
                     <input type="text" class="form-control input-sm text-right" name="unvested" id="unvested"
@@ -108,15 +132,23 @@
         <p>Vesting Segments</p>
         <div class="row">
 
-            <div class="col-sm-3">
+            <div ng-class="{'col-sm-3': !ctrl.showCashColumn, 'col-sm-1': ctrl.showCashColumn}">
                 <label class="form-label">Seg</label>
             </div>
 
-            <div class="col-sm-3">
+            <div class="col-sm-3" ng-hide="ctrl.showCashColumn">
                 <label class="form-label">Shares</label>
             </div>
 
-            <div class="col-sm-3">
+            <div class="col-sm-3" ng-hide="!ctrl.showCashColumn">
+                <label class="form-label">Cash</label>
+            </div>
+
+            <div class="col-sm-3" ng-hide="!ctrl.showCashColumn">
+                <label class="form-label">Interest</label>
+            </div>
+
+            <div ng-class="{'col-sm-3': !ctrl.showCashColumn, 'col-sm-2': ctrl.showCashColumn}">
                 <label class="form-label">Frequency</label>
             </div>
 
@@ -125,49 +157,73 @@
             </div>
 
             <!--<div class="col-sm-2">
-                <label class="form-label">Shares</label>
-            </div>-->
+        <label class="form-label">Shares</label>
+    </div>-->
         </div>
 
 
         <div class="row" ng-repeat="segment in ctrl.deuVestingScheduleDetails.deVestingSegments track by $index">
-            <div class="col-sm-3">
+            <div ng-class="{'col-sm-3': !ctrl.showCashColumn, 'col-sm-1': ctrl.showCashColumn}">
                 <div class="form-group">
-                    <input type="text" id="seg-{{::$index}}" name="seg-{{::$index}}" class="form-control input-sm" readonly="" ng-value="segment.seg"/>
+                    <input type="text" id="seg-{{::$index}}" name="seg-{{::$index}}" class="form-control input-sm" readonly="" ng-value="segment.seg" />
                 </div>
             </div>
-            <div class="col-sm-3">
+            <div class="col-sm-3" ng-hide="ctrl.showCashColumn">
                 <div class="form-group">
                     <input type="number" id="shares-{{::$index}}" name="shares-{{::$index}}" class="form-control input-sm" ng-model="segment.shares" step="0.01" element-modifier="inputValModifier" required ng-readonly="!segment.isShareEditable" input-number-precision-validation precision="{{ctrl.precision}}" />
                 </div>
             </div>
-            <div class="col-sm-3">
+            <div class="col-sm-3" ng-hide="!ctrl.showCashColumn">
                 <div class="form-group">
-                    <input type="text" id="frequency-{{::$index}}" name="frequency-{{::$index}}" class="form-control input-sm" readonly ng-value="segment.frequency"/>
+                    <input type="number" id="cashDeu-{{::$index}}" name="cashDeu-{{::$index}}" class="form-control input-sm" ng-model="segment.cashDeu" step="0.0001" element-modifier="inputValModifier" required ng-readonly="!segment.isShareEditable" input-number-precision-validation precision="{{ctrl.cashPrecision}}" />
+                </div>
+            </div>
+            <div class="col-sm-3" ng-hide="!ctrl.showCashColumn">
+                <div class="form-group">
+                    <input type="number" id="cashDeuInterest-{{::$index}}" name="cashDeuInterest-{{::$index}}" class="form-control input-sm" ng-model="segment.cashDeuInterest" step="0.0001" element-modifier="inputValModifier" required readonly="" input-number-precision-validation precision="{{ctrl.cashPrecision}}" />
+                </div>
+            </div>
+            <div ng-class="{'col-sm-3': !ctrl.showCashColumn, 'col-sm-2': ctrl.showCashColumn}">
+                <div class="form-group">
+                    <input type="text" id="frequency-{{::$index}}" name="frequency-{{::$index}}" class="form-control input-sm" readonly ng-value="segment.frequency" />
                 </div>
             </div>
             <div class="col-sm-3">
                 <div class="form-group">
-                    <input type="date" id="vestDate-{{::$index}}" name="vestDate-{{::$index}}" class="form-control input-sm" readonly ng-model="segment.vestDate"/>
+                    <input type="date" id="vestDate-{{::$index}}" name="vestDate-{{::$index}}" class="form-control input-sm" readonly ng-model="segment.vestDate" />
                 </div>
             </div>
             <!--<div class="col-sm-2">
-                <div class="form-group">
-                    <input type="text" id="sharesFixed-{{::$index}}" name="sharesFixed-{{::$index}}" class="form-control input-sm" readonly ng-value=""/>
-                </div>
-            </div>-->
+        <div class="form-group">
+            <input type="text" id="sharesFixed-{{::$index}}" name="sharesFixed-{{::$index}}" class="form-control input-sm" readonly ng-value=""/>
+        </div>
+    </div>-->
         </div>
 
         <div class="row">
-            <div class="col-sm-3">
+            <div ng-class="{'col-sm-3': !ctrl.showCashColumn, 'col-sm-1': ctrl.showCashColumn}">
                 <div class="form-group">
                     <p class="align-right input-sm top-buffer5">Total:</p>
                 </div>
             </div>
 
-            <div class="col-sm-3">
+            <div class="col-sm-3" ng-hide="ctrl.showCashColumn">
                 <div class="form-group">
-                    <input tpe="text" id="total" name="total" ng-value="ctrl.totalShares" class="form-control input-sm" readonly/>
+                    
+
+                    <input type="text" id="sharetotal" name="sharetotal" ng-value="ctrl.totalShares" class="form-control input-sm" readonly />
+                </div>
+            </div>
+
+            <div class="col-sm-3" ng-hide="!ctrl.showCashColumn">
+                <div class="form-group">
+                    <input type="text" id="cashdeutotal" name="cashdeutotal" ng-value="ctrl.totalCashDeu" ng-model="ctrl.totalCashDeu" class="form-control input-sm" readonly  />
+                </div>
+            </div>
+
+            <div class="col-sm-3" ng-hide="!ctrl.showCashColumn">
+                <div class="form-group">
+                    <input type="text" id="cashdeuinterest" name="cashdeuinterest" ng-value="ctrl.totalCashDeuInterest" ng-model="ctrl.totalCashDeuInterest" class="form-control input-sm" readonly  />
                 </div>
             </div>
         </div>

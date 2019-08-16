@@ -19,6 +19,8 @@ namespace EM.Entities.Helpers
                     return WidgetEnum.Alt;
                 case "MILE":
                     return WidgetEnum.Mile;
+                case "LGY":
+                    return WidgetEnum.Lgy;
             }
             throw new ArgumentException("Cannot translate " + code + "to a Widget enum");
         }
@@ -36,6 +38,8 @@ namespace EM.Entities.Helpers
                     return "ALT";
                 case WidgetEnum.Mile:
                     return "MILE";
+                case WidgetEnum.Lgy:
+                    return "LGY";
             }
             throw new ArgumentException("Cannot translate " + widget + "to a string");
         }
