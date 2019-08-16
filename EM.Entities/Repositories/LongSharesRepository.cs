@@ -22,6 +22,7 @@ using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 using Newtonsoft.Json;
 using System.Threading.Tasks;
+using System.Data.Entity;
 
 namespace EM.Entities.Repositories
 {
@@ -328,15 +329,14 @@ namespace EM.Entities.Repositories
             var lkp = this.GetLotTransactionSharesLkp(lotIds);
             foreach (var lot in lots)
             {
-                if (lkp.TryGetValue((decimal)lot.LotId, out Dictionary<string, decimal> trx))
+                if (lkp.TryGetValue(lot.LotId, out Dictionary<string, decimal> trx))
                 {
-                    lot.SharesSold = trx.TryGetValue("sale", out decimal saleShares) ? saleShares : 0;
-                    decimal sharesOut = trx.TryGetValue("TransferOutOfPartnerAccount", out decimal outShares) ? outShares : 0;
-                    decimal sharesIn = trx.TryGetValue("TransferIntoPartnerAccount", out decimal inShares) ? inShares : 0;
+                    lot.SharesSold = trx.TryGetValue(TransactionType.LSSale.ToString(), out decimal saleShares) ? saleShares : 0;
+                    decimal sharesOut = trx.TryGetValue(TransactionType.TransferOutOfPartnerAccount.ToString(), out decimal outShares) ? outShares : 0;
+                    decimal sharesIn = trx.TryGetValue(TransactionType.TransferIntoPartnerAccount.ToString(), out decimal inShares) ? inShares : 0;
                     lot.SharesAvailable = this.CalculateSharesAvailableForSale(
                         lot.SharesAvailable.GetValueOrDefault(), sharesIn, lot.SharesSold.GetValueOrDefault(), sharesOut);
                 }
-
             }
 
             return lots;
@@ -1158,9 +1158,9 @@ namespace EM.Entities.Repositories
                 dto.sourceid = this.GetLotSourceId(dto.sourceevent, dto.purchasePeriodNumber, dto.offeringPeriodNumber, dto.grantNumber, dto.awardNumber);
 
                 if (lkp.TryGetValue((decimal)dto.lotid, out Dictionary<string, decimal> trx)) {
-                    dto.sharessold = trx.TryGetValue("sale", out decimal saleShares) ? saleShares : 0;
-                    dto.transferOutPartner = trx.TryGetValue("TransferOutOfPartnerAccount", out decimal outShares) ? outShares : 0;
-                    dto.transferInPartner = trx.TryGetValue("TransferIntoPartnerAccount", out decimal inShares) ? inShares : 0;
+                    dto.sharessold = trx.TryGetValue(TransactionType.LSSale.ToString(), out decimal saleShares) ? saleShares : 0;
+                    dto.transferOutPartner = trx.TryGetValue(TransactionType.TransferOutOfPartnerAccount.ToString(), out decimal outShares) ? outShares : 0;
+                    dto.transferInPartner = trx.TryGetValue(TransactionType.TransferIntoPartnerAccount.ToString(), out decimal inShares) ? inShares : 0;
                 }
 
                 dto.sharesSoldOrTransfered = this.CalculateSharesSoldOrTransfered(dto.sharessold, dto.transferOutPartner);
@@ -1246,9 +1246,9 @@ namespace EM.Entities.Repositories
 
             if (lkp.TryGetValue((decimal)lotDetails.lotid, out Dictionary<string, decimal> trx))
             {
-                lotDetails.sharessold = trx.TryGetValue("sale", out decimal saleShares) ? saleShares : 0;
-                lotDetails.transferOutPartner = trx.TryGetValue("TransferOutOfPartnerAccount", out decimal outShares) ? outShares : 0;
-                lotDetails.transferInPartner = trx.TryGetValue("TransferIntoPartnerAccount", out decimal inShares) ? inShares : 0;
+                lotDetails.sharessold = trx.TryGetValue(TransactionType.LSSale.ToString(), out decimal saleShares) ? saleShares : 0;
+                lotDetails.transferOutPartner = trx.TryGetValue(TransactionType.TransferOutOfPartnerAccount.ToString(), out decimal outShares) ? outShares : 0;
+                lotDetails.transferInPartner = trx.TryGetValue(TransactionType.TransferIntoPartnerAccount.ToString(), out decimal inShares) ? inShares : 0;
             }
 
             lotDetails.sharesSoldOrTransfered = this.CalculateSharesSoldOrTransfered(lotDetails.sharessold, lotDetails.transferOutPartner);
@@ -1267,77 +1267,35 @@ namespace EM.Entities.Repositories
         private IQueryable<LotWithMeta> GetLotDataWithMetaQry(int companyId, int? equityHolderId)
         {
             var exercisesAndGrants = this.context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
-                .Join(
-                    this.context.BS__EMS_OPTION_GRANTS.AsNoTracking(),
-                    ex => ex.GRANTID,
-                    g => g.GRANTID,
-                    (exercise, grant) => new { exercise, grant }
-                );
+                .Include(e => e.BS__EMS_OPTION_GRANT);
+
             var rsEventsAndAwards = this.context.EMS_RS_TAXABLE_EVENTS.AsNoTracking()
-                .Join(
-                    this.context.EMS_RS_AWARDS.AsNoTracking(),
-                    rte => rte.RSAWARDID,
-                    r => r.RSAWARDID,
-                    (rsEvent, rsAward) => new { rsEvent, rsAward }
-                );
+                .Include(rte => rte.EMS_RS_AWARD);
+
             var esppAndPeriods = this.context.ESPP_EMPLOYEE_TRANSACTIONS.AsNoTracking()
-                .Join(
-                    this.context.ESPP_PURCHASE_PERIODS.AsNoTracking(),
-                    espp => espp.PURCHASEPERIODID,
-                    pp => pp.PURCHASEPERIODID,
-                    (espp, pp) => new
-                    {
-                        espp.EMPLOYEETRANSACTIONID,
-                        pp.PURCHASEPERIODNUM,
-                        pp.OFFERINGPERIODID
-                    }
-                ).
-                Join(
-                    this.context.ESPP_OFFERING_PERIODS.AsNoTracking(),
-                    x => x.OFFERINGPERIODID,
-                    op => op.OFFERINGPERIODID,
-                    (x, op) => new
-                    {
-                        x.EMPLOYEETRANSACTIONID,
-                        x.PURCHASEPERIODNUM,
-                        op.OFFERINGPERIODNUM,
-                        op.OFFERINGPERIODID
-                    }
-                );
+                .Include(e => e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD)
+                .Select(e => new
+                {
+                    e.EMPLOYEETRANSACTIONID,
+                    e.ESPP_PURCHASE_PERIOD.PURCHASEPERIODNUM,
+                    e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM,
+                    e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID
+                });
 
             var lotWithMeta = this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
-                .Join(
-                    this.context.EMS_EQUITYHOLDERS.AsNoTracking(),
-                    lot => lot.EQUITYHOLDERID,
-                    eq => eq.EQUITYHOLDERID,
-                    (lot, eq) => new
-                    {
-                        eq.EQUITYHOLDERCODE,
-                        lot
-                    }
-                )
-                .Join(
-                    this.context.BS__EMS_SECURITIES.AsNoTracking(),
-                    x => x.lot.SECURITYID,
-                    s => s.SECURITYID,
-                    (x, s) => new
-                    {
-                        x.lot,
-                        x.EQUITYHOLDERCODE,
-                        s.SECURITYNAME
-                    }
-                )
+                .Include(lot => lot.EMS_EQUITYHOLDER)
+                .Include(lot => lot.BS__EMS_SECURITIES)
                 .LeftJoin(
                     exercisesAndGrants,
-                    l => l.lot.EXERCISEID,
-                    eg => eg.exercise.EXERCISEID,
-                    (l, eg) => new
+                    l => l.EXERCISEID,
+                    eg => eg.EXERCISEID,
+                    (lot, exer) => new
                     {
-                        l.lot,
-                        l.EQUITYHOLDERCODE,
-                        l.SECURITYNAME,
-                        exercise = eg == null ? null : eg.exercise,
-                        grant = eg == null ? null : eg.grant
+                        lot,
+                        lot.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                        lot.BS__EMS_SECURITIES.SECURITYNAME,
+                        exercise = exer,
+                        grant = exer == null ? null : exer.BS__EMS_OPTION_GRANT
                     }
                 )
                 .LeftJoin(
@@ -1354,28 +1312,27 @@ namespace EM.Entities.Repositories
                         op = espp == null ? null : espp.OFFERINGPERIODNUM,
                         pp = espp == null ? null : espp.PURCHASEPERIODNUM,
                         offeringPeriodId = espp == null ? (decimal?)null : espp.OFFERINGPERIODID
-
                     }
                 )
                 .LeftJoin(
                     rsEventsAndAwards,
                     x => x.lot.RSTAXABLEEVENTID,
-                    r => r.rsEvent.RSTAXABLEEVENTID,
+                    r => r.RSTAXABLEEVENTID,
                     (x, r) => new LotWithMeta
                     {
                         Lot = x.lot,
                         EquityHoldeCode = x.EQUITYHOLDERCODE,
                         SecurityName = x.SECURITYNAME,
-                        GrantType = x.grant != null ? x.grant.OPTIONTYPECODE : r != null && r.rsAward != null ? r.rsAward.RESTRICTEDSTOCKTYPECODE : "",
+                        GrantType = x.grant != null ? x.grant.OPTIONTYPECODE : r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE : "",
                         GrantPayMethod = x.exercise != null ? x.exercise.GRANTPRICEPAYMENTMETHOD : "",
-                        TaxPayMethod = x.exercise != null ? x.exercise.TAXPAYMENTMETHOD : r != null && r.rsEvent != null ? r.rsEvent.TAXPAYMENTMETHOD : "",
+                        TaxPayMethod = x.exercise != null ? x.exercise.TAXPAYMENTMETHOD : r != null && r != null ? r.TAXPAYMENTMETHOD : "",
                         OfferingPeriodNum = x.op,
                         PurchasePeriodNum = x.pp,
                         OfferingPeriodId = x.offeringPeriodId,
                         GrantNumber = x.grant != null ? x.grant.GRANTNUMBER : "",
                         GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
-                        AwardNumber = r != null && r.rsAward != null ? r.rsAward.AWARDNUMBER : "",
-                        AwardId = r != null && r.rsAward != null ? r.rsAward.RSAWARDID : (decimal?)null
+                        AwardNumber = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.AWARDNUMBER : "",
+                        AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null
                     }
                 )
                 .Where(x => x.Lot.COMPANYID == companyId && (equityHolderId == null || x.Lot.EQUITYHOLDERID == equityHolderId));
@@ -1394,17 +1351,14 @@ namespace EM.Entities.Repositories
                 });
 
             // TODO add sale lot status and status filter !!!!
+            string saleType = TransactionType.LSSale.ToString();
             var sales = this.context.EMS_LONG_SHARES_SALE_LOT.AsNoTracking()
+                //.Include(sl => sl.EMS_LONG_SHARES_SALE)
                 .Where(sl => lotIds.Contains(sl.LOTID ?? 0))
-                .Join(
-                    this.context.EMS_LONG_SHARES_SALE.AsNoTracking(),
-                    sl => sl.SALEID,
-                    s => s.SALEID,
-                    (sl, s) => sl)
                 .Select(sl => new
                 {
                     sl.LOTID,
-                    TRANSACTIONTYPE = "sale",
+                    TRANSACTIONTYPE = "sale_type",
                     TRANSACTIONSHARES = sl.SHARES
                 });
             var sharesByTrxType = trxs.Concat(sales).ToList();
@@ -1415,6 +1369,12 @@ namespace EM.Entities.Repositories
                 {
                     lotId = grp.Key,
                     sharesByTrx = grp
+                        .Select(rpl => new
+                        {
+                            rpl.LOTID,
+                            rpl.TRANSACTIONSHARES,
+                            TRANSACTIONTYPE = rpl.TRANSACTIONTYPE == "sale_type" ? saleType : rpl.TRANSACTIONTYPE
+                        })
                         .GroupBy(g => g.TRANSACTIONTYPE)
                         .ToDictionary(
                             g => g.Key,
