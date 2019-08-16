@@ -41,8 +41,8 @@
             controller: ['$scope', "$localStorage", controller],
             controllerAs: 'vm',
             bindToController: true,
-            templateUrl: 'actionsdropdown.template.html'
-            //templateUrl: directiveTemplateUrl
+            //templateUrl: 'actionsdropdown.template.html'
+            templateUrl: directiveTemplateUrl
         }
     }
 })();

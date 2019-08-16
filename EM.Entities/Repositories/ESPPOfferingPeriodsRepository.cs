@@ -5960,29 +5960,64 @@ namespace EM.Entities.Repositories
                                            select eqh.EQUITYHOLDERID).FirstOrDefault();
                 }
 
+                var beginDates = from ep1 in context.ESPP_ENROLLMENT_PERIODS
+                                 join op1 in context.ESPP_OFFERING_PERIODS
+                                       on ep1.OFFERINGPERIODID equals op1.OFFERINGPERIODID
+                                 join pp1 in context.ESPP_PURCHASE_PERIODS
+                                      on ep1.PURCHASEPERIODID equals pp1.PURCHASEPERIODID into purchPer
+                                 from pur in purchPer.DefaultIfEmpty()
+                                 select new
+                                 {
+                                     enrollmentPeriodId = ep1.ENROLLMENTPERIODID,
+                                     esppPlanID = op1.ESPPPLANID,
+                                     periodBeginDate = pur == null ? op1.OFFERINGBEGINDATE : pur.PERIODBEGINDATE
+                                 };
+
+                List<decimal> eqhsWithOverlappingOPsAndSpecificPPs = (from op in context.ESPP_OFFERING_PERIODS
+                                                                        join ee in context.ESPP_EMPLOYEE_ENROLLMENTS
+                                                                                   on op.OFFERINGPERIODID equals ee.OFFERINGPERIODID
+                                                                        join pp in context.ESPP_PURCHASE_PERIODS
+                                                                                   on ee.PURCHASEPERIODID equals pp.PURCHASEPERIODID
+                                                                        where op.COMPANYID == companyId
+                                                                              && ee.EQUITYHOLDERID == validEquityHolderId
+                                                                              && ee.WITHDRAWDATE == null
+                                                                              && pp.PERIODBEGINDATE <= (from ep2 in context.ESPP_ENROLLMENT_PERIODS
+                                                                                                             join op2 in context.ESPP_OFFERING_PERIODS
+                                                                                                                   on ep2.OFFERINGPERIODID equals op2.OFFERINGPERIODID
+                                                                                                             where ep2.ENROLLMENTPERIODID == enrollmentPeriodId
+                                                                                                                   && op.ESPPPLANID == op2.ESPPPLANID
+                                                                                                             select op2.OFFERINGENDDATE).FirstOrDefault()
+                                                                              && op.OFFERINGENDDATE >= (from bd in beginDates
+                                                                                                        where bd.enrollmentPeriodId == enrollmentPeriodId
+                                                                                                                && op.ESPPPLANID == bd.esppPlanID
+                                                                                                        select bd.periodBeginDate).FirstOrDefault()
+                                                                      select ee.EQUITYHOLDERID).ToList();
 
 
-                List<decimal> eqhsWithOverlappingOPs = (from op in context.ESPP_OFFERING_PERIODS
-                                                        join ee in context.ESPP_EMPLOYEE_ENROLLMENTS
-                                                                   on op.OFFERINGPERIODID equals ee.OFFERINGPERIODID
-                                                        where op.COMPANYID == companyId
-                                                              && ee.WITHDRAWDATE == null
-                                                              && ee.EQUITYHOLDERID == validEquityHolderId
-                                                              && op.OFFERINGBEGINDATE <= (from op1 in context.ESPP_OFFERING_PERIODS
-                                                                                             join ep1 in context.ESPP_ENROLLMENT_PERIODS
-                                                                                                   on op1.OFFERINGPERIODID equals ep1.OFFERINGPERIODID
-                                                                                             where ep1.ENROLLMENTPERIODID == enrollmentPeriodId
-                                                                                                   && op.ESPPPLANID == op1.ESPPPLANID
-                                                                                             select op1.OFFERINGENDDATE).FirstOrDefault()
-                                                              && op.OFFERINGENDDATE >= (from op2 in context.ESPP_OFFERING_PERIODS
-                                                                                           join ep2 in context.ESPP_ENROLLMENT_PERIODS
-                                                                                                 on op2.OFFERINGPERIODID equals ep2.OFFERINGPERIODID
-                                                                                           where ep2.ENROLLMENTPERIODID == enrollmentPeriodId
-                                                                                                 && op.ESPPPLANID == op2.ESPPPLANID
-                                                                                           select op2.OFFERINGBEGINDATE).FirstOrDefault()
-                                                        select ee.EQUITYHOLDERID).ToList();
 
-                if (eqhsWithOverlappingOPs.Contains(validEquityHolderId))
+
+                List<decimal> eqhsWithOverlappingOPsAndEntireOPPPs = (from op in context.ESPP_OFFERING_PERIODS
+                                                                      join ee in context.ESPP_EMPLOYEE_ENROLLMENTS
+                                                                                 on op.OFFERINGPERIODID equals ee.OFFERINGPERIODID
+                                                                      join ep in context.ESPP_ENROLLMENT_PERIODS
+                                                                                 on ee.ENROLLMENTPERIODID equals ep.ENROLLMENTPERIODID
+                                                                      where op.COMPANYID == companyId
+                                                                            && ee.EQUITYHOLDERID == validEquityHolderId
+                                                                            && ee.WITHDRAWDATE == null
+                                                                            && ep.PURCHASEPERIODID == null
+                                                                            && op.OFFERINGBEGINDATE <= (from ep3 in context.ESPP_ENROLLMENT_PERIODS
+                                                                                                        join op3 in context.ESPP_OFFERING_PERIODS
+                                                                                                                on ep3.OFFERINGPERIODID equals op3.OFFERINGPERIODID
+                                                                                                        where ep3.ENROLLMENTPERIODID == enrollmentPeriodId
+                                                                                                                && op.ESPPPLANID == op3.ESPPPLANID
+                                                                                                        select op3.OFFERINGENDDATE).FirstOrDefault()
+                                                                            && op.OFFERINGENDDATE >= (from bd in beginDates
+                                                                                                      where bd.enrollmentPeriodId == enrollmentPeriodId
+                                                                                                              && op.ESPPPLANID == bd.esppPlanID
+                                                                                                      select bd.periodBeginDate).FirstOrDefault()
+                                                                      select ee.EQUITYHOLDERID).ToList();
+
+                if (eqhsWithOverlappingOPsAndSpecificPPs.Contains(validEquityHolderId) || eqhsWithOverlappingOPsAndEntireOPPPs.Contains(validEquityHolderId))
                 {
                     eqhHasOverlappingOPs = "true";
                 }

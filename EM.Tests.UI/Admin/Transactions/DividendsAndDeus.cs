@@ -469,10 +469,10 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(awardTransactionsPage.DividendEquivalentsGrid.Count, Is.EqualTo(1));
 
             // Verify the values in the grid
-            var row = awardTransactionsPage.DividendEquivalentsGrid.GetRow(0);
-            Assert.That(DiabloHelper.ParseDate(row["Payment Date"]), Is.EqualTo(deu.PaymentDate));
-            Assert.That(decimal.Parse(row["FMV"]), Is.EqualTo(deu.FmvForRecordDate));
-            Assert.That(decimal.Parse(row["Shares Awarded"]), Is.EqualTo(deu.Transactions.Single().SharesPaid));
+            var row = awardTransactionsPage.DividendEquivalentsGridRows.Single();
+            Assert.That(row.PaymentDate, Is.EqualTo(deu.PaymentDate));
+            Assert.That(row.Fmv, Is.EqualTo(deu.FmvForRecordDate));
+            Assert.That(row.SharesAwarded, Is.EqualTo(deu.Transactions.Single().SharesPaid));
         }
 
         [Test]
@@ -1239,11 +1239,11 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessRsEventsPage.Load().Process(award.AwardNumber, ProcessRsEventsPage.RsEventTypes.VestWithRelease);
 
             var transactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("Award Shares Taxed"), Is.EqualTo(
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.AwardSharesTaxed), Is.EqualTo(
                 new[] { sharesPerTranche, sharesPerTranche, sharesPerTranche, sharesPerTranche }));
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("DE Shares Taxed"), Is.EqualTo(
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.DeSharesTaxed), Is.EqualTo(
                 new[] { deuSharesPerTranche, deuSharesPerTranche, deuSharesPerTranche, deuSharesPerTranche }));
-            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals("Shares Awarded"), Is.EqualTo(
+            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals(GrantDetailsTransactions.DividendEquivalentsGridColumn.SharesAwarded), Is.EqualTo(
                 new[] { deuSharesPerTranche * 4 }));
 
             var profilePage = new GrantDetailsProfile(Driver, AwardType.RSU, award.Id, SecuredPage).Load();

@@ -164,8 +164,8 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
 
             var grantPageTransactionsTab = GrantDetailsTabBar.OpenTransactions();
             Assert.That(grantPageTransactionsTab.ExercisesGrid.Count, Is.EqualTo(1));
-            var grantTransactionRow = grantPageTransactionsTab.ExercisesGrid.GetData().Rows[0];
-            Assert.That(grantTransactionRow.DecimalField("Shares Exercised"), Is.EqualTo(sharesToExercise).Within(1e-8));
+            var grantTransactionRow = grantPageTransactionsTab.ExercisesGridRows.Single();
+            Assert.That(grantTransactionRow.SharesExercised, Is.EqualTo(sharesToExercise).Within(1e-8));
 
             if (!awardType.IsCashSettled())
             {
@@ -347,9 +347,9 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             // Add a disqualifying disposition and check the number of shares in the grid
             var grantTransactionsPage = new GrantDetailsTransactions(Driver, grant.AwardType, grant.Id, SecuredPage).Load();
             grantTransactionsPage.AddIsoDisqualifyingDisposition(DateTime.Today, 250, sharesToDispose, DispositionSource.Sale);
-            Assert.That(grantTransactionsPage.IsoDisqualifyingDispositionsGrid.GetColumnOfDecimals("Shares Disposed").Single(), Is.EqualTo(sharesToDispose).Within(1e-8));
+            Assert.That(grantTransactionsPage.IsoDisqualifyingDispositionsGrid.GetColumnOfDecimals(GrantDetailsTransactions.IsoDisqualifyingDispositionsGridColumn.SharesDisposed).Single(), Is.EqualTo(sharesToDispose).Within(1e-8));
             grantTransactionsPage.Reload();
-            Assert.That(grantTransactionsPage.IsoDisqualifyingDispositionsGrid.GetColumnOfDecimals("Shares Disposed").Single(), Is.EqualTo(sharesToDispose).Within(1e-8));
+            Assert.That(grantTransactionsPage.IsoDisqualifyingDispositionsGrid.GetColumnOfDecimals(GrantDetailsTransactions.IsoDisqualifyingDispositionsGridColumn.SharesDisposed).Single(), Is.EqualTo(sharesToDispose).Within(1e-8));
         }
     }
 }

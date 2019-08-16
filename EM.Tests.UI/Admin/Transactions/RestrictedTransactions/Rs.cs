@@ -774,7 +774,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open the award details and check that the number of shares withheld matches that in the transaction details
             var grantDetailsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.TaxableEventsGrid.Count, Is.EqualTo(1));
-            var sharesWithheldInAward = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals("Shares Withheld").Single();
+            var sharesWithheldInAward = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.SharesWithheld).Single();
             Assert.That(sharesWithheldInAward, Is.EqualTo(sharesWithheld));
 
             // Open the transaction details and add another tax item
@@ -788,7 +788,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open the award details and check that the number of shares withheld matches the new value
             grantDetailsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.TaxableEventsGrid.Count, Is.EqualTo(1));
-            var sharesWithheldInAward2 = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals("Shares Withheld").Single();
+            var sharesWithheldInAward2 = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.SharesWithheld).Single();
             Assert.That(sharesWithheldInAward2, Is.EqualTo(sharesWithheld2));
         }
 
@@ -1123,11 +1123,11 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open award details and look at the number of shares issued
             var awardTransactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
-            var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
-            var activeSharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
-                .Select(r => r.DecimalField("Shares Issued")).ToArray();
-            var purchases = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.Purchase)
-                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+            var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
+            var activeSharesIssued = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.RestrictedStock)
+                .Select(r => r.SharesIssued).ToArray();
+            var purchases = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.Purchase)
+                .Select(r => r.SharesIssued).ToArray();
             Assert.That(purchases, Is.Empty);
             Assert.That(activeSharesIssued, Is.EqualTo(new[] { award.SharesGranted }));
 
@@ -1136,12 +1136,12 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open award details and look at the number of shares issued again
             awardTransactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
-            var sharesWithheld = awardTransactionsPage.TaxableEventsGrid.GetColumnOfDecimals("Shares Withheld").ToArray();
-            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
-            activeSharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
-                .Select(r => r.DecimalField("Shares Issued")).ToArray();
-            purchases = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.Purchase)
-                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+            var sharesWithheld = awardTransactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.SharesWithheld).ToArray();
+            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
+            activeSharesIssued = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.RestrictedStock)
+                .Select(r => r.SharesIssued).ToArray();
+            purchases = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.Purchase)
+                .Select(r => r.SharesIssued).ToArray();
 
             // Now the WTC shares should be repurchased
             Assert.That(purchases, Is.EqualTo(sharesWithheld));
@@ -1152,11 +1152,11 @@ namespace EM.Tests.UI.Admin.Transactions
             awardTransactionsPage.DeleteTaxableEventsAndConfirm();
 
             // Security transactions should go back to the state before the vesting event
-            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGrid.GetData().AsEnumerable();
-            activeSharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.RestrictedStock)
-                .Select(r => r.DecimalField("Shares Issued")).ToArray();
-            purchases = securityTransactionRows.Where(r => r.EnumField<IssueStatus>("Status") == IssueStatus.Active && r.EnumField<IssueType>("Type") == IssueType.Purchase)
-                .Select(r => r.DecimalField("Shares Issued")).ToArray();
+            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
+            activeSharesIssued = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.RestrictedStock)
+                .Select(r => r.SharesIssued).ToArray();
+            purchases = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.Purchase)
+                .Select(r => r.SharesIssued).ToArray();
             Assert.That(purchases, Is.Empty);
             Assert.That(activeSharesIssued, Is.EqualTo(new[] { award.SharesGranted }));
         }

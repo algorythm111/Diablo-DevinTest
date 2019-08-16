@@ -48,7 +48,7 @@
             controller: Controller,
             controllerAs: 'vm',
             bindToController: true,
-            templateUrl: 'datePickerInput.template.html'
+            templateUrl: '/em/Scripts/Angular/modules/uicomponents/datePickerInput.template.html'
         }
     }
 })();
