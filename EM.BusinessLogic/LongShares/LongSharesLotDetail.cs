@@ -30,10 +30,10 @@ namespace EM.BusinessLogic.LongShares
         public string offeringPeriodNumber { get; set; }
         public string grantNumber { get; set; }
         public string awardNumber { get; set; }
-        public decimal? offeringPeriodId { get; set; }
-        public decimal? grantId { get; set; }
-        public decimal? awardId { get; set; }
-        public decimal? exerciseId { get; set; }
+        public int? offeringPeriodId { get; set; }
+        public int? grantId { get; set; }
+        public int? awardId { get; set; }
+        public int? exerciseId { get; set; }
 
         #region Calculated Shares
         public decimal sharesSoldOrTransfered { get; set; }

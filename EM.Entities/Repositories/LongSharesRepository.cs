@@ -1188,12 +1188,12 @@ namespace EM.Entities.Repositories
 
                     purchasePeriodNumber = x.qry.PurchasePeriodNum,
                     offeringPeriodNumber = x.qry.OfferingPeriodNum,
-                    offeringPeriodId = x.qry.OfferingPeriodId,
+                    offeringPeriodId =(int?)x.qry.OfferingPeriodId,
                     grantNumber = x.qry.GrantNumber,
-                    grantId = x.qry.GrantId,
+                    grantId = (int?)x.qry.GrantId,
                     awardNumber = x.qry.AwardNumber,
-                    awardId = x.qry.AwardId,
-                    exerciseId = x.qry.Lot.EXERCISEID,
+                    awardId = (int?)x.qry.AwardId,
+                    exerciseId = (int?)x.qry.Lot.EXERCISEID,
                     brokerId = x.brokerId,
 
                     lotstatus = null,
