@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
 using EM.Tests.UI.Model.Diablo.Enums;
-using EM.Tests.UI.Model.Diablo.Settings.EsppVolatilityRate;
+using EM.Tests.UI.Model.Diablo.Settings.Accounting;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
@@ -81,17 +81,17 @@ namespace EM.Tests.UI.Espp
 
             var filter = new Dictionary<string, string[]>()
             {
-                {EsppVolatilityRateList.Column.VolatilityRate, new [] { volatilityRate.VolatilityRate.ToString() } },
-                {EsppVolatilityRateList.Column.SecurityName, new [] { security.SecurityName } },
+                {EsppValuationAssumptions.VolatilityRateGridColumn.VolatilityRate, new [] { volatilityRate.VolatilityRate.ToString() } },
+                {EsppValuationAssumptions.VolatilityRateGridColumn.Security, new [] { security.SecurityName } },
             };
 
-            EsppVolatilityRateList.Load();
-            EsppVolatilityRateList.Grid.FilterReset(filter);
-            Assert.That(EsppVolatilityRateList.Grid.Count, Is.EqualTo(1));
-            EsppVolatilityRateList.Grid.SelectAll();
-            EsppVolatilityRateList.Actions.DeleteSelectedAndConfirm();
-            EsppVolatilityRateList.Grid.FilterReset(filter);
-            Assert.That(EsppVolatilityRateList.Grid.Count, Is.Zero);
+            EsppValuationAssumptions.Load().ExpandAll();
+            EsppValuationAssumptions.VolatilityRateGrid.FilterReset(filter);
+            Assert.That(EsppValuationAssumptions.VolatilityRateGrid.Count, Is.EqualTo(1));
+            EsppValuationAssumptions.VolatilityRateGrid.SelectAll();
+            EsppValuationAssumptions.DeleteSelectedVolatilityRatesAndConfirm();
+            EsppValuationAssumptions.VolatilityRateGrid.FilterReset(filter);
+            Assert.That(EsppValuationAssumptions.VolatilityRateGrid.Count, Is.Zero);
         }
     }
 }

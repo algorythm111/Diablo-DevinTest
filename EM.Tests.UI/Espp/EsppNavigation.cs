@@ -53,8 +53,6 @@ namespace EM.Tests.UI.Espp
             Assert.True(NavBar.EsppPlansDisplayed);
             Assert.True(NavBar.EsppParticipantPortalDisplayed);
             Assert.True(NavBar.EsppSalariesDisplayed);
-            Assert.True(NavBar.EsppForfeiturePercentageDisplayed);
-            Assert.True(NavBar.EsppVolatilityRateDisplayed);
             //Assert.True(NavBar.EsppLookupsDisplayed);
             Assert.True(NavBar.SecuritiesDisplayed);
             Assert.True(NavBar.UtilitiesDisplayed);
@@ -202,19 +200,6 @@ namespace EM.Tests.UI.Espp
         public void EsppNavBarSettingsSalaries()
         {
             NavBar.Salaries();
-        }
-
-
-        [Test]
-        public void EsppNavBarSettingsForfeiturePercentage()
-        {
-            NavBar.EsppForfeiturePercentage();
-        }
-
-        [Test]
-        public void EsppNavBarSettingsVolatilityRates()
-        {
-            NavBar.EsppVolatilityRate();
         }
 
         //[Test]

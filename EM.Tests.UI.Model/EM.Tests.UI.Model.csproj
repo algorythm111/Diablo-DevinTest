@@ -99,9 +99,7 @@
     <Compile Include="Diablo\Settings\EsppLookups\EsppLookupDetails.cs" />
     <Compile Include="Diablo\Settings\EsppLookups\EsppLookupDetailsActions.cs" />
     <Compile Include="Diablo\Settings\EsppLookups\EsppLookupsActions.cs" />
-    <Compile Include="Diablo\Settings\EsppVolatilityRate\EsppVolatilityRateListActions.cs" />
     <Compile Include="Diablo\Settings\EsppVolatilityRate\EsppVolatilityRateActions.cs" />
-    <Compile Include="Diablo\Settings\ForfeiturePercentage\EsppForfeiturePercentageListActions.cs" />
     <Compile Include="Diablo\Settings\Plans\EsppPlanDetailFmv.cs" />
     <Compile Include="Diablo\Settings\Plans\EsppPlansListActions.cs" />
     <Compile Include="Diablo\Settings\Securities\Tabs\SecurityDetailSeedCapital.cs" />
@@ -204,11 +202,11 @@
     <Compile Include="Diablo\Settings\EsppSalaries\EsppSalariesActions.cs" />
     <Compile Include="Diablo\Settings\EsppSalaries\EsppSalariesDetailActions.cs" />
     <Compile Include="Diablo\Settings\EsppSalaries\EsppSalariesDetail.cs" />
-    <Compile Include="Diablo\Settings\EsppVolatilityRate\EsppVolatilityRateList.cs" />
-    <Compile Include="Diablo\Settings\ForfeiturePercentage\EsppForfeiturePercentageList.cs" />
     <Compile Include="Diablo\Settings\EsppVolatilityRate\EsppVolatilityRate.cs" />
     <Compile Include="Diablo\Settings\ForfeiturePercentage\EsppForfeiturePercentageDetail.cs" />
     <Compile Include="Diablo\Settings\ForfeiturePercentage\EsppForfeiturePercentageDetailActions.cs" />
+    <Compile Include="Diablo\Settings\Accounting\EsppValuationAssumptions.cs" />
+    <Compile Include="Diablo\Settings\Accounting\EsppForfeiturePercentageList.cs" />
     <Compile Include="Diablo\Administration\OfferingPeriods\OfferingPeriodDetailsTabBar.cs" />
     <Compile Include="Diablo\Settings\EsppSalaries\EsppSalaries.cs" />
     <Compile Include="Diablo\Settings\EsppLookups\EsppLookups.cs" />

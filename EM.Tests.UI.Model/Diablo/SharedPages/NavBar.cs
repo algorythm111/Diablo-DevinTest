@@ -459,10 +459,10 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return new EsppForfeiturePercentageList(driver).Load();
         }
 
-        public EsppVolatilityRateList OpenVolatilityRate()
+        public EsppValuationAssumptions OpenVolatilityRate()
         {
             esppVolatilityRate.Click();
-            return new EsppVolatilityRateList(driver).Load();
+            return new EsppValuationAssumptions(driver).Load();
         }
 
         public EsppLookups OpenLookupTables()
@@ -631,16 +631,6 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         public EsppSalaries Salaries()
         {
             return ExpandSettings().OpenSalaries();
-        }
-
-        public EsppForfeiturePercentageList EsppForfeiturePercentage()
-        {
-            return ExpandSettings().OpenForfeiturePercentage();
-        }
-
-        public EsppVolatilityRateList EsppVolatilityRate()
-        {
-            return ExpandSettings().OpenVolatilityRate();
         }
 
         public EsppLookups EsppLookupTables()
