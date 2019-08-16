@@ -22,5 +22,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool UpdateLots(int companyId, List<int> lotIds);
         void CreateSharesDepositRequest(int companyId, List<int> lotIds);
         IEnumerable<LotTransactionDetails> GetLotTransactions(int lotId, int equityHolderId, int companyId);
+        void CheckOrderAndUpdateSaleStatus();
+        int CreateLot(int sourceId, string sourceEvent);
     }
 }
