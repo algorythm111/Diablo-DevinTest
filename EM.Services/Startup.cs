@@ -124,6 +124,7 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<NotificationRepository>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
+                    RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
                 }
                 catch (Exception e)
                 {
@@ -249,6 +250,7 @@ namespace EM.Services
             container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
             container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
+            container.Register<LongSharesEnumTranslator>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
