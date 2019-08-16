@@ -305,18 +305,41 @@ namespace EM.Entities.Repositories
 
         public List<LongShare> GetEquityHolderLongshares(int equityHolderId)
         {
-            var entities = context.EMS_LONG_SHARES_LOTS.Where(l => l.EQUITYHOLDERID == equityHolderId).Select(x => new LongShare()
-            {
-                LotId = (int)x.LOTID,
-                AcquireDate = x.LOTDATE.Value,
-                OriginalSharesAquired = (int)x.NUMBEROFSHARES,
-                PurchasePrice = x.COSTBASIS.Value,
-                ShareSource = x.ACQUISITIONSOURCE,
-                SharesSold = (OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "LSSale") != null)? OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "LSSale") : 0,
-                SharesAvailable = x.NUMBEROFSHARES - (OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "LSSale") != null ? OracleFunctions.F_WRAP_GET_TRANSACTION_SHARES(x.LOTID, "LSSale") : 0),
-            });
+            // TODO add access validation
+            // Check if caller, in this case partner role 564, has access to requested eqHolderId
+            // to be handled in the follow up stories
 
-            return entities.ToList();
+            var lots = context.EMS_LONG_SHARES_LOTS
+                .Where(l => l.EQUITYHOLDERID == equityHolderId)
+                .Select(x => new LongShare()
+                {
+                    LotId = (int)x.LOTID,
+                    AcquireDate = x.LOTDATE.Value,
+                    OriginalSharesAquired = (int)x.NUMBEROFSHARES,
+                    PurchasePrice = x.COSTBASIS.Value,
+                    ShareSource = x.ACQUISITIONSOURCE,
+                    // calculated in memory
+                    SharesSold = 0,
+                    SharesAvailable = 0,
+                })
+                .ToList();
+
+            var lotIds = lots.Select(l => (decimal)l.LotId).ToArray();
+            var lkp = this.GetLotTransactionSharesLkp(lotIds);
+            foreach (var lot in lots)
+            {
+                if (lkp.TryGetValue((decimal)lot.LotId, out Dictionary<string, decimal> trx))
+                {
+                    lot.SharesSold = trx.TryGetValue("sale", out decimal saleShares) ? saleShares : 0;
+                    decimal sharesOut = trx.TryGetValue("TransferOutOfPartnerAccount", out decimal outShares) ? outShares : 0;
+                    decimal sharesIn = trx.TryGetValue("TransferIntoPartnerAccount", out decimal inShares) ? inShares : 0;
+                    lot.SharesAvailable = this.CalculateSharesAvailableForSale(
+                        lot.SharesAvailable.GetValueOrDefault(), sharesIn, lot.SharesSold.GetValueOrDefault(), sharesOut);
+                }
+
+            }
+
+            return lots;
         }
 
         public void QueueLotsForProcessing()
@@ -1123,7 +1146,7 @@ namespace EM.Entities.Repositories
 
             // in-memory calculations
             var lotIds = lotDtos.Select(l => (decimal)l.lotid).ToArray();
-            var lkp = GetLotTransactionSharesLkp(null, lotIds);
+            var lkp = GetLotTransactionSharesLkp(lotIds);
             var awardTrans = new AwardEnumTranslator();
             foreach (var dto in lotDtos)
             {
@@ -1213,7 +1236,7 @@ namespace EM.Entities.Repositories
             if (lotDetails == null) { return null; }
 
             // in-memory calculations
-            var lkp = GetLotTransactionSharesLkp(null, new[] { (decimal)lotDetails.lotid });
+            var lkp = GetLotTransactionSharesLkp((decimal)lotDetails.lotid);
             var awardTrans = new AwardEnumTranslator();
             lotDetails.sourceid = this.GetLotSourceId(lotDetails.sourceevent,
                 lotDetails.purchasePeriodNumber,
@@ -1359,7 +1382,7 @@ namespace EM.Entities.Repositories
             return lotWithMeta;
         }
 
-        private Dictionary<decimal, Dictionary<string, decimal>> GetLotTransactionSharesLkp(string trxType, decimal[] lotIds)
+        private Dictionary<decimal, Dictionary<string, decimal>> GetLotTransactionSharesLkp(params decimal[] lotIds)
         {
             var trxs = this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
                 .Where(t => lotIds.Contains(t.LOTID ?? 0))
@@ -1384,10 +1407,7 @@ namespace EM.Entities.Repositories
                     TRANSACTIONTYPE = "sale",
                     TRANSACTIONSHARES = sl.SHARES
                 });
-
-            var sharesByTrxType = trxs.Concat(sales)
-                .Where(u => string.IsNullOrEmpty(trxType) || u.TRANSACTIONTYPE == trxType)
-                .ToList();
+            var sharesByTrxType = trxs.Concat(sales).ToList();
 
             var lkp = sharesByTrxType
                 .GroupBy(u => u.LOTID ?? 0)
