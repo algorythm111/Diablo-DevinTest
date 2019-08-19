@@ -16,8 +16,6 @@ using EM.Tests.UI.Model.Diablo.Settings;
 using EM.Tests.UI.Model.Diablo.Settings.Accounting;
 using EM.Tests.UI.Model.Diablo.Settings.Company;
 using EM.Tests.UI.Model.Diablo.Settings.EsppLookups;
-using EM.Tests.UI.Model.Diablo.Settings.EsppVolatilityRate;
-using EM.Tests.UI.Model.Diablo.Settings.ForfeiturePercentage;
 using EM.Tests.UI.Model.Diablo.Settings.Plans;
 using EM.Tests.UI.Model.Diablo.Settings.Securities;
 using EM.Tests.UI.Model.Diablo.Settings.Utilities.ImporterTemplates;
@@ -141,11 +139,11 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         [FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/EsppSalaries/Index')]")]
         private IWebElement esppSalaries;
 
-        [FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/EsppForfeiturePercentage/Index')]")]
-        private IWebElement esppForfeiturePercentage;
+        //[FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/EsppForfeiturePercentage/Index')]")]
+        //private IWebElement esppForfeiturePercentage;
 
-        [FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/EsppVolatilityRate/Index')]")]
-        private IWebElement esppVolatilityRate;
+        //[FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/EsppVolatilityRate/Index')]")]
+        //private IWebElement esppVolatilityRate;
 
         [FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/EsppLookups/Index')]")]
         private IWebElement esppLookups;
@@ -227,8 +225,8 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         public bool EsppPlansDisplayed => esppPlans.IsDisplayed();
         public bool EsppParticipantPortalDisplayed => esppParticipantPortal.IsDisplayed();
         public bool EsppSalariesDisplayed => esppSalaries.IsDisplayed();
-        public bool EsppForfeiturePercentageDisplayed => esppForfeiturePercentage.IsDisplayed();
-        public bool EsppVolatilityRateDisplayed => esppVolatilityRate.IsDisplayed();
+        //public bool EsppForfeiturePercentageDisplayed => esppForfeiturePercentage.IsDisplayed();
+        //public bool EsppVolatilityRateDisplayed => esppVolatilityRate.IsDisplayed();
         public bool EsppLookupsDisplayed => esppLookups.IsDisplayed();
 
         // Help
@@ -453,17 +451,17 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return new EsppSalaries(driver).Load();
         }
 
-        public EsppForfeiturePercentageList OpenForfeiturePercentage()
-        {
-            esppForfeiturePercentage.Click();
-            return new EsppForfeiturePercentageList(driver).Load();
-        }
+        //public EsppForfeiturePercentageList OpenForfeiturePercentage()
+        //{
+        //    esppForfeiturePercentage.Click();
+        //    return new EsppForfeiturePercentageList(driver).Load();
+        //}
 
-        public EsppValuationAssumptions OpenVolatilityRate()
-        {
-            esppVolatilityRate.Click();
-            return new EsppValuationAssumptions(driver).Load();
-        }
+        //public EsppValuationAssumptions OpenVolatilityRate()
+        //{
+        //    esppVolatilityRate.Click();
+        //    return new EsppValuationAssumptions(driver).Load();
+        //}
 
         public EsppLookups OpenLookupTables()
         {

@@ -1,4 +1,5 @@
-﻿using EM.Tests.UI.Model.Components;
+﻿using System;
+using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.SharedPages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
@@ -26,7 +27,18 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         [FindsBy(How = How.ClassName, Using = "ui-grid-contents-wrapper")]
         private IWebElement gridElement;
 
-        [FindsBy(How = How.CssSelector, Using = "[ng-click='ctrl.deleteSelected()']")]
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='esppForfeiturePercentageForm'] #experienceGroupId[ng-model='ctrl.forfeiturepercentage.experienceGroupId']")]
+        private IWebElement experienceGroupId;
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='esppForfeiturePercentageForm'] #asofdate[name='asofdate'][ng-model='vm.dateModel']")]
+        private IWebElement asofdate;
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='esppForfeiturePercentageForm'] #ppmonths[ng-model='ctrl.forfeiturepercentage.ppmonths']")]
+        private IWebElement ppmonths;
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='esppForfeiturePercentageForm'] #forfeiturePct[name='forfeiturePct'][ng-model='ctrl.forfeiturepercentage.forfeiturePct']")]
+        private IWebElement forfeiturePct;
+
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='esppForfeiturePercentageForm'] [ng-click='ctrl.persistForfeiture()']")]
+        private IWebElement persistForfeiture;
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='esppForfeiturePercentageForm'] [ng-click='ctrl.deleteSelected()']")]
         private IWebElement deleteSelected;
 
 #pragma warning restore 649
@@ -36,6 +48,14 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
 
         public UiGrid Grid { get; }
 
+        public string ExperienceGroup => experienceGroupId.Value();
+        public EsppForfeiturePercentageList SelectExperienceGroup(string value) => EnterValue(experienceGroupId, value);
+        public DateTime EffectiveDate => GetDate(asofdate);
+        public EsppForfeiturePercentageList EnterEffectiveDate(DateTime value) => EnterDate(asofdate, value);
+        public string PurchasePeriodMonths => ppmonths.Value();
+        public EsppForfeiturePercentageList SelectPurchasePeriodMonths(string value) => EnterValue(ppmonths, value);
+        public decimal ForfeitureExperiencePercentage => GetDecimal(forfeiturePct);
+        public EsppForfeiturePercentageList EnterForfeitureExperiencePercentage(decimal value) => EnterDecimal(forfeiturePct, value); public bool PercentageFlagged => DiabloHelper.IsInvalid(forfeiturePct);
 
         public EsppForfeiturePercentageList(IWebDriver driver) : this(driver, null) { }
 
@@ -62,6 +82,24 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
             this.ElementDisplayed(gridElement);
 
             return true;
+        }
+
+        public Alert AddNew()
+        {
+            Alert.CloseAll(driver);
+            persistForfeiture.Click();
+
+            Alert.WaitSpinning(driver);
+            return new Alert(driver).ExpectingSuccess().Load();
+        }
+
+        public Alert AddNewExpectingError()
+        {
+            Alert.CloseAll(driver);
+            persistForfeiture.Click();
+
+            Alert.WaitSpinning(driver);
+            return new Alert(driver).ExpectingError().Load();
         }
 
         public void ClickDeleteSelected()

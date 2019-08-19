@@ -35,11 +35,13 @@ namespace EM.Tests.UI.Espp
         [Test]
         public void EsppMaxForfeiturePercentage_TC30678()
         {
-            NewForfeiturePercentage.Reload();
-            NewForfeiturePercentage.EnterPercentage(200);
-            NewForfeiturePercentage.EnterEffectiveDate(DateTime.Today);
-            var alert = NewForfeiturePercentage.Actions.SaveExpectingError();
-            Assert.That(NewForfeiturePercentage.PercentageFlagged);
+            EsppForfeiturePercentageList.Reload();
+            EsppForfeiturePercentageList.SelectExperienceGroup("ALL");
+            EsppForfeiturePercentageList.EnterEffectiveDate(DateTime.Today);
+            EsppForfeiturePercentageList.SelectPurchasePeriodMonths("ALL");
+            EsppForfeiturePercentageList.EnterForfeitureExperiencePercentage(200);
+            var alert = EsppForfeiturePercentageList.AddNewExpectingError();
+            Assert.That(EsppForfeiturePercentageList.PercentageFlagged);
             Assert.That(alert.MessageText, Is.EqualTo("There are missing fields required for save or erroneous entry. See fields indicated below."));
         }
 
@@ -118,7 +120,7 @@ namespace EM.Tests.UI.Espp
             {
                 //{ EsppForfeiturePercentageList.Column.ExperienceGroup, new [] { "ALL" } },
                 { EsppForfeiturePercentageList.Column.EffectiveDate, new [] { DiabloHelper.Date(model.Asofdate.AddDays(-2)), DiabloHelper.Date(model.Asofdate.AddDays(2)) } },
-                //{ EsppForfeiturePercentageList.Column.PurchasePeriodMonths, new [] { "ALL" } },
+                { EsppForfeiturePercentageList.Column.PurchasePeriodMonths, new [] { "ALL" } },
                 { EsppForfeiturePercentageList.Column.ForfeitureExperiencePercentage, new [] { value.ToString() } },
             };
 

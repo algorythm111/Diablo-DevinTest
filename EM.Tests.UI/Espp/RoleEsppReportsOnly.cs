@@ -27,7 +27,7 @@ namespace EM.Tests.UI.Espp
             Assert.True(NavBar.DashboardDisplayed, "DashboardDisplayed");
             Assert.False(NavBar.AdministrationDisplayed, "AdministrationDisplayed");
             Assert.True(NavBar.ReportsDisplayed, "ReportsDisplayed");
-            Assert.False(NavBar.SettingsDisplayed, "SettingsDisplayed");
+            Assert.True(NavBar.SettingsDisplayed, "SettingsDisplayed"); // Accessible to this role since 19.3 (WI 44941)
             Assert.True(NavBar.HelpMenuDisplayed, "HelpMenuDisplayed");
 
             NavBar.ExpandReports();
