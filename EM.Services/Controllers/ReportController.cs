@@ -224,7 +224,8 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("DeleteReport")]
+        [Route("DeleteReport/{reportCode}")]
+        [SkipURLCheck]
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage DeleteReport(string reportCode)
         {

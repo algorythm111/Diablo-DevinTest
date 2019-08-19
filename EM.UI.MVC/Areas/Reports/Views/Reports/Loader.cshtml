@@ -636,6 +636,7 @@
                             me.addAlert(alert);
                         });
             }
+
             function keepAlive() {
                 var currTime = new Date();
                 if (getNextUpdateTime() <= currTime) {
@@ -685,7 +686,7 @@
                     var promise = new Promise(function (resolve, reject) {
 
                         var request = new XMLHttpRequest();
-                        request.open('GET', me.deleteReportUrl + "?reportCode=" + me.reportCode);
+                        request.open('GET', me.deleteReportUrl + me.reportCode);
                         request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
                         request.setRequestHeader("Authorization", "Bearer " + me.token);
 
@@ -709,6 +710,7 @@
                             alert.type = "danger";
                             alert.message = "Report deleted. Close after 5 seconds";
                             me.addAlert(alert);
+                            window.opener.location.href = location.protocol + "//" + location.host + "/EM/Reports/Index";
                             setTimeout(function () {
                                 window.close();
                             }, 5000);
@@ -787,7 +789,7 @@
                         me.keepAliveUrl = '/EM/api/reports/KeepAlive';
                         
                         //deleteReport
-                        me.deleteReportUrl = '/EM/api/reports/DeleteReport';
+                        me.deleteReportUrl = '/EM/api/reports/DeleteReport/';
 
                         me.reportSubcategories = subCategories;
                         me.token = token;
@@ -802,6 +804,8 @@
                             controls.style.display = "none";
                         if (me.isStandard) {
                             document.getElementById('btnSaveAs').style.display = "none";
+                        }
+                        if (me.reportCode.slice(0, 4) != "USER") {
                             document.getElementById('btnDelete').style.display = "none";
                         }
                            
@@ -820,7 +824,6 @@
                         document.getElementById("reportUserCode").value = me.reportUserCode;
                         document.getElementById("reportCategory").value = me.reportCategory;
                         document.getElementById("reportTitle").value = me.reportTitle;
-                        keepAlive();
                     }
                     catch (e) {
                         console.log(e);
@@ -830,6 +833,7 @@
                     }
 
                 },
+
                 saveReport: function (createNew) {
                     window.scrollTo(0, 0);
                     alert.type = "info";

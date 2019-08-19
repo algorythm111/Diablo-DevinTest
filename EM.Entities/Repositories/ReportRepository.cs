@@ -1852,30 +1852,28 @@ namespace EM.Entities.Repositories
         /// <param name="reportCode"></param>
         /// <returns></returns>
         public ISaveResult DeleteReport(Report report)
-        {          
+        {        
             
             var result = new SaveResult();
-            if (report.IsCustomBirt)
+            //if (report.IsCustomBirt)
+            //{
+            var parameters = new object[]
             {
-                var parameters = new object[]
-                {
-               new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value = report.ReportCode,
-                };
+            new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value = report.ReportCode,
+            };
 
-                try
-                {
-                    // delete custom report
-                    context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_DELETE_CUSTOM_REPORT(" +
-                                                           "P_REPORTCODE => :P_REPORTCODE" +
-                                                           ");" +
-                                                           "END;", parameters);
-                }
-                catch (Exception ex)
-                {
-                    result.Errors.Add(ex.Message);
-                }
+            try
+            {
+                // delete custom report
+                context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_DELETE_CUSTOM_REPORT(" +
+                                                        "P_REPORTCODE => :P_REPORTCODE" +
+                                                        ");" +
+                                                        "END;", parameters);
             }
-
+            catch (Exception ex)
+            {
+                result.Errors.Add(ex.Message);
+            }
             return result;
         }
 
@@ -2563,7 +2561,7 @@ namespace EM.Entities.Repositories
                                                                     && (x.COMPANYID == 0 || x.COMPANYID == companyId)
                                                                     && (x.USERID == 0 /*|| x.USERID== userId)*/)).Select(x => x.REPORTCODE);
             var predicate = PredicateBuilder.True<EMS_REPORT>();
-
+            predicate = predicate.And(x => x.ISDELETED == "N");
             var CompanyData = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).ToList();
 
             var cBlockESPPFinancialReports = CompanyData[0].BLOCKESPPFINANCIALREPORTS;
@@ -3917,7 +3915,7 @@ namespace EM.Entities.Repositories
             //    result.Report.Title += " (Compressed)";
 
             //Below 1 line added by Shravan 07-Oct-18 for interactive report 
-            result.Report.InteractiveData = emsReport.INTERACTIVEDATA;
+            //result.Report.InteractiveData = emsReport.INTERACTIVEDATA;
 
             var reportSql = string.Join("",
                 context.EMS_REPORT_SQL.Where(x => x.REPORTCODE == result.Report.ReportCode)
@@ -3954,7 +3952,9 @@ namespace EM.Entities.Repositories
                             SubTotalFlag = x.SUBTOTALFLAG
                         }).OrderBy(x => x.ColumnOrder).ToList();
 
+            //var namesString = result.ColumnInformation.Select(s => new { s.ColumnAlignmentCode, s.ColumnHeading }).ToList();
 
+            result.Report.InteractiveData = changeHiddenColumn(emsReport.INTERACTIVEDATA, result.ColumnInformation);
             var sqlColumn =
                 result.ColumnInformation.Where(
                         x => x.SortOrder != "0")
@@ -4144,6 +4144,31 @@ namespace EM.Entities.Repositories
             // context.Dispose();
 
             return result;
+        }
+
+        private string changeHiddenColumn(string iNTERACTIVEDATA, List<ReportColumnInformation> result)
+        {
+            if (iNTERACTIVEDATA != null)
+            {
+                var interecriveData = JsonConvert.DeserializeObject<dynamic>(iNTERACTIVEDATA);
+                var columnreorder = interecriveData.customJqxState.columnreorder;
+                List<IDictionary<string, string>> hiddencolumn = interecriveData.customJqxState.hiddencolumn.ToObject<List<IDictionary<string, string>>>();
+                foreach (var columnInf in result)
+                    if (!columnInf.ShowOnReport)
+                    {
+                        columnInf.ShowOnReport = true;
+                        foreach (var column in columnreorder)
+                            if (column.elName == columnInf.ColumnHeading.ToLower() && column.isHidden == false)
+                            {
+                                column.isHidden = true;
+                                hiddencolumn.Add(new Dictionary<string, string>() { { "id", column.elName.ToObject<string>() }, { "title", columnInf.ColumnHeading }, { "isshowcolumn", "false" }, { "isStyling", "true" } });
+                            }
+                    }
+                var jhiddencolumn = JsonConvert.SerializeObject(hiddencolumn);
+                interecriveData.customJqxState.hiddencolumn = JsonConvert.DeserializeObject<dynamic>(jhiddencolumn);
+                return JsonConvert.SerializeObject(interecriveData);
+            }
+            return iNTERACTIVEDATA;
         }
 
         /// <summary>

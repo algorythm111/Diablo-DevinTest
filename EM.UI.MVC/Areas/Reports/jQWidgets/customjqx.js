@@ -180,11 +180,12 @@ var subModuleG = (function (jqxGrid, window) {
             return ((x < y) ? -1 : ((x > y) ? 1 : 0));
         });
     }
-    var _pushToAry = function (name, val, isshowcolumn, objcolumn) {
+    var _pushToAry = function (name, val, isshowcolumn, objcolumn, isStyling) {
         var obj = {};
         obj["id"] = name;
         obj["title"] = val;
         obj["isshowcolumn"] = isshowcolumn;
+        obj["isStyling"] = isStyling;
         objcolumn.push(obj);
         //  _selectcolumnobj.push(obj);
     }
@@ -4606,82 +4607,87 @@ var subModuleG = (function (jqxGrid, window) {
         var customState = CustomJQX.getCustomSaveStateObj();
         var dArr = data.ColumnInformation;
         $.each(dArr, function (i, el) {
-            if (el.ShowOnReport === true) {
-                if (el.ColumnAlignmentCode) {
-                    var tempObj = {};
-                    tempObj.elName = el.SqlColumnName.toLowerCase();
-                    if (el.ColumnAlignmentCode == 'L') {
-                        tempObj.cellsalign = 'left';
-                        customState.customJqxState.alignment.push(tempObj);
-                    } else if (el.ColumnAlignmentCode == 'R') {
-                        tempObj.cellsalign = 'right';
-                        customState.customJqxState.alignment.push(tempObj);
-                    }
-                    else if (el.ColumnAlignmentCode == 'C') {
-                        tempObj.cellsalign = 'center';
-                        customState.customJqxState.alignment.push(tempObj);
-                    }
+           
+            if (el.ColumnAlignmentCode) {
+                var tempObj = {};
+                tempObj.elName = el.SqlColumnName.toLowerCase();
+                if (el.ColumnAlignmentCode == 'L') {
+                    tempObj.cellsalign = 'left';
+                    customState.customJqxState.alignment.push(tempObj);
+                } else if (el.ColumnAlignmentCode == 'R') {
+                    tempObj.cellsalign = 'right';
+                    customState.customJqxState.alignment.push(tempObj);
                 }
-                if (el.DontPrintRepeatingValues) {
-                    var tempDNR = {};
-                    tempDNR.elName = el.SqlColumnName.toLowerCase();
-                    tempDNR.notRepeat = true;
-                    customState.customJqxState.doNotRepeat.push(tempDNR);
-                }
-                if (el.SubTotalFlag == 'Y') {
-                    var tempAggr = {};
-                    var tempaggregateBy = {
-                        avgCompareColumn: "",
-                        func: "sum",
-                        label: "",
-                        onGrp: true,
-                        onGrpFooterPos: true,
-                        onTbl: true,
-                        onTblFooterPos: true,
-                        quartile: "",
-                        sortDisabled: false,
-                        sorting: "none"
-                    };
-                    tempAggr.elName = el.SqlColumnName.toLowerCase();
-                    tempAggr.mode = 'default';
-                    if (el.SortOrder > 0) {
-                        tempAggr.sorting = 'asc';
-                    } else {
-                        tempAggr.sorting = null;
-                    }
-                    tempAggr.aggregateBy = [];
-                    tempAggr.aggregateBy.push(tempaggregateBy);
-                    customState.customJqxState.aggregation.push(tempAggr);
-                }
-                if (el.SortOrder || el.ControlBreakLevel > 0) {
-                    $.trim(el.SortOrder);
-                    var tempGroup = {} //{id: "runtimediv0", title: "optiontype", position: 0, sorting: "asc", chkremoveoradd: "Add"}
-                    tempGroup.title = el.SqlColumnName.toLowerCase();
-                    tempGroup.chkremoveoradd = 'Add';
-                    tempGroup.isshowcolumn = false;
-                    if (el.ControlBreakLevel > 0) {
-                        tempGroup.isgroup = true;
-                        _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj);
-                    }
-                    else {
-                        tempGroup.isgroup = false;
-                    }
-                    tempGroup.displayname = el.ColumnHeading;
-                    if (el.SortOrder !== null && el.SortOrder !== "0") {
-                        tempGroup.id = 'runtimediv' + el.SortOrder.trim();
-                        tempGroup.position = el.SortOrder.trim();
-                        tempGroup.sorting = 'asc';
-                        customState.customJqxState.sortinggrouping.push(tempGroup);
-                        var sortedArr = [];
-                        sortedArr = sortByKeyAsc(customState.customJqxState.sortinggrouping, "position");
-                        customState.customJqxState.sortinggrouping = sortedArr;
-                        //console.log(_hidecolumnobj);
-                        customState.customJqxState.hiddencolumn = _hidecolumnobj;
-                    }
-
+                else if (el.ColumnAlignmentCode == 'C') {
+                    tempObj.cellsalign = 'center';
+                    customState.customJqxState.alignment.push(tempObj);
                 }
             }
+            if (el.DontPrintRepeatingValues) {
+                var tempDNR = {};
+                tempDNR.elName = el.SqlColumnName.toLowerCase();
+                tempDNR.notRepeat = true;
+                customState.customJqxState.doNotRepeat.push(tempDNR);
+            }
+            if (el.SubTotalFlag == 'Y') {
+                var tempAggr = {};
+                var tempaggregateBy = {
+                    avgCompareColumn: "",
+                    func: "sum",
+                    label: "",
+                    onGrp: true,
+                    onGrpFooterPos: true,
+                    onTbl: true,
+                    onTblFooterPos: true,
+                    quartile: "",
+                    sortDisabled: false,
+                    sorting: "none"
+                };
+                tempAggr.elName = el.SqlColumnName.toLowerCase();
+                tempAggr.mode = 'default';
+                if (el.SortOrder > 0) {
+                    tempAggr.sorting = 'asc';
+                } else {
+                    tempAggr.sorting = null;
+                }
+                tempAggr.aggregateBy = [];
+                tempAggr.aggregateBy.push(tempaggregateBy);
+                customState.customJqxState.aggregation.push(tempAggr);
+            }
+            if (el.SortOrder || el.ControlBreakLevel > 0) {
+                $.trim(el.SortOrder);
+                var tempGroup = {} //{id: "runtimediv0", title: "optiontype", position: 0, sorting: "asc", chkremoveoradd: "Add"}
+                tempGroup.title = el.SqlColumnName.toLowerCase();
+                tempGroup.chkremoveoradd = 'Add';
+                tempGroup.isshowcolumn = false;
+                if (el.ControlBreakLevel > 0) {
+                    tempGroup.isgroup = true;
+                    if (el.ShowOnReport === true)
+                        _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj);                    
+                }
+                else {
+                    tempGroup.isgroup = false;
+                }
+                tempGroup.displayname = el.ColumnHeading;
+                if (el.SortOrder !== null && el.SortOrder !== "0") {
+                    tempGroup.id = 'runtimediv' + el.SortOrder.trim();
+                    tempGroup.position = el.SortOrder.trim();
+                    tempGroup.sorting = 'asc';
+                    customState.customJqxState.sortinggrouping.push(tempGroup);
+                    var sortedArr = [];
+                    sortedArr = sortByKeyAsc(customState.customJqxState.sortinggrouping, "position");
+                    customState.customJqxState.sortinggrouping = sortedArr;
+                    //console.log(_hidecolumnobj);
+                    customState.customJqxState.hiddencolumn = _hidecolumnobj;
+                }
+
+            }
+            if (el.ShowOnReport === false) {
+                el.ShowOnReport = true;
+                _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj, true);
+            }
         });
+        CustomJQX.setreportColumns(CustomJQX.getallreportColumns());
         return customState;
     }
     var deleteColumnFunc = function (ctrls) {

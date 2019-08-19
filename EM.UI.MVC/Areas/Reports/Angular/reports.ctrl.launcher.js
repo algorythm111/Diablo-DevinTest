@@ -512,9 +512,9 @@
                         //if (!me.hideInteractive && me.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
                         //    action.hide = true;                        
                     } else if (action.displayName === "DELETE REPORT") {
-
-                        action.hide = !newVal.isCustomBirt;
-                        action.disabled = !newVal.isCustomBirt; //Need more rules
+                        var isDeleted = me.reportService.reportCode.slice(0, 4) == "USER"
+                        action.hide = !isDeleted;
+                        action.disabled = !isDeleted;
 
                     } else {
                         // action.displayName === "RUN HANDS-FREE"

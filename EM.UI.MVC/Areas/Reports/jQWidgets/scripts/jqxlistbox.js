@@ -945,6 +945,10 @@ License: https://jqwidgets.com/license/
                     }
 
                     var spanElement = $(itemElement[0].firstChild); // itemElement.find('#spanElement');
+                    if (me.source._source.localdata[indx].isStyling == 'true' || me.source._source.localdata[indx].isStyling == true) {
+                        spanElement.css("font-style", "italic");
+                        spanElement.css("font-weight", 100);
+                    }
                     if (this.checkboxes) {
                         spanElement = $(itemElement[0].lastChild);
                     }
