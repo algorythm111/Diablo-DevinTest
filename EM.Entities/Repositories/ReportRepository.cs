@@ -2631,7 +2631,7 @@ namespace EM.Entities.Repositories
                 Frequency = x.EMS_REPORT_FREQUENCY.Where(y => y.COMPANYID == companyId),
                 IsCustomBirt = x.ISCUSTOMBIRT,
                 IsBirtReport = x.ISBIRTREPORT,
-                IsInteractive = x.INTERACTIVEDATA != null
+                IsInteractive = x.INTERACTIVEDATA != null 
             });
 
             var reports = new List<Report>();
@@ -3447,13 +3447,17 @@ namespace EM.Entities.Repositories
             };
             result.Report.DeployContext = DeploymentContext.EASI;
 
-            var filteReportType = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportType");
+            var filterReportType = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportType");
 
-            result.Report.IsHtml = filteReportType.ReportFilterItems.Any(t => t.Id == "html"); 
-            result.Report.IsCsv = filteReportType.ReportFilterItems.Any(t => t.Id == "csv");
-            result.Report.IsXlsx = filteReportType.ReportFilterItems.Any(t => t.Id == "xlsx");
-            result.Report.IsTsv = filteReportType.ReportFilterItems.Any(t => t.Id == "txt");
-            result.Report.IsPdf = filteReportType.ReportFilterItems.Any(t => t.Id == "pdf");
+            if (filterReportType != null)
+            {
+                result.Report.IsHtml = filterReportType.ReportFilterItems.Any(t => t.Id == "html");
+                result.Report.IsCsv = filterReportType.ReportFilterItems.Any(t => t.Id == "csv");
+                result.Report.IsXlsx = filterReportType.ReportFilterItems.Any(t => t.Id == "xlsx");
+                result.Report.IsTsv = filterReportType.ReportFilterItems.Any(t => t.Id == "txt");
+                result.Report.IsPdf = filterReportType.ReportFilterItems.Any(t => t.Id == "pdf");
+            }
+
             result.Report.ProcessingOrder = 1;
 
             result.Report.PdfFileName = $"{result.Report.ReportCode}.pdf";
