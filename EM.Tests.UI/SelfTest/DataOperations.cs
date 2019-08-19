@@ -155,14 +155,29 @@ namespace EM.Tests.UI.SelfTest
             ChangePasswordAndEnable(SecurityAdmin.Name, SecurityAdmin.Password);
         }
 
-        [TestCase(111)]
-        [TestCase(561)]
-        [TestCase(562)]
-        [TestCase(563)]
-        public void AddCompanyRoleUser(int roleId)
+        [TestCase("ATEST14", LoginRole.SecurityAdmin)]
+        [TestCase("SREADONLY", LoginRole.StockOptionAdmin)]
+        [TestCase("READONLY", LoginRole.AccountingAnonymous)]
+        [TestCase("READONLY", LoginRole.AccountingSetup)]
+        [TestCase("READONLY", LoginRole.BatchReportingOnly)]
+        [TestCase("READONLY", LoginRole.Broker)]
+        [TestCase("READONLY", LoginRole.CustomerServiceRep)]
+        [TestCase("READONLY", LoginRole.ESPPPlanAdmin)]
+        [TestCase("READONLY", LoginRole.HrAdmin)]
+        [TestCase("READONLY", LoginRole.HrWithExercises)]
+        [TestCase("READONLY", LoginRole.ImplementationAdmin)]
+        [TestCase("READONLY", LoginRole.Modeling)]
+        [TestCase("READONLY", LoginRole.ReportsOnly)]
+        [TestCase("READONLY", LoginRole.Section16Admin)]
+        [TestCase("READONLY", LoginRole.SoaPptRo)]
+        [TestCase("READONLY", LoginRole.SoaTransactionsRo)]
+        [TestCase("READONLY", LoginRole.StockOptionAdmin)]
+        public void AddCompanyRoleUser(string loginId, LoginRole loginRole)
         {
+            int roleId = (int)loginRole;
+
             var userId = Db.Database.BS__EMS_USERS.Single(
-                x => x.LOGINID == EnvironmentManager.Instance.MultipleRolesRW.Name.ToUpper()
+                x => x.LOGINID.ToUpper() == loginId.ToUpper()
             ).USERID;
 
             if (!Db.Database.BS__EMS_COMPANY_ROLES.Any(cr => cr.COMPANYID == CompanyId && cr.ROLEID == roleId))

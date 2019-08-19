@@ -24,16 +24,16 @@ namespace EM.Tests.UI.Espp
         public void RoleEsppReportsOnlyVisibleNavBarItems_TC41758()
         {
             DashboardPage.Load();
-            Assert.True(NavBar.DashboardDisplayed);
-            Assert.False(NavBar.AdministrationDisplayed);
-            Assert.True(NavBar.ReportsDisplayed);
-            Assert.False(NavBar.SettingsDisplayed);
-            Assert.True(NavBar.HelpMenuDisplayed);
+            Assert.True(NavBar.DashboardDisplayed, "DashboardDisplayed");
+            Assert.False(NavBar.AdministrationDisplayed, "AdministrationDisplayed");
+            Assert.True(NavBar.ReportsDisplayed, "ReportsDisplayed");
+            Assert.True(NavBar.SettingsDisplayed, "SettingsDisplayed"); // Accessible to this role since 19.3 (WI 44941)
+            Assert.True(NavBar.HelpMenuDisplayed, "HelpMenuDisplayed");
 
             NavBar.ExpandReports();
-            Assert.True(NavBar.RunReportsDisplayed);
-            Assert.True(NavBar.BatchReportingDisplayed);
-            Assert.False(NavBar.ReportsBuilderDisplayed);
+            Assert.True(NavBar.RunReportsDisplayed, "RunReportsDisplayed");
+            Assert.True(NavBar.BatchReportingDisplayed, "BatchReportingDisplayed");
+            Assert.False(NavBar.ReportsBuilderDisplayed, "ReportsBuilderDisplayed");
         }
     }
 }
