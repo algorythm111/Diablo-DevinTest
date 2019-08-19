@@ -36,14 +36,14 @@ namespace EM.Tests.UI.Espp
             Assert.True(NavBar.BatchReportingDisplayed, "BatchReportingDisplayed");
 
             NavBar.ExpandSettings();
-            Assert.False(NavBar.CompanyDisplayed, "CompanyDisplayed");
+            Assert.True(NavBar.CompanyDisplayed, "CompanyDisplayed"); // Accessible to this role since 19.3 (WI 44941)
             Assert.False(NavBar.SecuritiesDisplayed, "SecuritiesDisplayed");
             Assert.False(NavBar.PlansDisplayed, "PlansDisplayed");
             Assert.True(NavBar.AccountingDisplayed, "AccountingDisplayed");
             Assert.False(NavBar.UtilitiesDisplayed, "UtilitiesDisplayed");
             Assert.True(NavBar.EsppPlansDisplayed, "EsppPlansDisplayed");
-            Assert.True(NavBar.EsppForfeiturePercentageDisplayed, "EsppForfeiturePercentageDisplayed");
-            Assert.True(NavBar.EsppVolatilityRateDisplayed, "EsppVolatilityRateDisplayed");
+            //Assert.True(NavBar.EsppForfeiturePercentageDisplayed, "EsppForfeiturePercentageDisplayed");
+            //Assert.True(NavBar.EsppVolatilityRateDisplayed, "EsppVolatilityRateDisplayed");
 
             NavBar.ExpandHelp();
             Assert.True(NavBar.HelpDisplayed, "HelpDisplayed");

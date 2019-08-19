@@ -992,7 +992,7 @@ namespace EM.Tests.UI.Admin.Grants
         [TestCase(AwardType.PSUB)]
         [TestCase(AwardType.PSUM)]
         [TestCase(AwardType.PNQ)]
-        public void DontAllowToDeleteCancellationDueToPerformance(AwardType awardType)
+        public void DontAllowToDeleteCancellationDueToPerformance_TC45323(AwardType awardType)
         {
             int numSharesGranted = 250;
             DateTime awardDate = DateTime.Today.AddMonths(-2);
