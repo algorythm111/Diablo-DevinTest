@@ -3,6 +3,8 @@
     window.angular.module("admin.transactions").factory("divConstants", fn);
     function fn() {
         return {
+            enableCashAccruedFeatureName: 'ENABLE_CASH_ACCRUED',
+            enableCashAccruedFeatureValue: 'OFF',
             type: {
                 dividend: 'Dividend',
                 dividendEquivalent: 'DividendEquivalent'
@@ -10,7 +12,8 @@
             paymentMethod: {
                 stock: 'Stock',
                 cashAccrued: 'Cash Accrued',
-                cashPayout: 'Cash Payout'
+                cashPayout: 'Cash Payout',
+                cash: 'Cash'
             },
             frequencies: [
                 { id: "0", value: "", sortOrder: 1 },

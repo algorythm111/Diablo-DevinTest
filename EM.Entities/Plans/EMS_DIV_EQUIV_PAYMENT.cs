@@ -44,7 +44,7 @@ namespace EM.Entities.Plans
         public string DIVEQUIVALENTIDENTIFIER { get; set; }
 
         public decimal? INTERESTRATE { get; set; }
-        public int? COMPOUNDINGFREQUENCY { get; set; }
+        public int? FREQUENCY { get; set; }
         public int? ACCRUALDAYS { get; set; }
 
         public virtual BS__EMS_STOCK_OPTION_PLAN BS__EMS_STOCK_OPTION_PLAN { get; set; }

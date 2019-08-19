@@ -62,6 +62,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         public static DividendEquivalentType MapDividendEquivalentType(string dividendEquivalentType)
         {
             if (dividendEquivalentType == "") return DividendEquivalentType.NA;
+            if (dividendEquivalentType == "Cash") return DividendEquivalentType.Cash;
             return dividendEquivalentType.GetValueFromDescription<DividendEquivalentType>();
         }
 

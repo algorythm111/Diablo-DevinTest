@@ -98,12 +98,14 @@
         var securitiesOptionPromise = dividendsService.getSecurityList();
         var plansOptionPromise = dividendsService.getPlanList();
         var awardLabelsPromise = dividendsService.getAwardLabels();
-        $q.all([securitiesOptionPromise, plansOptionPromise, awardLabelsPromise])
+        var schemaPropertyValueByNamePromise = dividendsService.getSchemaPropertyValueByName(vm.constants.enableCashAccruedFeatureName, vm.constants.enableCashAccruedFeatureValue);
+        $q.all([securitiesOptionPromise, plansOptionPromise, awardLabelsPromise, schemaPropertyValueByNamePromise])
             .then(function(results) {
                     vm.securities = results[0];
                     vm.plans = results[1];
                     vm.awardLabels = results[2].data.lookupValues;
                     vm.loading = false;
+                    vm.isCashDeuFeatureEnabled = results[3].value === 'ON';
                 },
                 function() {
                     vm.loading = false;
@@ -166,7 +168,7 @@
                     vm.disable.calculateCashDivEquivOnVestedOnly = true;
                     vm.disable.calculateBothUnvestedAndVested = true;
 
-                } else if (vm.dividend.paymentMethod === vm.constants.paymentMethod.cashPayout) {
+                } else if ([vm.constants.paymentMethod.cashPayout, vm.constants.paymentMethod.cash].indexOf(vm.dividend.paymentMethod) > -1) {
 
                     vm.disable.calculateCashDivEquivOnVestedOnly = false;
                     vm.disable.calculateBothUnvestedAndVested = false;
@@ -177,11 +179,11 @@
                 vm.visibility.stockPaymentAmountPerUnit = true;
             }
 
-            if (vm.dividend.paymentMethod === vm.constants.paymentMethod.cashPayout) {
+            if ([vm.constants.paymentMethod.cashPayout, vm.constants.paymentMethod.cash].indexOf(vm.dividend.paymentMethod) > -1) {
                 vm.visibility.cashAmountPerUnit = true;
             }
 
-            if (vm.dividend.paymentMethod === vm.constants.paymentMethod.cashAccrued) {
+            if (vm.dividend.paymentMethod === vm.constants.paymentMethod.cashAccrued && vm.isCashDeuFeatureEnabled) {
                 vm.visibility.cashAmountPerUnit = true;
                 vm.visibility.interestRate = true;
                 vm.visibility.frequency = true;

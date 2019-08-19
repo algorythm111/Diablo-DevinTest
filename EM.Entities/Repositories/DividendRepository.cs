@@ -929,7 +929,7 @@ namespace EM.Entities.Repositories
                             {
                                 entity.CASHPAYMENTRATE = dividend.PaymentAmountPerUnit;
                                 entity.INTERESTRATE = dividend.InterestRate;
-                                entity.COMPOUNDINGFREQUENCY = dividend.Frequency;
+                                entity.FREQUENCY = dividend.Frequency;
                                 entity.ACCRUALDAYS = dividend.AccrualDays;
                             }
                             else if (dividend.PaymentMethod == DividendEquivalentType.Stock)
