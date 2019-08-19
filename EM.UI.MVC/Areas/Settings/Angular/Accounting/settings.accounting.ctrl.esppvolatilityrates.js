@@ -3,15 +3,21 @@
 
     angular.module('settings.accounting').controller('settingsAcctEsppVolatilityRatesController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "accountingGatewaySvc", "$q", "$uibModal", "$scope", "validationService", "$confirm", "deleteService", "$localStorage", "$timeout", "uiGridConstants"];
+    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "accountingGatewaySvc", "$q", "$uibModal", "$scope", "validationService", "$confirm", "deleteService", "$localStorage", "$timeout", "uiGridConstants", "roleEnum"];
 
-    function controllerFn(accountingSvc, uiAlertsService, accountingGatewaySvc, $q, $uibModal, $scope, validationService, $confirm, deleteService, $localStorage, $timeout, uiGridConstants) {
+    function controllerFn(accountingSvc, uiAlertsService, accountingGatewaySvc, $q, $uibModal, $scope, validationService, $confirm, deleteService, $localStorage, $timeout, uiGridConstants, roleEnum) {
 
         $scope.forms = {};
 
         var vm = this;
         vm.isInitialized = false;
+        vm.isEsppRole = false;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        if ((userProfile.roleId === roleEnum.ESPP_Plan_Admin) ||
+            (userProfile.roleId === roleEnum.ESPP_Plan_Admin_AS) ||
+            (userProfile.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS)) {
+            vm.isEsppRole = true;
+        }
         vm.massageOptionsData = function (typeOfOption, str) {
             var optionValues = [];
             typeOfOption.forEach(function (option) {
@@ -166,7 +172,7 @@
         };
 
         vm.reloadData = function () {
-            var reloadDataPromise = accountingSvc.getEsppVolatilityRatesPromise();
+            var reloadDataPromise = accountingSvc.getEsppVolatilityRateListPromise();
             reloadDataPromise.then(function (data) {
                 vm.isInitialized = true;
                 vm.gridOptions.data = data;
@@ -177,7 +183,8 @@
 
         }
         // Get data
-        var dataPromise = accountingSvc.getEsppVolatilityRatesPromise();
+        if (vm.isEsppRole ){
+        var dataPromise = accountingSvc.getEsppVolatilityRateListPromise();
         dataPromise.then(function (data) {
             vm.isInitialized = true;
             vm.gridOptions.data = data;
@@ -189,6 +196,7 @@
         dataPromise.finally(function () {
             vm.isInitialized = true;
         });
+        }
 
         function loadDefaults() {
             vm.loadSecurityList();
@@ -205,7 +213,9 @@
             vm.isInitialized = false;
         };
 
-        loadDefaults();
+        if (vm.isEsppRole) {
+            loadDefaults();
+        }
         // Delete
         vm.deleteSelected = function () {
             deleteService.confirmAndDelete(

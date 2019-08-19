@@ -372,8 +372,8 @@
         }
 
         // Volatility Rates
-        me.getEsppVolatilityRatesPromise = function() {
-            var getVolatilityRatesPromise = accountingGatewaySvc.getEsppVolatilityRatesPromise();
+        me.getVolatilityRatesPromise = function () {
+            var getVolatilityRatesPromise = accountingGatewaySvc.getVolatilityRatesListPromise();
             return getVolatilityRatesPromise;
         }
 
@@ -409,7 +409,7 @@
             return accountingGatewaySvc.getEsppPurchasePeriodsPromise(offeringPeriodId);
         }
 
-        me.getEsppVolatilityRateList = function () {
+        me.getEsppVolatilityRateListPromise = function () {
             return accountingGatewaySvc.getEsppVolatilityRateListPromise();
         }
 

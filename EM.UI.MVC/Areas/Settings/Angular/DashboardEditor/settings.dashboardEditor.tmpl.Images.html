@@ -18,10 +18,10 @@
             <img width="400" ng-src="{{elControl.dataString}}" alt="{{elControl.imgName}}" />
         </script>
         <!--<div ng-hide="true" class="row">-->
-        <div class="col-sm-4">
-            <label for="announcementLogoCertent">DASHBOARD WIDGET IMAGE</label>
+        <div class="col-sm-6">
+            <label for="announcementLogoCertent">DASHBOARD WIDGET IMAGE (Note: Image will be scaled to about 115x115px)</label>
             <file-upload id="announcementLogoCertent" loaded-file="ctrl.imgSelected" accepted-types="ctrl.allowedTypes"></file-upload>
-            <button class="btn btn-primary" id="deleteBtn" ng-click="ctrl.deleteImg()">Delete logo</button>
+            <button class="btn btn-primary" id="deleteBtn" ng-click="ctrl.deleteImg()">Delete File</button>
         </div>
         <!--<div class="col-sm-4">
             <label for="announcementLogoCertentImg">IMAGE PREVIEW</label>

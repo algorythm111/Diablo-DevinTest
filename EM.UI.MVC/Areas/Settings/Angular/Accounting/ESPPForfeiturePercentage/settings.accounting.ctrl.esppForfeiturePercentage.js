@@ -120,7 +120,7 @@
 
         me.reloadData = function () {
             var dataPromise = settingsEsppForfeiturePercentageService.getEsppForfeiturePercentageList();
-            dataPromise.then(function (data) {
+            dataPromise.then(function (data) {              
                 me.forfeiturePercentageGridOptions.data = formatDataToShow(data);
             });
         };
@@ -130,6 +130,11 @@
                 item.asOfDate = new Date(item.asOfDate);
                 if (!item.experienceGroup || item.experienceGroup === null) {
                     item.experienceGroup = '--ALL--';
+                }
+                if (item.allPpMonths == 'Y') {
+                    item.ppmonths = 'ALL';
+                } else {
+                    item.ppmonths = item.ppmonths;
                 }
             });
             return data;

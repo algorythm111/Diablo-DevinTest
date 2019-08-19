@@ -393,7 +393,7 @@
 
             vm.showCustomColumns = function () {
                 var modalInstance = $uibModal.open({
-                    templateUrl: 'customcolumns.template.html',
+                    templateUrl: '/em/Scripts/Angular/modules/uicomponents/customcolumns.template.html',
                     controller: 'customColumnController',
                     controllerAs: 'ctrl',
                     size: 'lg',
@@ -1538,7 +1538,7 @@
             controller: ['$scope', '$element', controller],
             controllerAs: 'vm',
             bindToController: true,
-            templateUrl: 'listpage.template.html'
+            templateUrl: '/em/Scripts/Angular/modules/uicomponents/listpage.template.html'
         }
     }
 
