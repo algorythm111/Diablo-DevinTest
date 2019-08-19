@@ -1649,6 +1649,19 @@ namespace EM.Tests.Core.WebApi
             return result;
         }
 
+        public List<ESPPVolatilityRate> GetEsppVolatilityRates()
+        {
+            string path = $"/EM/api/espp/volatilityrate";
+            var dto = MakeRawApiCall<MetaData<List<ESPPVolatilityRateDTO>>>(HttpMethod.Get, path);
+
+            // Mapping from ESPPPlanDTO to ESPPPlan fails on objects returned by this call because of missing
+            // EsppPurchasePriceBasis values. The workaround is to remove the ESPPPlanDTO references before mapping.
+            foreach (var volatilityRate in dto.Data)
+                volatilityRate.EsppPlan = null; 
+
+            return Mapper.Map<List<ESPPVolatilityRate>>(dto.Data);
+        }
+
         public SaveResult CreateEsppVolatilityRate(ESPPVolatilityRate model)
         {
             string path = $"/em/api/espp/volatilityrate";
