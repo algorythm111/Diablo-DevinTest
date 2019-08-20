@@ -38,10 +38,14 @@ namespace EM.Tests.TdaPartnerIntegration.Api
             //Create an equity holder
             equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
+
 
             //Create a second equity holder
             equityHolderTwo = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
             equityHolderTwo.Id = TestTemporaryEntities.CreateEquityHolder(equityHolderTwo);
+            CreateAwardWithOutstandingShares(equityHolderTwo.Id);
+
 
             //Create a request two factor short token API body object
             equityHolderIdentifierForRequest = new EquityHolderIdentifier

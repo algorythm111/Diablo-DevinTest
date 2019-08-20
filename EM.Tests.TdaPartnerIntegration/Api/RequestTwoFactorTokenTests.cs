@@ -5,6 +5,7 @@ using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using PartnerApi.DTO;
 using System;
+using EM.BusinessLogic.Awards.Enums;
 using EquityHolder = EM.BusinessLogic.Equityholders.EquityHolder;
 
 namespace EM.Tests.TdaPartnerIntegration.Api
@@ -12,6 +13,11 @@ namespace EM.Tests.TdaPartnerIntegration.Api
     [Category(TestCategory.TdaOnly)]
     class RequestTwoFactorTokenTests : BaseTdaPartnerIntegrationApi
     {
+        //private int threeYearsVestingScheduleId = 121095;
+        ////Decided to use an existed "TDA Test Plan" for "QA-TDA BOOMI QA TEST" company
+        //private int planId = 73268;
+        //DateTime awardDate = DateTime.Today.AddDays(-10);
+
         private EquityHolder equityHolder;
         private EquityHolderIdentifier equityHolderIdentifier;
 
@@ -32,12 +38,14 @@ namespace EM.Tests.TdaPartnerIntegration.Api
             //Create an equity holder
             equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             //Create an API body request object
             equityHolderIdentifier = new EquityHolderIdentifier();
             equityHolderIdentifier.TickerSymbol = Db.FixTickerSymbolFromDatabase(TdaClientCompanyId);
             equityHolderIdentifier.DateOfBirth = equityHolder.DateOfBirth;
             equityHolderIdentifier.EquityHolderCode = equityHolder.EquityHolderCode;
+
         }
 
         [TearDown]
