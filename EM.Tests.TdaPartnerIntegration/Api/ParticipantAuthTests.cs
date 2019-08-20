@@ -52,10 +52,12 @@ namespace EM.Tests.TdaPartnerIntegration.Api
             //Create an equity holder
             equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             //Create a second equity holder
             equityHolderTwo = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
             equityHolderTwo.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolderTwo);
+            CreateAwardWithOutstandingShares(equityHolderTwo.Id);
 
             //Request a new long token and get its value from the database
             var longTokenValue = Db.RequestAndGetLongTokenValueFromDatabase("Indeterminate", equityHolder.EquityHolderCode,

@@ -71,6 +71,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetDigits(9);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifier.TickerSymbol = Db.FixTickerSymbolFromDatabase(TdaClientCompanyId);
             equityHolderIdentifier.DateOfBirth = equityHolder.DateOfBirth;
@@ -93,6 +94,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetDigits(9);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifier.TickerSymbol = Db.FixTickerSymbolFromDatabase(TdaClientCompanyId);
             equityHolderIdentifier.DateOfBirth = equityHolder.DateOfBirth;
@@ -118,6 +120,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetAlphanumericString(5).ToUpper();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifier.TickerSymbol = Db.FixTickerSymbolFromDatabase(TdaClientCompanyId);
             equityHolderIdentifier.DateOfBirth = equityHolder.DateOfBirth;
@@ -153,6 +156,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetAlphanumericString(5).ToLower();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifier.TickerSymbol = Db.FixTickerSymbolFromDatabase(TdaClientCompanyId);
             equityHolderIdentifier.DateOfBirth = equityHolder.DateOfBirth;
@@ -186,6 +190,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetAlphanumericString(4).ToLower() + " " + StaticRandom.GetAlphanumericString(3).ToUpper();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifier.TickerSymbol = Db.FixTickerSymbolFromDatabase(TdaClientCompanyId);
             equityHolderIdentifier.DateOfBirth = equityHolder.DateOfBirth;
@@ -214,6 +219,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetAlphanumericString(3).ToLower() + "-" + StaticRandom.GetAlphanumericString(4).ToUpper();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifier.TickerSymbol = Db.FixTickerSymbolFromDatabase(TdaClientCompanyId);
             equityHolderIdentifier.DateOfBirth = equityHolder.DateOfBirth;
@@ -238,6 +244,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetDigits(9);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifierForRequest.DateOfBirth = equityHolder.DateOfBirth;
             equityHolderIdentifierForRequest.EquityHolderCode = equityHolder.EquityHolderCode;
@@ -266,6 +273,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetDigits(9);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifierForRequest.DateOfBirth = equityHolder.DateOfBirth;
             equityHolderIdentifierForRequest.EquityHolderCode = equityHolder.EquityHolderCode;
@@ -297,6 +305,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetAlphanumericString(5).ToUpper();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifierForRequest.DateOfBirth = equityHolder.DateOfBirth;
             equityHolderIdentifierForRequest.EquityHolderCode = equityHolder.EquityHolderCode;
@@ -346,6 +355,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetAlphanumericString(5).ToLower();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifierForRequest.DateOfBirth = equityHolder.DateOfBirth;
             equityHolderIdentifierForRequest.EquityHolderCode = equityHolder.EquityHolderCode;
@@ -393,6 +403,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetAlphanumericString(4).ToLower() + " " + StaticRandom.GetAlphanumericString(3).ToUpper();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifierForRequest.DateOfBirth = equityHolder.DateOfBirth;
             equityHolderIdentifierForRequest.EquityHolderCode = equityHolder.EquityHolderCode;
@@ -431,6 +442,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetAlphanumericString(3).ToLower() + "-" + StaticRandom.GetAlphanumericString(4).ToUpper();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifierForRequest.DateOfBirth = equityHolder.DateOfBirth;
             equityHolderIdentifierForRequest.EquityHolderCode = equityHolder.EquityHolderCode;
@@ -460,6 +472,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetDigits(9);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifierForRequest.DateOfBirth = equityHolder.DateOfBirth;
             equityHolderIdentifierForRequest.EquityHolderCode = equityHolder.EquityHolderCode;
@@ -488,6 +501,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetDigits(9);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifierForRequest.DateOfBirth = equityHolder.DateOfBirth;
             equityHolderIdentifierForRequest.EquityHolderCode = equityHolder.EquityHolderCode;
@@ -518,6 +532,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetAlphanumericString(5).ToUpper();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifierForRequest.DateOfBirth = equityHolder.DateOfBirth;
             equityHolderIdentifierForRequest.EquityHolderCode = equityHolder.EquityHolderCode;
@@ -567,6 +582,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetAlphanumericString(5).ToLower();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifierForRequest.DateOfBirth = equityHolder.DateOfBirth;
             equityHolderIdentifierForRequest.EquityHolderCode = equityHolder.EquityHolderCode;
@@ -612,6 +628,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetAlphanumericString(4).ToLower() + " " + StaticRandom.GetAlphanumericString(3).ToUpper();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifierForRequest.DateOfBirth = equityHolder.DateOfBirth;
             equityHolderIdentifierForRequest.EquityHolderCode = equityHolder.EquityHolderCode;
@@ -648,6 +665,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolder.ResidentialAddress.PostalCode = StaticRandom.GetAlphanumericString(3).ToLower() + "-" + StaticRandom.GetAlphanumericString(4).ToUpper();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            CreateAwardWithOutstandingShares(equityHolder.Id);
 
             equityHolderIdentifierForRequest.DateOfBirth = equityHolder.DateOfBirth;
             equityHolderIdentifierForRequest.EquityHolderCode = equityHolder.EquityHolderCode;
