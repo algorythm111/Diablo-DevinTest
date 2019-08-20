@@ -16,11 +16,10 @@
                 cash: 'Cash'
             },
             frequencies: [
-                { id: "0", value: "", sortOrder: 1 },
-                { id: "1", value: "Annually", sortOrder: 2 },
-                { id: "12", value: "Monthly", sortOrder: 3 },
-                { id: "4", value: "Quarterly", sortOrder: 4 },
-                { id: "2", value: "Semi-Annually", sortOrder: 5 }
+                { id: "1", value: "Annually", sortOrder: 1 },
+                { id: "12", value: "Monthly", sortOrder: 2 },
+                { id: "4", value: "Quarterly", sortOrder: 3 },
+                { id: "2", value: "Semi-Annually", sortOrder: 4 }
             ],
             accrualDays: [360, 365]
         };
