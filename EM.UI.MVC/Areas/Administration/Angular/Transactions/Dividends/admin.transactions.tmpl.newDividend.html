@@ -24,7 +24,7 @@
 
         <div class="card top-buffer">
             <div class="card-heading">
-                Dividend/DEU Dates
+                Dividend/DEU Dates<span class="transaction-div-de-cash-accrual-distribution-information" ng-if="ctrl.dividend.paymentMethod === ctrl.constants.paymentMethod.cashAccrued && ctrl.visibility.deuRelated && ctrl.isCashDeuFeatureEnabled"> - (For cash accrual if the distribution method is set to entire in plan settings it will be considered remaining when distributing the cash accrued.)</span>
             </div>
             <div class="card-body">
                 <div class="row">
@@ -58,7 +58,6 @@
                                        required="required" element-modifier="inputValModifier"/>
                                 <label for="DividendEquivalent">DEU</label>
                             </div>
-
                             <div class="radio radio-primary">
                                 <input type="radio" id="Dividend" name="dividendOrDividendEquivalent" value="Dividend"
                                        ng-model="ctrl.dividend.dividendOrDividendEquivalent"
@@ -84,7 +83,6 @@
                                        ng-change="ctrl.updateVisibility()" required="required" element-modifier="inputValModifier"/>
                                 <label for="appliesToSecurity">A Security</label>
                             </div>
-
                             <div class="radio radio-primary">
                                 <input type="radio" id="appliesToGrant" name="appliesToGrant" value="Grant" ng-model="ctrl.dividend.appliesTo"
                                        ng-change="ctrl.updateVisibility()" required="required" element-modifier="inputValModifier"/>
@@ -100,7 +98,6 @@
                                     ng-options="security.id as security.displaySecurityName for security in ctrl.securities"
                                     required="required" element-modifier="inputValModifier"></select>
                         </div>
-
                     </div>
                     <div class="col-sm-3" ng-if="ctrl.visibility.divPlan">
                         <div class="form-group">
@@ -113,7 +110,6 @@
                             </select>
                         </div>
                     </div>
-
                     <div class="col-sm-3" ng-if="ctrl.visibility.divGrantType">
                         <div class="form-group">
                             <label class="form-label" for="grant">SELECT GRANT TYPE</label>
@@ -124,7 +120,6 @@
                             </select>
                         </div>
                     </div>
-
                 </div>
                 <div class="row" ng-if="ctrl.visibility.dividendRelated">
                     <div class="col-sm-3">
@@ -194,7 +189,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="row" ng-if="ctrl.visibility.dividendRelated">
                     <div class="col-sm-3" ng-if="ctrl.visibility.calculationPrice">
                         <div class="form-group">
@@ -223,12 +217,10 @@
                                     <i ng-class="!ctrl.loadingPrice ?  'fa fa-download' : 'fa fa-circle-o-notch fa-spin fa-lg fa-fw'"
                                        ng-click="ctrl.getFmvForExerciseDate()"></i>
                                 </span>
-
                             </div>
                         </div>
                     </div>
                 </div>
-
                 <div class="row" ng-if="ctrl.visibility.deuRelated">
                     <div class="col-sm-3">
                         <div class="form-group">
@@ -253,7 +245,6 @@
                                 <option selected="selected" value="ALL">ALL</option>
                             </select>
                         </div>
-
                     </div>
                 </div>
                 <div class="row" ng-if="ctrl.visibility.deuRelated">
@@ -282,7 +273,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="row" ng-if="ctrl.visibility.deuRelated">
                     <div class="form-group col-sm-3">
                         <div class="checkbox checkbox-primary">
@@ -297,7 +287,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="row" ng-if="ctrl.visibility.deuRelated">
                     <div class="col-sm-3">
                         <div class="form-group">
@@ -365,15 +354,13 @@
                         <div class="form-group">
                             <label class="form-label" for="deuFmvForExerciseDate">FMV FOR EXERCISE DATE</label>
                             <div class="input-group">
-                                <input type="text" class="form-control input-sm" id="deuFmvForExerciseDate" ng-model="ctrl.dividend.fmvForRecordDate" 
+                                <input type="text" class="form-control input-sm" id="deuFmvForExerciseDate" ng-model="ctrl.dividend.fmvForRecordDate"
                                        required="required" element-modifier="inputValModifier" format-numbers/>
                                 <span class="input-group-addon grants-input-btn">
                                         <i ng-class="!ctrl.loadingPrice ?  'fa fa-download' : 'fa fa-circle-o-notch fa-spin fa-lg fa-fw'"
                                            ng-click="ctrl.getFmvForExerciseDate()"></i>
                                 </span>
-
                             </div>
-
                         </div>
                     </div>
                 </div>

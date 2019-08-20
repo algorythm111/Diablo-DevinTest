@@ -53,3 +53,11 @@
 
     .md-text-center { text-align: center; }
 }
+
+.transaction-div-de-cash-accrual-distribution-information {
+    font-size: 12px;
+    color: #FF0000;
+    font-weight: 400;
+    font-family: "Open Sans";
+    text-align: center;
+}
