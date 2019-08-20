@@ -192,5 +192,31 @@ namespace EM.Tests.UI.Settings.Utilities
             Assert.That(row2[UserAccountsList.Column.EquityHolderCode], Is.EqualTo(equityHolder.EquityHolderCode));
             Assert.That(row2[UserAccountsList.Column.Password], Does.Match(@"^\*+$"));
         }
+
+        [Priority(2)]
+        [Test]
+        public void ResetAndChangePassword_TC44917()
+        {
+            var newPassword = "Password1234";
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            UserAccountsList.Reload();
+            UserAccountsList.Grid.FilterBy(UserAccountsList.Column.EquityHolderCode, equityHolder.EquityHolderCode);
+            UserAccountsList.Grid.SelectAll();
+            UserAccountsListActions.ResetPasswords();
+            UserAccountsList.Grid.SelectAll();
+            UserAccountsListActions.RevealPasswords();
+            var loginId = UserAccountsList.Grid.GetRow(0)[UserAccountsList.Column.LoginId];
+            var oldPassword = UserAccountsList.Grid.GetRow(0)[UserAccountsList.Column.Password];
+            Assert.That(UserAccountsList.Grid.GetRow(0)[UserAccountsList.Column.PasswordMustChange], Is.EqualTo("Yes"));
+
+            LoginPage.Load();
+            var box = LoginPage.LoginExpectingChangePassword(loginId, oldPassword);
+            var login = box.ChangePassword(loginId, oldPassword, newPassword);
+
+            login.LoginToPortal(loginId, newPassword);
+        }
     }
 }

@@ -85,6 +85,7 @@ namespace EM.Tests.Core.Factory
                 ConversionSecurityId = seedCapital.ConversionSecurityId,
                 PrincipalIssued = seedCapital.MaxAuthorizedPrincipal,
                 DateIssued = seedCapital.BoardApprovalDate,
+                BoardApprovalDate = seedCapital.BoardApprovalDate,
                 DiscountPercentage = seedCapital.DiscountPercentage,
                 ValuationCap = seedCapital.ValuationCap,
                 AdditionalConversionCost = seedCapital.AdditionalConversionCost,
