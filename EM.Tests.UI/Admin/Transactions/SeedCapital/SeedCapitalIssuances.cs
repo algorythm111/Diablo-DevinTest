@@ -127,6 +127,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var issueDate = DateTime.Today.AddMonths(-12);
+            var boardApprovalDate = DateTime.Today.AddMonths(-15);
             var principalIssued = 7;
             var conversionSecurity = TestData.SecurityName.OptionShares;
             var interestRate = 5.5m;
@@ -145,6 +146,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
 
             var issuanceDetail = new SeedCapitalTransactionDetail(Driver, issuance.Id, SecuredPage).Load();
             issuanceDetail.EnterDateIssued(issueDate);
+            issuanceDetail.EnterBoardApprovalDate(boardApprovalDate);
             issuanceDetail.EnterPrincipalIssued(principalIssued);
             issuanceDetail.SelectConversionSecurity(conversionSecurity);
             if (securityType == SecurityType.ConvertibleDebt)
@@ -183,6 +185,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             Assert.That(issuanceDetail.ParticipantId, Is.EqualTo(equityHolder.EquityHolderCode));
             Assert.That(issuanceDetail.PrincipalIssued, Is.EqualTo(principalIssued));
             Assert.That(issuanceDetail.DateIssued, Is.EqualTo(issueDate));
+            Assert.That(issuanceDetail.BoardApprovalDate, Is.EqualTo(boardApprovalDate));
             if (securityType == SecurityType.ConvertibleDebt)
             {
                 Assert.That(issuanceDetail.InterestStartDate, Is.EqualTo(interestStartDate));
