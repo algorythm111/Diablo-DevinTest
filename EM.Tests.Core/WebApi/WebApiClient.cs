@@ -1604,7 +1604,14 @@ namespace EM.Tests.Core.WebApi
         public List<ESPPForfeitureExpPercent> GetEsppForfeiturePercentageList()
         {
             string path = "/em/api/espp/forfeiturepercentage";
-            return MakeApiCall<List<ESPPForfeitureExpPercent>, List<ESPPForfeitureExpPercentDTO>>(HttpMethod.Get, path);
+            var dto = MakeRawApiCall<MetaData<List<ESPPForfeitureExpPercentDTO>>>(HttpMethod.Get, path);
+
+            // Mapping from CompanyDTO to Company fails on objects returned by this call because of missing
+            // FMVBasis values. The workaround is to remove the CompanyDTO references before mapping.
+            foreach (var volatilityRate in dto.Data)
+                volatilityRate.Company = null;
+
+            return Mapper.Map<List<ESPPForfeitureExpPercent>>(dto.Data);
         }
 
         public SaveResult CreateEsppForfeiturePercentage(ESPPForfeitureExpPercent model)
@@ -1657,7 +1664,7 @@ namespace EM.Tests.Core.WebApi
             // Mapping from ESPPPlanDTO to ESPPPlan fails on objects returned by this call because of missing
             // EsppPurchasePriceBasis values. The workaround is to remove the ESPPPlanDTO references before mapping.
             foreach (var volatilityRate in dto.Data)
-                volatilityRate.EsppPlan = null; 
+                volatilityRate.EsppPlan = null;
 
             return Mapper.Map<List<ESPPVolatilityRate>>(dto.Data);
         }
