@@ -4687,7 +4687,7 @@ var subModuleG = (function (jqxGrid, window) {
                 _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj, true);
             }
         });
-        CustomJQX.setreportColumns(CustomJQX.getallreportColumns());
+        //CustomJQX.setreportColumns(CustomJQX.getallreportColumns());
         return customState;
     }
     var deleteColumnFunc = function (ctrls) {
@@ -11790,9 +11790,9 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     // Fill the grid data
     var _generateGridData = function (data) {
 
-        _reportcolumns = getVisibleColumns(data.ColumnInformation).map(o => ({ displaytext: o.ColumnHeading.replace(/<br *\/?>/gi, ' '), text: o.ColumnHeading, datafield: o.SqlColumnName.toLowerCase(), type: getDataType(o.ColumnTypeCode), displaycolumn: "Y", iscomputed: o.IsComputedColumn }));
+        _reportcolumns = (data.ColumnInformation).map(o => ({ displaytext: o.ColumnHeading.replace(/<br *\/?>/gi, ' '), text: o.ColumnHeading, datafield: o.SqlColumnName.toLowerCase(), type: getDataType(o.ColumnTypeCode), displaycolumn: "Y", iscomputed: o.IsComputedColumn }));
         _reportallcolumns = data.ColumnInformation.map(o => ({ displaytext: o.ColumnHeading.replace(/<br *\/?>/gi, ' '), text: o.ColumnHeading, datafield: o.SqlColumnName.toLowerCase(), type: getDataType(o.ColumnTypeCode), displaycolumn: "Y", iscomputed: o.IsComputedColumn }));
-        _reportdata = data.ReportData;
+        _reportdata = data.StringData;
         var tempjsonreportdata = JSON.parse(_reportdata);
         $.each(tempjsonreportdata, function (k, v) {
             tempreportdata = v;
@@ -11800,7 +11800,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         _reportsource =
             {
                 datatype: "json",
-                datafields: getVisibleColumns(data.ColumnInformation).map(o => ({ name: o.SqlColumnName.toLowerCase(), type: getDataType(o.ColumnTypeCode) })),
+                datafields: (data.ColumnInformation).map(o => ({ name: o.SqlColumnName.toLowerCase(), type: getDataType(o.ColumnTypeCode) })),
                 id: 'ProductID',
                 localdata: _reportdata,
                 totalrecords: tempreportdata.length
@@ -11934,7 +11934,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 showstatusbar: false,
                 statusbarheight: 60,
                 //columns: data.ColumnInformation.map(o=>({ text: o.ColumnHeading, datafield: o.SqlColumnName.toLowerCase(), cellsrenderer: cellsrenderer, rendered: rendered, cellsformat: getCellformat(o.ColumnTypeCode), cellsalign: getAlignment(o), align: getAlignment(o), minWidth: 100 })),
-                columns: getVisibleColumns(data.ColumnInformation).map(o => ({ text: _getupdatecolumngeader(o.SqlColumnName.toLowerCase(), o.ColumnHeading), datafield: o.SqlColumnName.toLowerCase(), cellsrenderer: cellsrenderer, rendered: rendered, cellsformat: getCellformat(o.ColumnTypeCode), cellsalign: getAlignment(o), align: getAlignment(o), width: colWidth, menu: false })),
+                columns: (data.ColumnInformation).map(o => ({ text: _getupdatecolumngeader(o.SqlColumnName.toLowerCase(), o.ColumnHeading), datafield: o.SqlColumnName.toLowerCase(), cellsrenderer: cellsrenderer, rendered: rendered, cellsformat: getCellformat(o.ColumnTypeCode), cellsalign: getAlignment(o), align: getAlignment(o), width: colWidth, menu: false })),
                 ready: function () {
                     $('#jqxWidget').height(gridHeight);
                 }
@@ -11944,7 +11944,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             $("#grid").jqxGrid({ autorowheight: false, autoheight: false });
             $("#grid").jqxGrid({
                 source: dataAdapter,
-                columns: getVisibleColumns(data.ColumnInformation).map(o => ({ text: _getupdatecolumngeader(o.SqlColumnName.toLowerCase(), o.ColumnHeading), datafield: o.SqlColumnName.toLowerCase(), cellsrenderer: cellsrenderer, rendered: rendered, cellsformat: getCellformat(o.ColumnTypeCode), cellsalign: getAlignment(o), align: getAlignment(o), width: colWidth, menu: false })),
+                columns: (data.ColumnInformation).map(o => ({ text: _getupdatecolumngeader(o.SqlColumnName.toLowerCase(), o.ColumnHeading), datafield: o.SqlColumnName.toLowerCase(), cellsrenderer: cellsrenderer, rendered: rendered, cellsformat: getCellformat(o.ColumnTypeCode), cellsalign: getAlignment(o), align: getAlignment(o), width: colWidth, menu: false })),
             });
         }
 
