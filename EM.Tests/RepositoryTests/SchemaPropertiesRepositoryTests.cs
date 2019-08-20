@@ -16,5 +16,12 @@ namespace EM.Tests.RepositoryTests
             var properties = SchemaPropertiesRepository.GetSchemaProperties("abc");
             Assert.NotNull(properties);
         }
+
+        [Fact]
+        public void GetSchemaPropertyValueByName()
+        {
+            var value = SchemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_CASH_ACCRUED", "OFF");
+            Assert.Equal("OFF", value);
+        }
     }
 }

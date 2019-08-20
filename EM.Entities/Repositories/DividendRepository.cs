@@ -925,9 +925,12 @@ namespace EM.Entities.Repositories
                             entity.PAYMENTDATE = dividend.PaymentDate?.Date;
                             entity.DIVEQUIVALENTIDENTIFIER = dividend.Identifier;
                             entity.DEVESTINGMETHOD = vestingMethod;
-                            if (dividend.PaymentMethod == DividendEquivalentType.Cash)
+                            if (dividend.PaymentMethod == DividendEquivalentType.Cash || dividend.PaymentMethod == DividendEquivalentType.CashAccrued)
                             {
                                 entity.CASHPAYMENTRATE = dividend.PaymentAmountPerUnit;
+                                entity.INTERESTRATE = dividend.InterestRate;
+                                entity.FREQUENCY = dividend.Frequency;
+                                entity.ACCRUALDAYS = dividend.AccrualDays;
                             }
                             else if (dividend.PaymentMethod == DividendEquivalentType.Stock)
                             {
@@ -1107,7 +1110,7 @@ namespace EM.Entities.Repositories
             entity.RSAWARDID = transaction.AwardId.ToDecimal();
             entity.DIVEQUIVALENTSID = key.ToInt();
             entity.DIVEQUIVPAYMENTID = dividend.Id;
-            if (dividend.PaymentMethod == DividendEquivalentType.Cash)
+            if (dividend.PaymentMethod == DividendEquivalentType.Cash || dividend.PaymentMethod == DividendEquivalentType.CashAccrued)
             {
                 entity.NRSHARES = 0;
                 entity.DECANCELLED = "N/A";
@@ -1350,7 +1353,7 @@ namespace EM.Entities.Repositories
             {
                 cmd.BindByName = true;
                 cmd.Parameters.Add("PAYMENTDATE", OracleDbType.Date).Value = dividend.PaymentDate?.Date;
-                if (dividend.PaymentMethod == DividendEquivalentType.Cash)
+                if (dividend.PaymentMethod == DividendEquivalentType.Cash || dividend.PaymentMethod == DividendEquivalentType.CashAccrued)
                 {
                     cmd.Parameters.Add("FMV", OracleDbType.Decimal).Value = DBNull.Value;
                 }
@@ -1444,7 +1447,7 @@ namespace EM.Entities.Repositories
             cmd.Append(" :FMV as CALCPRICE, ");
             cmd.Append(" u.UNVESTEDUNITS as SHARESHELD, ");
             cmd.Append(" to_char(u.UNVESTEDUNITS * :PAYMENTRATE, '9,999,999,990.00') as TOTALPAYMENT, ");
-            cmd.Append(" decode(:DIVEQUIV, 'C', '', 'S', F_EMS_ROUND_VALUE(r.STOCKOPTIONPLANID, 7, (u.UNVESTEDUNITS * :PAYMENTRATE / :FMV) * (power(10, c.DEUPrecision)) ) / power(10, c.DEUPrecision) ) as SHARESPAID ");
+            cmd.Append(" decode(:DIVEQUIV, 'A', null, 'C', '', 'S', F_EMS_ROUND_VALUE(r.STOCKOPTIONPLANID, 7, (u.UNVESTEDUNITS * :PAYMENTRATE / :FMV) * (power(10, c.DEUPrecision)) ) / power(10, c.DEUPrecision) ) as SHARESPAID ");
             cmd.Append(" from ems_rs_award r, BS__EMS_STOCK_OPTION_PLAN pl, EMS_TEMP_RS_DIVEQ_UNVESTED u, BS__EMS_COMPANY c ");
             cmd.Append(" where r.rsawardid not in ");
             cmd.Append("    (select E.rsawardid from EMS_DIV_EQUIVALENTS E, EMS_DIV_EQUIV_PAYMENT P ");

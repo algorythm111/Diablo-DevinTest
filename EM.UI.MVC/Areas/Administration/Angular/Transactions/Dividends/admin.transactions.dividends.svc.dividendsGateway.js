@@ -122,5 +122,10 @@
             var apiResource = gatewaySvc.createResourceWithParams("/em/api/dividends/dividendequivalents/transactions", { page: pageNum, pageSize: pageSize });
             return apiResource.query().$promise;
         }
+
+        me.getSchemaPropertyValueByName = function(name, defaultValue) {
+            var apiResource = gatewaySvc.createResourceWithParams("/em/api/schema/schemapropertyvalue", { name: name, defaultValue: defaultValue});
+            return apiResource.query().$promise;
+        }
     }
 })();
