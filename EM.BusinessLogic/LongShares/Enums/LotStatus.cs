@@ -2,6 +2,8 @@
 {
     public enum LotStatus
     {
+        NewSale,
+        Cancelled,
         Created,
         Queued,
         Pending,
