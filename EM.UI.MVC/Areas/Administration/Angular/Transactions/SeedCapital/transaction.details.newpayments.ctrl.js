@@ -29,7 +29,6 @@
     };
 
     /**
-     * 
      * @typedef PaymentsModel
      *
      * @property {number} partialInterestFixedAmount A number representing the partial dollar amount to apply to interest
@@ -45,7 +44,7 @@
      * Initializes a new instance of the 'transactionDetailsNewPaymentsController'
      * @constructor
      */
-    function NewPaymentsController($scope, seedCapitalService, seedCapitalConstants, uiAlertsService, validationService) {
+    function NewPaymentsController($scope, $state, seedCapitalService, seedCapitalConstants, uiAlertsService, validationService) {
         this.$scope = $scope;
         this.actionsList = [];
         this.columnDefinitions = seedCapitalConstants.issuanceListPageColumnDefinitions;
@@ -57,7 +56,29 @@
         this.uiAlertsService = uiAlertsService;
         this.validationService = validationService;
 
-        var controller = this;
+        var controller = this, refreshIssuancesList;
+
+        function handleCreateNewPaymentsErrorResponse(result) {
+            // if the result was mixed (one or more successes mixed with one or more errors)
+            if (result.data.createdIds.length > 0) {
+                // refresh the issuances list so the successfull payment(s) are reflected in the "interest accrued" column
+                if (typeof refreshIssuancesList === "function" && refreshIssuancesList !== null) {
+                    refreshIssuancesList();
+                }
+                controller.uiAlertsService.addNewAlert({
+                    message: "Succesfully created " + result.data.createdIds.length + " payment(s)",
+                    type: "success"
+                });
+            }
+
+            // show error message
+            if (result.data.errors.length > 0) {
+                controller.uiAlertsService.addNewAlert({
+                    message: "Payment amount exceeded interest accrued for " + result.data.errors.length + " issuance(s)",
+                    type: "danger"
+                });
+            }
+        }
 
         /**
          * Internal/private function that handles submitting new payments. Called when the "Submit Payments" action
@@ -79,14 +100,11 @@
             controller.isLoadingData.active = true;
 
             controller.service.createPayments(payments)
-                .then(function(result) {
-                    controller.uiAlertsService.addNewAlert({
-                        message: "Payments successfully created",
-                        type: "success"
-                    });
+                .then(function() {
+                    $state.go(seedCapitalConstants.routeNames.payments);
                 })
                 .catch(function(error) {
-                    controller.uiAlertsService.createErrorAlert(error);
+                    handleCreateNewPaymentsErrorResponse(error);
                 })
                 .finally(function() {
                     controller.isLoadingData.active = false;
@@ -161,6 +179,10 @@
             if (controller.model.partialInterestPercentageAmount !== null) {
                 controller.model.partialInterestPercentageAmount = null;
             }
+
+            if (controller.model.paymentOptions !== constants.paymentOptions.payPartialInterestAccrued) {
+                controller.model.paymentOptions = constants.paymentOptions.payPartialInterestAccrued;
+            }
         };
 
         /**
@@ -170,6 +192,10 @@
         this.onPartialInterestPercentageAmountChange = function() {
             if (controller.model.partialInterestFixedAmount !== null) {
                 controller.model.partialInterestFixedAmount = null;
+            }
+
+            if (controller.model.paymentOptions !== constants.paymentOptions.payPartialInterestAccrued) {
+                controller.model.paymentOptions = constants.paymentOptions.payPartialInterestAccrued;
             }
         };
 
@@ -216,6 +242,14 @@
         };
 
         /**
+         * Called by the list page directive and used to set the reference to its data pager function
+         * @param {function} dataPager The function the list page directive uses to call the API
+         */
+        this.setRefreshIssuancesList = function(dataPager) {
+            refreshIssuancesList = dataPager;
+        };
+
+        /**
          * Determines if the "Submit Payments" button should be disabled or not.
          * @returns {boolean} true if the "Submit Payments" button should be disabled; otherwise false.
          * 
@@ -228,7 +262,7 @@
          * {@link onShouldDisableSubmitPaymentsButtonChange} is called.
          */
         function shouldDisableSubmitPaymentsButton() {
-            if (controller.selectedIssuanceRecords.length === 0 || controller.model.paymentOptions === null ||
+            if (controller.isLoadingData.active || controller.selectedIssuanceRecords.length === 0 || controller.model.paymentOptions === null ||
                 (Number(controller.model.paymentOptions) !== constants.paymentOptions.payCurrentInterestAccrued &&
                     Number(controller.model.paymentOptions) !== constants.paymentOptions.payPartialInterestAccrued)) {
                 return true;
@@ -262,6 +296,6 @@
         $scope.$watch(shouldDisableSubmitPaymentsButton, onShouldDisableSubmitPaymentsButtonChange);        
     }
     
-    NewPaymentsController.$inject = ["$scope", "seedCapitalService", "seedCapitalConstants", "uiAlertsService", "validationService"];
+    NewPaymentsController.$inject = ["$scope", "$state", "seedCapitalService", "seedCapitalConstants", "uiAlertsService", "validationService"];
     angular.module("admin.transactions.seedcapital").controller("transactionDetailsNewPaymentsController", NewPaymentsController);
 })();
