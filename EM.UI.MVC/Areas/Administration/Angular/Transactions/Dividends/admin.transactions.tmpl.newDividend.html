@@ -322,7 +322,7 @@
                     </div>
                     <div class="col-sm-2" ng-if="ctrl.visibility.interestRate">
                         <div class="form-group">
-                            <label class="form-label" for="interestRate">INTEREST RATE</label>
+                            <label class="form-label" for="interestRate">INTEREST RATE (%)</label>
                             <input type="number" class="form-control input-sm" id="interestRate" ng-model="ctrl.dividend.interestRate"
                                    required="required" element-modifier="inputValModifier" min="0.0001" max="999999999" ng-blur="ctrl.changeToFixedDecimal($event, 4)" />
                         </div>
