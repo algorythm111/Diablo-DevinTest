@@ -16,6 +16,12 @@
   </div>
 </div>
 
+<div class="row">
+  <div class="col-sm-offset-3 col-sm-6 top-buffer">
+    <form-alert class="borderless"></form-alert>
+  </div>
+</div>
+
 <div class="row-spacer"></div>
 
 <div class="container">
@@ -92,6 +98,7 @@
 
 <div class="container">
   <list-page actionlist="payments.actionButtonItems"
+             callingdatapager="payments.setRefreshIssuancesList(theDirFn)"
              columndefs="payments.columnDefinitions"
              datapager="payments.dataPaginator"
              enablecolumnresizing="true"
