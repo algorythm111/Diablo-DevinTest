@@ -54,7 +54,7 @@ namespace EM.Tests.UI.Admin.Grants
         [Priority(2)]
         public void GrantListFilterByNameAndIsoGrants_TC25368()
         {
-            var name = TestData.EquityHolderName.McLego;
+            var name = ApiClient.GetEquityHolder(TestData.EquityHolderId.Mclego).LastName;
             var type = AwardType.ISO.GetDescription();
 
             GrantsList.FilterByGrantType(type);
@@ -79,7 +79,7 @@ namespace EM.Tests.UI.Admin.Grants
         // Bug 34927:UX - Grant list filter does not persist when returning from grant details -- 9/11/2018 active bug on qaintman
         public void GrantListOpenGrantDetailsAndReturnToListPage_TC25368()
         {
-            var name = TestData.EquityHolderName.McLego;
+            var name = ApiClient.GetEquityHolder(TestData.EquityHolderId.Mclego).LastName;
             var type = AwardType.ISO.GetDescription();
 
             GrantsList.Grid.FilterBySendingKeys(Column.GrantType, type);
@@ -106,7 +106,7 @@ namespace EM.Tests.UI.Admin.Grants
         [Priority(2)]
         public void GrantListResetFilter_TC25368()
         {
-            var name = TestData.EquityHolderName.McLego;
+            var name = ApiClient.GetEquityHolder(TestData.EquityHolderId.Mclego).LastName;
             var type = AwardType.ISO.GetDescription();
             GrantsList.FilterByGrantType(type).FilterByName(name);
             GrantsList.Grid.FilterReset();
@@ -438,7 +438,7 @@ namespace EM.Tests.UI.Admin.Grants
         [Priority(2)]
         public void GrantListFilterByNameOpenGrantAndGoBack_TC22242()
         {
-            string name = TestData.EquityHolderName.Calresien;
+            string name = ApiClient.GetEquityHolder(TestData.EquityHolderId.Lcalresien).LastName;
 
             GrantsList.Reload();
             GrantsList.Grid.FilterReset();
