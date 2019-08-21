@@ -230,7 +230,7 @@
                             <div class="form-group col-sm-3">
                                 <label for="FMVOnEventDate" class="form-label">FMV ON EVENT DATE</label>
                                 <input type="text" name="FMVOnEventDate" id="FMVOnEventDate" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.fmVonEventDate" format-numbers/>
+                                       ng-model="ctrl.transactionSvc.rsEvent.fmVonEventDate" format-numbers valuetype="price" precision="25"/>
                             </div>
 
                             <!-- Ordinary Income -->
@@ -279,7 +279,7 @@
                             <div class="form-group col-sm-3">
                                 <label for="sharesWithheldFmvOverride" class="form-label">SHARES WITHHELD FMV OVERRIDE</label>
                                 <input type="text" name="sharesWithheldFmvOverride" id="sharesWithheldFmvOverride" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldFmvOverride" valuetype="shares" format-numbers />
+                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldFmvOverride" format-numbers valuetype="price" precision="25" />
                             </div>
 
                         </div>
