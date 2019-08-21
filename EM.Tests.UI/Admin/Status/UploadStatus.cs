@@ -32,7 +32,7 @@ namespace EM.Tests.UI.Admin.Status
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
-            var host = new Uri(EnvironmentManager.Instance.BaseUrl).Host;
+            var host = new Uri(EnvironmentManager.Instance.AppServerUrl).Host;
             var company = ApiClient.GetCompany(CompanyId);
             UploadPath = $"\\\\{host}\\SecureFTP\\{company.ClientCompanyId}";
 
