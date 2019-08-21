@@ -39,14 +39,14 @@ namespace EM.Tests.UI.Admin.Status
             Assert.That(Db.GetActiveServices(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema), Does.Contain("MOVERSERVICE"), "Mover Service is not active");
             Assert.That(Db.GetActiveServices(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema), Does.Contain("IMIIMPORTER1").Or.Contain("IMIIMPORTER2").Or.Contain("IMIIMPORTER3").Or.Contain("IMIIMPORTER4"), "Importer Service is not active");
 
-            try
-            {
-                Directory.CreateDirectory(UploadPath);
-            }
-            catch (IOException e)
-            {
-                Assert.Inconclusive(e.Message);
-            }
+            //try
+            //{
+            Directory.CreateDirectory(UploadPath);
+            //}
+            //catch (IOException e)
+            //{
+            //    Assert.Inconclusive(e.Message);
+            //}
             FixtureTemporaryEntities.QueueDisposal(() => Directory.Delete(UploadPath, true));
         }
 
