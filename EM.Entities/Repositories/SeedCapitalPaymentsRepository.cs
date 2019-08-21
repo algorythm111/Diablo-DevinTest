@@ -8,6 +8,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Transactions.SeedCapital;
+using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
@@ -149,9 +150,25 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Delete"/>
-        public Task<ISaveResult> Delete(int id, int companyId, CancellationToken token)
+        public async Task<ISaveResult> Delete(int[] ids, int companyId, CancellationToken token)
         {
-            throw new NotImplementedException(nameof(Delete));
+            var metaResult = new SaveResult();
+
+            foreach (var id in ids) {
+                if (token.IsCancellationRequested) {
+                    metaResult.Warnings.Add("Request cancellation notification received");
+                    break;
+                }
+
+                var result = await DeleteSeedCapitalPaymentAsync(id, companyId, token);
+
+                metaResult.RecordsChanged += result.RecordsChanged;
+                metaResult.Errors = metaResult.Errors.Union(result.Errors).ToList();
+                metaResult.Messages = metaResult.Messages.Union(result.Messages).ToList();
+                metaResult.Warnings = metaResult.Warnings.Union(result.Warnings).ToList();
+            }
+
+            return metaResult;
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Get(int,int,CancellationToken)"/>
@@ -206,6 +223,32 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region private methods
+
+        private async Task<ISaveResult> DeleteSeedCapitalPaymentAsync(int id, int companyId, CancellationToken token)
+        {
+            var result = new SaveResult();
+            var entity = await Context.SeedCapitalPayments
+                .FirstOrDefaultAsync(p => p.CompanyId == companyId && p.Id == id, token);
+
+            if (entity == null) {
+                result.AddError($"Seed Capital payment with ID '{id}' was not found");
+                return result;
+            }
+
+            Context.SeedCapitalPayments.Remove(entity);
+
+            try {
+                result.RecordsChanged += await Context.SaveChangesAsync(token);
+            } catch (SystemException exception) {
+                var innerException = GetInnermostException(exception);
+                Logger.Error("An error occurred deleting a Seed Capital payment; " +
+                             $"{innerException.GetType().FullName}: {innerException.Message}", innerException);
+                result.Errors.Add("An error occurred deleting a Seed Capital payment; " +
+                                  $"{innerException.Message}");
+            }
+
+            return result;
+        }
 
         /// <summary>
         /// Asynchronously creates a new primary key for a <see cref="EMS_SEEDCAPITAL_PAYMENT"/> entity
