@@ -13,7 +13,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<BatchReportQueueEntry> GetBatchQueue(int companyId, int roleId);
         List<BatchReportJob> GetAllBatchJobs(int company);
         List<BatchReportJob> GetBatchReportJobs(int companyId, DateTime startDate, DateTime endDate);
-        //BatchReportJob GetBatchReportJobById(int batchReportJobId);
+
+        //GetBatchReportJobByBatchId Method added by Shravan 29-Nov-18
+        BatchReportJob GetBatchReportJobByBatchId(int companyId, int batchId);
+
         ISaveResult SaveBatchReportJob(int companyId, BatchReportQueueEntry batchReportJob);
         ISaveResult DeleteBatchReportJob(int batchReportJobId, int userId);
 
@@ -73,5 +76,16 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         ISaveResult RunFormReport(int sessionId, int roleId, int userId, int companyId, FormReportFilter formReportFilter);
 
+        //Report Builder - Added by Shravan 26-Dec-18
+        List<ReportSubcategory> GetReportBuilderSourceCategory(int companyId, int sourceType, int roleId);
+
+        List<ReportSubcategory> GetReportBuilderSourceSubCategory(int companyId, int sourceType, int categoryId, int roleId);
+
+        List<ReportFilterItem> GetSourceReports(int companyId, int sourceType, int categoryId, int subCategoryId, int roleId);
+
+        ReportDetails GetReportDetails(int companyId, string origReportCode, int sourceType, int sessionId);
+        ReportColumnInformation GetColumnSpecification(int columnId, int sessionId);
+
+        ISaveResult SaveReport(ReportDetails reportDetails, int sessionId);
     }
 }

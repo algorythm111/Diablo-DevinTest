@@ -50,9 +50,10 @@ namespace EM.Services.Controllers
         /// ctor for DI
         /// </summary>
         /// <param name="reportRepository"></param>
-        public ReportController(IReportRepository reportRepository)
+        public ReportController(IReportRepository reportRepository, ILegacyRepository legacyRepository)
         {
             _reportRepository = reportRepository;
+            _legacyRepository = legacyRepository;
         }
 
         /// <summary>
@@ -439,6 +440,94 @@ namespace EM.Services.Controllers
 
             #endregion
         }
+
+        //Method added by Shravan 22-Oct-18 for submitting run standard job to que
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="batchId"></param>
+        /// <param name="reportType"></param>
+        /// <returns></returns>
+        [Route("batch/runpoolreport")]
+        [HttpPost]
+        [ResponseType(typeof(ReportPoolingResultDTO))]
+        [SkipURLCheck]
+        public HttpResponseMessage RunPoolReport(ReportPoolingtFilterDTO filter)
+        {
+            var starttime = DateTime.Now;
+            string reportType = filter.ReportType;
+
+            var batchJob = _reportRepository.GetBatchReportJobByBatchId(SessionVars.CompanyID, filter.BatchId);
+            var dto = new ReportPoolingResultDTO();
+            dto.RunTime = starttime;
+
+            switch (batchJob.JobStatusCode)
+            {
+                case "P":
+                    dto.JobStatus = "Preparing...";
+                    break;
+                case "R":
+                case "R0":
+                case "R1":
+                case "R2":
+                case "R3":
+                    dto.JobStatus = "Running...";
+                    break;
+                case "C":
+                    dto.JobStatus = "Completed without errors";
+                    break;
+                case "C0":
+                case "C1":
+                case "C2":
+                    dto.JobStatus = "Completed and waiting to process...";
+                    break;
+                case "F":
+                case "F0":
+                case "F1":
+                case "F2":
+                case "F3":
+                    dto.JobStatus = "Failed to process.";
+                    break;
+                case "CE":
+                    dto.JobStatus = "Completed with errors.";
+                    break;
+                case "N1":
+                case "N2":
+                case "N3":
+                    dto.JobStatus = "This report has no data.";
+                    break;
+                default:
+                    dto.JobStatus = "Loading...";
+                    break;
+            }
+            if (batchJob.JobStatusCode == "C" || batchJob.JobStatusCode == "CE") //Completed job
+            {
+                int reportFormat = 0;
+
+                if (reportType.ToLower() == "pdf")
+                    reportFormat = 1;
+                else if (reportType.ToLower() == "csv")
+                    reportFormat = 2;
+                else if (reportType.ToLower() == "html")
+                    reportFormat = 3;
+                else if (reportType.ToLower() == "xlsx")
+                    reportFormat = 4;
+                else if (reportType.ToLower() == "tsv" || reportType.ToLower() == "txt")
+                    reportFormat = 5;
+
+                var reportFile = _reportRepository.DownloadFile(SessionVars.CompanyID, batchJob.Id, reportFormat);
+                dto = Mapper.Map<ReportPoolingResultDTO>(reportFile);
+                dto.IsJobCompleted = true;
+
+            }
+            else
+                dto.IsJobCompleted = false;
+
+            dto.RunTime = DateTime.Now;
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
 
         /// <summary>
         /// 
@@ -1730,5 +1819,7 @@ namespace EM.Services.Controllers
         }
 
         #endregion
+
+
     }
 }
