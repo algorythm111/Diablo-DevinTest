@@ -1,4 +1,4 @@
-﻿    (function () {
+﻿(function () {
 
     angular.module("reports").service("reportSvc", svcFn);
 
@@ -9,7 +9,6 @@
         var me = this;
         me.gateway = reportGatewaySvc;
 
-        //
         var protocol = $location.protocol();
         var host = $location.host();
         var formReportURL = protocol + "://" + host + "/em/Reports/Form";
@@ -19,6 +18,16 @@
         var formLaunchUrl = protocol + "://" + host + "/em/Reports/FormLauncher";
         var standardLaunchUrl = protocol + "://" + host + "/em/Reports/Launcher";
         var saveInteractiveUrl = protocol + "://" + host + "/em/api/Reports/interactive";
+        var customColumnUrl = protocol + "://" + host + "/em/api/Reports/computedcolumn";
+        var deleteuColumnUrl = protocol + "://" + host + "/em/api/Reports/deletecomputedcolumn";
+        var formulaValidationUrl = protocol + "://" + host + "/em/api/Reports/validateexpression";
+
+        //Actuate URLs
+        var standardv1ReportURL = protocol + "://" + host + "/em/Reports/Standardv1";
+        var interactivev1ReportURL = protocol + "://" + host + "/em/Reports/Interactivev1";
+        var loaderv1Url = protocol + "://" + host + "/em/Reports/LoaderV1";
+        var standardv1LaunchUrl = protocol + "://" + host + "/em/Reports/LauncherV1";
+        var saveInteractivev1Url = protocol + "://" + host + "/em/api/Reports/interactivev1";
 
         me.isInitialized = { initialized: false };
         me.selectedCriteria = { id: "", value: "" };
@@ -38,12 +47,12 @@
         me.optionsLoaded = false;
         me.responseAsByteArray = false;
         me.criteriaName = "",
-        me.reportCode = "";
+            me.reportCode = "";
 
         // for form
         me.formFilterObj = initFormFilterObj();
 
-        var resetReport = function() {
+        var resetReport = function () {
             me.report = {};
             me.report.frequency = "";
             me.report.audience = "";
@@ -55,7 +64,7 @@
         me.getPurchasePeriodsForEsppReports = function (offeringPeriodId) {
             return me.gateway.getPurchasePeriodsForEsppReports(offeringPeriodId);
         }
-        
+
         var getFilters = function (reportCode) {
             var getFiltersPromise = me.gateway.getFilters(reportCode);
             getFiltersPromise.then(function (response) {
@@ -91,7 +100,7 @@
         var getOptions = function () {
             var getOptionsPromise = me.gateway.getOptions();
             getOptionsPromise.then(function (response) {
-                response.fiscalPeriods.forEach(function(item) {
+                response.fiscalPeriods.forEach(function (item) {
                     me.options.fiscalPeriods.push(item);
                 });
                 response.frequencies.forEach(function (item) {
@@ -122,8 +131,7 @@
             return getAllCriteriaPromise;
         };
 
-        me.getCSHID = function(reportCode)
-        {
+        me.getCSHID = function (reportCode) {
             if (!String.prototype.startsWith) {
                 String.prototype.startsWith = function (searchString, position) {
                     position = position || 0;
@@ -157,15 +165,15 @@
             me.isInitialized.initialized = false;
 
             var getFiltersPromise = me.gateway.getFormReportFilters(reportCode);
-            getFiltersPromise.then(function(result) {
+            getFiltersPromise.then(function (result) {
                 me.formFilterObj = result;
                 me.formFilterObj.selectedParticipants = [];
                 me.formFilterObj.participants = [];
                 me.isInitialized.initialized = true;
 
-            }); 
+            });
         }
-        
+
         me.columnDefs = [
             {
                 field: "category",
@@ -173,8 +181,8 @@
                 visible: true,
                 minWidth: 100,
                 filter: { type: "select" },
-                cellTemplate: 
-                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5' title=\"{{row.entity.category}}\" >{{row.entity.category}}</div>"
+                cellTemplate:
+                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.category}}</div>"
             },
             {
                 field: "subCategory",
@@ -183,8 +191,8 @@
                 minWidth: 125,
                 filter: { type: "select" },
                 child: true,
-                cellTemplate: 
-                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5' title=\"{{row.entity.subCategory}}\">{{row.entity.subCategory}}</div>"
+                cellTemplate:
+                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.subCategory}}</div>"
             },
             {
                 field: "reportCode",
@@ -192,7 +200,7 @@
                 visible: false,
                 minWidth: 50,
                 cellTemplate:
-                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5' title=\"{{row.entity.reportCode}}\">{{row.entity.reportCode}}</div>"
+                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.reportCode}}</div>"
             },
             {
                 field: "title",
@@ -200,12 +208,12 @@
                 visible: true,
                 minWidth: 400,
                 cellTemplate:
-                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-title-ellipsis report-text-down-5' title=\"{{row.entity.title}}\">{{row.entity.title}}</div>"
+                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-title-ellipsis report-text-down-5'>{{row.entity.title}}</div>"
             },
             { field: "displayFrequency", displayName: "FREQUENCY", visible: true, minWidth: 75, filter: { type: "select" } },
             { field: "displayAudience", displayName: "AUDIENCE", visible: true, minWidth: 75, filter: { type: "select" } },
             {
-                field: "isFavorite",    
+                field: "isFavorite",
                 displayName: "FAVORITE",
                 width: 100,
                 visible: true,
@@ -217,7 +225,7 @@
                     selectOptions: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }]
                 },
                 cellTemplate:
-                    "<div class='text-center'><i ng-class='{\"fa fa-star fa-2x fa-icon-favorite\": row.entity.isFavorite, \"fa fa-star-o fa-2x report-icon-not-favorite\": !row.entity.isFavorite}' aria-hidden='true' ng-click='grid.appScope.favoriteClick(row.entity)'></i></div>"
+                    "<div class='text-center'><i ng-class='{\"fa fa-star fa-2x fa-icon-favorite\": row.entity.isFavorite && row.entity.reportCode !== \"FORM3921\", \"fa fa-star-o fa-2x report-icon-not-favorite\": !row.entity.isFavorite && row.entity.reportCode !== \"FORM3921\"}' aria-hidden='true' ng-click='grid.appScope.favoriteClick(row.entity)'></i></div>"
             },
             {
                 field: "reportCode",
@@ -226,18 +234,18 @@
                 filteringDisabled: true,
                 width: 108,
                 cellTemplate:
-                    "<div class='text-center'><i ng-class='{\"fa fa-eye fa-2x report-icon-not-favorite\":  true}' aria-hidden='true' ng-click='grid.appScope.showQuickLook(row.entity)'><a href='#' onclick='grid.appScope.showQuickLook(row.entity)'></a></i></div>"
+                    "<div class='text-center'><i ng-class='{\"fa fa-eye fa-2x report-icon-not-favorite\": row.entity.reportCode !== \"FORM3921\"}' aria-hidden='true' ng-click='grid.appScope.showQuickLook(row.entity)'><a href='#' onclick='grid.appScope.showQuickLook(row.entity)'></a></i></div>"
             }
         ];
-        
+
         // transforms the list page data after it has been received by the list page directive
-        me.dataTransformer = function(origData) {
+        me.dataTransformer = function (origData) {
             var newData = [];
-            origData.forEach(function(item) {
+            origData.forEach(function (item) {
                 // modify data here
                 //item.category = item.category + " > " + item.subCategory;
                 var freqIterator = 0;
-                item.frequencies.forEach(function(freq) {
+                item.frequencies.forEach(function (freq) {
                     if (freqIterator === 0) {
                         item.displayFrequency = freq.frequency;
                     }
@@ -250,7 +258,7 @@
                     freqIterator = freqIterator + 1;
                 });
                 var audIterator = 0;
-                item.audiences.forEach(function(aud) {
+                item.audiences.forEach(function (aud) {
                     if (audIterator === 0) {
                         item.displayAudience = aud.audience;
                     }
@@ -269,7 +277,7 @@
             return newData;
         };
 
-        me.updateFavorite = function() {
+        me.updateFavorite = function () {
             me.report.isFavorite = !me.report.isFavorite;
             me.gateway.updateFavorite(me.report);
         };
@@ -278,12 +286,11 @@
             //var w = window.open("/em/help/Content/B_Help_Topics/"+report.category+" Reports/"+report.reportCode+".htm", "_blank", "fullscreen=no;location=no;resizable=yes;scrollbars=yes;titlebar=no;top=10;toolbar=no;");
             //            $(w.document.body).html(data);
             //            w.focus();
-
             var modalTemplate = "/em/Areas/Reports/Angular/reports.modal.quickLook.html";
             me.quickLookCode = report.reportCode;
             me.quickLookTitle = report.name;
             var linkPromise = me.gateway.getQuickLookUrl(report.reportCode);
-            linkPromise.then(function(result) {
+            linkPromise.then(function (result) {
                 var url = result.value;
                 var modalInstance = $uibModal.open({
                     templateUrl: modalTemplate,
@@ -292,13 +299,13 @@
                     //size: "lg",
                     windowClass: "quicklook-modal-width",
                     resolve: {
-                        reportCode: function() {
+                        reportCode: function () {
                             return me.quickLookCode;
                         },
-                        reportTitle: function() {
+                        reportTitle: function () {
                             return me.quickLookTitle;
                         },
-                        helpUrl: function() {
+                        helpUrl: function () {
                             return url;
                         }
                     }
@@ -306,13 +313,13 @@
             });
         };
 
-        me.updateReportDatesWithFiscalPeriods = function() {
+        me.updateReportDatesWithFiscalPeriods = function () {
             var selectedPeriod = _.find(me.options.fiscalPeriods,
-                function(item) {
+                function (item) {
                     return item.fiscalPeriodCode === me.fromFiscalPeriodSelected;
                 });
             var reportDates = _.filter(me.reportFilterObj.filters,
-                function(filter) {
+                function (filter) {
                     return filter.filterType === "DateRange" && filter.filterName === "Report Date Range:";
                 });
 
@@ -320,7 +327,7 @@
             reportDates[0].reportFilterItems[1] = { value: new Date(selectedPeriod.endDate) };
         };
 
-        me.updateToReportDateWithFiscalPeriod = function() {
+        me.updateToReportDateWithFiscalPeriod = function () {
             var selectedPeriod = _.find(me.options.fiscalPeriods,
                 function (item) {
                     return item.fiscalPeriodCode === me.toFiscalPeriodSelected;
@@ -333,18 +340,20 @@
             reportDates[0].reportFilterItems[1] = { value: new Date(selectedPeriod.endDate) };
         }
 
-        me.saveCriteria = function() {
+        me.saveCriteria = function () {
             var filterObj = getCleanFilters();
             var saveCriteriaPromise = me.gateway.saveCriteria(me.reportCode, me.criteriaName, filterObj);
             return saveCriteriaPromise;
         };
-        
-        me.updateFiltersWithCriteria = function() {
+
+
+
+        me.updateFiltersWithCriteria = function () {
             var criteriaName = me.selectedCriteria;
             me.criteriaName = criteriaName;
 
             var selectedCriteria = _.find(me.criterias,
-                function(criteria) {
+                function (criteria) {
                     return criteria.name === me.criteriaName;
                 });
 
@@ -357,16 +366,16 @@
 
             // should do this strip in the server side. (or when saving criterias, don"t save empty)
             selectedCriteria.criteriaFilterGraph.filters = _.filter(selectedCriteria.criteriaFilterGraph.filters,
-                function(filter) {
+                function (filter) {
                     return filter.reportFilterItems.length > 0;
                 });
 
             me.reportFilterObj.isSummary = selectedCriteria.criteriaFilterGraph.isSummary;
 
             _.map(me.reportFilterObj.filters,
-                function(filter) {
+                function (filter) {
                     var criteriaFilter = _.find(selectedCriteria.criteriaFilterGraph.filters,
-                        function(item) {
+                        function (item) {
                             return item.filterName === filter.filterName && item.filterType === filter.filterType;
                         });
 
@@ -387,7 +396,7 @@
                     } else if (filter.filterType === "DropDown" || filter.filterType === "RadioList") {
                         filter.selectedFilterItems = [];
                         filter.selectedFilterItems = _.filter(filter.reportFilterItems,
-                            function(item) {
+                            function (item) {
                                 return item.id === criteriaFilterItems[0].id &&
                                     item.value === criteriaFilterItems[0].value;
                             })[0];
@@ -398,17 +407,17 @@
                 });
         };
 
-        me.searchFilterItems = function(filterName, searchText) {
+        me.searchFilterItems = function (filterName, searchText) {
             var searchFilterItemsPromise = me.gateway.searchFilterItems(filterName, searchText);
             return searchFilterItemsPromise;
         };
-         
+
         me.saveCustomReport = function (customInteractiveReport) {
             var promise = me.gateway.saveCustomReport(customInteractiveReport);
             return promise;
         }
 
-        me.runFormReport = function() {
+        me.runFormReport = function () {
             me.isInitialized.initialized = false;
             // extract the equityholder ids 
             var ids = [];
@@ -418,16 +427,78 @@
             me.formFilterObj.equityHolderIds = ids;
 
             $http.post(formReportURL, me.formFilterObj)
-                .success(function(data) {
+                .success(function (data) {
                     me.isInitialized.initialized = true;
                     reportPopupSvc.popUpPrint(data, formLaunchUrl, me.formFilterObj.pageTitle);
                 });
         }
 
         me.runStandardReport = function () {
+            debugger
+            var runTime = [];
+            runTime.push({
+                "Click event triggered : ": new Date().toLocaleString()
+            });
 
             var filterObj = getCleanFilters();
-            
+
+            var filter = _.find(filterObj.filters, function (f) { return f.filterCode === "ReportType" });
+            if (filter != undefined)
+                me.reportFormat = filter.reportFilterItems[0].id;
+
+            var report = me.gateway.runReport("standard", filterObj, false);
+
+            runTime.push({
+                "Request submitted to server (Request to start db que): ": new Date().toLocaleString()
+            });
+
+            report.then(function (result) {
+
+                runTime.push({
+                    "Received Response from server : ": new Date().toLocaleString()
+                });
+
+                var script = "listenReport('" + standardReportURL + "/" + result.createdIds[0] + "/" + me.reportFormat + "','" + me.reportFormat + "','" + JSON.stringify(runTime) + "');";
+                reportPopupSvc.popUpPrint("", standardLaunchUrl, me.report.name, [script]);
+                me.isInitialized.initialized = true;
+                //  $http.post(standardReportURL + '/'+resul.CreatedId[0], filterObj)
+                //.success(function (data, textStatus, jqXhr) {
+                //    me.isInitialized.initialized = true;
+                //    var script = "var filterObj = " + JSON.stringify(filterObj) + ";";
+
+                //});
+            });
+
+
+
+            //return report;
+
+            //if (me.reportFormat === "html") {
+
+            //    // totango tracking
+            //    if (useTotango) {
+            //        if (me.report.category === "Accounting" && me.report.subCategory.indexOf("Expense") > -1) {
+            //            totango.track("Run Expense Report", totangoModules.report);
+            //        } else if (me.report.category === "Capital") {
+            //            totango.track("Run Cap Table Report", totangoModules.report);
+            //        }
+            //    }
+            //     //$http.post(standardReportURL, filterObj)
+            //    //    .success(function (data, textStatus, jqXhr) {
+            //    //        me.isInitialized.initialized = true;
+            //    //        debugger
+            //    //        var script = "var filterObj = " + JSON.stringify(filterObj) + ";";
+            //    //        reportPopupSvc.popUpPrint(data, standardLaunchUrl, me.report.name, [script]);
+            //    //    });
+            //} else {
+            //    return me.gateway.runReport("standard", filterObj, me.responseAsByteArray);
+            //}
+        };
+
+        me.runStandardReportV1 = function () {
+
+            var filterObj = getCleanFilters();
+
             var filter = _.find(filterObj.filters, function (f) { return f.filterCode === "ReportType" });
             if (filter != undefined)
                 me.reportFormat = filter.reportFilterItems[0].id;
@@ -444,30 +515,237 @@
                 }
 
 
-                $http.post(standardReportURL, filterObj)
-                    .success(function(data, textStatus, jqXhr) {
+                $http.post(standardv1ReportURL, filterObj)
+                    .success(function (data, textStatus, jqXhr) {
                         me.isInitialized.initialized = true;
 
                         var script = "var filterObj = " + JSON.stringify(filterObj) + ";";
-                        reportPopupSvc.popUpPrint(data, standardLaunchUrl, me.report.name, [script]);
+                        reportPopupSvc.popUpPrint(data, standardv1LaunchUrl, me.report.name, [script]);
                     });
             } else {
                 return me.gateway.runReport("standard", filterObj, me.responseAsByteArray);
             }
         };
 
+        //  Below 2 functions commented by Shravan 19-Sep-18 added new method
+        /*  me.runInteractiveReport = function () {
+  
+              //(me.loadScript = function () {
+              //    $("<script>").attr({ src: "http://engihub1.easiadmin.local:8700/iportal/jsapi" }).appendTo("body");
+              //})();
+  
+              var filterObj = getCleanFilters();
+              
+              $http.post(interactiveReportURL, filterObj)
+                  .success(function (data, textStatus, jqXhr) {
+                      me.isInitialized.initialized = true;
+                      me.createInteractivePopupWindow(data);
+                  });
+  
+  
+              //return me.gateway.runReport("interactive", filterObj, false);
+  
+          };
+  
+          me.createInteractivePopupWindow = function(data) {
+  
+              var target = "_blank";
+              var w = window.open(loaderUrl,
+                  target,
+                  "top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no");
+              
+              var ie = navigator.userAgent.indexOf("Trident") >= 0;
+  
+              var token = JSON.stringify(tokenSvc.getToken());
+              var url = JSON.stringify(saveInteractiveUrl);
+  
+              //why it needs to be in the onload? onload function is executed once the new window content is completed.
+              //why IE needs a 'new' function? IE specific. Lots of answers can be found in stackoverflow.
+              //why the doc = w.document can't be outside the onload? Better not be. For some reason, IE sometimes has error creating the page.
+              // that is why the elements passing to appendChild() should be all inside the new function scope.
+              if (ie) {
+                  w.onload = new function () {
+                      data.reportTitle = me.report.name;
+                      var scriptText = "interactiveReport.construct(" + JSON.stringify(data) + ", " + token + ", " + url + "," + JSON.stringify(me.options.subcategories) + "); interactiveReport.init();";
+                      var doc = w.document;
+                      var initScript = w.document.createElement("script");
+                      initScript.setAttribute("type", "text/javascript");
+                      initScript.text = scriptText;
+                      // It keeps checking if doc state is ready and then appendChild. 
+                      // Sometimes doc.body is null for some reason, so using timeInterval to solve the problem for now.
+                      var tid = setInterval(function () {
+                          if (doc.readyState !== 'complete') return;
+                          doc.body.appendChild(initScript);
+                          clearInterval(tid);
+                      }, 1000);
+                  }
+              }
+              else
+              {
+                  w.onload = function () {
+                      data.reportTitle = me.report.name;
+                      var scriptText = "interactiveReport.construct(" + JSON.stringify(data) + ", " + token + ", " + url + "," + JSON.stringify(me.options.subcategories) + "); interactiveReport.init();";
+                      var doc = w.document;
+                      var initScript = w.document.createElement("script");
+                      initScript.setAttribute("type", "text/javascript");
+                      initScript.text = scriptText;
+                      doc.body.appendChild(initScript);
+                  };
+              }
+              w.focus();
+              return false;
+          };
+         */
+
+
+        ////Below 2 methods added by Shravan 19-Sep-18
         me.runInteractiveReport = function () {
+
+            var filterObj = getCleanFilters();
+
+            //var filter = _.find(filterObj.filters, function (f) { return f.filterCode === "ReportType" });
+            //if (filter != undefined)
+            //    me.reportFormat = filter.reportFilterItems[0].id;
+
+            //if (me.reportFormat === "html") {
+
+            // totango tracking
+            if (useTotango) {
+                if (me.report.category === "Accounting" && me.report.subCategory.indexOf("Expense") > -1) {
+                    totango.track("Run Expense Report", totangoModules.report);
+                } else if (me.report.category === "Capital") {
+                    totango.track("Run Cap Table Report", totangoModules.report);
+                }
+            }
+            $http.post(interactiveReportURL, filterObj)
+                .success(function (data, textStatus, jqXhr) {
+                    me.isInitialized.initialized = true;
+                    debugger
+                    var script = "var filterObj = " + JSON.stringify(filterObj) + "; var rptDefination = " + JSON.stringify(data) + "; ";
+                    me.createInteractivePopupWindow(data, [script]);
+                    //   reportPopupSvc.popUpInteractive(data, loaderUrl, me.report.name, [script]);
+                });
+            // } else {
+            // return me.gateway.runReport("interactive", filterObj, me.responseAsByteArray);
+            // }
+        };
+
+        me.createInteractivePopupWindow = function (data, scripts) {
+
+            var target = "_blank";
+            var w = window.open(loaderUrl,
+                target,
+                "top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no,width=" + screen.availWidth + ",height=" + screen.availHeight);
+
+            var ie = navigator.userAgent.indexOf("Trident") >= 0;
+            debugger
+            var token = JSON.stringify(tokenSvc.getToken());
+            var url = JSON.stringify(saveInteractiveUrl);
+            var computedColumnUrl = JSON.stringify(customColumnUrl);
+            var deleteCustomColumnUrl = JSON.stringify(deleteuColumnUrl);
+            var validationUrl = JSON.stringify(formulaValidationUrl);
+
+            //var scriptText = "var textFile = null; " +
+            //     "var createTextFile = function(text){ " +
+            //     "    var textData = text.replace(/\\n/g, '\\r\\n');" +
+            //     "    var data = new Blob([textData], { type: 'text/plain' } ); " +
+            //     "    if(textFile !== null){ " +
+            //     "       window.URL.revokeObjectURL(textFile); " +
+            //     "    } " +
+            //     "    textFile = window.URL.createObjectURL(data); " +
+            //     "    return textFile; " +
+            //     "}; " +
+            //     "var msgLink = document.getElementById('viewErrors'); " +
+            //     "if(msgLink && errors){" +
+            //     "var errors = document.getElementById('errorMsgs');" +
+            //     "msgLink.href = createTextFile(errors.innerText); " +
+            //     "msgLink.style.display = 'block'; }";
+
+            //// elements to load
+            //var div = w.document.createElement("div");
+            //// div.innerHTML = data;
+            ////console.log(data);
+            //var script = w.document.createElement("script");
+            //script.setAttribute("type", "text/javascript");
+            //script.text = scriptText;
+
+            //why it needs to be in the onload? onload function is executed once the new window content is completed.
+            //why IE needs a 'new' function? IE specific. Lots of answers can be found in stackoverflow.
+            //why the doc = w.document can't be outside the onload? Better not be. For some reason, IE sometimes has error creating the page.
+            // that is why the elements passing to appendChild() should be all inside the new function scope.
+            if (ie) {
+                w.onload = new function () {
+                    data.reportTitle = me.report.name;
+
+                    var scriptText = "interactiveReport.construct(" + JSON.stringify(data) + ", " + token + ", " + url + "," + computedColumnUrl + "," + deleteCustomColumnUrl + "," + validationUrl + "," + JSON.stringify(me.options.subcategories) + "); interactiveReport.init();";
+                    var doc = w.document;
+                    var initScript = w.document.createElement("script");
+                    initScript.setAttribute("type", "text/javascript");
+                    initScript.text = scriptText;
+                    // It keeps checking if doc state is ready and then appendChild. 
+                    // Sometimes doc.body is null for some reason, so using timeInterval to solve the problem for now.
+                    var tid = setInterval(function () {
+                        if (doc.readyState !== 'complete') return;
+
+                        if (scripts && scripts.length > 0) {
+                            scripts.forEach(function (oneScript) {
+                                var bodyScript = w.document.createElement("script");
+                                bodyScript.setAttribute("type", "text/javascript");
+                                bodyScript.text = oneScript;
+                                doc.body.appendChild(bodyScript);
+                            });
+                        }
+
+                        doc.body.appendChild(initScript);
+                        // doc.body.appendChild(div);
+                        //doc.body.appendChild(script);
+                        clearInterval(tid);
+                    }, 1000);
+                }
+            }
+            else {
+                w.onload = function () {
+                    data.reportTitle = me.report.name;
+                    var scriptText = "interactiveReport.construct(" + JSON.stringify(data) + ", " + token + ", " + url + "," + computedColumnUrl + "," + deleteCustomColumnUrl + "," + validationUrl + "," + JSON.stringify(me.options.subcategories) + "); interactiveReport.init();";
+                    var doc = w.document;
+                    // doc.body.appendChild(div);
+                    // doc.body.appendChild(script);
+
+                    if (scripts && scripts.length > 0) {
+                        debugger
+                        scripts.forEach(function (oneScript) {
+                            var bodyScript = w.document.createElement("script");
+                            bodyScript.setAttribute("type", "text/javascript");
+                            bodyScript.text = oneScript;
+                            doc.body.appendChild(bodyScript);
+                        });
+                    }
+
+
+                    var initScript = w.document.createElement("script");
+                    initScript.setAttribute("type", "text/javascript");
+                    initScript.text = scriptText;
+                    doc.body.appendChild(initScript);
+
+
+                };
+            }
+            w.focus();
+            // return false;
+        };
+
+        me.runInteractiveReportV1 = function () {
 
             //(me.loadScript = function () {
             //    $("<script>").attr({ src: "http://engihub1.easiadmin.local:8700/iportal/jsapi" }).appendTo("body");
             //})();
 
             var filterObj = getCleanFilters();
-            
-            $http.post(interactiveReportURL, filterObj)
+
+            $http.post(interactivev1ReportURL, filterObj)
                 .success(function (data, textStatus, jqXhr) {
                     me.isInitialized.initialized = true;
-                    me.createInteractivePopupWindow(data);
+                    me.createInteractiveV1PopupWindow(data);
                 });
 
 
@@ -475,17 +753,17 @@
 
         };
 
-        me.createInteractivePopupWindow = function(data) {
+        me.createInteractiveV1PopupWindow = function (data) {
 
             var target = "_blank";
-            var w = window.open(loaderUrl,
+            var w = window.open(loaderv1Url,
                 target,
                 "top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no");
-            
+
             var ie = navigator.userAgent.indexOf("Trident") >= 0;
 
             var token = JSON.stringify(tokenSvc.getToken());
-            var url = JSON.stringify(saveInteractiveUrl);
+            var url = JSON.stringify(saveInteractivev1Url);
 
             //why it needs to be in the onload? onload function is executed once the new window content is completed.
             //why IE needs a 'new' function? IE specific. Lots of answers can be found in stackoverflow.
@@ -508,8 +786,7 @@
                     }, 1000);
                 }
             }
-            else
-            {
+            else {
                 w.onload = function () {
                     data.reportTitle = me.report.name;
                     var scriptText = "interactiveReport.construct(" + JSON.stringify(data) + ", " + token + ", " + url + "," + JSON.stringify(me.options.subcategories) + "); interactiveReport.init();";
@@ -523,7 +800,7 @@
             w.focus();
             return false;
         };
-        
+
         me.runHandsFree = function () {
             uiAlertsService.addNew("info", null, "Running hands-free");
             me.isInitialized.initialized = false;
@@ -551,7 +828,7 @@
 
             return filterObj;
         }
-        
+
         function newFilterObject(filters) {
             var filterObj = {};
             filterObj = $.extend(true, {}, filters);
@@ -561,7 +838,7 @@
         me.replaceAndFilterSelected = function (flt) {
             return replaceAndFilterSelected(flt);
         };
-        function replaceAndFilterSelected (filters) {
+        function replaceAndFilterSelected(filters) {
             return _.each(filters,
                 function (filter) {
                     if (filter.hasOwnProperty("selectedFilterItems")) {
@@ -580,6 +857,7 @@
                                 id: 0,
                                 isSelected: false,
                                 value: filter.selectedFilterItems.constructor !== Array ? filter.selectedFilterItems : ""
+                                //value: filter.selectedFilterItems
                             };
                             filter.reportFilterItems.push(filterItem);
                         } else if (filter.filterType === "CheckboxDropDown" ||
@@ -598,7 +876,7 @@
                     }
                 });
         };
-        
+
         function preCheckDates() {
             var reportDates = _.filter(me.reportFilterObj.filters, function (filter) { return filter.filterType === "DateRange" && filter.filterName === "Report Date Range:"; });
 

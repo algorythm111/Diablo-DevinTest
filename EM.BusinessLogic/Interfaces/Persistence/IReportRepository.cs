@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         //Schedule && Submit
         SubmitBatchOptions GetOptions(int companyId, int reportBatchId);
         ScheduleBatchOptions GetScheduleOptions(int companyId, int reportBatchId);
-        ISaveResult SubmitBatch(SubmitBatch settings, int roleId, int userId, int companyId);
+        ISaveResult SubmitBatch(SubmitBatch settings, int roleId, int userId, int companyId, int priority = 1);
         BatchReportSchedule GetBatchReportSchedule(int companyId, int batchReportId);
         ISaveResult SaveBatchReportSchedule(int companyId, int userId, int roleId, int batchReportId, BatchReportSchedule batchReportSchedule);
         ISaveResult UpdateScheduleState(int batchReportId, int scheduleId, int state);
@@ -60,12 +60,15 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult SaveReportCriteria(int companyId, string reportCode, string criteriaName, ReportFilterGraph filterGraph, bool useCamelcase = false);
         ISaveResult UpdateCategorizationOptions(int companyId, string reportCode, ReportOptions options);
         ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId);
+        ISaveResult SaveCustomInteractiveReportV1(CustomInteractiveReport customReport, int companyId, int userId);
 
         //// Run Reports
         //ISaveResult RunReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph);
 
         ISaveResult RunStandardReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, string responseFormat);
-        ISaveResult RunInteractiveReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph);
+        ISaveResult RunStandardReportV1(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, string responseFormat);
+        ISaveResult RunInteractiveReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, List<string> formulaColumns);
+        ISaveResult RunInteractiveReportV1(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph);
         ISaveResult RunHandsFreeReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph);
 
         ISaveResult RunFormReport(int sessionId, int roleId, int userId, int companyId, FormReportFilter formReportFilter);

@@ -325,8 +325,14 @@ namespace EM.Entities.Repositories
                         ReportProcessingOrder = (int)x.REPORTPROCESSINGORDER,
                         CreateCSV = x.CREATECSVFLAG == "Y",
                         CreatePDF = x.CREATEPDFFLAG == "Y",
+                        CreateHTML = x.HTMLFILENAME == "Y",
+                        CreateTSV = x.TSVFILENAME == "Y",
+                        CreateXLSX = x.XLSXFILENAME == "Y",
                         PDFFileName = x.PDFFILENAME,
                         CSVFileName = x.CSVFILENAME,
+                        XLSXFileName = x.XLSXFILENAME,
+                        HTMLFileName = x.HTMLFILENAME,
+                        TSVFileName = x.TSVFILENAME,
                         SummaryOnly = x.SUMMARYONLYFLAG == "Y",
                         PrintLayout = x.EMS_REPORT.PRINTLAYOUT,
                         PaperSize = x.EMS_REPORT.PAPERSIZE
@@ -435,8 +441,14 @@ namespace EM.Entities.Repositories
                 ReportProcessingOrder = (int)x.REPORTPROCESSINGORDER,
                 CreateCSV = x.CREATECSVFLAG == "Y",
                 CreatePDF = x.CREATEPDFFLAG == "Y",
+                CreateHTML = x.CREATEHTMLFLAG == "Y",
+                CreateXLSX = x.CREATEXLSXFLAG == "Y",
+                CreateTSV = x.CREATETSVFLAG == "Y",
                 PDFFileName = x.PDFFILENAME,
                 CSVFileName = x.CSVFILENAME,
+                HTMLFileName = x.HTMLFILENAME,
+                XLSXFileName = x.XLSXFILENAME,
+                TSVFileName = x.TSVFILENAME,
                 SummaryOnly = x.SUMMARYONLYFLAG == "Y",
                 PrintLayout = x.EMS_REPORT.PRINTLAYOUT,
                 PaperSize = x.EMS_REPORT.PAPERSIZE
@@ -552,13 +564,13 @@ namespace EM.Entities.Repositories
                 entity.LASTMODUSERID = userId;
 
                 //MUST ADD NEW CHECKBOXES HERE TO WORK IN BATCH ADMIN!!!
-                if (new[] { "AwardNumber", "UseEffectiveDateForCert", }.Contains(param.ParamCode))
+                if (new[] { "AwardNumber", "UseEffectiveDateForCert" }.Contains(param.ParamCode))
                 {
                     entity.PARAMVALUE = (!string.IsNullOrEmpty(param.ParamValue)) ? param.ParamValue : param.ParamId?.ToString() ?? "";
                 }
                 else if (new[] { "NoActivityAwds", "RetElgbAwards", "StockOptions", "EmpNameVisible", "ForecastExpwoForfRate", "ShowTrancheValues" }.Contains(param.ParamCode))
                 {
-                    if (param.ParamValue == "")
+                    if (param.ParamValue == "" || param.ParamValue == null)
                     {
                         entity.PARAMVALUE = "false";
                     }
@@ -603,8 +615,14 @@ namespace EM.Entities.Repositories
 
             entity.CREATECSVFLAG = bre.CreateCSV ? "Y" : "N";
             entity.CREATEPDFFLAG = bre.CreatePDF ? "Y" : "N";
+            entity.CREATEHTMLFLAG = bre.CreateHTML ? "Y" : "N";
+            entity.CREATEXLSXFLAG = bre.CreateXLSX ? "Y" : "N";
+            entity.CREATETSVFLAG = bre.CreateTSV ? "Y" : "N";
             entity.CSVFILENAME = string.IsNullOrEmpty(bre.CSVFileName) ? entity.REPORTCODE + ".csv" : bre.CSVFileName;
             entity.PDFFILENAME = string.IsNullOrEmpty(bre.PDFFileName) ? entity.REPORTCODE + ".pdf" : bre.PDFFileName;
+            entity.HTMLFILENAME = string.IsNullOrEmpty(bre.HTMLFileName) ? entity.REPORTCODE + ".html" : bre.HTMLFileName;
+            entity.XLSXFILENAME = string.IsNullOrEmpty(bre.XLSXFileName) ? entity.REPORTCODE + ".xlsx" : bre.XLSXFileName;
+            entity.TSVFILENAME = string.IsNullOrEmpty(bre.TSVFileName) ? entity.REPORTCODE + ".txt" : bre.TSVFileName;
             entity.SUMMARYONLYFLAG = bre.SummaryOnly ? "Y" : "N";
             entity.LASTMODDATETIME = DateTime.Now;
 
@@ -675,9 +693,20 @@ namespace EM.Entities.Repositories
             entity.REPORTPROCESSINGORDER = batchEntry.ReportProcessingOrder;
             entity.CREATECSVFLAG = batchEntry.CreateCSV ? "Y" : "N";
             entity.CREATEPDFFLAG = batchEntry.CreatePDF ? "Y" : "N";
+
+            //Below 3 lines added by Shravan 7-Dec-18
+            entity.CREATEHTMLFLAG = batchEntry.CreateHTML ? "Y" : "N";
+            entity.CREATEXLSXFLAG = batchEntry.CreateXLSX ? "Y" : "N";
+            entity.CREATETSVFLAG = batchEntry.CreateTSV ? "Y" : "N";
+
             entity.SUMMARYONLYFLAG = batchEntry.SummaryOnly ? "Y" : "N";
             entity.PDFFILENAME = batchEntry.PDFFileName;
             entity.CSVFILENAME = batchEntry.CSVFileName;
+
+            //Below 3 lines added by Shravan 7-Dec-18
+            entity.HTMLFILENAME = batchEntry.HTMLFileName;
+            entity.XLSXFILENAME = batchEntry.XLSXFileName;
+            entity.TSVFILENAME = batchEntry.TSVFileName;
 
             context.EMS_REPORT_BATCH_ENTRY.Add(entity);
 
@@ -770,8 +799,14 @@ namespace EM.Entities.Repositories
                         SortOrder = j.JOBSTATUS.StartsWith("R") ? 0 : 1,
                         PdfFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "pdffilename").Max(x => x.PARAMVALUE),
                         CsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "csvfilename").Max(x => x.PARAMVALUE),
+                        HtmlFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "htmlfilename").Max(x => x.PARAMVALUE),
+                        XlsxFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "xlsxfilename").Max(x => x.PARAMVALUE),
+                        TsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "tsvfilename").Max(x => x.PARAMVALUE),
                         IncludeCsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECSVFLAG),
                         IncludePdf = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEPDFFLAG),
+                        IncludeHtml = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEHTMLFLAG),
+                        IncludeXlsx = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEXLSXFLAG),
+                        IncludeTsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATETSVFLAG),
                         DestinationFolder = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "destinationfolder").Max(x => x.PARAMVALUE),
                         ReportCode = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "reportcode").Max(x => x.PARAMVALUE)
                     });
@@ -806,8 +841,14 @@ namespace EM.Entities.Repositories
                 SortOrder = j.JOBSTATUS.StartsWith("R") ? 0 : 1,
                 PdfFileName = "",
                 CsvFileName = "",
+                HtmlFileName = "",
+                XlsxFileName = "",
+                TsvFileName = "",
                 IncludeCsv = "N",
                 IncludePdf = "N",
+                IncludeHtml = "N",
+                IncludeXlsx = "N",
+                IncludeTsv = "N",
                 DestinationFolder = "",
                 ReportCode = ""
             });
@@ -916,6 +957,9 @@ namespace EM.Entities.Repositories
                 batchEntry.SortOrder = e.SortOrder;
                 batchEntry.IncludeCsv = e.IncludeCsv == "Y";
                 batchEntry.IncludePdf = e.IncludePdf == "Y";
+                batchEntry.IncludeHTML = e.IncludeHtml == "Y";
+                batchEntry.IncludeTSV = e.IncludeTsv == "Y";
+                batchEntry.IncludeXLSX = e.IncludeXlsx == "Y";
                 batchEntry.DestinationFolder = e.DestinationFolder;
                 batchEntry.TotalRunTime = e.JobQueueLogDates.ToString();
 
@@ -927,6 +971,11 @@ namespace EM.Entities.Repositories
                     if (batchEntry.JobStatus.ToString().Trim() == "C" || batchEntry.JobStatus == "CE")
                     {
                         string fileStart = "";
+                        ///I think this part we can porting to BatchReportQueueEntry
+                        string txtFileName = "";
+                        string xlsxFileName = "";
+                        string htmlFileName = "";
+                        ///
 
                         //Check for files only if the job is complete... no point in bothering if the job isn't
                         batchEntry.PdfFileName =
@@ -939,32 +988,74 @@ namespace EM.Entities.Repositories
                                     "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV','name') FROM DUAL",
                                     parameters)
                                 .FirstOrDefault();
+                        txtFileName =
+                            context.Database.SqlQuery<string>(
+                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'TSV','name') FROM DUAL",
+                                    parameters)
+                                .FirstOrDefault();
+                        xlsxFileName =
+                            context.Database.SqlQuery<string>(
+                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'XLSX','name') FROM DUAL",
+                                    parameters)
+                                .FirstOrDefault();
+                        htmlFileName =
+                            context.Database.SqlQuery<string>(
+                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'HTML','name') FROM DUAL",
+                                    parameters)
+                                .FirstOrDefault();
 
-                        if (batchEntry.PdfFileName != null && (batchEntry.PdfFileName.Trim() != ""))
-                        {
-                            fileStart = batchEntry.PdfFileName.Substring(0, batchEntry.PdfFileName.IndexOf("."));
-                        }
-                        else if (batchEntry.CsvFileName != null && (batchEntry.CsvFileName.Trim() != ""))
-                        {
-                            fileStart = batchEntry.CsvFileName.Substring(0, batchEntry.CsvFileName.IndexOf("."));
-                        }
+                        fileStart = batchEntry.PdfFileName + batchEntry.CsvFileName + txtFileName + xlsxFileName + htmlFileName;
+
+                        fileStart = fileStart.Substring(0, fileStart.IndexOf("."));
+
+
+                        //if (batchEntry.PdfFileName != null && (batchEntry.PdfFileName.Trim() != ""))
+                        //{
+                        //    fileStart = batchEntry.PdfFileName.Substring(0, batchEntry.PdfFileName.IndexOf("."));
+                        //}
+                        //else if (batchEntry.CsvFileName != null && (batchEntry.CsvFileName.Trim() != ""))
+                        //{
+                        //    fileStart = batchEntry.CsvFileName.Substring(0, batchEntry.CsvFileName.IndexOf("."));
+                        //}
 
                         if (fileStart != "")
                         {
-                            batchFiles = allFiles.Where(x => x.Contains(fileStart.ToUpper())).Select(x => x.ToUpper())
-                                .ToArray();
+
+
+                            batchFiles = allFiles.Where(x => x.Contains(fileStart.ToUpper())).Select(x => x.ToUpper()).ToArray();
 
                             foreach (var file in batchFiles)
                             {
                                 if (batchEntry.PdfFileName != null && file.Contains(batchEntry.PdfFileName.ToUpper()))
-                                {
                                     batchEntry.PDFExists = true;
-                                }
-                                else if (batchEntry.CsvFileName != null && file.Contains(batchEntry.CsvFileName.ToUpper()))
-                                {
+
+                                if (batchEntry.CsvFileName != null && file.Contains(batchEntry.CsvFileName.ToUpper()))
                                     batchEntry.CSVExists = true;
-                                }
+
+                                if (htmlFileName != null && file.Contains(htmlFileName.ToUpper()))
+                                    batchEntry.HTMLExists = true;
+
+                                if (txtFileName != null && file.Contains(txtFileName.ToUpper()))
+                                    batchEntry.TXTExists = true;
+
+                                if (xlsxFileName != null && file.Contains(xlsxFileName.ToUpper()))
+                                    batchEntry.XLSExists = true;
                             }
+
+                            //foreach (var file in batchFiles)
+                            //{
+
+                            //    if (batchEntry.PdfFileName != null && file.Contains(batchEntry.PdfFileName.ToUpper()))
+                            //    {
+                            //        batchEntry.PDFExists = true;
+                            //    }
+
+                            //    if (batchEntry.CsvFileName != null && file.Contains(batchEntry.CsvFileName.ToUpper()))
+                            //    {
+                            //        batchEntry.CSVExists = true;
+                            //    }
+
+                            //}
                         }
                     }
 
@@ -1241,9 +1332,9 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        public ISaveResult SubmitBatch(SubmitBatch settings, int roleId, int userId, int companyId)
+        public ISaveResult SubmitBatch(SubmitBatch settings, int roleId, int userId, int companyId, int priority = 1)
         {
-
+            //Last parameter (int priority =1) added by Shravan 26-Nov-18 for passing priority for run standard and run interactive
             var infromDate = settings.ReportDateSelection == "Custom Range" ?
                             Convert.ToDateTime(settings.ReportDates[0].Value.Split('T')[0]).ToShortDateString()
                             : DateTime.Now.ToShortDateString();
@@ -1265,8 +1356,19 @@ namespace EM.Entities.Repositories
                 },
                 //new OracleParameter("InFiscalPeriodID", OracleDbType.Int32, ParameterDirection.Input) { Value = 0  },
                 new OracleParameter("InUserID", OracleDbType.Int32, ParameterDirection.Input) {Value = userId},
+
                 // batchpriority should be 1 if coming from reports launch
-                new OracleParameter("InBatchPriority", OracleDbType.Int32) {Value = 1},
+
+                //Below 1 line added by Shravan 26-Nov-18
+                //Priority 1 for Run Standard report
+                //Priority 2 for Run Interactive Report
+                //Priority 3 for Run Hands free report 
+                new OracleParameter("InBatchPriority", OracleDbType.Int32) {Value = priority},
+
+                //Below 1 line commented by Shravan 26-Nov-18
+                //new OracleParameter("InBatchPriority", OracleDbType.Int32) {Value = 1},
+
+
                 // (highpriority, lowpriority) => checkboxes, (self-service, online reporting) => roles ??
                 new OracleParameter("InExternalUserFlag", OracleDbType.Char, ParameterDirection.Input) {Value = 'N'},
                 //external batch flag???
@@ -1416,8 +1518,6 @@ namespace EM.Entities.Repositories
 
 
             var document = new Document();
-
-
             //get ftp information
             var ftpInfo = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => new
             {
@@ -1448,6 +1548,9 @@ namespace EM.Entities.Repositories
 
             var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
 
+#if DEBUG
+            fileName = "C:\\Temp\\LocalBRSOutput\\";
+#endif
 
             if (fileType == 1)
             {
@@ -1457,14 +1560,51 @@ namespace EM.Entities.Repositories
                             parameters)
                         .FirstOrDefault();
             }
-            else
+            else if (fileType == 2)
             {
+                //Added by Arpana
                 document.FileName =
                     context.Database.SqlQuery<string>(
                             "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV','name') FROM DUAL",
                             parameters)
                         .FirstOrDefault();
             }
+            else if (fileType == 3)
+            {
+                //Added by Arpana
+                document.FileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'HTML','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+            }
+            else if (fileType == 4)
+            {
+                //Added by Shravan 5-Dec-18v
+                document.FileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'XLSX','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+            }
+            else if (fileType == 5)
+            {
+                //Added by Arpana 
+                document.FileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'TSV','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+            }
+            else  //DEFAULT is HTML
+            {
+                document.FileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'HTML','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+            }
+
 
             fileName += document.FileName;
 
@@ -1499,6 +1639,12 @@ namespace EM.Entities.Repositories
                   Path = x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE == "DestinationFolder").Select(jp => jp.PARAMVALUE),
                   PdfFileName =
                         x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "pdffilename").Select(jp => jp.PARAMVALUE),
+                  HtmlFileName =
+                        x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "htmlfilename").Select(jp => jp.PARAMVALUE),
+                  XlsxFileName =
+                        x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "xlsxfilename").Select(jp => jp.PARAMVALUE),
+                  TsvFileName =
+                        x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "tsvfilename").Select(jp => jp.PARAMVALUE),
                   CsvFileName =
                         x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "csvfilename").Select(jp => jp.PARAMVALUE)
               }).FirstOrDefault();
@@ -1516,7 +1662,26 @@ namespace EM.Entities.Repositories
                 }).FirstOrDefault();
 
 
-            var fileName = fileType == 1 ? batchReport.PdfFileName.First() : batchReport.CsvFileName.First();
+            var fileName = string.Empty;
+            switch (fileType)
+            {
+                case 1:
+                    fileName = batchReport.PdfFileName.First();
+                    break;
+                case 2:
+                    fileName = batchReport.CsvFileName.First();
+                    break;
+                case 3:
+                    fileName = batchReport.HtmlFileName.First();
+                    break;
+                case 4:
+                    fileName = batchReport.XlsxFileName.First();
+                    break;
+                case 5:
+                    fileName = batchReport.TsvFileName.First();
+                    break;
+            }
+
             string outMsg = "";
 
             if (FileTransfer.DeleteFile(ftpServerIp.KeyValue, ftpInfo.ClientCompanyId,
@@ -1537,6 +1702,21 @@ namespace EM.Entities.Repositories
                              "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV','name') FROM DUAL",
                              parameters)
                          .FirstOrDefault();
+                var HtmlFileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'HTML','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+                var XlsxFileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'XLSX','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+                var TsvFileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'TSV','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
 
                 var deploymentInfo =
                     context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppath").Select(x => new
@@ -1573,13 +1753,37 @@ namespace EM.Entities.Repositories
                             File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName);
                         }
                     }
+                    else if (fileType == 3)
+                    {
+                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName))
+                        {
+                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName);
+                        }
+                    }
+                    else if (fileType == 4)
+                    {
+                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName))
+                        {
+                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName);
+                        }
+                    }
+                    else if (fileType == 5)
+                    {
+                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName))
+                        {
+                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName);
+                        }
+                    }
                     else
                     {
                         outMsg = "Unable to delete file.";
                     }
 
                     if (!File.Exists(batchReport.Path.FirstOrDefault() + "\\" + PdfFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName))
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName)
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName)
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName)
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName))
                     {
                         //if all files don't exist then set the status to D
 
@@ -1641,6 +1845,37 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <summary>
+        /// deletes custom report 
+        /// </summary>
+        /// <param name="reportCode"></param>
+        /// <returns></returns>
+        public ISaveResult DeleteReport(Report report)
+        {
+
+            var result = new SaveResult();
+            //if (report.IsCustomBirt)
+            //{
+            var parameters = new object[]
+            {
+            new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value = report.ReportCode,
+            };
+
+            try
+            {
+                // delete custom report
+                context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_DELETE_CUSTOM_REPORT(" +
+                                                        "P_REPORTCODE => :P_REPORTCODE" +
+                                                        ");" +
+                                                        "END;", parameters);
+            }
+            catch (Exception ex)
+            {
+                result.Errors.Add(ex.Message);
+            }
+            return result;
+        }
+
         public List<BatchReportJob> GetAllBatchJobs(int companyId)
         {
             return QueryBatchJobs(companyId);
@@ -1650,14 +1885,26 @@ namespace EM.Entities.Repositories
         {
             return QueryBatchJobs(companyId, startDate, endDate);
         }
+        //Method added by Shravan 29-Nov-18
+        public BatchReportJob GetBatchReportJobByBatchId(int companyId, int BatchId)
+        {
+            var batchjobs = QueryBatchJobs(companyId, null, null, BatchId);
+            if (batchjobs != null)
+                return batchjobs.FirstOrDefault();
+            else
+                return null;
+        }
 
-        private List<BatchReportJob> QueryBatchJobs(int companyId, DateTime? startDate = null, DateTime? endDate = null)
+        //int? BatchId = null prarameter added by Shravan 29-Nov-18
+        private List<BatchReportJob> QueryBatchJobs(int companyId, DateTime? startDate = null, DateTime? endDate = null, int? BatchId = null)
         {
             var predicate = PredicateBuilder.True<Workflow.EMS_JOB_QUEUE>();
             predicate = predicate.And(x => x.COMPANYID == 0 || x.COMPANYID == companyId);
             predicate = predicate.And(x => x.JOBTYPE == 1);
             if (startDate.HasValue) predicate = predicate.And(x => x.JOBSUBMITDATE >= startDate);
             if (endDate.HasValue) predicate = predicate.And(x => x.JOBSUBMITDATE <= endDate);
+            //Below line added by Shravan 29-Nov-18
+            if (BatchId.HasValue) predicate = predicate.And(x => x.BATCHID == BatchId);
 
             var entities = context.EMS_JOB_QUEUES.AsExpandable().Where(predicate).Select(x => new
             {
@@ -1769,7 +2016,8 @@ namespace EM.Entities.Repositories
         {
 
             //userId input parm for use in object below when userid level control implemented for ems_report_company            
-            var goodReportCodes = context.EMS_REPORT_COMPANY.Where(x => (x.ROLEID == 0 || x.ROLEID == roleId)
+            //|| roleId == 0 --Condition added by shravan 25-feb-19 - as per discussion with arpana
+            var goodReportCodes = context.EMS_REPORT_COMPANY.Where(x => (x.ROLEID == 0 || x.ROLEID == roleId || roleId == 0)
                                                         && (x.COMPANYID == 0 || x.COMPANYID == companyId)
                                                         && (x.USERID == 0 /*|| x.USERID== userId)*/)).Select(x => x.REPORTCODE).Distinct();
 
@@ -1979,7 +2227,11 @@ namespace EM.Entities.Repositories
                 TxtEnabled = report.ENABLETXTFLAG == "Y",
                 AwardTypes = report.AWARDTYPES,
                 EMDefaultReportType = company.EMDEFAULTREPORTTYPE,
-                ESPPDefaultReportType = company.ESPPDEFAULTREPORTTYPE
+                ESPPDefaultReportType = company.ESPPDEFAULTREPORTTYPE,
+
+                //Added By Shravan 20-Dec-18
+                XlsxEnabled = true,
+                PdfEnabled = true
             };
 
             //var sql = "TRUNCATE TABLE EMS_TEMP_REPORT_PARAM_KEYS";
@@ -2043,6 +2295,9 @@ namespace EM.Entities.Repositories
                 }
                 if (rptInformation.TxtEnabled) dictionary.Add("txt", "Tab Delimited (TXT)");
 
+                //Added By Shravan 20-Dec-18
+                if (rptInformation.XlsxEnabled) dictionary.Add("xlsx", "Excel File (XLSX)");
+                if (rptInformation.PdfEnabled) dictionary.Add("pdf", "Pdf File (PDF)");
             }
             else
             {
@@ -2305,7 +2560,7 @@ namespace EM.Entities.Repositories
                                                                     && (x.COMPANYID == 0 || x.COMPANYID == companyId)
                                                                     && (x.USERID == 0 /*|| x.USERID== userId)*/)).Select(x => x.REPORTCODE);
             var predicate = PredicateBuilder.True<EMS_REPORT>();
-
+          //  predicate = predicate.And(x => x.ISDELETED == "N");
             var CompanyData = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).ToList();
 
             var cBlockESPPFinancialReports = CompanyData[0].BLOCKESPPFINANCIALREPORTS;
@@ -2374,7 +2629,8 @@ namespace EM.Entities.Repositories
                 Audiences = x.EMS_REPORT_AUDIENCE.Where(y => y.COMPANYID == companyId),
                 Frequency = x.EMS_REPORT_FREQUENCY.Where(y => y.COMPANYID == companyId),
                 IsCustomBirt = x.ISCUSTOMBIRT,
-                IsBirtReport = x.ISBIRTREPORT
+                IsBirtReport = x.ISBIRTREPORT,
+                IsInteractive = x.INTERACTIVEDATA != null
             });
 
             var reports = new List<Report>();
@@ -2406,6 +2662,7 @@ namespace EM.Entities.Repositories
                 report.StandardReport = entity.StandardReport == "Y";
                 report.IsBirtReport = entity.IsBirtReport == "Y";
                 report.IsCustomBirt = entity.IsCustomBirt == "Y";
+                report.IsInteractive = entity.IsInteractive;
                 report.IsReportBatchable = isReportBatchable;
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
@@ -2935,7 +3192,229 @@ namespace EM.Entities.Repositories
         }
 
 
+        //Method Commented By Shravan 22-Oct-18- Replaced with below new method
+        ///// <summary>
+        ///// 
+        ///// </summary>
+        ///// <param name="sessionId"></param>
+        ///// <param name="roleId"></param>
+        ///// <param name="userId"></param>
+        ///// <param name="companyId"></param>
+        ///// <param name="reportType"></param>
+        ///// <param name="filterGraph"></param>
+        ///// <returns></returns>
+        //public ISaveResult RunStandardReport(string sessionId, int roleId, int userId, int companyId,
+        //    ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
+        //{
+        //    var result = new ReportResult
+        //    {
+        //        Report = new Report(roleId, userId, filterGraph.ReportCode, companyId, filterGraph.IsSummary,
+        //                            reportType, filterGraph.IsCustomBirt, filterGraph.IsBirtReport, reportResponseFormat)
+        //        {
+        //            CompanyName =
+        //                context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.COMPANYNAME ?? "",
+        //            CurrencySymbol = GetCurrencySymbol(companyId)
+        //        },
+        //        ReportSupport = new ReportSupport("N")
+        //        {
+        //            PrmAcctStandard = "Y",
+        //            PrmTwoClass = "Y",
+        //            BlnSummaryOnly = filterGraph.IsSummary,
+        //            StrReportCode = filterGraph.ReportCode
+        //        }
+        //    };
 
+        //    result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters);
+
+        //    // if !empty, return now, it is a VB report.
+        //    if (_vbReports.Contains(filterGraph.ReportCode.ToUpper()))
+        //    {
+        //        var vbReportResult = RunVBReport(result, sessionId, userId, companyId, reportResponseFormat);
+
+        //        return vbReportResult;
+
+        //    }
+
+        //    using (var ctx = context.Database.Connection)
+        //    {
+        //        ctx.Open();
+
+        //        #region SAVING INTO EMS_REPORT_XML_PARAMS
+
+        //        CreateNewEvent(sessionId, "E_View in browser button click", filterGraph.ReportCode, userId,
+        //            result.Conditions);
+
+        //        SaveReportParameters(result.ReportParameters, sessionId, result.Report.ReportCode, result.Report);
+
+        //        CreateNewEvent(sessionId, "E_report filters saved", result.Report.ReportCode, userId);
+
+        //        #endregion
+
+        //        // LoadReportParameters Report_Page.aspx.vb    ln.259
+
+        //        #region LoadReportParameters 
+
+        //        var emsReport = context.EMS_REPORTS.First(x => x.REPORTCODE == result.Report.ReportCode);
+
+        //        if (emsReport == null)
+        //        {
+        //            result.Errors.Add("Report not found!");
+        //            return result;
+        //        }
+
+        //        result.Report.Name = emsReport.REPORTNAME;
+        //        result.Report.Title = emsReport.REPORTTITLE;
+        //        result.Report.Description = emsReport.REPORTDESCRIPTION;
+        //        result.Report.ReportType = "standard";
+        //        result.Report.StoredProcedureName = emsReport.STOREDPROCNAME;
+        //        result.Report.CsvFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.csv";
+        //        result.Report.TxtFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.txt";
+        //        result.Report.SuppressAutomaticPageBreaks = emsReport.SUPPRESSAUTOMATICPAGEBREAKS == "Y";
+        //        result.Report.ReportParametersOnCsv =
+        //            context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.REPORTPARAMETERSONCSV ??
+        //            "None";
+        //        result.Report.PrintLayout = emsReport.PRINTLAYOUT ?? "L";
+        //        result.Report.IncludeColumnTitles = true;
+        //        result.Report.RequiresExclusion = false;
+
+        //        var dateParam = GetDateParameter();
+        //        if (dateParam.Equals("E"))
+        //            result.Report.Title += " - By Entry Date";
+
+        //        if (result.ReportSupport.PrmNoActivityAwards == "Y")
+        //        {
+        //            result.Report.Title += " (Compressed)";
+        //        }
+        //        // PageVars("NoActivityAwds")   < --- where is it set? where does it come from? Report_Page.aspx.vb  ln.1008
+        //        //if (!String.IsNullOrEmpty("NoActivityAwds")) 
+        //        //    result.Report.Title += " (Compressed)";
+
+        //        var reportSql = string.Join("",
+        //            context.EMS_REPORT_SQL.Where(x => x.REPORTCODE == result.Report.ReportCode)
+        //                                    .OrderBy(x => x.SEQUENCENBR)
+        //                                    .Select(x => x.SQLSEGMENT).ToArray());
+
+        //        #endregion
+
+        //        // Load Column Information  Report_Page.aspx.vb    ln.260
+
+        //        #region LoadColumnInformation
+
+        //        result.ColumnInformation =
+        //            context.EMS_REPORT_COLUMNS.Where(
+        //                x =>
+        //                    x.REPORTCODE == result.Report.ReportCode && x.SHOWONREPORT == "Y").Select(x => new ReportColumnInformation()
+        //                    {
+        //                        AutoAdjustDecimalPlaces = x.AUTOADJUSTDECIMALPLACES,
+        //                        ColumnHeading = x.COLUMNHEADING,
+        //                        ColumnAlignmentCode = x.COLUMNALIGNMENTCODE,
+        //                        ColumnTypeCode = x.COLUMNTYPECODE,
+        //                        ColumnOrder = x.COLUMNORDER,
+        //                        ControlBreakLevel = x.CONTROLBREAKLEVEL ?? 0,
+        //                        DisplayInHeader = x.DISPLAYINHEADER == "Y",
+        //                        DontPrintRepeatingValuesKey = x.DONTPRINTREPEATINGVALUESKEY,
+        //                        DontPrintRepeatingValues = x.DONTPRINTREPEATINGVALUES == "Y",
+        //                        LinkUrl = x.LINKURL != null && x.LINKURL.IndexOf("=") > -1 ? x.LINKURL.Substring(x.LINKURL.IndexOf("=") + 1, x.LINKURL.Length) : "",
+        //                        LinkUrlParam = x.LINKURLPARAM ?? "",
+        //                        LinkUrlXmlParam = x.LINKURLXMLPARAM ?? "",
+        //                        PageBreakBeforeValue = x.PAGEBREAKBEFOREVALUE,
+        //                        PageBreak = x.PAGEBREAK,
+        //                        ShowOnReport = x.SHOWONREPORT == "Y",
+        //                        SortOrder = x.SORTORDER ?? "",
+        //                        SqlColumnName = x.SQLCOLUMNNAME,
+        //                        SubTotalFlag = x.SUBTOTALFLAG
+        //                    }).OrderBy(x => x.ColumnOrder).ToList();
+
+        //        var sqlColumn =
+        //            context.EMS_REPORT_COLUMNS.Where(
+        //                x => x.REPORTCODE == result.Report.ReportCode && x.SORTORDER != null)
+        //                .OrderBy(x => x.SORTORDER).ToList();
+
+        //        if (sqlColumn.Count > 0)
+        //        {
+        //            result.Report.ReportOrderBy += " order by ";
+        //            var orderByList =
+        //                sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER == "D" ? " desc" : " asc"))
+        //                    .ToList();
+        //            result.Report.ReportOrderBy += string.Join(", ", orderByList);
+        //        }
+
+        //        #endregion
+
+        //        // Load Exclusions Columns Report_Page.aspx.vb ln.1051
+
+        //        #region LoadExclusionColumns
+
+        //        var excludedColumnList = new List<string>();
+        //        var requiresExclusion = false;
+
+        //        var groupVisibility = context.EMS_REPORT_GROUP_VISIBILITY
+        //                                        .Where(x => x.GROUPID == 1 && x.REPORTCODE == result.Report.ReportCode)
+        //                                        .Select(x => x.ISVISIBLEDEFAULT).FirstOrDefault();
+
+        //        if (!string.IsNullOrEmpty(groupVisibility) && groupVisibility.Equals("N")) requiresExclusion = true;
+
+
+        //        // CHECK IF EMPNAMEVISIBLE (OVERRIDEN IN XML PARAMS) Report_Page.aspx.vb lns.1067-1073 where does PageVars("EmpNameVisible") come from?
+        //        if (!requiresExclusion)
+        //        {
+        //            var parentRoles =
+        //                context.BS__EMS_ROLES.Where(x => x.ROLEID == roleId).Select(x => x.PARENTROLEID ?? -1).ToList();
+
+        //            var roleVisibility = context.EMS_REPORT_ROLE_VISIBILITY
+        //                                        .Where(x => x.GROUPID == 1 && x.COMPANYID == result.Report.CompanyId)
+        //                                        .Where(x => x.ROLEID == roleId || parentRoles.Contains(x.ROLEID))
+        //                                        .Select(x => x.ISVISIBLE).FirstOrDefault();
+
+        //            if (!string.IsNullOrEmpty(roleVisibility) && roleVisibility.Equals("N")) requiresExclusion = true;
+        //        }
+
+        //        if (requiresExclusion)
+        //        {
+        //            var columnString =
+        //                context.EMS_REPORT_COLUMN_GROUPS.Where(x => x.GROUPID == 1)
+        //                    .Select(x => x.COLUMNLIST.Trim().ToLower())
+        //                    .FirstOrDefault();
+        //            if (!string.IsNullOrEmpty(columnString))
+        //                excludedColumnList =
+        //                    columnString.Split(new[] { ",", " " }, StringSplitOptions.RemoveEmptyEntries).ToList();
+        //        }
+        //        result.Report.RequiresExclusion = requiresExclusion;
+        //        result.Report.ExcludedColumns = excludedColumnList;
+
+        //        #endregion
+
+        //        var reportErrors = "";
+        //        if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("txt"))
+        //            result.StringData = GetStringData(emsReport.STOREDPROCNAME, companyId, result, reportSql,
+        //                reportResponseFormat);
+        //        else
+        //            result.ReportData = GetReportData(emsReport.STOREDPROCNAME, companyId, result, reportSql,
+        //                out reportErrors);
+
+        //        if (!string.IsNullOrEmpty(reportErrors))
+        //        {
+        //            var arr = reportErrors.Split('|');
+        //            //arr.ForEach(x => result.Warnings.Add(x));
+        //            foreach (var s in arr)
+        //            {
+        //                if (!result.Warnings.Contains(s)) result.Warnings.Add(s);
+        //            }
+
+        //        }
+
+        //        CreateNewEvent(sessionId, "E_Report Data Retrieved", result.Report.ReportCode, userId);
+        //        context.Database.ExecuteSqlCommand("BEGIN pkg_ems_report_parameter.trunc_report_params; END;");
+
+        //        ctx.Close();
+        //    }
+        //    context.Dispose();
+
+        //    return result;
+        //}
+
+
+        //Method added by Shravan 22-Oct-18 
         /// <summary>
         /// 
         /// </summary>
@@ -2948,6 +3427,129 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         public ISaveResult RunStandardReport(string sessionId, int roleId, int userId, int companyId,
             ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
+        {
+            var result = new ReportResult
+            {
+                Report = new Report(roleId, userId, filterGraph.ReportCode, companyId, filterGraph.IsSummary,
+                                     reportType, filterGraph.IsCustomBirt, filterGraph.IsBirtReport, "html")
+                {
+                    CompanyName =
+                         context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.COMPANYNAME ?? ""
+                },
+                ReportSupport = new ReportSupport("N")
+                {
+                    PrmAcctStandard = "Y",
+                    PrmTwoClass = "Y",
+                    BlnSummaryOnly = filterGraph.IsSummary,
+                    StrReportCode = filterGraph.ReportCode
+                }
+            };
+            result.Report.DeployContext = DeploymentContext.EASI;
+
+            var filterReportType = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportType");
+
+            if (filterReportType != null)
+            {
+                result.Report.IsHtml = filterReportType.ReportFilterItems.Any(t => t.Id == "html");
+                result.Report.IsCsv = filterReportType.ReportFilterItems.Any(t => t.Id == "csv");
+                result.Report.IsXlsx = filterReportType.ReportFilterItems.Any(t => t.Id == "xlsx");
+                result.Report.IsTsv = filterReportType.ReportFilterItems.Any(t => t.Id == "txt");
+                result.Report.IsPdf = filterReportType.ReportFilterItems.Any(t => t.Id == "pdf");
+            }
+
+            result.Report.ProcessingOrder = 1;
+
+            result.Report.PdfFileName = $"{result.Report.ReportCode}.pdf";
+            result.Report.CsvFileName = $"{result.Report.ReportCode}.csv";
+
+            result.Report.HtmlFileName = $"{result.Report.ReportCode}.html";
+            result.Report.XlsxFileName = $"{result.Report.ReportCode}.xlsx";
+            result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
+
+            result.BuildReportResultWithFilterGraph(filterGraph, companyId);
+
+            // create batch report ln 1148 ems_reports_launch_page
+            var reportFolder = System.Configuration.ConfigurationManager.AppSettings["Int_Report_Folder"];
+            var clientCompanyId =
+                context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.CLIENTCOMPANYID;
+
+            var batch = new BatchReport
+            {
+                CompanyId = companyId,
+                DestinationFolder = $"{reportFolder}{clientCompanyId}",
+                UserId = userId,
+                RoleId = roleId,
+                RunBatchOnce = true,
+                AppendJobNumberInName = true,
+                // BatchID will be appended to the filename, however the UI does not recognize the BatchID
+                PrefixClientCompanyIdInName = false,
+                IncludeFiscalPeriodInName = false,
+                IncludeDateInName = false
+            };
+
+            var saveBatchReportResult = PersistBatchReport(batch);
+
+            if (!saveBatchReportResult.Successful)
+            {
+                result.Errors = saveBatchReportResult.Errors;
+                return result;
+            }
+
+            // create batch
+
+            var batchEntry = new BatchReportEntry(result.Report);
+            batch.Id = saveBatchReportResult.CreatedIds.First();
+            batchEntry.ReportBatchId = batch.Id;
+            var saveBatchReportEntryResult = CreateBatchReportEntry(batchEntry);
+
+            if (!saveBatchReportEntryResult.Successful)
+            {
+                result.Errors = saveBatchReportEntryResult.Errors;
+                return result;
+            }
+            batchEntry.Id = saveBatchReportEntryResult.CreatedIds.First();
+            batch.Reports.Add(batchEntry);
+            result.Report.Batch = batch;
+
+            //fv.SaveFiltersForReportRun ems_reports_launch_page.aspx ln 1165
+            var saveReportParamsResult = SaveBatchReportParameters(result.ReportParameters, sessionId,
+                result.Report.ReportCode, batchEntry.Id, result.Report.UserId);
+            if (!saveReportParamsResult.Successful)
+            {
+                result.Errors = saveReportParamsResult.Errors;
+            }
+
+            //submitreporthands free setup 
+            var settings = new SubmitBatch();
+            settings.BatchReportId = batch.Id;
+            settings.DestinationFolder = batch.DestinationFolder;
+            settings.NotifyOnCompletion = filterGraph.EmailOnComplete;
+            settings.EmailForNotification = filterGraph.EmailAddress;
+            var monthQuarterFiler =
+                filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "MonthQuarter");
+            if (monthQuarterFiler != null)
+                settings.DateRangeSelected = monthQuarterFiler.ReportFilterItems[0].Id.ToCharArray()[0];
+            settings.ReportDateSelection = "Custom Range";
+            settings.ReportDates = new List<ReportFilterItem>()
+            {
+                new ReportFilterItem() {Value = result.Report.ReportFromDate},
+                new ReportFilterItem() {Value = result.Report.ReportToDate}
+            };
+
+            var submitBatchResult = SubmitBatch(settings, roleId, result.Report.UserId, companyId, 1);
+            if (!submitBatchResult.Successful)
+            {
+                result.Errors = submitBatchResult.Errors;
+            }
+
+            // temporal
+            result.CreatedIds.Add(batch.Id);
+            return result;
+
+        }
+
+
+        public ISaveResult RunStandardReportV1(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
         {
             var result = new ReportResult
             {
@@ -3133,13 +3735,12 @@ namespace EM.Entities.Repositories
                     result.StringData = GetStringData(emsReport.STOREDPROCNAME, companyId, result, reportSql,
                         reportResponseFormat);
                 else
-                    result.ReportData = GetReportData(emsReport.STOREDPROCNAME, companyId, result, reportSql,
+                    result.ReportData = GetReportDataV1(emsReport.STOREDPROCNAME, companyId, result, reportSql,
                         out reportErrors);
 
                 if (!string.IsNullOrEmpty(reportErrors))
                 {
                     var arr = reportErrors.Split('|');
-                    //arr.ForEach(x => result.Warnings.Add(x));
                     foreach (var s in arr)
                     {
                         if (!result.Warnings.Contains(s)) result.Warnings.Add(s);
@@ -3157,6 +3758,8 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+
+        /*/////////////Commented By Shravan 25-Jul-18- Replace with new method
         /// <summary>
         /// 
         /// </summary>
@@ -3168,6 +3771,421 @@ namespace EM.Entities.Repositories
         /// <param name="filterGraph"></param>
         /// <returns></returns>
         public ISaveResult RunInteractiveReport(string sessionId, int roleId, int userId, int companyId,
+            ReportType reportType, ReportFilterGraph filterGraph)
+        {
+            var result = new ReportResult
+            {
+                Report = new Report(roleId, userId, filterGraph.ReportCode, companyId, filterGraph.IsSummary,
+                                    reportType, filterGraph.IsCustomBirt, filterGraph.IsBirtReport, "html")
+                {
+                    CompanyName =
+                        context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.COMPANYNAME ?? ""
+                },
+                ReportSupport = new ReportSupport("N")
+                {
+                    PrmAcctStandard = "Y",
+                    PrmTwoClass = "Y",
+                    BlnSummaryOnly = filterGraph.IsSummary,
+                    StrReportCode = filterGraph.ReportCode
+                }
+            };
+
+            result.BuildReportResultWithFilterGraph(filterGraph, companyId);
+
+
+            using (var ctx = context.Database.Connection)
+            {
+                ctx.Open();
+
+                #region SAVING INTO EMS_REPORT_XML_PARAMS
+
+                CreateNewEvent(sessionId, "A_View in browser button click", filterGraph.ReportCode, userId,
+                    result.Conditions);
+
+                SaveReportParameters(result.ReportParameters, sessionId, result.Report.ReportCode, result.Report);
+
+                CreateNewEvent(sessionId, "A_report filters saved", result.Report.ReportCode, userId);
+
+                #endregion
+
+                SaveFilterStringForReportHeader(sessionId, result.Report.ReportCode, result.SelectedParameters);
+                result.InteractiveData = new InteractiveData
+                {
+                    ActuateInitializeUrl = System.Configuration.ConfigurationManager.AppSettings["ActuateInitializeURL"],
+                    ActuateJsApiUrl = System.Configuration.ConfigurationManager.AppSettings["ActuateJSApiURL"],
+                    DataSource =
+                        string.IsNullOrEmpty(System.Configuration.ConfigurationManager.AppSettings["ENV"])
+                            ? System.Configuration.ConfigurationManager.AppSettings["ACTUATE_SERVER_PATH"]
+                            : System.Configuration.ConfigurationManager.AppSettings["DefaultSchema"],
+                    EncryptedSession = GetCrypt(sessionId),
+                    IsStandard = !result.Report.IsCustomBirt
+                };
+
+                ctx.Close();
+            }
+            context.Dispose();
+
+            return result;
+        }
+        */
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sessionId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="reportType"></param>
+        /// <param name="filterGraph"></param>
+        /// <returns></returns>
+        /// 
+        public ISaveResult RunInteractiveReport(string sessionId, int roleId, int userId, int companyId,
+            ReportType reportType, ReportFilterGraph filterGraph, List<string> formulaColumns)
+        {
+            string reportResponseFormat = "html";
+            var result = new ReportResult
+            {
+                Report = new Report(roleId, userId, filterGraph.ReportCode, companyId, filterGraph.IsSummary,
+                                    reportType, filterGraph.IsCustomBirt, filterGraph.IsBirtReport, reportResponseFormat)
+                {
+                    CompanyName =
+                        context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.COMPANYNAME ?? "",
+                    //CurrencySymbol = GetCurrencySymbol(companyId)
+                },
+                ReportSupport = new ReportSupport("N")
+                {
+                    PrmAcctStandard = "Y",
+                    PrmTwoClass = "Y",
+                    BlnSummaryOnly = filterGraph.IsSummary,
+                    StrReportCode = filterGraph.ReportCode
+                }
+            };
+
+            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters);
+
+
+
+            // using (var ctx = context.Database.Connection)
+            // {
+            var ctx = context.Database.Connection;
+            ctx.Open();
+
+            #region SAVING INTO EMS_REPORT_XML_PARAMS
+
+            CreateNewEvent(sessionId, "E_View in browser button click", filterGraph.ReportCode, userId,
+                result.Conditions);
+
+            SaveReportParameters(result.ReportParameters, sessionId, result.Report.ReportCode, result.Report);
+
+            CreateNewEvent(sessionId, "E_report filters saved", result.Report.ReportCode, userId);
+
+            #endregion
+
+            // LoadReportParameters Report_Page.aspx.vb    ln.259
+
+            #region LoadReportParameters 
+
+            var emsReport = context.EMS_REPORTS.First(x => x.REPORTCODE == result.Report.ReportCode);
+
+            if (emsReport == null)
+            {
+                result.Errors.Add("Report not found!");
+                return result;
+            }
+
+            result.Report.Name = emsReport.REPORTNAME;
+            result.Report.Title = emsReport.REPORTTITLE;
+            result.Report.Description = emsReport.REPORTDESCRIPTION;
+            result.Report.ReportType = "standard";
+            result.Report.StoredProcedureName = emsReport.STOREDPROCNAME;
+            result.Report.CsvFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.csv";
+            result.Report.TxtFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.txt";
+            result.Report.SuppressAutomaticPageBreaks = emsReport.SUPPRESSAUTOMATICPAGEBREAKS == "Y";
+            result.Report.ReportParametersOnCsv =
+                context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.REPORTPARAMETERSONCSV).FirstOrDefault() ??
+                "None";
+            result.Report.PrintLayout = emsReport.PRINTLAYOUT ?? "L";
+            result.Report.IncludeColumnTitles = true;
+            result.Report.RequiresExclusion = false;
+            result.Report.StandardReport = emsReport.ISCUSTOMBIRT == "Y" && emsReport.ISBIRTREPORT == "Y" ? false : true;
+
+            var dateParam = GetDateParameter();
+            if (dateParam.Equals("E"))
+                result.Report.Title += " - By Entry Date";
+
+            // PageVars("NoActivityAwds")   < --- where is it set? where does it come from? Report_Page.aspx.vb  ln.1008
+            //if (!String.IsNullOrEmpty("NoActivityAwds")) 
+            //    result.Report.Title += " (Compressed)";
+
+            //Below 1 line added by Shravan 07-Oct-18 for interactive report 
+            //result.Report.InteractiveData = emsReport.INTERACTIVEDATA;
+
+            var reportSql = string.Join("",
+                context.EMS_REPORT_SQL.Where(x => x.REPORTCODE == result.Report.ReportCode)
+                                        .OrderBy(x => x.SEQUENCENBR)
+                                        .Select(x => x.SQLSEGMENT).ToArray());
+
+            #endregion
+
+
+            #region LoadColumnInformation
+
+            result.ColumnInformation =
+                context.EMS_REPORT_COLUMNS.Where(
+                    x =>
+                        x.REPORTCODE == result.Report.ReportCode /*&& x.SHOWONREPORT == "Y"*/).Select(x => new ReportColumnInformation()
+                        {
+                            AutoAdjustDecimalPlaces = x.AUTOADJUSTDECIMALPLACES,
+                            ColumnHeading = x.COLUMNHEADING,
+                            ColumnAlignmentCode = x.COLUMNALIGNMENTCODE,
+                            ColumnTypeCode = x.COLUMNTYPECODE,
+                            ColumnOrder = x.COLUMNORDER,
+                            ControlBreakLevel = x.CONTROLBREAKLEVEL ?? 0,
+                            DisplayInHeader = x.DISPLAYINHEADER == "Y",
+                            DontPrintRepeatingValuesKey = x.DONTPRINTREPEATINGVALUESKEY,
+                            DontPrintRepeatingValues = x.DONTPRINTREPEATINGVALUES == "Y",
+                            // LinkUrl = x.LINKURL != null && x.LINKURL.IndexOf("=") > -1 ? x.LINKURL.Substring(x.LINKURL.IndexOf("=") + 1, x.LINKURL.Length) : "",
+                            // LinkUrlParam = x.LINKURLPARAM ?? "",
+                            //LinkUrlXmlParam = x.LINKURLXMLPARAM ?? "",
+                            PageBreakBeforeValue = x.PAGEBREAKBEFOREVALUE,
+                            PageBreak = x.PAGEBREAK,
+                            ShowOnReport = x.SHOWONREPORT == "Y",
+                            SortOrder = x.SORTORDER ?? "0",
+                            SqlColumnName = x.SQLCOLUMNNAME,
+                            SubTotalFlag = x.SUBTOTALFLAG
+                        }).OrderBy(x => x.ColumnOrder).ToList();
+
+            //var namesString = result.ColumnInformation.Select(s => new { s.ColumnAlignmentCode, s.ColumnHeading }).ToList();
+
+            result.Report.InteractiveData = changeHiddenColumn(emsReport.INTERACTIVEDATA, result.ColumnInformation);
+            var sqlColumn =
+                result.ColumnInformation.Where(
+                        x => x.SortOrder != "0")
+                    .OrderBy(x => x.SortOrder).ToList();
+
+
+            if (sqlColumn.Count > 0)
+            {
+                result.Report.ReportOrderBy += " order by ";
+                var orderByList =
+                    sqlColumn.Select(column => column.SqlColumnName + (column.SortOrder == "D" ? " desc" : " asc"))
+                        .ToList();
+                result.Report.ReportOrderBy += string.Join(", ", orderByList);
+            }
+
+            #endregion
+            #region  Commented to get all column data in memory 1-mar
+
+            //if (formulaColumns == null && !string.IsNullOrEmpty(result.Report.InteractiveData))
+            //{
+            //    formulaColumns = new List<string>();
+
+            //    var currentInteractiveData = JsonConvert.DeserializeObject<dynamic>(result.Report.InteractiveData);
+            //    if (currentInteractiveData != null)
+            //    {
+            //        var customCols = currentInteractiveData.customJqxState.computedColumns;
+            //        if (customCols != null)
+            //        {
+            //            customCols = Convert.ToString(customCols);
+            //            var compCols = JsonConvert.DeserializeObject<dynamic>(customCols);
+
+            //            foreach (var col in compCols)
+            //            {
+            //                var expression = Expression.Compile((string)col.Formula, false);
+            //                ParameterExtractionVisitor visitor = new ParameterExtractionVisitor();
+            //                expression.Accept(visitor);
+            //                HashSet<string> extractedParameters = visitor.Parameters;
+
+            //                foreach (var columnname in extractedParameters)
+            //                {
+            //                    if (result.ColumnInformation.Any(c => columnname.ToLower() == c.SqlColumnName.ToLower() && c.ShowOnReport == false))
+            //                        formulaColumns.Add(columnname);
+            //                }
+            //            }
+            //        }
+            //    }
+            //}
+
+            ////Show column that are in listed in formula of all computed column but is not available in cache dataset.
+            ////set ShowOnReport = true so that these columns are loaded in dataset, but we need to hide them after data is loaded in dataset
+            //if (formulaColumns != null && formulaColumns.Count > 0)
+            //{
+            //    for (int k = 0; k < formulaColumns.Count; k++)
+            //    {
+            //        var expColumn = result.ColumnInformation.FirstOrDefault(c => formulaColumns[k].ToLower() == c.SqlColumnName.ToLower());//.Select(t => { t.ShowOnReport = true; return t; }).ToList();
+            //        expColumn.ShowOnReport = true;
+            //    }
+            //} 
+            #endregion
+
+            #region OldCode
+
+            //#region LoadExclusionColumns
+
+            //var excludedColumnList = new List<string>();
+            //var requiresExclusion = false;
+
+            //var groupVisibility = context.EMS_REPORT_GROUP_VISIBILITY
+            //                                .Where(x => x.GROUPID == 1 && x.REPORTCODE == result.Report.ReportCode)
+            //                                .Select(x => x.ISVISIBLEDEFAULT).FirstOrDefault();
+
+            //if (!string.IsNullOrEmpty(groupVisibility) && groupVisibility.Equals("N")) requiresExclusion = true;
+
+
+            //// CHECK IF EMPNAMEVISIBLE (OVERRIDEN IN XML PARAMS) Report_Page.aspx.vb lns.1067-1073 where does PageVars("EmpNameVisible") come from?
+            //if (!requiresExclusion)
+            //{
+            //    var parentRoles =
+            //        context.BS__EMS_ROLES.Where(x => x.ROLEID == roleId).Select(x => x.PARENTROLEID ?? -1).ToList();
+
+            //    var roleVisibility = context.EMS_REPORT_ROLE_VISIBILITY
+            //                                .Where(x => x.GROUPID == 1 && x.COMPANYID == result.Report.CompanyId)
+            //                                .Where(x => x.ROLEID == roleId || parentRoles.Contains(x.ROLEID))
+            //                                .Select(x => x.ISVISIBLE).FirstOrDefault();
+
+            //    if (!string.IsNullOrEmpty(roleVisibility) && roleVisibility.Equals("N")) requiresExclusion = true;
+            //}
+
+            //if (requiresExclusion)
+            //{
+            //    var columnString =
+            //        context.EMS_REPORT_COLUMN_GROUPS.Where(x => x.GROUPID == 1)
+            //            .Select(x => x.COLUMNLIST.Trim().ToLower())
+            //            .FirstOrDefault();
+            //    if (!string.IsNullOrEmpty(columnString))
+            //        excludedColumnList =
+            //            columnString.Split(new[] { ",", " " }, StringSplitOptions.RemoveEmptyEntries).ToList();
+            //}
+            //result.Report.RequiresExclusion = requiresExclusion;
+            //result.Report.ExcludedColumns = excludedColumnList;
+
+            //#endregion
+
+
+
+            var reportErrors = "";
+            //if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("txt"))
+            //    result.StringData = GetStringData(emsReport.STOREDPROCNAME, companyId, result, reportSql,
+            //        reportResponseFormat);
+            //else
+
+            #endregion
+
+
+            #region Overriding sort order priority with group order priority as high priority
+
+            result.ColumnInformation = result.ColumnInformation.Select(x => { if (x.ControlBreakLevel > 0) { x.SortOrder = x.ControlBreakLevel.ToString(); } return x; }).ToList();
+
+            var maxControlBreak = result.ColumnInformation.Max(t => t.ControlBreakLevel);
+
+
+            result.ColumnInformation = result.ColumnInformation.OrderBy(x => Convert.ToInt16(x.SortOrder)).Select(t =>
+            {
+                if (!string.IsNullOrEmpty(t.SortOrder) && Convert.ToInt16(t.SortOrder) > 0 && t.ControlBreakLevel == 0)
+                {
+                    maxControlBreak++;
+                    t.SortOrder = maxControlBreak.ToString();
+                }
+                return t;
+            }).ToList();
+
+
+            result.ColumnInformation = result.ColumnInformation.OrderBy(x => x.ColumnOrder).ToList();
+
+            #endregion
+            //Generate Default ColumnOrderIndex 
+            int order = 0;
+            result.ColumnInformation.Select(c => { c.ColumnOrder = order; order++; return c; }).ToList();
+
+            result.ReportDataSet = GetReportData(emsReport.STOREDPROCNAME, companyId, result, reportSql, out reportErrors);
+            result.StringData = JsonConvert.SerializeObject(result.ReportDataSet, Formatting.Indented);
+
+            if (result.ReportDataSet.Tables.Count > 0)
+            {
+                DataView dv = new DataView(result.ReportDataSet.Tables[0]);
+
+                DataTable dt = dv.ToTable(result.Report.ReportCode, false, result.ColumnInformation.Where(t => t.ShowOnReport).Select(t => t.SqlColumnName).ToArray());
+
+                if (filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "NoActivityAwds")?.ReportFilterItems[0].Value == "True")
+                {
+                    result.Report.Title += " (Compressed)";
+                }
+
+                DataSet dsDisplayableReportData = new DataSet();
+                dsDisplayableReportData.Tables.Add(dt);
+
+                result.ReportData = JsonConvert.SerializeObject(dsDisplayableReportData, Formatting.Indented);
+            }
+
+            ////Hide the formula column
+            //if (formulaColumns != null && formulaColumns.Count > 0)
+            //{
+            //    for (int k = 0; k < formulaColumns.Count; k++)
+            //    {
+            //        var expColumn = result.ColumnInformation.FirstOrDefault(c => formulaColumns[k].ToLower() == c.SqlColumnName.ToLower());//.Select(t => { t.ShowOnReport = true; return t; }).ToList();
+            //        expColumn.ShowOnReport = false;
+            //    }
+            //}
+
+
+            if (!string.IsNullOrEmpty(reportErrors))
+            {
+                var arr = reportErrors.Split('|');
+                //arr.ForEach(x => result.Warnings.Add(x));
+                foreach (var s in arr)
+                {
+                    if (!result.Warnings.Contains(s)) result.Warnings.Add(s);
+                }
+
+            }
+
+            CreateNewEvent(sessionId, "E_Report Data Retrieved", result.Report.ReportCode, userId);
+            context.Database.ExecuteSqlCommand("BEGIN pkg_ems_report_parameter.trunc_report_params; END;");
+
+            ctx.Close();
+            // }
+            // context.Dispose();
+
+            return result;
+        }
+
+        private string changeHiddenColumn(string iNTERACTIVEDATA, List<ReportColumnInformation> result)
+        {
+            if (iNTERACTIVEDATA != null)
+            {
+                var interecriveData = JsonConvert.DeserializeObject<dynamic>(iNTERACTIVEDATA);
+                var columnreorder = interecriveData.customJqxState.columnreorder;
+                List<IDictionary<string, string>> hiddencolumn = interecriveData.customJqxState.hiddencolumn.ToObject<List<IDictionary<string, string>>>();
+                foreach (var columnInf in result)
+                    if (!columnInf.ShowOnReport)
+                    {
+                        columnInf.ShowOnReport = true;
+                        foreach (var column in columnreorder)
+                            if (column.elName == columnInf.ColumnHeading.ToLower() && column.isHidden == false)
+                            {
+                                column.isHidden = true;
+                                hiddencolumn.Add(new Dictionary<string, string>() { { "id", column.elName.ToObject<string>() }, { "title", columnInf.ColumnHeading }, { "isshowcolumn", "false" }, { "isStyling", "true" } });
+                            }
+                    }
+                var jhiddencolumn = JsonConvert.SerializeObject(hiddencolumn);
+                interecriveData.customJqxState.hiddencolumn = JsonConvert.DeserializeObject<dynamic>(jhiddencolumn);
+                return JsonConvert.SerializeObject(interecriveData);
+            }
+            return iNTERACTIVEDATA;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sessionId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="reportType"></param>
+        /// <param name="filterGraph"></param>
+        /// <returns></returns>
+        public ISaveResult RunInteractiveReportV1(string sessionId, int roleId, int userId, int companyId,
             ReportType reportType, ReportFilterGraph filterGraph)
         {
             var result = new ReportResult
@@ -3230,6 +4248,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+
         /// <summary>
         /// 
         /// </summary>
@@ -3261,10 +4280,16 @@ namespace EM.Entities.Repositories
             };
             result.Report.DeployContext = DeploymentContext.EASI;
             result.Report.IsCsv = filterGraph.IncludeCSV;
+            result.Report.IsHtml = filterGraph.IncludeHTML;
+            result.Report.IsXlsx = filterGraph.IncludeXLSX;
+            result.Report.IsTsv = filterGraph.IncludeTXT;
             result.Report.ProcessingOrder = 1;
             result.Report.IsPdf = true;
             result.Report.PdfFileName = $"{result.Report.ReportCode}.pdf";
             result.Report.CsvFileName = $"{result.Report.ReportCode}.csv";
+            result.Report.HtmlFileName = $"{result.Report.ReportCode}.html";
+            result.Report.XlsxFileName = $"{result.Report.ReportCode}.xlsx";
+            result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
             result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters);
 
             // create batch report ln 1148 ems_reports_launch_page
@@ -3335,7 +4360,7 @@ namespace EM.Entities.Repositories
                 new ReportFilterItem() {Value = result.Report.ReportToDate}
             };
 
-            var submitBatchResult = SubmitBatch(settings, roleId, result.Report.UserId, companyId);
+            var submitBatchResult = SubmitBatch(settings, roleId, result.Report.UserId, companyId, 3);
             if (!submitBatchResult.Successful)
             {
                 result.Errors = submitBatchResult.Errors;
@@ -3405,7 +4430,103 @@ namespace EM.Entities.Repositories
         /// <param name="reportSql"></param>
         /// <param name="reportErrors"></param>
         /// <returns></returns>
-        public string GetReportData(String storedProcName, int companyId, ReportResult result, string reportSql,
+        public DataSet GetReportData(String storedProcName, int companyId, ReportResult result, string reportSql,
+            out string reportErrors)
+        {
+            var sql = "";
+            reportErrors = "";
+
+            if (!String.IsNullOrEmpty(storedProcName))
+            {
+                //var parameters = new[]
+                //{
+                //    new OracleParameter("InCompanyId", OracleDbType.Int32).Value = companyId,
+                //    new OracleParameter("InFromDate", OracleDbType.Date).Value =
+                //        result.Report.ReportFromDate.ToDateTime(),
+                //    new OracleParameter("InToDate", OracleDbType.Date).Value = result.Report.ReportToDate.ToDateTime()
+                //};
+                //sql =
+                //    $"BEGIN {storedProcName} (p_companyid => :InCompanyId, p_rptbegindate => :InFromDate, p_rptenddate => :InToDate);END;";
+                //context.Database.ExecuteSqlCommand(sql, parameters);
+
+                var con = context.Database.Connection as OracleConnection;
+                using (var cmd = new OracleCommand(storedProcName, con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Clear();
+                    cmd.Parameters.Add("P_COMPANYID", OracleDbType.Int64).Value = companyId;
+                    cmd.Parameters.Add("P_RPTBEGINDATE", OracleDbType.Date).Value = result.Report.ReportFromDate.ToDateTime();
+                    cmd.Parameters.Add("P_RPTENDDATE", OracleDbType.Date).Value = result.Report.ReportToDate.ToDateTime();
+                    cmd.ExecuteNonQuery();
+                }
+            }
+
+            sql = GetSelectSql(storedProcName, reportSql, result.Report, result.ReportSupport);
+
+
+            //if (String.IsNullOrEmpty(sql)) return "";
+            if (String.IsNullOrEmpty(sql)) return null;
+
+            ////Take subset of 200 rercords from temp table for interactive report
+            //sql = "SELECT * FROM ( " + sql + " ) WHERE ROWNUM <= 200";
+
+            var conn = context.Database.Connection as OracleConnection;
+            using (var cmd = new OracleCommand(sql, conn))
+            {
+                if (String.IsNullOrEmpty(storedProcName))
+                {
+                    cmd.Parameters.Add(":COMPANYID", OracleDbType.Int32).Value = companyId;
+                    if (sql.Contains(":todate"))
+                        cmd.Parameters.Add(":TODATE", OracleDbType.Date).Value = result.Report.ReportToDate;
+                    if (sql.Contains(":fromdate"))
+                        cmd.Parameters.Add(":FROMDATE", OracleDbType.Date).Value = result.Report.ReportFromDate;
+                }
+
+                var ds = new DataSet();
+
+                // DataTable dt = new DataTable(result.Report.ReportCode);
+                cmd.BindByName = true;
+
+                //using (OracleDataAdapter dataAdapter = new OracleDataAdapter())
+                //{
+                //    dataAdapter.ReturnProviderSpecificTypes = true;
+                //    dataAdapter.SelectCommand = cmd;
+                //    dataAdapter.Fill(dt);
+                //}
+
+                //ds.Tables.Add(dt);
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.HasRows)
+                    {
+                        ds = SafeLoad(reader, result);
+                    }
+                    var reportId = result.Report.GUID.ToString();
+                    var errors = context.EMS_REPORT_ERROR_LOGS.Where(x => x.REPORTID == reportId).ToList();
+                    if (errors.Any())
+                    {
+                        reportErrors = string.Join("|", errors.Select(x => x.MSG + " " + x.GRANTNUMBER));
+                    }
+
+                    reader.Close();
+                }
+
+                return ds;
+                //return JsonConvert.SerializeObject(ds, Formatting.Indented);
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="storedProcName"></param>
+        /// <param name="companyId"></param>
+        /// <param name="result"></param>
+        /// <param name="reportSql"></param>
+        /// <param name="reportErrors"></param>
+        /// <returns></returns>
+        public string GetReportDataV1(String storedProcName, int companyId, ReportResult result, string reportSql,
             out string reportErrors)
         {
             var sql = "";
@@ -3448,8 +4569,9 @@ namespace EM.Entities.Repositories
                     if (reader.HasRows)
                     {
                         //dataTable = SimpleSafeLoad(reader, result);
-                        ds = SafeLoad(reader, result);
+                        ds = SafeLoadV1(reader, result);
                         UseFractionalSharesPrecision(companyId, result);
+                        //UpdateColumnPrecisionLength(ds, result);
 
                     }
                     var reportId = result.Report.GUID.ToString();
@@ -3725,7 +4847,7 @@ namespace EM.Entities.Repositories
                 batchParam.LASTMODDATETIME = DateTime.Now;
 
                 //MUST ADD NEW CHECKBOXES HERE IN ORDER TO WORK WITH HANDS FREE!!!
-                if (new[] { "AwardNumber", "UseEffectiveDateForCert", }.Contains(param.ParamCode))
+                if (new[] { "AwardNumber", "UseEffectiveDateForCert" }.Contains(param.ParamCode))
                 {
                     batchParam.PARAMVALUE = (!string.IsNullOrEmpty(param.ParamValue)) ? param.ParamValue : param.ParamId?.ToString() ?? "";
                 }
@@ -3777,16 +4899,16 @@ namespace EM.Entities.Repositories
             if (reportParameters == null)
                 return;
 
-            if (report.IsBirtReport)
+            // if (report.IsBirtReport)
+            // {
+            var existing =
+                context.EMS_REPORT_FILTERS.Where(x => x.SESSIONID == sessionId && x.REPORTCODE == reportCode);
+            if (existing.Any())
             {
-                var existing =
-                    context.EMS_REPORT_FILTERS.Where(x => x.SESSIONID == sessionId && x.REPORTCODE == reportCode);
-                if (existing.Any())
-                {
-                    context.EMS_REPORT_FILTERS.RemoveRange(existing);
-                    context.SaveChanges();
-                }
+                context.EMS_REPORT_FILTERS.RemoveRange(existing);
+                context.SaveChanges();
             }
+            // }
 
             // clear the report params
             context.Database.ExecuteSqlCommand("BEGIN pkg_ems_report_parameter.trunc_report_params; END;",
@@ -3918,7 +5040,7 @@ namespace EM.Entities.Repositories
         {
             return new[]
                 {
-                    new OracleParameter("P_COMPANYID", OracleDbType.Varchar2, ParameterDirection.Input).Value = companyId,
+                 new OracleParameter("P_COMPANYID", OracleDbType.Varchar2, ParameterDirection.Input).Value = companyId,
                     new OracleParameter("P_USERID", OracleDbType.Int32, ParameterDirection.Input).Value = userId,
                 new OracleParameter("P_REPORTTITLE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
                     customReport.ReportTitle,
@@ -3929,6 +5051,75 @@ namespace EM.Entities.Repositories
                     customReport.ReportSubCategory,
                 new OracleParameter("P_REPORTFROMCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
                     customReport.ReportCode,
+                   new OracleParameter("P_INTERACTIVEDATA", OracleDbType.Clob, ParameterDirection.Input).Value =
+                    customReport.InteractiveJSON,
+                };
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="param"></param>
+        /// <param name="sessionId"></param>
+        /// <param name="reportCode"></param>
+        /// <returns></returns>
+        private object[] BuildParametersForCustomInteractiveReportV1(CustomInteractiveReport customReport, int companyId,
+            int userId)
+        {
+            return new[]
+            {
+                new OracleParameter("P_COMPANYID", OracleDbType.Varchar2, ParameterDirection.Input).Value = companyId,
+                new OracleParameter("P_USERID", OracleDbType.Int32, ParameterDirection.Input).Value = userId,
+                new OracleParameter("P_REPORTTITLE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
+                    customReport.ReportTitle,
+                new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
+                    customReport.UserCode,
+                new OracleParameter("P_CATEGORYID", OracleDbType.Int32, ParameterDirection.Input).Value = 13,
+                new OracleParameter("P_SUBCATEGORYID", OracleDbType.Int32, ParameterDirection.Input).Value =
+                    customReport.ReportSubCategory,
+                new OracleParameter("P_REPORTFROMCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
+                    customReport.ReportCode,
+            };
+        }
+
+        //Added by Shravan 4-Oct-18 for saving(insert) interactive report customized json
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="param"></param>
+        /// <param name="sessionId"></param>
+        /// <param name="reportCode"></param>
+        /// <returns></returns>
+        private object[] BuildParametersForInsertInteractiveReportJSONdata(CustomInteractiveReport customReport, int companyId,
+            int userId)
+        {
+            return new[]
+                {
+                    //new OracleParameter("P_COMPANYID", OracleDbType.Int32, ParameterDirection.Input).Value = companyId,
+                    new OracleParameter("P_USERID", OracleDbType.Int32, ParameterDirection.Input).Value = userId,
+                    new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value = customReport.UserCode,
+                    new OracleParameter("P_JSON", OracleDbType.Clob, ParameterDirection.Input).Value = customReport.InteractiveJSON,
+
+                };
+        }
+
+        //Added by Shravan 4-Oct-18 for saving(update) interactive report customized json
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="param"></param>
+        /// <param name="sessionId"></param>
+        /// <param name="reportCode"></param>
+        /// <returns></returns>
+        private object[] BuildParametersForUpdateInteractiveReportJSONdata(CustomInteractiveReport customReport, int companyId,
+            int userId)
+        {
+            return new[]
+                {
+                  //  new OracleParameter("P_COMPANYID", OracleDbType.Int32, ParameterDirection.Input).Value = companyId,
+                    new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value = customReport.ReportCode,
+                    new OracleParameter("P_INTERACTIVEDATA", OracleDbType.Clob, ParameterDirection.Input).Value = customReport.InteractiveJSON,
+
                 };
         }
 
@@ -4257,6 +5448,78 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         private DataSet SafeLoad(IDataReader reader, ReportResult result)
         {
+            DataTable dtRawData = new DataTable();
+            int rowCount = 0;
+
+            // 1. Build up dictionary with columns and datatype/precision on them.
+            //var columnType = result.ColumnInformation
+            //                        .Where(x => x.AutoAdjustDecimalPlaces == "N")
+            //                        .ToSafeDictionary(x => x.SqlColumnName.ToLower(), x => x.ColumnTypeCode, x => x.SqlColumnName != null);
+
+            // 2. extract column names that will be added to ColumnInformation and used to access the url param
+            // var linkUrlParams = result.ColumnInformation.Where(x => !String.IsNullOrEmpty(x.LinkUrlParam)).Select(x => x.LinkUrlParam).ToList();
+
+
+            // 4. Build up new Data Table
+            var dt = new DataTable(result.Report.ReportCode);
+            result.ColumnInformation.ForEach(x => dt.Columns.Add(x.SqlColumnName.ToLower(), typeof(string)));
+
+            // add the link url params to the dt.Columns so that it can be used to fetch the data in the reader
+            //foreach (var linkUrlParam in linkUrlParams)
+            //{
+            //    dt.Columns.Add(linkUrlParam.ToLower(), typeof(string));
+            //}
+
+            // Final DataSet
+            var ds = new DataSet();
+
+            // 5. Loop through reader
+            //while (reader.Read())
+            //{
+            //    var row = dt.NewRow();
+
+            //    foreach (DataColumn col in dt.Columns)
+            //    {
+            //        var value = reader[col.ColumnName] == DBNull.Value ? "" : reader[col.ColumnName].ToString();
+            //        row[col.ColumnName] = value;
+            //    }
+            //    dt.Rows.Add(row);
+            //    rowCount++;
+            //}
+            while (reader.Read())
+            {
+
+                var row = dt.NewRow();
+
+                for (int i = 0; i < dt.Columns.Count; i++)
+                {
+                    var value = reader.IsDBNull(reader.GetOrdinal(dt.Columns[i].ColumnName)) ? "" : reader[dt.Columns[i].ColumnName].ToString();
+                    row[dt.Columns[i].ColumnName] = value;
+                }
+
+                dt.Rows.Add(row);
+                rowCount++;
+
+                if (rowCount >= 200)
+                    break;
+            }
+
+            ds.Tables.Add(dt);
+            return ds;
+        }
+
+        /// <summary>
+        /// 1. columns/datatype-precision dictionary
+        /// 2. linkUrls
+        /// 3. break controls
+        /// 4. new DT
+        /// 5. loop through reader
+        /// </summary>
+        /// <param name="reader"></param>
+        /// <param name="result"></param>
+        /// <returns></returns>
+        private DataSet SafeLoadV1(IDataReader reader, ReportResult result)
+        {
             // 1. Build up dictionary with columns and datatype/precision on them.
             var columnType = result.ColumnInformation
                                     .Where(x => x.AutoAdjustDecimalPlaces == "N")
@@ -4470,7 +5733,7 @@ namespace EM.Entities.Repositories
                         var valueChanged = repeatingValuesColumn != null && !Equals(prevRow[col.ColumnName], reader[col.ColumnName].ToString());
 
                         // Accumulators
-                        if (subTotalColumns.Contains(col.ColumnName) && (valueChanged || keyChanged || isNewControlBreak ))
+                        if (subTotalColumns.Contains(col.ColumnName) && (valueChanged || keyChanged || isNewControlBreak))
                         {
                             foreach (var t in controlBreakRows)
                             {
@@ -4572,8 +5835,8 @@ namespace EM.Entities.Repositories
         {
 
             Dictionary<String, String> precisionCol = result.ColumnInformation
-                        .Where(x => x.UseFractionalSharePrecision == "Y")
-                        .ToSafeDictionary(x => x.SqlColumnName.ToLower(), x => x.ColumnTypeCode, x => x.SqlColumnName != null);
+                .Where(x => x.UseFractionalSharePrecision == "Y")
+                .ToSafeDictionary(x => x.SqlColumnName.ToLower(), x => x.ColumnTypeCode, x => x.SqlColumnName != null);
 
             var plans = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
             int maxPrecision = plans.Any() ? plans.Max(x => x.SHAREPRECISION).ToInt() : 0;
@@ -4584,6 +5847,339 @@ namespace EM.Entities.Repositories
                 rci.ColumnTypeCode = "dec" + maxPrecision.ToString();
             }
         }
+
+        //DEPRECIATED METHOD REPLAED WITH ABOVE METHOD - BY SHRAVAN FOR NEW INTERACTIVE REPORT
+        //private DataSet SafeLoad(IDataReader reader, ReportResult result)
+        //{
+        //    int maxRecords = 200;
+        //    int rowCount = 0;
+
+
+        //    // 1. Build up dictionary with columns and datatype/precision on them.
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var columnType = result.ColumnInformation
+        //                            .Where(x => x.AutoAdjustDecimalPlaces == "N" && x.ShowOnReport)
+        //                            .ToSafeDictionary(x => x.SqlColumnName.ToLower(), x => x.ColumnTypeCode, x => x.SqlColumnName != null);
+
+        //    // 2. extract column names that will be added to ColumnInformation and used to access the url param
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var linkUrlParams = result.ColumnInformation
+        //        .Where(x => !String.IsNullOrEmpty(x.LinkUrlParam) && x.ShowOnReport).Select(x => x.LinkUrlParam).ToList();
+
+        //    // exclude unnecessary columns execpt for columns that have link info, and there are so many unused columns
+        //    // the columns in the linkUrlParams will be removed in the cshtml
+        //    //BELOW LINE COMMENTED BY SHRAVAN TO SHOW ALL COLUMN ON INTERACTIVE REPORT AS PER DISCUSSION WITH SEAN
+        //    //result.ColumnInformation =
+        //    //    result.ColumnInformation.Where(x =>
+        //    //           x.ShowOnReport || linkUrlParams.Contains(x.SqlColumnName.ToLower())).ToList();
+
+        //    // this need to be fixed if later we have DontPrintRepeatingValuesKey greater than 1
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var repeatingValuesBreakKey =
+        //        result.ColumnInformation.FirstOrDefault(x => x.DontPrintRepeatingValuesKey != null && x.ShowOnReport)?
+        //            .SqlColumnName.ToLower();
+
+        //    // 3. Build up break control information
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var controlBreakColumns =
+        //        result.ColumnInformation.Where(x => x.ControlBreakLevel > 0 && x.ShowOnReport).OrderBy(x => x.ControlBreakLevel).ToList();
+        //    List<string> controlBreakColumnList = new List<string>();
+        //    foreach (ReportColumnInformation rci in controlBreakColumns)
+        //    {
+        //        controlBreakColumnList.Add(rci.SqlColumnName);
+        //    }
+
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var pageBreakColumns =
+        //        result.ColumnInformation.Where(x => x.PageBreak == "Y" && x.ShowOnReport).ToList();
+
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var subTotalColumns =
+        //        result.ColumnInformation.Where(x => x.SubTotalFlag == "Y" && x.ShowOnReport)
+        //            .Select(x => x.SqlColumnName.ToLower())
+        //            .ToArray();
+        //    var firstControlBreakRun = true;
+        //    var firstPageBreakRun = true;
+
+        //    // 4. Build up new Data Table
+        //    var dt = new DataTable(result.Report.ReportCode);
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    result.ColumnInformation.Where(x => x.ShowOnReport).ToList().ForEach(x => dt.Columns.Add(x.SqlColumnName.ToLower(), typeof(string)));
+        //    // add the link url params to the dt.Columns so that it can be used to fetch the data in the reader
+        //    foreach (var linkUrlParam in linkUrlParams)
+        //    {
+        //        dt.Columns.Add(linkUrlParam.ToLower(), typeof(string));
+        //    }
+        //    dt.Columns.Add("issummary", typeof(bool));
+
+        //    //5. don't repeat values
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var repeatingValuesColumn =
+        //        result.ColumnInformation.Where(x => x.DontPrintRepeatingValues && x.ShowOnReport)
+        //            .ToDictionary(x => x.SqlColumnName.ToLower(), x => x.DontPrintRepeatingValues);
+        //    var prevRow = dt.NewRow();
+
+        //    var grandTotalTable = new DataTable("Grand Totals");
+        //    grandTotalTable = dt.Copy();
+        //    grandTotalTable.TableName = "Grand Totals";
+        //    var grandTotalRow = grandTotalTable.NewRow();
+        //    grandTotalRow["issummary"] = true;
+
+        //    var controlBreakCurrent = new List<string>();
+        //    var controlBreakRows = controlBreakColumns.Select(ctrlColumn => dt.NewRow()).ToList();
+
+        //    var pageBreakCurrent = new List<string>();
+
+        //    var hasAccumulators = subTotalColumns.Length > 0;
+        //    var hasGrouping = controlBreakColumns.Count == 1 && subTotalColumns.Length < 1;
+
+        //    // Final DataSet
+        //    var ds = new DataSet();
+
+        //    // 5. Loop through reader
+        //    while (reader.Read())
+        //    {
+        //        //Below if condition added by Shravan for max 200 rows for interactive report
+        //        if (rowCount < maxRecords)
+        //        {
+        //            var row = dt.NewRow();
+
+        //            #region ACCUMULATOR LOGIC
+
+        //            if (hasAccumulators)
+        //            {
+        //                #region firstRun set breaks;
+
+        //                if (firstControlBreakRun)
+        //                {
+        //                    controlBreakCurrent.AddRange(controlBreakColumns.Select(ctrlColumn => reader[ctrlColumn.SqlColumnName].ToString()));
+        //                    firstControlBreakRun = false;
+        //                }
+
+        //                #endregion
+
+        //                #region flush rows
+
+        //                for (var i = 0; i <= controlBreakCurrent.Count - 1; i++)
+        //                {
+        //                    if (controlBreakCurrent[i] == reader[controlBreakColumns.ElementAt(i).SqlColumnName].ToString())
+        //                    {
+        //                        continue;
+        //                    }
+
+        //                    for (var k = controlBreakCurrent.Count - 1; k >= i; k--)
+        //                    {
+        //                        // add row to table
+        //                        controlBreakRows[k][0] = $"{controlBreakCurrent[k]} Total";
+        //                        controlBreakRows[k]["isSummary"] = true;
+        //                        dt.Rows.Add(controlBreakRows[k]);
+
+        //                        // clear up control breaks
+        //                        controlBreakRows[k] = dt.NewRow();
+        //                        controlBreakCurrent[k] = reader[controlBreakColumns.ElementAt(k).SqlColumnName].ToString();
+        //                    }
+        //                }
+
+        //                #endregion
+        //            }
+
+        //            #endregion
+
+        //            #region PAGE BREAK LOGIC
+
+        //            if (pageBreakColumns.Count > 0)
+        //            {
+        //                #region firstRun set breaks;
+
+        //                if (firstPageBreakRun)
+        //                {
+        //                    pageBreakCurrent.AddRange(pageBreakColumns.Select(ctrlColumn => reader[ctrlColumn.SqlColumnName].ToString()));
+        //                    firstPageBreakRun = false;
+        //                }
+
+        //                #endregion
+
+        //                #region flush rows
+
+        //                for (var i = 0; i <= pageBreakCurrent.Count - 1; i++)
+        //                {
+        //                    if (pageBreakCurrent[i] == reader[pageBreakColumns.ElementAt(i).SqlColumnName].ToString())
+        //                    {
+        //                        continue;
+        //                    }
+
+        //                    string tableName = string.Empty;
+
+        //                    for (var k = pageBreakCurrent.Count - 1; k >= 0; k--)
+        //                    {
+        //                        tableName += $"{pageBreakCurrent[k]}";
+        //                        //if (ds.Tables.Contains($"{pageBreakCurrent[k]}"))
+        //                        //{
+        //                        //    ds.Tables[$"{pageBreakCurrent[k]}"].Merge(dt);
+        //                        //    dt.Clear();
+        //                        //}
+        //                        //else
+        //                        //{
+
+        //                        //}
+
+        //                        pageBreakCurrent[k] = reader[pageBreakColumns.ElementAt(k).SqlColumnName].ToString();
+        //                    }
+        //                    var dt_copy = new DataTable(tableName);
+        //                    dt_copy = dt.Copy();
+        //                    dt_copy.TableName = tableName;
+        //                    if (ds.Tables.Contains(tableName))
+        //                    {
+        //                        ds.Tables[tableName].Merge(dt_copy);
+        //                    }
+        //                    else
+        //                    {
+        //                        ds.Tables.Add(dt_copy);
+        //                    }
+        //                    //This needs to be dt.Rows.Clear instead of dt.Clear.
+        //                    //dt.Clear will also clear out the values in the controlBreakRows array that keeps the running totals of the subtotals & need to persist 
+        //                    dt.Rows.Clear();
+
+        //                }
+
+        //                #endregion
+        //            }
+
+        //            #endregion
+        //            //NOTE 12/5/18: ems_report_column has both columns dontprintrepeatingvalues & dontprintrepeatingvalueskey.  Don't know the difference.
+        //            //              So be aware there are 2 different repeating changed columns & collection objects in this code (keyChanged vs valueChanged)
+        //            //              keyChanged is used to supress repeating values, valueChanged is used for including the numberic value in subtotals
+
+        //            //check if the repeatingValuesKey has changed. if changed, this controlls whether we print repeating values or not.
+        //            //var keyChanged = repeatingValuesBreakKey != null
+        //            //    ? !Equals(prevRow[repeatingValuesBreakKey], reader[repeatingValuesBreakKey])
+        //            //    : false;
+        //            var keyChanged = repeatingValuesBreakKey != null && !Equals(prevRow[repeatingValuesBreakKey], reader[repeatingValuesBreakKey]);
+        //            var isNewControlBreak = false;
+        //            foreach (string cbColName in controlBreakColumnList)
+        //            {
+        //                if (prevRow[cbColName].ToString() != reader[cbColName].ToString())
+        //                {
+        //                    isNewControlBreak = true;
+        //                    break;
+        //                }
+        //            }
+
+        //            foreach (DataColumn col in dt.Columns)
+        //            {
+        //                if (col.ColumnName == "issummary")
+        //                {
+        //                    row[col.ColumnName] = false;
+        //                    continue;
+        //                }
+
+        //                var value = reader[col.ColumnName] == DBNull.Value ? "" : reader[col.ColumnName].ToString();
+        //                try
+        //                {
+        //                    var valueChanged = repeatingValuesColumn != null && !Equals(prevRow[col.ColumnName], reader[col.ColumnName].ToString());
+
+        //                    // Accumulators
+        //                    if (subTotalColumns.Contains(col.ColumnName) && (valueChanged || keyChanged || isNewControlBreak))
+        //                    {
+        //                        foreach (var t in controlBreakRows)
+        //                        {
+        //                            t[col.ColumnName] = t[col.ColumnName].ToString().Length > 0
+        //                                ? (decimal.Parse(t[col.ColumnName].ToString()) + decimal.Parse(value)).ToString()
+        //                                : value;
+        //                        }
+
+        //                        grandTotalRow[col.ColumnName] = grandTotalRow[col.ColumnName].ToString().Length > 0
+        //                            ? (decimal.Parse(grandTotalRow[col.ColumnName].ToString()) + decimal.Parse(value)).ToString(CultureInfo.InvariantCulture)
+        //                            : value;
+        //                    }
+        //                    if (repeatingValuesColumn.ContainsKey(col.ColumnName)) // if we do not print repeating values
+        //                    {
+        //                        row[col.ColumnName] = !Equals(prevRow[col.ColumnName], value) || keyChanged || isNewControlBreak ? value : "";
+        //                        prevRow[col.ColumnName] = value;
+        //                    }
+        //                    else
+        //                        row[col.ColumnName] = value;
+        //                }
+        //                catch
+        //                {
+        //                    row[col.ColumnName] = value;
+        //                    if (repeatingValuesColumn.ContainsKey(col.ColumnName))
+        //                        prevRow[col.ColumnName] = value;
+        //                }
+        //            }
+        //            if (!result.ReportSupport.BlnSummaryOnly)
+        //            {
+        //                dt.Rows.Add(row);
+        //            }
+
+        //            rowCount++;
+        //        }
+        //        else
+        //            break;
+        //    }
+
+        //    if (hasGrouping)
+        //    {
+        //        if (!dt.Columns.Contains(controlBreakColumns.First().SqlColumnName)) return ds;
+
+        //        var groupedRows = dt.AsEnumerable()
+        //                .GroupBy(row => row.Field<string>(controlBreakColumns.First().SqlColumnName));
+        //        //.Select(x => x.CopyToDataTable());
+        //        foreach (var grp in groupedRows)
+        //        {
+        //            var grpDt = dt.Clone();
+        //            grpDt.TableName = grp.Key;
+        //            foreach (var row in grp)
+        //            {
+        //                grpDt.ImportRow(row);
+        //            }
+        //            try
+        //            {
+        //                ds.Tables.Add(grpDt);
+        //            }
+        //            catch (System.Data.DuplicateNameException)
+        //            {
+        //                ds.Tables[grpDt.TableName].Merge(grpDt);
+        //            }
+        //        }
+        //        return ds;
+        //    }
+
+        //    if (!hasAccumulators)
+        //    {
+        //        ds.Tables.Add(dt);
+        //        return ds;
+        //    }
+
+        //    if (controlBreakCurrent.Count > 0)
+        //    {
+        //        for (var i = controlBreakCurrent.Count - 1; i >= 0; i--)
+        //        {
+        //            controlBreakRows[i][0] = $"{controlBreakCurrent[i]} Total";
+        //            controlBreakRows[i]["isSummary"] = true;
+        //            dt.Rows.Add(controlBreakRows[i]);
+        //        }
+        //    }
+
+        //    if (hasAccumulators)
+        //    {
+        //        //add one last row (the grand totals)
+        //        // need to copy grandTotal as new row for dt. 
+        //        var dt_copy = new DataTable();
+        //        dt_copy = dt.Copy();
+        //        grandTotalRow[0] = "Grand Totals";
+        //        dt_copy.Rows.Add(grandTotalRow.ItemArray);
+
+        //        ds.Tables.Add(dt_copy);
+        //        dt.Clear();
+        //    }
+
+        //    //this would add the grand totals as a new table, but this functionality was not liked by business :(
+        //    //grandTotalTable.Rows.Add(grandTotalRow);
+        //    //ds.Tables.Add(grandTotalTable);
+
+        //    return ds;
+        //}
 
         /// <summary>
         /// DEPRECATED AS THE GROUPING WILL BE DONE ON THE UI
@@ -4746,6 +6342,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        //Below method added/replaced by Shravan 4-Oct-18 for saving interactive report customization
         /// <summary>
         /// 
         /// </summary>
@@ -4755,11 +6352,66 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         public ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId)
         {
-            var parameters = BuildParametersForCustomInteractiveReport(customReport, companyId, userId);
+            var result = new SaveResult();
+
+            //If IsCreateNew is true then 0, it means record/json data already exists in EMS_REPORT, but we need to update it with new data.
+            //elese we have to create a new report and also insert customization json in EMS_REPORT
+            if (customReport.IsCreateNew)
+            {
+                var parameters = BuildParametersForCustomInteractiveReport(customReport, companyId, userId);
+
+                try
+                {
+                    context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_SAVE_CUSTOM_REPORT(" +
+                                                         "P_COMPANYID => :P_COMPANYID, " +
+                                                        "P_USERID => :P_USERID, " +
+                                                        "P_REPORTTITLE => :P_REPORTTITLE, " +
+                                                        "P_REPORTCODE => :P_REPORTCODE, " +
+                                                        "P_CATEGORYID => :P_CATEGORYID, " +
+                                                        "P_SUBCATEGORYID => :P_SUBCATEGORYID, " +
+                                                        "P_REPORTFROMCODE => :P_REPORTFROMCODE, " +
+                                                        "P_INTERACTIVEDATA => :P_INTERACTIVEDATA" +
+                                                        ");" +
+                                                        "END;", parameters);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error saving params into temp table " + ex.Message);
+                    result.Errors.Add(ex.Message);
+                }
+            }
+            else
+            {
+                var intrParametersForUpdate = BuildParametersForUpdateInteractiveReportJSONdata(customReport, companyId, userId);
+
+                try
+                {
+                    //Create a new report in EMS_REPORT table
+                    context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_UPDATE_CUSTOM_REPORT(" +
+                                                       //  "P_COMPANYID => :P_COMPANYID, " +
+                                                       "P_REPORTCODE => :P_REPORTCODE, " +
+                                                       "P_INTERACTIVEDATA => :P_INTERACTIVEDATA" +
+                                                       ");" +
+                                                       "END;", intrParametersForUpdate);
+
+
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error saving params into temp table " + ex.Message);
+                    result.Errors.Add(ex.Message);
+                }
+            }
+            return result;
+        }
+
+        public ISaveResult SaveCustomInteractiveReportV1(CustomInteractiveReport customReport, int companyId, int userId)
+        {
+            var parameters = BuildParametersForCustomInteractiveReportV1(customReport, companyId, userId);
             var result = new SaveResult();
             try
             {
-                context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_SAVE_CUSTOM_REPORT(" +
+                context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_SAVE_CUSTOM_REPORTV1(" +
                                                    "P_COMPANYID => :P_COMPANYID, " +
                                                    "P_USERID => :P_USERID, " +
                                                    "P_REPORTTITLE => :P_REPORTTITLE, " +
@@ -4777,6 +6429,38 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
+        //Below method commented by Shravan 4-Oct-18 and replaced with above method
+        ///// <summary>
+        ///// 
+        ///// </summary>
+        ///// <param name="customReport"></param>
+        ///// <param name="companyId"></param>
+        ///// <param name="roleId"></param>
+        ///// <returns></returns>
+        //public ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId)
+        //{
+        //    var parameters = BuildParametersForCustomInteractiveReport(customReport, companyId, userId);
+        //    var result = new SaveResult();
+        //    try
+        //    {
+        //        context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_SAVE_CUSTOM_REPORT(" +
+        //                                           "P_COMPANYID => :P_COMPANYID, " +
+        //                                           "P_USERID => :P_USERID, " +
+        //                                           "P_REPORTTITLE => :P_REPORTTITLE, " +
+        //                                           "P_REPORTCODE => :P_REPORTCODE, " +
+        //                                           "P_CATEGORYID => :P_CATEGORYID, " +
+        //                                           "P_SUBCATEGORYID => :P_SUBCATEGORYID, " +
+        //                                           "P_REPORTFROMCODE => :P_REPORTFROMCODE" +
+        //                                           ");" +
+        //                                           "END;", parameters);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Log.Error("Error saving params into temp table " + ex.Message);
+        //        result.Errors.Add(ex.Message);
+        //    }
+        //    return result;
+        //}
 
         internal class FilterLookupContainer
         {
@@ -6499,5 +8183,309 @@ namespace EM.Entities.Repositories
                                                  && (x.REPORTCODE == reportCode)).Count() > 0;
         }
 
+        //Below complete region added by Shravan 26-Dec-18
+        #region Report Builder
+
+        public List<ReportSubcategory> GetReportBuilderSourceCategory(int companyId, int sourceType, int roleId)
+        {
+            //Need to check below query with Sean - Shravan 26-Dec-18
+            //VB Code ln:195
+            var categoryIds = (from r in context.EMS_REPORTS
+                               join c in context.EMS_REPORT_COMPANY on r.REPORTCODE equals c.REPORTCODE
+                               where (((c.COMPANYID == 0 || c.COMPANYID == companyId) && c.ROLEID == roleId)) && r.REPORTSOURCETYPEID == sourceType
+                               select new { r.CATEGORYID }).Distinct().ToList();
+
+            var decimalCategoryIds = categoryIds.Select(t => t.CATEGORYID.Value);
+
+            var categories = context.EMS_REPORT_CATEGORIES.Where(t => decimalCategoryIds.Contains(t.CATEGORYID))
+                .Select(x => new ReportSubcategory
+                {
+                    Id = (int)x.CATEGORYID,
+                    Name = x.CATEGORYNAME
+                }).ToList();
+
+            return categories;
+
+        }
+
+        public List<ReportSubcategory> GetReportBuilderSourceSubCategory(int companyId, int sourceType, int categoryId, int roleId)
+        {
+            //Need to check below query with Sean- Shravan 26-Dec-18
+            var subCategoryIds = (from r in context.EMS_REPORTS
+                                  join c in context.EMS_REPORT_COMPANY on r.REPORTCODE equals c.REPORTCODE
+                                  where (((c.COMPANYID == 0 || c.COMPANYID == companyId) && c.ROLEID == roleId)) && r.REPORTSOURCETYPEID == sourceType
+                                  select new { r.SUBCATEGORYID }).Distinct().ToList();
+
+            var decimalSubCategoryIds = subCategoryIds.Select(t => t.SUBCATEGORYID.Value);
+
+            var subCategories = context.EMS_REPORT_SUBCATEGORIES.Where(t => decimalSubCategoryIds.Contains(t.SUBCATEGORYID) && t.CATEGORYID == categoryId)
+                .Select(x => new ReportSubcategory
+                {
+                    Id = (int)x.SUBCATEGORYID,
+                    Name = x.SUBCATEGORYNAME
+                }).ToList();
+            return subCategories;
+        }
+
+        public List<ReportFilterItem> GetSourceReports(int companyId, int sourceType, int categoryId, int subCategoryId, int roleId)
+        {
+            //Need to check below query with Sean- Shravan 26-Dec-18
+            var reports = (from r in context.EMS_REPORTS
+                           join c in context.EMS_REPORT_COMPANY on r.REPORTCODE equals c.REPORTCODE
+                           where (((c.COMPANYID == 0 || c.COMPANYID == companyId) && c.ROLEID == roleId)) && r.REPORTSOURCETYPEID == sourceType && r.CATEGORYID == categoryId && r.SUBCATEGORYID == subCategoryId
+                           select new ReportFilterItem { Id = r.REPORTCODE, Value = r.REPORTNAME }).ToList();
+
+            return reports;
+        }
+
+        public ReportDetails GetReportDetails(int companyId, string origReportCode, int sourceType, int sessionId)
+        {
+
+            string reportCode = string.Empty;
+            string reportName = string.Empty;
+            string reportTitle = string.Empty;
+
+            var parameters = new object[]
+             {
+                    new OracleParameter("p_inreportcode", OracleDbType.Varchar2, ParameterDirection.Input) { Value = origReportCode },
+                    new OracleParameter("p_insessionid", OracleDbType.Int64, ParameterDirection.Input) { Value = sessionId },
+             };
+
+            try
+            {
+                // saves a new batch report entry (a report in a batch report)
+                context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_REPORT_ENGINE.SP_EMS_LOAD_TEMP_TBLS(" +
+                                       "InReportCode => :p_inreportcode," +
+                                       "InSessionID => :p_insessionid);" +
+                                       "END;", parameters);
+            }
+            catch (Exception ex)
+            {
+            }
+
+
+            string sql = @"select r.reportcode, r.reportname, r.reporttitle, r.categoryid, r.subcategoryid, c.companyid from ems_tmp_rptbldr_report r 
+                         inner join ems_tmp_rptbldr_rpt_company c on r.reportcode = c.reportcode and r.sessionid = c.sessionid 
+                         where r.sessionid= " + sessionId.ToString();
+
+            var conn = context.Database.Connection as OracleConnection;
+            conn.Open();
+            var cmd = new OracleCommand(sql, conn);
+            var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                reportCode = reader.GetValue(0)?.ToString() ?? "";
+                reportName = reader.GetValue(1)?.ToString() ?? "";
+                reportTitle = reader.GetValue(2)?.ToString() ?? "";
+            }
+
+            if (sourceType != 3)
+            {
+                sql = @"select seq_ems_user_report_code.nextval from dual";
+
+                cmd = new OracleCommand(sql, conn);
+                var nextReportCode = cmd.ExecuteScalar();
+                reportCode = "USER" + nextReportCode.ToString();
+            }
+
+
+
+            //Get Column Information 
+            sql = @"select replace(replace(c.columnheading,'<br>',' '),'<BR>',' ') Columnname, ColumnID ,showonreport,sortorder
+                         from ems_tmp_rptbldr_report_column c
+                         where  sessionid=" + sessionId.ToString() + " order by 1";
+
+            cmd = new OracleCommand(sql, conn);
+            reader = cmd.ExecuteReader();
+
+            List<ReportColumnInformation> availableColumns = new List<ReportColumnInformation>();
+            List<ReportColumnInformation> sortPriorityColumns = new List<ReportColumnInformation>();
+
+            while (reader.Read())
+            {
+
+                availableColumns.Add(new ReportColumnInformation()
+                {
+                    Id = Convert.ToInt32(reader.GetValue(1)),
+                    ColumnHeading = reader.GetValue(0).ToString(),
+                    IsSelected = reader.GetValue(2).ToString() == "Y"
+                });
+
+                if (reader.GetValue(3) != DBNull.Value && Convert.ToInt16(reader.GetValue(3)) > 0)
+                {
+                    sortPriorityColumns.Add(new ReportColumnInformation()
+                    {
+                        Id = Convert.ToInt32(reader.GetValue(1)),
+                        ColumnHeading = reader.GetValue(0).ToString(),
+                        SortOrder = reader.GetValue(3).ToString()
+                    });
+                }
+            }
+
+            sortPriorityColumns = sortPriorityColumns.OrderBy(t => t.SortOrder).ToList();
+
+            conn.Close();
+
+            ReportDetails reportDetails = new ReportDetails()
+            {
+                ReportCode = reportCode,
+                ReportName = reportName,
+                ReportTitle = reportTitle,
+
+                Category = context.EMS_REPORT_CATEGORIES.Where(t => t.CATEGORYID == 13) //Same as VB line no 90
+                    .Select(x => new ReportSubcategory
+                    {
+                        Id = (int)x.CATEGORYID,
+                        Name = x.CATEGORYNAME
+                    }).ToList(),
+                SubCategory = context.EMS_REPORT_SUBCATEGORIES.Where(t => t.CATEGORYID == 13) //Same as VB line no 97
+                    .Select(x => new ReportSubcategory
+                    {
+                        Id = (int)x.SUBCATEGORYID,
+                        Name = x.SUBCATEGORYNAME
+                    }).ToList(),
+
+                AvailableColumns = availableColumns,
+                SortPriorityColumns = sortPriorityColumns
+            };
+            return reportDetails;
+
+        }
+
+
+        public ReportColumnInformation GetColumnSpecification(int columnId, int sessionId)
+        {
+
+            string sql = @"select c.* from ems_tmp_rptbldr_report_column c
+                            where columnid =" + columnId.ToString() + " and sessionid = " + sessionId.ToString();
+
+            var conn = context.Database.Connection as OracleConnection;
+            conn.Open();
+            var cmd = new OracleCommand(sql, conn);
+            var reader = cmd.ExecuteReader();
+            reader.Read();
+
+            ReportColumnInformation columnInformation = new ReportColumnInformation()
+            {
+                Id = Convert.ToInt16(reader["ColumnId"].ToString()),
+                ColumnTypeCode = reader["COLUMNTYPECODE"].ToString(),
+                ColumnHeading = reader["COLUMNHEADING"].ToString(),
+                ColumnAlignmentCode = reader["COLUMNALIGNMENTCODE"].ToString(),
+                DisplayInHeader = reader["DISPLAYINHEADER"].ToString() == "Y",
+                DontPrintRepeatingValues = reader["DONTPRINTREPEATINGVALUES"].ToString() == "Y",
+                SubTotalFlag = reader["SUBTOTALFLAG"].ToString(),
+                PageBreak = reader["PAGEBREAK"].ToString(),
+                // CreateSubTotalOnChange = reader["CREATESUBTOTALONCHANGE"].ToString(),
+                // DecimalPrecision = Convert.ToInt16(reader["DECIMALPRECISION"].ToString()),
+            };
+
+            conn.Clone();
+            return columnInformation;
+
+        }
+
+        public ISaveResult SaveReport(ReportDetails reportDetails, int sessionId)
+        {
+            var result = new SaveResult();
+
+
+            var parameters = new object[]
+          {
+                    new OracleParameter("reportcode", OracleDbType.Varchar2, ParameterDirection.Input) { Value = reportDetails.ReportCode },
+                    new OracleParameter("reportname", OracleDbType.Varchar2, ParameterDirection.Input) { Value = reportDetails.ReportName },
+                    new OracleParameter("reporttitle", OracleDbType.Varchar2, ParameterDirection.Input) { Value = reportDetails.ReportTitle },
+                    new OracleParameter("categoryid", OracleDbType.Int64, ParameterDirection.Input) { Value = reportDetails.ReportCategory },
+                    new OracleParameter("subcategoryid", OracleDbType.Int64, ParameterDirection.Input) { Value = reportDetails.ReportSubCategory },
+                    new OracleParameter("sessionid", OracleDbType.Int64, ParameterDirection.Input) { Value = sessionId },
+          };
+
+            try
+            {
+                string sql = @"update ems_tmp_rptbldr_report set reportcode=:reportcode, reportname=:reportname, reporttitle=:reporttitle,
+                               categoryid=:categoryid, subcategoryid=:subcategoryid where sessionid=:sessionid";
+                context.Database.ExecuteSqlCommand(sql, parameters);
+
+
+                var selectedCols = reportDetails.AvailableColumns.Where(t => t.IsSelected);
+                var selectedColIds = selectedCols.Select(c => c.Id.ToString()).ToArray();
+
+                parameters = new object[]
+                 {
+
+                    new OracleParameter("columnIDs", OracleDbType.Varchar2, ParameterDirection.Input) { Value = string.Join(",",selectedColIds) },
+                    new OracleParameter("sessionid", OracleDbType.Int64, ParameterDirection.Input) { Value = sessionId },
+                 };
+
+                context.Database.ExecuteSqlCommand("BEGIN pkg_ems_report_engine.sp_ems_add_cols_to_report(" +
+                                      "InColumnIDList => :columnIDs," +
+                                      "InSessionID => :sessionid);" +
+                                      "END;", parameters);
+
+
+                sql = @"Update ems_tmp_rptbldr_report_column set 
+                        ColumnHeading = :columnHeading, ColumnAlignmentcode = :columnAlignmentcode, decimalprecision = :decimalprecision,
+                        DisplayInHeader = :displayInHeader, SubTotalFlag = :subTotalFlag, PageBreak = :pageBreak,
+                        DontPrintRepeatingValues = :dontPrintRepeatingValues,  CreateSubtotalsOnChange = :createSubtotalsOnChange 
+                        where columnid=:columnid and sessionid=:sessionid";
+
+                foreach (var col in selectedCols)
+                {
+
+                    parameters = new object[]
+                     {
+                    new OracleParameter("columnHeading", OracleDbType.Varchar2, ParameterDirection.Input) { Value = col.ColumnHeading },
+                    new OracleParameter("columnAlignmentcode", OracleDbType.Char, ParameterDirection.Input) { Value = col.ColumnAlignmentCode },
+                    new OracleParameter("decimalprecision", OracleDbType.Int16, ParameterDirection.Input) { Value = col.DecimalPrecision },
+                    new OracleParameter("displayInHeader", OracleDbType.Char, ParameterDirection.Input) { Value = col.DisplayInHeader?"Y":"N" },
+                    new OracleParameter("subTotalFlag", OracleDbType.Char, ParameterDirection.Input) { Value = col.SubTotalFlag },
+                    new OracleParameter("pageBreak", OracleDbType.Char, ParameterDirection.Input) { Value = col.PageBreak },
+                    new OracleParameter("dontPrintRepeatingValues", OracleDbType.Char, ParameterDirection.Input) { Value = col.DontPrintRepeatingValues?"Y":"N" },
+                    new OracleParameter("createSubtotalsOnChange", OracleDbType.Char, ParameterDirection.Input) { Value = col.CreateSubTotalOnChange=="True"?"Y":"N" },
+                    new OracleParameter("columnid", OracleDbType.Int32, ParameterDirection.Input) { Value = col.Id },
+                    new OracleParameter("sessionid", OracleDbType.Int64, ParameterDirection.Input) { Value = sessionId },
+                    };
+
+                    context.Database.ExecuteSqlCommand(sql, parameters);
+                }
+
+                foreach (var sortCol in reportDetails.SortPriorityColumns)
+                {
+
+                    parameters = new object[]
+                    {
+
+                    new OracleParameter("columnID", OracleDbType.Varchar2, ParameterDirection.Input) { Value =sortCol.Id },
+                    new OracleParameter("sessionid", OracleDbType.Int64, ParameterDirection.Input) { Value = sessionId },
+                    };
+
+                    context.Database.ExecuteSqlCommand("BEGIN pkg_ems_report_engine.sp_ems_add_col_to_sort(" +
+                                          "InColumnID => :columnID," +
+                                          "InSessionID => :sessionid);" +
+                                          "END;", parameters);
+                }
+
+
+                parameters = new object[]
+                {
+
+                    new OracleParameter("companyId", OracleDbType.Varchar2, ParameterDirection.Input) { Value =reportDetails.CompanyId },
+                    new OracleParameter("sessionid", OracleDbType.Int64, ParameterDirection.Input) { Value = sessionId },
+                };
+
+                context.Database.ExecuteSqlCommand("BEGIN pkg_ems_report_engine.sp_ems_save_temp_tbls(" +
+                                      "InCompanyID => :companyId," +
+                                      "InSessionID => :sessionid);" +
+                                      "END;", parameters);
+
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Failed to save report builder report", ex);
+                result.Errors.Add("Database error during save operation");
+            }
+
+            return result;
+        }
+        #endregion
     }
 }
