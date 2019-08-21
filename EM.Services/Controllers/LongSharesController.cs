@@ -131,8 +131,8 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(int))]
         public HttpResponseMessage CreateLot(int sourceId, string sourceEvent)
         {
-            var lotId = _longSharesRepository.CreateLot(sourceId, sourceEvent);
-            var response = Request.CreateResponse(HttpStatusCode.OK, lotId);
+            var result = _longSharesRepository.CreateLot(sourceId, sourceEvent);
+            var response = Request.CreateResponse(HttpStatusCode.OK, result);
             return response;
         }
 

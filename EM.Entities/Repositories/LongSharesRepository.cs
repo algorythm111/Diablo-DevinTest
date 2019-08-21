@@ -129,6 +129,7 @@ namespace EM.Entities.Repositories
                         NUMBEROFSHARES = bo.NumberOfShares,
                         LASTMODUSERID = userId
                     });
+                    context.SaveChanges();
                 }
 
                 if (lsLot != null || bo.UpdateType == _lsEnumTranslator.TranslateLotEventType(LotEventType.TransferOutOfPartnerAccount))
@@ -744,8 +745,9 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public int CreateLot(int sourceId, string sourceEvent)
+        public ISaveResult CreateLot(int sourceId, string sourceEvent)
         {
+            var result = new SaveResult();
             var enumSourceEvent = _lsEnumTranslator.TranslateLotSource(sourceEvent);
 
             switch (enumSourceEvent)
@@ -753,7 +755,8 @@ namespace EM.Entities.Repositories
                 case LotSource.OptionExercise:
                      return(CreateLotForOptionExercise(sourceId));
                 default:
-                    throw new ArgumentException("Unsupported value for " + sourceEvent);
+                    result.Errors.Add($"Unsupported value for sourceEvent - {sourceEvent}");
+                    return result;
             }
         }
         #endregion
@@ -1926,9 +1929,9 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private int CreateLotForOptionExercise(int exerciseId)
+        private SaveResult CreateLotForOptionExercise(int exerciseId)
         {
-            int lotId = -1;
+            var result = new SaveResult();
 
             try
             {
@@ -1965,7 +1968,7 @@ namespace EM.Entities.Repositories
                     var netshares = exerciseData.exop.sharesExercised - exerciseData.exop.sharesSwapTotal - exerciseData.exop.sharesWhTotal;
 
                     // Create a new lot
-                    lotId = AddLot(new EMS_LONG_SHARES_LOT
+                    var lotId = AddLot(new EMS_LONG_SHARES_LOT
                     {
                         LOTDATE = exerciseData.exop.exerciseDate,
                         COMPANYID = exerciseData.exop.companyId,
@@ -1978,6 +1981,9 @@ namespace EM.Entities.Repositories
                         STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.NewSale),
                         LASTMODUSERID = exerciseData.exop.lastModUserId
                     });
+
+                    result.RecordsChanged += context.SaveChanges();
+                    result.CreatedIds.Add(lotId);
 
                     // Check if Exercise for Same Day Sale or 'SA' (Sell All)
                     if (lotId > 0 &&  exerciseData.exop.shareElection == "SA")
@@ -2003,8 +2009,9 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 Log.Error(string.Format("Failed to create lot for option exercise for exerciseId {0}", exerciseId), ex);
+                result.Errors.Add($"Failed to create lot for option exercise for exerciseId - {exerciseId}");
             }
-            return lotId;
+            return result;
         }
 
         private int AddLot(EMS_LONG_SHARES_LOT lot)
@@ -2013,7 +2020,6 @@ namespace EM.Entities.Repositories
             lot.LOTID = lotId;
             lot.LASTMODDATETIME = DateTime.Now;
             context.EMS_LONG_SHARES_LOTS.Add(lot);
-            context.SaveChanges();
             return lotId;
         }
 
