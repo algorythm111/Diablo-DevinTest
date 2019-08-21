@@ -69,6 +69,9 @@ namespace EM.Tests.Core.Configuration
         [ConfigurationProperty("connectionString")]
         public string ConnectionString => base["connectionString"] as string;
 
+        [ConfigurationProperty("clientSecret")]
+        public string ClientSecret => base["clientSecret"] as string;
+
         [ConfigurationProperty("", IsDefaultCollection = true)]
         [ConfigurationCollection(typeof(TestingEnvironments), AddItemName = "user")]
         public TestingEnvironmentUsers Users => (TestingEnvironmentUsers)base[""];

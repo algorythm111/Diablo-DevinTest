@@ -207,11 +207,12 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         public async Task<string> GetToken()
         {
             string loginPath = "/IdentityServer/connect/token";
+            string clientSecret = EnvironmentManager.Instance.TestingEnvironment.ClientSecret;
 
             var content = new FormUrlEncodedContent(new[]
             {
                 new KeyValuePair<string, string>("client_id", "partnerApiTda"),
-                new KeyValuePair<string, string>("client_secret", "3A3EDE1BD93F4929948FBF5B4F537033"),
+                new KeyValuePair<string, string>("client_secret", clientSecret),
                 new KeyValuePair<string, string>("grant_type", "client_credentials"),
                 new KeyValuePair<string, string>("scope", "partnerApi"),
             });
