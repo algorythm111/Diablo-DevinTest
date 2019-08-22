@@ -1160,5 +1160,69 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(purchases, Is.Empty);
             Assert.That(activeSharesIssued, Is.EqualTo(new[] { award.SharesGranted }));
         }
+
+        [TestCase(AwardType.RSA)]
+        [TestCase(AwardType.RSU)]
+        [TestCase(AwardType.PSUM)]
+        [TestCase(AwardType.PSSB)]
+        public void ChangingSharesWithheldForTaxesShouldChangeSecurityTransactions(AwardType awardType)
+        {
+            // Create a tax item
+            var taxItem = TaxItemFactory.CreateTaxItem(TestData.Country.UnitedStates, TestData.State.NorthDakota);
+            taxItem.Name = GetNextName();
+            taxItem.AddRate(DateTime.Today.AddYears(-10), 8);
+            taxItem.Id = TestTemporaryEntities.CreateTaxItemForTransactionType(taxItem, "FullRSTax");
+
+            // Create a participant the tax item applies to
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.WithAddress(AddressType.Residential, taxItem.Country, taxItem.StateOrProvince);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = (IRestrictedAward)AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(StaticRandom.GetInt(300, 1000));
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Set tax election for Vest with Release to Withhold to Cover
+            award.SetAwardProcessingDefault(TransactionType.FullRSTax, ElectionMethod.WithholdToCover, AwardPaymentMethod.WithholdToCover, ShareElectionMethod.HoldRemaining);
+            ApiClient.UpdateAward(award);
+
+            // Process a taxable event
+            if (awardType.IsPerformance())
+            {
+                if (awardType.IsBankingModel())
+                    ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, 100);
+                ApiClient.ProcessPerformanceEvent(award.AwardNumber, awardType.GetPerformanceAwardType(), awardType.IsCashSettled() ? PerformanceEventType.CpsuPayoutWithRelease : PerformanceEventType.VestWithRelease, 100);
+            }
+            else
+            {
+                ApiClient.ProcessRestrictedAwardEvent(awardType.IsCashSettled() ? TaxEventType.CRSUPayoutWithRelease : TaxEventType.VestWithRelease, award.Id, award.AwardNumber, award.VestingStopDate.Value);
+            }
+
+            var transactionDetailsPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber);
+            var oldSharesWithheld = awardType.IsPerformance() ? transactionDetailsPage.SharesWithheldAsDecimal : transactionDetailsPage.SharesWithheldForTaxesAsDecimal;
+            Assert.That(oldSharesWithheld, Is.Positive);
+
+            // Open award details and look at the number of shares issued
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
+            var activeSharesIssued = securityTransactionRows
+                .Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.RestrictedStock)
+                .Select(r => r.SharesIssued).ToArray();
+            Assert.That(activeSharesIssued.Sum(), Is.EqualTo(award.SharesGranted - oldSharesWithheld));
+
+            transactionDetailsPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber);
+            transactionDetailsPage.AddTaxItem(TestData.TaxItem.Federal, TaxItemType.Amount, 1000);
+            var newSharesWithheld = awardType.IsPerformance() ? transactionDetailsPage.SharesWithheldAsDecimal : transactionDetailsPage.SharesWithheldForTaxesAsDecimal;
+            Assert.That(newSharesWithheld, Is.GreaterThan(oldSharesWithheld));
+
+            awardTransactionsPage.Reload();
+            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
+            activeSharesIssued = securityTransactionRows
+                .Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.RestrictedStock)
+                .Select(r => r.SharesIssued).ToArray();
+            Assert.That(activeSharesIssued.Sum(), Is.EqualTo(award.SharesGranted - newSharesWithheld));
+        }
     }
 }
