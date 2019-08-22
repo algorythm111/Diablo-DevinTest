@@ -264,6 +264,35 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Deletes one or more Seed Capital payment entities.
+        /// </summary>
+        /// <param name="ids">An array of <see cref="int"/> values containing the IDs of the payment entities
+        /// to delete.</param>
+        /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation notifications
+        /// from the client.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous create operation.</returns>
+        /// <response code="200">OK; Delete request processed successfully.</response>
+        /// <response code="400">Bad Request; The request contained invalid data, was only partially successful
+        /// or was otherwise not completed successfully.</response>
+        [HttpDelete]
+        [Route("payments")]
+        [ResponseType(typeof(ISaveResult))]
+        public async Task<IHttpActionResult> DeletePayments([FromUri] int[] ids, CancellationToken token)
+        {
+            if (ids == null || !ids.Any()) {
+                return BadRequest("Request does not contain ids of payments to delete");
+            }
+
+            var result = await _paymentsRepository.Delete(ids, SessionVars.CompanyID, token);
+            if (result.Successful) {
+                return Ok(result);
+            }
+
+            return ResponseMessage(Request.CreateResponse(HttpStatusCode.BadRequest, result));
+        }
+
+
+        /// <summary>
         /// Deletes one or more Seed Capital conversion entities.
         /// </summary>
         /// <param name="ids">An array of <see cref="int"/> values representing the unique identifiers
