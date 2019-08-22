@@ -72,8 +72,14 @@
             }
             return model;
         };
-
+        
+        var overlappingOPsPromise = null;
         overlappingOPsPromise.then(function (result) {
+
+            var firstName = vm.participant.firstName ? vm.participant.firstName : ""; // first and last name could be undefined, so convert it to ""
+            var lastName = vm.participant.lastName ? vm.participant.lastName : "";
+            var ownerName = vm.participant.ownerName ? vm.participant.ownerName : "";
+
             if (result.data == "true") {
 
                 if (!vm.eqhCodeVisible) {
@@ -138,7 +144,7 @@
                 vm.lastSearchedName = vm.participantSearchName;
             }
             
-            var overlappingOPsPromise = vm.offeringPeriodsSvc.checkForOverlappingOPs(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.enrollment.enrollmentPeriodId, vm.participant.id);
+            overlappingOPsPromise = vm.offeringPeriodsSvc.checkForOverlappingOPs(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.enrollment.enrollmentPeriodId, vm.participant.id);
 
         };
 
@@ -161,11 +167,7 @@
             var selectedEnrollmentPeriodId = vm.enrollment.enrollmentPeriodId;
             if ((vm.participant) && (vm.participant.id)) { 
 
-                var firstName = vm.participant.firstName ? vm.participant.firstName : ""; // first and last name could be undefined, so convert it to ""
-                var lastName = vm.participant.lastName ? vm.participant.lastName : "";
-                var ownerName = vm.participant.ownerName ? vm.participant.ownerName : "";
-
-                var overlappingOPsPromise = vm.offeringPeriodsSvc.checkForOverlappingOPs(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.enrollment.enrollmentPeriodId, vm.participant.id);
+                overlappingOPsPromise = vm.offeringPeriodsSvc.checkForOverlappingOPs(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.enrollment.enrollmentPeriodId, vm.participant.id);
             }
 
             for (var i = 0; i < vm.enrollmentOptions.enrollmentPeriodOptions.length; i++) {
