@@ -117,24 +117,5 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponse(result);
             return response;
         }
-
-        /// <summary>
-        /// Creae Lot
-        /// </summary>
-        /// <param name="sourceId"></param>
-        /// <param name="sourceEvent"></param>
-        /// <returns>lotId</returns>
-        /// <response code="200">OK</response>
-        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpPost]
-        [Route("lot")]
-        [ResponseType(typeof(int))]
-        public HttpResponseMessage CreateLot(int sourceId, string sourceEvent)
-        {
-            var result = _longSharesRepository.CreateLot(sourceId, sourceEvent);
-            var response = Request.CreateResponse(HttpStatusCode.OK, result);
-            return response;
-        }
-
     }
 }

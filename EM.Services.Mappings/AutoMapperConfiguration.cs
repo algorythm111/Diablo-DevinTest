@@ -872,6 +872,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromESPPProviderDTOProfile());
 
                 // LongShares
+                config.AddProfile(new FromCreateLotRequestDTOProfile());
                 config.AddProfile(new FromDepositDTOProfile());
                 config.AddProfile(new FromSharesDepositConfirmedDTOProfile());
                 config.AddProfile(new FromLotDTOProfile());

@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.LongShares;
+using EM.DTO.LongShares;
+using EM.Entities.Results;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Web.Http;
@@ -85,6 +87,23 @@ namespace EM.Services.Controllers
             List<LotTransactionDetailsPptDto> dtos = Mapper.Map<List<LotTransactionDetailsPptDto>>(lotTransactions);
             HttpResponseMessage response = Request.CreateResponse(dtos);
             return response;
+        }
+
+        /// <summary>
+        /// Creae Lot
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("lot")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateLot(CreateLotRequestDTO dto)
+        {
+            var request = Mapper.Map<CreateLotRequest>(dto);
+            var result = _longSharesRepository.CreateLot(request);
+            var response = Request.CreateResponse(result);
+            return response;
+
         }
     }
 }
