@@ -770,6 +770,8 @@
     <None Include="RunSettings\qawebmanbaml.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Include="RunSettings\tdacltc.chrome.headless.runsettings" />
+    <None Include="RunSettings\tdacltc.Chrome.runsettings" />
     <None Include="RunSettings\verbose.runsettings" />
     <None Include="Utilities\Login.csv" />
     <None Include="Utilities\RestartAgents.ps1" />
