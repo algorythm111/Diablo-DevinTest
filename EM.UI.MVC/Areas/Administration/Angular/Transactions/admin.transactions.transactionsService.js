@@ -351,22 +351,12 @@
                     .statusAsOf = null;
             }
             vm.exercise.transaction.originalExerciseDate = vm.exercise.transaction.exerciseDate;
-
-            if (vm.exercise.grant.grantDate) {
-                vm.exercise.grant.grantDate = new Date(vm.exercise.grant.grantDate);
-            }
-            if (vm.exercise.transaction.dateTraded) {
-                vm.exercise.transaction.dateTraded = new Date(vm.exercise.transaction.dateTraded);
-            }
-            if (vm.exercise.transaction.exerciseDate) {
-                vm.exercise.transaction.exerciseDate = new Date(vm.exercise.transaction.exerciseDate);
-            }
-            if (vm.exercise.transaction.approvalDate) {
-                vm.exercise.transaction.approvalDate = new Date(vm.exercise.transaction.approvalDate);
-            }
-            if (vm.exercise.transaction.electedDate) {
-                vm.exercise.transaction.electedDate = new Date(vm.exercise.transaction.electedDate);
-            }
+            vm.exercise.grant.grantDate = new Date(vm.exercise.grant.grantDate);
+            vm.exercise.transaction.dateTraded = new Date(vm.exercise.transaction.dateTraded);
+            vm.exercise.transaction.exerciseDate = new Date(vm.exercise.transaction.exerciseDate);
+            vm.exercise.transaction.approvalDate = new Date(vm.exercise.transaction.approvalDate);
+            vm.exercise.transaction.electedDate = new Date(vm.exercise.transaction.electedDate);
+            
             if (vm.exercise.transaction.settlementDate) {
                 vm.exercise.transaction.settlementDate = new Date(vm.exercise.transaction.settlementDate);
             }
