@@ -366,7 +366,7 @@ namespace EM.Tests.UI.Portal
             step3.SelectGrantPricePaymentMethod(AwardPaymentMethod.WithholdToCover);
             step3.SelectTaxesDuePaymentMethod(TaxPaymentMethod.WithholdToCover);
             var detail = step3.Next().CloseWindow().Continue().ElectToExercise();
-            new ApprovalRequiredModal(Driver2).Load().Yes();
+            new OldPortalPopupMessage(Driver2).Load().Yes();
 
             // Open the Exercise Details page and check that FMV and WHTC FMV are shown
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(grantNumber);
