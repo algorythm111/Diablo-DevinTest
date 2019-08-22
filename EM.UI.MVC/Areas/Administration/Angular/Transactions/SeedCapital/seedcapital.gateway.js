@@ -14,7 +14,7 @@
         }
     };
 
-    function SeedCapitalGateway($resource, gatewaySvc) {
+    function SeedCapitalGateway(gatewaySvc) {
         this.gateway = gatewaySvc;
         this.propToArray = this.gateway.propToArray;
     }
@@ -30,7 +30,12 @@
 
     SeedCapitalGateway.prototype.deleteIssuancePromise = function(issuanceId) {
         return this.gateway.createResourceWithParams(constants.routes.issuanceApi, { id: issuanceId })
-            .delete(issuanceId).$promise;
+            .delete().$promise;
+    };
+
+    SeedCapitalGateway.prototype.deletePaymentsPromise = function(paymentIds) {
+        return this.gateway.createResourceWithParams(constants.routes.paymentsApi, { ids: paymentIds })
+            .delete(paymentIds).$promise;
     };
 
     SeedCapitalGateway.prototype.getIssuanceConversionPromise = function(issuanceId) {
@@ -85,6 +90,6 @@
             .update(issuance).$promise;
     };
 
-    SeedCapitalGateway.$inject = ["$resource", "gatewaySvc"];
+    SeedCapitalGateway.$inject = ["gatewaySvc"];
     angular.module("admin.transactions.seedcapital").service("seedCapitalGateway", SeedCapitalGateway);
 })();

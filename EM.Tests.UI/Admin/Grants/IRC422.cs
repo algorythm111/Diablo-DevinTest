@@ -785,7 +785,7 @@ namespace EM.Tests.UI.Admin.Grants
             // Try to grant 100000 shares to each participant
             var newGrantPage = NewGrantParticipant.Reload().SelectMultipleBySubstring(equityHolderCodePrefix).Next();
             newGrantPage.SelectIsoGrantType();
-            newGrantPage.SelectPlan(planName).EnterGrantDate(grantDate).SelectVestingTemplate(TestData.VestingTemplateName.Cliff);
+            newGrantPage.SelectPlan(plan.PlanName).EnterGrantDate(grantDate).SelectVestingTemplate(TestData.VestingTemplateName.Cliff);
             newGrantPage.FillGrantDetails(AwardType.ISO, 100000, grantPrice);
             var confirmNewGrantPage = newGrantPage.Next();
 
@@ -809,7 +809,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Warnings about non-compliant price should appear
             Assert.That(confirmNewGrantPage.Grantees.Select(x => x.ErrorMessage),
-                Has.Exactly(4).Items.And.All.Empty);
+                Has.Exactly(4).Items.And.All.EqualTo("Grant price cannot be less than Fair Market Value per IRS rule 422(b)."));
 
             // Go back and change the number of shares back to 100000
             newGrantPage = confirmNewGrantPage.Back();
@@ -818,7 +818,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Both warnings about the price and warnings the number of shares should appear
             Assert.That(confirmNewGrantPage.Grantees.Select(x => x.ErrorMessage),
-                Has.Exactly(4).Items.And.All.EqualTo("Some or all shares must be converted to NQSOs per IRS rule 422(d)."));
+                Has.Exactly(4).Items.And.All.EqualTo("Some or all shares must be converted to NQSOs per IRS rule 422(d).  Grant price cannot be less than Fair Market Value per IRS rule 422(b)."));
         }
     }
 }

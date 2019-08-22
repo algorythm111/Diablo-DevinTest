@@ -57,6 +57,9 @@ namespace EM.Tests.Core.Configuration
         [ConfigurationProperty("baseUrl", IsRequired = true)]
         public string BaseUrl => base["baseUrl"] as string;
 
+        [ConfigurationProperty("appServerUrl")]
+        public string AppServerUrl => base["appServerUrl"] as string;
+
         [ConfigurationProperty("endpointAddress")]
         public string EndpointAddress => base["endpointAddress"] as string;
 

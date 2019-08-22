@@ -11,6 +11,7 @@ using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using Assert = NUnit.Framework.Assert;
+using EM.Entities.Enums;
 
 namespace EM.Tests.UI.Espp
 {
@@ -43,6 +44,34 @@ namespace EM.Tests.UI.Espp
             var alert = EsppForfeiturePercentageList.AddNewExpectingError();
             Assert.That(EsppForfeiturePercentageList.PercentageFlagged);
             Assert.That(alert.MessageText, Is.EqualTo("There are missing fields required for save or erroneous entry. See fields indicated below."));
+        }
+
+        [Priority(2)]
+        [Test]
+        public void EsppForfeiturePercentageCreate()
+        {
+            const int percentage = 20;
+            const string purchasePeriodMonths = "ALL";
+
+            var experienceGroup = LookupFactory.CreateLookup(LookupCategory.ExperienceGroup, GetNextName(), GetNextName());
+            experienceGroup.Id = TestTemporaryEntities.CreateLookup(experienceGroup);
+
+            EsppForfeiturePercentageList.Reload();
+            EsppForfeiturePercentageList.SelectExperienceGroup(experienceGroup.Value);
+            EsppForfeiturePercentageList.EnterEffectiveDate(DateTime.Today);
+            EsppForfeiturePercentageList.SelectPurchasePeriodMonths(purchasePeriodMonths);
+            EsppForfeiturePercentageList.EnterForfeitureExperiencePercentage(percentage);
+            var alert = EsppForfeiturePercentageList.AddNew();
+
+            EsppForfeiturePercentageList.Grid.FilterReset(EsppForfeiturePercentageList.Column.ExperienceGroup, experienceGroup.Value);
+            Assert.That(EsppForfeiturePercentageList.Grid.Count, Is.EqualTo(1));
+            Assert.That(EsppForfeiturePercentageList.Grid.GetColumn(EsppForfeiturePercentageList.Column.ExperienceGroup).Single(), Is.EqualTo(experienceGroup.Value));
+            Assert.That(EsppForfeiturePercentageList.Grid.GetColumnOfDates(EsppForfeiturePercentageList.Column.EffectiveDate).Single(), Is.EqualTo(DateTime.Today));
+            Assert.That(EsppForfeiturePercentageList.Grid.GetColumn(EsppForfeiturePercentageList.Column.PurchasePeriodMonths).Single(), Is.EqualTo(purchasePeriodMonths));
+            Assert.That(EsppForfeiturePercentageList.Grid.GetColumnOfDecimals(EsppForfeiturePercentageList.Column.ForfeitureExperiencePercentage).Single(), Is.EqualTo(percentage));
+
+            var forfeiturePercentageId = EsppApiClient.GetEsppForfeiturePercentageList().Single(f => f.ExperienceGroupId == experienceGroup.Id).Id;
+            EsppTestTemporaryEntities.QueueDisposal(() => EsppApiClient.DeleteEsppforfeiturePercentage(forfeiturePercentageId));
         }
 
         [Test]

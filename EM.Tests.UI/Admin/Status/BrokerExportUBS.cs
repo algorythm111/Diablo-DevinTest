@@ -31,7 +31,7 @@ namespace EM.Tests.UI.Admin.Status
         [Priority(2)]
         public void BrokerExportNow(int tc, ExportType exportType)
         {
-            var host = new Uri(EnvironmentManager.Instance.BaseUrl).Host;
+            var host = new Uri(EnvironmentManager.Instance.AppServerUrl).Host;
             var company = ApiClient.GetCompany(CompanyId);
             var exportFolder = $"//{host}/SecureFTP/{company.ClientCompanyId}";
             var exportPath = exportFolder + "/grant.txt";

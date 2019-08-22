@@ -10,8 +10,7 @@
         }
     };
 
-    function SeedCapitalService(seedCapitalGateway, $q) {
-        this.$q = $q;
+    function SeedCapitalService(seedCapitalGateway) {
         this.gateway = seedCapitalGateway;
         /** Will contain issuance details model data */
         this.issuance = constants.defaults.issuance;
@@ -36,8 +35,8 @@
         return this.gateway.deleteIssuancePromise(issuanceId);
     };
 
-    SeedCapitalService.prototype.getConversion = function(issuanceId) {
-        return this.gateway.getIssuanceConversionPromise(issuanceId);
+    SeedCapitalService.prototype.deletePayments = function(paymentIds) {
+        return this.gateway.deletePaymentsPromise(paymentIds);
     };
 
     SeedCapitalService.prototype.getIssuanceDetails = function(id) {
@@ -87,6 +86,6 @@
         return this.gateway.saveSeedCapitalIssuancePromise(issuance);
     };
 
-    SeedCapitalService.$inject = ["seedCapitalGateway", "$q"];
+    SeedCapitalService.$inject = ["seedCapitalGateway"];
     angular.module("admin.transactions.seedcapital").service("seedCapitalService", SeedCapitalService);
 })();
