@@ -1025,6 +1025,12 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<Company, CompanyDTO>(HttpMethod.Get, path);
         }
 
+        public CompanyOptions GetCompanyOptions(int id)
+        {
+            string path = $"/EM/api/company/{id}/options";
+            return MakeApiCall<CompanyOptions, CompanyOptionsDTO>(HttpMethod.Get, path);
+        }
+
         public SaveResult UpdateCompany(Company company)
         {
             string path = $"/EM/api/company";

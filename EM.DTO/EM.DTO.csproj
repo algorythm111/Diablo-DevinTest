@@ -115,6 +115,7 @@
     <Compile Include="Connectors\FilterConfigurationDTO.cs" />
     <Compile Include="Connectors\TransferJobDTO.cs" />
     <Compile Include="Connectors\TransferJobErrorDTO.cs" />
+    <Compile Include="CustomDateTimeConverterIncludeFractionOfSecond.cs" />
     <Compile Include="Dividend\DEUVestingScheduleDetailsDTO.cs" />
     <Compile Include="Dividend\DEVestingSegmentDTO.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerDataDTO.cs" />
