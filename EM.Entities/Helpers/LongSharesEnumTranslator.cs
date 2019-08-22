@@ -83,8 +83,8 @@ namespace EM.Entities.Helpers
             switch (code.Trim().ToUpper())
             {
                 case "ESPP": return LotSource.ESPP;
-                case "LSSALE": return LotSource.OptionExercise;
-                case "RSSALE": return LotSource.RSRelease;
+                case "OPTIONEXERCISE": return LotSource.OptionExercise;
+                case "RSRELEASE": return LotSource.RSRelease;
                 case "TRANSFERINTOPARTNERACCOUNT": return LotSource.TransferIntoPartnerAccount;
                 default:
                      throw new ArgumentException("Cannot translate " + code + " to a LotSource enum");
@@ -95,6 +95,8 @@ namespace EM.Entities.Helpers
         {
             switch (code)
             {
+                case LotStatus.NewSale: return "NewSale";
+                case LotStatus.Cancelled: return "Cancelled";
                 case LotStatus.Created: return "Created";
                 case LotStatus.Queued: return "Queued";
                 case LotStatus.Pending: return "Pending";
@@ -112,6 +114,8 @@ namespace EM.Entities.Helpers
         {
             switch (code.Trim().ToUpper())
             {
+                case "NEWSALE": return LotStatus.NewSale;
+                case "CANCELLED": return LotStatus.Cancelled;
                 case "CREATED": return LotStatus.Created;
                 case "QUEUED": return LotStatus.Queued;
                 case "PENDING": return LotStatus.Pending;

@@ -489,6 +489,7 @@
     <Compile Include="Interfaces\Results\ICalculationResult.cs" />
     <Compile Include="Interfaces\Validation\ITaxValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\ITransactionValidationRepository.cs" />
+    <Compile Include="LongShares\CreateLotRequest.cs" />
     <Compile Include="LongShares\DepositConfResult.cs" />
     <Compile Include="LongShares\Deposit.cs" />
     <Compile Include="LongShares\DepositRequest.cs" />

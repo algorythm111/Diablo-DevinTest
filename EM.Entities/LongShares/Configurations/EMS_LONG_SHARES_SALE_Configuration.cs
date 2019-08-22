@@ -9,10 +9,7 @@ namespace EM.Entities.LongShares.Configurations
             Property(e => e.SALEID)
             .HasPrecision(38, 0);
 
-            Property(e => e.FIXORDERID)
-            .HasPrecision(38, 0);
-
-            Property(e => e.SHARESSOLD)
+            Property(e => e.ORDERID)
             .HasPrecision(38, 0);
 
             Property(e => e.SALEPRICE)

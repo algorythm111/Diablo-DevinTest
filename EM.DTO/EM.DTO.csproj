@@ -196,6 +196,7 @@
     <Compile Include="Integrations\IssuerIntegrationTransferStatusErrorDTO.cs" />
     <Compile Include="Log\LogRequestDTO.cs" />
     <Compile Include="CapControls\CapTableInfoDTO.cs" />
+    <Compile Include="LongShares\CreateLotRequestDTO.cs" />
     <Compile Include="LongShares\DepositConfResultDTO.cs" />
     <Compile Include="LongShares\DepositDTO.cs" />
     <Compile Include="LongShares\HoldingDTO.cs" />

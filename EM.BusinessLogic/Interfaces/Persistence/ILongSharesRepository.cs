@@ -23,6 +23,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void CreateSharesDepositRequest(int companyId, List<int> lotIds);
         IEnumerable<LotTransactionDetails> GetLotTransactions(int lotId, int equityHolderId, int companyId);
         void CheckOrderAndUpdateSaleStatus();
-        int CreateLot(int sourceId, string sourceEvent);
+        ISaveResult CreateLot(CreateLotRequest request);
     }
 }
