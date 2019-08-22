@@ -5,6 +5,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Net;
 using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -672,6 +673,7 @@ namespace EM.Entities.Repositories
         public void CheckOrderAndUpdateSaleStatus()
         {
             // Create an instance of Enum Translator
+            var awardTranslator = new AwardEnumTranslator();
             var transactionTranslator = new TransactionEnumTranslator();
             var exerciseTranslator = new ExerciseEnumTranslator();
             var pendingSaleStatus = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending);
@@ -713,7 +715,7 @@ namespace EM.Entities.Repositories
                         pendingSale.saleOrder.so.sale.FULFILLDATE = pendingSale.saleOrder.fulFillDate;
 
                         // Check if Same Day Sale
-                        if (pendingSale.saleOrder.so.order.SHAREELECTION == "SA")
+                        if (pendingSale.saleOrder.so.order.SHAREELECTION == awardTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll))
                         {
                             // Update Sale Lot Status to 'Created'
                             UpdateSaleLotStatus(saleId, _lsEnumTranslator.TranslateLotStatus(LotStatus.Created));
@@ -730,7 +732,7 @@ namespace EM.Entities.Repositories
                         pendingSale.exercise.STATUS = exerciseTranslator.TranslateExerciseStatus(ExerciseStatus.Cancelled);
 
                         // Check if Same Day Sale
-                        if (pendingSale.saleOrder.so.order.SHAREELECTION == "SA")
+                        if (pendingSale.saleOrder.so.order.SHAREELECTION == awardTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll))
                         {
                             // Update Sale Lot Status to 'Cancelled'
                             UpdateSaleLotStatus(saleId, _lsEnumTranslator.TranslateLotStatus(LotStatus.Cancelled));
@@ -1941,6 +1943,7 @@ namespace EM.Entities.Repositories
         private SaveResult CreateLotForOptionExercise(CreateLotRequest request)
         {
             var result = new SaveResult();
+            var awardTranslator = new AwardEnumTranslator();
 
             try
             {                
@@ -1997,7 +2000,8 @@ namespace EM.Entities.Repositories
                     result.CreatedIds.Add(lotId);
 
                     // Check if Exercise for Same Day Sale or 'SA' (Sell All)
-                    if (lotId > 0 &&  exerciseData.exop.shareElection == "SA")
+                    var sameDaySale = awardTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
+                    if (lotId > 0 &&  exerciseData.exop.shareElection == sameDaySale)
                     {
                         // Create Sale Record with Pending Status
                         var saleId = AddSale(new EMS_LONG_SHARES_SALE
@@ -2005,7 +2009,7 @@ namespace EM.Entities.Repositories
                             ORDERDATE = exerciseData.exop.exerciseDate,
                             ORDERID = exerciseData.orderId,
                             FULFILLDATE = null,
-                            LOTALLOCATION = "SA",
+                            LOTALLOCATION = null,
                             SALEPRICE = exerciseData.exop.marketPrice,
                             STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending),
                             LASTMODUSERID = exerciseData.exop.lastModUserId
