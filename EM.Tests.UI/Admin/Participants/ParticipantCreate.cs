@@ -5,7 +5,9 @@ using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.BusinessLogic.Equityholders.Enums;
 using EM.Tests.Core;
+using EM.Tests.UI.Model.Diablo.Administration.Participants;
 using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Participants
@@ -318,6 +320,32 @@ namespace EM.Tests.UI.Admin.Participants
             var page = new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
             Assert.That(page.PasswordElements, Is.Empty);
             Assert.That(page.InputElements, Is.Not.Empty);
+        }
+
+        [TestCase(44914, EquityHolderRelationship.Employee, false)]
+        [TestCase(44915, EquityHolderRelationship.NonEmployee, false)]
+        [TestCase(44916, EquityHolderRelationship.Employee, true)]
+        [Priority(2)]
+        public void CreateParticipantWithRelationship(int tc, EquityHolderRelationship relationship, bool inFuture)
+        {
+            var hireDate = inFuture ? DateTime.Today.AddMonths(1) : DateTime.Today;
+
+            NewParticipantProfile.Load();
+            NewParticipantProfile.EnterFirstName(participantManager.FirstName);
+            NewParticipantProfile.EnterLastName(participantManager.LastName);
+            NewParticipantProfile.EnterParticipantId(participantManager.EquityHolderCode);
+            NewParticipantProfile.EnterHiredOn(hireDate);
+            NewParticipantProfile.SelectRelationship(relationship);
+            NewParticipantActions.Save();
+
+            ParticipantsList.Load();
+            ParticipantsList.FilterById(participantManager.EquityHolderCode);
+            Assert.That(ParticipantsList.Grid.Count, Is.EqualTo(1));
+            Assert.That(ParticipantsList.Grid.GetColumnOfEnums<EquityHolderRelationship>(ParticipantsList.Column.Relationship).Single(),
+                Is.EqualTo(relationship));
+
+            var participantProfile = ParticipantsList.Open(0);
+            Assert.That(participantProfile.RelationshipAsEnum, Is.EqualTo(relationship));
         }
     }
 }

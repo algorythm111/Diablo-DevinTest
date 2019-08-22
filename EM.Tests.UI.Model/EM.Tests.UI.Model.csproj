@@ -235,7 +235,7 @@
     <Compile Include="OldPortal\Documents\HoldingsStatementPage.cs" />
     <Compile Include="OldPortal\Documents\PortfolioStatementPage.cs" />
     <Compile Include="OldPortal\Documents\RestrictedAwardsStatementPage.cs" />
-    <Compile Include="OldPortal\ElectWizard\ApprovalRequiredModal.cs" />
+    <Compile Include="OldPortal\ElectWizard\OldPortalPopupMessage.cs" />
     <Compile Include="OldPortal\ElectWizard\ExerciseDetail.cs" />
     <Compile Include="OldPortal\ElectWizard\ExerciseDetailFinalStepModal.cs" />
     <Compile Include="OldPortal\ElectWizard\EstimateReminderModal.cs" />
