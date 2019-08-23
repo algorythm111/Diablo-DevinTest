@@ -99,8 +99,9 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage CreateLot(CreateLotRequestDTO dto)
         {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
             var request = Mapper.Map<CreateLotRequest>(dto);
-            var result = _longSharesRepository.CreateLot(request);
+            var result = _longSharesRepository.CreateLot(companyId, SessionVars.ProxyEquityHolderID, request);
             var response = Request.CreateResponse(result);
             return response;
 
