@@ -302,6 +302,8 @@ namespace EM.Tests.UI.TestBase
             {
                 if (rolesCount == 1 && companyCount == 1)
                     loginType = SecuredPage.LoginType.SingleRoleSingleCompany;
+                else if (rolesCount > 1 && companyCount == 0)
+                    loginType = SecuredPage.LoginType.MultiRoleNoCompany;
                 else if (rolesCount > 1 && companyCount == 1)
                     loginType = SecuredPage.LoginType.MultiRoleSingleCompany;
                 else
@@ -319,7 +321,8 @@ namespace EM.Tests.UI.TestBase
             LoginType = GetLoginType(roles.Count, companyNames.Count, currentUserApiClient.Version);
 
             Assume.That(roles.Select(r => r.Id), Does.Contain((int)Role), "Missing role");
-            Assume.That(companyNames.Select(r => r.Value), Does.Contain(CompanyName), "Missing company");
+            if (!string.IsNullOrEmpty(CompanyName))
+                Assume.That(companyNames.Select(r => r.Value), Does.Contain(CompanyName), "Missing company");
 
             if (!string.IsNullOrEmpty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema))
             {
