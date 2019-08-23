@@ -6,13 +6,19 @@
     function serviceFn($resource, gatewaySvc, $q) {
         var me = this;
 
-        me.getDividendsListResource = function () {
-            var dividendsResource = gatewaySvc.createResource("/em/api/dividends");
+        me.getDividendsListResource = function (pageSize, pageNum, asOfDate, filters, sort, loadAll) {
+            var dividendsResource = gatewaySvc.createResourceWithParams("/em/api/dividends",
+                {
+                    pageSize: pageSize, pageNum: pageNum, asOfDate: asOfDate, filters: filters, sort: sort, loadAll: loadAll
+                });
             return dividendsResource.query().$promise;
         }
 
-        me.getDividendEquivalentsListResource = function () {
-            var resource = gatewaySvc.createResource("/em/api/dividends/dividendequivalents");
+        me.getDividendEquivalentsListResource = function (pageSize, pageNum, asOfDate, filters, sort, loadAll) {
+            var resource = gatewaySvc.createResourceWithParams("/em/api/dividends/dividendequivalents",
+                {
+                    pageSize: pageSize, pageNum: pageNum, asOfDate: asOfDate, filters: filters, sort: sort, loadAll: loadAll
+                });
             return resource.query().$promise;
         }
 
@@ -122,5 +128,10 @@
             var apiResource = gatewaySvc.createResourceWithParams("/em/api/dividends/dividendequivalents/transactions", { page: pageNum, pageSize: pageSize });
             return apiResource.query().$promise;
         }
+
+        //me.getSchemaPropertyValueByName = function (name, defaultValue) {
+        //    var apiResource = gatewaySvc.createResourceWithParams("/em/api/schema/schemapropertyvalue", { name: name, defaultValue: defaultValue });
+        //    return apiResource.query().$promise;
+        //}
     }
 })();

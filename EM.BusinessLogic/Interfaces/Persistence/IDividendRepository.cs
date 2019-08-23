@@ -9,8 +9,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IDividendRepository
     {
-        List<Dividend> GetDividendsList(int CompanyId);
-        List<DEU> GetDividendEquivalentsList(int CompanyId);
+        List<Dividend> GetDividendsList(int CompanyId, int pageSize, int deuAndDivsLoaded,
+            Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn, bool sortDescending, bool loadAll);
+        List<DEU> GetDividendEquivalentsList(int CompanyId, int pageSize, int deuAndDivsLoaded,
+            Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn, bool sortDescending, bool loadAll);
         List<DividendTransaction> CreateDividendPreview(Dividend dividend, int companyId);
         List<DividendTransaction> CreateDividendEquivalentPreview(DEU dividend, int companyId);
         ISaveResult CreateDividend(Dividend dividend, int companyId, int userId);

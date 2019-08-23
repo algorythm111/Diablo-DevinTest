@@ -13,8 +13,10 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.DTO;
 using EM.DTO.Awards;
+using EM.DTO.Common;
 using EM.DTO.Dividend;
 using EM.Services.Helpers;
+using Newtonsoft.Json;
 
 namespace EM.Services.Controllers
 {
@@ -43,9 +45,14 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(MetaData<List<DividendDTO>>))]
-        public HttpResponseMessage GetDividends()
+        public HttpResponseMessage GetDividends(int pageSize, int pageNum, DateTime? asOfDate, [FromUri]string filters = "", [FromUri]string sort = null, [FromUri]bool loadAll = false)
         {
-            var dividends = _dividendRepository.GetDividendsList(SessionVars.CompanyID);
+            var dataAsOfDate = asOfDate ?? DateTime.Now.Date;
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+            var dividends = _dividendRepository.GetDividendsList(SessionVars.CompanyID, pageSize, pageNum, deserializedFilters, 
+                            dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
             var dtos = Mapper.Map<List<DividendDTO>>(dividends);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -57,9 +64,14 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("dividendequivalents")]
         [ResponseType(typeof(MetaData<List<DEUDTO>>))]
-        public HttpResponseMessage GetDividendEquivalents()
+        public HttpResponseMessage GetDividendEquivalents(int pageSize, int pageNum, DateTime? asOfDate, [FromUri]string filters = "", [FromUri]string sort = null, [FromUri]bool loadAll = false)
         {
-            var dividends = _dividendRepository.GetDividendEquivalentsList(SessionVars.CompanyID);
+            var dataAsOfDate = asOfDate ?? DateTime.Now.Date;
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+            var dividends = _dividendRepository.GetDividendEquivalentsList(SessionVars.CompanyID, pageSize, pageNum, deserializedFilters,
+                            dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
             var dtos = Mapper.Map<List<DEUDTO>>(dividends);
             var response = Request.CreateResponseMessage(dtos);
             return response;

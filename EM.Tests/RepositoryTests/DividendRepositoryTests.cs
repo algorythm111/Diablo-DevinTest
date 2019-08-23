@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
@@ -17,7 +18,16 @@ namespace EM.Tests.RepositoryTests
         [Fact]
         public void GetDividendsListTest()
         {
-            var dividends = DividendRepository.GetDividendsList(CompanyId);
+            int pageSize = 100;
+            int deuAndDivsLoaded = 1;
+            var filters = new Dictionary<string, List<string>>();
+            DateTime asOfDate = DateTime.Now;
+            string sortColumn = "Id";
+            bool sortDescending = false;
+            bool loadAll = false;
+
+            var dividends = DividendRepository.GetDividendsList(CompanyId, pageSize, deuAndDivsLoaded,
+                filters, asOfDate, sortColumn, sortDescending, loadAll);
             Assert.True(dividends.Count > 0);
             Assert.True(dividends.Any(x => x.StockOptionPlanId != 0));
         }
@@ -25,7 +35,16 @@ namespace EM.Tests.RepositoryTests
         [Fact]
         public void GetDividendEquivalentsTest()
         {
-            var dividends = DividendRepository.GetDividendEquivalentsList(CompanyId);
+            int pageSize = 100;
+            int deuAndDivsLoaded = 1;
+            var filters = new Dictionary<string, List<string>>();
+            DateTime asOfDate = DateTime.Now;
+            string sortColumn = "Id";
+            bool sortDescending = false;
+            bool loadAll = false;
+
+            var dividends = DividendRepository.GetDividendEquivalentsList(CompanyId, pageSize, deuAndDivsLoaded,
+                filters, asOfDate, sortColumn, sortDescending, loadAll);
             Assert.True(dividends.Count > 1);
         }
         [Fact]

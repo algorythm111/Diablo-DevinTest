@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
@@ -9,11 +10,13 @@ using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Dividends.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
+using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
@@ -28,15 +31,19 @@ namespace EM.Entities.Repositories
             _awardRepository = awardRepository;
         }
 
-        public List<Dividend> GetDividendsList(int companyId)
+        public List<Dividend> GetDividendsList(int companyId, int pageSize, int deuAndDivsLoaded,
+            Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn, bool sortDescending, bool loadAll)
         {
-            var dividends = QueryDividends(companyId);
+            var dividends = QueryDividends(companyId, pageSize, deuAndDivsLoaded, filters,  asOfDate, sortColumn, 
+                            sortDescending, loadAll);
             return dividends;
         }
 
-        public List<DEU> GetDividendEquivalentsList(int companyId)
+        public List<DEU> GetDividendEquivalentsList(int companyId, int pageSize, int deuAndDivsLoaded,
+            Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn, bool sortDescending, bool loadAll)
         {
-            return QueryDividendEquivalents(companyId);
+            return QueryDividendEquivalents(companyId, pageSize, deuAndDivsLoaded, filters, asOfDate, sortColumn,
+                            sortDescending, loadAll);
         }
 
         public List<DividendTransaction> GetDivTransactions(int companyId, int pageSize, int page)
@@ -732,7 +739,7 @@ namespace EM.Entities.Repositories
 
                 var segments = GetDEVestingSegments(deu.Id, asOfDate);
 
-                segments.OrderBy(segment => segment.Seg).ForEach(segment =>
+                segments.OrderBy(segment => segment.Seg).ToList().ForEach(segment =>
                 {
                     var seg = new CancellationSegment
                     {
@@ -1627,13 +1634,23 @@ namespace EM.Entities.Repositories
             return cmd.ToString();
         }
 
-        private List<Dividend> QueryDividends(int companyId)
+        private List<Dividend> QueryDividends(int companyId, int pageSize, int pageNum, Dictionary<string, List<string>> filters, 
+            DateTime asOfDate, string sortColumn = "RecordDate", bool sortDescending = false, bool loadAll = false)
         {
+            var divPredicate = PredicateBuilder.True<EMS_DIVIDEND>();
+            
+            divPredicate = divPredicate.And(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
+
+            var divFiltersPredicate = BuildDividendFilterPredicate(filters);
+            divPredicate = divPredicate.And(divFiltersPredicate);
+
             var awardTranslator = new AwardEnumTranslator();
             var dividendTranslator = new DividendEnumTranslator();
+
             var dividends = new List<Dividend>();
             var entities =
-                context.EMS_DIVIDENDS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
+                context.EMS_DIVIDENDS.AsExpandable().Where(divPredicate)
+                    .Select(x => new
                 {
                     DividendId = x.DIVIDENDID,
                     Identifier = x.DIVIDENDIDENTIFIER,
@@ -1652,7 +1669,17 @@ namespace EM.Entities.Repositories
                     unvestedShares = (Decimal?) x.EMS_DIVIDEND_TRANSACT.Sum(y => y.SHARESHELD),
                     totalSharesPaid = (Decimal?) x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALSHARESISSUED)
                 });
-            foreach (var entity in entities.ToList())
+
+            entities = entities.SortBy(sortColumn, sortDescending);
+            if (!loadAll)
+            {
+
+                entities = entities.Skip(pageSize * (pageNum - 1))
+                    .Take(pageSize);
+            }
+            var divs = entities.ToList();
+
+            foreach (var entity in divs)
             {
                 var dividend = new Dividend();
                 dividend.Id = entity.DividendId.ToInt();
@@ -1707,13 +1734,132 @@ namespace EM.Entities.Repositories
             return dividends;
         }
 
-        private List<DEU> QueryDividendEquivalents(int companyId)
+        private Expression<Func<EMS_DIVIDEND, bool>> BuildDividendFilterPredicate(Dictionary<string, List<string>> filters)
         {
+            var awardTranslator = new AwardEnumTranslator();
+            var predicate = PredicateBuilder.True<EMS_DIVIDEND>();
+
+            if (filters.ContainsKey("identifier") && filters["identifier"].Count > 0)
+            {
+                var searchItem = filters["identifier"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => x.DIVIDENDIDENTIFIER.ToLower().Contains(searchItem));
+            }
+
+            if (filters.ContainsKey("planName") && filters["planName"].Count > 0)
+            {
+                var searchItem = filters["planName"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x =>
+                    x.STOCKOPTIONPLANID.HasValue  &&
+                    x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
+                            .Any(a => a.STOCKOPTIONPLANNAME.Contains(searchItem)));
+            }
+
+            if (filters.ContainsKey("recordDate") && filters["recordDate"].Count > 0)
+            {
+                var startDate = filters["recordDate"][0].ToDateTime().Date;
+                var endDate = filters["recordDate"][1].ToDateTime().Date;
+                predicate = predicate.And(x => x.DIVIDENDDATE >= startDate && x.DIVIDENDDATE <= endDate);
+            }
+
+            if (filters.ContainsKey("paymentDate") && filters["paymentDate"].Count > 0)
+            {
+                var startDate = filters["paymentDate"][0].ToDateTime().Date;
+                var endDate = filters["paymentDate"][1].ToDateTime().Date;
+                predicate = predicate.And(x => x.DIVIDENDISSUEDATE >= startDate && x.DIVIDENDISSUEDATE <= endDate);
+            }
+
+            if (filters.ContainsKey("awardOrSecurityType") && filters["awardOrSecurityType"].Count > 0)
+            {
+                var searchItems = filters["awardOrSecurityType"].ToList();
+                var types = new List<string>();
+
+                var predicateOr = PredicateBuilder.False<EMS_DIVIDEND>();
+                foreach (var item in searchItems)
+                {
+                    var type = awardTranslator.TranslateAwardType(item.GetValueFromDescription<AwardType>(), "");
+                    if (!types.Contains(type))
+                    {
+                        predicateOr = predicateOr.Or(x => x.RESTRICTEDSTOCKTYPECODE == type);
+                        types.Add(type);
+                    }
+                }
+                predicate = predicate.And(predicateOr);
+            }
+
+            if (filters.ContainsKey("paymentMethod") && filters["paymentMethod"].Count > 0)
+            {
+                var searchItems = filters["paymentMethod"].ToList();
+                var methods = new List<string>();
+
+                var predicateOr = PredicateBuilder.False<EMS_DIVIDEND>();
+                foreach (var item in searchItems)
+                {
+                    var itemMethod = awardTranslator.TranslateDividendEquivalentType(item.GetValueFromDescription<DividendEquivalentType>());
+                    if (!methods.Contains(itemMethod))
+                    {
+                        predicateOr = predicateOr.Or(x => x.DIVIDENDTYPE == itemMethod);
+                        methods.Add(itemMethod);
+                    }
+                }
+
+                predicate = predicate.And(predicateOr);
+            }
+
+            if (filters.ContainsKey("dividendRate") && filters["dividendRate"].Count > 0)
+            {
+                var searchItem = filters["dividendRate"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.DIVIDENDRATE.HasValue && x.DIVIDENDRATE == searchItem);
+            }
+
+            if (filters.ContainsKey("paymentAmountPerUnit") && filters["paymentAmountPerUnit"].Count > 0)
+            {
+                var searchItem = filters["paymentAmountPerUnit"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.CASHPERSHARE.HasValue && x.CASHPERSHARE == searchItem);
+            }
+
+            if (filters.ContainsKey("unvestedShares") && filters["unvestedShares"].Count > 0)
+            {
+                var searchItem = filters["unvestedShares"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.EMS_DIVIDEND_TRANSACT.Sum(a => a.SHARESHELD) == searchItem);
+            }
+
+            // not currently working because value is changed in the UI, so it no longer matches
+            if (filters.ContainsKey("totalPayment") && filters["totalPayment"].Count > 0)
+            {
+                var searchItem = filters["totalPayment"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.EMS_DIVIDEND_TRANSACT.Sum(a => a.TOTALDIVIDENDVALUE) == searchItem);
+            }
+
+            if (filters.ContainsKey("fmvForRecordDate") && filters["fmvForRecordDate"].Count > 0)
+            {
+                var searchItem = filters["fmvForRecordDate"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.MARKETPRICE == searchItem);
+            }
+
+            if (filters.ContainsKey("sharesPaid") && filters["sharesPaid"].Count > 0)
+            {
+                var searchItem = filters["sharesPaid"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.EMS_DIVIDEND_TRANSACT.Sum(a => a.TOTALSHARESISSUED) == searchItem);
+            }
+
+            return predicate;
+        }
+
+        private List<DEU> QueryDividendEquivalents(int companyId, int pageSize, int pageNum, Dictionary<string, List<string>> filters,
+            DateTime asOfDate, string sortColumn = "RecordDate", bool sortDescending = false, bool loadAll = false)
+        {
+            var divEquivPredicate = PredicateBuilder.True<EMS_DIV_EQUIV_PAYMENT>();
+            divEquivPredicate =
+                divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
+
+            var divFiltersPredicate = BuildDEFilterPredicate(filters);
+            divEquivPredicate = divEquivPredicate.And(divFiltersPredicate);
+
             var awardTranslator = new AwardEnumTranslator();
             var dividends = new List<DEU>();
             var entities =
-                context.EMS_DIV_EQUIV_PAYMENTS.Where(
-                    x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
+                context.EMS_DIV_EQUIV_PAYMENTS.AsExpandable().Where(divEquivPredicate)
+                    .Select(x => new
                     {
                         DividendId = x.DIVEQUIVPAYMENTID,
                         StockOptionPlanId = (decimal?)x.STOCKOPTIONPLANID,
@@ -1730,8 +1876,18 @@ namespace EM.Entities.Repositories
                         TotalPayment = x.EMS_DIV_EQUIVALENTS.Sum(y => y.DIVIDEND),
                         TotalUnvested = x.EMS_DIV_EQUIVALENTS.Sum(y => y.UNVESTEDUNITS),
                         TotalSharesPaid = x.EMS_DIV_EQUIVALENTS.Sum(y => y.NRSHARES)
-                    }).ToList();
-            foreach (var entity in entities)
+                    });
+
+            entities = entities.SortBy(sortColumn, sortDescending);
+            if (!loadAll)
+            {
+
+                entities = entities.Skip(pageSize * (pageNum - 1))
+                    .Take(pageSize);
+            }
+            var divEquivs = entities.ToList();
+
+            foreach (var entity in divEquivs)
             {
                 var dividend = new DEU();
                 dividend.Id = entity.DividendId.ToInt();
@@ -1747,7 +1903,7 @@ namespace EM.Entities.Repositories
                 dividend.FmvForRecordDate = entity.fmv;
                 dividend.PaymentDate = entity.PaymentDate?.Date;
                 dividend.Identifier = entity.DividendEquivalentIdentifier;
-                dividend.PaymentAmountPerUnit = dividend.PaymentMethod == DividendEquivalentType.Cash ? entity.CashPaymentRate : entity.SharePaymentRate;
+                dividend.PaymentAmountPerUnit = dividend.PaymentMethod == DividendEquivalentType.Cash || dividend.PaymentMethod == DividendEquivalentType.CashAccrued ? entity.CashPaymentRate : entity.SharePaymentRate;
                 dividend.TotalPayment = entity.TotalPayment;
                 dividend.UnvestedShares = entity.TotalUnvested;
                 dividend.SharesPaid = entity.TotalSharesPaid;
@@ -1762,7 +1918,112 @@ namespace EM.Entities.Repositories
             }
             return dividends;
         }
-        
+
+        private Expression<Func<EMS_DIV_EQUIV_PAYMENT, bool>> BuildDEFilterPredicate(Dictionary<string, List<string>> filters)
+        {
+            var awardTranslator = new AwardEnumTranslator();
+            var predicate = PredicateBuilder.True<EMS_DIV_EQUIV_PAYMENT>();
+
+            if (filters.ContainsKey("identifier") && filters["identifier"].Count > 0)
+            {
+                var searchItem = filters["identifier"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => x.DIVEQUIVALENTIDENTIFIER.ToLower().Contains(searchItem));
+            }
+
+            if (filters.ContainsKey("planName") && filters["planName"].Count > 0)
+            {
+                var searchItem = filters["planName"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME.ToLower().Contains(searchItem));
+            }
+
+            if (filters.ContainsKey("recordDate") && filters["recordDate"].Count > 0)
+            {
+                var startDate = filters["recordDate"][0].ToDateTime().Date;
+                var endDate = filters["recordDate"][1].ToDateTime().Date;
+                predicate = predicate.And(x => x.DIVDATE >= startDate && x.DIVDATE <= endDate);
+            }
+
+            if (filters.ContainsKey("paymentDate") && filters["paymentDate"].Count > 0)
+            {
+                var startDate = filters["paymentDate"][0].ToDateTime().Date;
+                var endDate = filters["paymentDate"][1].ToDateTime().Date;
+                predicate = predicate.And(x => x.PAYMENTDATE.HasValue 
+                                               && x.PAYMENTDATE >= startDate && x.PAYMENTDATE <= endDate);
+            }
+
+            if (filters.ContainsKey("awardOrSecurityType") && filters["awardOrSecurityType"].Count > 0)
+            {
+                var searchItems = filters["awardOrSecurityType"].ToList();
+                var types = new List<string>();
+
+                var predicateOr = PredicateBuilder.False<EMS_DIV_EQUIV_PAYMENT>();
+                foreach (var item in searchItems)
+                {
+                    var type = awardTranslator.TranslateAwardType(item.GetValueFromDescription<AwardType>(), "");
+                    if (!types.Contains(type))
+                    {
+                        predicateOr = predicateOr.Or(x => x.RESTRICTEDSTOCKTYPECODE == type);
+                        types.Add(type);
+                    }
+                }
+                predicate = predicate.And(predicateOr);
+            }
+
+            if (filters.ContainsKey("paymentMethod") && filters["paymentMethod"].Count > 0)
+            {
+                var searchItems = filters["paymentMethod"].ToList();
+                var methods = new List<string>();
+
+                var predicateOr = PredicateBuilder.False<EMS_DIV_EQUIV_PAYMENT>();
+                foreach (var item in searchItems)
+                {
+                    var itemMethod = awardTranslator.TranslateDividendEquivalentType(item.GetValueFromDescription<DividendEquivalentType>());
+                    if (!methods.Contains(itemMethod))
+                    {
+                        predicateOr = predicateOr.Or(x => x.DIVEQUIV == itemMethod);
+                        methods.Add(itemMethod);
+                    }
+                }
+
+                predicate = predicate.And(predicateOr);
+            }
+
+            //dividendRate - does not exist for deu payment
+
+            if (filters.ContainsKey("paymentAmountPerUnit") && filters["paymentAmountPerUnit"].Count > 0)
+            {
+                var searchItem = filters["paymentAmountPerUnit"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.SHAREPAYMENTRATE.HasValue && x.SHAREPAYMENTRATE == searchItem);
+            }
+
+            if (filters.ContainsKey("unvestedShares") && filters["unvestedShares"].Count > 0)
+            {
+                var searchItem = filters["unvestedShares"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.EMS_DIV_EQUIVALENTS.Sum(a => a.UNVESTEDUNITS) == searchItem);
+            }
+
+            // not currently working because value is changed in the UI, so it no longer matches
+            if (filters.ContainsKey("totalPayment") && filters["totalPayment"].Count > 0)
+            {
+                var searchItem = filters["totalPayment"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.EMS_DIV_EQUIVALENTS.Sum(a => a.DIVIDEND) == searchItem);
+            }
+
+            if (filters.ContainsKey("fmvForRecordDate") && filters["fmvForRecordDate"].Count > 0)
+            {
+                var searchItem = filters["fmvForRecordDate"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.FMV == searchItem);
+            }
+
+            if (filters.ContainsKey("sharesPaid") && filters["sharesPaid"].Count > 0)
+            {
+                var searchItem = filters["sharesPaid"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.EMS_DIV_EQUIVALENTS.Sum(a => a.NRSHARES) == searchItem);
+            }
+
+            return predicate;
+        }
+
         private List<DividendTransaction> GetDividendTransactions(int companyId, int pageSize, int page)
         {
             var transactions = new List<DividendTransaction>();
