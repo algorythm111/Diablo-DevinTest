@@ -30,6 +30,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.DashboardEditor
 
         public UiGrid Grid { get; }
         public DashboardEditorMessagesEditorActions Actions { get; }
+        public IList<Row> Rows => Grid.GetRows((h, e) => new Row(h, e));
+        public DashboardEditorTabBar TabBar => new DashboardEditorTabBar(driver);
 
         public DashboardEditorMessagesEditor(IWebDriver driver) : this(driver, null) { }
 
@@ -57,6 +59,29 @@ namespace EM.Tests.UI.Model.Diablo.Settings.DashboardEditor
                 parentPage.Load();
                 driver.Open(PATH);
             }
+        }
+
+        public static class Column
+        {
+            public static readonly string RoleName = "ROLE NAME";
+            public static readonly string MessageTitle = "MESSAGE TITLE";
+            public static readonly string Message = "MESSAGE";
+            public static readonly string Widget = "WIDGET";
+            public static readonly string FirstDisplayDate = "FIRST DISPLAY DATE";
+            public static readonly string LastDisplayDate = "LAST DISPLAY DATE";
+        }
+
+        public class Row : UiGrid.UiGridRow
+        {
+            public string RoleName => Cell("ROLE NAME").AsString;
+            public string MessageTitle => Cell("MESSAGE TITLE").AsString;
+            public string Message => Cell("MESSAGE").AsString;
+            public string Widget => Cell("WIDGET").AsString;
+            public DateTime? FirstDisplayDate => Cell("FIRST DISPLAY DATE").AsDate;
+            public DateTime? LastDisplayDate => Cell("LAST DISPLAY DATE").AsDate;
+
+            public Row(IEnumerable<string> headers, IWebElement element)
+                : base(headers, element) { }
         }
     }
 }

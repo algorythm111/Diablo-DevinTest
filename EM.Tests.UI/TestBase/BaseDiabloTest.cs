@@ -47,6 +47,7 @@ using EM.Tests.Core.Configuration;
 using EM.Tests.Core.Db;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.WebApi;
+using EM.Tests.UI.Model.Diablo.Settings.DashboardEditor;
 
 namespace EM.Tests.UI.TestBase
 {
@@ -219,6 +220,9 @@ namespace EM.Tests.UI.TestBase
         public PerformanceCycleDetailsActions PerformanceCycleDetailsActions { get; private set; }
 
         public ImporterTemplatesPage ImporterTemplatesPage { get; private set; }
+
+        public DashboardEditorMessagesEditor DashboardEditorMessagesEditor { get; private set; }
+        public DashboardEditorImagesEditor DashboardEditorImagesEditor { get; private set; }
 
         // ESPP Status
         public EsppIntegrations EsppIntegrations { get; private set; }
@@ -485,6 +489,9 @@ namespace EM.Tests.UI.TestBase
                 NewPerformanceCycleActions = new NewPerformanceCycleActions(Driver);
 
                 ImporterTemplatesPage = new ImporterTemplatesPage(Driver, SecuredPage);
+
+                DashboardEditorMessagesEditor = new DashboardEditorMessagesEditor(Driver, SecuredPage);
+                DashboardEditorImagesEditor = new DashboardEditorImagesEditor(Driver, SecuredPage);
 
                 // ESPP
                 EsppIntegrations = new EsppIntegrations(Driver, SecuredPage);

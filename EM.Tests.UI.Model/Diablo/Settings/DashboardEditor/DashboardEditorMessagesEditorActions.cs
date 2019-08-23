@@ -16,11 +16,11 @@ namespace EM.Tests.UI.Model.Diablo.Settings.DashboardEditor
         public bool NewMessageDisplayed => IsDisplayedByText(ActionOptions.NewMessage);
         public bool DeleteSelectedDisplayed => IsDisplayedByText(ActionOptions.DeleteSelected);
 
-        //public DashboardEditorNewMessageModal NewMessage()
-        //{
-        //    ClickOnAction(ActionOptions.NewMessage);
-        //    return new DashboardEditorNewMessageModal(driver).Load();
-        //}
+        public DashboardEditorNewMessageModal NewMessage()
+        {
+            ClickOnAction(ActionOptions.NewMessage);
+            return new DashboardEditorNewMessageModal(driver).Load();
+        }
 
         public ConfirmDialog DeleteSelected()
         {

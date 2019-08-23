@@ -38,5 +38,15 @@ namespace EM.Tests.UI.Roles
 
             NavBar.ExpandSettings();
         }
+
+        [Test]
+        public void RoleDashboardEditorTabs()
+        {
+            DashboardEditorMessagesEditor.Load();
+            DashboardEditorMessagesEditor.TabBar.OpenImagesEditor();
+
+            DashboardEditorImagesEditor.Load();
+            DashboardEditorImagesEditor.TabBar.OpenMessagesEditor();
+        }
     }
 }

@@ -96,8 +96,11 @@
     <Compile Include="Diablo\Reports\ReportLaunch\ReportFilterFactory.cs" />
     <Compile Include="Diablo\Settings\Accounting\PeerGroupProfileModal.cs" />
     <Compile Include="Diablo\Settings\Accounting\RechargeDetails.cs" />
+    <Compile Include="Diablo\Settings\DashboardEditor\DashboardEditorImagesEditor.cs" />
     <Compile Include="Diablo\Settings\DashboardEditor\DashboardEditorMessagesEditor.cs" />
     <Compile Include="Diablo\Settings\DashboardEditor\DashboardEditorMessagesEditorActions.cs" />
+    <Compile Include="Diablo\Settings\DashboardEditor\DashboardEditorNewMessageModal.cs" />
+    <Compile Include="Diablo\Settings\DashboardEditor\DashboardEditorTabBar.cs" />
     <Compile Include="Diablo\Settings\EsppLookups\EsppLookupDetails.cs" />
     <Compile Include="Diablo\Settings\EsppLookups\EsppLookupDetailsActions.cs" />
     <Compile Include="Diablo\Settings\EsppLookups\EsppLookupsActions.cs" />
