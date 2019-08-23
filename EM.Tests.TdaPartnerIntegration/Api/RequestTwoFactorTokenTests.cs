@@ -105,7 +105,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         {
             equityHolderIdentifier.EquityHolderCode = null;
             equityHolderIdentifier.SsnLastFour = equityHolder.TaxID.Substring(equityHolder.TaxID.Length - 4);
-            equityHolderIdentifier.PostalCode = equityHolder.ResidentialAddress.PostalCode.Substring(equityHolder.ResidentialAddress.PostalCode.Length-4) + StaticRandom.GetDigits(1);
+            equityHolderIdentifier.PostalCode = equityHolder.ResidentialAddress.PostalCode.Substring(equityHolder.ResidentialAddress.PostalCode.Length - 4) + StaticRandom.GetDigits(1);
             var twoFactorShortToken = TdaApiClient.RequestTwoFactorShortToken(equityHolderIdentifier);
 
             Assert.That(twoFactorShortToken.ParticipantAuthResult, Is.EqualTo(401));
@@ -143,12 +143,12 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         [Priority(2)]
         public void TwoFactorTokenRequestWithIncorrectTickerSymbolTest_TC43107()
         {
+            //New WI #45671 "Change Participant Auth status code to 200 (Nested 403) for incorrect/Non existent ticker symbol" covers this scenario now
             equityHolderIdentifier.TickerSymbol = Db.FixTickerSymbolFromDatabase(TdaClientCompanyId) + StaticRandom.GetAlphanumericString(3);
             var twoFactorShortToken =
-                TdaApiClient.RequestTwoFactorShortTokenWithDifferentStatusCodes(equityHolderIdentifier);
-
-            Assert.That(twoFactorShortToken.StatusCode, Is.EqualTo(403));
-            Assert.That(twoFactorShortToken.ReasonPhrase, Is.EqualTo("Forbidden"));
+                TdaApiClient.RequestTwoFactorShortToken(equityHolderIdentifier);
+            
+            Assert.That(twoFactorShortToken.ParticipantAuthResult, Is.EqualTo(403));
         }
 
         [Test]
