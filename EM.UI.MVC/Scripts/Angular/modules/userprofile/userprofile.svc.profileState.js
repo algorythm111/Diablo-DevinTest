@@ -42,7 +42,8 @@
         me.publiclyTradedFlag = false;
         me.netsuiteInternalId = "";
         me.channelPartnerId = 0;
-        me.hideInteractive = 'N';
+        me.hideInteractive = "N";
+        me.hideInteractiveV1 = "N";
         me.enablePendo = true;
         me.enableSeedCapital = false;
         me.enableTotango = false;
@@ -166,7 +167,7 @@
                     }
                     $localStorage.companyDateFormat = result.company.dateFormat;
                     me.hideInteractive = result.company.hideInteractive;
-
+                    me.hideInteractiveV1 = result.company.hideInteractiveV1;
                     saveToCache();
                     me.initializing = false;
                     me.initialized = true;
@@ -219,6 +220,7 @@
             me.netsuiteInternalId = me.storage["netsuiteInternalId"];
             me.channelPartnerId = me.storage["channelPartnerId"];
             me.hideInteractive = me.storage["hideInteractive"];
+            me.hideInteractiveV1 = me.storage["hideInteractiveV1"];
             me.enablePendo = me.storage["enablePendo"];
             me.enableSeedCapital = me.storage["enableSeedCapital"];
             me.enableTotango = me.storage["enableTotango"];
@@ -267,6 +269,7 @@
             me.storage["netsuiteInternalId"] = me.netsuiteInternalId;
             me.storage["channelPartnerId"] = me.channelPartnerId;
             me.storage["hideInteractive"] = me.hideInteractive; 
+            me.storage["hideInteractiveV1"] = me.hideInteractiveV1; 
             me.storage["enablePendo"] = me.enablePendo;
             me.storage["enableSeedCapital"] = me.enableSeedCapital;
             me.storage["enableTotango"] = me.enableTotango;

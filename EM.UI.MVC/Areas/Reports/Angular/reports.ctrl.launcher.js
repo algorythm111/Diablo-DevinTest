@@ -3,8 +3,8 @@
 
     angular.module("reports").controller("launchReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage", "deleteService"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage, deleteService) {
 
         var me = this;
         var profileStorage = $localStorage["userProfileLocal"];
@@ -23,6 +23,10 @@
         me.roleId = profileState.storage.roleId;
 
         me.catSaveState = "SAVE CATEGORIZATION";
+
+        //for keepAlive
+        me.lastTimeUpdate = new Date();
+        me.waitingTime = 15 * 60000;
 
         
         var pathArray = window.location.pathname.split("/");
@@ -134,10 +138,15 @@
             }
         }
 
-        me.runStandard = function () {
+        me.runStandard = function (withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (me.keepAlive(true, 1)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
-
+            
             me.reportService.isInitialized.initialized = false;
             me.totangoLogging(me.reportService.reportCode);
             var promise = me.reportService.runStandardReport();
@@ -159,10 +168,15 @@
             });
         };
 
-        me.runStandardV1 = function () {
+        me.runStandardV1 = function (withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (me.keepAlive(true, 2)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
-
+            
             me.reportService.isInitialized.initialized = false;
             me.totangoLogging(me.reportService.reportCode);
             var promise = me.reportService.runStandardReportV1();
@@ -184,7 +198,12 @@
             });
         };
 
-        me.runInteractive = function (response) {
+        me.runInteractive = function (withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (me.keepAlive(true, 3)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
 
@@ -200,7 +219,12 @@
             //);
         };
 
-        me.runInteractiveV1 = function (response) {
+        me.runInteractiveV1 = function (withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (me.keepAlive(true, 4)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
 
@@ -216,7 +240,12 @@
             //);
         };
         
-        me.runHandsFree = function () {
+        me.runHandsFree = function (withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (me.keepAlive(true, 5)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
 
@@ -226,6 +255,46 @@
                 controllerAs: "ctrl",
                 size: "sm",
             });
+        };
+
+        me.keepAlive = function (noCompareTime, action) {
+            var currTime = new Date();
+            if (getNextUpdateTime() <= currTime || noCompareTime) {
+                var promise = me.gateway.keepAlive();
+                promise.then(function () {
+                    uiAlertsService.clearAlerts();
+                    me.lastTimeUpdate = currTime;
+                    switch (action)
+                    {
+                        case 1: { me.runStandard(true); break; }
+                        case 2: { me.runStandardV1(true); break; }
+                        case 3: { me.runInteractive(true); break; }
+                        case 4: { me.runInteractiveV1(true); break; }
+                        case 5: { me.runHandsFree(true); break; }
+                        default: { console.log("Session time is updated") }
+                    }
+                });
+                promise.catch(function () {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNew("error", "", "Oops! Session is timeout ");
+                });
+            }
+            return true;
+        };
+
+        me.deleteReport = function () {
+
+            var success = deleteService.confirmAndDelete(
+                'Deleting a report is permanent and cannot be undone. Continue?',
+                'sm',
+                [me.reportService.report],
+                'reportCode',
+                me,
+                me.reportService.isInitialized.initialized,
+                uiAlertsService,
+                me.reportService.deleteReport,
+                ['reportCode']
+            );
         };
 
         me.dropDownSelectChange = function (filterName, selectedValue) {
@@ -268,27 +337,36 @@
                 displayName: "RUN INTERACTIVE",
                 action: me.runInteractive,
                 disabled: true,
-                hide: me.hideInteractive 
+                hide: me.hideInteractive
             },
             {
                 displayName: "RUN STANDARD CLASSIC",
                 action: me.runStandardV1,
                 disabled: true,
-                hide: me.hideVersion1
+                hide: !me.hideInteractive || me.hideVersion1
             },
-
             {
                 displayName: "RUN INTERACTIVE CLASSIC",
                 action: me.runInteractiveV1,
                 disabled: true,
-                hide:  me.hideVersion1
+                hide: me.hideVersion1
             },
             {
                 displayName: "RUN HANDS-FREE",
                 action: me.runHandsFree,
                 disabled: true
+            },
+            {
+                displayName: "DELETE REPORT",
+                action: me.deleteReport,
+                disabled: true,
+                hide: true 
             }
         ];
+
+        function getNextUpdateTime() {
+            return new Date(me.lastTimeUpdate.getTime() + me.waitingTime)
+        };
 
         function RunModalPromise(promise, templateUrl, ctrlName, resolveObj) {
             var reportPromise = promise;
@@ -409,38 +487,48 @@
         $scope.$watch(function() {
             return me.reportService.report;
         }, function (newVal) {
-            me.actionList.forEach(function(action) {
-                if (action.displayName === "RUN INTERACTIVE CLASSIC") {
-                    action.disabled = !newVal.isBirtReport;
-                    //if (!me.hideInteractive && me.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
-                    //    action.hide = false;
-                    action.disabled = newVal.isCustomBirt && newVal.isInteractive || !newVal.isBirtReport;
-                    action.displayName = (me.hideInteractive) ? "RUN INTERACTIVE" : "RUN INTERACTIVE CLASSIC";
-                }
-                else if (action.displayName === "RUN STANDARD") {
-                    //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
-                    //action.disabled = newVal.isCustomBirt;
-                    action.disabled = newVal.isCustomBirt && !newVal.isInteractive;
-                } else if (action.displayName === "RUN STANDARD CLASSIC") {
-                    //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
-                    action.disabled = newVal.isCustomBirt && newVal.isInteractive;
-                    action.displayName = (me.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
-                } else if (action.displayName === "RUN INTERACTIVE") {
-                    //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
-                    //action.disabled = newVal.isCustomBirt;
-                    action.disabled = newVal.isCustomBirt && !newVal.isInteractive; //!newVal.isReportBatchable;
-                    //if (!me.hideInteractive && me.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
-                    //    action.hide = true;
-                } else {
-                    // action.displayName === "RUN HANDS-FREE"
-                    action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;
-                }
+            if (typeof (newVal.isInteractive) != "undefined") {
+                me.actionList.forEach(function(action) {
+                    if (action.displayName === "RUN INTERACTIVE CLASSIC") {
+                        action.disabled = !newVal.isBirtReport || newVal.isInteractive;
+                      //  if (newVal.isBirtReport && !newVal.isInteractive && newVal.reportCode.startsWith("USER"))
+                        //    action.hide = false;
+                        //action.disabled = newVal.isCustomBirt && newVal.isInteractive || !newVal.isBirtReport;
+                        //if (me.hideInteractive)
+                        //    action.hide = true;
+                        action.displayName = (me.hideInteractive) ? "RUN INTERACTIVE" : "RUN INTERACTIVE CLASSIC";
+                    } else if (action.displayName === "RUN STANDARD") {
+                        //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                        //action.disabled = newVal.isCustomBirt;
+                        action.disabled = newVal.isCustomBirt && !newVal.isInteractive;
+                      //  action.hide = !(newVal.isInteractive && me.hideInteractive);
+                    } else if (action.displayName === "RUN STANDARD CLASSIC") {
+                        //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                        action.disabled = newVal.isCustomBirt; // && newVal.isInteractive;
+                       // action.hide = newVal.isInteractive && me.hideInteractive;
+                        action.displayName = (me.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
+                    } else if (action.displayName === "RUN INTERACTIVE") {
+                        //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                        //action.disabled = newVal.isCustomBirt;
+                        action.disabled = newVal.isCustomBirt && !newVal.isInteractive; //!newVal.isReportBatchable;
+                        //if (!me.hideInteractive && me.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
+                        //    action.hide = true;                        
+                    } else if (action.displayName === "DELETE REPORT") {
+                        var isDeleted = me.reportService.reportCode.slice(0, 4) == "USER"
+                        action.hide = !isDeleted;
+                        action.disabled = !isDeleted;
+
+                    } else {
+                        // action.displayName === "RUN HANDS-FREE"
+                        action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;
+                    }
 
 
-            })
+                })
+            }
         })
 
 
     }
 
-})();;
+})();

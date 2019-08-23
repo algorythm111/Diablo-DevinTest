@@ -2,8 +2,8 @@
 
     angular.module("reports").service("reportSvc", svcFn);
 
-    svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location", "profileState", "tokenSvc", "reportPopupSvc"];
-    function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, profileState, tokenSvc, reportPopupSvc) {
+    svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location","$window", "profileState", "tokenSvc", "reportPopupSvc"];
+    function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, $window, profileState, tokenSvc, reportPopupSvc) {
         var windowOnload = window.onload || function () { };
         window.onload = function () { windowOnload(); };
         var me = this;
@@ -50,7 +50,7 @@
         me.reportCode = "";
 
         // for form
-        me.formFilterObj = initFormFilterObj();
+        me.formFilterObj = initFormFilterObj();        
 
         var resetReport = function () {
             me.report = {};
@@ -441,7 +441,7 @@
             });
 
             var filterObj = getCleanFilters();
-            
+
             var filter = _.find(filterObj.filters, function (f) { return f.filterCode === "ReportType" });
             if (filter != undefined)
                 me.reportFormat = filter.reportFilterItems[0].id;
@@ -458,7 +458,7 @@
                     "Received Response from server : ": new Date().toLocaleString()
                 });
 
-                var script = "listenReport('" + standardReportURL + "/" + result.createdIds[0] + "/" + me.reportFormat + "','" + me.reportFormat + "','" +JSON.stringify(runTime) + "');";
+                var script = "listenReport('" + standardReportURL + "/" + result.createdIds[0] + "/" + me.reportFormat + "','" + me.reportFormat + "','" + JSON.stringify(runTime) + "');";
                 reportPopupSvc.popUpPrint("", standardLaunchUrl, me.report.name, [script]);
                 me.isInitialized.initialized = true;
                 //  $http.post(standardReportURL + '/'+resul.CreatedId[0], filterObj)
@@ -493,6 +493,7 @@
             //} else {
             //    return me.gateway.runReport("standard", filterObj, me.responseAsByteArray);
             //}
+           
         };
 
         me.runStandardReportV1 = function () {
@@ -625,9 +626,9 @@
                     me.createInteractivePopupWindow(data, [script]);
                     //   reportPopupSvc.popUpInteractive(data, loaderUrl, me.report.name, [script]);
                 });
-            // } else {
-            // return me.gateway.runReport("interactive", filterObj, me.responseAsByteArray);
-            // }
+        // } else {
+        // return me.gateway.runReport("interactive", filterObj, me.responseAsByteArray);
+        // }     
         };
 
         me.createInteractivePopupWindow = function (data, scripts) {
@@ -739,7 +740,6 @@
             //(me.loadScript = function () {
             //    $("<script>").attr({ src: "http://engihub1.easiadmin.local:8700/iportal/jsapi" }).appendTo("body");
             //})();
-
             var filterObj = getCleanFilters();
 
             $http.post(interactivev1ReportURL, filterObj)
@@ -747,8 +747,6 @@
                     me.isInitialized.initialized = true;
                     me.createInteractiveV1PopupWindow(data);
                 });
-
-
             //return me.gateway.runReport("interactive", filterObj, false);
 
         };
@@ -808,6 +806,9 @@
 
             var filterObj = getCleanFilters();
             filterObj.includeCSV = me.handsFree.includeCSV;
+            filterObj.includeHTML = me.handsFree.includeHTML;
+            filterObj.includeXLSX = me.handsFree.includeXLSX;
+            filterObj.includeTXT = me.handsFree.includeTXT;
             filterObj.emailOnComplete = me.handsFree.emailOnComplete;
             filterObj.emailAddress = me.handsFree.emailAddress;
 
@@ -821,13 +822,51 @@
             return promise;
         };
 
+        me.deleteReport = function (reportId) {
+            var promise = me.gateway.deleteReport(reportId);
+            promise.then(function () {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert("Report deleted.Redirecting after 5 seconds");
+                setTimeout(function () {
+                    me.toReports()
+                }, 5000);
+            });
+            promise.catch(function () {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert('Report no delete');
+            });
+        };
+        
+        me.keepAlive = function () {
+            var currTime = new Date();
+            if (getNextUpdateTime() <= currTime) {
+                var promise = me.gateway.keepAlive();
+                promise.then(function () {
+                    uiAlertsService.clearAlerts();
+                    me.lastTimeUpdate = currTime;
+                });
+                promise.catch(function () {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert('Timeout Session');
+                });
+            }
+        };
+        me.toReports = function () {
+            var url = protocol + "://" + host + "/EM/Reports/Index";
+            $window.location.href = url;
+        }
+
+        function getNextUpdateTime() {
+            return new Date(me.lastTimeUpdate.getTime() + me.waitingTime)
+        };
+
         function getCleanFilters() {
             var filterObj = newFilterObject(me.reportFilterObj);
             filterObj.isBirtReport = me.report.isBirtReport;
             filterObj.isCustomBirt = me.report.isCustomBirt;
 
             return filterObj;
-        }
+        };
 
         function newFilterObject(filters) {
             var filterObj = {};
