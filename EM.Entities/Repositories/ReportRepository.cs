@@ -2230,8 +2230,8 @@ namespace EM.Entities.Repositories
                 ESPPDefaultReportType = company.ESPPDEFAULTREPORTTYPE,
 
                 //Added By Shravan 20-Dec-18
-                XlsxEnabled = true,
-                PdfEnabled = true
+                XlsxEnabled = company.HIDEINTERACTIVE == "N",
+                PdfEnabled = company.HIDEINTERACTIVE == "N"
             };
 
             //var sql = "TRUNCATE TABLE EMS_TEMP_REPORT_PARAM_KEYS";
@@ -2298,6 +2298,7 @@ namespace EM.Entities.Repositories
                 //Added By Shravan 20-Dec-18
                 if (rptInformation.XlsxEnabled) dictionary.Add("xlsx", "Excel File (XLSX)");
                 if (rptInformation.PdfEnabled) dictionary.Add("pdf", "Pdf File (PDF)");
+                
             }
             else
             {
@@ -5493,8 +5494,17 @@ namespace EM.Entities.Repositories
 
                 for (int i = 0; i < dt.Columns.Count; i++)
                 {
-                    var value = reader.IsDBNull(reader.GetOrdinal(dt.Columns[i].ColumnName)) ? "" : reader[dt.Columns[i].ColumnName].ToString();
-                    row[dt.Columns[i].ColumnName] = value;
+                    try
+                    {
+                        var value = reader.IsDBNull(reader.GetOrdinal(dt.Columns[i].ColumnName))
+                            ? ""
+                            : reader[dt.Columns[i].ColumnName].ToString();
+                        row[dt.Columns[i].ColumnName] = value;
+                    }
+                    catch
+                    {
+                        row[dt.Columns[i].ColumnName] = "";
+                    }
                 }
 
                 dt.Rows.Add(row);
