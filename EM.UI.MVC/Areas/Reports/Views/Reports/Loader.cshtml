@@ -212,11 +212,11 @@
             </div>
             <div class="row">
                 <div class="col-sm-offset-8 col-sm-4">
-                    <button class="btn btn-primary" type="button" onclick="interactiveReport.deleteReport()" id="btnDelete">Delete Report</button>
-                    <span>&nbsp;&nbsp;</span>
                     <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">Save</button>
                     <span>&nbsp;&nbsp;</span>
                     <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">Save as new</button>
+                    <span>&nbsp;&nbsp;</span>
+                    <button class="btn btn-primary" type="button" onclick="interactiveReport.deleteReport()" id="btnDelete">Delete Report</button>
                 </div>
             </div>
         </div>
@@ -679,7 +679,7 @@
 
             function deleteReport() {
 
-                var isDeleted = confirm("Deleting a report is permanent and cannot be undone. All report details associated with the report will also be permanently deleted.  Continue?");
+                var isDeleted = confirm("Deleting a report is permanent and cannot be undone. Continue?");
 
                 if (isDeleted) {
                     //me.reportService.deleteReport(me.reportCode)

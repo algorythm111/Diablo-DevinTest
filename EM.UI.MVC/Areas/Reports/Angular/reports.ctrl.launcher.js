@@ -285,7 +285,7 @@
         me.deleteReport = function () {
 
             var success = deleteService.confirmAndDelete(
-                'Deleting a report is permanent and cannot be undone. All report details associated with the report will also be permanently deleted.  Continue?',
+                'Deleting a report is permanent and cannot be undone. Continue?',
                 'sm',
                 [me.reportService.report],
                 'reportCode',

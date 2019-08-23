@@ -145,7 +145,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{reportCode}")]
         [ResponseType(typeof(ReportDTO))]
-        [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo 
+        [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo         
         public HttpResponseMessage GetReport(string reportCode)
         {
             var report = _reportRepository.GetReport(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID,
@@ -155,6 +155,7 @@ namespace EM.Services.Controllers
             {
                 var dtos = Mapper.Map<ReportDTO>(report);
                 var response = Request.CreateResponse(dtos);
+                HttpContext.Current.Response.Cache.SetNoStore();
                 return response;
             }
             else
