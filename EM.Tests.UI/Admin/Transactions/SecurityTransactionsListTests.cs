@@ -20,7 +20,7 @@ namespace EM.Tests.UI.Admin.Transactions
         [Priority(2)]
         public void SecurityTransactionListFilterByName_TC16259()
         {
-            var name = TestData.EquityHolderName.Chewbaca;
+            var name = ApiClient.GetEquityHolder(TestData.EquityHolderId.Cchewbaca).LastName;
 
             SecurityTransactionsList.Load();
             SecurityTransactionsList.Grid.FilterReset(SecurityTransactionsList.Column.NAME, name);

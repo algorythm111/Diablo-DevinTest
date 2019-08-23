@@ -229,7 +229,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open the award transaction page
             var awardTransactionsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
-            Assume.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
+            Assume.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>(GrantDetailsTransactions.TaxableEventsGridColumn.EventType), Is.EquivalentTo(new[]
             {
                 TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral,
                 TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease
@@ -242,7 +242,7 @@ namespace EM.Tests.UI.Admin.Transactions
             awardTransactionsPage.TaxableEventsGrid.SelectRow(awardTransactionsPage.TaxableEventsGrid.Count - 1);
             awardTransactionsPage.DeleteTaxableEventsAndConfirm();
 
-            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
+            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>(GrantDetailsTransactions.TaxableEventsGridColumn.EventType), Is.EquivalentTo(new[]
             {
                 TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral,
                 TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease
@@ -655,7 +655,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open the transactions tab in the award profile and find the DEU
             var awardPage = new GrantDetailsTransactions(Driver, AwardType.PSUM, award.Id, SecuredPage).Load();
             Assert.That(awardPage.DividendEquivalentsGrid.Count, Is.EqualTo(1));
-            Assert.That(DiabloHelper.ParseDate(awardPage.DividendEquivalentsGrid.GetColumn("Payment Date").Single()), Is.EqualTo(deu.PaymentDate));
+            Assert.That(awardPage.DividendEquivalentsGridRows.Single().PaymentDate, Is.EqualTo(deu.PaymentDate));
         }
 
         [Test]

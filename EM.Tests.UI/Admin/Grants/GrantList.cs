@@ -13,6 +13,7 @@ using System.Linq;
 using EM.BusinessLogic.Plans.Enums;
 using EM.Tests.Core;
 using EM.Tests.Core.Factory;
+using EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs;
 using EM.Utilities.Extensions;
 using static EM.Tests.UI.Model.Diablo.SharedPages.UiGrid;
 using Assert = NUnit.Framework.Assert;
@@ -264,6 +265,37 @@ namespace EM.Tests.UI.Admin.Grants
 
             profilePage = GrantsList.Open(0);
             Assert.That(profilePage.GrantPriceAsDecimal, Is.EqualTo(iso.GrantPrice));
+        }
+
+        [TestCase(AwardType.RSA)]
+        [TestCase(AwardType.PSSM)]
+        public void FilingDate83bInGrantList_TC45322(AwardType awardType)
+        {
+            var awardDate = DateTime.Today.AddMonths(-3);
+            var filingDate83b = awardDate.AddDays(15);
+
+            var equityHolder = FixtureEntityBin.EquityHolder.BusinessObject;
+
+            var award = (IRestrictedAward)AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award);
+
+            //award.Opted83bElection = true;
+            //award.FilingDate83b = filingDate83b;
+            //ApiClient.UpdateAward(award);
+
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            grantDetailsPage.Select83bElection(true);
+            grantDetailsPage.Enter83bFilingDate(filingDate83b);
+            grantDetailsPage.Actions.Save();
+
+            GrantsList.Load();
+            GrantsList.Grid.CustomizeColumns().MakeColumnsSelected(GrantsList.Column.FilingDate83b).Ok();
+
+            GrantsList.Grid.FilterReset(GrantsList.Column.GrantNumber, award.AwardNumber);
+            GrantsList.Grid.ScrollToColumn(GrantsList.Column.FilingDate83b);
+            Assert.That(GrantsList.Grid.GetColumnOfDates(GrantsList.Column.FilingDate83b), Is.EqualTo(
+                new[] { filingDate83b }));
         }
     }
 }

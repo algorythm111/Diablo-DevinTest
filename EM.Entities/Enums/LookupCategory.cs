@@ -35,7 +35,8 @@
         SuspendedText = 31,
         ExerciseElectionMethod = 32,
         ReportAudience = 33,
-        ReportFrequency = 34
+        ReportFrequency = 34,
+        CertificateLocation = 35
 
     }
 }

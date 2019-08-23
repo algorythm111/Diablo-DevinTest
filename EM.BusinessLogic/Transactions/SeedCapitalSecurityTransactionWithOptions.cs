@@ -1,5 +1,9 @@
-﻿namespace EM.BusinessLogic.Transactions
+﻿using System;
+using EM.BusinessLogic.Transactions.SeedCapital;
+
+namespace EM.BusinessLogic.Transactions
 {
+    [Obsolete("Use " + nameof(SeedCapitalIssuance) + " instead")]
     public class SeedCapitalSecurityTransactionWithOptions : SeedCapitalSecurityTransaction
     {
         public decimal? CashResidual                { get; set; }

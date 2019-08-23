@@ -1,11 +1,12 @@
 ﻿using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
 using EM.Tests.UI.Model.Diablo.Enums;
-using EM.Tests.UI.Model.Diablo.Settings.EsppVolatilityRate;
+using EM.Tests.UI.Model.Diablo.Settings.Accounting;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using EM.Tests.Core;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
@@ -47,26 +48,29 @@ namespace EM.Tests.UI.Espp
             Assert.That(ApiClient.GetSecuritiesList(), Has.Exactly(1).Items, "Company must have a single security");
             Assert.That(EsppApiClient.GetEsppPlanList(), Has.Exactly(1).Items, "Company must have a single plan");
 
-            NewEsppVolatilityRate.Reload();
-            NewEsppVolatilityRate.SelectSecurity(security.SecurityName);
-            NewEsppVolatilityRate.SelectPlan(plan.PlanName);
-            NewEsppVolatilityRate.SelectOfferingPeriod(offeringPeriod.Id);
+            EsppValuationAssumptions.Reload().ExpandAll();
+            EsppValuationAssumptions.VolatilityRateGrid.ScrollToCenter();
+            EsppValuationAssumptions.SelectVolatilitySecurity(security.SecurityName);
+            EsppValuationAssumptions.SelectVolatilityPlan(plan.PlanName);
+            EsppValuationAssumptions.SelectVolatilityOfferingPeriodByNumber(offeringPeriod.OfferingPeriodNumber);
 
-            Assert.That(NewEsppVolatilityRate.Plans, Does.Contain("ALL"));
-            Assert.That(NewEsppVolatilityRate.OfferingPeriods, Does.Contain("ALL"));
+            Assert.That(EsppValuationAssumptions.VolatilityPlans, Does.Contain("ALL"));
+            Assert.That(EsppValuationAssumptions.VolatilityOfferingPeriods, Does.Contain("ALL"));
 
-            NewEsppVolatilityRate.EnterVolatilityDate(volatilityDate);
-            NewEsppVolatilityRate.EnterVolatilityRate(volatilityRate);
-            var details = NewEsppVolatilityRate.Actions.Save();
-            var id = details.Id;
+            EsppValuationAssumptions.EnterVolatilityDate(volatilityDate);
+            EsppValuationAssumptions.EnterVolatilityRate(volatilityRate);
+            EsppValuationAssumptions.AddNewVolatilityRate();
 
+            var id = EsppApiClient.GetEsppVolatilityRates().Single(vr => vr.EsppPlanId == plan.Id).Id;
             EsppTestTemporaryEntities.QueueDisposal(c => c.DeleteEsppVolatilityRate(id));
 
-            Assert.That(details.Security, Is.EqualTo(security.SecurityName));
-            Assert.That(details.Plan, Is.EqualTo(plan.PlanName));
-            Assert.That(details.OfferingPeriod, Does.StartWith(offeringPeriod.OfferingPeriodNumber));
-            Assert.That(details.VolatilityDateAsDateTime, Is.EqualTo(volatilityDate));
-            Assert.That(details.VolatilityRateAsDecimal, Is.EqualTo(volatilityRate));
+            EsppValuationAssumptions.VolatilityRateGrid.FilterBy(EsppValuationAssumptions.VolatilityRateGridColumn.Plan, plan.PlanName);
+            Assert.That(EsppValuationAssumptions.VolatilityRateGrid.Count, Is.EqualTo(1));
+            Assert.That(EsppValuationAssumptions.VolatilityRateRows.Single().Security, Is.EqualTo(security.SecurityName));
+            Assert.That(EsppValuationAssumptions.VolatilityRateRows.Single().Plan, Is.EqualTo(plan.PlanName));
+            Assert.That(EsppValuationAssumptions.VolatilityRateRows.Single().OfferingPeriod, Does.StartWith(offeringPeriod.OfferingPeriodNumber));
+            Assert.That(EsppValuationAssumptions.VolatilityRateRows.Single().EffectiveDate, Is.EqualTo(volatilityDate));
+            Assert.That(EsppValuationAssumptions.VolatilityRateRows.Single().VolatilityRate, Is.EqualTo(volatilityRate));
         }
 
         [Priority(100)]
@@ -81,17 +85,18 @@ namespace EM.Tests.UI.Espp
 
             var filter = new Dictionary<string, string[]>()
             {
-                {EsppVolatilityRateList.Column.VolatilityRate, new [] { volatilityRate.VolatilityRate.ToString() } },
-                {EsppVolatilityRateList.Column.SecurityName, new [] { security.SecurityName } },
+                {EsppValuationAssumptions.VolatilityRateGridColumn.VolatilityRate, new [] { volatilityRate.VolatilityRate.ToString() } },
+                {EsppValuationAssumptions.VolatilityRateGridColumn.Security, new [] { security.SecurityName } },
             };
 
-            EsppVolatilityRateList.Load();
-            EsppVolatilityRateList.Grid.FilterReset(filter);
-            Assert.That(EsppVolatilityRateList.Grid.Count, Is.EqualTo(1));
-            EsppVolatilityRateList.Grid.SelectAll();
-            EsppVolatilityRateList.Actions.DeleteSelectedAndConfirm();
-            EsppVolatilityRateList.Grid.FilterReset(filter);
-            Assert.That(EsppVolatilityRateList.Grid.Count, Is.Zero);
+            EsppValuationAssumptions.Load().ExpandAll();
+            EsppValuationAssumptions.VolatilityRateGrid.ScrollToCenter();
+            EsppValuationAssumptions.VolatilityRateGrid.FilterReset(filter);
+            Assert.That(EsppValuationAssumptions.VolatilityRateGrid.Count, Is.EqualTo(1));
+            EsppValuationAssumptions.VolatilityRateGrid.SelectAll();
+            EsppValuationAssumptions.DeleteSelectedVolatilityRatesAndConfirm();
+            EsppValuationAssumptions.VolatilityRateGrid.FilterReset(filter);
+            Assert.That(EsppValuationAssumptions.VolatilityRateGrid.Count, Is.Zero);
         }
     }
 }

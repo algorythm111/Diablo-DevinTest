@@ -392,9 +392,6 @@ namespace EM.Entities
         public DbSet<EMS_BLACKOUT_PERIOD_CATEGORIES> EMS_BLACKOUT_PERIOD_CATEGORIES { get; set; }
         public DbSet<EMS_BLACKOUT_PERIOD_ELECTION> EMS_BLACKOUT_PERIOD_ELECTIONS { get; set; }
         public DbSet<BS__EMS_DIVIDEND> BS__EMS_DIVIDENDS { get; set; }
-        public DbSet<EmsSeedCapital> SeedCapital { get; set; }
-        public IDbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
-        public IDbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
         public DbSet<EMS_DIVIDEND> EMS_DIVIDENDS { get; set; }
         public DbSet<EMS_DIVIDEND_TRANSACT> EMS_DIVIDEND_TRANSACTS { get; set; }
 
@@ -624,7 +621,11 @@ namespace EM.Entities
         public DbSet<EMS_SCHEMA_PROPERTY_MAST_VALUE> EMS_SCHEMA_PROPERTY_MAST_VALUE { get; set; }
 
         //seed capital
+        public DbSet<EmsSeedCapital>                 SeedCapital               { get; set; }
+        public DbSet<EMS_SEEDCAPITAL_CONVERSIONS>    SeedCapitalConversions    { get; set; }
+        public DbSet<EmsVariableInterestRate>        VariableInterestRates     { get; set; }
         public DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
+        public DbSet<EMS_SEEDCAPITAL_PAYMENT>        SeedCapitalPayments       { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -937,9 +938,6 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new BS__EMS_DIVIDEND_Configuration());
             modelBuilder.Configurations.Add(new EMS_DIVIDEND_Configuration());
             modelBuilder.Configurations.Add(new EMS_DIVIDEND_TRANSACT_Configuration());
-            modelBuilder.Configurations.Add(new EmsSeedCapitalConfiguration());
-            modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_CONVERSIONS_Configuration());
-            modelBuilder.Configurations.Add(new EmsVariableInterestRateConfiguration());
 
             // exercises
             modelBuilder.Configurations.Add(new EMS_EXERCISE_ORDER_CANC_REASON_Configuration());
@@ -1165,8 +1163,11 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_SCHEMA_PROPERTY_MAST_VALUE_Configuration());
 
             //seed capital
+            modelBuilder.Configurations.Add(new EmsSeedCapitalConfiguration());
+            modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_CONVERSIONS_Configuration());
+            modelBuilder.Configurations.Add(new EmsVariableInterestRateConfiguration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_SECURITY_ISSUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_PAYMENT_Configuration());
         }
-
     }
 }

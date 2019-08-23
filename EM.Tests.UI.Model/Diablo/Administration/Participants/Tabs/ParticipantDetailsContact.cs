@@ -88,19 +88,19 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
 #pragma warning restore 649, 169
         #endregion
 
-        readonly string id;
+        readonly int? id;
         readonly ILoadableComponent parentPage;
         readonly string path;
 
         public ParticipantDetailsContact(IWebDriver driver) : this(driver, null, null) { }
 
-        public ParticipantDetailsContact(IWebDriver driver, string id, ILoadableComponent parentPage)
+        public ParticipantDetailsContact(IWebDriver driver, int? id, ILoadableComponent parentPage)
             : base(driver)
         {
             this.id = id;
             this.parentPage = parentPage;
 
-            this.path = string.IsNullOrEmpty(id) ? PATH : PATH + "/" + id;
+            this.path = id == null ? PATH : PATH + "/" + id;
         }
 
 

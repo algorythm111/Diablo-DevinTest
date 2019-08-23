@@ -26,7 +26,7 @@ namespace EM.Tests.UI.Admin.Transactions
         EquityHolder equityHolder;
         StockIncentivePlan plan;
         GrantManager grant;
-        DividendEquivalents dividendEquivalents;
+        PlanDetailsDividendEquivalents dividendEquivalents;
 
         [OneTimeSetUp]
         public void OneTimeSetUp()
@@ -49,7 +49,7 @@ namespace EM.Tests.UI.Admin.Transactions
             equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
 
-            dividendEquivalents = new DividendEquivalents(Driver, plan.Id.ToString(), SecuredPage);
+            dividendEquivalents = new PlanDetailsDividendEquivalents(Driver, plan.Id, SecuredPage);
             var page = dividendEquivalents.Load();
             page.SelectCrsuRate(DividendEquivalentType.EitherCashOrStock);
             page.SelectRsuRate(DividendEquivalentType.EitherCashOrStock);

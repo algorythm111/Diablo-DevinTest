@@ -36,14 +36,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
 #pragma warning restore 649
         #endregion
 
-        private readonly string id;
+        private readonly int? id;
         private readonly ILoadableComponent parentPage;
 
         public ParticipantDetailsActions Actions { get; }
 
         public ParticipantDetailsCompensation(IWebDriver driver) : this(driver, null, null) { }
 
-        public ParticipantDetailsCompensation(IWebDriver driver, string id, ILoadableComponent parentPage)
+        public ParticipantDetailsCompensation(IWebDriver driver, int? id, ILoadableComponent parentPage)
             : base(driver)
         {
             this.id = id;
@@ -55,7 +55,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
 
         protected override bool EvaluateLoadedStatus()
         {
-            if (getPath() != null && !driver.CurrentPathEqualsTo(getPath()))
+            if (GetPath() != null && !driver.CurrentPathEqualsTo(GetPath()))
             {
                 UnableToLoadMessage = "[ParticipantDetailsCompensation] invalid path";
                 return false;
@@ -86,18 +86,18 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
 
         protected override void ExecuteLoad()
         {
-            if (parentPage != null && getPath() != null)
+            if (parentPage != null && GetPath() != null)
             {
                 parentPage.Load();
-                driver.Open(getPath(), FRAGMENT);
+                driver.Open(GetPath(), FRAGMENT);
             }
         }
 
-        private string getPath()
+        private string GetPath()
         {
-            if (!string.IsNullOrEmpty(id))
+            if (id != null)
             {
-                return PATH.Replace("{id}", id);
+                return PATH.Replace("{id}", id.ToString());
             }
             return null;
         }

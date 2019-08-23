@@ -316,6 +316,8 @@
     <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
+    <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalPaymentsRepository.cs" />
+    <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalTransactionRepository.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockTransactionRepository.cs" />
     <Compile Include="APIControllerTests\SeedCapitalControllerTests.cs" />
     <Compile Include="APIControllerTests\EquityHolderControllerTests.cs" />
