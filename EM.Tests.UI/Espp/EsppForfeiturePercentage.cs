@@ -1,6 +1,6 @@
 ﻿using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Enums;
-using EM.Tests.UI.Model.Diablo.Settings.ForfeiturePercentage;
+using EM.Tests.UI.Model.Diablo.Settings.Accounting;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
@@ -35,11 +35,13 @@ namespace EM.Tests.UI.Espp
         [Test]
         public void EsppMaxForfeiturePercentage_TC30678()
         {
-            NewForfeiturePercentage.Reload();
-            NewForfeiturePercentage.EnterPercentage(200);
-            NewForfeiturePercentage.EnterEffectiveDate(DateTime.Today);
-            var alert = NewForfeiturePercentage.Actions.SaveExpectingError();
-            Assert.That(NewForfeiturePercentage.PercentageFlagged);
+            EsppForfeiturePercentageList.Reload();
+            EsppForfeiturePercentageList.SelectExperienceGroup("ALL");
+            EsppForfeiturePercentageList.EnterEffectiveDate(DateTime.Today);
+            EsppForfeiturePercentageList.SelectPurchasePeriodMonths("ALL");
+            EsppForfeiturePercentageList.EnterForfeitureExperiencePercentage(200);
+            var alert = EsppForfeiturePercentageList.AddNewExpectingError();
+            Assert.That(EsppForfeiturePercentageList.PercentageFlagged);
             Assert.That(alert.MessageText, Is.EqualTo("There are missing fields required for save or erroneous entry. See fields indicated below."));
         }
 
@@ -55,9 +57,9 @@ namespace EM.Tests.UI.Espp
 
             var filter = new Dictionary<string, string[]>()
             {
-                {EsppForfeiturePercentageList.Column.ExperienceGroup, new [] { "ALL"}  },
+                //{EsppForfeiturePercentageList.Column.ExperienceGroup, new [] { "ALL"}  },
                 {EsppForfeiturePercentageList.Column.EffectiveDate, new [] { DiabloHelper.Date(date.AddDays(-1)), DiabloHelper.Date(date.AddDays(1)) }  },
-                {EsppForfeiturePercentageList.Column.PurchasePeriodMonths, new [] { "ALL"}  },
+                //{EsppForfeiturePercentageList.Column.PurchasePeriodMonths, new [] { "ALL"}  },
                 {EsppForfeiturePercentageList.Column.ForfeitureExperiencePercentage, new [] { percentage.ToString() }  },
             };
 
@@ -116,7 +118,7 @@ namespace EM.Tests.UI.Espp
 
             var filter = new Dictionary<string, string[]>()
             {
-                { EsppForfeiturePercentageList.Column.ExperienceGroup, new [] { "ALL" } },
+                //{ EsppForfeiturePercentageList.Column.ExperienceGroup, new [] { "ALL" } },
                 { EsppForfeiturePercentageList.Column.EffectiveDate, new [] { DiabloHelper.Date(model.Asofdate.AddDays(-2)), DiabloHelper.Date(model.Asofdate.AddDays(2)) } },
                 { EsppForfeiturePercentageList.Column.PurchasePeriodMonths, new [] { "ALL" } },
                 { EsppForfeiturePercentageList.Column.ForfeitureExperiencePercentage, new [] { value.ToString() } },
@@ -126,7 +128,7 @@ namespace EM.Tests.UI.Espp
             EsppForfeiturePercentageList.Grid.FilterReset(filter);
             Assert.That(EsppForfeiturePercentageList.Grid, Has.Count.EqualTo(1));
             EsppForfeiturePercentageList.Grid.SelectAll();
-            EsppForfeiturePercentageList.Actions.DeleteSelectedAndConfirm();
+            EsppForfeiturePercentageList.DeleteSelectedAndConfirm();
             EsppForfeiturePercentageList.Grid.FilterReset(filter);
             Assert.That(EsppForfeiturePercentageList.Grid, Has.Count.EqualTo(0));
         }

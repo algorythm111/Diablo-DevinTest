@@ -6,6 +6,7 @@ namespace EM.DTO.Home
     {
         public int Id { get; set; }
         public int RoleId { get; set; }
+        public string RoleName { get; set; }
         public string MessageTitle { get; set; }
         public string Message { get; set; }
         public string Widget { get; set; }

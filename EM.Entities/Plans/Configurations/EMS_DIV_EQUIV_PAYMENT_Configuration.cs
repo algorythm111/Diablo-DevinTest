@@ -39,6 +39,9 @@ namespace EM.Entities.Plans.Configurations
                 Property(e => e.DEVESTINGMETHOD)
                 .IsFixedLength()
                 .IsUnicode(false);
+
+                Property(e => e.INTERESTRATE)
+                    .HasPrecision(38, 0);
         }
     }
 }

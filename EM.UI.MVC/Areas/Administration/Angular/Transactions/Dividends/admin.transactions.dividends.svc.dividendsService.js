@@ -103,6 +103,11 @@
             var promise = me.dividendsGateway.getDividendTransactions(pageSize, pageNum);
             return promise;
         }
+        
+        me.getSchemaPropertyValueByName = function (name, defaultValue) {
+            var promise = me.dividendsGateway.getSchemaPropertyValueByName(name, defaultValue);
+            return promise;
+        }
 
         //me.getSchemaPropertyValueByName = function (name, defaultValue) {
         //    var promise = me.dividendsGateway.getSchemaPropertyValueByName(name, defaultValue);

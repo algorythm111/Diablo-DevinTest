@@ -67,6 +67,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
+using EM.BusinessLogic.Transactions.SeedCapital;
 
 namespace EM.Tests.Core.WebApi
 {
@@ -1648,6 +1649,19 @@ namespace EM.Tests.Core.WebApi
             return result;
         }
 
+        public List<ESPPVolatilityRate> GetEsppVolatilityRates()
+        {
+            string path = $"/EM/api/espp/volatilityrate";
+            var dto = MakeRawApiCall<MetaData<List<ESPPVolatilityRateDTO>>>(HttpMethod.Get, path);
+
+            // Mapping from ESPPPlanDTO to ESPPPlan fails on objects returned by this call because of missing
+            // EsppPurchasePriceBasis values. The workaround is to remove the ESPPPlanDTO references before mapping.
+            foreach (var volatilityRate in dto.Data)
+                volatilityRate.EsppPlan = null; 
+
+            return Mapper.Map<List<ESPPVolatilityRate>>(dto.Data);
+        }
+
         public SaveResult CreateEsppVolatilityRate(ESPPVolatilityRate model)
         {
             string path = $"/em/api/espp/volatilityrate";
@@ -2113,15 +2127,15 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<SaveResult, SaveResult, SeedCapital, SeedCapitalDto>(HttpMethod.Put, path, seedCapital);
         }
 
-        public SaveResult CreateSeedCapitalTransactions(List<SeedCapitalSecurityTransaction> seedCapitalTransactions)
+        public SaveResult CreateSeedCapitalTransactions(List<SeedCapitalIssuance> seedCapitalTransactions)
         {
             const string path = "/EM/api/seedcapital/transactions";
-            return MakeApiCall<SaveResult, SaveResult, List<SeedCapitalSecurityTransaction>, List<SeedCapitalSecurityTransactionDTO>>(HttpMethod.Post, path, seedCapitalTransactions);
+            return MakeApiCall<SaveResult, SaveResult, List<SeedCapitalIssuance>, List<SeedCapitalIssuanceDto>>(HttpMethod.Post, path, seedCapitalTransactions);
         }
 
-        public SaveResult CreateSeedCapitalTransaction(SeedCapitalSecurityTransaction seedCapitalTransaction)
+        public SaveResult CreateSeedCapitalTransaction(SeedCapitalIssuance seedCapitalTransaction)
         {
-            return CreateSeedCapitalTransactions(new List<SeedCapitalSecurityTransaction> { seedCapitalTransaction });
+            return CreateSeedCapitalTransactions(new List<SeedCapitalIssuance> { seedCapitalTransaction });
         }
 
         public SaveResult DeleteSeedCapitalTransaction(int id)
@@ -2130,17 +2144,16 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<SaveResult>(HttpMethod.Delete, path);
         }
 
-        public SeedCapitalSecurityTransaction GetSeedCapitalTransaction(int id)
+        public SeedCapitalIssuance GetSeedCapitalTransaction(int id)
         {
-            string path = $"/EM/api/seedcapital/transactions/{id}";
-            var dto = MakeRawApiCall<MetaData<SeedCapitalSecurityTransactionDTO>>(HttpMethod.Get, path);
-            return Mapper.Map<SeedCapitalSecurityTransaction>(dto.Data);
+            string path = $"/EM/api/seedcapital/transactions/details/{id}";
+            return MakeApiCall<SeedCapitalIssuance, SeedCapitalIssuanceDto>(HttpMethod.Get, path);
         }
 
-        public SaveResult UpdateSeedCapitalTransaction(SeedCapitalSecurityTransaction seedCapitalTransaction)
+        public SaveResult UpdateSeedCapitalTransaction(SeedCapitalIssuance seedCapitalTransaction)
         {
             string path = $"/EM/api/seedcapital/transactions/{seedCapitalTransaction.Id}";
-            return MakeApiCall<SaveResult, SaveResult, SeedCapitalSecurityTransaction, SeedCapitalSecurityTransactionDTO>(HttpMethod.Put, path, seedCapitalTransaction);
+            return MakeApiCall<SaveResult, SaveResult, SeedCapitalIssuance, SeedCapitalIssuanceDto>(HttpMethod.Put, path, seedCapitalTransaction);
         }
 
         public SaveResult ActivateSeedCapitalTransaction(int id)

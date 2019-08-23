@@ -27,8 +27,6 @@ using EM.Tests.UI.Model.Diablo.Settings;
 using EM.Tests.UI.Model.Diablo.Settings.Accounting;
 using EM.Tests.UI.Model.Diablo.Settings.Company;
 using EM.Tests.UI.Model.Diablo.Settings.EsppLookups;
-using EM.Tests.UI.Model.Diablo.Settings.EsppVolatilityRate;
-using EM.Tests.UI.Model.Diablo.Settings.ForfeiturePercentage;
 using EM.Tests.UI.Model.Diablo.Settings.Plans;
 using EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs;
 using EM.Tests.UI.Model.Diablo.Settings.Securities;
@@ -247,10 +245,8 @@ namespace EM.Tests.UI.TestBase
 
         public EsppSalaries EsppSalaries { get; private set; }
         public EsppSalariesDetail NewSalary { get; private set; }
-        public EsppVolatilityRate NewEsppVolatilityRate { get; private set; }
         public EsppForfeiturePercentageList EsppForfeiturePercentageList { get; private set; }
-        public EsppForfeiturePercentageDetail NewForfeiturePercentage { get; private set; }
-        public EsppVolatilityRateList EsppVolatilityRateList { get; private set; }
+        public EsppValuationAssumptions EsppValuationAssumptions { get; private set; }
         public EsppLookups EsppLookups { get; private set; }
         public EsppParticipantPortal EsppParticipantPortal { get; private set; }
 
@@ -498,15 +494,13 @@ namespace EM.Tests.UI.TestBase
                 OfferingPeriodDetailsTabBar = new OfferingPeriodDetailsTabBar(Driver);
                 EsppSalaries = new EsppSalaries(Driver, SecuredPage);
                 NewSalary = new EsppSalariesDetail(Driver, -1, SecuredPage);
-                NewEsppVolatilityRate = new EsppVolatilityRate(Driver, -1, SecuredPage);
                 EsppForfeiturePercentageList = new EsppForfeiturePercentageList(Driver, SecuredPage);
                 EsppNotificationCenterTabBar = new EsppNotificationCenterTabBar(Driver);
                 EsppNotificationCenterProfile = new EsppNotificationCenterProfile(Driver, SecuredPage);
                 EsppNotificationCenterAdministration = new EsppNotificationCenterAdministration(Driver, SecuredPage);
                 EsppNotificationCenterHistory = new EsppNotificationCenterHistory(Driver, SecuredPage);
                 NewEsppDisposition = new EsppDispositionsDetail(Driver, -1, SecuredPage);
-                NewForfeiturePercentage = new EsppForfeiturePercentageDetail(Driver, SecuredPage);
-                EsppVolatilityRateList = new EsppVolatilityRateList(Driver, SecuredPage);
+                EsppValuationAssumptions = new EsppValuationAssumptions(Driver, SecuredPage);
                 EsppLookups = new EsppLookups(Driver, SecuredPage);
                 EsppParticipantPortal = new EsppParticipantPortal(Driver, SecuredPage);
 

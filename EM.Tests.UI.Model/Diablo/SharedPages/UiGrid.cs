@@ -1386,6 +1386,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             public decimal? AsDecimal => string.IsNullOrEmpty(AsString) ? (decimal?)null : decimal.Parse(AsString, NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands);
             public DateTime? AsDate => string.IsNullOrEmpty(AsString) ? (DateTime?)null : DiabloHelper.ParseDate(AsString);
             public bool? AsBool => CellContentsElement.FindElements(By.CssSelector(".checkbox input")).FirstOrDefault()?.Selected;
+            public T AsEnum<T>() => AsString.GetValueFromDescription<T>();
         }
 
         public class UiGridRow : BaseEmComponent<UiGridRow>
