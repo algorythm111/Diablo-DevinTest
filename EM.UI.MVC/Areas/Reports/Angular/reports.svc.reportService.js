@@ -523,7 +523,7 @@
                         reportPopupSvc.popUpPrint(data, standardv1LaunchUrl, me.report.name, [script]);
                     });
             } else {
-                return me.gateway.runReport("standard", filterObj, me.responseAsByteArray);
+                return me.gateway.runReport("standardv1", filterObj, me.responseAsByteArray);
             }
         };
 
