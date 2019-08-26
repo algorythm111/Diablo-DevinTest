@@ -2776,6 +2776,11 @@ namespace EM.Entities.Repositories
                 entity.RETELIGIBILITYDATE = equityHolder.RetirementEligibilityDate?.Date;
                 entity.SUSPENDVESTUPONTERM = equityHolder.EquityHolderCompanyInfo.SuspendAwardVestUponTerm.ToBool() ? "Y" : "N";
                 entity.PARTICIPANTCOMMENT = equityHolder.Comments;
+
+                entity.PROHIBITESPPLONGSHARES = equityHolder.ProhibitEsppLongShares ? "Y" : "N";
+                entity.PROHIBITOPTIONLONGSHARES = equityHolder.ProhibitOptionLongShares ? "Y" : "N";
+                entity.PROHIBITRSLONGSHARES = equityHolder.ProhibitRsLongShares ? "Y" : "N";
+
                 if (createNew) entity.SYSENTRYDATE = DateTime.Now;
                 entity.TRANSFERAGENTACCOUNTNUMBER = equityHolder.TransferAgentAccountNumber;
                 entity.NICKNAME = equityHolder.NickName;
@@ -5052,6 +5057,10 @@ namespace EM.Entities.Repositories
                                 SuspendVestOnTerm = e.SUSPENDVESTUPONTERM,
                                 SecurityHolderGroup = e.SECURITYHOLDERGROUP,
 
+                                ProhibitEsppLongShares = e.PROHIBITESPPLONGSHARES,
+                                ProhibitOptionLongShares = e.PROHIBITOPTIONLONGSHARES,
+                                ProhibitRsLongShares = e.PROHIBITRSLONGSHARES,
+
                                 //sub components of an equityholder
                                 HomeCountry = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "HOMECOUNTRYLOOKUPID", "N"),
                                 HostCountry = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "HOSTCOUNTRYLOOKUPID", "N"),
@@ -5164,6 +5173,13 @@ namespace EM.Entities.Repositories
                 eqh.AsOfDate = comparisonDate;
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", eqh.Id).FirstOrDefault();
                 //eqh.TaxID = taxid;
+
+                eqh.ProhibitEsppLongShares = !string.IsNullOrWhiteSpace(entity.ProhibitEsppLongShares) &&
+                    entity.ProhibitEsppLongShares.Equals("Y", StringComparison.OrdinalIgnoreCase);
+                eqh.ProhibitOptionLongShares = !string.IsNullOrWhiteSpace(entity.ProhibitOptionLongShares) &&
+                    entity.ProhibitOptionLongShares.Equals("Y", StringComparison.OrdinalIgnoreCase);
+                eqh.ProhibitRsLongShares = !string.IsNullOrWhiteSpace(entity.ProhibitRsLongShares) &&
+                    entity.ProhibitRsLongShares.Equals("Y", StringComparison.OrdinalIgnoreCase);
 
                 //NOTE: no ideas why some dates are assigned with comparisonDate. I know, but since it does cause problems 'so far', we are not changing to those for safety.
                 eqh.EquityHolderCompanyInfo = new EquityHolderCompanyInfo();
