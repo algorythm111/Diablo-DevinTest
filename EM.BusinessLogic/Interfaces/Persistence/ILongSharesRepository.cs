@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Awards;
+using EM.DTO.LongShares;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -24,5 +25,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<LotTransactionDetails> GetLotTransactions(int lotId, int equityHolderId, int companyId);
         void CheckOrderAndUpdateSaleStatus();
         ISaveResult CreateLot(int companyId, int equityHolderId, CreateLotRequest request);
+        decimal? CalculateLotSaleFees(LotSaleFeesRequestDTO dto, int companyId, int equityHolderId);
     }
 }

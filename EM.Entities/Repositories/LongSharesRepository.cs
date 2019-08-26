@@ -25,6 +25,7 @@ using Oracle.ManagedDataAccess.Client;
 using Newtonsoft.Json;
 using System.Threading.Tasks;
 using System.Data.Entity;
+using EM.DTO.LongShares;
 
 namespace EM.Entities.Repositories
 {
@@ -770,6 +771,46 @@ namespace EM.Entities.Repositories
                     return result;
             }
         }
+
+        public decimal? CalculateLotSaleFees(LotSaleFeesRequestDTO dto, int companyId, int equityHolderId)
+        {
+            if (dto == null || dto.LotShareSales == null || !dto.LotShareSales.Any())
+            {
+                return null;
+            }
+
+            if (!this.LongSharesFeatureEnabledForParticipant(companyId))
+            {
+                return null;
+            }
+
+            var lotSales = dto.LotShareSales
+                .GroupJoin(
+                    this.GetLongSharesRaw(companyId, 2, equityHolderId),
+                    req => req.Key,
+                    ls => ls.lotid,
+                    (req, ls) => new
+                    {
+                        LotId = req.Key,
+                        // requested lot belongs to equity holder AND requested shares within available limit
+                        IsValidLotRequest = ls != null && ls.Select(l => l.availableshares).FirstOrDefault() >= req.Value,
+                        RequestedShares = req.Value,
+                    })
+                .ToList();
+
+            if (lotSales.Any(ls => !ls.IsValidLotRequest))
+            {
+                return null;
+            }
+
+            // TODO get fees and commissions calc table
+
+            // TODO get current market price for proceed calcs if necessary
+
+            decimal totalFees = CalculateFeesAndCommissions(0, 0, null, true, 0, 0, 42);
+
+            return totalFees;
+        }
         #endregion
 
         #region Public non-interface methods
@@ -799,6 +840,35 @@ namespace EM.Entities.Repositories
 
                 default:
                     return null;
+            }
+        }
+
+        public decimal CalculateFeesAndCommissions(
+            decimal min, decimal max,
+            IEnumerable<(decimal low, decimal high, decimal rate)> tiers,
+            bool commissionsPerNumOfShares,
+            decimal totalShares,
+            decimal grossSaleAmount,
+            decimal totalFeesPerTransaction)
+        {
+            if (tiers == null || !tiers.Any())
+            {
+                return totalFeesPerTransaction;
+            }
+
+            decimal grossCommissions = commissionsPerNumOfShares ?
+                calcGrossCommission(totalShares) :
+                calcGrossCommission(grossSaleAmount);
+
+            return Math.Min(max, Math.Max(min, grossCommissions)) + totalFeesPerTransaction;
+
+            decimal calcGrossCommission(decimal basisAmount)
+            {
+                var tierRate = tiers
+                    .Where(tier => basisAmount >= tier.low && basisAmount <= tier.high)
+                    .Select(tier => tier.rate)
+                    .FirstOrDefault();
+                return basisAmount * tierRate;
             }
         }
         #endregion

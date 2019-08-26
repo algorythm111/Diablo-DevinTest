@@ -201,6 +201,7 @@
     <Compile Include="LongShares\DepositDTO.cs" />
     <Compile Include="LongShares\HoldingDTO.cs" />
     <Compile Include="LongShares\LotDetailsDTO.cs" />
+    <Compile Include="LongShares\LotSaleFeesRequestDTO.cs" />
     <Compile Include="LongShares\RSSaleConfirmationResultDTO.cs" />
     <Compile Include="LongShares\RSSalesConfirmationDTO.cs" />
     <Compile Include="LongShares\RSSalesConfirmationRequestsDTO.cs" />
