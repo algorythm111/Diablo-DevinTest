@@ -747,9 +747,9 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public ISaveResult CreateLot(CreateLotRequest request)
+        public ISaveResult CreateLot(int companyId, int equityHolderId, CreateLotRequest request)
         {
-            if (!this.LongSharesFeatureEnabledForParticipant(request.CompanyId))
+            if (!this.LongSharesFeatureEnabledForParticipant(companyId))
             {
                 return new SaveResult()
                 {
@@ -764,7 +764,7 @@ namespace EM.Entities.Repositories
             switch (enumSourceEvent)
             {
                 case LotSource.OptionExercise:
-                     return(CreateLotForOptionExercise(request));
+                     return(CreateLotForOptionExercise(companyId, equityHolderId, request));
                 default:
                     result.Errors.Add($"Unsupported value for sourceEvent - {request.SourceEvent}");
                     return result;
@@ -1940,7 +1940,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private SaveResult CreateLotForOptionExercise(CreateLotRequest request)
+        private SaveResult CreateLotForOptionExercise(int companyId, int equityHolderId, CreateLotRequest request)
         {
             var result = new SaveResult();
             var awardTranslator = new AwardEnumTranslator();
@@ -1972,8 +1972,8 @@ namespace EM.Entities.Repositories
                           exop  => exop.exerciseId,
                           order => order.EXERCISEID,
                           (exop, order) => new { exop, orderId = order.ORDERID })
-                    .Where(ex => ex.exop.companyId == request.CompanyId
-                              && ex.exop.equityHolderId == request.EquityHolderId
+                    .Where(ex => ex.exop.companyId == companyId
+                              && ex.exop.equityHolderId == equityHolderId
                               && ex.exop.exerciseId == request.SourceId)
                     .FirstOrDefault();
                 if (exerciseData != null)
