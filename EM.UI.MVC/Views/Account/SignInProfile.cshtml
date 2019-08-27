@@ -5,7 +5,8 @@
 @{
     Layout = "";
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
-    var isBamlEnv = companyName.ToLower() == "baml";      
+    var isBamlEnv = companyName.ToLower() == "baml";
+    var isTdaEnv = companyName.ToLower() == "tda";
 }
 
 <!DOCTYPE html>
@@ -18,8 +19,16 @@
         <meta http-equiv="X-UA-Compatible" content="IE=9; IE=10; IE=11; IE=edge">
     }
     <title>Profile</title>
-    <link rel="icon" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" /> 
-    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+    @if (isTdaEnv)
+    {
+        <link rel="stylesheet" type="text/css" href="https://media.tdameritrade.com/media/css/tdasans_remote.css">
+    }
+    else
+    {
+        <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+    }
+
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
     @Html.Partial("_AntiClickjacking")
     @Styles.Render("~/Content/primaryCss")
     @Scripts.Render("~/bundles/angular")
@@ -37,7 +46,16 @@
                     <div class="row">
                         <div class="col-md-4"></div>
                         <div class="col-md-4 text-center login-center">
-                            <img class="login-form-logo" src="@Url.Content("~/content/assets/" + companyName.ToLower() + "/trans-background.png")">                         
+
+                            @if (isTdaEnv)
+                            {
+                                <img class="login-form-logo" src="@Url.Content("~/content/assets/" + companyName.ToLower() + "/logo-black.svg")">
+                            }
+                            else
+                            {
+                                <img class="login-form-logo" src="@Url.Content("~/content/assets/" + companyName.ToLower() + "/trans-background.png")">
+                            }
+
                             <div>
                                 <div class="form-group" id="rolesBox">
                                     <treasure-overlay-spinner active='ctrl.profileService.roleSpinner.active'>

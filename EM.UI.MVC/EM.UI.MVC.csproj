@@ -2271,6 +2271,8 @@
     <Content Include="Scripts\currentContext.js" />
     <Content Include="App.config" />
     <Content Include="Content\Styles\Areas\Administration\Status\uploadStatus.scss" />
+    <Content Include="Areas\Settings\Views\DashboardEditor\Index.cshtml" />
+    <Content Include="Content\Styles\tda.scss" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.js" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
