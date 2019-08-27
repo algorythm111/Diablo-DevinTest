@@ -845,7 +845,7 @@ namespace EM.Entities.Repositories
 
         public decimal CalculateFeesAndCommissions(
             decimal min, decimal max,
-            IEnumerable<(decimal low, decimal high, decimal rate)> tiers,
+            IEnumerable<(decimal lowBound, decimal? rate)> tiers,
             bool commissionsPerNumOfShares,
             decimal totalShares,
             decimal grossSaleAmount,
@@ -855,6 +855,10 @@ namespace EM.Entities.Repositories
             {
                 return totalFeesPerTransaction;
             }
+            var orderedTiers = tiers
+                .Where(tier => tier.rate.HasValue)
+                .OrderBy(tier => tier.lowBound)
+                .ToArray();
 
             decimal grossCommissions = commissionsPerNumOfShares ?
                 calcGrossCommission(totalShares) :
@@ -864,10 +868,12 @@ namespace EM.Entities.Repositories
 
             decimal calcGrossCommission(decimal basisAmount)
             {
-                var tierRate = tiers
-                    .Where(tier => basisAmount >= tier.low && basisAmount <= tier.high)
-                    .Select(tier => tier.rate)
-                    .FirstOrDefault();
+                decimal tierRate = 0;
+                foreach (var (lowBound, rate) in orderedTiers)
+                {
+                    tierRate = rate.GetValueOrDefault();
+                    if (basisAmount <= lowBound) break;
+                }
                 return basisAmount * tierRate;
             }
         }

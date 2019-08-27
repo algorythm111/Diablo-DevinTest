@@ -1,4 +1,5 @@
 ﻿using EM.Entities.Repositories;
+using System.Collections.Generic;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -92,7 +93,8 @@ namespace EM.Tests.RepositoryTests
 
         [Theory]
         [InlineData(0, 1000, true, 10, 0, 0, 100)]          // Tier 1 per shares (10 shares * $10 = $100)
-        [InlineData(0, 1000, false, 0, 500, 0, 500)]         // Tier 2 per sale ($500 * 1 = $500)
+        [InlineData(0, 1000, false, 0, 500, 0, 500)]        // Tier 2 per sale ($500 * 1 = $500)
+        [InlineData(0, 1000, true, 1000, 0, 0, 100)]        // Tier 3 per shares (1000 shares * $0.1 = $100)
         [InlineData(0, 100, true, 500, 0, 0, 100)]          // Max fees reached (500 shares * $1 = $500 but max is $100)
         [InlineData(100, 100000, true, 1, 0, 0, 100)]       // Min fees (1 share * 10 = $10 but min is $100)
         [InlineData(0, 10000, false, 0, 1000, 1000, 1100)]  // Per trans fees ($1000 * 0.1 + $1000 = $1100)
@@ -105,11 +107,11 @@ namespace EM.Tests.RepositoryTests
             decimal expected)
         {
             // Arrange
-            var tiers = new[]
+            var tiers = new List<(decimal, decimal?)>()
             {
-                (1m, 100m, 10m),
-                (101m, 500m, 1m),
-                (501m, 99999m, .1m)
+                (100m, 10m),
+                (500m, 1m),
+                (99999m, .1m)
             };
 
             // Act

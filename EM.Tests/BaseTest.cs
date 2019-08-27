@@ -11,6 +11,7 @@ using SimpleInjector.Extensions.LifetimeScoping;
 using System;
 using System.Configuration;
 using EM.Services.Providers;
+using EM.Entities.Helpers;
 
 namespace EM.Tests
 {
@@ -181,6 +182,7 @@ namespace EM.Tests
             container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
             container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
+            container.Register<LongSharesEnumTranslator, LongSharesEnumTranslator>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));
