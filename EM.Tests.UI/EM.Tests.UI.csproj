@@ -218,6 +218,7 @@
     <Compile Include="Misc\SsoLogin.cs" />
     <Compile Include="Misc\TemporaryCompany\AccountingModels.cs" />
     <Compile Include="Misc\TemporaryCompany\BamlBroker.cs" />
+    <Compile Include="Misc\TemporaryCompany\DashboardEditorTests.cs" />
     <Compile Include="Misc\TemporaryCompany\HideParticipantId.cs" />
     <Compile Include="Misc\TemporaryCompany\MaxSharePrecision.cs" />
     <Compile Include="Misc\TemporaryCompany\PeerGroupVolatilityTests.cs" />

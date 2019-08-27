@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using EM.BusinessLogic.Home.Enums;
+using EM.Tests.Core.Enums;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.SharedPages;
 using EM.Utilities.Extensions;
@@ -39,6 +40,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.DashboardEditor
         public DashboardEditorNewMessageModal EnterMessageTitle(string value) => EnterValue(subject, value);
         public string Role => roles.Value();
         public DashboardEditorNewMessageModal SelectRole(string value) => EnterValue(roles, value);
+        public DashboardEditorNewMessageModal SelectRole(LoginRole value) => EnterValue(roles, value.GetDescription());
         public DateTime FirstDisplayDate => GetDate(firstDisplayDate);
         public DashboardEditorNewMessageModal EnterFirstDisplayDate(DateTime value) => EnterDate(firstDisplayDate, value);
         public DateTime LastDisplayDate => GetDate(lastDisplayDate);
@@ -57,6 +59,14 @@ namespace EM.Tests.UI.Model.Diablo.Settings.DashboardEditor
             EnsureSpinnerInactive();
 
             return base.EvaluateLoadedStatus();
+        }
+
+        public void Cancel() => ClickCancel();
+
+        public void Save()
+        {
+            saveOrUpdate.Click();
+            WaitForClose();
         }
     }
 }
