@@ -117,6 +117,7 @@
     <Compile Include="Connectors\TransferJobErrorDTO.cs" />
     <Compile Include="Dividend\DEUVestingScheduleDetailsDTO.cs" />
     <Compile Include="Dividend\DEVestingSegmentDTO.cs" />
+    <Compile Include="Dividend\DividendAndDeuDTO.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerDataDTO.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallowDTO.cs" />
     <Compile Include="Equityholders\UserCodesDTO.cs" />

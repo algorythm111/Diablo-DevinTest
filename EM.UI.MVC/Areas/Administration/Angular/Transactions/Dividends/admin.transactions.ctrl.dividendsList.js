@@ -1,9 +1,9 @@
 ﻿(function() {
     angular.module("admin.transactions").controller("adminTransactionsDividendsListController", ctrlFn);
 
-    ctrlFn.$inject = ["dividendsService", "uiAlertsService", "$state", "$q", "$confirm", "$stateParams", "$localStorage", "$scope", "$timeout", "uiGridConstants"];
+    ctrlFn.$inject = ["dividendsService", "uiAlertsService", "$state", "$q", "$confirm", "$stateParams", "$localStorage", "$scope", "$timeout", "uiGridConstants", "divConstants"];
 
-    function ctrlFn(dividendsService, uiAlertsService, $state, $q, $confirm, $stateParams, $localStorage, $scope, $timeout, uiGridConstants) {
+    function ctrlFn(dividendsService, uiAlertsService, $state, $q, $confirm, $stateParams, $localStorage, $scope, $timeout, uiGridConstants, divConstants) {
 
         uiAlertsService.clearAlerts();
 
@@ -11,7 +11,7 @@
         vm.dividendsSvc = dividendsService;
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
         vm.callingDataPagerDirFn = null;
-        vm.cashAccruedSchema = true;  //change to false by default
+        vm.constants = divConstants;
 
         uiAlertsService.clearAlerts();
         vm.spinnerStatus = {
@@ -145,31 +145,38 @@
                         sortDescending: true
                     }
                 }
+                if (vm.cashAccruedSchema === false) {
+                    var newFilters = [];
+                    if (filters != null && filters.paymentMethod) {
+                        filters.paymentMethod.forEach(function(method) {
+                            if (method === "Cash") {
+                                newFilters.push(
+                                    "Cash Payout"); // if schema disabled, pass in new payment method "Cash Payout" to find the proper enum
+                            } else {
+                                newFilters.push(method);
+                            }
+                        });
+                        filters.paymentMethod = newFilters;
+                    }
+                }
                 
-                var dividendsPromise = dividendsService.getDividendsListPromise(pageSize, pageNum, asOfDate, filters, sort, loadAll);
-                var divEquivsPromise = dividendsService.getDividendEquivalentsListPromise(pageSize, pageNum, asOfDate, filters, sort, loadAll);
-                //var schemaPropertyValueByNamePromise = dividendsService.getSchemaPropertyValueByName(vm.constants.enableCashAccruedFeatureName, vm.constants.enableCashAccruedFeatureValue);
-                $q.all([dividendsPromise, divEquivsPromise])
-                    .then(function(results) {
-                        var combinedResults = {
-                            data: [],
-                            totalResults: 0
-                        };
-                        vm.cashAccruedSchema = true;  //get from api call results, results[2].value === 'ON';
-                        combinedResults.data = combinedResults.data.concat(results[0].data);
-                        combinedResults.totalResults += results[0].totalResults;
-                        combinedResults.data = combinedResults.data.concat(results[1].data);
-                        combinedResults.totalResults += results[1].totalResults;
-                        combinedResults.data.forEach(function(combinedResult) {
-                            if (angular.isDefined(combinedResult.totalPayment)) {
-                                combinedResult.totalPayment =
-                                    parseFloat(combinedResult.totalPayment.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
+                var dividendAndDeuPromise = dividendsService.getDividendAndDeuListPromise(pageSize, pageNum, asOfDate, filters, sort, loadAll);
+                dividendAndDeuPromise.then(function(results) {
+                        
+                        results.data.forEach(function(result) {
+                            if (angular.isDefined(result.totalPayment)) {
+                                result.totalPayment =
+                                    result.totalPayment.toFixed(2);
                             }
 
-                            combinedResult.isCheckboxRemoved = combinedResult.isProcessed;
+                            if (vm.cashAccruedSchema === false && result.paymentMethod === "Cash Payout") {
+                                result.paymentMethod = "Cash";  // if schema disabled, use old payment method "Cash"
+                            }
+
+                            result.isCheckboxRemoved = result.isProcessed;
                         });
                         vm.deuAndDivsLoaded += 1;
-                        listPromise.resolve(combinedResults);
+                        listPromise.resolve(results);
 
                         if ($stateParams.successfulCreate) {
                             uiAlertsService.createSavedAlert();
@@ -180,23 +187,27 @@
         }
         
         var defer = $q.defer();
-        var filterOptionsObj = [];
-        if (vm.cashAccruedSchema) {
-            // needs to get updated from datapager once we have schema setting to populate correctly
-            // handle reverse lookup for "Cash"
-            filterOptionsObj.push({ id: "paymentMethod", value: ["Cash Payout", "Cash Accrued", "Stock"] });
-        } else {
-            filterOptionsObj.push({ id: "paymentMethod", value: ["Cash", "Cash Accrued", "Stock"] }); 
-        }
-         
-        filterOptionsObj.push({
-            id: "awardOrSecurityType",
-            value: [
-                "ISO", "NQSO", "PNQ", "CSAR", "SSAR", "RSA", "RSU", "RSP", "CRSU", "PSS", "PSU", "CPSU"
-            ]
+        var schemaPropertyValueByNamePromise = dividendsService.getSchemaPropertyValueByName(vm.constants.enableCashAccruedFeatureName, vm.constants.enableCashAccruedFeatureValue);
+        schemaPropertyValueByNamePromise.then(function (result) {
+            vm.cashAccruedSchema = result.value === 'ON';
+            var filterOptionsObj = [];
+
+            if (vm.cashAccruedSchema) {
+                filterOptionsObj.push({ id: "paymentMethod", value: ["Cash Payout", "Cash Accrued", "Stock"] });
+            } else {
+                filterOptionsObj.push({ id: "paymentMethod", value: ["Cash", "Cash Accrued", "Stock"] });
+            }
+
+            filterOptionsObj.push({
+                id: "awardOrSecurityType",
+                value: [
+                    "ISO", "NQSO", "PNQ", "CSAR", "SSAR", "RSA", "RSU", "RSP", "CRSU", "PSS", "PSU", "CPSU"
+                ]
+            });
+            defer.resolve(filterOptionsObj);
         });
-        defer.resolve(filterOptionsObj);
         vm.serverFilters = defer.promise;
+        
 
         $scope.$on("filtersChanged",
             function () {
