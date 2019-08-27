@@ -109,9 +109,9 @@ namespace EM.Tests.RepositoryTests
             // Arrange
             var tiers = new List<(decimal, decimal?)>()
             {
-                (100m, 10m),
-                (500m, 1m),
-                (99999m, .1m)
+                (1m, 10m),
+                (100m, 1m),
+                (1000m, .1m)
             };
 
             // Act

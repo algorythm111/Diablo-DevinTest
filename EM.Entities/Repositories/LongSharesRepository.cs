@@ -871,8 +871,8 @@ namespace EM.Entities.Repositories
                 decimal tierRate = 0;
                 foreach (var (lowBound, rate) in orderedTiers)
                 {
+                    if (basisAmount < lowBound) break;
                     tierRate = rate.GetValueOrDefault();
-                    if (basisAmount <= lowBound) break;
                 }
                 return basisAmount * tierRate;
             }
