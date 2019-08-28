@@ -24,6 +24,11 @@ using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.BusinessLogic.Reports.Enums;
+using Newtonsoft.Json;
+using EM.NCalc;
+using System.Net.Http.Formatting;
+using Newtonsoft.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace EM.Services.Controllers
 {
@@ -38,13 +43,17 @@ namespace EM.Services.Controllers
 
         private readonly IReportRepository _reportRepository;
 
+        // Below line added by Shravan 
+        private readonly ILegacyRepository _legacyRepository;
+
         /// <summary>
         /// ctor for DI
         /// </summary>
         /// <param name="reportRepository"></param>
-        public ReportController(IReportRepository reportRepository)
+        public ReportController(IReportRepository reportRepository, ILegacyRepository legacyRepository)
         {
             _reportRepository = reportRepository;
+            _legacyRepository = legacyRepository;
         }
 
         /// <summary>
@@ -194,6 +203,23 @@ namespace EM.Services.Controllers
             return response;
         }
 
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="customReport"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("interactivev1")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage SaveCustomReportV1([FromBody]CustomInteractiveReport customReport)
+        {
+            var result = _reportRepository.SaveCustomInteractiveReportV1(customReport, SessionVars.CompanyID, SessionVars.UserID);
+            var sr = new SaveResult();
+            var response = Request.CreateResponseMessage(sr);
+            return response;
+        }
+
         /// <summary>
         /// Updates a report's favorite status
         /// </summary>
@@ -303,6 +329,8 @@ namespace EM.Services.Controllers
             return response;
         }
 
+
+
         ///// <summary>
         ///// 
         ///// </summary>
@@ -336,6 +364,9 @@ namespace EM.Services.Controllers
         //    return response;
         //}
 
+
+
+        //Method added by Shravan 22-Oct-18 for submitting run standard job to que
         /// <summary>
         /// 
         /// </summary>
@@ -347,12 +378,34 @@ namespace EM.Services.Controllers
         [SkipReadOnlyCheck]
         public HttpResponseMessage RunStandardReport(ReportFilterGraphDTO filterGraph)
         {
+            var starttime = DateTime.Now;
+            var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
+            var runReport =
+                _reportRepository.RunStandardReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
+                    SessionVars.CompanyID, ReportType.Standard, bo, "html");
+
+            var response = Request.CreateResponse(runReport);
+            return response;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="filterGraph"></param>
+        /// <returns></returns>
+        ///
+        [HttpPost]
+        [Route("standardv1")]
+        [ResponseType(typeof(ReportResultDTO))]
+        [SkipReadOnlyCheck]
+        public HttpResponseMessage RunStandardReportV1(ReportFilterGraphDTO filterGraph)
+        {
             var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
 
             var reportResponseFormat = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportType")?.ReportFilterItems.First().Id ?? "html";
 
             var runReport =
-                _reportRepository.RunStandardReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
+                _reportRepository.RunStandardReportV1(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
                     SessionVars.CompanyID, ReportType.Standard, bo, reportResponseFormat) as ReportResult;
             var dtoReport = Mapper.Map<ReportResultDTO>(runReport);
 
@@ -388,6 +441,94 @@ namespace EM.Services.Controllers
             #endregion
         }
 
+        //Method added by Shravan 22-Oct-18 for submitting run standard job to que
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="batchId"></param>
+        /// <param name="reportType"></param>
+        /// <returns></returns>
+        [Route("batch/runpoolreport")]
+        [HttpPost]
+        [ResponseType(typeof(ReportPoolingResultDTO))]
+        [SkipURLCheck]
+        public HttpResponseMessage RunPoolReport(ReportPoolingtFilterDTO filter)
+        {
+            var starttime = DateTime.Now;
+            string reportType = filter.ReportType;
+
+            var batchJob = _reportRepository.GetBatchReportJobByBatchId(SessionVars.CompanyID, filter.BatchId);
+            var dto = new ReportPoolingResultDTO();
+            dto.RunTime = starttime;
+
+            switch (batchJob.JobStatusCode)
+            {
+                case "P":
+                    dto.JobStatus = "Preparing...";
+                    break;
+                case "R":
+                case "R0":
+                case "R1":
+                case "R2":
+                case "R3":
+                    dto.JobStatus = "Running...";
+                    break;
+                case "C":
+                    dto.JobStatus = "Completed without errors";
+                    break;
+                case "C0":
+                case "C1":
+                case "C2":
+                    dto.JobStatus = "Completed and waiting to process...";
+                    break;
+                case "F":
+                case "F0":
+                case "F1":
+                case "F2":
+                case "F3":
+                    dto.JobStatus = "Failed to process.";
+                    break;
+                case "CE":
+                    dto.JobStatus = "Completed with errors.";
+                    break;
+                case "N1":
+                case "N2":
+                case "N3":
+                    dto.JobStatus = "This report has no data.";
+                    break;
+                default:
+                    dto.JobStatus = "Loading...";
+                    break;
+            }
+            if (batchJob.JobStatusCode == "C" || batchJob.JobStatusCode == "CE") //Completed job
+            {
+                int reportFormat = 0;
+
+                if (reportType.ToLower() == "pdf")
+                    reportFormat = 1;
+                else if (reportType.ToLower() == "csv")
+                    reportFormat = 2;
+                else if (reportType.ToLower() == "html")
+                    reportFormat = 3;
+                else if (reportType.ToLower() == "xlsx")
+                    reportFormat = 4;
+                else if (reportType.ToLower() == "tsv" || reportType.ToLower() == "txt")
+                    reportFormat = 5;
+
+                var reportFile = _reportRepository.DownloadFile(SessionVars.CompanyID, batchJob.Id, reportFormat);
+                dto = Mapper.Map<ReportPoolingResultDTO>(reportFile);
+                dto.IsJobCompleted = true;
+
+            }
+            else
+                dto.IsJobCompleted = false;
+
+            dto.RunTime = DateTime.Now;
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+
         /// <summary>
         /// 
         /// </summary>
@@ -417,6 +558,7 @@ namespace EM.Services.Controllers
             return renderedText;
         }
 
+        /*//////////Commented by Shravan 25-Jul-18- Replaced with new method
         /// <summary>
         /// 
         /// </summary>
@@ -431,6 +573,721 @@ namespace EM.Services.Controllers
             var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
             var runReport =
                 _reportRepository.RunInteractiveReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
+                    SessionVars.CompanyID, ReportType.Standard, bo) as ReportResult;
+            runReport.InteractiveData.SUID = SessionVars.SUID;
+            var response = Request.CreateResponse(runReport);
+            return response;
+        }
+        */
+
+
+        //////////////Below method added by Shravan 25-Jul-18
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="filterGraph"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("interactive")]
+        [ResponseType(typeof(ReportResult))]
+        [SkipReadOnlyCheck]
+        public HttpResponseMessage RunInteractiveReport(ReportFilterGraphDTO filterGraph)
+        {
+            var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
+
+            var runReport =
+                _reportRepository.RunInteractiveReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
+                    SessionVars.CompanyID, ReportType.Interactive, bo, null) as ReportResult;
+
+            var dtoReport = Mapper.Map<InteractiveReportResultDTO>(runReport);
+
+            if (dtoReport.Report.InteractiveData != null)
+            {
+
+                _legacyRepository.RemoveSessionVar(SessionVars.SessionID, runReport.Report.ReportCode);
+                _legacyRepository.RegisterSessionVar(SessionVars.SUID, runReport.Report.ReportCode, JsonConvert.SerializeObject(dtoReport));
+
+                var currentInteractiveData = JsonConvert.DeserializeObject<dynamic>(dtoReport.Report.InteractiveData);
+                if (currentInteractiveData != null)
+                {
+                    var customCols = currentInteractiveData.customJqxState.computedColumns;
+                    if (customCols != null)
+                    {
+                        customCols = Convert.ToString(customCols);
+                        List<ComputedColumnDTO> compCols = JsonConvert.DeserializeObject<List<ComputedColumnDTO>>(customCols);
+                        dtoReport = GenerateComputedColumn(compCols, runReport.Report.ReportCode, true);
+                    }
+
+                    //Reorder Columns
+                    if (currentInteractiveData.customJqxState != null)
+                    {
+                        var customJqxState = JsonConvert.DeserializeObject<dynamic>(Convert.ToString(currentInteractiveData.customJqxState));
+                        if (customJqxState != null)
+                        {
+                            var colOrder = JsonConvert.DeserializeObject<dynamic>(Convert.ToString(customJqxState.columnreorder));
+
+                            foreach (var order in colOrder)
+                            {
+                                var columnToResetOrder = dtoReport.ColumnInformation.FirstOrDefault(t => t.SqlColumnName.ToLower() == ((string)order.elName).ToLower());
+
+                                if (columnToResetOrder != null)
+                                {
+                                    columnToResetOrder.OrderIndex = Convert.ToInt16((string)order.elIndex);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            dtoReport.ColumnInformation = dtoReport.ColumnInformation.OrderBy(x => x.OrderIndex).ToList();
+            _legacyRepository.RemoveSessionVar(SessionVars.SessionID, runReport.Report.ReportCode);
+            _legacyRepository.RegisterSessionVar(SessionVars.SUID, runReport.Report.ReportCode, JsonConvert.SerializeObject(dtoReport));
+
+            var response = Request.CreateResponse(dtoReport);
+            return response;
+
+        }
+
+
+        //Method added by Shravan 26-Oct-18  
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="customCol"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("computedcolumn")]
+        [ResponseType(typeof(ReportResult))]
+        [SkipURLCheck]
+        public HttpResponseMessage ComputedColumn([FromBody]ComputedColumnDTO customCol)
+        {
+            InteractiveReportResultDTO dto = new InteractiveReportResultDTO();
+
+            dto.Errors = new List<string>();
+
+            if (CheckValidExpression(customCol))
+            {
+                List<ComputedColumnDTO> cols = new List<ComputedColumnDTO>();
+                cols.Add(customCol);
+
+                dto = GenerateComputedColumn(cols, cols[0].ReportCode, false);
+            }
+            else
+            {
+                dto.Errors.Add("Invalid expression");
+            }
+
+            var response = Request.CreateResponse(dto);
+            //To prevent camel case. Since RunInteractive method output is in Pascal Case.
+            var objectContent = response.Content as ObjectContent;
+            if (objectContent != null)
+            {
+                var jsonMediaTypeFormatter = new JsonMediaTypeFormatter
+                {
+                    SerializerSettings ={
+                        ContractResolver = new  DefaultContractResolver()
+                    }
+                };
+                response.Content = new ObjectContent(objectContent.ObjectType, objectContent.Value, jsonMediaTypeFormatter);
+            }
+
+            return response;
+        }
+
+
+        //Method added by Shravan 26-Oct-18  
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="customCol"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("deletecomputedcolumn")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck]
+        public HttpResponseMessage DeleteComputedColumn([FromBody]ComputedColumnDTO customCol)
+        {
+            InteractiveReportResultDTO dto = new InteractiveReportResultDTO();
+
+            if (customCol.SqlColumnName != null)
+            {
+                string cachedResult = _legacyRepository.ReadSessionVar(SessionVars.SessionID, customCol.ReportCode);
+                dto = Mapper.Map<InteractiveReportResultDTO>(JsonConvert.DeserializeObject<ReportResult>(cachedResult));
+
+                if (dto != null)
+                {
+                    var colToRemove = dto.ColumnInformation.FirstOrDefault(t => t.SqlColumnName == customCol.SqlColumnName);
+                    dto.ColumnInformation.Remove(colToRemove);
+
+                    DataSet dsReportDataSource = JsonConvert.DeserializeObject<DataSet>(dto.StringData).Copy();
+
+                    if (dsReportDataSource != null && dsReportDataSource.Tables.Count > 0)
+                    {
+                        dsReportDataSource.Tables[0].Columns.Remove(colToRemove.SqlColumnName);
+
+                        dto.StringData = JsonConvert.SerializeObject(dsReportDataSource, Newtonsoft.Json.Formatting.Indented);
+                    }
+
+                    _legacyRepository.RemoveSessionVar(SessionVars.SessionID, customCol.ReportCode);
+                    _legacyRepository.RegisterSessionVar(SessionVars.SUID, customCol.ReportCode, JsonConvert.SerializeObject(dto));
+                    var response = Request.CreateResponse("success");
+
+                    return response;
+                }
+                else
+                {
+                    var response = Request.CreateResponse("failed");
+                    return response;
+                }
+            }
+            else
+            {
+
+                var response = Request.CreateResponse("failed");
+                return response;
+            }
+        }
+
+        //Method added by Shravan 14-Oct-18
+        private InteractiveReportResultDTO GenerateComputedColumn(List<ComputedColumnDTO> customCol, string reportCode, bool isFirstLoad)
+        {
+            InteractiveReportResultDTO dto = new InteractiveReportResultDTO();
+            try
+            {
+                string cachedResult = _legacyRepository.ReadSessionVar(SessionVars.SessionID, reportCode);
+
+
+                dto = Mapper.Map<InteractiveReportResultDTO>(JsonConvert.DeserializeObject<ReportResult>(cachedResult));
+                customCol = customCol.OrderBy(t => t.PosIndex).ToList();
+
+                if (dto != null)
+                {
+                    if (!isFirstLoad)
+                    {
+                        //ReOrder column to latest positions
+                        for (int i = 0; i < customCol[0].ColumnOrder.Count; i++)
+                        {
+                            var columnToResetOrder = dto.ColumnInformation.FirstOrDefault(t => t.SqlColumnName.ToLower() == customCol[0].ColumnOrder[i].elName.ToLower());
+
+                            if (columnToResetOrder != null)
+                            {
+                                columnToResetOrder.OrderIndex = customCol[0].ColumnOrder[i].elIndex;
+                            }
+                        }
+                    }
+
+                    dto.ColumnInformation = dto.ColumnInformation.OrderBy(x => x.OrderIndex).ToList();
+
+                    dto.Errors = new List<string>();
+                    DataSet dsReportData = JsonConvert.DeserializeObject<DataSet>(dto.StringData).Copy();
+
+                    if (dsReportData != null && dsReportData.Tables.Count > 0)
+                    {
+                        for (int d = 0; d < customCol.Count; d++)
+                        {
+                            if (!string.IsNullOrEmpty(customCol[d].Formula) && !string.IsNullOrEmpty(customCol[d].ColumnName) && !string.IsNullOrEmpty(customCol[d].ReportCode))
+                            {
+                                customCol[d].Formula = GetDependentFormula(customCol, customCol[d].Formula);
+                                #region r1
+
+                                dto.Errors = new List<string>(); //This will allow next computed to add even if there is failure in previous column
+                                string formatedSqlName = Regex.Replace(customCol[d].ColumnName, @"[^0-9a-zA-Z]+", "_");
+
+                                if (string.IsNullOrEmpty(formatedSqlName))
+                                    dto.Errors.Add("SQL Column name cannot be empty.");
+
+                                if (dto.ColumnInformation.Any(t => t.ColumnHeading.ToLower() == customCol[d].ColumnName.ToLower()) && !customCol[d].IsEdit)
+                                    dto.Errors.Add("Column Name already exists.");
+
+                                if (dto.ColumnInformation.Any(t => t.SqlColumnName.ToLower() == formatedSqlName.ToLower()) && !customCol[d].IsEdit)
+                                    dto.Errors.Add("Column Name already exists.");
+
+                                if (dto.Errors.Count == 0)
+                                {
+                                    if (customCol[d].Formula.IndexOf("\"") > -1)
+                                        customCol[d].Formula = customCol[d].Formula.Replace("\"", "'");
+
+                                    if (customCol[d].Formula.ToUpper().IndexOf(" AND ") > -1 || customCol[d].Formula.ToLower().IndexOf(" OR ") > -1 || customCol[d].Formula.ToLower().IndexOf(" NOT ") > -1)
+                                        customCol[d].Formula = customCol[d].Formula.Replace(" AND ", " and ").Replace(" OR ", " or ").Replace(" NOT ", " not ");
+
+                                    Expression e = new Expression(customCol[d].Formula, EvaluateOptions.IgnoreCase);
+
+                                    if (!e.HasErrors())
+                                    {
+                                        string predictedColumnTypeCode = "txt";
+                                        string predictedAlignmentCode = "L";
+                                        string newComputedColumnName = "";
+
+                                        Type predictedDataType = typeof(string);
+
+                                        //Generate unique ColumnName
+                                        if (string.IsNullOrEmpty(customCol[d].SqlColumnName))
+                                        {
+                                            newComputedColumnName = Regex.Replace(customCol[d].ColumnName, @"[^0-9a-zA-Z]+", "_");
+
+                                            newComputedColumnName = newComputedColumnName.ToLower();
+
+                                            customCol[d].SqlColumnName = newComputedColumnName;
+                                        }
+                                        else
+                                            newComputedColumnName = customCol[d].SqlColumnName;
+
+
+                                        if (!dsReportData.Tables[0].Columns.Contains(newComputedColumnName))
+                                            dsReportData.Tables[0].Columns.Add(newComputedColumnName, typeof(string));
+
+
+                                        //Set Default type
+                                        predictedDataType = "".GetType();
+
+                                        for (int j = 0; j < dsReportData.Tables[0].Rows.Count; j++)
+                                        {
+                                            e.EvaluateParameter += delegate (string name, ParameterArgs args)
+                                            {
+                                                args.Result = dsReportData.Tables[0].Rows[j][name];
+
+                                                switch (dto.ColumnInformation.FirstOrDefault(t => t.SqlColumnName.ToLower() == name.ToLower()).ColumnTypeCode.Substring(0, 3))
+                                                {
+                                                    case "dat":
+                                                        {
+                                                            predictedDataType = typeof(DateTime);
+
+                                                            if (!string.IsNullOrEmpty(dsReportData.Tables[0].Rows[j][name].ToString()))
+                                                                args.Result = Convert.ToDateTime(dsReportData.Tables[0].Rows[j][name]);
+                                                            else
+                                                                args.Result = dsReportData.Tables[0].Rows[j][name];
+                                                        }
+                                                        break;
+
+                                                    case "dec":
+                                                        {
+                                                            predictedDataType = typeof(decimal);
+                                                            if (!string.IsNullOrEmpty(dsReportData.Tables[0].Rows[j][name].ToString()))
+                                                                args.Result = Convert.ToDecimal(IsNumeric(dsReportData.Tables[0].Rows[j][name].ToString()) ? dsReportData.Tables[0].Rows[j][name] : 0);
+                                                            else if (string.IsNullOrEmpty(dsReportData.Tables[0].Rows[j][name].ToString()))
+                                                                args.Result = "0.00";
+                                                            else
+                                                                args.Result = dsReportData.Tables[0].Rows[j][name];
+                                                        }
+                                                        break;
+
+                                                    case "cur":
+                                                        {
+                                                            predictedDataType = typeof(float);
+
+                                                            if (!string.IsNullOrEmpty(dsReportData.Tables[0].Rows[j][name].ToString()))
+                                                                args.Result = Convert.ToDecimal(IsNumeric(dsReportData.Tables[0].Rows[j][name].ToString()) ? dsReportData.Tables[0].Rows[j][name] : 0);
+                                                            else if (string.IsNullOrEmpty(dsReportData.Tables[0].Rows[j][name].ToString()))
+                                                                args.Result = "0.00";
+                                                            else
+                                                                args.Result = dsReportData.Tables[0].Rows[j][name];
+                                                        }
+
+                                                        break;
+
+                                                    default:
+                                                        predictedDataType = typeof(string);
+                                                        break;
+                                                }
+
+                                            };
+
+                                            try
+                                            {
+                                                object objResult = e.Evaluate();
+                                                //Type t = e.DataType;
+                                                if (customCol[d].Formula.Contains("&") && !string.IsNullOrEmpty(objResult.ToString()))
+                                                {
+                                                    objResult = objResult.ToString().Replace(" 12:00:00 AM", "");
+                                                }
+
+                                                if (objResult.GetType().Name == "DateTime" && objResult != null && !customCol[d].FunctionName.Contains("NOW"))
+                                                    dsReportData.Tables[0].Rows[j][newComputedColumnName] = Convert.ToDateTime(objResult).ToString("MM/dd/yyyy");
+                                                else
+                                                    dsReportData.Tables[0].Rows[j][newComputedColumnName] = objResult;
+
+                                            }
+                                            catch (Exception ex)
+                                            {
+                                                dsReportData.Tables[0].Rows[j][newComputedColumnName] = "";
+                                            }
+                                        }
+
+                                        //Try setting data type of the Column. Default is string
+                                        try
+                                        {
+                                            dsReportData.Tables[0].Columns[newComputedColumnName].DataType = predictedDataType;
+                                        }
+                                        catch
+                                        {
+                                        }
+
+                                        if (customCol[d].FunctionName == "Advanced")
+                                        {
+                                            if (customCol[d].Formula.Contains("&"))
+                                            {
+                                                predictedDataType = typeof(string);
+                                            }
+                                            else if (customCol[d].Formula.StartsWith("ADD_DAY") || customCol[d].Formula.StartsWith("ADD_MONTH") ||
+                                                                                         customCol[d].Formula.StartsWith("ADD_QUARTER") || customCol[d].Formula.StartsWith("ADD_WEEK") ||
+                                                                                         customCol[d].Formula.StartsWith("ADD_YEAR") ||
+                                                                                         customCol[d].Formula.StartsWith("TODAY") || customCol[d].Formula.StartsWith("NOW"))
+                                            {
+                                                predictedDataType = typeof(DateTime);
+                                            }
+                                            else if (customCol[d].Formula.StartsWith("DIFF_DAY") || customCol[d].Formula.StartsWith("DIFF_MONTH") ||
+                                                                                        customCol[d].Formula.StartsWith("DIFF_QUARTER") || customCol[d].Formula.StartsWith("DIFF_WEEK") ||
+                                                                                        customCol[d].Formula.StartsWith("DIFF_YEAR") || customCol[d].Formula.StartsWith("WEEK") ||
+                                                                                        customCol[d].Formula.StartsWith("WEEKDAY") || customCol[d].Formula.StartsWith("YEAR") || customCol[d].Formula.StartsWith("DAY")
+                                                                                        || customCol[d].Formula.StartsWith("MONTH") || customCol[d].Formula.StartsWith("QUARTER"))
+                                            {
+
+                                                predictedDataType = typeof(Int64);
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (customCol[d].FunctionName.Contains("ADD_DAY") || customCol[d].FunctionName.Contains("ADD_MONTH") ||
+                                                                                        customCol[d].FunctionName.Contains("ADD_QUARTER") || customCol[d].FunctionName.Contains("ADD_WEEK") ||
+                                                                                        customCol[d].FunctionName.Contains("ADD_YEAR") ||
+                                                                                        customCol[d].FunctionName.Contains("TODAY") || customCol[d].FunctionName.Contains("NOW"))
+                                            {
+                                                predictedDataType = typeof(DateTime);
+                                            }
+                                            else if (customCol[d].FunctionName.Contains("DIFF_DAY") || customCol[d].FunctionName.Contains("DIFF_MONTH") ||
+                                                                                        customCol[d].FunctionName.Contains("DIFF_QUARTER") || customCol[d].FunctionName.Contains("DIFF_WEEK") ||
+                                                                                        customCol[d].FunctionName.Contains("DIFF_YEAR") || customCol[d].FunctionName.Contains("WEEK") ||
+                                                                                        customCol[d].FunctionName.Contains("WEEKDAY") || customCol[d].FunctionName.Contains("YEAR") || customCol[d].FunctionName.Contains("DAY")
+                                                                                        || customCol[d].FunctionName.Contains("MONTH") || customCol[d].FunctionName.Contains("QUARTER"))
+                                            {
+
+                                                predictedDataType = typeof(Int64);
+                                            }
+                                        }
+
+                                        if (customCol[d].FunctionName.Contains("IN") || customCol[d].FunctionName.Contains("BETWEEN") || customCol[d].FunctionName.Contains("LIKE") || customCol[d].FunctionName.Contains("ISNULL") || customCol[d].FunctionName.Contains("NOTNULL") || predictedDataType == typeof(string))
+                                        {
+                                            predictedColumnTypeCode = "txt";
+                                            predictedAlignmentCode = "L";
+                                        }
+                                        else if (customCol[d].FunctionName.Contains("NOW"))
+                                        {
+                                            predictedColumnTypeCode = "time";
+                                            predictedAlignmentCode = "C";
+                                        }
+
+                                        else if (predictedDataType == typeof(DateTime))
+                                        {
+                                            predictedColumnTypeCode = "dat";
+                                            predictedAlignmentCode = "R";
+                                        }
+                                        else if (predictedDataType == typeof(int) || predictedDataType == typeof(Int16) || predictedDataType == typeof(Int32) || predictedDataType == typeof(Int64))
+                                        {
+                                            predictedColumnTypeCode = "num";
+                                            predictedAlignmentCode = "R";
+                                        }
+                                        else if (predictedDataType == typeof(decimal) || predictedDataType == typeof(double) || predictedDataType == typeof(int))
+                                        {
+                                            predictedColumnTypeCode = "dec2";
+                                            predictedAlignmentCode = "R";
+                                        }
+                                        else if (predictedDataType == typeof(float))
+                                        {
+                                            predictedColumnTypeCode = "cur";
+                                            predictedAlignmentCode = "R";
+                                        }
+                                        else
+                                        {
+                                            predictedColumnTypeCode = "txt";
+                                            predictedAlignmentCode = "C";
+                                        }
+                                        //}
+
+
+                                        if (!dto.ColumnInformation.Any(t => t.SqlColumnName == customCol[d].SqlColumnName))
+                                        {
+                                            if (!string.IsNullOrEmpty(newComputedColumnName))
+                                            {
+                                                dto.ColumnInformation.Add(new ReportColumnInformationDTO()
+                                                {
+                                                    SqlColumnName = newComputedColumnName,
+                                                    ColumnHeading = customCol[d].ColumnName,
+                                                    ColumnTypeCode = predictedColumnTypeCode,
+                                                    ShowOnReport = true,
+                                                    OrderIndex = customCol[d].PosIndex,
+                                                    ColumnAlignmentCode = predictedAlignmentCode,
+                                                    IsComputedColumn = true,
+                                                    FunctionName = customCol[d].FunctionName,
+                                                    Formula = customCol[d].Formula
+                                                });
+                                            }
+                                            else
+                                                dto.Errors.Add("SQL Column Name cannot be empty.");
+                                        }
+                                        else
+                                        {
+                                            var editedCol = dto.ColumnInformation.FirstOrDefault(t => t.SqlColumnName == customCol[d].SqlColumnName);
+                                            editedCol.ColumnTypeCode = predictedColumnTypeCode;
+                                            editedCol.ColumnAlignmentCode = predictedAlignmentCode;
+                                            editedCol.FunctionName = customCol[d].FunctionName;
+                                            editedCol.Formula = customCol[d].Formula;
+                                            editedCol.IsComputedColumn = true;
+                                        }
+
+
+                                    }
+                                    else
+                                        dto.Errors.Add(e.Error);
+                                }
+
+                                #endregion
+                            }
+                            else
+                                dto.Errors.Add("ReportCode, ColumnName & Formula cannot be null.");
+                        }
+
+
+                        dto.StringData = JsonConvert.SerializeObject(dsReportData, Newtonsoft.Json.Formatting.Indented);
+
+                        DataView dv = new DataView(dsReportData.Tables[0]);
+
+                        DataTable dt = dv.ToTable(dto.Report.ReportCode, false, dto.ColumnInformation.Where(t => t.ShowOnReport).Select(t => t.SqlColumnName).ToArray());
+
+                        DataSet dsDisplayableReportData = new DataSet();
+                        dsDisplayableReportData.Tables.Add(dt);
+
+                        dto.ReportData = JsonConvert.SerializeObject(dsDisplayableReportData, Newtonsoft.Json.Formatting.Indented);
+
+                        dto.ColumnInformation = dto.ColumnInformation.OrderBy(x => x.OrderIndex).ToList();
+
+                        if (!isFirstLoad)
+                        {
+
+                            _legacyRepository.RemoveSessionVar(SessionVars.SessionID, reportCode);
+                            _legacyRepository.RegisterSessionVar(SessionVars.SUID, reportCode, JsonConvert.SerializeObject(dto));
+
+                        }
+                    }
+                    else
+                        dto.Errors.Add("Unable to generate computed column. Please re-run the report and try again.");
+                }
+                else
+                    dto.Errors.Add("Unable to generate computed column. Please re-run the report and try again.");
+
+            }
+            catch (Exception ex)
+            {
+                dto.Errors.Add(ex.Message);
+            }
+            return dto;
+        }
+
+        private static bool IsNumeric(string s)
+        {
+            double Result;
+            return double.TryParse(s, out Result);  // TryParse routines were added in Framework version 2.0.
+        }
+        private static string GetDependentFormula(List<ComputedColumnDTO> computedColumns, string formula)
+        {
+            string finalFormula = formula;
+            string dependentFormula = "";
+
+            formula = formula.Replace("\"", "'");
+
+            if (formula.ToUpper().IndexOf(" AND ") > -1 || formula.ToLower().IndexOf(" OR ") > -1 || formula.ToLower().IndexOf(" NOT ") > -1)
+                formula = formula.Replace(" AND ", " and ").Replace(" OR ", " or ").Replace(" NOT ", " not ");
+
+
+            List<string> extractedParameters = new List<string>();
+            Expression expression = new Expression(formula);
+            Random random = new Random();
+
+            expression.EvaluateFunction += delegate (string name, FunctionArgs args)
+            {
+                args.EvaluateParameters();
+                args.Result = random.Next(1, 100);
+            };
+            expression.EvaluateParameter += delegate (string name, ParameterArgs args)
+            {
+                extractedParameters.Add(name);
+                args.Result = random.Next(1, 100);
+            };
+            expression.Evaluate();
+
+            foreach (var columnname in extractedParameters)
+            {
+                var dependentCol = computedColumns.FirstOrDefault(x => x.SqlColumnName == columnname && x.Formula != formula);
+                dependentFormula = "";
+
+                if (dependentCol != null)
+                {
+                    dependentFormula = GetDependentFormula(computedColumns, dependentCol.Formula);
+                    finalFormula = finalFormula.Replace("[" + columnname + "]", "(" + dependentFormula + ")");//.Replace("[" + columnname + "]", "(" + dependentFormula + ")");
+                }
+            }
+            return finalFormula;
+        }
+
+        //Method added by Shravan 26-Oct-18  
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="customCol"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("validateexpression")]
+        [ResponseType(typeof(bool))]
+        [SkipURLCheck]
+        public HttpResponseMessage ValidateExpression([FromBody]ComputedColumnDTO customCol)
+        {
+            var response = Request.CreateResponse(CheckValidExpression(customCol));
+            return response;
+        }
+
+        private bool CheckValidExpression(ComputedColumnDTO customCol)
+        {
+            bool IsValid = false;
+            try
+            {
+                if (customCol.Formula.IndexOf("\"") > -1)
+                    customCol.Formula = customCol.Formula.Replace("\"", "'");
+
+                if (customCol.Formula.ToUpper().IndexOf(" AND ") > -1 || customCol.Formula.ToLower().IndexOf(" OR ") > -1 || customCol.Formula.ToLower().IndexOf(" NOT ") > -1)
+                    customCol.Formula = customCol.Formula.Replace(" AND ", " and ").Replace(" OR ", " or ").Replace(" NOT ", " not ");
+
+                if (string.IsNullOrEmpty(customCol.Formula))
+                    IsValid = false;
+                else
+                {
+                    Expression e = new Expression(customCol.Formula, EvaluateOptions.IgnoreCase);
+                    IsValid = !e.HasErrors();
+
+                    //Test existance of specified columns name in report columns
+                    if (IsValid && customCol.FunctionName == "Advanced")
+                    {
+                        string cachedResult = _legacyRepository.ReadSessionVar(SessionVars.SessionID, customCol.ReportCode);
+
+                        var dto = Mapper.Map<InteractiveReportResultDTO>(JsonConvert.DeserializeObject<ReportResult>(cachedResult));
+
+
+                        if (dto != null)
+                        {
+
+                            if (customCol.Formula.IndexOf("\"") > -1)
+                                customCol.Formula = customCol.Formula.Replace("\"", "'");
+
+                            if (customCol.Formula.ToUpper().IndexOf(" AND ") > -1 || customCol.Formula.ToLower().IndexOf(" OR ") > -1 || customCol.Formula.ToLower().IndexOf(" NOT ") > -1)
+                                customCol.Formula = customCol.Formula.Replace(" AND ", " and ").Replace(" OR ", " or ").Replace(" NOT ", " not ");
+
+                            string formulaWithSampleData = customCol.Formula;
+                            List<string> parameters = new List<string>();
+                            Expression expression = new Expression(customCol.Formula);
+                            Random random = new Random();
+
+                            expression.EvaluateFunction += delegate (string name, FunctionArgs args)
+                            {
+                                args.EvaluateParameters();
+                                args.Result = random.Next(1, 100);
+                            };
+                            expression.EvaluateParameter += delegate (string name, ParameterArgs args)
+                            {
+                                parameters.Add(name);
+                                args.Result = random.Next(1, 100);
+                            };
+                            try
+                            {
+                                expression.Evaluate();
+                            }
+                            catch
+                            {
+                            }
+
+                            foreach (var columnname in parameters)
+                            {
+                                var column = dto.ColumnInformation.FirstOrDefault(t => t.SqlColumnName.ToLower() == columnname.ToLower());
+
+                                if (column != null)
+                                {
+                                    formulaWithSampleData = formulaWithSampleData.Replace("[" + columnname + "]", "'" + GetSampleData(column.ColumnTypeCode) + "'");
+                                }
+                                else
+                                {
+                                    IsValid = false;
+                                    formulaWithSampleData = "";
+                                    break;
+                                }
+                            }
+
+                            //Test expression with sample data
+                            try
+                            {
+                                Expression expressionSampleData = new Expression(formulaWithSampleData, EvaluateOptions.IgnoreCase);
+                                if (!e.HasErrors())
+                                {
+                                    expressionSampleData.Evaluate();
+                                    IsValid = true;
+                                }
+                                else
+                                    IsValid = false;
+                            }
+                            catch
+                            {
+                                IsValid = false;
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                IsValid = false;
+            }
+            return IsValid;
+        }
+        //Method added by Shravan
+        private string GetSampleData(string columnTypeCodde)
+        {
+            string sampledata = "1";
+
+            switch (columnTypeCodde.Substring(0, 3))
+            {
+                case "tex":
+                    sampledata = "1";//"certent"
+                    break;
+                case "SSN":
+                case "num":
+                    sampledata = "1";
+                    break;
+                case "dat":
+                    sampledata = DateTime.Now.ToString("dd-MMM-yyyy");
+                    break;
+                case "tim":
+                    sampledata = DateTime.Now.ToString("dd-MMM-yyyy HH:mm:ss");
+                    break;
+                case "dec":
+                case "cur":
+                    sampledata = "1.11";
+                    break;
+            }
+
+            return sampledata;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="filterGraph"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("interactivev1")]
+        [ResponseType(typeof(ReportResult))]
+        [SkipReadOnlyCheck]
+        public HttpResponseMessage RunInteractiveReportV1(ReportFilterGraphDTO filterGraph)
+        {
+            var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
+            var runReport =
+                _reportRepository.RunInteractiveReportV1(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
                     SessionVars.CompanyID, ReportType.Standard, bo) as ReportResult;
             runReport.InteractiveData.SUID = SessionVars.SUID;
             var response = Request.CreateResponse(runReport);
@@ -962,5 +1819,7 @@ namespace EM.Services.Controllers
         }
 
         #endregion
+
+
     }
 }

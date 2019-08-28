@@ -87,7 +87,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
             return result;
         }
 
-        public Task<ISaveResult> Delete(int id, int companyId, CancellationToken token)
+        public Task<ISaveResult> Delete(int[] ids, int companyId, CancellationToken token)
         {
             throw new NotImplementedException();
         }

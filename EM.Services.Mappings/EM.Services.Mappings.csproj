@@ -621,9 +621,12 @@
     <Compile Include="ToDTO\Reports\ToFormReportFilterDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToFormReportGraphDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToInteractiveDataDTOProfile.cs" />
+    <Compile Include="ToDTO\Reports\ToInteractiveReportDTOProfile.cs" />
+    <Compile Include="ToDTO\Reports\ToInteractiveReportResultDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportAudienceDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportColumnInformationDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportCriteriaDTOProfile.cs" />
+    <Compile Include="ToDTO\Reports\ToReportDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportFilterDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportFilterGraphDTOProfile.cs" />
@@ -631,6 +634,7 @@
     <Compile Include="ToDTO\Reports\ToReportFrequencyDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportParameterDTOProfile.cs" />
+    <Compile Include="ToDTO\Reports\ToReportPoolingResultDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportResultDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportSubcategoryDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToScheduleBatchOptionsDTOProfile.cs" />

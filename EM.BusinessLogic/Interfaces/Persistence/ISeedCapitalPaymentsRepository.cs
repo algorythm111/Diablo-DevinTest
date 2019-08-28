@@ -39,13 +39,14 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <summary>
         /// Asynchronously delete a Seed Capital Issuance payment entity with the specified ID.
         /// </summary>
-        /// <param name="id">The ID of the <see cref="SeedCapitalPayment"/> entity to delete.</param>
+        /// <param name="ids">An array of <see cref="int"/> values containing the IDs of the
+        /// <see cref="SeedCapitalPayment"/> entities to delete.</param>
         /// <param name="companyId">The ID of the company associated with the payment entity.</param>
         /// <param name="token">A <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
         /// <returns>A <see cref="Task{TResult}"/> that represents the asynchronous operation. The
         /// <see cref="Task{TResult}.Result"/> property contains the <see cref="ISaveResult"/> instance which contains
         /// information regarding the result of the delete operation.</returns>
-        Task<ISaveResult> Delete(int id, int companyId, CancellationToken token);
+        Task<ISaveResult> Delete(int[] ids, int companyId, CancellationToken token);
 
         /// <summary>
         /// Asynchronously gets a Seed Capital Issuance payment entity with the specified ID.

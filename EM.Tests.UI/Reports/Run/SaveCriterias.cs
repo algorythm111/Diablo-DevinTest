@@ -46,7 +46,7 @@ namespace EM.Tests.UI.Reports
                     page.AddGrantNumberToFilter("10");
                     break;
                 case 2:
-                    page.AddParticipantToFilter("Solo");
+                    page.AddParticipantToFilter(ApiClient.GetEquityHolder(TestData.EquityHolderId.Solo).LastName);
                     break;
                 case 3:
                     page.SetAwardDatesRange(DiabloHelper.Date(DateTime.Now.AddYears(-4).AddMonths(-6)), DiabloHelper.Date(DateTime.Now.AddYears(-1).AddMonths(-1)));
@@ -55,7 +55,7 @@ namespace EM.Tests.UI.Reports
                     page.SelectParticipantStatusInRadioList(value);
                     break;
                 case 5:
-                    page.AddParticipantToFilter("Calresien");
+                    page.AddParticipantToFilter(ApiClient.GetEquityHolder(TestData.EquityHolderId.Lcalresien).LastName);
                     page.SelectParticipantStatusInRadioList(value);
                     break;
                 default:

@@ -6,7 +6,7 @@
     controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$scope", "validationService", "$localStorage", "$state", "roleEnum"];
 
     function controllerFn(accountingSvc, uiAlertsService, $scope, validationService, $localStorage, $state, roleEnum) {
-
+        var vm = this;
         if ($localStorage.userProfileLocal.roleId === roleEnum.Modeling) {
             $state.go("Modeling");
             return;
@@ -19,7 +19,7 @@
             vm.esppRole = true;
         }
 
-        var vm = this;
+        
         vm.setup = {};
         accountingSvc.isInitialized.initialized = false;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;

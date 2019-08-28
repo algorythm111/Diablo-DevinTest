@@ -53,7 +53,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var preview = NewDividend.Reload()
                 .CreateCashDividend(identifier, recordDate, paymentDate, declarationDate, security, rate, fmv);
 
-            preview.Grid.FilterBy(NewDividendPreview.Column.Name, TestData.EquityHolderName.Calresien);
+            preview.Grid.FilterBy(NewDividendPreview.Column.Name, ApiClient.GetEquityHolder(TestData.EquityHolderId.Lcalresien).LastName);
             preview.Grid.SelectAll();
             var list = NewDividendPreviewActions.ProcessSelected();
 

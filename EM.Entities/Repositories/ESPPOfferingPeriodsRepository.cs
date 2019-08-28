@@ -612,7 +612,24 @@ namespace EM.Entities.Repositories
                 {
                     // bump / code sync
                     if (conn.State != ConnectionState.Open) conn.Open();
-                    var eliglist = this.GetOfferingPeriodEligibilities(companyId, offeringPeriodId).Where(x => x.Equityholdercode == enrollment.Equityholder.EquityHolderCode && x.EnrollmentPeriodId == enrollment.EnrollmentPeriodId ).ToList();
+                    string equityHolderCode = enrollment?.Equityholder?.EquityHolderCode;
+                    if (string.IsNullOrWhiteSpace(equityHolderCode))
+                    {
+                        var errResult = new SaveResult();
+                        errResult.Errors.Add("There was an error creating enrollment - Equity holder code is null or white space");
+                        Log.Error("There was an error creating enrollment  - Equity holder code is null or white space");
+                        return errResult;
+                    }
+                    int? enrollmentPeriodId = enrollment?.EnrollmentPeriodId;
+                    if (!enrollmentPeriodId.HasValue || enrollmentPeriodId.Value <= 0)
+                    {
+                        var errResult = new SaveResult();
+                        errResult.Errors.Add("There was an error creating enrollment - Invalid enrollment period ID");
+                        Log.Error("There was an error creating enrollment  - Invalid enrollment period ID");
+                        return errResult;
+                    }
+                    var eliglist = QueryOfferingPeriodEligibilities(companyId, offeringPeriodId, null, null, equityHolderCode: equityHolderCode, enrollmentPeriodId: enrollmentPeriodId);
+                    //var eliglist = this.GetOfferingPeriodEligibilities(companyId, offeringPeriodId).Where(x => x.Equityholdercode == enrollment.Equityholder.EquityHolderCode && x.EnrollmentPeriodId == enrollment.EnrollmentPeriodId ).ToList();
                     //var eliglist = QueryOfferingPeriodEligibilities(companyId, offeringPeriodId, null, enrollment.Equityholder.Id);
                     if (eliglist.Count > 0)
                     {
@@ -4751,7 +4768,7 @@ namespace EM.Entities.Repositories
             return QueryOfferingPeriodEligibilities(companyId, offeringPeriodId, eligbilityId, null);
         }
 
-        private List<ESPPEligibility> QueryOfferingPeriodEligibilities(int companyId, int? offeringPeriodId, int? eligbilityId, int? equityHolderId)
+        private List<ESPPEligibility> QueryOfferingPeriodEligibilities(int companyId, int? offeringPeriodId, int? eligbilityId, int? equityHolderId, string equityHolderCode = null, int? enrollmentPeriodId = null)
         {
             var eligibilities = new List<ESPPEligibility>();
             var predicate = PredicateBuilder.True<ESPP_ELIGIBILITY>();
@@ -4760,8 +4777,7 @@ namespace EM.Entities.Repositories
             {
                 predicate = predicate.And(x => x.ELIGIBILITYID == eligbilityId.Value);
             }
-
-            if (eligbilityId == null && offeringPeriodId.HasValue)
+            else if (offeringPeriodId.HasValue)
             {
                 //var enrollmentPeriodNumbers =
                 //    context.ESPP_ENROLLMENT_PERIODS.Where(x => x.OFFERINGPERIODID == offeringPeriodId)
@@ -4771,15 +4787,17 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => x.OFFERINGPERIODID == offeringPeriodId);
             }
 
-            string equityHolderCode = string.Empty;
-            if(equityHolderId.HasValue)
+            string equityholderNumber = null;
+            if (equityHolderId.HasValue)
             {
-                var equityholderNumber =
+                equityholderNumber =
                     context.EMS_EQUITYHOLDERS.Where(x => x.EQUITYHOLDERID == equityHolderId)
                         .Select(x => x.EQUITYHOLDERCODE).FirstOrDefault();
-                if(!string.IsNullOrWhiteSpace(equityholderNumber))
-                    predicate = predicate.And(x => x.EQUITYHOLDERCODE == equityholderNumber);
             }
+            if (string.IsNullOrWhiteSpace(equityholderNumber)) equityholderNumber = equityHolderCode;
+            if (!string.IsNullOrWhiteSpace(equityholderNumber)) predicate = predicate.And(x => x.EQUITYHOLDERCODE == equityholderNumber);
+
+            if (enrollmentPeriodId.HasValue && enrollmentPeriodId.Value > 0) predicate = predicate.And(x => x.ENROLLMENTPERIODID == enrollmentPeriodId.Value);
 
             var entities = context.ESPP_ELIGIBILITIES.AsExpandable().Where(predicate).Select(x => new
             {

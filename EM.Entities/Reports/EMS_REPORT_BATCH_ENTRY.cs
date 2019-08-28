@@ -47,6 +47,23 @@ namespace EM.Entities.Reports
 
         public decimal? LASTMODUSERID { get; set; }
 
+        [StringLength(1)]
+        public string CREATEHTMLFLAG { get; set; }
+
+        [StringLength(100)]
+        public string HTMLFILENAME { get; set; }
+
+        [StringLength(1)]
+        public string CREATEXLSXFLAG { get; set; }
+
+        [StringLength(100)]
+        public string XLSXFILENAME { get; set; }
+        [StringLength(1)]
+        public string CREATETSVFLAG { get; set; }
+
+        [StringLength(100)]
+        public string TSVFILENAME { get; set; }
+
         public virtual EMS_REPORT EMS_REPORT { get; set; }
 
         public virtual EMS_REPORT_BATCH EMS_REPORT_BATCH { get; set; }

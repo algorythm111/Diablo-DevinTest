@@ -516,6 +516,7 @@ namespace EM.Tests.UI.Portal
             ApiClient.UpdatePlan(plan).CheckSuccess();
 
             var grant = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, TestData.VestingTemplateId.Cliff, DateTime.Today.AddMonths(-1));
+            grant.GrantPrice = 2;
             grant.AwardNumber = GetNextName();
             grant.OptionExpirationDate = DateTime.Now.AddYears(1);
             grant = TestTemporaryEntities.CreateAndGetAward(grant, true);
@@ -809,7 +810,9 @@ namespace EM.Tests.UI.Portal
             details = details.ElectToExercise();
             if (withApproval)
             {
-                new ApprovalRequiredModal(Driver).Load().Yes();
+                var approvalMessage = new OldPortalPopupMessage(Driver).Load();
+                Assert.That(approvalMessage.Title, Is.EqualTo("Approval Required"));
+                approvalMessage.Yes();
             }
 
             //RetryHelper.Instance
