@@ -513,6 +513,17 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupprofile.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupProfileDetails.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.peergroupprofile.html" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.header.js" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.imagesListController.js" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.messageNew.js" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.modal.messageNew.html" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.Images.html" />
+    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.messages.html" />
+    <Content Include="Content\assets\tda\core_icon.png" />
+    <Content Include="Content\assets\tda\favicon.ico" />
+    <Content Include="Content\assets\tda\icon-search-on.svg" />
+    <Content Include="Content\assets\tda\logo-black.svg" />
+    <Content Include="Content\assets\tda\logo.svg" />
     <Content Include="Scripts\Angular\modules\uicomponents\inputNumberPrecisionValidation.js" />
     <Content Include="Content\primary.css">
       <DependentUpon>primary.scss</DependentUpon>
