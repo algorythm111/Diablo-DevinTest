@@ -216,6 +216,7 @@ namespace EM.Tests.Core.Factory
                 ReportParametersOnCsv = "None",
                 DeuPrecision = 0,
                 RevertSSOonTermination = false,
+                HideInteractive = "Y",
 
                 FtpProfile = new BusinessLogic.Common.FtpProfile()
                 {
