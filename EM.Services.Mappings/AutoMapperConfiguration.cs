@@ -423,8 +423,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToTerminationTypeEnumDTOProfile());
 
                 // reports
-                config.AddProfile(new ToBatchReportJobDTOProfile());
+                
                 config.AddProfile(new ToReportDTOProfile());
+                config.AddProfile(new ToReportDetailsDTOProfile());
                 config.AddProfile(new ToReportFilterDTOProfile());
                 config.AddProfile(new ToReportFilterGraphDTOProfile());
                 config.AddProfile(new ToReportFilterItemDTOProfile());
@@ -438,6 +439,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToReportSubcategoryDTOProfile());
                 config.AddProfile(new ToBatchReportQueueEntryDTOProfile());
                 config.AddProfile(new ToBatchReportDTOProfile());
+                config.AddProfile(new ToBatchReportJobDTOProfile());
                 config.AddProfile(new ToBatchReportScheduleDTOProfile());
                 config.AddProfile(new ToBatchReportEntryDTOProfile());
                 config.AddProfile(new ToSubmitBatchOptionsDTOProfile());
@@ -449,6 +451,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToScheduleBatchOptionsDTOProfile());
                 config.AddProfile(new ToSimpleReportDTOProfile());
                 config.AddProfile(new ToInteractiveDataDTOProfile());
+                config.AddProfile(new ToInteractiveReportDTOProfile());
+                config.AddProfile(new ToInteractiveReportResultDTOProfile());
                 config.AddProfile(new ToReportColumnInformationDTOProfile());
                 config.AddProfile(new ToReportResultDTOProfile());
                 config.AddProfile(new ToFormReportDataDTOProfile());
@@ -456,7 +460,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToFormReportGraphDTOProfile());
                 config.AddProfile(new ToFormReportFilterDTOProfile());
                 config.AddProfile(new ToReportParameterDTOProfile());
-                
+                config.AddProfile(new ToReportPoolingResultDTOProfile());
+
 
                 //cap table analytics
                 config.AddProfile(new ToCapTableInfoDTOProfile());
