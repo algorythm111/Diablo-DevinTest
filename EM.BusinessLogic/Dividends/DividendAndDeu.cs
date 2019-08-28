@@ -27,5 +27,6 @@ namespace EM.BusinessLogic.Dividends
         public decimal? SharesPaid { get; set; }
         public bool IsProcessed { get; set; }
         public decimal? DividendRate { get; set; }  //dividend only
+        public DividendOrDividendEquivalent DividendOrDividendEquivalent { get; set; }
     }
 }

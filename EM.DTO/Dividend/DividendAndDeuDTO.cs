@@ -8,6 +8,7 @@ namespace EM.DTO.Dividend
 {
     public class DividendAndDeuDTO
     {
+        public int Id { get; set; }
         public string Identifier { get; set; }
         public int StockOptionPlanId { get; set; }
         public string PlanName { get; set; }
@@ -24,5 +25,6 @@ namespace EM.DTO.Dividend
         public decimal? SharesPaid { get; set; }
         public bool IsProcessed { get; set; }
         public decimal? DividendRate { get; set; }  //dividend only
+        public string DividendOrDividendEquivalent { get; set; } //enum
     }
 }
