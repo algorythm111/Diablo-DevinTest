@@ -1724,6 +1724,7 @@ namespace EM.Entities.Repositories
                     CashPaymentRate = x.CASHPERSHARE,
                     SharePaymentRate = x.DIVIDENDRATE,
                     AppliesTo = x.AWARDORSECURITY,
+                    DividendOrDividendEquivalent = DividendOrDividendEquivalent.Dividend,
                     SecurityTypeId = x.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID,
                     payout = (Decimal?) x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALDIVIDENDVALUE),
                     unvestedShares = (Decimal?) x.EMS_DIVIDEND_TRANSACT.Sum(y => y.SHARESHELD),
@@ -1736,6 +1737,7 @@ namespace EM.Entities.Repositories
             {
                 var dividend = new DividendAndDeu();
                 dividend.Id = entity.DividendId.ToInt();
+                dividend.DividendOrDividendEquivalent = entity.DividendOrDividendEquivalent;
                 dividend.Identifier = entity.Identifier;
                 dividend.StockOptionPlanId = entity.StockOptionPlanId.ToInt();
                 if (entity.StockOptionPlanId.HasValue)
@@ -1936,6 +1938,7 @@ namespace EM.Entities.Repositories
             {
                 var dividend = new DividendAndDeu();
                 dividend.Id = entity.DividendId.ToInt();
+                dividend.DividendOrDividendEquivalent = entity.DividendOrDividendEquivalent;
                 dividend.StockOptionPlanId = entity.StockOptionPlanId.ToInt();
                 dividend.PlanName = entity.PlanName;
                 if (!string.IsNullOrEmpty(entity.RestrictedStockTypeCode))
