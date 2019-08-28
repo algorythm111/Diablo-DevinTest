@@ -36,6 +36,11 @@ namespace EM.BusinessLogic.Reports
         public string PageBreakBeforeValue { get; set; }
 
         public string UseFractionalSharePrecision { get; set; }
+        public bool IsComputedColumn { get; set; }
 
+        //Below 3 properties Added by Shravan 27-Dec-18 for report builder
+        public string CreateSubTotalOnChange { get; set; }
+        public int DecimalPrecision { get; set; }
+        public bool IsSelected { get; set; }
     }
 }

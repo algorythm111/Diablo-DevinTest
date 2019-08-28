@@ -51,7 +51,7 @@
 
         // tour triggering
         var storagePrefix = "dashboard-" + $location.absUrl();
-        if ($sessionStorage[storagePrefix] == null) {
+        if ($sessionStorage[storagePrefix] === null) {
             $sessionStorage[storagePrefix] = {};
         }
         me.storage = $sessionStorage[storagePrefix];
