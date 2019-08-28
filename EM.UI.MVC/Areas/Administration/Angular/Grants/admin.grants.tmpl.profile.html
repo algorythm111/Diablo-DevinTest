@@ -673,7 +673,7 @@
                                                     <option value="Forfeit">Forfeit</option>
                                                     <option value="Accelerate">Accelerate</option>
                                                     <option value="Continue Vest">Continue Vest</option>
-                                                    <option ng-show="{{ctrl.grantService.grant.awardType == 'PSU' || ctrl.grantService.grant.awardType == 'PSUM' || ctrl.grantService.grant.awardType == 'PSUB'}}" value="Prorate with Continue Vest">Prorate with Continue Vest</option>
+                                                    <option ng-if="ctrl.grantService.grant.awardType == 'PSU' || ctrl.grantService.grant.awardType == 'PSUM' || ctrl.grantService.grant.awardType == 'PSUB'" value="Prorate with Continue Vest">Prorate with Continue Vest</option>
                                                 </select>
                                             </div>
                                         </div>
