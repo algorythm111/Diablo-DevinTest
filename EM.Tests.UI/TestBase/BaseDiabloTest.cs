@@ -47,6 +47,7 @@ using EM.Tests.Core.Configuration;
 using EM.Tests.Core.Db;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.WebApi;
+using EM.Tests.UI.Model.Diablo.Settings.DashboardEditor;
 
 namespace EM.Tests.UI.TestBase
 {
@@ -220,6 +221,9 @@ namespace EM.Tests.UI.TestBase
 
         public ImporterTemplatesPage ImporterTemplatesPage { get; private set; }
 
+        public DashboardEditorMessagesEditor DashboardEditorMessagesEditor { get; private set; }
+        public DashboardEditorImagesEditor DashboardEditorImagesEditor { get; private set; }
+
         // ESPP Status
         public EsppIntegrations EsppIntegrations { get; private set; }
 
@@ -302,6 +306,8 @@ namespace EM.Tests.UI.TestBase
             {
                 if (rolesCount == 1 && companyCount == 1)
                     loginType = SecuredPage.LoginType.SingleRoleSingleCompany;
+                else if (rolesCount > 1 && companyCount == 0)
+                    loginType = SecuredPage.LoginType.MultiRoleNoCompany;
                 else if (rolesCount > 1 && companyCount == 1)
                     loginType = SecuredPage.LoginType.MultiRoleSingleCompany;
                 else
@@ -319,7 +325,8 @@ namespace EM.Tests.UI.TestBase
             LoginType = GetLoginType(roles.Count, companyNames.Count, currentUserApiClient.Version);
 
             Assume.That(roles.Select(r => r.Id), Does.Contain((int)Role), "Missing role");
-            Assume.That(companyNames.Select(r => r.Value), Does.Contain(CompanyName), "Missing company");
+            if (!string.IsNullOrEmpty(CompanyName))
+                Assume.That(companyNames.Select(r => r.Value), Does.Contain(CompanyName), "Missing company");
 
             if (!string.IsNullOrEmpty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema))
             {
@@ -482,6 +489,9 @@ namespace EM.Tests.UI.TestBase
                 NewPerformanceCycleActions = new NewPerformanceCycleActions(Driver);
 
                 ImporterTemplatesPage = new ImporterTemplatesPage(Driver, SecuredPage);
+
+                DashboardEditorMessagesEditor = new DashboardEditorMessagesEditor(Driver, SecuredPage);
+                DashboardEditorImagesEditor = new DashboardEditorImagesEditor(Driver, SecuredPage);
 
                 // ESPP
                 EsppIntegrations = new EsppIntegrations(Driver, SecuredPage);

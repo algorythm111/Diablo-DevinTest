@@ -111,5 +111,6 @@
         internal static readonly string ConvertToStock = "CONVERT TO STOCK";
         internal static readonly string ReverseConversion = "REVERSE CONVERSION";
         internal static readonly string ProcessCancellations = "PROCESS CANCELLATIONS";
+        internal static readonly string NewMessage = "NEW MESSAGE";
     }
 }

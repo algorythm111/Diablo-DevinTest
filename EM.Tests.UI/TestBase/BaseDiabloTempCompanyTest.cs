@@ -50,6 +50,7 @@ namespace EM.Tests.UI.TestBase
 
             var companyExtendedEntry = Db.Database.EMS_COMPANY_EXTENDED.First(x => x.COMPANYID == CompanyId);
             companyExtendedEntry.PPTPORTALCHOICE = 2; // Use the new participant portal
+            companyExtendedEntry.HIDEINTERACTIVE = "Y";
 
             Db.Database.SaveChanges();
         }

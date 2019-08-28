@@ -253,6 +253,7 @@ namespace EM.Tests.UI.SelfTest
                 LoginRole.AccountingSetup,
                 LoginRole.BatchReportingOnly,
                 LoginRole.CustomerServiceRep,
+                LoginRole.DashboardEditor,
                 LoginRole.DeveloperOperations,
                 LoginRole.EmTestDrive,
                 LoginRole.ESPPAccountingAnonymous,
