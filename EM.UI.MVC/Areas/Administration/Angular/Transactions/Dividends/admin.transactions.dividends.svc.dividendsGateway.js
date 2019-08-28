@@ -6,13 +6,11 @@
     function serviceFn($resource, gatewaySvc, $q) {
         var me = this;
 
-        me.getDividendsListResource = function () {
-            var dividendsResource = gatewaySvc.createResource("/em/api/dividends");
-            return dividendsResource.query().$promise;
-        }
-
-        me.getDividendEquivalentsListResource = function () {
-            var resource = gatewaySvc.createResource("/em/api/dividends/dividendequivalents");
+        me.getDividendAndDeuListResource = function (pageSize, pageNum, asOfDate, filters, sort, loadAll) {
+            var resource = gatewaySvc.createResourceWithParams("/em/api/dividends/dividendsanddeus",
+                {
+                    pageSize: pageSize, pageNum: pageNum, asOfDate: asOfDate, filters: filters, sort: sort, loadAll: loadAll
+                });
             return resource.query().$promise;
         }
 

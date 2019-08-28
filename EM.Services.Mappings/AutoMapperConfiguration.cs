@@ -186,6 +186,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDividendDTOProfile());
                 config.AddProfile(new ToDividendTransactionDTOProfile());
                 config.AddProfile(new ToDEUDTOProfile());
+                config.AddProfile(new ToDividendAndDeuDTOProfile());
                 config.AddProfile(new ToDEVestingScheduleDetailsDTOProfile());
                 config.AddProfile(new ToDEVestingSegmentDTOProfile());
                 config.AddProfile(new ToCancellationSegmentDTOProfile());

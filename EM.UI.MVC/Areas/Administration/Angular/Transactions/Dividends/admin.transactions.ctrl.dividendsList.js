@@ -1,15 +1,18 @@
 ﻿(function() {
     angular.module("admin.transactions").controller("adminTransactionsDividendsListController", ctrlFn);
 
-    ctrlFn.$inject = ["dividendsService", "uiAlertsService", "$state", "$q", "$confirm", "$stateParams", "$localStorage"];
+    ctrlFn.$inject = ["dividendsService", "uiAlertsService", "$state", "$q", "$confirm", "$stateParams", "$localStorage", "$scope", "$timeout", "uiGridConstants", "divConstants"];
 
-    function ctrlFn(dividendsService, uiAlertsService, $state, $q, $confirm, $stateParams, $localStorage) {
+    function ctrlFn(dividendsService, uiAlertsService, $state, $q, $confirm, $stateParams, $localStorage, $scope, $timeout, uiGridConstants, divConstants) {
 
         uiAlertsService.clearAlerts();
 
         var vm = this;
         vm.dividendsSvc = dividendsService;
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
+        vm.callingDataPagerDirFn = null;
+        vm.constants = divConstants;
+
         uiAlertsService.clearAlerts();
         vm.spinnerStatus = {
             active: false
@@ -30,7 +33,7 @@
                     vm.spinnerStatus.active = true;
                     var alert = {
                         type: "info",
-                        message: "Deleting selected dividends or Divdend Equivalents."
+                        message: "Deleting selected dividends or Dividend Equivalents."
                     }
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNewAlert(alert);
@@ -38,10 +41,10 @@
                     vm.selectedRows.forEach(function(row) {
                         var promise;
                         var alert;
-                        if (row.dividendOrDividendEquivalent == "Dividend") {
+                        if (row.dividendOrDividendEquivalent === vm.constants.type.dividend) {
                             promise = dividendsService.deleteDividend(row.id);
                             promises.push(promise);
-                        } else if (row.dividendOrDividendEquivalent === "DividendEquivalent") {
+                        } else if (row.dividendOrDividendEquivalent === vm.constants.type.dividendEquivalent) {
                             promise = dividendsService.deleteDividendEquivalent(row.id);
                             promises.push(promise);
                         }
@@ -56,7 +59,8 @@
                             }
                             vm.reloadData();
                             uiAlertsService.addNewAlert(alert);
-                        }, function(response) {
+                        }, function (response) {
+                            vm.callingDataPagerDirFn();
                             vm.spinnerStatus.active = false;
                             uiAlertsService.clearAlerts();
                             uiAlertsService.createErrorAlert(response);
@@ -66,7 +70,7 @@
 
         vm.viewDetail = function (rowEntity) {
             var params = { id: rowEntity.id };
-            if (rowEntity.dividendOrDividendEquivalent === "Dividend") {
+            if (rowEntity.dividendOrDividendEquivalent === vm.constants.type.dividend) {
                 params.divOrDe = "DIV";
                 params.grantOrSecurity = rowEntity.appliesTo;
 
@@ -98,13 +102,17 @@
             vm.reloadAfterDelete = directiveFn;
         }
 
+        vm.setCallingDataPagerFn = function (directiveFn) {
+            vm.callingDataPagerDirFn = directiveFn;
+        } 
+
         vm.columnDefs = [
             { displayName: "DIV/DE IDENTIFIER", field: "identifier", visible: true },
             { displayName: "PLAN", field: "planName", visible: true },
-            { displayName: "RECORD DATE", field: "recordDate", visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { displayName: "RECORD DATE", field: "recordDate", visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: {direction: uiGridConstants.DESC} },
             { displayName: "PAYMENT DATE", field: "paymentDate", visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { displayName: "SECURITY/GRANT TYPE", field: "awardOrSecurityType", visible: true },
-            { displayName: "CASH OR STOCK", field: "paymentMethod", visible: true },
+            { displayName: "SECURITY/GRANT TYPE", field: "awardOrSecurityType", visible: true, filter: { type: 'select' } },
+            { displayName: "CASH OR STOCK", field: "paymentMethod", visible: true, filter: { type: 'select' } },
             { displayName: "PAYMENT RATE", field: "dividendRate", visible: true },
             { displayName: "CASH PER SHARE", field: "paymentAmountPerUnit", visible: true, cellClass: 'grid-align-number-right', type: "number", cellFilter: 'number : 4' },
             { displayName: "UNDERLYING SHARES HELD", field: "unvestedShares", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatNumber() },
@@ -115,36 +123,117 @@
         function formatNumber() {
             return 'formatNumberLocale:' + vm.precision;
         }
-        vm.getDataSourcePromise = function() {
-            var listPromise = $q.defer();
-            var dividendsPromise = dividendsService.getDividendsListPromise();
-            var divEquivsPromise = dividendsService.getDividendEquivalentsListPromise();
-            $q.all([dividendsPromise, divEquivsPromise])
-                .then(function(results) {
-                    var combinedResults = {
-                        data: [],
-                        totalResults: 0
-                    };
-                    combinedResults.data = combinedResults.data.concat(results[0].data);
-                    combinedResults.totalResults += results[0].totalResults;
-                    combinedResults.data = combinedResults.data.concat(results[1].data);
-                    combinedResults.totalResults += results[1].totalResults;
-                    combinedResults.data.forEach(function (combinedResult) {
-                        if (angular.isDefined(combinedResult.totalPayment)) {
-                            combinedResult.totalPayment = parseFloat(combinedResult.totalPayment.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
-                        }
 
-                        combinedResult.isCheckboxRemoved = combinedResult.isProcessed;
-                    });
+        vm.dataPager = getDataPager();
 
-                    listPromise.resolve(combinedResults);
-
-                    if ($stateParams.successfulCreate) { // from preview page
-                        uiAlertsService.createSavedAlert();
+        function getDataPager() {
+            return function(pageSize, pageNum, asOfDate, filters, sort, loadAll) {
+                var listPromise = $q.defer();
+                if (angular.isUndefined(asOfDate)) {
+                    if (angular.isUndefined(me.dataAsOfDate)) {
+                        asOfDate = new Date();
+                    } else {
+                        asOfDate = me.dataAsOfDate;
                     }
-                });
-            return listPromise.promise;
+                }
+                if (angular.isUndefined(filters)) {
+                    filters = {}
+                }
+                if (angular.isUndefined(sort)) {
+                    sort = {
+                        sortColumn: "RecordDate",
+                        sortDescending: true
+                    }
+                }
+                if (vm.cashAccruedSchema === false) {
+                    var newFilters = [];
+                    if (filters != null && filters.paymentMethod) {
+                        filters.paymentMethod.forEach(function(method) {
+                            if (method === vm.constants.paymentMethod.cash) {
+                                newFilters.push(
+                                    vm.contants.paymentMethod.cashPayout); // if schema disabled, pass in new payment method "Cash Payout" to find the proper enum
+                            } else {
+                                newFilters.push(method);
+                            }
+                        });
+                        filters.paymentMethod = newFilters;
+                    }
+                }
+                
+                var dividendAndDeuPromise = dividendsService.getDividendAndDeuListPromise(pageSize, pageNum, asOfDate, filters, sort, loadAll);
+                dividendAndDeuPromise.then(function(results) {
+                        
+                        results.data.forEach(function(result) {
+                            if (angular.isDefined(result.totalPayment)) {
+                                result.totalPayment =
+                                    result.totalPayment.toFixed(2);
+                            }
+
+                            if (vm.cashAccruedSchema === false && result.paymentMethod === vm.constants.paymentMethod.cashPayout) {
+                                result.paymentMethod = vm.constants.paymentMethod.cash;  // if schema disabled, use old payment method "Cash"
+                            }
+
+                            result.isCheckboxRemoved = result.isProcessed;
+                        });
+                        vm.deuAndDivsLoaded += 1;
+                        listPromise.resolve(results);
+
+                        if ($stateParams.successfulCreate) {
+                            uiAlertsService.createSavedAlert();
+                        }
+                    });
+                return listPromise.promise;
+            }
         }
-        vm.datasourcepromise = vm.getDataSourcePromise();
+        
+        var defer = $q.defer();
+        var schemaPropertyValueByNamePromise = dividendsService.getSchemaPropertyValueByName(vm.constants.enableCashAccruedFeatureName, vm.constants.enableCashAccruedFeatureValue);
+        schemaPropertyValueByNamePromise.then(function (result) {
+            vm.cashAccruedSchema = result.value === 'ON';
+            var filterOptionsObj = [];
+
+            if (vm.cashAccruedSchema) {
+                filterOptionsObj.push({
+                    id: "paymentMethod", value: [vm.constants.paymentMethod.cashPayout,
+                        vm.constants.paymentMethod.cashAccrued,
+                        vm.paymentMethod.stock]
+                });
+            } else {
+                filterOptionsObj.push({
+                    id: "paymentMethod", value: [vm.constants.paymentMethod.cash,
+                        vm.constants.paymentMethod.cashAccrued,
+                        vm.paymentMethod.stock] });
+            }
+
+            filterOptionsObj.push({
+                id: "awardOrSecurityType",
+                value: [
+                    vm.constants.awardOrSecurityType.iso,
+                    vm.constants.awardOrSecurityType.nqso,
+                    vm.constants.awardOrSecurityType.pnq,
+                    vm.constants.awardOrSecurityType.csar,
+                    vm.constants.awardOrSecurityType.ssar,
+                    vm.constants.awardOrSecurityType.rsa,
+                    vm.constants.awardOrSecurityType.rsu,
+                    vm.constants.awardOrSecurityType.rsp,
+                    vm.constants.awardOrSecurityType.crsu,
+                    vm.constants.awardOrSecurityType.pss,
+                    vm.constants.awardOrSecurityType.psu,
+                    vm.constants.awardOrSecurityType.cpsu
+                ]
+            });
+            defer.resolve(filterOptionsObj);
+        });
+        vm.serverFilters = defer.promise;
+        
+
+        $scope.$on("filtersChanged",
+            function () {
+                vm.isLoaded = false;
+                vm.dataPager = getDataPager();
+                $timeout(function () {
+                    vm.isLoaded = true;
+                });
+            });
     }
 })();

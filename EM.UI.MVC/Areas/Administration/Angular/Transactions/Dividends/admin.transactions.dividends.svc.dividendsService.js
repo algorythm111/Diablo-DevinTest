@@ -6,13 +6,9 @@
     function serviceFn(dividendsGateway) {
         var me = this;
         me.dividendsGateway = dividendsGateway;
-        me.getDividendsListPromise = function() {
-            var promise = me.dividendsGateway.getDividendsListResource();
-            return promise;
-        }
-
-        me.getDividendEquivalentsListPromise = function () {
-            var promise = me.dividendsGateway.getDividendEquivalentsListResource();
+        
+        me.getDividendAndDeuListPromise = function (pageSize, pageNum, asOfDate, filters, sort, loadAll) {
+            var promise = me.dividendsGateway.getDividendAndDeuListResource(pageSize, pageNum, asOfDate, filters, sort, loadAll);
             return promise;
         }
 
@@ -108,6 +104,5 @@
             var promise = me.dividendsGateway.getSchemaPropertyValueByName(name, defaultValue);
             return promise;
         }
-
     }
 })();

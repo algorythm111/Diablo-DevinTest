@@ -15,6 +15,20 @@
                 cashPayout: 'Cash Payout',
                 cash: 'Cash'
             },
+            awardOrSecurityType: {
+                iso: 'ISO',
+                nqso: 'NQSO',
+                pnq: 'PNQ',
+                csar: 'CSAR',
+                ssar: 'SSAR',
+                rsa: 'RSA',
+                rsu: 'RSU',
+                rsp: 'RSP',
+                crsu: 'CRSU',
+                pss: 'PSS',
+                psu: 'PSU',
+                cpsu: 'CPSU'
+            },
             frequencies: [
                 { id: "1", value: "Annually", sortOrder: 1 },
                 { id: "12", value: "Monthly", sortOrder: 2 },
