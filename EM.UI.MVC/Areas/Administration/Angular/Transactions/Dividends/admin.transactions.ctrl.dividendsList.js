@@ -33,7 +33,7 @@
                     vm.spinnerStatus.active = true;
                     var alert = {
                         type: "info",
-                        message: "Deleting selected dividends or Divdend Equivalents."
+                        message: "Deleting selected dividends or Dividend Equivalents."
                     }
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNewAlert(alert);
@@ -41,10 +41,10 @@
                     vm.selectedRows.forEach(function(row) {
                         var promise;
                         var alert;
-                        if (row.dividendOrDividendEquivalent == "Dividend") {
+                        if (row.dividendOrDividendEquivalent === vm.constants.type.dividend) {
                             promise = dividendsService.deleteDividend(row.id);
                             promises.push(promise);
-                        } else if (row.dividendOrDividendEquivalent === "DividendEquivalent") {
+                        } else if (row.dividendOrDividendEquivalent === vm.constants.type.dividendEquivalent) {
                             promise = dividendsService.deleteDividendEquivalent(row.id);
                             promises.push(promise);
                         }
@@ -70,7 +70,7 @@
 
         vm.viewDetail = function (rowEntity) {
             var params = { id: rowEntity.id };
-            if (rowEntity.dividendOrDividendEquivalent === "Dividend") {
+            if (rowEntity.dividendOrDividendEquivalent === vm.constants.type.dividend) {
                 params.divOrDe = "DIV";
                 params.grantOrSecurity = rowEntity.appliesTo;
 
@@ -149,9 +149,9 @@
                     var newFilters = [];
                     if (filters != null && filters.paymentMethod) {
                         filters.paymentMethod.forEach(function(method) {
-                            if (method === "Cash") {
+                            if (method === vm.constants.paymentMethod.cash) {
                                 newFilters.push(
-                                    "Cash Payout"); // if schema disabled, pass in new payment method "Cash Payout" to find the proper enum
+                                    vm.contants.paymentMethod.cashPayout); // if schema disabled, pass in new payment method "Cash Payout" to find the proper enum
                             } else {
                                 newFilters.push(method);
                             }
@@ -169,8 +169,8 @@
                                     result.totalPayment.toFixed(2);
                             }
 
-                            if (vm.cashAccruedSchema === false && result.paymentMethod === "Cash Payout") {
-                                result.paymentMethod = "Cash";  // if schema disabled, use old payment method "Cash"
+                            if (vm.cashAccruedSchema === false && result.paymentMethod === vm.constants.paymentMethod.cashPayout) {
+                                result.paymentMethod = vm.constants.paymentMethod.cash;  // if schema disabled, use old payment method "Cash"
                             }
 
                             result.isCheckboxRemoved = result.isProcessed;
@@ -193,15 +193,33 @@
             var filterOptionsObj = [];
 
             if (vm.cashAccruedSchema) {
-                filterOptionsObj.push({ id: "paymentMethod", value: ["Cash Payout", "Cash Accrued", "Stock"] });
+                filterOptionsObj.push({
+                    id: "paymentMethod", value: [vm.constants.paymentMethod.cashPayout,
+                        vm.constants.paymentMethod.cashAccrued,
+                        vm.paymentMethod.stock]
+                });
             } else {
-                filterOptionsObj.push({ id: "paymentMethod", value: ["Cash", "Cash Accrued", "Stock"] });
+                filterOptionsObj.push({
+                    id: "paymentMethod", value: [vm.constants.paymentMethod.cash,
+                        vm.constants.paymentMethod.cashAccrued,
+                        vm.paymentMethod.stock] });
             }
 
             filterOptionsObj.push({
                 id: "awardOrSecurityType",
                 value: [
-                    "ISO", "NQSO", "PNQ", "CSAR", "SSAR", "RSA", "RSU", "RSP", "CRSU", "PSS", "PSU", "CPSU"
+                    vm.constants.awardOrSecurityType.iso,
+                    vm.constants.awardOrSecurityType.nqso,
+                    vm.constants.awardOrSecurityType.pnq,
+                    vm.constants.awardOrSecurityType.csar,
+                    vm.constants.awardOrSecurityType.ssar,
+                    vm.constants.awardOrSecurityType.rsa,
+                    vm.constants.awardOrSecurityType.rsu,
+                    vm.constants.awardOrSecurityType.rsp,
+                    vm.constants.awardOrSecurityType.crsu,
+                    vm.constants.awardOrSecurityType.pss,
+                    vm.constants.awardOrSecurityType.psu,
+                    vm.constants.awardOrSecurityType.cpsu
                 ]
             });
             defer.resolve(filterOptionsObj);

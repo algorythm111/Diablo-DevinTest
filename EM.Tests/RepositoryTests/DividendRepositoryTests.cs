@@ -15,38 +15,7 @@ namespace EM.Tests.RepositoryTests
     public class DividendRepositoryTests : BaseTest
     {
         private readonly int CompanyId = 106371;
-        [Fact]
-        public void GetDividendsListTest()
-        {
-            int pageSize = 100;
-            int deuAndDivsLoaded = 1;
-            var filters = new Dictionary<string, List<string>>();
-            DateTime asOfDate = DateTime.Now;
-            string sortColumn = "Id";
-            bool sortDescending = false;
-            bool loadAll = false;
-
-            var dividends = DividendRepository.GetDividendsList(CompanyId, pageSize, deuAndDivsLoaded,
-                filters, asOfDate, sortColumn, sortDescending, loadAll);
-            Assert.True(dividends.Count > 0);
-            Assert.True(dividends.Any(x => x.StockOptionPlanId != 0));
-        }
-
-        [Fact]
-        public void GetDividendEquivalentsTest()
-        {
-            int pageSize = 100;
-            int deuAndDivsLoaded = 1;
-            var filters = new Dictionary<string, List<string>>();
-            DateTime asOfDate = DateTime.Now;
-            string sortColumn = "Id";
-            bool sortDescending = false;
-            bool loadAll = false;
-
-            var dividends = DividendRepository.GetDividendEquivalentsList(CompanyId, pageSize, deuAndDivsLoaded,
-                filters, asOfDate, sortColumn, sortDescending, loadAll);
-            Assert.True(dividends.Count > 1);
-        }
+        
         [Fact]
         public void GetDividendDetailsTest()
         {

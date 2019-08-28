@@ -31,19 +31,6 @@ namespace EM.Entities.Repositories
             _awardRepository = awardRepository;
         }
 
-        public List<DividendAndDeu> GetDividendsList(int companyId, int pageSize, int deuAndDivsLoaded,
-            Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn, bool sortDescending, bool loadAll)
-        {
-            var dividends = QueryDividends(companyId, filters);
-            return dividends;
-        }
-
-        public List<DividendAndDeu> GetDividendEquivalentsList(int companyId, int pageSize, int deuAndDivsLoaded,
-            Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn, bool sortDescending, bool loadAll)
-        {
-            return QueryDividendEquivalents(companyId, filters);
-        }
-
         public List<DividendAndDeu> GetDividendAndDeus(int companyId, int pageSize, int pageNum, Dictionary<string, List<string>> filters,
             DateTime asOfDate, string sortColumn = "RecordDate", bool sortDescending = false, bool loadAll = false)
         {
