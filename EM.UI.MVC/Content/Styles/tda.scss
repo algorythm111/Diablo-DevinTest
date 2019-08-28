@@ -1,5 +1,7 @@
 /* High way to hell */
 
+@import "Mixins/_inverse-button.scss";
+
 //region Variables
 
 $tda-base-font-size: 14px !default;
@@ -18,6 +20,7 @@ $tda-gray-91: #E6E7E9 !default;
 $tda-gray-97: #F7F7F7 !default;
 $tda-gray-f012: #F0F1F2 !default;
 $tda-gray-100: #D8D8D8 !default;
+$tda-cool-gray-6: #999999 !default;
 $tda-white: #FFFFFF !default;
 $tda-blue-36-400: #0055B7 !default;
 $tda-blue-55-100: #A9CDF7 !default;
@@ -26,6 +29,7 @@ $tda-blue-96: #EBF5FF !default;
 $tda-green-20: #076600 !default;
 $tda-green-24: #087900 !default;
 $tda-green-28: #0A8F00 !default;
+$tda-green-90: #DDF0DB !default;
 $tda-green-95: #ECF7EB !default;
 $tda-orange-47-400: #ED8901 !default;
 $tda-red-41: #C11312 !default;
@@ -40,6 +44,16 @@ $tda-btn-primary-color: $tda-white;
 $tda-btn-primary-bg: $tda-primary;
 $tda-btn-primary-bg-hover: $tda-green-28;
 $tda-btn-primary-bg-active: $tda-green-20;
+
+$tda-btn-secondary-color: $tda-text-secondary;
+$tda-btn-secondary-border: $tda-gray-40;
+$tda-btn-secondary-border-hover: $tda-primary;
+$tda-btn-secondary-bg: $tda-white;
+$tda-btn-secondary-bg-hover: $tda-green-95;
+$tda-btn-secondary-bg-active: $tda-green-90;
+
+$tda-btn-disabled-color: $tda-white;
+$tda-btn-disabled-bg: $tda-gray-100;
 
 $tda-link-color: $tda-blue-36-400;
 $tda-link-color-hover: $tda-primary;
@@ -97,34 +111,86 @@ body.tda {
     transition: 0.2s ease;
   }
 
-  @mixin btn-primary {
-    background-color: $tda-btn-primary-bg !important;
-    border-color: $tda-btn-primary-bg !important;
-    color: $tda-btn-primary-color !important;
+  @mixin btn-type($colors, $borders, $backgrounds) {
+    background-color: map-get($backgrounds, default) !important;
+    border-color: map-get($borders, default) !important;
+    color: map-get($colors, default) !important;
+    box-shadow: none !important;
+    outline: none !important;
     transition: 0.2s ease;
     > * {
-      color: $tda-btn-primary-color !important;
+      color: map-get($colors, default) !important;
     }
     &:hover {
-      background-color: $tda-btn-primary-bg-hover !important;
-      border-color: $tda-btn-primary-bg-hover !important;
+      background-color: map-get($backgrounds, hover) !important;
+      border-color: map-get($borders, hover) !important;
+      color: map-get($colors, hover) !important;
       > * {
-        color: $tda-btn-primary-color !important;
+        color: map-get($colors, hover) !important;
       }
     }
     &:active, &:focus {
-      background-color: $tda-btn-primary-bg-active !important;
-      border-color: $tda-btn-primary-bg-active !important;
+      background-color: map-get($backgrounds, active) !important;
+      border-color: map-get($borders, active) !important;
+      color: map-get($colors, active) !important;
       > * {
-        color: $tda-btn-primary-color !important;
+        color: map-get($colors, active) !important;
       }
     }
+
+    &.form-control[disabled] {
+      color: $tda-btn-disabled-color !important;
+      background-color: $tda-btn-disabled-bg !important;
+      border-color: $tda-btn-disabled-bg !important;
+      &:hover, &:focus, &:active {
+        background-color: $tda-btn-disabled-bg !important;
+        border-color: $tda-btn-disabled-bg !important;
+      }
+    }
+  }
+
+  @mixin btn-primary {
+
+    $colors: (default: $tda-btn-primary-color,
+            hover: $tda-btn-primary-color,
+            active: $tda-btn-primary-color);
+
+    $borders: (default: $tda-btn-primary-color,
+            hover: $tda-btn-primary-color,
+            active: $tda-btn-primary-color);
+
+    $backgrounds: (default: $tda-btn-primary-bg,
+            hover: $tda-btn-primary-bg-hover,
+            active: $tda-btn-primary-bg-active);
+
+    @include btn-type($colors, $borders, $backgrounds);
+  }
+
+  @mixin btn-secondary {
+
+    $colors: (default: $tda-btn-secondary-color,
+            hover: $tda-btn-secondary-color,
+            active: $tda-btn-secondary-color);
+
+    $borders: (default: $tda-btn-secondary-border,
+            hover: $tda-btn-secondary-border-hover,
+            active: $tda-btn-secondary-border-hover);
+
+    $backgrounds: (default: $tda-btn-secondary-bg,
+            hover: $tda-btn-secondary-bg-hover,
+            active: $tda-btn-secondary-bg-active);
+
+    @include btn-type($colors, $borders, $backgrounds);
   }
 
   @mixin input {
     border: 1px solid $tda-gray-100;
     background-color: $tda-gray-97;
     transition: 0.2s ease;
+    border-radius: 0;
+    box-shadow:none !important;
+    outline: none !important;
+    color: $tda-text-secondary;
 
     &:hover, &:focus {
       border: 1px solid $tda-primary;
@@ -136,6 +202,13 @@ body.tda {
 
     &:focus {
       background-color: $tda-gray-97;
+      color: #000;
+    }
+
+    &.form-control[disabled], &.form-control[readonly], &.fieldset[disabled] {
+      background-color: $tda-gray-91 !important;
+      border-color: $tda-gray-91 !important;
+      color: $tda-cool-gray-6 !important;
     }
   }
 
@@ -150,6 +223,14 @@ body.tda {
     &:hover {
       color: $tda-link-color-hover;
     }
+  }
+
+  .btn-primary {
+    @include btn-primary;
+  }
+
+  .btn-default {
+    @include btn-secondary;
   }
 
   i {
@@ -198,6 +279,38 @@ body.tda {
     border-bottom-color: $tda-highlight;
     border-left-color: $tda-highlight;
     border-right-color: $tda-highlight;
+    border-top-color: $tda-primary;
+  }
+
+  .btn-primary-inverse {
+    @include button-inverse($tda-btn-primary-bg, #fff, darken($tda-btn-primary-bg, 5%), lighten($tda-btn-primary-bg, 10%));
+  }
+
+  label {
+    font-family: $tda-base-font-family;
+    color: $tda-text-secondary;
+  }
+
+  .icon-btn {
+    color: $tda-text-secondary;
+  }
+
+  .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
+    background-color: $tda-primary !important;
+    border-color: $tda-primary !important;
+  }
+
+  .btn.disabled, .btn[disabled], fieldset[disabled] .btn {
+    opacity: 1;
+  }
+
+  .card {
+    border-radius: 0;
+    .card-header, .card-heading {
+      color: $tda-text;
+      font-weight: 500;
+      font-family: $tda-base-font-family;
+    }
   }
 
   //endregion
@@ -205,11 +318,8 @@ body.tda {
 
   //region Forms
 
-  .form-control {
-    &:focus {
-      border-color: $tda-primary !important;
-      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(8, 121, 0, 0.3) !important;
-    }
+  .form-control:not(.btn) {
+    @include input;
   }
 
   select.form-control {
@@ -217,20 +327,32 @@ body.tda {
       border-color: rgba(8, 121, 0, 0.3) !important
     }
   }
-  .date-picker thead {
-    background-color:  $tda-primary;
-  }
 
-  .date-picker thead .btn-default {
-    background-color:  $tda-primary;
-  }
+  .date-picker {
+    thead {
+      background-color:  $tda-white;
+    }
+    .btn-default {
+      background-color: $tda-white;
 
-  .date-picker button.btn-default.active {
-    background-color:  $tda-primary;
-  }
+      > .text-muted {
+        color: $tda-cool-gray-6 !important;
+      }
+      > .text-info {
+        color: $tda-text !important;
+      }
 
-  .date-picker i {
-    color: white;
+      &.active {
+        background-color: $tda-primary !important;
+        > * {
+          color: $tda-white !important;
+        }
+      }
+    }
+
+    i {
+      color: $tda-white;
+    }
   }
 
   input[type="radio"]:checked + label {
@@ -252,6 +374,39 @@ body.tda {
   & .dropdown-menu > .active > a:focus,
   & .dropdown-menu > .active > a {
     background-color:  $tda-primary !important;
+  }
+
+
+  .multiselect {
+    & .btn.dropdown-toggle {
+      @include input;
+      background-color: $tda-gray-97 !important;
+      &:hover {
+        background-color: $tda-highlight !important;
+      }
+      &:focus {
+        background-color: $tda-gray-97 !important;
+      }
+    }
+
+    & .btn-group:not(.open):not(.multiselect-not-empty):not(:hover) .btn.dropdown-toggle {
+      border-color: $tda-gray-100 !important;
+    }
+
+    & .btn-group.multiselect-not-empty .btn.dropdown-toggle {
+      border-color: $tda-primary;
+    }
+
+    .multi-select-popup {
+      background-color: $tda-highlight;
+    }
+    .btn-link {
+      color: $tda-text !important;
+      text-decoration: none !important;
+      &:hover {
+        color: $tda-link-color-hover !important;
+      }
+    }
   }
 
   //endregion
@@ -396,7 +551,7 @@ body.tda {
           }
 
           &:hover {
-            background-color: $tda-green-28;
+            background-color: $tda-btn-primary-bg-hover;
           }
         }
       }
@@ -488,8 +643,13 @@ body.tda {
       top: 67px;
     }
 
-    .static-second-row-tall {
+    .static-second-row-tall, .static-second-row {
       top: 125px;
+    }
+
+    .static-third-row {
+      top: 165px;
+      background-color: transparent;
     }
   }
 
@@ -523,8 +683,8 @@ body.tda {
           color: $tda-primary !important;
         }
         &.tab-title-active {
-          border-color: $tda-green-20 !important;
-          color: $tda-green-20 !important;
+          border-color: $tda-btn-primary-bg-active !important;
+          color: $tda-btn-primary-bg-active !important;
           position: relative;
         }
       }
@@ -568,34 +728,33 @@ body.tda {
     background-color: $tda-primary;
   }
 
-
   select.ui-grid-filter-select, input[type="text"].ui-grid-filter-input {
     @include input;
-    &.ng-not-empty {
-      border-color: $tda-highlight;
-    }
   }
 
-  .ui-grid-filter-container .multiselect {
-    & .multiselect-not-empty .btn.dropdown-toggle {
-      @include input;
-    }
-  }
-
-  .ui-grid-filter-container .multiselect {
-    & .btn.dropdown-toggle {
-      @include input;
-    }
-    .multi-select-popup {
-      background-color: $tda-highlight;
-    }
-  }
   .ui-grid-all-selected {
     background-color: $tda-primary;
+  }
 
+  .ui-grid-row .ui-grid-cell.ui-grid-row-header-cell,
+  & .ui-grid-cell,
+  & .ui-grid-header-cell {
+    border-bottom-color: $tda-highlight !important;
   }
 
   //endregion
 
+
+  //region Accordion
+
+  .panel-group {
+    .accordion-toggle {
+      box-shadow: none !important;
+      outline: none !important;
+      text-decoration: none !important;
+    }
+  }
+
+  //endregion
 
 }
