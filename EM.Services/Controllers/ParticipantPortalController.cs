@@ -117,7 +117,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage CalculateLotSaleFees(LotSaleFeesRequestDTO dto)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            var result = _longSharesRepository.GetLotSaleReviewData(dto, companyId, SessionVars.EquityHolderID);
+            var result = _longSharesRepository.GetLotSaleReviewData(dto, companyId, SessionVars.ProxyEquityHolderID);
             var response = Request.CreateResponse(result);
             return response;
         }

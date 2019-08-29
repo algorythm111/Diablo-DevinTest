@@ -103,7 +103,7 @@ namespace EM.Tests.RepositoryTests
             decimal min, decimal max,
             bool commissionsPerNumOfShares,
             decimal totalShares,
-            double grossSaleAmount,
+            decimal grossSaleAmount,
             decimal totalFeesPerTransaction,
             decimal expected)
         {

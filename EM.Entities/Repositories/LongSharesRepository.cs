@@ -27,6 +27,7 @@ using System.Threading.Tasks;
 using System.Data.Entity;
 using EM.DTO.LongShares;
 using EM.BusinessLogic.xiGlobalHistoricalV3;
+using EM.BusinessLogic.Interfaces;
 
 namespace EM.Entities.Repositories
 {
@@ -36,11 +37,11 @@ namespace EM.Entities.Repositories
         private readonly IBrokerRepository _brokerRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
-        private readonly Xignite _xignite;
+        private readonly IXignite _xignite;
 
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, LongSharesEnumTranslator longSharesEnumTranslator,
-            Xignite xignite) : base(databaseContext)
+            IXignite xignite) : base(databaseContext)
         {
             _brokerRepository = brokerRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
@@ -786,10 +787,12 @@ namespace EM.Entities.Repositories
             {
                 return new LotSaleReviewResult();
             }
-
+            var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
             var lotSales = dto.LotShareSales
                 .GroupJoin(
-                    this.GetLongSharesRaw(companyId, 2, equityHolderId),
+                    this.GetLongSharesRaw(companyId, 2, equityHolderId)
+                        .Where(ls => ls.status == activeLotStatus)
+                        .ToList(),
                     req => req.Key,
                     ls => ls.lotid,
                     (req, ls) => new
@@ -843,14 +846,7 @@ namespace EM.Entities.Repositories
                     minCommission = bc.MINIMUMCOMMISSIONAMOUNT,
                     maxCommission = bc.MAXIMUMCOMMISSIONAMOUNT,
                     applyCommissionPerShare = bc.COMMISSIONBASIS == "S",
-                    trxFees = bc.EMS_COMPANY_BROKER_FEE == null ?
-                        0 :
-                        bc.EMS_COMPANY_BROKER_FEE
-                        .Where(trx => trx.CHARGEPARTICIPANTFLAG == "Y")
-                        .Select(trx => trx.FEEAMOUNT)
-                        .Sum(),
-
-                    // TODO get SEC FEE tbd
+                    bc.EMS_COMPANY_BROKER_FEE,
                     secFeeFlag = bc.SECFEEFLAG == "Y",
                 })
                 .FirstOrDefault();
@@ -858,8 +854,19 @@ namespace EM.Entities.Repositories
             {
                 return 0;
             }
+            
+            // include SEC if required by broker
+            decimal secFeeToCharge = 0;
+            if (brokerFees.secFeeFlag)
+            {
+                const string secFeeSql = @"
+                    select rateOrAmount
+                    from ems_global_fee_rate
+                    where gfrType = 'R' and gfrCode = 'SECFEE'";
+                secFeeToCharge = this.context.Database.SqlQuery<decimal>(secFeeSql).FirstOrDefault();
+            }
 
-            // get tiers
+            // get commission rate tiers
             const string tierSql = @"
                 select ts.tierlbound, ts.cost
                 from ems_company_broker_tier cbt
@@ -870,15 +877,20 @@ namespace EM.Entities.Repositories
 
             var compIdParam = new OracleParameter("companyId", companyId);
             var tiers = context.Database.SqlQuery<BrokerFeeTier>(tierSql, compIdParam).ToList();
-
+            var brokerTrxFeeToCharge = brokerFees?.EMS_COMPANY_BROKER_FEE
+                .Where(trx => trx.CHARGEPARTICIPANTFLAG == "Y")
+                .Select(trx => trx.FEEAMOUNT)
+                .Sum();
+            var totalTransactionFee = brokerTrxFeeToCharge.GetValueOrDefault() + secFeeToCharge;
+            decimal grossSaleAmount = totalSharesToSell * (decimal)marketPrice;
             decimal totalFees = CalculateFeesAndCommissions(
                 brokerFees.minCommission,
                 brokerFees.maxCommission,
                 tiers,
                 brokerFees.applyCommissionPerShare,
                 totalSharesToSell,
-                marketPrice,
-                brokerFees.trxFees);
+                grossSaleAmount,
+                totalTransactionFee);
 
             return totalFees;
         }
@@ -919,12 +931,12 @@ namespace EM.Entities.Repositories
             IEnumerable<BrokerFeeTier> tiers,
             bool commissionsPerNumOfShares,
             decimal totalShares,
-            double marketPrice,
+            decimal grossSaleAmount,
             decimal totalFeesPerTransaction)
         {
             decimal grossCommissions = commissionsPerNumOfShares ?
                 calcGrossCommission(totalShares) :
-                calcGrossCommission(totalShares * (decimal)marketPrice);
+                calcGrossCommission(grossSaleAmount);
 
             return Math.Min(max.GetValueOrDefault(decimal.MaxValue), Math.Max(min, grossCommissions)) + totalFeesPerTransaction;
 
