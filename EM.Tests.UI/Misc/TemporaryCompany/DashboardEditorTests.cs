@@ -16,6 +16,7 @@ using NUnit.Framework;
 
 namespace EM.Tests.UI.Misc.TemporaryCompany
 {
+    [Category(TestCategory.BamlAndNonBaml)]
     public class DashboardEditorTests : BaseDiabloTempCompanyTest
     {
         private const string MESSAGE_PREFIX = "~QAAUTO~";
@@ -25,7 +26,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
         //[TestCase(WidgetEnum.Lgy, LoginRole.StockOptionAdmin)]
         //[TestCase(WidgetEnum.Mile, LoginRole.ESPPPlanAdmin)]
         [TestCase(WidgetEnum.Nws, LoginRole.StockOptionAdmin)]
-        public void CreateDashboardMessage_TC45550(WidgetEnum widget, LoginRole loginRole)
+        public void CreateDashboardMessage_TC45550_TC45552(WidgetEnum widget, LoginRole loginRole)
         {
             var messageTitle = MESSAGE_PREFIX + GetNextName();
             var messageText = GetNextName();
