@@ -16,6 +16,7 @@ using OpenQA.Selenium.Support.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.Entities.Brokers;
 using EM.Tests.Core;
 using EM.Tests.Core.Configuration;
 using EM.Tests.Core.Enums;
@@ -333,9 +334,20 @@ namespace EM.Tests.UI.Misc
             string brokerName = TestData.Broker.SanFranciscoAdvisors;
             string companyName1 = EnvironmentManager.Instance.Company2;
 
+            var brokerId = Db.Database.EMS_BROKERS.Single(b => b.BS__EMS_COMPANY.COMPANYNAME == brokerName).BS__EMS_COMPANY.COMPANYID;
+
             using (var company2 = new Core.WebApi.TemporaryCompany(CompanyFactory.CreateCompany(null, EnvironmentManager.Instance.IsBaml)))
             {
                 string companyName2 = company2.CompanyName;
+
+                // Assign the broker to the temporary company
+                if (!Db.Database.EMS_COMPANY_BROKERS.Any(cb => cb.COMPANYID == company2.CompanyId && cb.BROKERID == brokerId))
+                    Db.Database.EMS_COMPANY_BROKERS.Add(new EMS_COMPANY_BROKER
+                    {
+                        COMPANYID = company2.CompanyId,
+                        BROKERID = brokerId,
+                        COMPANYBROKERID = Db.Database.Database.SqlQuery<long>("SELECT SEQ_EMS_COMPANY_BROKER_ID.NEXTVAL FROM DUAL").Single()
+                    });
 
                 // Log in to the first company.
                 SecuredPage.Login(Username, Password, Role, companyName1);
