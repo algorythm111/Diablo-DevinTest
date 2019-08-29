@@ -489,6 +489,7 @@
     <Compile Include="Interfaces\Results\ICalculationResult.cs" />
     <Compile Include="Interfaces\Validation\ITaxValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\ITransactionValidationRepository.cs" />
+    <Compile Include="LongShares\BrokerFeeTier.cs" />
     <Compile Include="LongShares\CreateLotRequest.cs" />
     <Compile Include="LongShares\DepositConfResult.cs" />
     <Compile Include="LongShares\Deposit.cs" />
@@ -506,6 +507,7 @@
     <Compile Include="LongShares\LongSharesLotPptDto.cs" />
     <Compile Include="LongShares\LongSharesPptResponse.cs" />
     <Compile Include="LongShares\LotDetails.cs" />
+    <Compile Include="LongShares\LotSaleReviewResult.cs" />
     <Compile Include="LongShares\LotTransactionDetails.cs" />
     <Compile Include="LongShares\LotTransactionDetailsPptDto.cs" />
     <Compile Include="LongShares\RSSaleConfirmationResult.cs" />

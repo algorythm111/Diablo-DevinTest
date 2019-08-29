@@ -25,6 +25,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<LotTransactionDetails> GetLotTransactions(int lotId, int equityHolderId, int companyId);
         void CheckOrderAndUpdateSaleStatus();
         ISaveResult CreateLot(int companyId, int equityHolderId, CreateLotRequest request);
-        decimal? CalculateLotSaleFees(LotSaleFeesRequestDTO dto, int companyId, int equityHolderId);
+        LotSaleReviewResult GetLotSaleReviewData(LotSaleFeesRequestDTO dto, int companyId, int equityHolderId);
     }
 }

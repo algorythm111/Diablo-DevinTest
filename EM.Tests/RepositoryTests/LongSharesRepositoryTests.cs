@@ -1,4 +1,5 @@
-﻿using EM.Entities.Repositories;
+﻿using EM.BusinessLogic.LongShares;
+using EM.Entities.Repositories;
 using System.Collections.Generic;
 using Xunit;
 
@@ -102,16 +103,16 @@ namespace EM.Tests.RepositoryTests
             decimal min, decimal max,
             bool commissionsPerNumOfShares,
             decimal totalShares,
-            decimal grossSaleAmount,
+            double grossSaleAmount,
             decimal totalFeesPerTransaction,
             decimal expected)
         {
             // Arrange
-            var tiers = new List<(decimal, decimal?)>()
+            var tiers = new List<BrokerFeeTier>()
             {
-                (1m, 10m),
-                (100m, 1m),
-                (1000m, .1m)
+                new BrokerFeeTier{ tierlbound = 1, cost = 10},
+                new BrokerFeeTier{ tierlbound = 100, cost = 1},
+                new BrokerFeeTier{ tierlbound = 1000, cost = .1m}
             };
 
             // Act

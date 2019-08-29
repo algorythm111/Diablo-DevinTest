@@ -113,12 +113,12 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("calculatelotsalefees")]
-        [ResponseType(typeof(decimal?))]
+        [ResponseType(typeof(LotSaleReviewResult))]
         public HttpResponseMessage CalculateLotSaleFees(LotSaleFeesRequestDTO dto)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            var feesAndCommissions = _longSharesRepository.CalculateLotSaleFees(dto, companyId, SessionVars.EquityHolderID);
-            var response = Request.CreateResponse(feesAndCommissions);
+            var result = _longSharesRepository.GetLotSaleReviewData(dto, companyId, SessionVars.EquityHolderID);
+            var response = Request.CreateResponse(result);
             return response;
         }
     }
