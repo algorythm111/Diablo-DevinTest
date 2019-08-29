@@ -22,8 +22,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.NotificationCent
 
 #pragma warning disable 649, 169
 
+        [FindsBy(How = How.CssSelector, Using = "a[ui-sref='NotificationCenter.ActivationNotifications']")]
+        private IWebElement activationNotificationsTab;
 
-        [FindsBy(How = How.XPath, Using = "//a[@class='tab-title-active' and text() = 'Activation Notifications']")]
+        [FindsBy(How = How.CssSelector, Using = "a[ui-sref='NotificationCenter.ActivationNotifications'].tab-title-active")]
         private IWebElement activationNotificationsTabActive;
 
         [FindsBy(How = How.Id, Using = "notificationType")]
@@ -62,7 +64,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.NotificationCent
                 parentPage.Load();
                 driver.Open(PATH, FRAGMENT);
             }
-           // Grid.Load();
         }
 
 

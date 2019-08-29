@@ -73,7 +73,7 @@ namespace EM.Tests.UI.Admin.Communications
         }
 
         [Test]
-        [Ignore("Ignore this test because it's not ready")]
+        [Ignore("Ignore this test because the ESPP is disabled for onboarding")]
         public void EquityHolderEsppQualificationTest_TC40773()
         {
             var awardDate = DateTime.Today.AddDays(-10);
@@ -118,5 +118,5 @@ namespace EM.Tests.UI.Admin.Communications
             Assert.That(names.Count, Is.EqualTo(1));
             Assert.That(names, Is.All.Contain(name).IgnoreCase);
         }
-    }
+        }
 }

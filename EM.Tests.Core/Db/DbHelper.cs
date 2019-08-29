@@ -736,5 +736,86 @@ namespace EM.Tests.Core.Db
             return federationIdValue;
         }
 
+        /// <summary>
+        /// Enables (Y) / Disables (N) a feature by the featureId if the company is associated partner
+        /// </summary>
+        /// <param name="db"></param>
+        /// <param name="featureId"></param>
+        /// <param name="enabled"></param>
+        /// <param name="companyId"></param>
+        public static void ChangeTdaFeature(this DbSetup db, int featureId, string enabled, int companyId)
+        {
+            var partnerFeatureRecord = db.Database.EMS_FEATURE_PARTNER_ISSUERS.Single(t => t.COMPANYID == companyId && t.FEATUREID == featureId);
+            partnerFeatureRecord.ENABLED = enabled;
+            db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// Disables  the Onboarding feature for a company
+        /// </summary>
+        /// <param name="db"></param>
+        /// <param name="companyId"></param>
+        public static void EnableOnboardingFeature(this DbSetup db, int companyId)
+        {
+            ChangeTdaFeature(db, 1, "Y", companyId);
+        }
+
+        /// <summary>
+        /// Disables the Long Shares feature for a company
+        /// </summary>
+        /// <param name="db"></param>
+        /// <param name="companyId"></param>
+        public static void EnableLongSharesFeature(this DbSetup db, int companyId)
+        {
+            ChangeTdaFeature(db, 2, "Y", companyId);
+        }
+
+        /// <summary>
+        /// Disables  the Onboarding feature for a company
+        /// </summary>
+        /// <param name="db"></param>
+        /// <param name="companyId"></param>
+        public static void DisableOnboardingFeature(this DbSetup db, int companyId)
+        {
+            ChangeTdaFeature(db, 1, "N", companyId);
+        }
+
+        /// <summary>
+        /// Disables the Long Shares feature for a company
+        /// </summary>
+        /// <param name="db"></param>
+        /// <param name="companyId"></param>
+        public static void DisableLongSharesFeature(this DbSetup db, int companyId)
+        {
+            ChangeTdaFeature(db, 2, "N", companyId);
+        }
+
+        /// <summary>
+        /// Deletes the record in the database in PARTINT_ISSUER table
+        /// and in the related EMS_FEATURE_PARTNER_ISSUERS table
+        /// TDA partnedId = 10 and was hardcoded for now
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="companyId"></param>
+        public static void DeleteTdaIssuerAssociation(this DbSetup Db, int companyId)
+        {
+            Db.Database.PARTINT_ISSUERS.Remove(Db.Database.PARTINT_ISSUERS.Single(e => e.COMPANYID == companyId && e.PARTNERID == 10));
+            Db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// Deletes the record in the EMS_FEATURE_PARTNER_ISSUERS table
+        /// by the companyId and FeatureId
+        /// TDA partnedId = 10 and was hardcoded for now
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="companyId"></param>
+        /// <param name="featureId"></param>
+        public static void DeleteFeatureRecord(this DbSetup Db, int companyId, int featureId)
+        {
+            Db.Database.EMS_FEATURE_PARTNER_ISSUERS.Remove(Db.Database.EMS_FEATURE_PARTNER_ISSUERS.Single(e => e.COMPANYID == companyId && e.PARTNERID == 10 && e.FEATUREID == featureId));
+            Db.Database.SaveChanges();
+        }
+
     }
 }

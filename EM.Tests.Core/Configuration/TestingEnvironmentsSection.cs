@@ -129,6 +129,12 @@ namespace EM.Tests.Core.Configuration
 
         [ConfigurationProperty("company3Id")]
         public int Company3Id => (int)base["company3Id"];
+
+        [ConfigurationProperty("companyTda")]
+        public string CompanyTda => base["companyTda"] as string;
+
+        [ConfigurationProperty("companyTdaId")]
+        public int CompanyTdaId => (int)base["companyTdaId"];
     }
 
     public class TestingDataSources : ConfigurationElementCollection
