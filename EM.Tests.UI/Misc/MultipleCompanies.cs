@@ -330,64 +330,68 @@ namespace EM.Tests.UI.Misc
         [Priority(2)]
         public void AddingAndDeletingBrokers_TC26813()
         {
-            string companyA = EnvironmentManager.Instance.Company2;
-            string companyB = EnvironmentManager.Instance.Company3;
             string brokerName = TestData.Broker.SanFranciscoAdvisors;
+            string companyName1 = EnvironmentManager.Instance.Company2;
 
-            // Log in to the first company.
-            SecuredPage.Login(Username, Password, Role, companyA);
-
-            // If the broker is not in the list, add them.
-            CompanyBrokers.Load();
-            var brokerNames = CompanyBrokers.Brokers.Select(b => b.BrokerName);
-            if (!brokerNames.Contains(brokerName))
+            using (var company2 = new Core.WebApi.TemporaryCompany(CompanyFactory.CreateCompany(null, EnvironmentManager.Instance.IsBaml)))
             {
-                CompanyBrokers.AddRecordClick();
-                CompanyBrokers.SelectBroker(brokerName);
-                CompanyBrokers.AddBroker();
+                string companyName2 = company2.CompanyName;
 
-                Assume.That(CompanyActions.Save, Throws.Nothing,
-                    "Bug 31813:Unable to save company settings");
+                // Log in to the first company.
+                SecuredPage.Login(Username, Password, Role, companyName1);
+
+                // If the broker is not in the list, add them.
+                CompanyBrokers.Load();
+                var brokerNames = CompanyBrokers.Brokers.Select(b => b.BrokerName);
+                if (!brokerNames.Contains(brokerName))
+                {
+                    CompanyBrokers.AddRecordClick();
+                    CompanyBrokers.SelectBroker(brokerName);
+                    CompanyBrokers.AddBroker();
+
+                    Assume.That(CompanyActions.Save, Throws.Nothing,
+                        "Bug 31813:Unable to save company settings");
+                }
+
+                // Log in to the second company.
+                SecuredPage.Login(Username, Password, Role, companyName2);
+
+                // If the broker is not in the list, add them.
+                CompanyBrokers.Load();
+                brokerNames = CompanyBrokers.Brokers.Select(b => b.BrokerName);
+                if (!brokerNames.Contains(brokerName))
+                {
+                    CompanyBrokers.AddRecordClick();
+                    CompanyBrokers.SelectBroker(brokerName);
+                    CompanyBrokers.AddBroker();
+
+                    Assume.That(CompanyActions.Save, Throws.Nothing,
+                        "Bug 31813:Unable to save company settings");
+                }
+
+                // Log in back to the first company.
+                SecuredPage.Login(Username, Password, Role, companyName1);
+
+                // Delete the broker.
+                CompanyBrokers.Load();
+                CompanyBrokers.Brokers.Single(x => x.BrokerName == brokerName).BrokerSelected = true;
+                CompanyBrokers.RemoveSelected();
+                CompanyActions.Save();
+
+                // Log in back to the second company.
+                SecuredPage.Login(Username, Password, Role, companyName2);
+
+                // Verify that the broker is still present in the second company.
+                CompanyBrokers.Load();
+                brokerNames = CompanyBrokers.Brokers.Select(b => b.BrokerName);
+                Assert.That(brokerNames, Does.Contain(brokerName));
+
+                // Delete the broker.
+                CompanyBrokers.Load();
+                CompanyBrokers.Brokers.Single(x => x.BrokerName == brokerName).BrokerSelected = true;
+                CompanyBrokers.RemoveSelected();
+                CompanyActions.Save();
             }
-
-            // Log in to the second company.
-            SecuredPage.Login(Username, Password, Role, companyB);
-
-            // If the broker is not in the list, add them.
-            CompanyBrokers.Load();
-            brokerNames = CompanyBrokers.Brokers.Select(b => b.BrokerName);
-            if (!brokerNames.Contains(brokerName))
-            {
-                CompanyBrokers.AddRecordClick();
-                CompanyBrokers.SelectBroker(brokerName);
-                CompanyBrokers.AddBroker();
-
-                Assume.That(CompanyActions.Save, Throws.Nothing,
-                    "Bug 31813:Unable to save company settings");
-            }
-
-            // Log in back to the first company.
-            SecuredPage.Login(Username, Password, Role, companyA);
-
-            // Delete the broker.
-            CompanyBrokers.Load();
-            CompanyBrokers.Brokers.Single(x => x.BrokerName == brokerName).BrokerSelected = true;
-            CompanyBrokers.RemoveSelected();
-            CompanyActions.Save();
-
-            // Log in back to the second company.
-            SecuredPage.Login(Username, Password, Role, companyB);
-
-            // Verify that the broker is still present in the second company.
-            CompanyBrokers.Load();
-            brokerNames = CompanyBrokers.Brokers.Select(b => b.BrokerName);
-            Assert.That(brokerNames, Does.Contain(brokerName));
-
-            // Delete the broker.
-            CompanyBrokers.Load();
-            CompanyBrokers.Brokers.Single(x => x.BrokerName == brokerName).BrokerSelected = true;
-            CompanyBrokers.RemoveSelected();
-            CompanyActions.Save();
         }
 
         [Test]
