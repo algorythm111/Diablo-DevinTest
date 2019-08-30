@@ -1875,7 +1875,7 @@ namespace EM.Tests.Core.WebApi
 
         public ReportResult RunStandardReport(ReportFilterGraph filterGraph)
         {
-            string path = $"/EM/api/reports/standard";
+            string path = $"/EM/api/reports/standardv1";
             return MakeApiCall<ReportResult, ReportResultDTO, ReportFilterGraph, ReportFilterGraphDTO>(HttpMethod.Post, path, filterGraph);
         }
 
