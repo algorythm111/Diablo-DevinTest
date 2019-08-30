@@ -169,6 +169,8 @@ namespace EM.Tests.UI.Model.Diablo
 
         public bool AnnouncementsBoxLoaded => widgetAnnouncementImg.IsImageLoaded();
 
+        public string AnnouncementsImageSource => widgetAnnouncementImg.GetAttribute("src");
+
         public NewExperResource OpenExperienceResource()
         {
             var currentHandle = driver.CurrentWindowHandle;
