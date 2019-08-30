@@ -17,7 +17,8 @@
         //      Explanation - https://tylermcginnis.com/angularjs-factory-vs-service-vs-provider/  
         //if ((userProfile.roleId === roleEnum.ESPP_Plan_Admin) ||
         //    (userProfile.roleId === roleEnum.ESPP_Plan_Admin_AS) ||
-        //    (userProfile.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS)) {
+        //    (userProfile.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS) ||
+        //    (userProfile.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
                 $urlRouterProvider.when('', 'LookupTables');
         }
         else {
