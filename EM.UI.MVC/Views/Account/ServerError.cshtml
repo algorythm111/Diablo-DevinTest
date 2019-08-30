@@ -8,6 +8,7 @@
     var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
         "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
     var isBamlEnv = companyName.ToLower() == "baml";
+    var isTdaEnv = companyName.ToLower() == "env";
 }
 
 <!DOCTYPE html>
@@ -21,9 +22,16 @@
     }
     <meta charset="utf-8" />
     <title>Login</title>
+    @if (isTdaEnv)
+    {
+        <link rel="stylesheet" type="text/css" href="https://media.tdameritrade.com/media/css/tdasans_remote.css">
+    }
+    else
+    {
+        <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+    }
     <link rel="icon" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
 
-    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
     @Html.Partial("_AntiClickjacking")
     @Styles.Render("~/Content/primaryCss")
 </head>
