@@ -817,5 +817,30 @@ namespace EM.Tests.Core.Db
             Db.Database.SaveChanges();
         }
 
+        public static void CreateTdaIssuerAssociation(this DbSetup Db, int companyId)
+        {
+            var partnerId = "10";
+            var sql = @"merge into PARTINT_ISSUER
+                using DUAL on (partnerId = :partnerId and companyid = :companyid)
+                when not matched then insert (partnerId, companyid) 
+                values (:partnerId, :companyid)";
+
+            Db.Database.Database.ExecuteSqlCommand(sql, partnerId, companyId);
+            Db.Database.SaveChanges();
+        }
+
+        public static void AddFeatureRecord(this DbSetup Db, int companyId, int featureId)
+        {
+            var partnerId = "10";
+            var enabled = "Y";
+            var sql = @"merge into EMS_FEATURE_PARTNER_ISSUER
+                using DUAL on (featureId = :featureId and partnerId = :partnerId and companyId = :companyId and enabled = :enabled)
+                when not matched then insert (featureId, partnerId, companyId, enabled) 
+                values (:featureId, :partnerId, :companyId, :enabled)";
+
+            Db.Database.Database.ExecuteSqlCommand(sql, featureId, partnerId, companyId, enabled);
+            Db.Database.SaveChanges();
+        }
+
     }
 }

@@ -10,16 +10,16 @@ using NUnit.Framework;
 
 namespace EM.Tests.UI.Admin.Communications
 {
-
+    /// <summary>
+    /// This class contains test cases for the existing company, which has assocation with the broker and the onboarding  feature is enabled
+    /// </summary>
     [Category(TestCategory.TdaOnly)]
     class NotificationCenterTdaTests : BaseTdaDiabloTest
     {
-
-        [TearDown]
-        public void TearDown()
+        [OneTimeSetUp]
+        public void OneTimeSetUp()
         {
-            Db.EnableOnboardingFeature(TdaClientCompanyId);
-            Db.EnableLongSharesFeature(TdaClientCompanyId);
+            Db.CreateTdaIssuerAssociation(TdaClientCompanyId);
         }
 
         [Test]
@@ -41,28 +41,8 @@ namespace EM.Tests.UI.Admin.Communications
 
             Assert.That(tabDisplayed, Is.True);
         }
-        //This should be tested for temporary companies 
-        //[Test]
-        //[Priority(2)]
-        //public void ActivationNotificationsTabNotDisplayedWhenFeatureDisabledTest_TC45868()
-        //{
-        //    Db.DisableOnboardingFeature(TdaClientCompanyId);
-        //    NotificationsDashboard.Reload();
-        //    var tabDisplayed = NotificationCenterTabBar.ActivationNotificationsDisplayed;
 
-        //    Assert.That(tabDisplayed, Is.False);
-        //}
 
-        //[Test]
-        //[Priority(2)]
-        //public void NotificationStatusTabNotDisplayedWhenFeatureDisabledTest_TC45868()
-        //{
-        //    Db.DisableOnboardingFeature(TdaClientCompanyId);
-        //    NotificationsDashboard.Reload();
-        //    var tabDisplayed = NotificationCenterTabBar.NotificationStatusDisplayed;
-
-        //    Assert.That(tabDisplayed, Is.False);
-        //}
 
         [Category(TestCategory.Smoke)]
         [Test]

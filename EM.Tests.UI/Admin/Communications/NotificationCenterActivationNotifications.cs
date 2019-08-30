@@ -12,7 +12,7 @@ namespace EM.Tests.UI.Admin.Communications
 {
 
     [Category(TestCategory.TdaOnly)]
-   
+
     class NotificationCenterActivationNotifications : BaseTdaDiabloTest
     {
         private int threeYearsVestingScheduleId = 121095;
@@ -44,7 +44,7 @@ namespace EM.Tests.UI.Admin.Communications
             var awardDate = DateTime.Today.AddDays(-10);
             var notificationType = "On-boarding Introduction Notification";
             var notificationTemplate = "TdaOnBoardingIntro";
-             
+
             //Prepare new data
             var equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
             var name = equityHolder.DisplayName.Trim();
@@ -58,7 +58,7 @@ namespace EM.Tests.UI.Admin.Communications
             var tempPerformanceCycle = PerformanceCycleFactory.CreatePerformanceCycleOneMonth(tempPlan, GetNextName());
             tempPerformanceCycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(tempPerformanceCycle);
             //Prepare an award
-            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, tempPlan.Id, threeYearsVestingScheduleId, tempPerformanceCycle.Id,  awardDate);
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, tempPlan.Id, threeYearsVestingScheduleId, tempPerformanceCycle.Id, awardDate);
             award.AwardNumber = GetNextName();
             TestTemporaryEntities.CreateAndGetAward(award, true); //1) Creates an award 2) Changes it's name 3) Activates the award
             //go to the UI
@@ -68,7 +68,7 @@ namespace EM.Tests.UI.Admin.Communications
             ActivationNotifications.Grid.FilterReset(ActivationNotifications.Column.Name, name);
             var names = activationNotifications.Grid.GetColumn(ActivationNotifications.Column.Name);
 
-        Assert.That(names.Count, Is.EqualTo(1));
+            Assert.That(names.Count, Is.EqualTo(1));
             Assert.That(names, Is.All.Contain(name).IgnoreCase);
         }
 
@@ -118,5 +118,5 @@ namespace EM.Tests.UI.Admin.Communications
             Assert.That(names.Count, Is.EqualTo(1));
             Assert.That(names, Is.All.Contain(name).IgnoreCase);
         }
-        }
+    }
 }

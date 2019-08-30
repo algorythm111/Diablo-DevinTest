@@ -205,6 +205,7 @@
   <ItemGroup>
     <Compile Include="Admin\Communications\NotificationCenterActivationNotifications.cs" />
     <Compile Include="Admin\Communications\NotificationCenterTdaTests.cs" />
+    <Compile Include="Admin\Communications\NotificationCenterTempCompanyTdaTests.cs" />
     <Compile Include="Admin\Grants\CancellationDialog.cs" />
     <Compile Include="Admin\Grants\CreateGrantFractionalShares.cs" />
     <Compile Include="Admin\Grants\EditAward.cs" />

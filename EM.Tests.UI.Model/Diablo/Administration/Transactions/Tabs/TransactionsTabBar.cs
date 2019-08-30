@@ -29,6 +29,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
         public bool WarrantsDisplayed => IsDisplayedByUiSref("Transactions.Warrants.List");
         public bool DividendsDisplayed => IsDisplayedByUiSref("Transactions.Dividends");
         public bool BankingCycleEventsDisplayed => IsDisplayedByUiSref("Transactions.BankingCycleEvents");
+        public bool LongSharesDisplayed => IsDisplayedByUiSref("Transactions.LongShares");
 
 
         public EquityTransactionsList OpenEquityTransactions()
