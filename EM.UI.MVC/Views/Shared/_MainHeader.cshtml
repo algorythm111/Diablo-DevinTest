@@ -4,10 +4,12 @@
 
 @{
     var environment = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ENV"]) ? ConfigurationManager.AppSettings["ENV"] : "";
-    var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ? 
+    var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
         "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
     var isEmProd = string.IsNullOrEmpty(environment);
+
+    var isTdaEnv = companyName.ToLower() == "tda";
 }
 
 <nav class="navbar navbar-default @colorScheme" ng-app="nav">
@@ -16,7 +18,14 @@
         <div class="navbar-header">
             <div class="float-left">
                 <a class="navbar-brand header-branding-logo" href="">
-                    <img src="~/Content/assets/@companyName.ToLower()/logo.png"/>
+                    @if (isTdaEnv)
+                    {
+                        <img src="~/Content/assets/@companyName.ToLower()/logo-black.svg" />
+                    }
+                    else
+                    {
+                        <img src="~/Content/assets/@companyName.ToLower()/logo.png" />
+                    }
                 </a>
             </div>
             @if (colorScheme.ToLower().Contains("non-prod"))
