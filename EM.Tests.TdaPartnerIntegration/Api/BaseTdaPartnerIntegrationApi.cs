@@ -1,6 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.Awards.Enums;
 using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
 using EM.Tests.Core.Factory;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
@@ -9,7 +10,7 @@ namespace EM.Tests.TdaPartnerIntegration.Api
 {
     public class BaseTdaPartnerIntegrationApi : BaseWebDriverTest
     {
-        protected const int TdaClientCompanyId = 152943;
+        protected static int TdaClientCompanyId => EnvironmentManager.Instance.TestingDataSource.CompanyTdaId;
 
         /// <summary>
         /// TDA Partner Integration API client

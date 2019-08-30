@@ -128,6 +128,8 @@ namespace EM.Tests.UI.TestBase
 
         public ProcessEventsActions ProcessEventsActions { get; private set; }
 
+        public LongShares LongShares { get; private set; }
+
         // Status
         public StatusTabBar StatusTabBar { get; private set; }
         public ExerciseApprovals ExerciseApprovals { get; private set; }
@@ -150,6 +152,7 @@ namespace EM.Tests.UI.TestBase
         public OnlineGrantCommunicationsActions OnlineGrantCommunicationsActions { get; private set; }
         public CommunicationsTabBar CommunicationsTabBar { get; private set; }
         public ActivationNotifications ActivationNotifications { get; private set; }
+        public NotificationStatus NotificationStatus { get; set; }
 
         // Reports
         public ReportsList ReportsList { get; private set; }
@@ -397,6 +400,7 @@ namespace EM.Tests.UI.TestBase
                 PnqVestingEvents = new PnqVestingEvents(Driver, SecuredPage);
 
                 ProcessEventsActions = new ProcessEventsActions(Driver);
+                LongShares = new LongShares(Driver, SecuredPage);
 
                 // Status
                 StatusTabBar = new StatusTabBar(Driver);
@@ -420,6 +424,7 @@ namespace EM.Tests.UI.TestBase
                 OnlineGrantCommunicationsActions = new OnlineGrantCommunicationsActions(Driver);
                 CommunicationsTabBar = new CommunicationsTabBar(Driver);
                 ActivationNotifications = new ActivationNotifications(Driver, SecuredPage);
+                NotificationStatus = new NotificationStatus(Driver, SecuredPage);
 
                 // Reports
                 ReportsList = new ReportsList(Driver, SecuredPage);
