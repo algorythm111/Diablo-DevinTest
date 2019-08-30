@@ -168,6 +168,35 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             }
         }
 
+        [Route("standard")]
+        public ActionResult StandardReport(ReportFilterGraphDTO filterGraph)
+        {
+            var dto = new ReportResultDTO();
+            _apiPath = HttpContext.GetAPIPath();
+            _bearerToken = HttpContext.GetBearerToken();
+
+            try
+            {
+                var api = new API(_apiPath, _bearerToken);
+                var resource = "reports/standard";
+
+                Log.Debug("Querying WebApi for resource reports/standard");
+                dto = api.SharpPost<ReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error getting the dto " + ex);
+            }
+            if (dto != null)
+            {
+                dto.DataSetFromJSON = !string.IsNullOrEmpty(dto.ReportData) ? JsonConvert.DeserializeObject<DataSet>(dto.ReportData) : new DataSet();
+            }
+
+            return VbReports.Contains(filterGraph.ReportCode.ToUpper()) ?
+                View($"{dto.Report.ReportCode}", dto)
+                : View(dto);
+        }
+
         [Route("standardv1")]
         public ActionResult StandardReportV1(ReportFilterGraphDTO filterGraph)
         {

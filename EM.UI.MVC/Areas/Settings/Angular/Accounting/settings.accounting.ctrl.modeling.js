@@ -18,7 +18,9 @@
 
 		var protocol = $location.protocol();
 		var host = $location.host();
-		var standardReportURL = protocol + "://" + host + "/em/Reports/Standard";
+        var standardReportURL = protocol + "://" + host + "/em/Reports/StandardV1";
+        var standardLauncherURL = protocol + "://" + host + "/em/Reports/LauncherV1";
+        var reportWindowTitle = "Fair Value and Expense Modeling";
 
 		vm.disableFairValueParams = false;
 		vm.expenseModel = {
