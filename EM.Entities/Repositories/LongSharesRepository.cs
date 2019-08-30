@@ -775,10 +775,10 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public LotSaleReviewResult GetLotSaleReviewData(LotSaleFeesRequestDTO dto, int companyId, int equityHolderId)
+        public LotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto dto, int companyId, int equityHolderId)
         {
             // validate request dto
-            if (dto == null || dto.LotShareSales == null || !dto.LotShareSales.Any())
+            if (dto == null || dto.lotShareSales == null || !dto.lotShareSales.Any())
             {
                 return new LotSaleReviewResult();
             }
@@ -788,19 +788,19 @@ namespace EM.Entities.Repositories
                 return new LotSaleReviewResult();
             }
             var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
-            var lotSales = dto.LotShareSales
+            var lotSales = dto.lotShareSales
                 .GroupJoin(
                     this.GetLongSharesRaw(companyId, 2, equityHolderId)
                         .Where(ls => ls.status == activeLotStatus)
                         .ToList(),
-                    req => req.Key,
+                    req => req.lotId,
                     ls => ls.lotid,
                     (req, ls) => new
                     {
-                        LotId = req.Key,
+                        LotId = req.lotId,
                         // requested lot belongs to equity holder AND requested shares within available limit
-                        IsValidLotRequest = ls != null && ls.Select(l => l.availableshares).FirstOrDefault() >= req.Value,
-                        RequestedShares = req.Value,
+                        IsValidLotRequest = ls != null && ls.Select(l => l.availableshares).FirstOrDefault() >= req.numOfShares,
+                        RequestedShares = req.numOfShares,
                     })
                 .ToList();
 
