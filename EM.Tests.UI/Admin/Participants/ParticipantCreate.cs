@@ -322,13 +322,12 @@ namespace EM.Tests.UI.Admin.Participants
             Assert.That(page.InputElements, Is.Not.Empty);
         }
 
-        [TestCase(44914, EquityHolderRelationship.Employee, false)]
-        [TestCase(44915, EquityHolderRelationship.NonEmployee, false)]
-        [TestCase(44916, EquityHolderRelationship.Employee, true)]
+        [TestCase(44914, EquityHolderRelationship.Employee)]
+        [TestCase(44915, EquityHolderRelationship.NonEmployee)]
         [Priority(2)]
-        public void CreateParticipantWithRelationship(int tc, EquityHolderRelationship relationship, bool inFuture)
+        public void CreateParticipantWithRelationship(int tc, EquityHolderRelationship relationship)
         {
-            var hireDate = inFuture ? DateTime.Today.AddMonths(1) : DateTime.Today;
+            var hireDate = DateTime.Today;
 
             NewParticipantProfile.Load();
             NewParticipantProfile.EnterFirstName(participantManager.FirstName);
@@ -340,6 +339,33 @@ namespace EM.Tests.UI.Admin.Participants
 
             ParticipantsList.Load();
             ParticipantsList.FilterById(participantManager.EquityHolderCode);
+            Assert.That(ParticipantsList.Grid.Count, Is.EqualTo(1));
+            Assert.That(ParticipantsList.Grid.GetColumnOfEnums<EquityHolderRelationship>(ParticipantsList.Column.Relationship).Single(),
+                Is.EqualTo(relationship));
+
+            var participantProfile = ParticipantsList.Open(0);
+            Assert.That(participantProfile.RelationshipAsEnum, Is.EqualTo(relationship));
+        }
+
+        [Test]
+        public void CreateParticipantWithHireDateInFuture_TC44916()
+        {
+            var hireDate = DateTime.Today.AddMonths(1);
+            var relationship = EquityHolderRelationship.Employee;
+
+            NewParticipantProfile.Load();
+            NewParticipantProfile.EnterFirstName(participantManager.FirstName);
+            NewParticipantProfile.EnterLastName(participantManager.LastName);
+            NewParticipantProfile.EnterParticipantId(participantManager.EquityHolderCode);
+            NewParticipantProfile.EnterHiredOn(hireDate);
+            NewParticipantProfile.SelectRelationship(relationship);
+            NewParticipantActions.Save();
+
+            ParticipantsList.Load();
+            ParticipantsList.FilterById(participantManager.EquityHolderCode);
+            Assert.That(ParticipantsList.Grid.Count, Is.Zero);
+
+            ParticipantsList.Grid.EnterCurrentSelectedDate(hireDate);
             Assert.That(ParticipantsList.Grid.Count, Is.EqualTo(1));
             Assert.That(ParticipantsList.Grid.GetColumnOfEnums<EquityHolderRelationship>(ParticipantsList.Column.Relationship).Single(),
                 Is.EqualTo(relationship));

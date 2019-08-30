@@ -40,8 +40,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.DashboardEditor
         public string WidgetType => typeSelection.Value();
         public WidgetEnum WidgetTypeAsEnum => typeSelection.Value().GetValueFromDescription<WidgetEnum>();
         public DashboardEditorImagesEditor SelectWidgetType(WidgetEnum value) => EnterValue(typeSelection, value.GetDescription());
-        public string WidgetImageFileName => announcementLogoCertent.Value();
-        public DashboardEditorImagesEditor SetWidgetImageFileName(string value) => EnterValue(announcementLogoCertent, value);
+        public string WidgetImageFileName => fileUpload.Value();
+        public void SetWidgetImageFileName(string value) => fileUpload.SendKeys(value);
 
         #endregion
 
@@ -71,26 +71,26 @@ namespace EM.Tests.UI.Model.Diablo.Settings.DashboardEditor
             if (parentPage != null)
             {
                 parentPage.Load();
-                driver.Open(PATH);
+                driver.Open(PATH, FRAGMENT);
             }
         }
 
-        public DashboardEditorImagesEditor DeleteFile()
+        public Alert DeleteFile()
         {
             Alert.CloseAll(driver);
             deleteBtn.Click();
 
             Alert.WaitSpinning(driver);
-            throw new NotImplementedException();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
 
-        public DashboardEditorImagesEditor Upload()
+        public Alert Upload()
         {
             Alert.CloseAll(driver);
             uploadBtn.Click();
 
             Alert.WaitSpinning(driver);
-            throw new NotImplementedException();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
     }
 }
