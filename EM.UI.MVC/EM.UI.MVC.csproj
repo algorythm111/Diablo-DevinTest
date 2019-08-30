@@ -513,12 +513,6 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupprofile.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupProfileDetails.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.peergroupprofile.html" />
-    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.header.js" />
-    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.imagesListController.js" />
-    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.messageNew.js" />
-    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.modal.messageNew.html" />
-    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.Images.html" />
-    <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.messages.html" />
     <Content Include="Content\assets\tda\core_icon.png" />
     <Content Include="Content\assets\tda\favicon.ico" />
     <Content Include="Content\assets\tda\icon-search-on.svg" />
@@ -2282,7 +2276,6 @@
     <Content Include="Scripts\currentContext.js" />
     <Content Include="App.config" />
     <Content Include="Content\Styles\Areas\Administration\Status\uploadStatus.scss" />
-    <Content Include="Areas\Settings\Views\DashboardEditor\Index.cshtml" />
     <Content Include="Content\Styles\tda.scss" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.js" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
