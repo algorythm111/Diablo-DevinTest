@@ -122,7 +122,7 @@ namespace EM.Tests.UI.Admin.Participants
         {
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
-            var taxWithholding = new ParticipantDetailsTax(Driver, equityHolder.Id.ToString(), SecuredPage);
+            var taxWithholding = new ParticipantDetailsTax(Driver, equityHolder.Id, SecuredPage);
 
             taxWithholding.Load();
             var taxItemsCount = 3;
@@ -168,12 +168,12 @@ namespace EM.Tests.UI.Admin.Participants
             exercise.ExerciseStatus = ExerciseStatus.Settled;
             exercise.Id = TestTemporaryEntities.CreateExercise(exercise);
 
-            var participantDetailsTax = new ParticipantDetailsTax(Driver, equityHolder.Id.ToString(), SecuredPage).Reload();
+            var participantDetailsTax = new ParticipantDetailsTax(Driver, equityHolder.Id, SecuredPage).Reload();
             var withheldTax = participantDetailsTax.TaxWithholdings.Where(x => x.TaxItem == taxItem.Name);
             Assert.That(withheldTax, Has.Exactly(1).Items);
             Assert.That(withheldTax.Single().YtdAmountAsDecimal, Is.GreaterThan(0));
 
-            var participantDetailsCompensation = new ParticipantDetailsCompensation(Driver, equityHolder.Id.ToString(), SecuredPage).Load();
+            var participantDetailsCompensation = new ParticipantDetailsCompensation(Driver, equityHolder.Id, SecuredPage).Load();
             Assert.That(participantDetailsCompensation.Items, Has.Exactly(1).Items);
             Assert.That(participantDetailsCompensation.Items.Single().YtdAmountAsDecimal, Is.GreaterThan(0));
         }
@@ -191,7 +191,7 @@ namespace EM.Tests.UI.Admin.Participants
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
             var beforeHireDate = equityHolder.EquityHolderCompanyInfo.HireDate.Value.AddDays(-1);
             var afterHireDate = equityHolder.EquityHolderCompanyInfo.HireDate.Value.AddDays(1);
-            var participantDetailsEmpl = new ParticipantDetailsEmpl(Driver, equityHolder.Id.ToString(), SecuredPage);
+            var participantDetailsEmpl = new ParticipantDetailsEmpl(Driver, equityHolder.Id, SecuredPage);
 
             // Employment tab, Enter the As Of Date for the Department of before the hire date
             participantDetailsEmpl.Load();
@@ -230,7 +230,7 @@ namespace EM.Tests.UI.Admin.Participants
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
             var participantDetailsProfile = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
-            var participantDetailsEmpl = new ParticipantDetailsEmpl(Driver, equityHolder.Id.ToString(), SecuredPage);
+            var participantDetailsEmpl = new ParticipantDetailsEmpl(Driver, equityHolder.Id, SecuredPage);
 
             participantDetailsEmpl.Load();
             participantDetailsEmpl.SelectExperienceGroup(group);
@@ -369,7 +369,7 @@ namespace EM.Tests.UI.Admin.Participants
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             var profile = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
-            var empl = new ParticipantDetailsEmpl(Driver, equityHolder.Id.ToString(), SecuredPage);
+            var empl = new ParticipantDetailsEmpl(Driver, equityHolder.Id, SecuredPage);
 
             profile.Load().SelectRelationship(EquityHolderRelationship.NonEmployee).EnterRelationshipAsOf("01/01/2018");
             var employment = ParticipantDetailsTabBar.OpenEmployment();

@@ -16,6 +16,7 @@ using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Transactions;
+using EM.BusinessLogic.Transactions.SeedCapital;
 using EM.Entities.Enums;
 
 namespace EM.Tests.Core.WebApi
@@ -210,7 +211,7 @@ namespace EM.Tests.Core.WebApi
             return purchases;
         }
 
-        public int CreateEspPayrollData(ESPPEquityholderPayrollData model)
+        public int CreateEsppPayrollData(ESPPEquityholderPayrollData model)
         {
             var result = apiClient.CreateEspPayrollData(model);
             result.CheckSuccess();
@@ -405,7 +406,7 @@ namespace EM.Tests.Core.WebApi
             return id;
         }
 
-        public int CreateSeedCapitalIssuance(SeedCapitalSecurityTransaction issuance)
+        public int CreateSeedCapitalIssuance(SeedCapitalIssuance issuance)
         {
             var result = apiClient.CreateSeedCapitalTransaction(issuance);
             result.CheckSuccess();

@@ -238,7 +238,7 @@
                     <label class="control-label" for="taxEntityID">TAX ENTITY CODE</label>
                     <select name="taxEntityID" id="taxEntityID" class="form-control input-sm" element-modifier="inputValModifier"
                             ng-model="ctrl.equityHolderItems.taxEntityID.value"
-                            ng-options="item.id as item.taxEntityDescription for item in ctrl.participantService.options.taxEntities | orderBy: 'value'"></select>
+                            ng-options="item.id * 1 as item.value for item in ctrl.participantService.options.taxEntities | orderBy: 'value'"></select>
                 </div>
             </div>
 

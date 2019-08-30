@@ -1,0 +1,43 @@
+﻿<div class="container-fluid title-bar-container">
+  <div class="row title-bar">
+    <div class="col-xs-10">
+      <h1>
+        <a class="disabled-gray" href="{{payments.getSeedCapitalTransactionsListUrl()}}">Seed Capital Transactions</a>
+        <i class="fa fa-angle-right disabled-gray"></i>
+        Payments
+      </h1>
+    </div>
+    <div class="col-xs-2">
+      <div class="pull-right">
+        <actions-dropdown action-list="payments.actionsList" action-menu-name="ACTIONS" btn-sz-class="btn-lg" disabled-btn-class="payments.disabledActionButtonClass"></actions-dropdown>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-sm-offset-3 col-sm-6 top-buffer">
+    <form-alert class="borderless"></form-alert>
+  </div>
+</div>
+
+<div class="row-spacer"></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="tabbedList">
+        <list-page callingdatapager="payments.setRefreshFunction(theDirFn)"
+                   columndefs="payments.columnDefinitions"
+                   datapager="payments.paymentsDataPager"
+                   enablecolumnresizing="true"
+                   enableserverfiltering="'true'"
+                   name="Payments"
+                   preventrowclick="true"
+                   selectedrows="payments.selectedPayments"
+                   spinnerstatus="payments.isLoadingData">
+        </list-page>
+      </div>
+    </div>
+  </div>
+</div>

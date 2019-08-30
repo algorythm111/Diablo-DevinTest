@@ -184,7 +184,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var warrant = TransactionFactory.CreateWarrant(equityHolder, TestData.SecurityId.OptionShares, number);
             warrant.Id = TestTemporaryEntities.CreateWarrant(warrant);
 
-            var warrantDetailPage = new WarrantDetails(Driver, SecuredPage, warrant.Id).Load();
+            var warrantDetailPage = new WarrantDetails(Driver, warrant.Id, SecuredPage).Load();
             warrantDetailPage.EnterNumberOfShares(shares);
             warrantDetailPage.Actions.Save();
 
