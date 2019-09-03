@@ -4,6 +4,13 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Equityholders.Enums;
+using EM.BusinessLogic.Plans.Enums;
+using EM.BusinessLogic.Securities;
+using EM.Tests.Core.Factory;
+using EM.Tests.UI.Model.Components;
+using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 
@@ -11,6 +18,24 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 {
     public class Asu201807AdoptionTests : BaseDiabloTempCompanyTest
     {
+        private Security security;
+
+        [OneTimeSetUp]
+        public void OneTimeSetUp()
+        {
+            security = SecurityFactory.CreateSecurity(CompanyId);
+            security.MarketPrices = SecurityFactory.CreateRandomMarketPrices(DateTime.Today.AddDays(-1200), DateTime.Today);
+            security.Id = FixtureTemporaryEntities.CreateSecurity(security);
+
+            var startOfCurrentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+            for (int month = -12; month <= 12; ++month)
+            {
+                var fiscalPeriodStart = startOfCurrentMonth.AddMonths(month);
+                var fiscalPeriod = AccountingFactory.CreateFiscalPeriod(CompanyId, fiscalPeriodStart, fiscalPeriodStart.AddMonths(1).AddDays(-1), FiscalPeriodFrequency.Monthly, $"FP-{fiscalPeriodStart.Year % 100}-{fiscalPeriodStart.Month}");
+                fiscalPeriod.Id = FixtureTemporaryEntities.CreateFiscalPeriod(fiscalPeriod);
+            }
+        }
+
         [Test]
         public void AdoptionDateValidation_TC40962()
         {
@@ -31,6 +56,44 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             AccountingSetup.SaveChanges();
             AccountingSetup.Reload();
             Assert.That(AccountingSetup.Asu201807Date, Is.EqualTo(asuDate));
+        }
+
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void NonEmployeeGrantShouldNotBeRevaluedAfterAdoptionDate_TC44126(bool isEmployee, bool grantAfterAsuAdoptionDate)
+        {
+            var grantDate = DateTime.Today.AddMonths(-5);
+            var asuDate = grantAfterAsuAdoptionDate ? DateTime.Today.AddMonths(-10) : DateTime.Today.AddYears(5);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
+            plan.GrantLifeModel = GrantLifeModel.SingleLife;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.EquityHolderCompanyInfo.Relationship = isEmployee ? EquityHolderRelationship.Employee : EquityHolderRelationship.NonEmployee;
+            equityHolder.EquityHolderCompanyInfo.RelationshipAsOf = equityHolder.AsOfDate;
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var grant = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateFourYear25.Id, grantDate);
+            grant.GrantPrice = 2;
+            grant = TestTemporaryEntities.CreateAndGetAward(grant, true);
+
+            AccountingSetup.Load();
+            AccountingSetup.EnterAsu201807Date(asuDate);
+            AccountingSetup.SaveChanges();
+
+            var launchPage = ReportsManager.Load(ReportsEnum.AllAwardsExpenseAccrualbySubsidiary);
+            launchPage.SelectPlan(plan.PlanName);
+            var report = launchPage.Actions.RunStandard();
+            var fairValues = report.Data.AsEnumerable().Select(r => r.NullableDecimalField("Fair Value")).Where(fv => fv != null);
+
+            Assert.That(fairValues.Count(), Is.GreaterThan(1));
+            if (isEmployee || grantAfterAsuAdoptionDate)
+                Assert.That(fairValues.Distinct().Count(), Is.EqualTo(1));
+            else
+                Assert.That(fairValues.Distinct().Count(), Is.GreaterThan(1));
         }
     }
 }
