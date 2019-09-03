@@ -1711,10 +1711,10 @@ namespace EM.Entities.Repositories
             return null;
         }
 
-        private async Task<List<UpdateLotResult>> SendUpdateLotsRequestAsync(PartnerAPIClient partnerApiClient, UpdateLotsRequests updLotsRequests)
+        private async Task<bool> SendUpdateLotsRequestAsync(PartnerAPIClient partnerApiClient, UpdateLotsRequests updLotsRequests)
         {
             var jsonRequest = JsonConvert.SerializeObject(updLotsRequests);
-            var updateLotResponse = await partnerApiClient.SendUpdateLotsRequestAsync<List<UpdateLotResult>>(jsonRequest);
+            var updateLotResponse = await partnerApiClient.SendUpdateLotsRequestAsync(jsonRequest);
             return updateLotResponse;
         }
 
@@ -1860,12 +1860,12 @@ namespace EM.Entities.Repositories
             updateLotRequests.lots = updateLots;
 
             // Send Update Lot Requests
-            var updateLotResponse = SendUpdateLotsRequestAsync(partnerApiClient, updateLotRequests).Result;
+            var requestAccepted = SendUpdateLotsRequestAsync(partnerApiClient, updateLotRequests).Result;
 
-            // Check updateLot Response
-            if (updateLotResponse != null)
+            // Check if Request is Accepted
+            if (requestAccepted)
             {
-                updateLotResponse.ForEach(d =>
+                updateLots.ForEach(d =>
                 {
                     // Get lot info
                     var lot = context.EMS_LONG_SHARES_LOTS.Where(l => l.LOTID == d.LotId).FirstOrDefault();
@@ -1876,29 +1876,15 @@ namespace EM.Entities.Repositories
                         var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
                         {
                             EVENTTYPE = _lsEnumTranslator.TranslateLotEventType(LotEventType.UpdateLot),
-                            EVENTSTATUS = (d.Result == (int)ResultCodes.SUCCESSFUL) ? _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed) : _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Error),
+                            EVENTSTATUS = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed),
                             TRANSFERDATETIME = null,
                             LASTMODUSERID = 0
                         };
                         CreateLongSharesEventLog(lot, lsEventLog);
                     }
 
-                    if (d.Result != (int)ResultCodes.SUCCESSFUL)
-                    {
-                        if (d.ResultDetail != null && d.ResultDetail.Count > 0)
-                        {
-                            d.ResultDetail.ForEach(e =>
-                            {
-                                // Add the resultdetails into the ems_long_shares_event_error
-                                CreateLongSharesEventError(d.LotId, 0, e);
-                            });
-                        }
-                    }
-                    else
-                    {
-                        // Update Sale Status
-                        UpdateSaleStatus(d.LotId);
-                    }
+                    // Update Sale Status
+                    UpdateSaleStatus(d.LotId);
                     context.SaveChanges();
                 });
             }

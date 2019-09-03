@@ -82,7 +82,7 @@ namespace EM.BusinessLogic.DomainServices
             return false;
         }
 
-        public async Task<T> SendUpdateLotsRequestAsync<T>(string jsonRequest)
+        public async Task<bool> SendUpdateLotsRequestAsync(string jsonRequest)
         {
             await RequestToken();
             var updateLotsRequestUrl = GetPartnerDictionaryKeyValue("LS_UpdateLotsUrl");
@@ -95,16 +95,14 @@ namespace EM.BusinessLogic.DomainServices
                 msg.Content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
                 using (var response = await httpClient.SendAsync(msg, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
                 {
-                    using (Stream responseStream = response.Content.ReadAsStreamAsync().Result)
-                    using (StreamReader sr = new StreamReader(responseStream))
-                    using (JsonReader jr = new JsonTextReader(sr))
+                    if (response.StatusCode == HttpStatusCode.OK
+                    || response.StatusCode == HttpStatusCode.Accepted)
                     {
-                        JsonSerializer serializer = new JsonSerializer();
-                        var deserializedResponse = serializer.Deserialize<T>(jr);
-                        return deserializedResponse;
+                        return true;
                     }
                 }
             }
+            return false;
         }
 
         private string GetPartnerDictionaryKeyValue(string keyName)
