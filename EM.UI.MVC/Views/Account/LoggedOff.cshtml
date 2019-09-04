@@ -39,10 +39,14 @@
             <div class="navbar-header">
                 <div class="float-left">
                     <a class="navbar-brand header-branding-logo" href="">
-                        <img src="~/Content/assets/@companyName.ToLower()/logo.png"/>
+                        <img src="~/Content/assets/@companyName.ToLower()/logo.png" />
                     </a>
                 </div>
-                @if (colorScheme.ToLower().Contains("non-prod"))
+                @if (isTdaEnv)
+                {
+                    <div class="nav-env-label float-left"><span>Equity360</span></div>
+                }
+                else if (colorScheme.ToLower().Contains("non-prod"))
                 {
                     <div class="nav-env-label float-left"><span>@environment.ToUpper()</span></div>
                 }
