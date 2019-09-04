@@ -3,6 +3,8 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
 using OpenQA.Selenium.Support.UI;
 using System;
+using EM.BusinessLogic.Equityholders.Enums;
+using EM.Utilities.Extensions;
 
 namespace EM.Tests.UI.Model.Diablo.Administration.Participants.NewParticipant
 {
@@ -277,6 +279,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.NewParticipant
         {
             relationship.Set(value);
             return this;
+        }
+
+        public NewParticipantProfile SelectRelationship(EquityHolderRelationship value)
+        {
+            return SelectRelationship(value.GetDescription());
         }
 
         public NewParticipantProfile SelectExerciseTaxTreatment(string value)

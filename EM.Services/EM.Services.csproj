@@ -375,6 +375,10 @@
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>
     </ProjectReference>
+    <ProjectReference Include="..\EM.NCalc\EM.NCalc.csproj">
+      <Project>{5F014003-50D8-49E0-8AFE-91D38DCCC97C}</Project>
+      <Name>EM.NCalc</Name>
+    </ProjectReference>
     <ProjectReference Include="..\EM.Services.Mappings\EM.Services.Mappings.csproj">
       <Project>{e62a90d9-5636-4475-aa05-c61fcb2f0e1d}</Project>
       <Name>EM.Services.Mappings</Name>

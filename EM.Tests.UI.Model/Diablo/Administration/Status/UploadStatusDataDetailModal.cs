@@ -38,7 +38,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status
         [FindsBy(How = How.CssSelector, Using = ".modal-dialog [ng-form='errorDetailForm'] table thead > tr > th[ng-repeat^='col in ctrl.']")]
         IList<IWebElement> tableHeaders;
 
-        [FindsBy(How = How.CssSelector, Using = ".modal-dialog [ng-form='errorDetailForm'] table tbody > tr[ng-repeat='row in ctrl.dataRows track by $index']")]
+        [FindsBy(How = How.CssSelector, Using = ".modal-dialog [ng-form='errorDetailForm'] table tbody > tr[ng-repeat='row in ctrl.currentPageDataRows track by $index']")]
         IList<IWebElement> tableRows;
 
 #pragma warning restore 649

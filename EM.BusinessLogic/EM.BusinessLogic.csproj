@@ -436,6 +436,7 @@
     <Compile Include="Interfaces\ICustomCodes.cs" />
     <Compile Include="Interfaces\ISendgrid.cs" />
     <Compile Include="Interfaces\Persistence\IAuditTableRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ISeedCapitalPaymentsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesRepository.cs" />
     <Compile Include="Interfaces\Persistence\IPartnerIntegrationRepository.cs" />
@@ -473,6 +474,7 @@
     <Compile Include="Interfaces\Persistence\IMetricsRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISchemaPropertiesRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISearchRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ISeedCapitalTransactionRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISessionInfoRepository.cs" />
     <Compile Include="Interfaces\Persistence\IUserManagementRepository.cs" />
     <Compile Include="Interfaces\Results\ISaveAwardsProcessingResult.cs" />
@@ -481,6 +483,7 @@
     <Compile Include="Interfaces\Results\ISavePerformanceEventsProcessingResult.cs" />
     <Compile Include="Interfaces\Results\ISaveUserAccountResult.cs" />
     <Compile Include="Interfaces\Results\ISaveVolatilityRateResult.cs" />
+    <Compile Include="Interfaces\Services\ISeedCapitalCalculatorService.cs" />
     <Compile Include="Interfaces\Validation\IESPPValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\ILookupValidationRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISection16Repository.cs" />
@@ -581,6 +584,7 @@
     <Compile Include="Reports\ReportBatch.cs" />
     <Compile Include="Reports\ReportBatchEntry.cs" />
     <Compile Include="Reports\ReportColumnInformation.cs" />
+    <Compile Include="Reports\ReportDetails.cs" />
     <Compile Include="Reports\ReportParameter.cs" />
     <Compile Include="Reports\ReportSubcategories.cs" />
     <Compile Include="Reports\ReportSupport.cs" />
@@ -596,6 +600,10 @@
     <Compile Include="Securities\BlackoutAssignment.cs" />
     <Compile Include="Securities\Enums\DividendsAccrualFrequencyType.cs" />
     <Compile Include="Securities\Enums\DividendsPaidUponType.cs" />
+    <Compile Include="Securities\Enums\Extensions\AccrualDaysTypeExtensions.cs" />
+    <Compile Include="Securities\Enums\Extensions\FractionalPayoutMethodType.cs" />
+    <Compile Include="Securities\Enums\Extensions\InterestCalculationFrequencyTypeExtensions.cs" />
+    <Compile Include="Securities\Enums\Extensions\InterestPaymentMethodTypeExtensions.cs" />
     <Compile Include="Securities\SecurityPriorDateFmv.cs" />
     <Compile Include="Securities\SeedCapital.cs" />
     <Compile Include="Securities\Enums\AccrualDaysType.cs" />
@@ -608,6 +616,7 @@
     <Compile Include="Securities\Validation\SeedCapitalConversionValidator.cs" />
     <Compile Include="Securities\Validation\SeedCapitalValidator.cs" />
     <Compile Include="Securities\Validation\InterestRateValidator.cs" />
+    <Compile Include="Services\SeedCapitalCalculatorService.cs" />
     <Compile Include="TokenStore\Token.cs" />
     <Compile Include="TokenStore\Enums\TokenValidity.cs" />
     <Compile Include="TokenStore\Validation\TokenValidator.cs" />
@@ -649,6 +658,12 @@
     <Compile Include="Securities\Validation\BlackoutPeriodValidator.cs" />
     <Compile Include="Securities\Validation\MarketPriceValidator.cs" />
     <Compile Include="Transactions\SecurityTransfer.cs" />
+    <Compile Include="Transactions\SeedCapital\NewSeedCapitalPayments.cs" />
+    <Compile Include="Transactions\SeedCapital\SeedCapitalIssuance.cs" />
+    <Compile Include="Transactions\SeedCapital\SeedCapitalPayment.cs" />
+    <Compile Include="Transactions\SeedCapital\Validation\NewSeedCapitalPaymentsValidator.cs" />
+    <Compile Include="Transactions\SeedCapital\Validation\SeedCapitalIssuanceValidator.cs" />
+    <Compile Include="Transactions\SeedCapital\Validation\SeedCapitalPaymentValidator.cs" />
     <Compile Include="Transactions\Validation\RepurchaseValidator.cs" />
     <Compile Include="Transactions\Validation\RestrictedStockEventValidator.cs" />
     <Compile Include="Transactions\Validation\SeedCapitalSecurityTransactionValidator.cs" />

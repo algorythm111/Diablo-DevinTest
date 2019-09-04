@@ -165,10 +165,10 @@ namespace EM.Tests.UI.Model.OldPortal
             return new ExerciseDetail(driver).Load();
         }
 
-        public ApprovalRequiredModal ElectToExerciseExpectingApprovalRequired()
+        public OldPortalPopupMessage ElectToExerciseExpectingApprovalRequired()
         {
             ClickElectToExercise();
-            return new ApprovalRequiredModal(driver).Load();
+            return new OldPortalPopupMessage(driver).Load();
         }
 
         // Exercise Summary - Grant Information

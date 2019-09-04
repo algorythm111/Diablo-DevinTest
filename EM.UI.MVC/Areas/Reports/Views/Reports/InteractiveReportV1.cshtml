@@ -1,0 +1,14 @@
+﻿@model EM.DTO.Reports.ReportResultDTO
+{ 
+    "companyId" : @Model.Report.CompanyId,
+    "userId" : @Model.Report.UserId,
+    "reportTitle" : @Html.Raw("\"" + Model.Report.Title + "\""),
+    "dataSource" : @Html.Raw("\"" + Model.InteractiveData.DataSource + "\""),
+    "reportCode" : @Html.Raw("\"" + Model.Report.ReportCode + "\""),
+    "encryptedSession" : @Html.Raw("\"" + Model.InteractiveData.EncryptedSession + "\""),
+    "actuateJsApi" : @Html.Raw("\"" + Model.InteractiveData.ActuateJsApiUrl + "\""),
+    "actuateInitializeUrl" : @Html.Raw("\"" + Model.InteractiveData.ActuateInitializeUrl + "\""),
+    "roleId" : @Model.Report.Role,
+    "isStandard" : @Model.InteractiveData.IsStandard.ToString().ToLower(),
+    "suid" : @Html.Raw("\"" + Model.InteractiveData.SUID + "\"")
+}

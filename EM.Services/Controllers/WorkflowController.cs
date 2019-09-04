@@ -84,10 +84,10 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<ImportErrorDTO>>))]
         public HttpResponseMessage GetImportLogErrors(int id)
         {
-            var errs = _workflowRepository.GetUploadErrorLogs(SessionVars.CompanyID, id);
-            var dtos = Mapper.Map<List<ImportErrorDTO>>(errs);
+            List<ImportError> errs = _workflowRepository.GetUploadErrorLogs(SessionVars.CompanyID, id);
+            List<ImportErrorDTO> dtos = Mapper.Map<List<ImportErrorDTO>>(errs);
 
-            var response = Request.CreateResponseMessage(dtos);
+            HttpResponseMessage response = Request.CreateResponseMessage(dtos);
             return response;
         }
 

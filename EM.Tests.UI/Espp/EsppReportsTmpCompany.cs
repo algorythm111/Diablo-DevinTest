@@ -67,7 +67,7 @@ namespace EM.Tests.UI.Espp
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
 
             payrollData = EsppFactory.CreateESPPEquityholderPayrollData(equityHolder);
-            payrollData.Id = EsppFixtureTemporaryEntities.CreateEspPayrollData(payrollData);
+            payrollData.Id = EsppFixtureTemporaryEntities.CreateEsppPayrollData(payrollData);
 
             enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, equityHolder);
             enrollment.PayrollElections.ForEach(x => x.ElectionDate = offeringPeriod.BeginDate.Value);
