@@ -13,5 +13,6 @@ namespace EM.BusinessLogic.LongShares
         public decimal? TotalFeesAndCommissions { get; set; }
         public double? CurrentMarketPrice { get; set; }
         public string CompanyTicker { get; set; }
+        public List<LongSharesLot> LotsToReview { get; set; }
     }
 }

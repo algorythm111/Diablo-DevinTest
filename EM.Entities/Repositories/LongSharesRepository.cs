@@ -801,6 +801,7 @@ namespace EM.Entities.Repositories
                         // requested lot belongs to equity holder AND requested shares within available limit
                         IsValidLotRequest = ls != null && ls.Select(l => l.availableshares).FirstOrDefault() >= req.numOfShares,
                         RequestedShares = req.numOfShares,
+                        Lot = ls.FirstOrDefault()
                     })
                 .ToList();
 
@@ -830,7 +831,8 @@ namespace EM.Entities.Repositories
                 IsLotSaleRequestValid = true,
                 CompanyTicker = ticker,
                 CurrentMarketPrice = marketPrice,
-                TotalFeesAndCommissions = fees
+                TotalFeesAndCommissions = fees,
+                LotsToReview = lotSales.Select(l => l.Lot).ToList()
             };
         }
 
