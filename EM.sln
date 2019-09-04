@@ -30,8 +30,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Services.Mappings", "EM.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.NCalc", "EM.NCalc\EM.NCalc.csproj", "{5F014003-50D8-49E0-8AFE-91D38DCCC97C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Tests.TdaPartnerIntegration", "EM.Tests.TdaPartnerIntegration\EM.Tests.TdaPartnerIntegration.csproj", "{4EA38AA7-875F-45A0-8E73-A6D4BA942715}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -104,74 +102,11 @@ Global
 		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Deploy|Any CPU.Build.0 = Debug|Any CPU
 		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Release|Any CPU.Build.0 = Release|Any CPU
-		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Deploy|Any CPU.ActiveCfg = Debug|Any CPU
-		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Deploy|Any CPU.Build.0 = Debug|Any CPU
-		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Release|Any CPU.Build.0 = Release|Any CPU
-		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Deploy|Any CPU.ActiveCfg = Debug|Any CPU
-		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Deploy|Any CPU.Build.0 = Debug|Any CPU
-		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {09786675-BFE4-4EDF-9F65-3FEB5E8919AB}
-	EndGlobalSection
-	GlobalSection(TeamFoundationVersionControl) = preSolution
-		SccNumberOfProjects = 16
-		SccEnterpriseProvider = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
-		SccTeamFoundationServer = https://tfs.certent.com/em
-		SccLocalPath0 = .
-		SccProjectUniqueName1 = EM.BusinessLogic\\EM.BusinessLogic.csproj
-		SccProjectName1 = EM.BusinessLogic
-		SccLocalPath1 = EM.BusinessLogic
-		SccProjectUniqueName2 = EM.Entities\\EM.Entities.csproj
-		SccProjectName2 = EM.Entities
-		SccLocalPath2 = EM.Entities
-		SccProjectUniqueName3 = EM.Services\\EM.Services.csproj
-		SccProjectName3 = EM.Services
-		SccLocalPath3 = EM.Services
-		SccProjectUniqueName4 = EM.Tests\\EM.Tests.csproj
-		SccProjectName4 = EM.Tests
-		SccLocalPath4 = EM.Tests
-		SccProjectUniqueName5 = EM.Utilities\\EM.Utilities.csproj
-		SccProjectName5 = EM.Utilities
-		SccLocalPath5 = EM.Utilities
-		SccProjectUniqueName6 = EM.LegacyBridge\\EM.LegacyBridge.csproj
-		SccProjectName6 = EM.LegacyBridge
-		SccLocalPath6 = EM.LegacyBridge
-		SccProjectUniqueName7 = EM.Identity\\EM.Identity.csproj
-		SccProjectName7 = EM.Identity
-		SccLocalPath7 = EM.Identity
-		SccProjectUniqueName8 = EM.UI.MVC\\EM.UI.MVC.csproj
-		SccProjectName8 = EM.UI.MVC
-		SccLocalPath8 = EM.UI.MVC
-		SccProjectUniqueName9 = EM.DTO\\EM.DTO.csproj
-		SccProjectName9 = EM.DTO
-		SccLocalPath9 = EM.DTO
-		SccProjectUniqueName10 = EM.Tests.UI.Model\\EM.Tests.UI.Model.csproj
-		SccProjectName10 = EM.Tests.UI.Model
-		SccLocalPath10 = EM.Tests.UI.Model
-		SccProjectUniqueName11 = EM.Tests.UI\\EM.Tests.UI.csproj
-		SccProjectName11 = EM.Tests.UI
-		SccLocalPath11 = EM.Tests.UI
-		SccProjectUniqueName12 = EM.Tests.Baml\\EM.Tests.Baml.csproj
-		SccProjectName12 = EM.Tests.Baml
-		SccLocalPath12 = EM.Tests.Baml
-		SccProjectUniqueName13 = EM.Services.Mappings\\EM.Services.Mappings.csproj
-		SccProjectName13 = EM.Services.Mappings
-		SccLocalPath13 = EM.Services.Mappings
-		SccProjectUniqueName14 = EM.Tests.Core\\EM.Tests.Core.csproj
-		SccProjectName14 = EM.Tests.Core
-		SccLocalPath14 = EM.Tests.Core
-		SccProjectUniqueName15 = EM.Tests.TdaPartnerIntegration\\EM.Tests.TdaPartnerIntegration.csproj
-		SccProjectName15 = EM.Tests.TdaPartnerIntegration
-		SccLocalPath15 = EM.Tests.TdaPartnerIntegration
 	EndGlobalSection
 EndGlobal
