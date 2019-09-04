@@ -175,5 +175,35 @@ namespace EM.Utilities.Extensions
         {
             return string.IsNullOrWhiteSpace(inStr) ? null : inStr;
         }
+
+        /// <summary>
+        /// Converts the specified string to a boolean value.
+        /// </summary>
+        /// <param name="value">A <see cref="string"/> to be converted.</param>
+        /// <returns><c>true</c> or <c>false</c> depending on the <paramref name="value"/> specified.</returns>
+        /// <exception cref="ArgumentException"><paramref name="value"/> is <c>null</c> or an empty <see cref="string"/>.
+        /// <para>or</para>
+        /// <paramref name="value"/> could otherwise not be converted to a <see cref="bool"/> value.</exception>
+        /// <remarks>Will convert a single character string of 'y' to <c>true</c> and 'n' to <c>false</c>.
+        /// Otherwise, this method uses the <see cref="bool.TryParse"/> method.</remarks>
+        public static bool ToBoolean(this string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) {
+                throw new ArgumentException("Unable to convert a null or empty string to a boolean value",
+                    nameof(value));
+            }
+            if (value.Trim().Equals("y", StringComparison.InvariantCultureIgnoreCase)) {
+                return true;
+            }
+            if (value.Trim().Equals("n", StringComparison.InvariantCultureIgnoreCase)) {
+                return false;
+            }
+            bool result;
+            if (bool.TryParse(value, out result)) {
+                return result;
+            }
+            throw new ArgumentException($"Unable to convert '{value}' to a boolean value",
+                nameof(value));
+        }
     }
 }

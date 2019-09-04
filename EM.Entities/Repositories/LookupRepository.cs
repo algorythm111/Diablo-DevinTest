@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Lookup;
 using EM.Entities.Companies;
+using EM.Entities.Enums;
 using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
@@ -32,8 +34,9 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        public IList<LookupCategoryDomain> GetLookups(int companyId, int userId)
+        public IList<LookupCategoryDomain> GetLookups(int companyId, int userId, int roleId)
         {
+           
             using (var trans = context.Database.BeginTransaction())
             {
                 var companyCategory =
@@ -48,9 +51,7 @@ namespace EM.Entities.Repositories
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = userId
                     });
-
                 }
-
 
                 context.BS__LOOKUP_VALUES.Where(
                     country =>
@@ -90,38 +91,73 @@ namespace EM.Entities.Repositories
                 trans.Commit();
             }
 
+            var companyHasSOA = context.BS__EMS_COMPANY_ROLES.Where(x => x.COMPANYID == companyId && x.ROLEID == 22).FirstOrDefault();
 
+            //Check if current role is ESPP the company has SOA role.
 
-
-
-
-            var lookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y").Select(a => new
+            if (roleId == (int)RoleEnum.ESPP_Plan_Admin || roleId == (int)RoleEnum.ESPP_Plan_Admin_AS)
             {
-                Id = (int)a.LOOKUPCATEGORYID,
-                Category = a.LOOKUPCATEGORY,
-                ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
-                ParentCategory = a.BS__LOOKUP_CATEGORY2,
-                //LookupValues = a.BS__LOOKUP_VALUE.Where(b => b.COMPANYID == companyId).ToList(),
-            });
+                //if ESPP role and company doesn't have SOA role,  do not show the following look up categories.                                                       
+                //AwardLabel, GrantPackageCode, ExercisePackageCode, CertificateLocation
+                if (companyHasSOA == null)
+                {
+                    var esppLookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y"
+                                                   && (a.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel && a.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode
+                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
+                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation).Select(a => new
+                                                       {
+                                                           Id = (int)a.LOOKUPCATEGORYID,
+                                                           Category = a.LOOKUPCATEGORY,
+                                                           ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
+                                                           ParentCategory = a.BS__LOOKUP_CATEGORY2,
+                                                       });
+                    var esppCategories = new List<LookupCategoryDomain>();
 
-            var categories = new List<LookupCategoryDomain>();
+                    esppLookup.OrderBy(a => a.Category).ForEach(a => esppCategories.Add(new LookupCategoryDomain
+                    {
+                        Id = a.Id,
+                        Category = a.Category,
+                        ParentLookupCategory =
+                            a.ParentCategory == null
+                                ? null
+                                : new LookupCategoryDomain
+                                {
+                                    Id = (int)a.ParentCategory.LOOKUPCATEGORYID,
+                                    Category = a.ParentCategory.LOOKUPCATEGORY
+                                },
+                        LookupValues = new List<LookupValueDomain>()
+                    }));
 
-            lookup.OrderBy(a => a.Category).ForEach(a => categories.Add(new LookupCategoryDomain
-            {
-                Id = a.Id,
-                Category = a.Category,
-                ParentLookupCategory =
-                    a.ParentCategory == null
-                        ? null
-                        : new LookupCategoryDomain
-                        {
-                            Id = (int)a.ParentCategory.LOOKUPCATEGORYID,
-                            Category = a.ParentCategory.LOOKUPCATEGORY
-                        },
-                LookupValues = new List<LookupValueDomain>()
-            }));
+                    return esppCategories;
+                }
+            }
+            
+              var lookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y").Select(a => new
+                {
+                    Id = (int)a.LOOKUPCATEGORYID,
+                    Category = a.LOOKUPCATEGORY,
+                    ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
+                    ParentCategory = a.BS__LOOKUP_CATEGORY2,                    
+                });
+                var categories = new List<LookupCategoryDomain>();
 
-            return categories;
+                lookup.OrderBy(a => a.Category).ForEach(a => categories.Add(new LookupCategoryDomain
+                {
+                    Id = a.Id,
+                    Category = a.Category,
+                    ParentLookupCategory =
+                        a.ParentCategory == null
+                            ? null
+                            : new LookupCategoryDomain
+                            {
+                                Id = (int)a.ParentCategory.LOOKUPCATEGORYID,
+                                Category = a.ParentCategory.LOOKUPCATEGORY
+                            },
+                    LookupValues = new List<LookupValueDomain>()
+                }));
+
+                return categories;
+           
         }
 
 
@@ -133,7 +169,7 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         public IList<LookupCategoryDomain> GetEsppLookups(int companyId, int userId)
         {
-
+           
             var lookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y" && (a.LOOKUPCATEGORYID == 29 || a.LOOKUPCATEGORYID == 33)).Select(a => new
             {
                 Id = (int)a.LOOKUPCATEGORYID,

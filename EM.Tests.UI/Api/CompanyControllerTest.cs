@@ -1,10 +1,10 @@
-﻿using EM.Tests.UI.Model.Components;
+﻿using EM.Tests.Core;
+using EM.Tests.Core.Configuration;
+using EM.Tests.Core.WebApi;
+using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System.Linq;
-using EM.Tests.Core;
-using EM.Tests.Core.Configuration;
-using EM.Tests.Core.WebApi;
 
 namespace EM.Tests.UI.Api
 {
@@ -22,6 +22,13 @@ namespace EM.Tests.UI.Api
         {
             var company = ApiClient.GetCompany(CompanyId);
             Assert.That(company.Id, Is.EqualTo(CompanyId));
+        }
+
+        [Test]
+        public void Api_CompanyController_GetCompanyOptions()
+        {
+            var companyOptions = ApiClient.GetCompanyOptions(CompanyId);
+            Assert.That(companyOptions.States, Is.Not.Empty);
         }
 
         [Test]

@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Reports
     {
         public BatchReportEntry()
         {
-                
+
         }
 
         public BatchReportEntry(Report report)
@@ -23,8 +23,14 @@ namespace EM.BusinessLogic.Reports
             ReportProcessingOrder = report.ProcessingOrder;
             CreateCSV = report.IsCsv;
             CreatePDF = report.IsPdf;
+            CreateHTML = report.IsHtml;
+            CreateXLSX = report.IsXlsx;
+            CreateTSV = report.IsTsv;
             PDFFileName = report.PdfFileName;
             CSVFileName = report.CsvFileName;
+            HTMLFileName = report.HtmlFileName;
+            XLSXFileName = report.XlsxFileName;
+            TSVFileName = report.TsvFileName;
             SummaryOnly = report.IsSummary;
             UserId = report.UserId;
             RoleId = (int)report.Role;
@@ -41,8 +47,20 @@ namespace EM.BusinessLogic.Reports
         public bool IsBIRTReport { get; set; }
         public bool CreateCSV { get; set; }
         public bool CreatePDF { get; set; }
+
+        //Below 3 properties (CreateHTML,CreateXLSX,CreateTSV) added by Shravan 7-Dec-18
+        public bool CreateHTML { get; set; }
+        public bool CreateXLSX { get; set; }
+        public bool CreateTSV { get; set; }
+
         public string PDFFileName { get; set; }
         public string CSVFileName { get; set; }
+
+        //Below 3 properties (HTMLFileName,XLSXFileName,TSVFileName) added by Shravan 7-Dec-18
+        public string HTMLFileName { get; set; }
+        public string XLSXFileName { get; set; }
+        public string TSVFileName { get; set; }
+
         public bool SummaryOnly { get; set; }
         public string PrintLayout { get; set; }
         public string PaperSize { get; set; }

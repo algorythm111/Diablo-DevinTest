@@ -10,11 +10,13 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.BusinessLogic.Transactions.SeedCapital;
 using EM.BusinessLogic.Transactions.Validation;
 using FluentValidation.Results;
 
 namespace EM.BusinessLogic.Transactions
 {
+    [Obsolete("Use " + nameof(SeedCapitalIssuance) + " instead")]
     public class SeedCapitalSecurityTransaction : BaseEntity
     {
         public DateTime? ActivatedDate { get; set; }
@@ -63,7 +65,7 @@ namespace EM.BusinessLogic.Transactions
         public Security Security { get; set; }
         public string SecurityHolderCategory { get; set; }
         public SecurityTransaction SecurityTransaction { get; set; }
-        public SeedCapital SeedCapital { get; set; }
+        public Securities.SeedCapital SeedCapital { get; set; }
         public decimal SeedCapitalId { get; set; }
         public int? SpecialInstructionsCode { get; set; }
         public SeedCapitalSecurityIssueStatus Status { get; set; }

@@ -26,7 +26,7 @@ namespace EM.Tests.UI.Admin.Participants
         {
             equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
-            participantDetailsEmpl = new ParticipantDetailsEmpl(Driver, equityHolder.Id.ToString(), SecuredPage);
+            participantDetailsEmpl = new ParticipantDetailsEmpl(Driver, equityHolder.Id, SecuredPage);
 
             security = SecurityFactory.CreateSecurity(CompanyId, SecurityType.CommonStock);
             security.Id = FixtureTemporaryEntities.CreateSecurity(security);

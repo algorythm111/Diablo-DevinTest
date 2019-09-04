@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 15
+VisualStudioVersion = 15.0.28307.757
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Tests.Core", "EM.Tests.Core\EM.Tests.Core.csproj", "{B16364D0-3BCB-448E-8C72-D76A6882A784}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Tests.Baml", "EM.Tests.Baml\EM.Tests.Baml.csproj", "{4D6C4125-8CC0-4D94-AD2B-6FA6FC5F5737}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Tests.UI.Model", "EM.Tests.UI.Model\EM.Tests.UI.Model.csproj", "{4B22DED7-8E67-4833-994D-049124A7BEDB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Tests.UI", "EM.Tests.UI\EM.Tests.UI.csproj", "{A1C9B0ED-F568-42A9-96C1-F983271D67FD}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{11390C52-04A4-4E4D-850B-799B6828AB43}"
+	ProjectSection(SolutionItems) = preProject
+		Local.testsettings = Local.testsettings
+		TFSQALOAD.testsettings = TFSQALOAD.testsettings
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Tests.TdaPartnerIntegration", "EM.Tests.TdaPartnerIntegration\EM.Tests.TdaPartnerIntegration.csproj", "{4EA38AA7-875F-45A0-8E73-A6D4BA942715}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4D6C4125-8CC0-4D94-AD2B-6FA6FC5F5737}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4D6C4125-8CC0-4D94-AD2B-6FA6FC5F5737}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4D6C4125-8CC0-4D94-AD2B-6FA6FC5F5737}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4D6C4125-8CC0-4D94-AD2B-6FA6FC5F5737}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4B22DED7-8E67-4833-994D-049124A7BEDB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4B22DED7-8E67-4833-994D-049124A7BEDB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4B22DED7-8E67-4833-994D-049124A7BEDB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4B22DED7-8E67-4833-994D-049124A7BEDB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1C9B0ED-F568-42A9-96C1-F983271D67FD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1C9B0ED-F568-42A9-96C1-F983271D67FD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1C9B0ED-F568-42A9-96C1-F983271D67FD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1C9B0ED-F568-42A9-96C1-F983271D67FD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C99DC663-3491-4B1C-AC30-E4E99F72F8B9}
+	EndGlobalSection
+EndGlobal

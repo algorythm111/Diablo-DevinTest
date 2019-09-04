@@ -71,6 +71,9 @@ namespace EM.Tests.UI.Model.Diablo
         [FindsBy(How = How.XPath, Using = "//widget-text//a[contains(@href, 'SAS_70/SAS_70_home.htm')]")]
         private IWebElement sas70home;
 
+        [FindsBy(How = How.XPath, Using = "//widget-text//a[contains(@href, 'soc_sec_docs.htm')]")]
+        private IWebElement soc_sec_docs;
+
         [FindsBy(How = How.CssSelector, Using = "widget-text[template-name='alerts'] .widget-card [ng-repeat='item in vm.messages'] > .ng-binding")]
         private IList<IWebElement> widgetAlertsMessages;
 
@@ -179,12 +182,12 @@ namespace EM.Tests.UI.Model.Diablo
             return new EquityManagementBootcamp(driver, currentHandle);
         }
 
-        public Sas70Home OpenSOC1()
+        public HelpPage OpenSOC1()
         {
             var currentHandle = driver.CurrentWindowHandle;
-            var newHandle = new PopupWindowFinder(driver).Invoke(ClickSas70home);
+            var newHandle = new PopupWindowFinder(driver).Invoke(ClickSocSecDocs);
             driver.SwitchTo().Window(newHandle);
-            return new Sas70Home(driver, currentHandle);
+            return new HelpPage(driver, currentHandle).Load();
         }
 
         private void ClickBootcampLink()
@@ -195,6 +198,11 @@ namespace EM.Tests.UI.Model.Diablo
         private void ClickSas70home()
         {
             sas70home.ScrollIntoView().Click();
+        }
+
+        private void ClickSocSecDocs()
+        {
+            soc_sec_docs.ScrollIntoView().Click();
         }
 
         public class MilestoneMessage : BaseComponent

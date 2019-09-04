@@ -20,7 +20,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         public TransactionDetails ExerciseDetails()
         {
             ClickTabByText(Tab.ExerciseDetails);
-            return new TransactionDetails(driver, null, -1, TransactionDetailsType.Detail).Load();
+            return new TransactionDetails(driver, -1, TransactionDetailsType.Detail, null).Load();
         }
 
         public ExerciseOrderDetails OrderDetails()
