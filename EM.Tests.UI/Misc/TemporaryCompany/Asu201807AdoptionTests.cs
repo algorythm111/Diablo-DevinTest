@@ -4,13 +4,16 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
+using EM.Tests.Core;
 using EM.Tests.Core.Factory;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Enums;
+using EM.Tests.UI.Model.Diablo.Reports.ReportLaunch;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 
@@ -94,6 +97,62 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                 Assert.That(fairValues.Distinct().Count(), Is.EqualTo(1));
             else
                 Assert.That(fairValues.Distinct().Count(), Is.GreaterThan(1));
+        }
+
+        [TestCase(-1)]
+        [TestCase(0)]
+        [TestCase(1)]
+        public void AsuAdoptionWithFairValueOverride_TC36160(int daysBetweenOverrideAndAdoption)
+        {
+            var grantDate = DateTime.Today.AddYears(-5);
+            var fairValueOverrideDate = grantDate.AddYears(3).AddMonths(1);
+            var fairValueOverride = StaticRandom.GetInt(10, 100);
+            var asuDate = fairValueOverrideDate.AddDays(daysBetweenOverrideAndAdoption);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
+            plan.GrantLifeModel = GrantLifeModel.SingleLife;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.EquityHolderCompanyInfo.Relationship = EquityHolderRelationship.NonEmployee;
+            equityHolder.EquityHolderCompanyInfo.RelationshipAsOf = equityHolder.AsOfDate;
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateRSP(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateFourYear25.Id, grantDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            award.FairValueOverrides.Add(new AwardFairValueOverride
+            {
+                AsOfDate = fairValueOverrideDate,
+                FairValue = fairValueOverride
+            });
+            ApiClient.UpdateAward(award);
+
+            AccountingSetup.Load();
+            AccountingSetup.EnterAsu201807Date(asuDate);
+            AccountingSetup.SaveChanges();
+
+            var launchPage = ReportsManager.Load(ReportsEnum.RestrictedStockFairValuebyAwardType);
+            launchPage.SelectPeriod(PeriodType.ExactDates);
+            launchPage.SelectPlan(plan.PlanName);
+            launchPage.EnterReportToDate(asuDate);
+            var report = launchPage.Actions.RunStandard();
+
+            var row = report.Data.FindRows("Award Number", award.AwardNumber).Last();
+            var modifiedInPeriod = row.StringField("Modified In Period");
+            var fairValueAsOfDate = row.DateField("Fair Value AsOf Date");
+            var fairValue = row.DecimalField("Fair Value");
+
+            var expectedModifiedInPeriod = asuDate != fairValueOverrideDate ? "Y-ASU2018" : "Y-NE";
+            var expectedFairValueAsOfDate = asuDate != fairValueOverrideDate ? asuDate : fairValueOverrideDate;
+            var expectedFairValue =
+                asuDate >= fairValueOverrideDate ?
+                fairValueOverride :
+                security.MarketPrices.Single(p => p.PriceDate == expectedFairValueAsOfDate).AveragePrice;
+            Assert.That(modifiedInPeriod, Is.EqualTo(expectedModifiedInPeriod));
+            Assert.That(fairValueAsOfDate, Is.EqualTo(expectedFairValueAsOfDate));
+            Assert.That(fairValue, Is.EqualTo(expectedFairValue));
         }
     }
 }
