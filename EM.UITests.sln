@@ -17,6 +17,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		TFSQALOAD.testsettings = TFSQALOAD.testsettings
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Tests.TdaPartnerIntegration", "EM.Tests.TdaPartnerIntegration\EM.Tests.TdaPartnerIntegration.csproj", "{4EA38AA7-875F-45A0-8E73-A6D4BA942715}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,10 @@ Global
 		{A1C9B0ED-F568-42A9-96C1-F983271D67FD}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A1C9B0ED-F568-42A9-96C1-F983271D67FD}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A1C9B0ED-F568-42A9-96C1-F983271D67FD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4EA38AA7-875F-45A0-8E73-A6D4BA942715}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
