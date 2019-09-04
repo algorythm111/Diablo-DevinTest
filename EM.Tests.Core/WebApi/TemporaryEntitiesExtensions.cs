@@ -1,6 +1,9 @@
-﻿using EM.BusinessLogic.Equityholders;
+﻿using System.Linq;
+using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Users;
+using EM.Tests.Core.Factory;
 
 namespace EM.Tests.Core.WebApi
 {
@@ -32,6 +35,30 @@ namespace EM.Tests.Core.WebApi
             temporaryEntities.ApiClient.SaveTaxItemTransactions(transactions).CheckSuccess();
 
             return taxItem.Id;
+        }
+
+        public static int CreateTaxItemForTransactionType(this TemporaryEntities temporaryEntities, TaxItem taxItem, string transactionTypeCode)
+        {
+            taxItem.Id = temporaryEntities.CreateTaxItem(taxItem);
+
+            var transactions = temporaryEntities.ApiClient.GetTaxItemTransactions();
+            transactions.Single(x => x.TransactionTypeCode == transactionTypeCode).TaxItems.Add(taxItem);
+            temporaryEntities.ApiClient.SaveTaxItemTransactions(transactions).CheckSuccess();
+
+            return taxItem.Id;
+        }
+
+        public static ESPPEnrollmentPeriod CreateUpcomingOfferingPeriodWithEnrollmentPeriod(this TemporaryEntities temporaryEntities, ESPPPlan plan, ESPPOfferingPeriod offeringPeriod)
+        {
+            var offeringPeriod2 = EsppFactory.CreateOfferingPeriod(plan);
+            offeringPeriod2.BeginDate = offeringPeriod.EndDate.Value.AddMonths(1);
+            offeringPeriod2.EndDate = offeringPeriod2.BeginDate.Value.AddMonths(1);
+            offeringPeriod2.Id = temporaryEntities.CreateOfferingPeriod(offeringPeriod2);
+
+            var enrollmentPeriod2 = EsppFactory.CreateEnrollmentPeriod(offeringPeriod2);
+            enrollmentPeriod2.Id = temporaryEntities.CreateEnrollmentPeriod(offeringPeriod2.Id, enrollmentPeriod2);
+
+            return enrollmentPeriod2;
         }
     }
 }

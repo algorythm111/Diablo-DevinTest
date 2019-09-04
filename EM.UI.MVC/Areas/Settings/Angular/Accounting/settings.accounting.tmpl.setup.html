@@ -24,7 +24,7 @@
                 </div>
 
                 <div class="col-sm-9">
-                    <div class="form form-group">
+                    <div class="form form-group" ng-if="!ctrl.esppRole">
                         <label>PRE 123R FORFEITURE METHOD</label>
                         <div class="form-inline">
                             <div class="radio radio-primary">
@@ -46,7 +46,7 @@
 
             <div class="row">
                 <div class="col-sm-9">
-                    <div class="form form-group">
+                    <div class="form form-group" ng-if="!ctrl.esppRole">
                         <label>TRANSITION METHOD</label>
                         <div class="form-inline">
                             <div class="radio radio-primary">
@@ -72,7 +72,7 @@
                 </div>
             </div>
 
-            <div class="row" ng-show="ctrl.setup.transitionMethod === 'ProspectiveApplication'">
+            <div class="row" ng-if="!ctrl.esppRole && ctrl.setup.transitionMethod === 'ProspectiveApplication'">
                 <div class="col-sm-4">
                     <div class="form form-group">
                         <label>PRE ADOPTION EXPENSE RECOGNIZED?</label>
@@ -93,7 +93,7 @@
                     </div>
                 </div>
                 <div class="col-sm-5">
-                    <div class="form form-group" ng-show="ctrl.setup.preAdoptionExpenseRecognized == 'Y'">
+                    <div class="form form-group" ng-if="!ctrl.esppRole && ctrl.setup.preAdoptionExpenseRecognized == 'Y'">
                         <label>EXPENSE METHOD</label>
                         <div class="form-inline">
                             <div class="radio radio-primary">
@@ -114,7 +114,7 @@
             </div>
 
             <div class="row">
-                <div class="col-sm-5">
+                <div class="col-sm-5" ng-if="!ctrl.esppRole">
                     <div class="form form-group">
                         <label>APIC POOL CALCULATION METHOD</label>
                         <div class="form-inline">
@@ -158,7 +158,7 @@
             </div>
 
             <div class="row">
-                <div class="col-sm-12">
+                <div class="col-sm-12" ng-if="!ctrl.esppRole">
                     <div class="form form-group form-inline">
                         <label>USE ENTIRE TAX BENEFIT IN CALCULATION OF CE DILUTED EPS</label>
                         <div class="checkbox checkbox-primary">
@@ -169,8 +169,8 @@
                 </div>
             </div>
 
-            <div class="row">
-                <div class="col-sm-12">
+            <div class="row" ng-if="!ctrl.esppRole">
+                <div class="col-sm-12" >
                     <div class="form form-group form-inline">
                         <label>IGNORE CE TAX BENEFIT OR DEFICIENCY</label>
                         <div class="checkbox checkbox-primary">
@@ -181,7 +181,7 @@
                 </div>
             </div>
 
-            <div class="row">
+            <div class="row" ng-if="!ctrl.esppRole">
                 <div class="col-sm-12">
                     <div class="form form-group form-inline">
                         <label>DEFAULT EPF PERCENTAGE</label>
@@ -190,7 +190,7 @@
                 </div>
             </div>
 
-            <div class="row">
+            <div class="row" ng-if="!ctrl.esppRole">
                 <div class="col-sm-12">
                     <div class="form form-group form-inline">
                         <label>USE FIFO FOR EXPENSE REVERSAL</label>
@@ -202,7 +202,7 @@
                 </div>
             </div>
 
-            <div class="row">
+            <div class="row" ng-if="!ctrl.esppRole">
                 <div class="col-sm-12">
                     <div class="form form-group form-inline">
                         <label>USE HYPERBOLIC FORFEITURE CALCULATION</label>
@@ -224,7 +224,7 @@
                 </div>
             </div>
 
-            <div class="row">
+            <div class="row" ng-if="!ctrl.esppRole">
                 <div class="col-sm-12">
                     <div class="form form-group form-inline">
                         <label>USE SALE PRICE ON PROXY EXERCISE REPORTING</label>

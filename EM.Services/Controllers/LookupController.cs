@@ -52,7 +52,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(List<LookupCategoryDTO>))]
         public HttpResponseMessage GetCategories()
         {
-            var categories = _lookupRepository.GetLookups(SessionVars.CompanyID, SessionVars.UserID);
+            var categories = _lookupRepository.GetLookups(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
             if (categories == null)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest);

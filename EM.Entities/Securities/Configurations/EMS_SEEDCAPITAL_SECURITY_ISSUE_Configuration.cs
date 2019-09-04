@@ -1,5 +1,4 @@
-﻿using System;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.Securities.Configurations
@@ -8,8 +7,11 @@ namespace EM.Entities.Securities.Configurations
     {
         public const string DefaultTableName = "EMS_SEEDCAPITAL_SEC_ISSUE";
 
-        public EMS_SEEDCAPITAL_SECURITY_ISSUE_Configuration()
+        public EMS_SEEDCAPITAL_SECURITY_ISSUE_Configuration(string tableName = DefaultTableName)
         {
+            ToTable(tableName);
+            HasKey(e => e.ID);
+
             // property mappings
             Property(e => e.ID).HasColumnName("ID").HasDatabaseGeneratedOption(DatabaseGeneratedOption.None)
                 .HasPrecision(38, 0).IsRequired();
@@ -21,19 +23,20 @@ namespace EM.Entities.Securities.Configurations
             Property(e => e.STATUS).HasColumnName("STATUS").HasMaxLength(1).IsUnicode(false).IsRequired();
             Property(e => e.ISSUETYPECODE).HasColumnName("ISSUETYPECODE").HasMaxLength(1).IsUnicode(false).IsRequired();
             Property(e => e.EQUITYHOLDERID).HasColumnName("EQUITYHOLDERID").HasPrecision(38, 0).IsRequired();
-            Property(e => e.REGISTEREDNAME).HasColumnName("REGISTEREDNAME").IsRequired().IsUnicode(false);
+            Property(e => e.REGISTEREDNAME).HasColumnName("REGISTEREDNAME").HasMaxLength(150).IsRequired().IsUnicode(false);
             Property(e => e.SEEDCAPITALID).HasColumnName("SEEDCAPITALID").HasPrecision(38, 0).IsRequired();
             Property(e => e.CONVERSIONDATE).HasColumnName("CONVERSIONDATE").IsOptional();
             Property(e => e.CONVERSIONREFERENCEID).HasColumnName("CONVERSIONREFERENCEID").HasPrecision(38, 0)
                 .IsOptional();
             Property(e => e.DELETEDDATE).HasColumnName("DELETEDDATE").IsOptional();
             Property(e => e.REPAYMENTDATE).HasColumnName("REPAYMENTDATE").IsOptional();
-            Property(e => e.ERRORINFO).HasColumnName("ERRORINFO").IsUnicode(false).IsOptional();
+            Property(e => e.ERRORINFO).HasColumnName("ERRORINFO").HasMaxLength(250).IsUnicode(false).IsOptional();
             Property(e => e.LASTMODDATETIME).HasColumnName("LASTMODDATETIME").IsOptional();
             Property(e => e.LASTMODROLEID).HasColumnName("LASTMODROLEID").IsOptional();
             Property(e => e.LASTMODUSERID).HasColumnName("LASTMODUSERID").IsOptional();
             Property(e => e.LASTMODCOMPANYFIRMID).HasColumnName("LASTMODCOMPANYFIRMID").IsOptional();
             Property(e => e.LASTMODEMPSALESREPID).HasColumnName("LASTMODEMPSALESREPID").IsOptional();
+            Property(e => e.WARRANTCOVERAGE).HasColumnName("WARRANTCOVERAGE").HasMaxLength(1).IsOptional();
 
             // navigation properties
             HasRequired(e => e.BS__EMS_COMPANY).WithMany().HasForeignKey(e => e.COMPANYID);

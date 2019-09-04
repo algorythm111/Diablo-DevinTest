@@ -46,10 +46,10 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
             return new PlanDetailsRounding(driver).Load();
         }
 
-        public DividendEquivalents OpenDividends()
+        public PlanDetailsDividendEquivalents OpenDividends()
         {
             ClickTabByText(PlanTabsEnum.DividendEquivalents.GetDescription());
-            return new DividendEquivalents(driver).Load();
+            return new PlanDetailsDividendEquivalents(driver).Load();
         }
 
         public PlanDetailsTransactions OpenTransactions()

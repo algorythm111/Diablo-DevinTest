@@ -22,7 +22,7 @@ namespace EM.Tests.UI.Espp
         [Priority(1)]
         public void EsppParticipantsDetailPage_TC29077()
         {
-            FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
+            new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
             ParticipantDetailsTabBar.OpenContact();
             ParticipantDetailsTabBar.OpenEmployment();
             ParticipantDetailsTabBar.OpenTax();

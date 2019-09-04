@@ -108,6 +108,11 @@
             return deferredValue.promise;
         };
 
+
+        me.getImagePromise = function (imageType) {
+            var imageResource = gatewaySvc.createResourceWithParams('/em/api/home/image/:imageType', { imageType: imageType });
+            return imageResource.query().$promise;
+        }
     }
 
 })();

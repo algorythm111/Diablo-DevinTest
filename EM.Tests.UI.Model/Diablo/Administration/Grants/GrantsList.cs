@@ -222,6 +222,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             public const string SpecialInstructions = "SPECIAL INSTRUCTIONS";
             public const string PerformanceType = "PERFORMANCE TYPE";
             public const string ExpenseStartType = "EXPENSE START TYPE";
+            public const string FilingDate83b = "83B FILING DATE";
         }
     }
 }

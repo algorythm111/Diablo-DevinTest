@@ -35,6 +35,10 @@
                             ng-class="headerCtrl.companySvc.validationContext.generalForm || !headerCtrl.companySvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="#" ui-sref="General" ui-sref-active="tab-title-active" data-target="#/General">General</a>
                         </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.COMPANY.ESPPGENERAL') > 0"
+                            ng-class="headerCtrl.companySvc.validationContext.ESPPgeneralForm || !headerCtrl.companySvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" ui-sref="ESPPGeneral" ui-sref-active="tab-title-active" data-target="#/ESPPGeneral">General</a>
+                        </li>
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.COMPANY.BROKER') > 0"
                             ng-class="headerCtrl.companySvc.validationContext.brokerForm || !headerCtrl.companySvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="#" ui-sref="BrokerList" ui-sref-active="tab-title-active" data-target="#/BrokerList">Brokers</a>

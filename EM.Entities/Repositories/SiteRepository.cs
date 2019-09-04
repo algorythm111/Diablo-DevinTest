@@ -13,12 +13,19 @@ using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using Oracle.ManagedDataAccess.Client;
 using EM.BusinessLogic.Companies.Enums;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Home;
+using EM.Entities.Results;
+using EM.Entities.Companies;
+using System.Configuration;
 
 namespace EM.Entities.Repositories
 {
     public class SiteRepository : SessionInfoRepository, ISiteRepository
     {
         private readonly IUserRepository _userRepository;
+        private static readonly log4net.ILog Log =
+            log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         public SiteRepository(IOracleContext databaseContext, IUserRepository userRepository)
             : base(databaseContext)
@@ -82,6 +89,112 @@ namespace EM.Entities.Repositories
                 dm.LastDisplayDate = item.LastDisplayDate;
                 dm.MessageTitle = item.MessageTitle;
                 dm.Message = item.Message;
+                dm.Widget = item.Widget == null ? WidgetEnum.Amt : WidgetEnumTranslator.Translate(item.Widget);
+
+                dashboardMessages.Add(dm);
+            }
+
+            return dashboardMessages;
+        }
+
+        public ISaveResult SaveDashboardMessage(DashboardMessage messageItem)
+        {
+            var result = new SaveResult();
+            EMS_HOMEPAGE_MESSAGE entity = null;
+            if (messageItem.Id > 0)
+            {
+                entity = context.EMS_HOMEPAGE_MESSAGES.FirstOrDefault(x => x.HOMEPAGEMSGID == messageItem.Id);
+            }
+            else
+            {
+                entity = new EMS_HOMEPAGE_MESSAGE();
+                var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_HOMEPAGEMSG.NEXTVAL FROM DUAL").FirstOrDefault().ToInt();
+                entity.HOMEPAGEMSGID = key;
+                messageItem.Id = key;
+                result.CreatedIds.Add(key);
+                context.EMS_HOMEPAGE_MESSAGES.Add(entity);
+            }
+
+            if (entity != null)
+            {
+                entity.FIRSTDISPLAYDATE = messageItem.FirstDisplayDate;
+                entity.LASTDISPLAYDATE = messageItem.LastDisplayDate;
+                entity.MESSAGE = messageItem.Message;
+                entity.MESSAGETITLE = messageItem.MessageTitle;
+                entity.ROLEID = messageItem.RoleId;
+                entity.WIDGET = WidgetEnumTranslator.Translate(messageItem.Widget);
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error saving dashboard message", ex);
+                    result.Errors.Add("Error saving changes.");
+                    return result;
+                }
+            }
+            else
+            {
+                result.Errors.Add("Unable to find item to update ");
+                return result;
+            }
+
+            return result;
+        }
+
+        public ISaveResult DeleteDashboardMessage(int messageId)
+        {
+            var result = new SaveResult();
+            var entity = context.EMS_HOMEPAGE_MESSAGES.FirstOrDefault(x => x.HOMEPAGEMSGID == messageId);
+            if (entity == null)
+            {
+                result.Errors.Add("Could not find the notification to delete.");
+                return result;
+            }
+
+            context.EMS_HOMEPAGE_MESSAGES.Remove(entity);
+            try
+            {
+                result.RecordsChanged += context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error deleting dashboard message", ex);
+                result.Errors.Add("Error deleting dashboard message");
+            }
+
+            return result;
+        }
+
+        public List<DashboardMessage> GetAllDashboardMessages()
+        {
+            var today = DateTime.Now;
+            var entities = (from hm in context.EMS_HOMEPAGE_MESSAGES
+                join rl in context.BS__EMS_ROLES on hm.ROLEID equals rl.ROLEID
+                select new
+                {
+                    Id = hm.HOMEPAGEMSGID,
+                    Role = hm.ROLEID,
+                    RoleName = rl.ROLENAME,
+                    FirstDisplayDate = hm.FIRSTDISPLAYDATE,
+                    LastDisplayDate = hm.LASTDISPLAYDATE,
+                    MessageTitle = hm.MESSAGETITLE,
+                    Message = hm.MESSAGE,
+                    Widget = hm.WIDGET
+                }).ToList();
+            var dashboardMessages = new List<DashboardMessage>();
+            foreach (var item in entities)
+            {
+                var dm = new DashboardMessage();
+                dm.Id = item.Id.ToInt();
+                dm.RoleId = item.Role.ToInt();
+                dm.FirstDisplayDate = item.FirstDisplayDate;
+                dm.LastDisplayDate = item.LastDisplayDate;
+                dm.MessageTitle = item.MessageTitle;
+                dm.Message = item.Message;
+                dm.RoleName = item.RoleName;
                 dm.Widget = item.Widget == null ? WidgetEnum.Amt : WidgetEnumTranslator.Translate(item.Widget);
 
                 dashboardMessages.Add(dm);
@@ -337,6 +450,115 @@ namespace EM.Entities.Repositories
             }
 
             return dashboardMessages.OrderBy(x=> x.MilestoneDate).ToList();
+        }
+
+        public byte[] DownloadImage(int imageType)
+        {
+            var companyId = 0; // Set to 0 since a company is required to fullfill table requirement. 
+            var type = WidgetEnumTranslator.Translate((WidgetEnum)imageType);
+            if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) &&
+                "BAML".Equals(ConfigurationManager.AppSettings["CompanyName"], StringComparison.InvariantCultureIgnoreCase))
+            {
+                type = type + "-BAML";
+            }
+            var image = context.EMS_COMPANY_FILES.Where(f => f.TYPEID == 1 && f.COMPANYID == companyId && type.Equals(f.DESCR)).Join(context.EMS_COMPANY_FILE_DATA, f => f.FILEID, fd => fd.FILEID,
+                (f, fd) => new { img = fd.DATA });
+            return image.FirstOrDefault()?.img;
+        }
+
+        public ISaveResult UploadImage(int userId, string fileName, byte[] imageAsByteArray, int imageType)
+        {
+            var result = new SaveResult();
+            var companyId = 0; // Set to 0 since a company is required to fullfill table requirement. 
+            var type = WidgetEnumTranslator.Translate((WidgetEnum)imageType);
+            if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) &&
+                "BAML".Equals(ConfigurationManager.AppSettings["CompanyName"], StringComparison.InvariantCultureIgnoreCase))
+            {
+                type = type + "-BAML";
+            }
+
+            var file = context.EMS_COMPANY_FILES.FirstOrDefault(x => x.COMPANYID == companyId && x.DESCR.Equals(type));
+            if (file == null)
+            {
+                var key = context.Database.SqlQuery<long>("SELECT SEQ_EMS_COMPANY_FILE.NEXTVAL FROM DUAL");
+                file = new EMS_COMPANY_FILE
+                {
+                    FILEID = key.FirstOrDefault(),
+                    COMPANYID = companyId,
+                    DESCR = type,
+                    CONTENTTYPE = "image"
+                };
+                context.EMS_COMPANY_FILES.Add(file);
+            }
+
+            file.TYPEID = (int)FileType.Image;
+            file.FILESIZE = imageAsByteArray.Length;
+            file.FILENAME = $"{type}.png";
+            file.LASTMODUSERID = userId;
+            file.LASTMODDATETIME = DateTime.Now.Date;
+
+            var fileData = context.EMS_COMPANY_FILE_DATA.FirstOrDefault(x => x.COMPANYID == companyId && x.FILEID == file.FILEID);
+            if (fileData == null)
+            {
+                fileData = new EMS_COMPANY_FILE_DATA
+                {
+                    FILEID = file.FILEID,
+                    COMPANYID = companyId
+                };
+                context.EMS_COMPANY_FILE_DATA.Add(fileData);
+            }
+            fileData.DATA = imageAsByteArray.Length > 0 ? imageAsByteArray : null;
+
+            try
+            {
+                result.RecordsChanged += context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Unable to upload image", ex);
+                result.AddError("Unable to upload image");
+            }
+            return result;
+        }
+
+        public ISaveResult DeleteImage(int userID, int imageType)
+        {
+            var result = new SaveResult();
+            var companyId = 0; // Set to 0 since a company is required to fullfill table requirement. 
+            var type = WidgetEnumTranslator.Translate((WidgetEnum)imageType);
+            if (!string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) &&
+                "BAML".Equals(ConfigurationManager.AppSettings["CompanyName"], StringComparison.InvariantCultureIgnoreCase))
+            {
+                type = type + "-BAML";
+            }
+            using (var trans = context.Database.BeginTransaction())
+            {
+
+                var existing = context.EMS_COMPANY_FILES.FirstOrDefault(x => x.COMPANYID == companyId && x.DESCR == type);
+                if (existing != null)
+                {
+                    var fileId = existing.FILEID;
+                    context.EMS_COMPANY_FILES.Remove(existing);
+                    var fileData = context.EMS_COMPANY_FILE_DATA.FirstOrDefault(x => x.COMPANYID == companyId && x.FILEID == fileId);
+                    if (fileData != null)
+                    {
+                        context.EMS_COMPANY_FILE_DATA.Remove(fileData);
+                    }
+                }
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Database error during image delete operation", ex);
+                    result.Errors.Add("Database error during delete operation");
+                    trans.Rollback();
+                }
+            }
+            return result;
         }
 
         public List<MenuItem> GetMenuItems(string suid, int companyId)

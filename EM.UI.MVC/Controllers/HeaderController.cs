@@ -571,24 +571,16 @@ namespace EM.UI.MVC.Controllers
                 Controller = "ESPPSalaries",
                 Action = "Index"
             };
-            var esppforfeituerpercentage = new NavigationLinkViewModel()
-            {
-                Caption = "FORFEITURE PERCENTAGE",
-                SortOrder = 7,
-                IsVisible = whiteList.Contains("SETTINGS.ESPPFORFEITUREPERCENTAGE"),
-                Area = "Settings",
-                Controller = "ESPPForfeiturePercentage",
-                Action = "Index"
-            };
-            var esppvolatilityrate = new NavigationLinkViewModel()
-            {
-                Caption = "VOLATILITY RATES",
-                SortOrder = 8,
-                IsVisible = whiteList.Contains("SETTINGS.ESPPVOLATILITYRATE"),
-                Area = "Settings",
-                Controller = "ESPPVolatilityRate",
-                Action = "Index"
-            };
+                      
+            //var esppvolatilityrate = new NavigationLinkViewModel()
+            //{
+            //    Caption = "VOLATILITY RATES",
+            //    SortOrder = 8,
+            //    IsVisible = whiteList.Contains("SETTINGS.ESPPVOLATILITYRATE"),
+            //    Area = "Settings",
+            //    Controller = "ESPPVolatilityRate",
+            //    Action = "Index"
+            //};
             var espplookups = new NavigationLinkViewModel()
             {
                 Caption = "LOOKUP TABLES",
@@ -598,19 +590,28 @@ namespace EM.UI.MVC.Controllers
                 Controller = "ESPPLookups",
                 Action = "Index"
             };
+            var dashboardEditor = new NavigationLinkViewModel()
+            {
+                Caption = "DASHBOARD EDITOR",
+                SortOrder = 10,
+                IsVisible = whiteList.Contains("SETTINGS.DASHBOARDEDITOR"),
+                Area = "Settings",
+                Controller = "DashboardEditor",
+                Action = "Index"
+            };
 
 
             settings.SubLinks.Add(company);
             settings.SubLinks.Add(esppPlans);
             settings.SubLinks.Add(esppparticipantportal);
-            settings.SubLinks.Add(esppsalaries);
-            settings.SubLinks.Add(esppforfeituerpercentage);
-            settings.SubLinks.Add(esppvolatilityrate);
+            settings.SubLinks.Add(esppsalaries);            
+            //settings.SubLinks.Add(esppvolatilityrate);
             settings.SubLinks.Add(espplookups);
             settings.SubLinks.Add(securities);
             settings.SubLinks.Add(plans);
             settings.SubLinks.Add(accounting);
             settings.SubLinks.Add(utilities);
+            settings.SubLinks.Add(dashboardEditor);
 
 
             model.NavigationLinks.Add(dashboard);

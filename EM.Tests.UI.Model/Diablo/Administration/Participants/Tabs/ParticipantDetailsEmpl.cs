@@ -147,10 +147,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
 #pragma warning restore 649, 169
         #endregion
 
-        private string id;
+        private int? id;
         private ILoadableComponent parentPage;
 
-        public ParticipantDetailsEmpl(IWebDriver driver, string id, ILoadableComponent parentPage)
+        public ParticipantDetailsEmpl(IWebDriver driver, int? id, ILoadableComponent parentPage)
             : base(driver)
         {
             this.id = id;
@@ -239,9 +239,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
 
         private string GetPath()
         {
-            if (!string.IsNullOrEmpty(id))
+            if (id != null)
             {
-                return PATH.Replace("{id}", id);
+                return PATH.Replace("{id}", id.ToString());
             }
             return null;
         }

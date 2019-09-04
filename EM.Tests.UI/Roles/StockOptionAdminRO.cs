@@ -15,6 +15,9 @@ using EM.Tests.Core;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions;
+using EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs;
 using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Roles
@@ -48,7 +51,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleStockOptionAdminROParticipantDetailsHasNoWriteActions_TC28546()
         {
-            FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
+            new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
             Assert.True(ParticipantDetailsTabBar.ProfileDisplayed);
             Assert.True(ParticipantDetailsTabBar.EmploymentDisplayed);
             Assert.True(ParticipantDetailsTabBar.ContactDisplayed);
@@ -149,7 +152,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleStockOptionAdminRORsEventDetailsHasNoSaveActions_TC28546()
         {
-            var transactionDetails = FixtureEntityBin.RsaRsEvent.TransactionDetails.Load();
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.RsaRsEvent.Id, TransactionDetails.TransactionDetailsType.RSEvent, SecuredPage).Load();
             transactionDetails.Actions.Load();
             Assert.False(transactionDetails.Actions.SaveDisplayed);
             Assert.False(transactionDetails.Actions.SaveAndExitDisplayed);
@@ -182,7 +185,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleStockOptionAdminROSecurityTransactionDetailsHasNoWriteActions_TC28546()
         {
-            FixtureEntityBin.SecurityTransaction.SecurityTransactionDetails.Load();
+            new SecurityTransactionDetails(Driver, FixtureEntityBin.SecurityTransaction.Id, SecuredPage).Load();
             SecurityTransactionDetailsActions.Load();
             Assert.False(SecurityTransactionDetailsActions.SaveDisplayed);
             Assert.False(SecurityTransactionDetailsActions.SaveAndExitDisplayed);
@@ -206,7 +209,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleStockOptionAdminROWarrantDetailsHasNoWriteActions_TC28546()
         {
-            FixtureEntityBin.Warrant.WarrantDetails.Load();
+            new WarrantDetails(Driver, FixtureEntityBin.Warrant.Id, SecuredPage).Load();
             WarrantDetailsActions.Load();
             Assert.False(WarrantDetailsActions.SaveDisplayed);
             Assert.False(WarrantDetailsActions.SaveAndExitDisplayed);
@@ -367,7 +370,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleStockOptionAdminROSecurityDetailsTabsHaveNoWriteActions_TC28546()
         {
-            FixtureEntityBin.Security.SecurityDetailGeneral.Load();
+            new SecurityDetailGeneral(Driver, FixtureEntityBin.Security.Id, SecuredPage).Load();
             Assert.True(SecurityDetailsTabBar.GeneralDisplayed);
             Assert.True(SecurityDetailsTabBar.PricesDisplayed);
             Assert.True(SecurityDetailsTabBar.AuthorizedSharesDisplayed);
@@ -416,7 +419,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleStockOptionAdminROPlanDetailsHasNoWriteActions_TC28546()
         {
-            FixtureEntityBin.Plan.PlanDetailsGeneral.Load();
+            new PlanDetailsGeneral(Driver, FixtureEntityBin.Plan.Id, SecuredPage).Load();
             Assert.True(PlanDetailsTabBar.GeneralDisplayed);
             Assert.True(PlanDetailsTabBar.AccountingDisplayed);
             Assert.True(PlanDetailsTabBar.FMVDisplayed);
