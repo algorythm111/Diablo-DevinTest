@@ -402,6 +402,7 @@ namespace EM.Entities.Repositories
                 string emailSenderFromAddress = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "NOTIFICATION_EMAILSENDERADDRESS")?.VALUE;
                 string emailSenderDisplayName = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "NOTIFICATION_EMAILSENDERDISPLAYNAME")?.VALUE;
                 string emailSenderBccAddress = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "NOTIFICATION_BCCADDRESS")?.VALUE;
+                int? shortTokenValidityTime = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "NOTIFICATION_SHORTTOKENVALIDITYMINUTES")?.VALUE.ToInt();
 
                 if(string.IsNullOrWhiteSpace(sendgridApiKey) || string.IsNullOrWhiteSpace(emailSenderFromAddress))
                 {
@@ -444,7 +445,7 @@ namespace EM.Entities.Repositories
                         var placeHolders = GetAllPlaceHolders(emailTemplate);
                         AddReplacementDictionaryValuesForPartner(placeHolders, replacementDictionary, partnerId);
                         AddReplacementDictionaryValuesForHexTokens(placeHolders, replacementDictionary, queueId, DateTime.Today.AddDays(30), 3);
-                        AddReplacementDictionaryValuesForDigitTokens(placeHolders, replacementDictionary, queueId, DateTime.Now.AddMinutes(10), 3);
+                        AddReplacementDictionaryValuesForDigitTokens(placeHolders, replacementDictionary, queueId, DateTime.Now.AddMinutes(shortTokenValidityTime.Value), 3);
 
                         RenderedEmail renderedEmail = RenderEmailTemplate(emailTemplate, replacementDictionary);
 
