@@ -7287,8 +7287,8 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Grant and Deu Vesting schedule modified successfully. Error modifying DEU the banking cycles", ex);
-                    result.Errors.Add("Grant and Deu Vesting schedule modified successfully. Error modifying DEU the banking cycles");
+                    Log.Error("Grant and Deu Vesting schedule modified successfully. Error modifying the banking cycles", ex);
+                    result.Errors.Add("Grant and Deu Vesting schedule modified successfully. Error modifying the banking cycles");
                 }
             }
             return result;
