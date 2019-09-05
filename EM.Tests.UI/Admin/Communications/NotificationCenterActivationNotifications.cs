@@ -16,6 +16,8 @@ namespace EM.Tests.UI.Admin.Communications
     class NotificationCenterActivationNotifications : BaseTdaDiabloTest
     {
         private int threeYearsVestingScheduleId = 121095;
+        private string notificationType = "On-boarding Introduction Notification";
+        private string notificationTemplate = "TdaOnBoardingIntro";
 
         /// <summary>
         /// 1. Create a new participant, who is pre-qualified for getting onboarding notifications, using API
@@ -41,30 +43,15 @@ namespace EM.Tests.UI.Admin.Communications
         [Priority(2)]
         public void EquityHolderQualificationTest_TC40773(AwardType awardType)
         {
-            var awardDate = DateTime.Today.AddDays(-10);
-            var notificationType = "On-boarding Introduction Notification";
-            var notificationTemplate = "TdaOnBoardingIntro";
-
-            //Prepare new data
+            //Prepare a new equity holder
             var equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
             var name = equityHolder.DisplayName.Trim();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
-            //Prepare the Plan
-            var tempPlan = FixtureEntityBin.Plan.BusinessObject;
-            ////Prepare the Vesting Schedule
-            //var tempVestingSchedule = VestingTemplateFactory.CreateOneMonth(GetNextName());
-            //tempVestingSchedule.Id = TestTemporaryEntities.CreateVestingTemplate(threeYearsVestingScheduleId);
-            //Prepare Performance Cycle
-            var tempPerformanceCycle = PerformanceCycleFactory.CreatePerformanceCycleOneMonth(tempPlan, GetNextName());
-            tempPerformanceCycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(tempPerformanceCycle);
-            //Prepare an award
-            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, tempPlan.Id, threeYearsVestingScheduleId, tempPerformanceCycle.Id, awardDate);
-            award.AwardNumber = GetNextName();
-            TestTemporaryEntities.CreateAndGetAward(award, true); //1) Creates an award 2) Changes it's name 3) Activates the award
-            //go to the UI
+            //Prepare an outstanding shares 
+            OutstandingShare(awardType, equityHolder.Id);
+            //Go to the UI
             var activationNotifications = ActivationNotifications.Reload();
-            activationNotifications.SelectNotificationType(notificationType);
-            activationNotifications.SelectNotificationTemplate(notificationTemplate);
+            activationNotifications.ShowListQualifiedParticipants(notificationType, notificationTemplate);
             ActivationNotifications.Grid.FilterReset(ActivationNotifications.Column.Name, name);
             var names = activationNotifications.Grid.GetColumn(ActivationNotifications.Column.Name);
 
@@ -76,10 +63,6 @@ namespace EM.Tests.UI.Admin.Communications
         [Ignore("Ignore this test because the ESPP is disabled for onboarding")]
         public void EquityHolderEsppQualificationTest_TC40773()
         {
-            var awardDate = DateTime.Today.AddDays(-10);
-            var notificationType = "On-boarding Introduction Notification";
-            var notificationTemplate = "TdaOnBoardingIntro";
-
             //Prepare new data
             // Create Security (SOA)
             var security = SecurityFactory.CreateSecurity(CompanyId, SecurityType.CommonStock);
@@ -110,13 +93,128 @@ namespace EM.Tests.UI.Admin.Communications
 
             //go to the UI
             var activationNotifications = ActivationNotifications.Reload();
-            activationNotifications.SelectNotificationType(notificationType);
-            activationNotifications.SelectNotificationTemplate(notificationTemplate);
+            activationNotifications.ShowListQualifiedParticipants(notificationType, notificationTemplate);
             ActivationNotifications.Grid.FilterReset(ActivationNotifications.Column.Name, name);
             var names = activationNotifications.Grid.GetColumn(ActivationNotifications.Column.Name);
 
             Assert.That(names.Count, Is.EqualTo(1));
             Assert.That(names, Is.All.Contain(name).IgnoreCase);
+        }
+        [Test]
+        [Priority(2)]
+        public void EquityHolderNotDisplayedWithoutOutstandingShareTest_TC40774()
+        {
+            //Prepare a new equity holder
+            var equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
+            var name = equityHolder.DisplayName.Trim();
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Go to the UI
+            var activationNotifications = ActivationNotifications.Reload();
+            activationNotifications.ShowListQualifiedParticipants(notificationType, notificationTemplate);
+            ActivationNotifications.Grid.FilterReset(ActivationNotifications.Column.Name, name);
+            var names = activationNotifications.Grid.GetColumn(ActivationNotifications.Column.Name);
+
+            Assert.That(names.Count, Is.EqualTo(0));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void EquityHolderNotDisplayedWithoutEmailAddressTest_TC40776()
+        {
+            //Prepare a new equity holder
+            var equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
+            equityHolder.EmailAddress = null;
+            var name = equityHolder.DisplayName.Trim();
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Prepare am outstanding shares 
+            OutstandingShare(AwardType.NQSO, equityHolder.Id);
+            //go to the UI
+            var activationNotifications = ActivationNotifications.Reload();
+            activationNotifications.ShowListQualifiedParticipants(notificationType, notificationTemplate);
+            ActivationNotifications.Grid.FilterReset(ActivationNotifications.Column.Name, name);
+            var names = activationNotifications.Grid.GetColumn(ActivationNotifications.Column.Name);
+
+            Assert.That(names.Count, Is.EqualTo(0));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void EquityHolderNotDisplayedWithoutDobTest_TC40778()
+        {
+            //Prepare a new equity holder
+            var equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
+            equityHolder.DateOfBirth = null;
+            var name = equityHolder.DisplayName.Trim();
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Prepare am outstanding shares 
+            OutstandingShare(AwardType.NQSO, equityHolder.Id);
+            //go to the UI
+            var activationNotifications = ActivationNotifications.Reload();
+            activationNotifications.ShowListQualifiedParticipants(notificationType, notificationTemplate);
+            ActivationNotifications.Grid.FilterReset(ActivationNotifications.Column.Name, name);
+            var names = activationNotifications.Grid.GetColumn(ActivationNotifications.Column.Name);
+
+            Assert.That(names.Count, Is.EqualTo(0));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void EquityHolderNotDisplayedWithoutAddress1Test_TC40779()
+        {
+            //Prepare a new equity holder
+            var equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
+            equityHolder.ResidentialAddress.AddressLine1 = null;
+            var name = equityHolder.DisplayName.Trim();
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Prepare am outstanding shares 
+            OutstandingShare(AwardType.NQSO, equityHolder.Id);
+            //go to the UI
+            var activationNotifications = ActivationNotifications.Reload();
+            activationNotifications.ShowListQualifiedParticipants(notificationType, notificationTemplate);
+            ActivationNotifications.Grid.FilterReset(ActivationNotifications.Column.Name, name);
+            var names = activationNotifications.Grid.GetColumn(ActivationNotifications.Column.Name);
+
+            Assert.That(names.Count, Is.EqualTo(0));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void EquityHolderNotDisplayedWithoutZipCodeTest_TC40780()
+        {
+            //Prepare a new equity holder
+            var equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
+            equityHolder.ResidentialAddress.PostalCode = null;
+            var name = equityHolder.DisplayName.Trim();
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Prepare am outstanding shares 
+            OutstandingShare(AwardType.NQSO, equityHolder.Id);
+            //go to the UI
+            var activationNotifications = ActivationNotifications.Reload();
+            activationNotifications.ShowListQualifiedParticipants(notificationType, notificationTemplate);
+            ActivationNotifications.Grid.FilterReset(ActivationNotifications.Column.Name, name);
+            var names = activationNotifications.Grid.GetColumn(ActivationNotifications.Column.Name);
+
+            Assert.That(names.Count, Is.EqualTo(0));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void EquityHolderNotDisplayedWithoutCountyResidenceTest_TC40781()
+        {
+            //Prepare a new equity holder
+            var equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
+            equityHolder.ResidentialAddress.Country = null;
+            var name = equityHolder.DisplayName.Trim();
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Prepare am outstanding shares 
+            OutstandingShare(AwardType.NQSO, equityHolder.Id);
+            //go to the UI
+            var activationNotifications = ActivationNotifications.Reload();
+            activationNotifications.ShowListQualifiedParticipants(notificationType, notificationTemplate);
+            ActivationNotifications.Grid.FilterReset(ActivationNotifications.Column.Name, name);
+            var names = activationNotifications.Grid.GetColumn(ActivationNotifications.Column.Name);
+
+            Assert.That(names.Count, Is.EqualTo(0));
         }
     }
 }
