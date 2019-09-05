@@ -99,6 +99,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.NotificationCent
             return this;
         }
 
-
+        public ActivationNotifications ShowListQualifiedParticipants(string notificationType, string notificationTemplate)
+        {
+            SelectNotificationType(notificationType);
+            SelectNotificationTemplate(notificationTemplate);
+            return this;
+        }
     }
 }
