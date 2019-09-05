@@ -1093,7 +1093,7 @@ namespace EM.Tests.UI.Espp
         }
 
         [Test]
-        public void OfferingPeriodBeginDateCanBeOnPurchasePeriodEndDate()
+        public void OfferingPeriodBeginDateCanBeOnPurchasePeriodEndDate_TC44770()
         {
             var plan = EsppFactory.CreateEsppPlan(FixtureEntityBin.Security.BusinessObject.Id);
             plan.Id = EsppTestTemporaryEntities.CreateEsppPlan(plan);
