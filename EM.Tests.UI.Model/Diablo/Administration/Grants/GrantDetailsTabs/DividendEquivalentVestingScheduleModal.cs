@@ -66,7 +66,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public decimal Cancelled => decimal.Parse(cancelled.Value(), NumberStyles.AllowThousands);
         public string AsOfDate => asOfDate.Value();
         public void SelectAsOfDate(DateTime value) => asOfDate.Set(DiabloHelper.Date(value));
-        public string Total => total.Value();
+        public decimal Total => GetDecimal(total);
 
         private DividendEquivalentVestingMethod VestingMethod => deVestMethod.Value().GetValueFromDescription<DividendEquivalentVestingMethod>();
 
@@ -97,6 +97,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             WaitForClose();
             new Alert(driver).ExpectingSuccess().Load();
             return new GrantDetailsTransactions(driver).Load();
+        }
+
+        public Alert SaveExpectingError()
+        {
+            saveVestingScheduleButton.ClickOnceReady();
+            return new Alert(driver).ExpectingError().Load();
         }
 
         public GrantDetailsTransactions Exit()

@@ -19,6 +19,7 @@
         me.hasMultipleCompanies = false;
         me.dashboardMessages = {};
         me.uploadStatusDataExists = false;
+        me.imageAnnouncement = null;
         var reloadPromise;
         if (me.state.suid.length === 0) {
             reloadPromise = me.state.reload(true);
@@ -50,7 +51,7 @@
 
         // tour triggering
         var storagePrefix = "dashboard-" + $location.absUrl();
-        if ($sessionStorage[storagePrefix] == null) {
+        if ($sessionStorage[storagePrefix] === null) {
             $sessionStorage[storagePrefix] = {};
         }
         me.storage = $sessionStorage[storagePrefix];
@@ -86,6 +87,11 @@
                             });
         });
 
+        var promise = dashboardSvc.getImagePromise(0);
+        promise.then(function (result) {
+            me.imageAnnouncement = result.data;
+        });
+        
 
         //me.showTour = function () { disabled until we want the tour to show up by default
         //    if (!me.seenTour) {

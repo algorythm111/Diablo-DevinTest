@@ -49,7 +49,7 @@ namespace EM.Tests.UI.Settings.Plans
             performanceCycleParameter = PerformanceCycleFactory.PerformanceCycle(plan.Id, plan.PlanName);
             performanceCycleParameter.Id = FixtureTemporaryEntities.CreatePerformanceCycleParameter(performanceCycleParameter);
 
-            planDetailsTermination = new PlanDetailsTermination(Driver, plan.Id.ToString(), SecuredPage);
+            planDetailsTermination = new PlanDetailsTermination(Driver, plan.Id, SecuredPage);
         }
 
         // Bug 26919:UX - The 'Accelerate' cancellation action is not working properly for CPSU, PSU and PSS

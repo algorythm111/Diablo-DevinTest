@@ -352,6 +352,10 @@ namespace EM.Entities.Repositories
                 {
                     websiteSession.SECURITYLEVEL = 2;
                 }
+                else if (role.ROLENAME == "Dashboard Editor")
+                {
+                    websiteSession.SECURITYLEVEL = 10;
+                }
             }
 
             if (websiteSession.LOGFLAG == "Y") websiteSession.LOGFLAG = "N";
@@ -1263,7 +1267,7 @@ namespace EM.Entities.Repositories
             {
                 var role = context.BS__EMS_ROLES.FirstOrDefault(a => a.ROLEID == websiteSession.RoleId);
 
-                if (role != null && new[] { "Developer Operations", "SA For User Management", "ESPP Integrator" }.Contains(role.ROLENAME))
+                if (role != null && new[] { "Developer Operations", "SA For User Management", "ESPP Integrator", "Dashboard Editor" }.Contains(role.ROLENAME))
                     return true;
             }
             if (websiteSession.RoleId != 0 && websiteSession.CompanyId != 0)
@@ -1285,7 +1289,7 @@ namespace EM.Entities.Repositories
             {
                 var role = context.BS__EMS_ROLES.FirstOrDefault(a => a.ROLEID == roleId);
 
-                if (role != null && new[] {"Developer Operations", "SA For User Management", "ESPP Integrator" }.Contains(role.ROLENAME))
+                if (role != null && new[] {"Developer Operations", "SA For User Management", "ESPP Integrator", "Dashboard Editor" }.Contains(role.ROLENAME))
                     return true;
             }
             if (roleId != 0 && CompanyId != 0)

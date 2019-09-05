@@ -63,7 +63,9 @@ namespace EM.Tests.UI.Misc
             var signInProfile = LoginPage.Login(Username, Password);
             signInProfile.SelectRole(Role);
             var companies = signInProfile.Companies;
-            Assert.That(companies, Has.Count.Not.Zero.And.All.Match(@"^[a-zA-Z0-9\s\-\.,&()'/~_]+$"));
+            //foreach (var company in companies)
+            //    Assert.That(company, Does.Match(@"^[a-zA-Z0-9\s\-\.,&()'/~_:]+$"));
+            Assert.That(companies, Has.Count.Not.Zero.And.All.Match(@"^[a-zA-Z0-9\s\-\.,&()'/~_:]+$"));
         }
 
         [Test]

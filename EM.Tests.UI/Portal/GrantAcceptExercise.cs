@@ -13,6 +13,9 @@ using EM.Utilities.Extensions;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.BusinessLogic.Awards.Helpers;
+using EM.BusinessLogic.Transactions.Enums;
+using EM.Entities.Enums;
 using EM.Tests.Core;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
@@ -363,7 +366,7 @@ namespace EM.Tests.UI.Portal
             step3.SelectGrantPricePaymentMethod(AwardPaymentMethod.WithholdToCover);
             step3.SelectTaxesDuePaymentMethod(TaxPaymentMethod.WithholdToCover);
             var detail = step3.Next().CloseWindow().Continue().ElectToExercise();
-            new ApprovalRequiredModal(Driver2).Load().Yes();
+            new OldPortalPopupMessage(Driver2).Load().Yes();
 
             // Open the Exercise Details page and check that FMV and WHTC FMV are shown
             var transactionPage = EquityTransactionsList.Load().OpenTransaction(grantNumber);
@@ -401,6 +404,69 @@ namespace EM.Tests.UI.Portal
             var awardProfilePage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(awardProfilePage.GrantActionStatusAsEnum, Is.EqualTo(GrantActionStatus.Accepted));
             Assert.That(awardProfilePage.GrantActionStatusChangedById, Is.EqualTo(account.LoginId));
+        }
+
+        [TestCase(AwardType.PSUM, false)]
+        //[TestCase(AwardType.PSUB, true)]
+        [TestCase(AwardType.RSA, false)]
+        [TestCase(AwardType.RSU, true)]
+        [Priority(2)]
+        public void AcceptAndReleaseWithAcceptanceRequired_TC45364(AwardType awardType, bool suspend)
+        {
+            DateTime awardDate = DateTime.Today.AddMonths(-2);
+
+            var lookup = LookupFactory.CreateLookup(LookupCategory.GrantPackageCode, GetNextName(), GetNextName());
+            lookup.Id = TestTemporaryEntities.CreateLookup(lookup);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            var account = TestTemporaryEntities.CreatePortalUser(equityHolder);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.Id, TestData.VestingTemplateId.OneYear, FixtureEntityBin.PerformanceCycleOneYear.Id, awardDate);
+            award.AwardNumber = GetNextName();
+            award.GrantPackageCode = lookup.Value;
+            award.GrantActionSetup = GrantActionSetup.AcceptanceRequired;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            if (suspend)
+            {
+                award.AwardSuspensionType = AwardSuspensionType.Other;
+                award.SuspenseEffectiveDate = awardDate;
+                award.SuspenseReleaseDate = awardDate.AddYears(2);
+                ApiClient.UpdateAward(award);
+            }
+
+            ApiClient.ReleaseGrantPackageToParticipants(lookup.Id);
+
+            var portal = new PortalTest(Driver2, account.LoginId, account.Password, account.EquityHolderCode);
+            portal.LoginPage.Load();
+            portal.Portfolio.Load().GetGrant(award.AwardNumber).Accept().AcceptGrant(equityHolder.LastName);
+
+            if (awardType.IsPerformance())
+            {
+                if (awardType.IsBankingModel())
+                {
+                    ProcessPerformanceEvents.Load().PerformanceBanking(award.AwardNumber, 100);
+                    ProcessPerformanceEvents.Load().VestWithReleaseBanking(award.AwardNumber);
+                }
+                else
+                {
+                    ProcessPerformanceEvents.Load().VestWithReleaseMultiplier(award.AwardNumber, 100);
+                }
+            }
+            else
+            {
+                ProcessRsEventsPage.Reload()
+                    .SelectEventType(RsEventTypes.VestWithRelease)
+                    .EnterGrantNumber(award.AwardNumber);
+                if (suspend)
+                    ProcessRsEventsPage.Unsuspended.Select();
+                ProcessRsEventsPage.SetVestDateRanges(awardDate, awardDate.AddYears(10));
+                ProcessRsEventsPage.ViewRecords();
+                ProcessRsEventsPage.ProcessAllRecords();
+            }
+
+            var transactionPage = EquityTransactionsList.OpenTransaction(award.AwardNumber, TransactionType.FullRSTax);
+            Assert.That(transactionPage.VestedReleasedAsDecimal, Is.EqualTo(award.GetSharesGranted()));
         }
     }
 }

@@ -12,7 +12,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans
     public class PlansList : BaseEmPage<PlansList>
     {
         private const string PATH = "/em/Settings/Plan/Index";
-        private const string FRAGMENT = "/Profile";
 
         public static class Column
         {
@@ -56,11 +55,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans
                 return false;
             }
 
-            if (!driver.CurrentFragmentEqualsTo(FRAGMENT))
-            {
-                UnableToLoadMessage = "[PlansList] Invalid fragment";
-                return false;
-            }
             if (DiabloHelper.IsSpinnerDisplayed(driver))
             {
                 UnableToLoadMessage = "[PlansList] Spinner is displayed";
@@ -81,7 +75,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans
             if (parentPage != null)
             {
                 parentPage.Load();
-                driver.Open(PATH, FRAGMENT);
+                driver.Open(PATH);
             }
             Grid.Load();
         }

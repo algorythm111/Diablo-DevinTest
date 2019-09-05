@@ -680,5 +680,44 @@ namespace EM.Tests.UI.Admin.Grants
             GrantsList.FilterReset().FilterByGrantNumber(award.AwardNumber);
             Assert.That(GrantsList.Grid.GetColumnOfEnums<GrantStatus>(GrantsList.Column.GrantStatus).Single(), Is.EqualTo(GrantStatus.Inactive));
         }
+
+        [TestCase(AwardType.RSU, TermReason.Voluntary)]
+        [TestCase(AwardType.CPSUM, TermReason.ForCause)]
+        [TestCase(AwardType.NQSO, TermReason.DueToDeath)]
+        [TestCase(AwardType.RSA, TermReason.DueToDisability)]
+        [Priority(2)]
+        public void MultiTrancheAccelerationOnTermination_TC45321(AwardType awardType, TermReason termReason)
+        {
+            var awardDate = DateTime.Today.AddMonths(-30);
+            var terminationDate = DateTime.Today.AddMonths(-1);
+            var sharesGranted = StaticRandom.GetInt(300, 1000);
+            var terminationAction = TerminationAction.Accelerate;
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.Id, TestData.VestingTemplateId.FourYear25, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(sharesGranted);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Open the award profile page and change the termination action to Accelerate
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Reload();
+            grantDetailsPage.SelectTerminationAction(termReason, terminationAction);
+            grantDetailsPage.Actions.Save();
+
+            // Terminate the participant
+            var participantDetailsPage = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage).Load();
+            participantDetailsPage.Terminate(terminationDate, termReason);
+
+            // Open the award profile page and check the number of vested shares
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            Assert.That(grantDetailsPage.SharesGrantedAsDecimal, Is.EqualTo(sharesGranted));
+            Assert.That(grantDetailsPage.VestedBalanceAsDecimal, Is.EqualTo(sharesGranted));
+            Assert.That(grantDetailsPage.OutstandingSharesAsDecimal, Is.EqualTo(0));
+            Assert.That(grantDetailsPage.GrantStatusAsEnum, Is.EqualTo(GrantStatus.Inactive));
+        }
     }
 }

@@ -154,7 +154,7 @@ namespace EM.Tests.UI.Reports
         [TestCase(16954, ReportsEnum.StockOptionDailyTransactionRecap)]
         public void ReportRunWebWithParticipantFilter(int TC, ReportsEnum report)
         {
-            var name = "Mann";
+            var name = ApiClient.GetEquityHolder(TestData.EquityHolderId.Mann).LastName;
             var page = ReportsManager.Load(report);
             page.AddParticipantToFilter(name);
             var launcher = ReportLaunchActions.RunStandard();

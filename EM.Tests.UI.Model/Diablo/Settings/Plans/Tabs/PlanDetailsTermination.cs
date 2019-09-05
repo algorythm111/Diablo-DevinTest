@@ -69,12 +69,12 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         #endregion
 
         private ILoadableComponent parentPage;
-        private string id;
+        private int? id;
 
         public PlanDetailsTermination(IWebDriver driver)
             : this(driver, null, null) { }
 
-        public PlanDetailsTermination(IWebDriver driver, string id, ILoadableComponent parentPage)
+        public PlanDetailsTermination(IWebDriver driver, int? id, ILoadableComponent parentPage)
             : base(driver)
         {
             this.parentPage = parentPage;
@@ -95,7 +95,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
                 return false;
             }
 
-            if (id != null && !IdAsString.Equals(id))
+            if (id != null && IdAsString != id.ToString())
             {
                 UnableToLoadMessage = "[PlanDetailsTermination] Invalid id";
                 return false;

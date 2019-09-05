@@ -246,7 +246,10 @@ namespace EM.BusinessLogic.Equityholders
             EquityHolderCompanyInfo.DepartmentAsOf = hireDate;
             EquityHolderCompanyInfo.ExperienceGroupAsOf = hireDate;
             EquityHolderCompanyInfo.TitleAsOf = hireDate;
-            EquityHolderInfo.AnnualSalaryAsOf = hireDate;
+            EquityHolderCompanyInfo.TaxEntityIDAsOf = hireDate;
+            EquityHolderCompanyInfo.SectionAsOf = hireDate;
+            EquityHolderCompanyInfo.SubsidiaryAsOf = hireDate;
+            EquityHolderInfo.AnnualSalaryAsOf = hireDate; 
             EquityHolderInfo.CitizenshipAsOf = hireDate;
             EquityHolderInfo.CompensationSourceAsOf = hireDate;
             EquityHolderInfo.ExerciseTaxTreatmentAsOf = hireDate;

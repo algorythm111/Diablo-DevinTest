@@ -11,7 +11,9 @@ namespace EM.BusinessLogic.Home.Enums
         [Description("Alert")]
         Alt,
         [Description("Milestones")]
-        Mile
+        Mile,
+        [Description("Welcome")]
+        Lgy
 
     }
 }

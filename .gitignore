@@ -156,3 +156,6 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Content/primary.css
 /EM.UI.MVC/Content/primary.css.map
 /EM.UI.MVC/Content/primary.min.css
+
+# Help Files
+/EM.UI.MVC/help*

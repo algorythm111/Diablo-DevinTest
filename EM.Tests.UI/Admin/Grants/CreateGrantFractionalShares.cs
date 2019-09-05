@@ -104,11 +104,11 @@ namespace EM.Tests.UI.Admin.Grants
 
             var grantDetailsTransactions = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsTransactions.TaxableEventsGrid.Count, Is.EqualTo(1));
-            var transactionRow = grantDetailsTransactions.TaxableEventsGrid.GetRow(0);
-            Assert.That(decimal.Parse(transactionRow["Award Shares Taxed"]), Is.EqualTo(expectedSharesReleased).Within(1e-8));
+            var transactionRow = grantDetailsTransactions.TaxableEventsGridRows.First();
+            Assert.That(transactionRow.AwardSharesTaxed, Is.EqualTo(expectedSharesReleased).Within(1e-8));
             //Assert.That(grantDetailsTransactions.SecurityTransactionsGrid.Count, Is.EqualTo(1));
             //var securityTransactionRow = grantDetailsTransactions.SecurityTransactionsGrid.GetRow(0);          
-            Assume.That(grantDetailsTransactions.SecurityTransactionsGrid.GetColumnOfDecimals("Shares Issued").Sum(),
+            Assume.That(grantDetailsTransactions.SecurityTransactionsGrid.GetColumnOfDecimals(GrantDetailsTransactions.SecurityTransactionsGridColumn.SharesIssued).Sum(),
                 Is.EqualTo(expectedSharesReleased).Within(1e-8),
                 "Shares Issued / User Story 35719: IS4954: UX - Fractional Shares");
 

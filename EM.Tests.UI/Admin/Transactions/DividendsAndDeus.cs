@@ -53,7 +53,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var preview = NewDividend.Reload()
                 .CreateCashDividend(identifier, recordDate, paymentDate, declarationDate, security, rate, fmv);
 
-            preview.Grid.FilterBy(NewDividendPreview.Column.Name, TestData.EquityHolderName.Calresien);
+            preview.Grid.FilterBy(NewDividendPreview.Column.Name, ApiClient.GetEquityHolder(TestData.EquityHolderId.Lcalresien).LastName);
             preview.Grid.SelectAll();
             var list = NewDividendPreviewActions.ProcessSelected();
 
@@ -469,10 +469,10 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(awardTransactionsPage.DividendEquivalentsGrid.Count, Is.EqualTo(1));
 
             // Verify the values in the grid
-            var row = awardTransactionsPage.DividendEquivalentsGrid.GetRow(0);
-            Assert.That(DiabloHelper.ParseDate(row["Payment Date"]), Is.EqualTo(deu.PaymentDate));
-            Assert.That(decimal.Parse(row["FMV"]), Is.EqualTo(deu.FmvForRecordDate));
-            Assert.That(decimal.Parse(row["Shares Awarded"]), Is.EqualTo(deu.Transactions.Single().SharesPaid));
+            var row = awardTransactionsPage.DividendEquivalentsGridRows.Single();
+            Assert.That(row.PaymentDate, Is.EqualTo(deu.PaymentDate));
+            Assert.That(row.Fmv, Is.EqualTo(deu.FmvForRecordDate));
+            Assert.That(row.SharesAwarded, Is.EqualTo(deu.Transactions.Single().SharesPaid));
         }
 
         [Test]
@@ -530,13 +530,62 @@ namespace EM.Tests.UI.Admin.Transactions
                 modal.Segments[segmentIndex].EnterShares(newDeuShares[segmentIndex]);
 
             // Save, reload the page, and reopen the dialog
-            Assume.That(modal.Save, Throws.Nothing, "Bug 33595:UX - Unable to modify Dividend Equivalent Vesting Schedule");
+            Assert.That(modal.Save, Throws.Nothing, "Bug 33595:UX - Unable to modify Dividend Equivalent Vesting Schedule");
             GrantDetailsActions.Save();
             awardTransactionsPage.Reload();
             awardTransactionsPage.DividendEquivalentsGrid.ClickRow(0);
             modal = new DividendEquivalentVestingScheduleModal(Driver).Load();
 
             // Check that the Shares column contains new values
+            var deuShares = modal.Segments.Select(s => s.SharesAsDecimal).ToList();
+            Assert.That(deuShares, Is.EqualTo(newDeuShares));
+        }
+
+        [Test]
+        public void DontAllowToSaveDividendEquivalentVestingSegmentsNotAddingUpToTotal()
+        {
+            var awardType = AwardType.RSU;
+
+            // Create a plan with DEUs enabled
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == awardType);
+            deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create an award
+            var award = AwardFactory.CreateRSU(FixtureEntityBin.EquityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, DateTime.Today.AddMonths(-6));
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = 2000;
+            award.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Create a DEU
+            var deu = DividendFactory.CreateDeu(award, GetNextName(), DividendEquivalentType.Stock);
+            deu.Transactions = ApiClient.GetDividendEquivalentPreview(deu);
+            TestTemporaryEntities.CreateDividendEquivalent(deu);
+
+            // Open transactions tab in the award detail
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
+
+            // Click on a row in the dividend equivalent grid and wait for the dialog to appear
+            var modal = awardTransactionsPage.OpenDividendEquivalentVestingSchedule(0);
+
+            // Change the Shares values so that their sum exceeds the total, and try to save
+            modal.Segments[1].EnterShares(modal.Segments[1].SharesAsDecimal + 1);
+            modal.SaveExpectingError().Close();
+
+            // Change the Shares values so that their sum is below of the total, and try to save
+            modal.Segments[2].EnterShares(modal.Segments[2].SharesAsDecimal - 4);
+            modal.SaveExpectingError().Close();
+
+            // Change the Shares values so that their sum matches the total
+            modal.Segments[3].EnterShares(modal.Segments[3].SharesAsDecimal + 3);
+            var newDeuShares = modal.Segments.Select(s => s.SharesAsDecimal).ToList();
+
+            // Save, reopen the dialog, and check that the Shares column contains the new values
+            modal.Save();
+            awardTransactionsPage.DividendEquivalentsGrid.ClickRow(0);
+            modal = new DividendEquivalentVestingScheduleModal(Driver).Load();
             var deuShares = modal.Segments.Select(s => s.SharesAsDecimal).ToList();
             Assert.That(deuShares, Is.EqualTo(newDeuShares));
         }
@@ -1190,11 +1239,11 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessRsEventsPage.Load().Process(award.AwardNumber, ProcessRsEventsPage.RsEventTypes.VestWithRelease);
 
             var transactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("Award Shares Taxed"), Is.EqualTo(
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.AwardSharesTaxed), Is.EqualTo(
                 new[] { sharesPerTranche, sharesPerTranche, sharesPerTranche, sharesPerTranche }));
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("DE Shares Taxed"), Is.EqualTo(
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.DeSharesTaxed), Is.EqualTo(
                 new[] { deuSharesPerTranche, deuSharesPerTranche, deuSharesPerTranche, deuSharesPerTranche }));
-            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals("Shares Awarded"), Is.EqualTo(
+            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals(GrantDetailsTransactions.DividendEquivalentsGridColumn.SharesAwarded), Is.EqualTo(
                 new[] { deuSharesPerTranche * 4 }));
 
             var profilePage = new GrantDetailsProfile(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
@@ -1406,9 +1455,10 @@ namespace EM.Tests.UI.Admin.Transactions
         }
 
         // See the Bug 36092: Shares owned by terminated participants were being included in the list when issuing dividends. Only shares owned by active participants are now included.
+        // Aug 2, 2019: As discussed on the QA meeting, the release notes are incorrect. Terminated participants should be eligible for dividends.
         [TestCase(DividendEquivalentType.Cash)]
         [TestCase(DividendEquivalentType.Stock)]
-        public void DontShowTerminatedParticipantInDividendPreview(DividendEquivalentType dividendEquivalentType)
+        public void CreateDividendForTerminatedParticipant(DividendEquivalentType dividendEquivalentType)
         {
             var issueDate = DateTime.Today.AddMonths(-10);
             var terminationDate = DateTime.Today.AddMonths(-5);
@@ -1438,7 +1488,48 @@ namespace EM.Tests.UI.Admin.Transactions
                 dividendPreviewPage = NewDividend.CreateStockDividend(GetNextName(), dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30, 30);
             else
                 dividendPreviewPage = NewDividend.CreateCashDividend(GetNextName(), dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30);
-            Assume.That(dividendPreviewPage.Grid.Count, Is.Zero, "Grid.Count / Bug 36092: UX - IS4972 When issuing cash or stock dividends:  Shares owned due to option exercise are doubled, repurchased shares showing as held");
+            Assert.That(dividendPreviewPage.Grid.Count, Is.EqualTo(1), "Grid.Count");
+            Assert.That(dividendPreviewPage.Grid.GetColumnOfDecimals(NewDividendPreview.Column.SharesUnitsHeld).Single(), Is.EqualTo(securityTransaction.SharesIssued), "Shares/Units Held");
+
+            dividendPreviewPage.ProcessAll();
+        }
+
+        [TestCase(DividendEquivalentType.Cash)]
+        [TestCase(DividendEquivalentType.Stock)]
+        public void DontAllowToCreateDividendAfterAllSharesRepurchased(DividendEquivalentType dividendEquivalentType)
+        {
+            var issueDate = DateTime.Today.AddMonths(-10);
+            var repurchaseDate = DateTime.Today.AddMonths(-5);
+            var dividendDate = DateTime.Today;
+
+            // Create a security
+            var security = SecurityFactory.CreateSecurity(CompanyId, securityName: GetNextName());
+            security.AddMarketPrices(issueDate.AddMonths(1), 60, 20);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an security issuance
+            var securityTransaction = TransactionFactory.CreateSecurityTransaction(equityHolder, security);
+            securityTransaction.IssueDate = issueDate;
+            securityTransaction.Id = ApiClient.CreateSecurityTransaction(securityTransaction).CreatedId();
+
+            // Repurchase all shares
+            var repurchase = TransactionFactory.CreateRepurchase(securityTransaction.Id, repurchaseDate, securityTransaction.SharesIssued, 25);
+            ApiClient.RepurchaseSecurityTransaction(repurchase);
+
+            // Try to create a dividend
+            NewDividend.Reload();
+            NewDividendPreview dividendPreviewPage;
+            if (dividendEquivalentType == DividendEquivalentType.Stock)
+                dividendPreviewPage = NewDividend.CreateStockDividend(GetNextName(), dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30, 30);
+            else
+                dividendPreviewPage = NewDividend.CreateCashDividend(GetNextName(), dividendDate, dividendDate, dividendDate, security.SecurityName, 0.5m, 30);
+
+            // The participant should not be in the list
+            Assert.That(dividendPreviewPage.Grid.Count, Is.Zero, "Grid.Count");
         }
     }
 }

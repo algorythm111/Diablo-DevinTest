@@ -107,7 +107,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             Assert.That(issuanceDetail.ParticipantName, Is.EqualTo(equityHolder.DisplayName.Trim()));
             Assert.That(issuanceDetail.ParticipantId, Is.EqualTo(equityHolder.EquityHolderCode));
             Assert.That(issuanceDetail.PrincipalIssued, Is.EqualTo(principalIssued));
-            Assert.That(issuanceDetail.IssueDate, Is.EqualTo(issueDate));
+            Assert.That(issuanceDetail.DateIssued, Is.EqualTo(issueDate));
             Assert.That(issuanceDetail.ConversionSecurity, Is.EqualTo(conversionSecurity));
             if (securityType == SecurityType.ConvertibleDebt)
             {
@@ -127,6 +127,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var issueDate = DateTime.Today.AddMonths(-12);
+            var boardApprovalDate = DateTime.Today.AddMonths(-15);
             var principalIssued = 7;
             var conversionSecurity = TestData.SecurityName.OptionShares;
             var interestRate = 5.5m;
@@ -144,7 +145,8 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             issuance.Id = TestTemporaryEntities.CreateSeedCapitalIssuance(issuance);
 
             var issuanceDetail = new SeedCapitalTransactionDetail(Driver, issuance.Id, SecuredPage).Load();
-            issuanceDetail.EnterIssueDate(issueDate);
+            issuanceDetail.EnterDateIssued(issueDate);
+            issuanceDetail.EnterBoardApprovalDate(boardApprovalDate);
             issuanceDetail.EnterPrincipalIssued(principalIssued);
             issuanceDetail.SelectConversionSecurity(conversionSecurity);
             if (securityType == SecurityType.ConvertibleDebt)
@@ -182,7 +184,8 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             Assert.That(issuanceDetail.ParticipantName, Is.EqualTo(equityHolder.DisplayName.Trim()));
             Assert.That(issuanceDetail.ParticipantId, Is.EqualTo(equityHolder.EquityHolderCode));
             Assert.That(issuanceDetail.PrincipalIssued, Is.EqualTo(principalIssued));
-            Assert.That(issuanceDetail.IssueDate, Is.EqualTo(issueDate));
+            Assert.That(issuanceDetail.DateIssued, Is.EqualTo(issueDate));
+            Assert.That(issuanceDetail.BoardApprovalDate, Is.EqualTo(boardApprovalDate));
             if (securityType == SecurityType.ConvertibleDebt)
             {
                 Assert.That(issuanceDetail.InterestStartDate, Is.EqualTo(interestStartDate));
@@ -262,7 +265,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             Assert.That(newSeedCapitalConversionConfirm.Items, Has.One.Items);
             Assert.That(newSeedCapitalConversionConfirm.Items.Single().EquityHolderName, Is.EqualTo(equityHolder.DisplayName));
             Assert.That(newSeedCapitalConversionConfirm.Items.Single().SeedCapitalNumber, Is.EqualTo(seedCapital.SeedCapitalStartingNumber));
-            Assert.That(newSeedCapitalConversionConfirm.Items.Single().Principal, Is.EqualTo(issuance.DebtIssued));
+            Assert.That(newSeedCapitalConversionConfirm.Items.Single().Principal, Is.EqualTo(issuance.PrincipalIssued));
             Assert.That(newSeedCapitalConversionConfirm.Items.Single().DiscountPurchasePrice, Is.EqualTo(issuance.ConversionPrice * (1 - issuance.DiscountPercentage / 100m)));
             var numShares = newSeedCapitalConversionConfirm.Items.Single().ConversionShares;
 
@@ -279,7 +282,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
 
             var issuancePage = new SeedCapitalTransactionDetail(Driver, issuance.Id, SecuredPage).Load();
             Assert.That(issuancePage.EventDate, Is.EqualTo(DateTime.Today));
-            Assert.That(issuancePage.EventType, Is.EqualTo("Security Conversion"));
+            Assert.That(issuancePage.IssueType, Is.EqualTo(IssueType.ConversionSecurity));
             Assert.That(issuancePage.ConversionSecurity, Is.EqualTo(TestData.SecurityName.AwardShares));
             Assert.That(issuancePage.TotalSharesConverted, Is.EqualTo(numShares));
         }
@@ -380,7 +383,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             conversion.Id = ApiClient.CreateSeedCapitalConversion(conversion).CreatedIds.Last();
 
             var issuancePage = new SeedCapitalTransactionDetail(Driver, issuance.Id, SecuredPage).Load();
-            Assert.That(issuancePage.EventType, Is.EqualTo("Security Conversion"));
+            Assert.That(issuancePage.IssueType, Is.EqualTo(IssueType.ConversionSecurity));
 
             SecurityTransactionsList.Reload();
             SecurityTransactionsList.FilterByParticipant(equityHolder.EquityHolderCode);
@@ -401,7 +404,7 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
                 Is.EqualTo(SeedCapitalSecurityIssueStatus.Active));
 
             issuancePage = SeedCapitalTransactionsList.Open(0);
-            Assert.That(issuancePage.EventType, Is.Empty);
+            Assert.That(issuancePage.IssueType, Is.Null);
 
             SecurityTransactionsList.Reload();
             SecurityTransactionsList.FilterByParticipant(equityHolder.EquityHolderCode);
