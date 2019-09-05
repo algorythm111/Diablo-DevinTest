@@ -391,7 +391,7 @@ namespace EM.Entities.Repositories
                 dividend.GrantType = awardTypeTranslator.TranslateAwardType(div.RESTRICTEDSTOCKTYPECODE);
                 dividend.Identifier = div.DIVEQUIVALENTIDENTIFIER;
                 dividend.PaymentMethod = awardTypeTranslator.TranslateDividendEquivalentType(div.DIVEQUIV);
-                dividend.PaymentAmountPerUnit = dividend.PaymentMethod == DividendEquivalentType.Cash
+                dividend.PaymentAmountPerUnit = dividend.PaymentMethod == DividendEquivalentType.Cash || dividend.PaymentMethod == DividendEquivalentType.CashAccrued
                     ? div.CASHPAYMENTRATE
                     : div.SHAREPAYMENTRATE;
                 var entities = context.EMS_DIV_EQUIVALENTS.Where(x => x.DIVEQUIVPAYMENTID == dividendId).Select(x => new
@@ -451,7 +451,7 @@ namespace EM.Entities.Repositories
                               "SELECT pkg_ems_deu.F_EMS_ISDEU_PROCESSED(:InDEUID) FROM DUAL", parameter)
                               .FirstOrDefault();
                     transaction.IsProcessed = isProcessed == "Y";
-                    transaction.SharesPaid = entity.divEquiv == "C" ? null : entity.nrshares;
+                    transaction.SharesPaid = entity.divEquiv == "C" || entity.divEquiv == "A" ? null : entity.nrshares;
                     var divEquivId = new OracleParameter("divequivalentsid", OracleDbType.Int64).Value = entity.divididendEquivId;
                     parameters = new[] { divEquivId };
                     transaction.VestedUnits =
@@ -2171,7 +2171,7 @@ namespace EM.Entities.Repositories
                     : entity.rsTypeCode;
                 transaction.SharesHeld = entity.sharesHeld;
                 transaction.TotalPayment = entity.payout;
-                transaction.SharesPaid = entity.divEquiv == "C" ? null : entity.nrshares;
+                transaction.SharesPaid = entity.divEquiv == "C" || entity.divEquiv == "A" ? null : entity.nrshares;
                 transaction.VestedUnits =  (entity.vestedUnits ?? 0) - (entity.cancelledUnitsWithCanpReason ?? 0) + (entity.sharesIncrementalUnit ?? 0);
                 transaction.UnvestedUnits = (entity.unvestedUnits ?? 0) - (entity.cancelledUnitsWithCantReason ?? 0);
                 transaction.CancelledShares = entity.cancelledUnits ?? 0;
