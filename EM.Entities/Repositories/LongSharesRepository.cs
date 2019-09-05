@@ -993,14 +993,18 @@ namespace EM.Entities.Repositories
                 return 0;
             }
             DateTime date = DateTime.Now.Date;
-            var xResp = _xignite.GetPricesForTickerUsingV3(creds.USERNAME, creds.PASSWORD, tickerSymbol, date, date);
+            var xResp = _xignite.GetPricesForTickerUsingV3(creds.USERNAME, creds.PASSWORD, tickerSymbol, date.AddDays(-1), date);
             return xResp.HistoricalQuotes.Select(q => q.Close).FirstOrDefault();
         }
 
+        /// <summary>
+        /// Get EquityHolderID from ems_participant_advisor using brokerid and accountnumber
+        /// </summary>
+        /// <param name="brokerId"></param>
+        /// <param name="accountNumber"></param>
+        /// <returns></returns>
         private int GetEquityHolderId(int? brokerId, string accountNumber)
         {
-            // Get EquityHolderID from ems_participant_advisor 
-            // using brokerid and accountnumber
             var pa1 = new OracleParameter("ACCOUNTNUMBER", accountNumber);
             var pa2 = new OracleParameter("BROKERID", brokerId);
             var parameters = new object[] { pa1, pa2 };

@@ -14,21 +14,5 @@ namespace EM.BusinessLogic.LongShares
         public double? CurrentMarketPrice { get; set; }
         public string CompanyTicker { get; set; }
         public List<LongSharesLotPptDto> LotsToReview { get; set; }
-
-        //public LotSaleReviewResponse()
-        //{
-        //    this.LotsToReview = new List<LongSharesLotPptDto>();
-        //}
-
-        //public LotSaleReviewResponse(LotSaleReviewResult review) : this()
-        //{
-        //    if (review == null) { return; }
-
-        //    this.IsLotSaleRequestValid = review.IsLotSaleRequestValid;
-        //    this.AccountHasBalance = review.AccountHasBalance;
-        //    this.TotalFeesAndCommissions = review.TotalFeesAndCommissions;
-        //    this.CurrentMarketPrice = review.CurrentMarketPrice;
-        //    this.CompanyTicker = review.CompanyTicker;
-        //}
     }
 }
