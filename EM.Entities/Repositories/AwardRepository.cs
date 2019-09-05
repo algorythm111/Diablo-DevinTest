@@ -7256,13 +7256,30 @@ namespace EM.Entities.Repositories
 
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error modifying Vesting Schedule.", ex);
+                    result.Errors.Add("Error modifying Vesting Schedule.");
+                    trans.Rollback();
+                }
 
+                try
+                {
                     var deus = context.EMS_DIV_EQUIVALENTS.Where(a => a.RSAWARDID == vestingSchedule.AwardId);
                     if (deus.Any())
                     {
                         MakeDEUScheduleChanges(vestingSchedule.AwardId, vestingSchedule.VestingStart.Date, userId, "U");
                     }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Grant Vesting schedule modified successfully. Error modifying DEU Vesting schedule", ex);
+                    result.Errors.Add("Grant Vesting schedule modified successfully. Error modifying DEU Vesting schedule");
+                }
 
+                try
+                {
                     if (vestingSchedule.GrantType == VestGrantType.PerformanceRestrictedAwards)
                     {
                         ModifyBankingCycles(vestingSchedule.AwardId, userId);
@@ -7270,9 +7287,8 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error modifying Vesting Schedule.", ex);
-                    result.Errors.Add("Error modifying Vesting Schedule.");
-                    trans.Rollback();
+                    Log.Error("Grant and Deu Vesting schedule modified successfully. Error modifying DEU the banking cycles", ex);
+                    result.Errors.Add("Grant and Deu Vesting schedule modified successfully. Error modifying DEU the banking cycles");
                 }
             }
             return result;
