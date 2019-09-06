@@ -25,6 +25,9 @@ using Oracle.ManagedDataAccess.Client;
 using Newtonsoft.Json;
 using System.Threading.Tasks;
 using System.Data.Entity;
+using EM.DTO.LongShares;
+using EM.BusinessLogic.xiGlobalHistoricalV3;
+using EM.BusinessLogic.Interfaces;
 
 namespace EM.Entities.Repositories
 {
@@ -34,15 +37,16 @@ namespace EM.Entities.Repositories
         private readonly IBrokerRepository _brokerRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
+        private readonly IXignite _xignite;
 
-        public LongSharesRepository(IOracleContext databaseContext, 
-                                    IBrokerRepository brokerRepository,
-                                    IPartnerIntegrationRepository partnerIntegrationRepository,
-                                    LongSharesEnumTranslator longSharesEnumTranslator) : base(databaseContext)
+        public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
+            IPartnerIntegrationRepository partnerIntegrationRepository, LongSharesEnumTranslator longSharesEnumTranslator,
+            IXignite xignite) : base(databaseContext)
         {
             _brokerRepository = brokerRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
+            _xignite = xignite;
         }
 
         #region public methods
@@ -778,6 +782,128 @@ namespace EM.Entities.Repositories
                     return result;
             }
         }
+
+        public LotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto dto, int companyId, int equityHolderId)
+        {
+            // validate request dto
+            if (dto == null || dto.lotShareSales == null || !dto.lotShareSales.Any())
+            {
+                return new LotSaleReviewResult();
+            }
+
+            if (!this.LongSharesFeatureEnabledForParticipant(companyId))
+            {
+                return new LotSaleReviewResult();
+            }
+            var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+            var lotSales = dto.lotShareSales
+                .GroupJoin(
+                    this.GetLongSharesRaw(companyId, 2, equityHolderId)
+                        .Where(ls => ls.status == activeLotStatus)
+                        .ToList(),
+                    req => req.lotId,
+                    ls => ls.lotid,
+                    (req, ls) => new
+                    {
+                        LotId = req.lotId,
+                        // requested lot belongs to equity holder AND requested shares within available limit
+                        IsValidLotRequest = ls != null && ls.Select(l => l.availableshares).FirstOrDefault() >= req.numOfShares,
+                        RequestedShares = req.numOfShares,
+                        Lot = ls.FirstOrDefault()
+                    })
+                .ToList();
+
+            if (lotSales.Any(ls => !ls.IsValidLotRequest))
+            {
+                return new LotSaleReviewResult();
+            }
+
+            // TODO validate balance in the follow up stories
+            bool hasBalance = true;
+            if (!hasBalance)
+            {
+                return new LotSaleReviewResult();
+            }
+
+            // get market price and ticker
+            string ticker = this.GetTickerSymbol(companyId);
+            double marketPrice = GetCurrentMarketPrice(ticker);
+
+            // calculate fees
+            decimal totalSharesToSell = lotSales.Select(lot => lot.RequestedShares).Sum();
+            decimal? fees = this.GetLotSaleFees(totalSharesToSell, marketPrice, companyId);
+
+            return new LotSaleReviewResult
+            {
+                AccountHasBalance = true,
+                IsLotSaleRequestValid = true,
+                CompanyTicker = ticker,
+                CurrentMarketPrice = marketPrice,
+                TotalFeesAndCommissions = fees,
+                LotsToReview = lotSales.Select(l => l.Lot).ToList()
+            };
+        }
+
+        private decimal? GetLotSaleFees(decimal totalSharesToSell, double marketPrice, int companyId)
+        {
+            var brokerFees = context.EMS_COMPANY_BROKERS
+                .Include(b => b.EMS_COMPANY_BROKER_FEE)
+                .AsNoTracking()
+                .Where(b => b.COMPANYID == companyId)
+                .Select(bc => new
+                {
+                    companyBrokerId = bc.COMPANYBROKERID,
+                    minCommission = bc.MINIMUMCOMMISSIONAMOUNT,
+                    maxCommission = bc.MAXIMUMCOMMISSIONAMOUNT,
+                    applyCommissionPerShare = bc.COMMISSIONBASIS == "S",
+                    bc.EMS_COMPANY_BROKER_FEE,
+                    secFeeFlag = bc.SECFEEFLAG == "Y",
+                })
+                .FirstOrDefault();
+            if (brokerFees == null)
+            {
+                return 0;
+            }
+            
+            // include SEC if required by broker
+            decimal secFeeToCharge = 0;
+            if (brokerFees.secFeeFlag)
+            {
+                const string secFeeSql = @"
+                    select rateOrAmount
+                    from ems_global_fee_rate
+                    where gfrType = 'R' and gfrCode = 'SECFEE'";
+                secFeeToCharge = this.context.Database.SqlQuery<decimal>(secFeeSql).FirstOrDefault();
+            }
+
+            // get commission rate tiers
+            const string tierSql = @"
+                select ts.tierlbound, ts.cost
+                from ems_company_broker_tier cbt
+                inner join ems_tier_schedule ts on cbt.tierscheduleid = ts.tierscheduleid
+                inner join ems_company_broker cb on cbt.companybrokerid = cb.companybrokerid
+                where cb.companyid = :companyId and ts.cost is not null 
+                order by ts.tierlbound ";
+
+            var compIdParam = new OracleParameter("companyId", companyId);
+            var tiers = context.Database.SqlQuery<BrokerFeeTier>(tierSql, compIdParam).ToList();
+            var brokerTrxFeeToCharge = brokerFees?.EMS_COMPANY_BROKER_FEE
+                .Where(trx => trx.CHARGEPARTICIPANTFLAG == "Y")
+                .Select(trx => trx.FEEAMOUNT)
+                .Sum();
+            var totalTransactionFee = brokerTrxFeeToCharge.GetValueOrDefault() + secFeeToCharge;
+            decimal grossSaleAmount = totalSharesToSell * (decimal)marketPrice;
+            decimal totalFees = CalculateFeesAndCommissions(
+                brokerFees.minCommission,
+                brokerFees.maxCommission,
+                tiers,
+                brokerFees.applyCommissionPerShare,
+                totalSharesToSell,
+                grossSaleAmount,
+                totalTransactionFee);
+
+            return totalFees;
+        }
         #endregion
 
         #region Public non-interface methods
@@ -809,6 +935,34 @@ namespace EM.Entities.Repositories
                     return null;
             }
         }
+
+        public decimal CalculateFeesAndCommissions(
+            decimal min, decimal? max,
+            IEnumerable<BrokerFeeTier> tiers,
+            bool commissionsPerNumOfShares,
+            decimal totalShares,
+            decimal grossSaleAmount,
+            decimal totalFeesPerTransaction)
+        {
+            decimal grossCommissions = commissionsPerNumOfShares ?
+                calcGrossCommission(totalShares) :
+                calcGrossCommission(grossSaleAmount);
+
+            return Math.Min(max.GetValueOrDefault(decimal.MaxValue), Math.Max(min, grossCommissions)) + totalFeesPerTransaction;
+
+            // local function to calculate commission based on the tier rate
+            decimal calcGrossCommission(decimal basisAmount)
+            {
+                decimal tierRate = 0;
+                var rateTiers = tiers ?? Enumerable.Empty<BrokerFeeTier>();
+                foreach (var tier in rateTiers)
+                {
+                    if (basisAmount < tier.tierlbound) break;
+                    tierRate = tier.cost;
+                }
+                return basisAmount * tierRate;
+            }
+        }
         #endregion
 
         #region private methods
@@ -837,10 +991,28 @@ namespace EM.Entities.Repositories
             return sharesOutstanding;
         }
 
+        private double GetCurrentMarketPrice(string tickerSymbol)
+        {
+            var creds = this.context.Database
+                .SqlQuery<XIgnieCredentials>("SELECT USERNAME, PASSWORD FROM EMS_PRICE_FEED_CONFIG")
+                .FirstOrDefault();
+            if (creds == null)
+            {
+                return 0;
+            }
+            DateTime date = DateTime.Now.Date;
+            var xResp = _xignite.GetPricesForTickerUsingV3(creds.USERNAME, creds.PASSWORD, tickerSymbol, date.AddDays(-1), date);
+            return xResp.HistoricalQuotes.Select(q => q.Close).FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Get EquityHolderID from ems_participant_advisor using brokerid and accountnumber
+        /// </summary>
+        /// <param name="brokerId"></param>
+        /// <param name="accountNumber"></param>
+        /// <returns></returns>
         private int GetEquityHolderId(int? brokerId, string accountNumber)
         {
-            // Get EquityHolderID from ems_participant_advisor 
-            // using brokerid and accountnumber
             var pa1 = new OracleParameter("ACCOUNTNUMBER", accountNumber);
             var pa2 = new OracleParameter("BROKERID", brokerId);
             var parameters = new object[] { pa1, pa2 };
@@ -2099,6 +2271,12 @@ namespace EM.Entities.Repositories
             public string EquityHoldeCode { get; set; }
             public string SecurityName { get; set; }
             public decimal? AwardId { get; set; }
+        }
+
+        private class XIgnieCredentials
+        {
+            public string USERNAME { get; set; }
+            public string PASSWORD { get; set; }
         }
     }
 }

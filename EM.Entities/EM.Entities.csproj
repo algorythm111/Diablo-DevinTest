@@ -1182,6 +1182,10 @@
       <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
       <Name>EM.BusinessLogic</Name>
     </ProjectReference>
+    <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
+      <Project>{13C6AE75-6FD7-4A47-9F67-C75443F4F1E5}</Project>
+      <Name>EM.DTO</Name>
+    </ProjectReference>
     <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>

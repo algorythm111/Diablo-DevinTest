@@ -90,7 +90,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Creae Lot
+        /// Create Lot
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
@@ -104,7 +104,22 @@ namespace EM.Services.Controllers
             var result = _longSharesRepository.CreateLot(companyId, SessionVars.ProxyEquityHolderID, request);
             var response = Request.CreateResponse(result);
             return response;
+        }
 
+        /// <summary>
+        /// Calculate lot sale commissions and fees total
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("calculatelotsalefees")]
+        [ResponseType(typeof(LotSaleReviewResponse))]
+        public HttpResponseMessage CalculateLotSaleFees(LotSaleRequestDto dto)
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var result = _longSharesRepository.GetLotSaleReviewData(dto, companyId, SessionVars.ProxyEquityHolderID);
+            LotSaleReviewResponse response = Mapper.Map<LotSaleReviewResponse>(result);
+            return Request.CreateResponse(response);
         }
     }
 }
