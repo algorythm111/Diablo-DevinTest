@@ -54,11 +54,7 @@
                         }
                     </a>
                 </div>
-                @if (isTdaEnv)
-                {
-                    <div class="nav-env-label float-left"><span>Equity360</span></div>
-                }
-                else if (colorScheme.ToLower().Contains("non-prod"))
+                @if (colorScheme.ToLower().Contains("non-prod"))
                 {
                     <div class="nav-env-label float-left"><span>@environment.ToUpper()</span></div>
                 }
