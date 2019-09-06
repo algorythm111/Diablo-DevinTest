@@ -31,13 +31,7 @@ namespace EM.Entities.Repositories
             : base(databaseContext)
         {
         }
-
-        public int GetEsppAdminServicesRoleIdByName()
-        {
-            var role = context.BS__EMS_ROLES.FirstOrDefault(a => a.ROLENAME == "ESPP Plan Admin AS");
-            return (int) (role?.ROLEID ?? 0);
-        }
-
+        
         public List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
         {
             var runLogs =

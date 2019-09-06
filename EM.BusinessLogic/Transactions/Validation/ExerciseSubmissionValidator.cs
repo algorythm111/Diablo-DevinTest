@@ -18,11 +18,13 @@ namespace EM.BusinessLogic.Transactions.Validation
             RuleFor(x => x.FMVforExerciseDate).GreaterThanOrEqualTo(0);
             RuleFor(x => x.LimitPrice).GreaterThanOrEqualTo(0);
             RuleFor(x => x.SurrenderedShares).GreaterThanOrEqualTo(0);
+            RuleFor(x => x.SharesToExercise).GreaterThan(0).When(x => x.ExerciseStatus == ExerciseStatus.Settled)
+                .WithMessage("An exercise of 0 shares cannot be saved in a settled status.");
             RuleFor(x => x).Must(x => GrantNotExpired(valRepo, x)).WithMessage("Exercise is not allowed because this grant expired prior to the Exercise Date.");
             RuleFor(x => x).Must(x => ExercisableSharesNotExceeded(valRepo, x)).WithMessage("Exercisable shares exceeded");
             RuleFor(x => x).Must(x => LimitPriceAboveGrantPrice(valRepo,x)).WithMessage("Limit Price less than Grant Price");
             RuleFor(x => x).Must(x => EquityHolderNotInBlackout(valRepo, x)).WithMessage("Currently in Black Out");
-            
+
             RuleFor(x => x.AwardPaymentMethod).Must(x =>
                     x == AwardPaymentMethod.SellToCover || x == AwardPaymentMethod.WithholdToCover ||
                     x == AwardPaymentMethod.StockSwap)

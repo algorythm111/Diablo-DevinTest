@@ -28,6 +28,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
 using OpenQA.Selenium.Support.UI;
 using System;
+using EM.Tests.UI.Model.Diablo.Settings.DashboardEditor;
 
 namespace EM.Tests.UI.Model.Diablo.SharedPages
 {
@@ -126,6 +127,9 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         [FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/Utilities/Index')]")]
         private IWebElement utilities;
 
+        [FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/DashboardEditor/Index')]")]
+        private IWebElement dashboardEditor;
+
         [FindsBy(How = How.CssSelector, Using = "#searchBox > input")]
         private IWebElement searchBox;
 
@@ -220,6 +224,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         public bool PlansDisplayed => plans.IsDisplayed();
         public bool AccountingDisplayed => accounting.IsDisplayed();
         public bool UtilitiesDisplayed => utilities.IsDisplayed();
+        public bool DashboardEditorDisplayed => dashboardEditor.IsDisplayed();
 
         // ESPP Settings
         public bool EsppPlansDisplayed => esppPlans.IsDisplayed();
@@ -439,6 +444,12 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return new LookupTablesList(driver).Load();
         }
 
+        public DashboardEditorMessagesEditor OpenDashboardEditor()
+        {
+            dashboardEditor.Click();
+            return new DashboardEditorMessagesEditor(driver).Load();
+        }
+
         public EsppParticipantPortal OpenParticipantPortalConfiguration()
         {
             esppParticipantPortal.Click();
@@ -654,6 +665,11 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         public LookupTablesList UtilitiesExpectingLookupTables()
         {
             return ExpandSettings().OpenUtilitiesExpectingLookupTables();
+        }
+
+        public DashboardEditorMessagesEditor DashboardEditor()
+        {
+            return ExpandSettings().OpenDashboardEditor();
         }
 
         public EmHelpPage Help()

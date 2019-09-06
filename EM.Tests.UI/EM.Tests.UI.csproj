@@ -222,7 +222,9 @@
     <Compile Include="Admin\Transactions\TaxableEvents.cs" />
     <Compile Include="Misc\SsoLogin.cs" />
     <Compile Include="Misc\TemporaryCompany\AccountingModels.cs" />
+    <Compile Include="Misc\TemporaryCompany\Asu201807AdoptionTests.cs" />
     <Compile Include="Misc\TemporaryCompany\BamlBroker.cs" />
+    <Compile Include="Misc\TemporaryCompany\DashboardEditorTests.cs" />
     <Compile Include="Misc\TemporaryCompany\HideParticipantId.cs" />
     <Compile Include="Misc\TemporaryCompany\MaxSharePrecision.cs" />
     <Compile Include="Misc\TemporaryCompany\PeerGroupVolatilityTests.cs" />
@@ -236,6 +238,7 @@
     <Compile Include="Reports\RunWebReportFilters.cs" />
     <Compile Include="Espp\EsppNavigation.cs" />
     <Compile Include="Espp\RoleEsppReportsOnly.cs" />
+    <Compile Include="Roles\DashboardEditor.cs" />
     <Compile Include="Roles\SAForUserManagement.cs" />
     <Compile Include="Espp\RoleEsppPlanAdminAs.cs" />
     <Compile Include="Roles\DeveloperOperations.cs" />
@@ -699,6 +702,9 @@
     </COMReference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="InputFiles\DashboardImage.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="InputFiles\document.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

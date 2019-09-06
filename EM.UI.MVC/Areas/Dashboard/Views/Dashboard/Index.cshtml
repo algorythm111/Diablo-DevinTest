@@ -31,7 +31,7 @@
                         <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.announcements.length > 0">
                             <widget-announcement messages="headerCtrl.dashboardMessages.announcements" image="headerCtrl.imageAnnouncement"></widget-announcement>
                         </div>
-                        <div class="col-sm-6" ng-if="headerCtrl.state.roleId === 23 || headerCtrl.state.roleId === 30741">
+                        <div class="col-sm-6" ng-if="headerCtrl.state.roleId === 23">
                             <widget-espp-milestones datasourcepromise="headerCtrl.esppMilestonesData"></widget-espp-milestones>
                         </div>
                         <div class="col-sm-6" ng-if="headerCtrl.shareBalanceData">
@@ -41,7 +41,7 @@
                             <widget-text header="News" template-name="news" icon-class="fa fa-newspaper-o" messages="headerCtrl.dashboardMessages.news"></widget-text>
                         </div>
                         @*Disabling the upload status widget in R17.9 (since clicking on the row from here doesn't take to the details)
-                            <div class="col-sm-6" ng-if="(headerCtrl.state.roleId === 23 || headerCtrl.state.roleId === 30741) && headerCtrl.uploadStatusDataExists">
+                            <div class="col-sm-6" ng-if="(headerCtrl.state.roleId === 23) && headerCtrl.uploadStatusDataExists">
                             <widget-espp-upload-status datasourcepromise="headerCtrl.esppUploadStatusData"></widget-espp-upload-status>
                         </div>*@
                         <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.alerts.length > 0">
