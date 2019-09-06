@@ -1877,7 +1877,7 @@ namespace EM.Tests.Core.WebApi
 
         public ReportResult RunStandardReport(ReportFilterGraph filterGraph)
         {
-            string path = $"/EM/api/reports/standard";
+            string path = $"/EM/api/reports/standardv1";
             return MakeApiCall<ReportResult, ReportResultDTO, ReportFilterGraph, ReportFilterGraphDTO>(HttpMethod.Post, path, filterGraph);
         }
 
@@ -2716,12 +2716,18 @@ namespace EM.Tests.Core.WebApi
         public SaveResult CreateDashboardMessage(DashboardMessage model)
         {
             string path = $"/EM/api/home/messages";
-            return MakeApiCall<SaveResult, SaveResult, DashboardMessage, DashboardMessageDTO>(HttpMethod.Post, path, model);
+            return MakeApiCall<SaveResult, SaveResult, DashboardMessage, DashboardMessageDTO>(HttpMethod.Put, path, model);
         }
 
         public SaveResult DeleteDashboardMessage(int id)
         {
             string path = $"/em/api/home/messages/{id}";
+            return MakeApiCall<SaveResult, SaveResult>(HttpMethod.Delete, path);
+        }
+
+        public SaveResult DeleteDashboardImage(int imageType)
+        {
+            string path = $"/em/api/home/image/{imageType}";
             return MakeApiCall<SaveResult, SaveResult>(HttpMethod.Delete, path);
         }
 

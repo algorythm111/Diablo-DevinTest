@@ -7,7 +7,8 @@
     function ctrlFn(companySvc, $scope, validationService, $localStorage, roleEnum, $state) {
         if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||
             $localStorage.userProfileLocal.roleId === roleEnum.ESPP_REPORTS_ONLY ||
-            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS) {
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS ||
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             $state.go("ESPPGeneral");
             return;
         }

@@ -2256,7 +2256,8 @@ namespace EM.Entities.Repositories
 
                 if (roleId == (int)RoleEnum.ESPP_Plan_Admin
                     || roleId == (int)RoleEnum.ESPP_ACCOUNTING_ANONYMOUS || roleId == (int)RoleEnum.ESPP_Employee
-                    || roleId == (int)RoleEnum.ESPP_INTEGRATOR || roleId == (int)RoleEnum.ESPP_REPORTS_ONLY)
+                    || roleId == (int)RoleEnum.ESPP_INTEGRATOR || roleId == (int)RoleEnum.ESPP_REPORTS_ONLY
+                    || roleId == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN)
                 {
 
                     if (rptInformation.ESPPDefaultReportType == "html")
