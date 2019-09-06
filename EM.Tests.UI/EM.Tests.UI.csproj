@@ -159,6 +159,7 @@
     <Compile Include="Admin\Transactions\TaxPayment\Normal.cs" />
     <Compile Include="Admin\Transactions\TaxPayment\TaxPaymentMethods.cs" />
     <Compile Include="Admin\Transactions\TaxPayment\TaxPaymentMethodsNormalRelease.cs" />
+    <Compile Include="Admin\Transactions\TransactionsTdaTempCompanyTests.cs" />
     <Compile Include="Admin\Transactions\WarrantTests.cs" />
     <Compile Include="Api\DividendControllerTest.cs" />
     <Compile Include="Api\AccountControllerTest.cs" />

@@ -11,10 +11,9 @@ using NUnit.Framework;
 namespace EM.Tests.UI.Admin.Communications
 {
     /// <summary>
-    ///
     /// This class contains test cases for a temporary company
     /// </summary>
-     [Category(TestCategory.TdaOnly)]
+    [Category(TestCategory.TdaOnly)]
     public class NotificationCenterTempCompanyTdaTests : BaseDiabloTempCompanyTest
     {
         [SetUp]
@@ -22,7 +21,7 @@ namespace EM.Tests.UI.Admin.Communications
         {
             Db.CreateTdaIssuerAssociation(CompanyId);
             Db.AddFeatureRecord(CompanyId, 1);
-
+            NotificationsDashboard.Load();
         }
 
         [TearDown]
@@ -31,7 +30,7 @@ namespace EM.Tests.UI.Admin.Communications
             Db.EnableOnboardingFeature(CompanyId);
         }
 
-     [Test]
+        [Test]
         [Priority(2)]
         public void ActivationNotificationsTabNotDisplayedWhenFeatureDisabledTest_TC45868()
         {
@@ -40,7 +39,7 @@ namespace EM.Tests.UI.Admin.Communications
             var tabDisplayed = NotificationCenterTabBar.ActivationNotificationsDisplayed;
 
             Assert.That(tabDisplayed, Is.False);
-            }
+        }
 
         [Test]
         [Priority(2)]
@@ -51,51 +50,64 @@ namespace EM.Tests.UI.Admin.Communications
             var tabDisplayed = NotificationCenterTabBar.NotificationStatusDisplayed;
 
             Assert.That(tabDisplayed, Is.False);
-            
         }
 
         [Test]
-        public void ActivationNotificationsTabWhenDeletedAndCreatedAssiciationTest()
+        [Priority(2)]
+        public void ActivationNotificationsTabWhenDeletedAndCreatedAssociationTest_TC45868()
         {
-
+            //Make sure the ActivationNotifications tab is deployed from the beginning
             NotificationsDashboard.Reload();
             var tabDisplayed = NotificationCenterTabBar.ActivationNotificationsDisplayed;
             Assert.That(tabDisplayed, Is.True);
 
+            //Delete Tda (or as Issuer) association and make sure the ActivationNotifications tab is not displayed
             Db.DeleteTdaIssuerAssociation(CompanyId);
-
             NotificationsDashboard.Reload();
             var tabDisplayed2 = NotificationCenterTabBar.ActivationNotificationsDisplayed;
             Assert.That(tabDisplayed2, Is.False);
 
+            //Add Tda (or as Issuer) association and make sure the ActivationNotifications tab is not displayed,
+            //before the enabled feature is added
             Db.CreateTdaIssuerAssociation(CompanyId);
-            Db.AddFeatureRecord(CompanyId, 1);
-
             NotificationsDashboard.Reload();
             var tabDisplayed3 = NotificationCenterTabBar.ActivationNotificationsDisplayed;
-            Assert.That(tabDisplayed3, Is.True);
+            Assert.That(tabDisplayed3, Is.False);
+
+            //Add the enabled feature and make sure the ActivationNotifications tab is displayed now
+            Db.AddFeatureRecord(CompanyId, 1);
+            NotificationsDashboard.Reload();
+            var tabDisplayed4 = NotificationCenterTabBar.ActivationNotificationsDisplayed;
+            Assert.That(tabDisplayed4, Is.True);
         }
 
         [Test]
-        public void NotificationStatusTabWhenDeletedAndCreatedAssiciationTest()
+        [Priority(2)]
+        public void NotificationStatusTabWhenDeletedAndCreatedAssociationTest_TC45868()
         {
-
+            //Make sure the NotificationStatus tab is deployed from the beginning
             NotificationsDashboard.Reload();
             var tabDisplayed = NotificationCenterTabBar.NotificationStatusDisplayed;
             Assert.That(tabDisplayed, Is.True);
 
+            //Delete Tda (or as Issuer) association and make sure the NotificationStatus tab is not displayed
             Db.DeleteTdaIssuerAssociation(CompanyId);
-
             NotificationsDashboard.Reload();
             var tabDisplayed2 = NotificationCenterTabBar.NotificationStatusDisplayed;
             Assert.That(tabDisplayed2, Is.False);
 
+            //Add Tda (or as Issuer) association and make sure the NotificationStatus tab is not displayed,
+            //before the enabled feature is added
             Db.CreateTdaIssuerAssociation(CompanyId);
-            Db.AddFeatureRecord(CompanyId, 1);
-
             NotificationsDashboard.Reload();
             var tabDisplayed3 = NotificationCenterTabBar.NotificationStatusDisplayed;
-            Assert.That(tabDisplayed3, Is.True);
+            Assert.That(tabDisplayed3, Is.False);
+
+            //Add the enabled feature and make sure the NotificationStatus tab is displayed now
+            Db.AddFeatureRecord(CompanyId, 1);
+            NotificationsDashboard.Reload();
+            var tabDisplayed4 = NotificationCenterTabBar.NotificationStatusDisplayed;
+            Assert.That(tabDisplayed4, Is.True);
         }
 
     }
