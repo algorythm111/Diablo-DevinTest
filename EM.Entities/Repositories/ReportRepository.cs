@@ -2254,7 +2254,7 @@ namespace EM.Entities.Repositories
 
                 #endregion
 
-                if (roleId == (int)RoleEnum.ESPP_Plan_Admin || roleId == (int)RoleEnum.ESPP_Plan_Admin_AS
+                if (roleId == (int)RoleEnum.ESPP_Plan_Admin
                     || roleId == (int)RoleEnum.ESPP_ACCOUNTING_ANONYMOUS || roleId == (int)RoleEnum.ESPP_Employee
                     || roleId == (int)RoleEnum.ESPP_INTEGRATOR || roleId == (int)RoleEnum.ESPP_REPORTS_ONLY
                     || roleId == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN)
@@ -2731,7 +2731,7 @@ namespace EM.Entities.Repositories
             //    };
             //    reports.Add(report);
             //}
-            //if (string.IsNullOrEmpty(reportCode) && (roleId == 23 || roleId == 30741))
+            //if (string.IsNullOrEmpty(reportCode) && (roleId == 23))
             //{
             //    var report = new Report()
             //    {

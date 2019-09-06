@@ -14,7 +14,6 @@
         vm.isEsppRole = false;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         if ((userProfile.roleId === roleEnum.ESPP_Plan_Admin) ||
-            (userProfile.roleId === roleEnum.ESPP_Plan_Admin_AS) ||
             (userProfile.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS) ||
             (userProfile.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
             vm.isEsppRole = true;

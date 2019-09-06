@@ -87,8 +87,8 @@
 
         // action list to be passed into the list page directive
         me.actionList = [];
-        //new security should not be available for role ESPP Plan Admin and ESPP Plan Admin AS    
-        if (me.roleId !== roleEnum.ESPP_Plan_Admin && me.roleId !== roleEnum.ESPP_Plan_Admin_AS){
+        //new security should not be available for role ESPP Plan Admin    
+        if (me.roleId !== roleEnum.ESPP_Plan_Admin){
             me.actionList.push({
                 action: me.newSecurity,
                 displayName: "NEW SECURITY",
