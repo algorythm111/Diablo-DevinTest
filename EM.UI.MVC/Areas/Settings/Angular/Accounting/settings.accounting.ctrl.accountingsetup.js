@@ -14,7 +14,6 @@
 
         // if current role is ESPP, disable some fields in accounting setup page
         if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||
-            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin_AS ||
             $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS) {
             vm.esppRole = true;
         }

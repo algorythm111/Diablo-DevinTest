@@ -14,7 +14,7 @@
          */
         me.getAllSecuritiesListPromise = function(roleId) {
             // Get non-seed capital security types only if current role is ESPP Plan Admin
-            if (typeof roleId === "number" && (roleId === roleEnum.ESPP_Plan_Admin || roleId === roleEnum.ESPP_Plan_Admin_AS)) {
+            if (typeof roleId === "number" && roleId === roleEnum.ESPP_Plan_Admin) {
                 return me.getSecurityListPromise();
             }
 

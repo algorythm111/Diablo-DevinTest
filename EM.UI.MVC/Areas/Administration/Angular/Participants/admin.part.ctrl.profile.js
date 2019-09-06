@@ -18,7 +18,7 @@
         me.taxIdBuffer = "";
 
         if (!me.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
-            ($localStorage.userProfileLocal.roleId === 23 || $localStorage.userProfileLocal.roleId === 30741)) {
+            ($localStorage.userProfileLocal.roleId === 23)) {
             me.showIcon = true;
             me.eqhCodeVisible = false;
         } else {

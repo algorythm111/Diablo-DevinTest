@@ -35,7 +35,7 @@
                 me.shareBalanceData = me.dashboardService.getShareBalancePromise();
             }
 
-            if (me.state.storage.roleId === 23 || me.state.storage.roleId === 30741) {
+            if (me.state.storage.roleId === 23) {
                 me.esppMilestonesData = me.dashboardService.getEsppMilestone();
                 var esppUploadStatus = me.dashboardService.getEsppUploadStatus();
                 esppUploadStatus.then(function (result) {
