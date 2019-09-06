@@ -10,11 +10,14 @@ using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
 using EM.Tests.Core;
+using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
+using EM.Tests.Core.WebApi;
 using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Reports.ReportLaunch;
 using EM.Tests.UI.TestBase;
+using EM.Utilities.Extensions;
 using NUnit.Framework;
 
 namespace EM.Tests.UI.Misc.TemporaryCompany
@@ -153,6 +156,49 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             Assert.That(modifiedInPeriod, Is.EqualTo(expectedModifiedInPeriod));
             Assert.That(fairValueAsOfDate, Is.EqualTo(expectedFairValueAsOfDate));
             Assert.That(fairValue, Is.EqualTo(expectedFairValue));
+        }
+
+        [Test]
+        [Category(TestCategory.Unstable)]
+        public void ForfeitureCreditWithTerminationAfterAsuAdoption_TC42535()
+        {
+            var grantDate = DateTime.Today.AddYears(-3);
+            var fairValueOverrideDate = DateTime.Today.AddMonths(-6);
+            var fairValueOverride = StaticRandom.GetInt(10, 100);
+            var asuDate = fairValueOverrideDate.AddDays(5);
+            var terminationDate = asuDate.AddDays(5);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
+            plan.GrantLifeModel = GrantLifeModel.SingleLife;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.EquityHolderCompanyInfo.Relationship = EquityHolderRelationship.NonEmployee;
+            equityHolder.EquityHolderCompanyInfo.RelationshipAsOf = equityHolder.AsOfDate;
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateFourYear25.Id, grantDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            award.FairValueOverrides.Add(new OptionFairValueOverride
+            {
+                AsOfDate = fairValueOverrideDate,
+                FairValue = fairValueOverride
+            });
+            ApiClient.UpdateAward(award);
+
+            AccountingSetup.Load();
+            AccountingSetup.EnterAsu201807Date(asuDate);
+            AccountingSetup.SaveChanges();
+
+            ApiClient.TerminateEquityHolder(equityHolder.Id, terminationDate, TermReason.Involuntary);
+
+            var launchPage = ReportsManager.Load(ReportsEnum.OptionAwardsExpenseAccrualbyAwardType);
+            launchPage.SelectPeriod(PeriodType.Monthly);
+            launchPage.SelectPlan(plan.PlanName);
+            //launchPage.EnterReportToDate(asuDate);
+            var report = launchPage.Actions.RunStandard();
         }
     }
 }
