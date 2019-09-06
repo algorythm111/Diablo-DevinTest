@@ -32,6 +32,8 @@ namespace EM.BusinessLogic.Users
             }
         }
 
+        public bool Active { get; set; }
+
         public Role(IUserRepository repository)
         {
             _repository = repository;

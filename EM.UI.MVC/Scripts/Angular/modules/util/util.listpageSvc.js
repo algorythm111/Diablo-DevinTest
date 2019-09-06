@@ -9,13 +9,13 @@
         return {
 
             /*
-             * Checks local storage to see if the SysAdmin setting "Hide Participant ID" flag is set. For now (1/23/2019) only should be set for 'ESPP Plan Admin' or 'ESPP Plan Admin AS' role
+             * Checks local storage to see if the SysAdmin setting "Hide Participant ID" flag is set. For now (1/23/2019) only should be set for 'ESPP Plan Admin' role
              */
             EqhCodeVisible: function () {
                 
                 var visible = true;
                 if ($localStorage.userProfileLocal && $localStorage.userProfileLocal.hideEqhCode && $localStorage.userProfileLocal.hideEqhCode.toUpperCase() === "Y" &&
-                    ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin_AS)) {
+                    $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin) {
                     visible = false;
                 }
                 return visible;

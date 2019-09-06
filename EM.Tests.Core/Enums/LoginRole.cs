@@ -26,6 +26,9 @@ namespace EM.Tests.Core.Enums
         [Description("Customer Service Rep")]
         CustomerServiceRep = 230,
 
+        [Description("Dashboard Editor")]
+        DashboardEditor = 30765,
+
         [Description("Developer Operations")]
         DeveloperOperations = 30722,
 

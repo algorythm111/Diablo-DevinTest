@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Transactions.Validation
             RuleFor(x => x.SequenceNumber).GreaterThanOrEqualTo(0);
             RuleFor(x => x.GrantPrice).GreaterThanOrEqualTo(0);
             RuleFor(x => x.TaxableGain).GreaterThanOrEqualTo(0);
-            RuleFor(x => x.SharesExercised).GreaterThanOrEqualTo(1);
+            RuleFor(x => x.SharesExercised).GreaterThanOrEqualTo(0);
             RuleFor(x => x.CashDistributed).GreaterThanOrEqualTo(0);
             RuleFor(x => x.SharesDistributed).GreaterThanOrEqualTo(0);
             RuleFor(x => x.SharesEarlyExercised).GreaterThanOrEqualTo(0);

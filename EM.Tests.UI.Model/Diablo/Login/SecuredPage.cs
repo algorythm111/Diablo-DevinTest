@@ -89,7 +89,7 @@ namespace EM.Tests.UI.Model.Diablo.Login
                 return false;
             }
 
-            if (companyName != null && BasicCompany.CompanyName != companyName)
+            if (companyName != null && BasicCompany.CompanyName.Trim() != companyName)
             {
                 UnableToLoadMessage = "[SecuredPage] BasicCompany.CompanyName != company";
                 return false;

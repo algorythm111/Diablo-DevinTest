@@ -57,6 +57,18 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         [FindsBy(How = How.Id)]
         private IWebElement useSalePriceOnProxyExerciseReporting;
 
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='accountingSetupForm'] #asuAdoptionDate")]
+        private IWebElement asuAdoptionDate;
+
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='accountingSetupForm'] #intrinsicValueForAwardValuation")]
+        private IWebElement intrinsicValueForAwardValuation;
+
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='accountingSetupForm'] #asu201807Date")]
+        private IWebElement asu201807Date;
+
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='accountingSetupForm']")]
+        private IWebElement formaccountingSetupForm;
+
 #pragma warning restore 649
         #endregion
 
@@ -189,5 +201,12 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         }
 
         public CheckboxElement UseSalePriceOnProxyExerciseReporting => new CheckboxElement(useSalePriceOnProxyExerciseReporting);
+
+        public DateTime? AsuAdoptionDate => GetNullableDate(asuAdoptionDate);
+        public AccountingSetup EnterAsuAdoptionDate(DateTime? value) => EnterDate(asuAdoptionDate, value);
+        public bool IntrinsicValueForAwardValuation => GetCheckBoxSelected(intrinsicValueForAwardValuation);
+        public AccountingSetup SetIntrinsicValueForAwardValuation(bool value) => SetCheckBoxSelected(intrinsicValueForAwardValuation, value);
+        public DateTime? Asu201807Date => GetNullableDate(asu201807Date);
+        public AccountingSetup EnterAsu201807Date(DateTime? value) => EnterDate(asu201807Date, value);
     }
 }
