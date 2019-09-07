@@ -1124,6 +1124,26 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(dto);
 
         }
+
+        /// <summary>
+        /// Deletes the specified LongShares (lot)
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("longshares/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteLot(int lotId)
+        {
+            var result = _longsharesRepository.DeleteLot(SessionVars.CompanyID, lotId);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
         #endregion Long Shares
     }
 }

@@ -358,5 +358,11 @@
             var longsharesResource = gatewaySvc.createResourceWithParams("/em/api/transaction/longsharestransactions", { id: id });
             return longsharesResource.query().$promise;
         }
+
+        vm.deleteLots = function (lotId) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/longshares/delete/:id', { id: lotId });
+            var deletePromise = apiResource.delete().$promise;
+            return deletePromise;
+        };
     }
 })();

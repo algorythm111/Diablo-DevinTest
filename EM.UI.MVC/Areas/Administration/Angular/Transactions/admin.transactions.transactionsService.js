@@ -608,5 +608,10 @@
             var longsharesResource = vm.transactionsGateway.getLongSharesTransactions(id);
             return longsharesResource;
         };
+
+        vm.deleteLots = function (lotId) {
+            var deletePromise = transactionsGatewaySvc.deleteLots(lotId);
+            return deletePromise;
+        };
     }
 })();

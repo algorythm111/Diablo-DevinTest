@@ -904,6 +904,24 @@ namespace EM.Entities.Repositories
 
             return totalFees;
         }
+
+        public ISaveResult DeleteLot(int companyId, int lotId)
+        {
+            var result = new SaveResult();
+            var lot = context.EMS_LONG_SHARES_LOTS
+                .FirstOrDefault(l => l.LOTID == lotId 
+                                  && l.COMPANYID == companyId);
+            if (lot != null)
+            {
+                context.EMS_LONG_SHARES_LOTS.Remove(lot);
+                result.RecordsChanged++;
+            }
+            else
+            {
+                result.AddError("Could not locate lot to delete");
+            }
+            return result;
+        }
         #endregion
 
         #region Public non-interface methods
