@@ -8,7 +8,7 @@ namespace EM.UI.MVC.Helpers
 {
     public static class BrandingHelper
     {
-        public static readonly IList<string> TDA_COMPANIES = new ReadOnlyCollection<string>(new List<string> {
+        public static readonly IList<string> TDA_BRAND_NAMES = new ReadOnlyCollection<string>(new List<string> {
             "equity360",
             "tda"
         });
@@ -17,7 +17,7 @@ namespace EM.UI.MVC.Helpers
 
         public static bool IsTdaBrand(string companyName)
         {
-            return TDA_COMPANIES.Contains(companyName);
+            return TDA_BRAND_NAMES.Contains(companyName);
         }
 
         public static string GetBrandClass(string companyName)
