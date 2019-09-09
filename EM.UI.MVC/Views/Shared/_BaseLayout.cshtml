@@ -1,10 +1,11 @@
 ﻿@using System.Configuration
 @using System.Web.Optimization
+@using EM.UI.MVC.Helpers
 @{
     Layout = null;
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
     var isBamlEnv = companyName.ToLower() == "baml";
-    var isTdaEnv = companyName.ToLower() == "tda";
+    var isTdaEnv = BrandingHelper.IsTdaBrand(companyName.ToLower());
 }
 
 <!DOCTYPE html>
@@ -27,14 +28,14 @@
         <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
     }
 
-    <link rel="icon" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
 
     @Styles.Render("~/Content/primaryCss")
     @RenderSection("AddStyles", required: false)
 
     @RenderSection("AddHeadScripts", required: false)
 </head>
-<body class="@(companyName.ToLower())">
+<body class="@(BrandingHelper.GetBrandClass(companyName.ToLower()))">
     @RenderBody()
     @RenderSection("AddScripts", required: false)
 </body>
