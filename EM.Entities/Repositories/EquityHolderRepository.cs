@@ -3688,10 +3688,12 @@ namespace EM.Entities.Repositories
             address.City = entity.CITY;
             address.State = context.BS__LOOKUP_VALUES.Where(x => x.VALUE == entity.STATEORPROVINCECODE && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.State)
                         .Select(y => y.DESCRIPTION).FirstOrDefault();
+            address.StateCode = entity.STATEORPROVINCECODE;
             address.District = entity.DISTRICTORREGION;
             address.PostalCode = entity.POSTALCODE;
             address.Country = context.BS__LOOKUP_VALUES.Where(x => x.VALUE == entity.COUNTRYCODE && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.Country)
                         .Select(y => y.DESCRIPTION).FirstOrDefault();
+            address.CountryCode = entity.COUNTRYCODE;
             address.Phone = entity.OFFICEPHONE;
             address.Fax = entity.FAXPHONE;
             address.AddressType = addressType;
