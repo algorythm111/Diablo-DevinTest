@@ -395,6 +395,14 @@ namespace EM.Tests.UI.SelfTest
         }
 
         [Test]
+        public void SetBamlPartnerApiUrls()
+        {
+            var apiUrl = new Uri(new Uri(EnvironmentManager.Instance.BaseUrl), "em/api/").ToString();
+            Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "PARTNER_API_BAML_BASEURL", apiUrl);
+            Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "PARTNER_API_BAML_USERMGMT_BASEURL", apiUrl);
+        }
+
+        [Test]
         public void EsppEligibilityMaterialization()
         {
             foreach (var offeringPeriod in Db.Database.ESPP_OFFERING_PERIODS)

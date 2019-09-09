@@ -283,6 +283,7 @@ namespace EM.Tests.UI.Portal
             {
                 ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, 100);
                 ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.PerformanceNqVesting, 100);
+                award = ApiClient.GetAward<PNQ>(award.Id);
             }
             var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(award);
             exerciseSubmission.ExerciseStatus = ExerciseStatus.Elected;

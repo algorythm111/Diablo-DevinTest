@@ -204,7 +204,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
         }
 
         [TestCase(AwardType.NQSO)]
-        //[TestCase(AwardType.RSA)]
+        [TestCase(AwardType.RSA)]
         public void GrantShouldBeRevaluedBetweenChangeToNonEmployeeAndAsuAdoption_TC40972(AwardType awardType)
         {
             var grantDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 8).AddMonths(-17);
@@ -241,11 +241,17 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                             /*&& r.StringField("Modified In Period") != ""*/)
                 .ToList();
             Assert.That(rows, Has.Count.GreaterThanOrEqualTo(3));
+            if (awardType.IsOptionGrant())
+                Assert.That(rows.Last().StringField("Modified In Period"), Is.EqualTo("Y-ASU2018"));
+            else
+            {
+                Assume.That(rows.Last().StringField("Modified In Period"), Is.EqualTo("Y-ASU2018"),
+                    "Bug 46139: RS Fair Value Report Shows Incorrect Fair Value As Of Date and Wrong Modified In Period Code");
+            }
             Assert.That(rows.Take(rows.Count - 1).Select(r => r.StringField("Modified In Period")),
                 Is.All.EqualTo("Y-NE"));
             Assert.That(rows.Take(rows.Count - 1).Select(r => r.DateField(awardType.IsOptionGrant() ? "Fair Value As-of Date" : "Fair Value AsOf Date")),
                 Is.All.LessThan(asuDate));
-            Assert.That(rows.Last().StringField("Modified In Period"), Is.EqualTo("Y-ASU2018"));
             Assert.That(rows.Last().DateField(awardType.IsOptionGrant() ? "Fair Value As-of Date" : "Fair Value AsOf Date"), Is.EqualTo(asuDate));
             Assert.That(rows.Last().DecimalField(awardType.IsOptionGrant() ? "Market Price" : "Fair Market Value"),
                 Is.EqualTo(security.MarketPrices.Single(p => p.PriceDate == asuDate.AddDays(-1)).AveragePrice));
