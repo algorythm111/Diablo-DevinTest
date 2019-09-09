@@ -89,5 +89,9 @@
   {
     "outputFile": "Content/Styles/Areas/Settings/Utilities/settings.vestingtemplates.css",
     "inputFile": "Content/Styles/Areas/Settings/Utilities/settings.vestingtemplates.scss"
+  },
+  {
+    "outputFile": "Content/Styles/Areas/Reports/Loader/loader_v1.css",
+    "inputFile": "Content/Styles/Areas/Reports/Loader/loader_v1.scss"
   }
 ]
