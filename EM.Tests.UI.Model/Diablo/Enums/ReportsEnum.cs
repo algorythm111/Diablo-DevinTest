@@ -204,6 +204,9 @@ namespace EM.Tests.UI.Model.Diablo.Enums
         [Report(Code = "CE-CAPITALIZATION-ONLY", Title = "Common Equivalents - Capitalization Only", Name = "Common Equivalents - Capitalization Only")]
         CommonEquivalentsCapitalizationOnly,
 
+        [Report(Code = "CE-CAPITALIZATION-DET", Title = "Common Equivalents - Capitalization Only - Detail", Name = "Common Equivalents - Capitalization Only - Detail")]
+        CommonEquivalentsCapitalizationOnlyDetail,
+
         [Report(Code = "ACCT_CE_SUMM", Title = "Common Equivalents - Dilution Summary", Name = "Common Equivalents - Dilution Summary", FileName = "Acct_ce_summ.csv", ColumnsCount = 3)]
         CommonEquivalentsDilutionSummary,
 

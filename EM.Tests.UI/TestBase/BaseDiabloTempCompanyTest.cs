@@ -45,8 +45,11 @@ namespace EM.Tests.UI.TestBase
                 AddCompanyRoleUser(Role, UserId);
             }
 
-            var entry = Db.Database.BS__EMS_COMPANY_ROLES.First(x => x.ROLEID == (int)Role && x.COMPANYID == CompanyId);
-            entry.USENEWUX = useNewUx ? "Y" : "N";
+            var companyEntry = Db.Database.BS__EMS_COMPANIES.First(x => x.COMPANYID == CompanyId);
+            companyEntry.SFAS123REFFECTIVEDATE = new DateTime(2006, 1, 1);
+
+            var companyRoleEntry = Db.Database.BS__EMS_COMPANY_ROLES.First(x => x.ROLEID == (int)Role && x.COMPANYID == CompanyId);
+            companyRoleEntry.USENEWUX = useNewUx ? "Y" : "N";
 
             var companyExtendedEntry = Db.Database.EMS_COMPANY_EXTENDED.First(x => x.COMPANYID == CompanyId);
             companyExtendedEntry.PPTPORTALCHOICE = 2; // Use the new participant portal

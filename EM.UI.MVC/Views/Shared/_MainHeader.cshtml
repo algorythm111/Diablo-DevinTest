@@ -9,7 +9,7 @@
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
     var isEmProd = string.IsNullOrEmpty(environment);
 
-    var isTdaEnv = companyName.ToLower() == "tda";
+    var isTdaEnv = BrandingHelper.IsTdaBrand(companyName.ToLower());
 }
 
 <nav class="navbar navbar-default @colorScheme" ng-app="nav">
@@ -20,20 +20,16 @@
                 <a class="navbar-brand header-branding-logo" href="">
                     @if (isTdaEnv)
                     {
-                        <img src="~/Content/assets/@companyName.ToLower()/logo-black.svg" />
+                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo-black.svg" />
                     }
                     else
                     {
-                        <img src="~/Content/assets/@companyName.ToLower()/logo.png" />
+                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" />
                     }
                 </a>
             </div>
 
-            @if (isTdaEnv)
-            {
-                <div class="nav-env-label float-left"><span>Equity360</span></div>
-            }
-            else if (colorScheme.ToLower().Contains("non-prod"))
+            @if (colorScheme.ToLower().Contains("non-prod"))
             {
                 <div class="nav-env-label float-left"><span>@environment.ToUpper()</span></div>
             }
@@ -133,8 +129,8 @@
                     {
                         <div class="input-group-addon search-box-input-btn">
                             <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@companyName.ToLower()/icon-search.svg" alt="search" class="search-icon"
-                                 onmouseover="this.src = '/em/Content/assets/@companyName.ToLower()/icon-search-on.svg'" onmouseout="this.src = '/em/Content/assets/@companyName.ToLower()/icon-search.svg'" />
+                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search.svg" alt="search" class="search-icon"
+                                 onmouseover="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg'" onmouseout="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search.svg'" />
 
                         </div>
                     }
@@ -142,7 +138,7 @@
                     {
                         <div class="input-group-addon search-box-input-btn">
                             <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@companyName.ToLower()/icon-search-on.svg" alt="search" class="search-icon" />
+                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" alt="search" class="search-icon" />
                         </div>
                     }
 
@@ -156,8 +152,8 @@
                 {
                     <div class="nav-search-icon-no-input" ng-if="!ctrl.shouldShowInputBox">
                         <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@companyName.ToLower()/icon-search.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()"
-                             onmouseover="this.src = '/em/Content/assets/@companyName.ToLower()/icon-search-on.svg'" onmouseout="this.src = '/em/Content/assets/@companyName.ToLower()/icon-search.svg'" />
+                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()"
+                             onmouseover="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg'" onmouseout="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search.svg'" />
 
                     </div>
                 }
@@ -165,7 +161,7 @@
                 {
                     <div class="nav-search-icon-no-input" ng-if="!ctrl.shouldShowInputBox">
                         <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@companyName.ToLower()/icon-search-on.svg" ng-click="ctrl.clearSearchText()" alt="search" class="search-icon" />
+                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" ng-click="ctrl.clearSearchText()" alt="search" class="search-icon" />
                     </div>
                 }
 
@@ -189,8 +185,8 @@
                     {
                         <div class="input-group-addon search-box-input-btn">
                             <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@companyName.ToLower()/icon-search.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()"
-                                 onmouseover="this.src = '/em/Content/assets/@companyName.ToLower()/icon-search-on.svg'" onmouseout="this.src = '/em/Content/assets/@companyName.ToLower()/icon-search.svg'" />
+                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()"
+                                 onmouseover="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg'" onmouseout="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search.svg'" />
 
                         </div>
                     }
@@ -198,7 +194,7 @@
                     {
                         <div class="input-group-addon search-box-input-btn">
                             <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@companyName.ToLower()/icon-search-on.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()" />
+                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()" />
                         </div>
                     }
 
@@ -213,7 +209,7 @@
                     {
                         <img ng-if="ctrl.pendingApprovals &gt; 0" src="/em/Content/assets/certent/icon-alert-copy.svg" alt="alert-on" />
                         <img ng-if="ctrl.pendingApprovals === 0" src="/em/Content/assets/certent/icon-alert.svg" alt="alert-normal"
-                             onmouseover="this.src='/em/Content/assets/certent/icon-alert-hover.svg'" onmouseout="this.src='/em/Content/assets/@companyName.ToLower()/icon-alert.svg'" />
+                             onmouseover="this.src='/em/Content/assets/certent/icon-alert-hover.svg'" onmouseout="this.src='/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert.svg'" />
                     }
                     else
                     {
@@ -236,7 +232,7 @@
                     @if (isEmProd)
                     {
                         <img src="/em/Content/assets/certent/icon-help.svg" alt="help"
-                             onmouseover="this.src='/em/Content/assets/certent/icon-help-on.svg' " onmouseout="this.src ='/em/Content/assets/@companyName.ToLower()/icon-help.svg'" />
+                             onmouseover="this.src='/em/Content/assets/certent/icon-help-on.svg' " onmouseout="this.src ='/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help.svg'" />
                     }
                     else
                     {
@@ -252,7 +248,7 @@
                     @if (companyName.ToLower() != "baml")
                     {
                         <li>
-                            <a ng-click="ctrl.showHelp('@Url.Action("Netsuite", "Header")')">
+                            <a ng-click="ctrl.showHelp('@Url.Action("Netsuite", "Header")', '@ConfigurationManager.AppSettings["ColorScheme"].ToLower()')">
                                 <span class="icon">Support</span>
                             </a>
                         </li>
@@ -286,7 +282,7 @@
                     @if (isEmProd)
                     {
                         <img src="/em/Content/assets/certent/icon-user.svg" alt="user"
-                             onmouseover="this.src = '/em/Content/assets/certent/icon-user-on.svg'" onmouseout="this.src = '/em/Content/assets/@companyName.ToLower()/icon-user.svg'" />
+                             onmouseover="this.src = '/em/Content/assets/certent/icon-user-on.svg'" onmouseout="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user.svg'" />
                     }
                     else
                     {

@@ -95,7 +95,7 @@ namespace EM.Entities.Repositories
 
             //Check if current role is ESPP the company has SOA role.
 
-            if (roleId == (int)RoleEnum.ESPP_Plan_Admin || roleId == (int)RoleEnum.ESPP_Plan_Admin_AS)
+            if (roleId == (int)RoleEnum.ESPP_Plan_Admin)
             {
                 //if ESPP role and company doesn't have SOA role,  do not show the following look up categories.                                                       
                 //AwardLabel, GrantPackageCode, ExercisePackageCode, CertificateLocation

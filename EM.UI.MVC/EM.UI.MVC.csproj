@@ -901,6 +901,10 @@
     <Content Include="Content\assets\tda\icon-search-on.svg" />
     <Content Include="Content\assets\tda\logo-black.svg" />
     <Content Include="Content\assets\tda\logo.svg" />
+    <Content Include="Content\assets\certent\help-call-us.png" />
+    <Content Include="Content\assets\certent\help-chat.png" />
+    <Content Include="Content\assets\certent\help-find-answer.png" />
+    <Content Include="Content\assets\certent\help-open-case.png" />
     <Content Include="Scripts\Angular\modules\uicomponents\inputNumberPrecisionValidation.js" />
     <Content Include="Content\primary.css">
       <DependentUpon>primary.scss</DependentUpon>
@@ -2950,6 +2954,7 @@
     <Compile Include="Attributes\MultipleButtonAttribute.cs" />
     <Compile Include="Controllers\HeaderController.cs" />
     <Compile Include="Controllers\HelpController.cs" />
+    <Compile Include="Helpers\BrandingHelper.cs" />
     <Compile Include="Helpers\HelpSystemHandler.cs" />
     <Compile Include="Helpers\LegacyRedirectHelper.cs" />
     <Compile Include="Helpers\NgRouteHelper.cs" />
