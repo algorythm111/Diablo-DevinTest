@@ -408,11 +408,12 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         public void ParticipantAuthBadEquityHolderIdentifierTests_TC43777()
         {
             //Incorrect ticker symbol
-            //New WI #45671 "Change Participant Auth status code to 200 (Nested 403) for incorrect/Non existent ticker symbol" covers this scenario now
+            //This was rolled back WI#45942 - New WI #45671 "Change Participant Auth status code to 200 (Nested 403) for incorrect/Non existent ticker symbol" covers this scenario now
             participantAuthBody.EquityHolderIdentifier.TickerSymbol = Db.FixTickerSymbolFromDatabase(TdaClientCompanyId) + StaticRandom.GetAlphanumericString(3);
-            var participantAuth = TdaApiClient.ParticipantAuth(participantAuthBody);
+            var participantAuthWrongTickerSymbol = TdaApiClient.ParticipantAuthWithDifferentStatusCodes(participantAuthBody);
 
-            Assert.That(participantAuth.ParticipantAuthResult, Is.EqualTo(403));
+            Assert.That(participantAuthWrongTickerSymbol.StatusCode, Is.EqualTo(403));
+            Assert.That(participantAuthWrongTickerSymbol.ReasonPhrase, Is.EqualTo("Forbidden"));
 
             //Empty ticker symbol
             participantAuthBody.EquityHolderIdentifier.TickerSymbol = null;
