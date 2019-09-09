@@ -235,7 +235,6 @@
     <Compile Include="Espp\RoleEsppReportsOnly.cs" />
     <Compile Include="Roles\DashboardEditor.cs" />
     <Compile Include="Roles\SAForUserManagement.cs" />
-    <Compile Include="Espp\RoleEsppPlanAdminAs.cs" />
     <Compile Include="Roles\DeveloperOperations.cs" />
     <Compile Include="SelfTest\ChromeDevToolsTest.cs" />
     <Compile Include="SelfTest\EsppTestDataSetup.cs" />
