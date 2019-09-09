@@ -473,11 +473,12 @@ namespace EM.Tests.TdaPartnerIntegration.Api
         public void TwoFactorParticipantAuthBadEquityHolderIdentifierTests_TC43779()
         {
             //Incorrect ticker symbol
-            //New WI #45671 "Change Participant Auth status code to 200 (Nested 403) for incorrect/Non existent ticker symbol" covers this scenario now
+            //This was rolled back WI#45942 - New WI #45671 "Change Participant Auth status code to 200 (Nested 403) for incorrect/Non existent ticker symbol" covers this scenario now
             twoFactorAuthBody.EquityHolderIdentifier.TickerSymbol = Db.FixTickerSymbolFromDatabase(TdaClientCompanyId) + StaticRandom.GetAlphanumericString(3);
-            var participantAuth = TdaApiClient.TwoFactorParticipantAuth(twoFactorAuthBody);
+            var participantAuthWithWrongTickerSymbol = TdaApiClient.TwoFactorParticipantAuthWithDifferentStatusCodes(twoFactorAuthBody);
 
-            Assert.That(participantAuth.ParticipantAuthResult, Is.EqualTo(403));
+            Assert.That(participantAuthWithWrongTickerSymbol.StatusCode, Is.EqualTo(403));
+            Assert.That(participantAuthWithWrongTickerSymbol.ReasonPhrase, Is.EqualTo("Forbidden"));
 
             //Empty ticker symbol
             twoFactorAuthBody.EquityHolderIdentifier.TickerSymbol = null;
