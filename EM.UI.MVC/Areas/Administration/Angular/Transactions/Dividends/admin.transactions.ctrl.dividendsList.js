@@ -196,13 +196,13 @@
                 filterOptionsObj.push({
                     id: "paymentMethod", value: [vm.constants.paymentMethod.cashPayout,
                         vm.constants.paymentMethod.cashAccrued,
-                        vm.paymentMethod.stock]
+                        vm.constants.paymentMethod.stock]
                 });
             } else {
                 filterOptionsObj.push({
                     id: "paymentMethod", value: [vm.constants.paymentMethod.cash,
                         vm.constants.paymentMethod.cashAccrued,
-                        vm.paymentMethod.stock] });
+                        vm.constants.paymentMethod.stock] });
             }
 
             filterOptionsObj.push({

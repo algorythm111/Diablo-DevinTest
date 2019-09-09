@@ -21,7 +21,7 @@
         vm.totalCashDeuUnEarned = 0; // to calculate later once we have cash accrued cancellation complete, must subtract cancellations
 
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
-        vm.cashPrecision = 4  //match field from create new cash deu;
+        vm.cashPrecision = 4;  //match field from create new cash deu
 
         initVestingScheduleData();
 
