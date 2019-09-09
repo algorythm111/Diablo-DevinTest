@@ -683,7 +683,7 @@ namespace EM.Entities.Repositories
 
            deuVestingScheduleDetails.Unvested = deuVestingScheduleDetails.Unvested > 0 ? deuVestingScheduleDetails.Unvested : 0;
 
-           deuVestingScheduleDetails.Cancelled = context.Database
+            deuVestingScheduleDetails.CancelledShares = context.Database
                 .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_CANCELLED(:divequivalentsid, sysdate) FROM DUAL",
                     parameters).FirstOrDefault();
 
@@ -759,11 +759,11 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         public List<DeuCancellation> GetDeuDetailsForCancellations(int awardId, DateTime asOfDate)
         {
-
             var deus = new List<DeuCancellation>();
 
             var entities = context.EMS_DIV_EQUIVALENTS
-                .Where(a => a.RSAWARDID == awardId && a.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV == "S").Select(a => new
+                .Where(a => a.RSAWARDID == awardId && 
+                            (a.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV == "S" || a.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV == "A")).Select(a => new
                 {
                     Id = a.DIVEQUIVALENTSID,
                     RecordDate = a.DIVDATE,
@@ -790,6 +790,8 @@ namespace EM.Entities.Repositories
                     {
                         SegmentNumber = segment.Seg.ToInt(),
                         Shares = segment.Shares,
+                        CashDeu = segment.CashDeu,
+                        CashDeuInterest = segment.CashDeuInterest,
                         VestDate = segment.VestDate
                     };
                     deu.VestingSegments.Add(seg);
@@ -799,32 +801,54 @@ namespace EM.Entities.Repositories
                 {
                     if (deu.VestingSegments.Count == 1)
                     {
-                        deu.VestingSegments[0].Cancelled = a.Cancellations.Sum(c => c.SHARESCANCELLED);
+                        deu.VestingSegments[0].CancelledShares = a.Cancellations.Sum(c => c.SHARESCANCELLED);
+                        deu.VestingSegments[0].CancelledCash = a.Cancellations.Sum(c => c.CASHDEUCANCELLED);
+                        deu.VestingSegments[0].CancelledCashInterest = a.Cancellations.Sum(c => c.DEUINTERESTCANCELLED);
                     }
                     else
                     {
                         for (int i = 0; i < deu.VestingSegments.Count; i++)
                         {
-                            decimal cancelled;
+                            decimal cancelledShares;
+                            decimal cancelledCash;
+                            decimal cancelledCashInterest;
                             if (i == 0 && i + 1 <= deu.VestingSegments.Count)
                             {
-                                cancelled = a.Cancellations.Where(c => c.VESTDATE < deu.VestingSegments[i + 1].VestDate)
+                                cancelledShares = a.Cancellations.Where(c => c.VESTDATE < deu.VestingSegments[i + 1].VestDate)
                                     .Sum(c => c.SHARESCANCELLED);
+                                cancelledCash = a.Cancellations.Where(c => c.VESTDATE < deu.VestingSegments[i + 1].VestDate)
+                                    .Sum(c => c.CASHDEUCANCELLED);
+                                cancelledCashInterest = a.Cancellations.Where(c => c.VESTDATE < deu.VestingSegments[i + 1].VestDate)
+                                    .Sum(c => c.DEUINTERESTCANCELLED);
                             }
                             else if (i > 0 && i + 1 < deu.VestingSegments.Count)
                             {
-                                cancelled = a.Cancellations
+                                cancelledShares = a.Cancellations
                                     .Where(c => deu.VestingSegments[i].VestDate <= c.VESTDATE &&
                                                 c.VESTDATE < deu.VestingSegments[i + 1].VestDate)
                                     .Sum(c => c.SHARESCANCELLED);
+                                cancelledCash = a.Cancellations
+                                    .Where(c => deu.VestingSegments[i].VestDate <= c.VESTDATE &&
+                                                c.VESTDATE < deu.VestingSegments[i + 1].VestDate)
+                                    .Sum(c => c.CASHDEUCANCELLED);
+                                cancelledCashInterest = a.Cancellations
+                                    .Where(c => deu.VestingSegments[i].VestDate <= c.VESTDATE &&
+                                                c.VESTDATE < deu.VestingSegments[i + 1].VestDate)
+                                    .Sum(c => c.DEUINTERESTCANCELLED);
                             }
                             else
                             {
-                                cancelled = a.Cancellations.Where(c => deu.VestingSegments[i].VestDate <= c.VESTDATE)
+                                cancelledShares = a.Cancellations.Where(c => deu.VestingSegments[i].VestDate <= c.VESTDATE)
                                     .Sum(c => c.SHARESCANCELLED);
+                                cancelledCash = a.Cancellations.Where(c => deu.VestingSegments[i].VestDate <= c.VESTDATE)
+                                    .Sum(c => c.CASHDEUCANCELLED);
+                                cancelledCashInterest = a.Cancellations.Where(c => deu.VestingSegments[i].VestDate <= c.VESTDATE)
+                                    .Sum(c => c.DEUINTERESTCANCELLED);
                             }
 
-                            deu.VestingSegments[i].Cancelled = cancelled;
+                            deu.VestingSegments[i].CancelledShares = cancelledShares;
+                            deu.VestingSegments[i].CancelledCash = cancelledCash;
+                            deu.VestingSegments[i].CancelledCashInterest = cancelledCashInterest;
 
                         }
                     }

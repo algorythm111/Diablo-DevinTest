@@ -307,6 +307,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processRSEvents.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.viewGrantPackage.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.dir.listpage.js" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.factory.grantConstants.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.cancelReplaceGrantModification.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.deleteRSEvents.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.deuVestingSchedule.html" />

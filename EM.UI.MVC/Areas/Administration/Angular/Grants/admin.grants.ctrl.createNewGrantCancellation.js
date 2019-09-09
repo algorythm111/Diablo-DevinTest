@@ -4,15 +4,16 @@
     angular.module('admin.grants').controller('adminGrantsCreateNewCancellationController', ctrlFn);
 
     ctrlFn.$inject = [
-        'grantService', 'validationService', '$scope', "$state", "uiAlertsService", "$confirm", "$timeout", "$uibModal"
+        'grantService', 'validationService', '$scope', '$state', 'uiAlertsService', '$confirm', '$timeout', '$uibModal', 'grantConstants'
     ];
 
 
-    function ctrlFn(grantService, validationService, $scope, $state, uiAlertsService, $confirm, $timeout, $uibModal) {
+    function ctrlFn(grantService, validationService, $scope, $state, uiAlertsService, $confirm, $timeout, $uibModal, grantConstants) {
         var vm = this;
 
 
         vm.grantService = grantService;
+        vm.constants = grantConstants;
 
         if (!vm.grantService.grant.awardType) {
             $state.go('Cancellations');
@@ -30,26 +31,27 @@
 
         //set cancellation Reason
         var setCancellationReason = function (item) {
-            if (item.cancel > 0) {
+            if (item.cancelShares > 0) {
                 switch (vm.baseType()) {
-                    case 'option':
+                    case vm.constants.baseGrantType.option:
                         item.cancellationReason =
-                            vm.cancellation.cancellationDate >= item.vestDate ? 'Expiration' : 'Termination';
+                            vm.cancellation.cancellationDate >= item.vestDate ? vm.constants.cancellationReason.expiration
+                            : vm.constants.cancellationReason.termination;
                         break;
-                    case 'performanceAward':
-                        item.cancellationReason = item.cancellationReason ? item.cancellationReason : 'Termination';
+                    case vm.constants.baseGrantType.perfAward:
+                        item.cancellationReason = item.cancellationReason ? item.cancellationReason : vm.constants.cancellationReason.termination;
                         break;
-                    case 'performanceOption':
+                    case vm.constants.baseGrantType.perfOption:
                         item.cancellationReason = vm.cancellation.cancellationDate >= item.vestDate
-                            ? 'Expiration'
+                            ? vm.constants.cancellationReason.expiration
                             : !item.cancellationReason
-                                ? 'Termination'
-                                : item.cancellationReason !== 'Expiration'
+                                ? vm.constants.cancellationReason.termination
+                                : item.cancellationReason !== vm.constants.cancellationReason.expiration
                                     ? item.cancellationReason
-                                    : 'Termination';
+                                    : vm.constants.cancellationReason.termination;
                         break;
                     default:
-                        item.cancellationReason = item.cancellationReason ? item.cancellationReason : 'Termination';
+                        item.cancellationReason = item.cancellationReason ? item.cancellationReason : vm.constants.cancellationReason.termination;
                         break;
                 }
             } else {
@@ -60,20 +62,20 @@
         //modify vesting segments with new column
         var populateVestingRecordsForCancellation = function (cancel, apply) {
 
-            vm.cancellationPercentage = vm.cancellationPercentage === null ? 0 : vm.cancellationPercentage;
+            vm.enteredCancellationPercentage = vm.enteredCancellationPercentage === null ? 0 : vm.enteredCancellationPercentage;
 
             //variable to hold deu dates
             var deuDisabled = {};
 
-            var isOption = vm.baseType() === 'option' || vm.baseType() === 'performanceOption';
+            var isOption = vm.baseType() === vm.constants.baseGrantType.option || vm.baseType() === vm.constants.baseGrantType.perfOption;
 
             //modify vesting segments with new column
             vm.cancellation.vestingSegments.forEach(function (item) {
 
                 item.exercised = item.exercised || 0;
-                item.cancel = item.cancel || 0;
+                item.cancelShares = item.cancelShares || 0;
 
-                var availableShares = item.shares - item.cancelled;
+                var availableShares = item.shares - item.cancelledShares;
                 if (isOption) {
                     availableShares = availableShares - item.exercised;
                     setCancellationReason(item);
@@ -94,19 +96,19 @@
                     } else if (!cancel && apply) {
                         item.vested = availableShares;
                     }
-                    item.cancel = 0;
+                    item.cancelShares = 0;
                     item.continueToVest = 0;
                     item.cancellationReason = null;
                 } else {
                     item.vested = 0;
                     if (!cancel && !apply) {
-                        item.cancel = 0;
+                        item.cancelShares = 0;
                         item.continueToVest = availableShares;
                     } else if (cancel && !apply) {
-                        item.continueToVest = availableShares - item.cancel;
+                        item.continueToVest = availableShares - item.cancelShares;
                     } else if (!cancel && apply) {
-                        item.cancel = Math.round((availableShares) * vm.cancellationPercentage / 100);
-                        item.continueToVest = availableShares - item.cancel;
+                        item.cancelShares = Math.round((availableShares) * vm.enteredCancellationPercentage / 100);
+                        item.continueToVest = availableShares - item.cancelShares;
                         setCancellationReason(item);
                     }
                 }
@@ -121,38 +123,61 @@
             });
 
             vm.cancellation.deuCancellations.forEach(function (deu) {
+                var isCashDeu = _.some(deu.vestingSegments, function (item) { return item.cashDeu > 0; });
+                deu.cashOrStockDeu = isCashDeu === true ? vm.constants.cashDeuType : vm.constants.stockDeuType;
                 deu.vestingSegments.forEach(function (item) {
-
-                    var availableShares = item.shares - item.cancelled;
+                    item.cashOrStockDeu = deu.cashOrStockDeu;
+                    var availableShares = item.shares - item.cancelledShares;
+                    var availableCash = item.cashDeu - item.cancelledCash;  // double check the calculation here once we have a cancellation of cash
+                    var availableCashInterest = item.cashDeuInterest - item.cancelledCashInterest;
+                    
 
                     item.disabled = deuDisabled[item.vestDate.toLocaleDateString()];
-
                     if (item.disabled) {
-                        if (!cancel && !apply) {
+                        if ((!cancel && !apply) || (cancel && !apply) || (!cancel && apply)) {
                             item.vested = item.shares;
-                        } else if (cancel && !apply) {
-                            item.vested = item.shares;
-                        } else if (!cancel && apply) {
-                            item.vested = item.shares;
+                            item.vestedCash = item.cashDeu;
                         }
-                        item.cancel = 0;
+                        item.cancelShares = 0;
+                        item.cancelCash = 0;
                         item.continueToVest = 0;
+                        item.continueToVestCash = 0;
                     } else {
                         item.vested = 0;
+                        item.vestedCash = 0;
                         if (!cancel && !apply) {
-                            item.cancel = 0;
+                            item.cancelShares = 0;
+                            item.cancelCash = 0;
                             item.continueToVest = availableShares;
+                            item.continueToVestCash = Math.round(availableCash * 100) / 100 || 0;
                         } else if (cancel && !apply) {
                             item.continueToVest = availableShares;
+                            item.continueToVestCash = Math.round(availableCash * 100) / 100 || 0;
                         } else if (!cancel && apply) {
-                            item.cancel = Math.round((availableShares) * vm.cancellationPercentage / 100);
-                            item.continueToVest = availableShares - item.cancel;
+                            if (vm.enteredCancellationPercentage === 100) {
+                                item.cancelCash = availableCash;
+                                // when deleting the 100% we need to round down so we don't cancel $.01 too many
+                                item.cancelCashInterest = Math.floor(availableCashInterest * 100) / 100 || 0;
+                            } else {
+                                item.cancelCash = parseFloat(((availableCash) * vm.enteredCancellationPercentage / 100).toFixed(2));
+                                item.cancelCashInterest = vm.calculateInterestToCancel(availableCashInterest, vm.enteredCancellationPercentage / 100);
+                            }
+                            item.cancelShares = Math.round((availableShares) * vm.enteredCancellationPercentage / 100);
+                            item.continueToVest = availableShares - item.cancelShares;
+                            item.continueToVestCash = Math.round((availableCash - item.cancelCash) * 100) / 100;
                         }
                     }
-
-                    item.unvested = item.disabled ? 0 : availableShares;
-                    if (item.unvested < 0 || item.unvested + item.continueToVest === 0) {
-                        item.disabled = true;
+                    
+                    if (deu.cashOrStockDeu === vm.constants.stockDeuType) {
+                        item.unvested = item.disabled ? 0 : availableShares;
+                        if (item.unvested < 0 || item.unvested + item.continueToVest === 0) {
+                            item.disabled = true;
+                        }
+                    } else {
+                        item.unvestedCash = parseFloat((item.disabled ? 0 : availableCash).toFixed(2));
+                        if (item.unvestedCash < 0 || item.unvestedCash + item.continueToVestCash === 0) {
+                            item.disabled = true;
+                        }
                     }
                 });
             });
@@ -175,14 +200,14 @@
 
             var alert = {};
             if (effectiveDateCheck && cancellationDate > effectiveDate) {
-                alert.type = "danger";
+                alert.type = 'danger';
                 alert.message = 'Effective date should be greater than or equal to Cancellation date.';
                 uiAlertsService.addNewAlert(alert);
                 return;
             }
 
             if (!effectiveDateCheck && cancellationDate < vm.cancellation.vestingAsOfdate) {
-                alert.type = "danger";
+                alert.type = 'danger';
                 alert.message = 'Cancellation date should be greater than or equal to Vesting schedule as of date.';
                 uiAlertsService.addNewAlert(alert);
                 return;
@@ -196,21 +221,30 @@
         };
 
         vm.baseType = function () {
-            if (['ISO', 'NQSO', 'SSAR', 'CSAR'].indexOf(vm.grantService.grant.awardType) >= 0) {
-                return 'option';
-            } else if (['RSA', 'RSP', 'RSU', 'CRSU'].indexOf(vm.grantService.grant.awardType) >= 0) {
-                return 'award';
-            } else if (['PSSB', 'PSUB', 'CPSUB', 'PSSM', 'PSUM', 'CPSUM'].indexOf(vm.grantService.grant.awardType) >= 0) {
-                return 'performanceAward';
+            if ([vm.constants.awardOrSecurityType.iso, vm.constants.awardOrSecurityType.nqso,
+                vm.constants.awardOrSecurityType.ssar, vm.constants.awardOrSecurityType.csar]
+                .indexOf(vm.grantService.grant.awardType) >= 0) {
+                return vm.constants.baseGrantType.option;
+            } else if ([vm.constants.awardOrSecurityType.rsa, vm.constants.awardOrSecurityType.rsp,
+                vm.constants.awardOrSecurityType.rsu, vm.constants.awardOrSecurityType.crsu]
+                .indexOf(vm.grantService.grant.awardType) >= 0) {
+                return vm.constants.baseGrantType.award;
+            } else if ([vm.constants.awardOrSecurityType.pssb, vm.constants.awardOrSecurityType.psub,
+                vm.constants.awardOrSecurityType.cpsub, vm.constants.awardOrSecurityType.pssm,
+                vm.constants.awardOrSecurityType.psum, vm.constants.awardOrSecurityType.cpsum]
+                .indexOf(vm.grantService.grant.awardType) >= 0) {
+                return vm.constants.baseGrantType.perfAward;
             } else {
-                return 'performanceOption';
+                return vm.constants.baseGrantType.perfOption;
             }
         };
 
         vm.showWarningForBanking = function () {
 
-            if (['performanceAward', 'performanceOption'].indexOf(vm.baseType()) >= 0) {
-                if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(vm.grantService.grant.awardType) >= 0) {
+            if ([vm.constants.baseGrantType.perfAward, vm.constants.baseGrantType.perfOption].indexOf(vm.baseType()) >= 0) {
+                if ([vm.constants.awardOrSecurityType.pssb, vm.constants.awardOrSecurityType.psub,
+                    vm.constants.awardOrSecurityType.cpsub, vm.constants.awardOrSecurityType.pnq]
+                    .indexOf(vm.grantService.grant.awardType) >= 0) {
                     $uibModal.open({
                         templateUrl:
                             '/em/Areas/Administration/Angular/Grants/admin.grants.modal.warningForBanking.html',
@@ -231,29 +265,29 @@
             vm.grantService.isInitialized.initialized = false;
             vm.exitSelected = false;
 
-            vm.cancellationPercentage = 0;
+            vm.enteredCancellationPercentage = 0;
             vm.cancellation = {};
             vm.originalCancellations = [];
             vm.reasonOptions = [];
 
             //get cancellation reason
-            vm.reasonOptions.push('Termination');
+            vm.reasonOptions.push(vm.constants.cancellationReason.termination);
             switch (vm.baseType()) {
-                case 'option':
-                    vm.reasonOptions.unshift('Expiration');
+                case vm.constants.baseGrantType.option:
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.expiration);
                     break;
-                case 'performanceAward':
-                    vm.reasonOptions.unshift('Performance');
+                case vm.constants.baseGrantType.perfAward:
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
                     break;
-                case 'performanceOption':
-                    vm.reasonOptions.unshift('Performance');
-                    vm.reasonOptions.unshift('Expiration');
+                case vm.constants.baseGrantType.perfOption:
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.expiration);
                     break;
                 default:
                     break;
             }
 
-            //get todays date   
+            //get today's date   
             var d = new Date();
             var today = new Date(d.getFullYear(), d.getMonth(), d.getDate());
             vm.cancellation.cancellationDate = vm.cancellation.effectiveDate = today;
@@ -287,7 +321,7 @@
             //set the date for vesting segments and set already cancelled to 0
             vm.cancellation.vestingSegments.forEach(function (item) {
                 item.vestDate = new Date(item.vestDate);
-                item.cancelled = 0;
+                item.cancelledShares = 0;
             });
 
             //iterate through the vesting schedules and determine vested shares based on historical cancellation
@@ -297,10 +331,8 @@
                     cancelled = vm.originalCancellations.reduce(function (a, b) {
                         return a + b.sharesCancelled;
                     }, 0);
-                    vm.cancellation.vestingSegments[0].cancelled = cancelled;
+                    vm.cancellation.vestingSegments[0].cancelledShares = cancelled;
                 } else {
-
-
                     for (let i = 0; i < vm.cancellation.vestingSegments.length; i++) {
                         var arr = {};
                         if (i === 0 && i + 1 <= vm.cancellation.vestingSegments.length) {
@@ -320,17 +352,17 @@
 
                         if (arr.length > 0) {
                             cancelled = arr.reduce(function (a, b) { return a + b.sharesCancelled; }, 0);
-                            vm.cancellation.vestingSegments[i].cancelled = cancelled;
+                            vm.cancellation.vestingSegments[i].cancelledShares = cancelled;
                         } else {
-                            vm.cancellation.vestingSegments[i].cancelled = 0;
+                            vm.cancellation.vestingSegments[i].cancelledShares = 0;
                         }
                     }
                 }
             }
 
 
-            //get data for excercise
-            if (['option', 'performanceOption'].indexOf(vm.baseType()) >= 0) {
+            //get data for exercise
+            if ([vm.constants.baseGrantType.option, vm.constants.baseGrantType.perfOption].indexOf(vm.baseType()) >= 0) {
                 var exercised = angular.copy(vm.grantService.grant.exercisedShares);
                 exercised = exercised|| 0;
                 vm.cancellation.vestingSegments.forEach(function (item) {
@@ -391,7 +423,7 @@
         //when apply changes is clicked
         vm.applyChanges = function () {
             uiAlertsService.clearAlerts();
-            vm.cancellationPercentage = vm.cancellationPercentage === null ? 0 : vm.cancellationPercentage;
+            vm.enteredCancellationPercentage = vm.enteredCancellationPercentage === null ? 0 : vm.enteredCancellationPercentage;
             $confirm({
                 text:
                     'Applying the changes will override Cancel/Forfeit and recalculate Continue to Vest based on the values in Cancellation date and Cancellation Percentage (%) fields.'
@@ -407,11 +439,11 @@
         //on cancellation change index
         vm.onCancellationChange = function (index) {
             var segment = vm.cancellation.vestingSegments[index];
-            segment.continueToVest = (segment.unvested || segment.shares) - (segment.cancel || 0);
+            segment.continueToVest = (segment.unvested || segment.shares) - (segment.cancelShares || 0);
             setCancellationReason(segment);
-            var percentage = (segment.cancel || 0) / segment.unvested;
+            segment.calculatedPercentage = vm.calculateCancellationPercentage(segment.cancelShares, segment.unvested);
             if (vm.cancellation.deuCancellations && vm.cancellation.deuCancellations.length > 0) {
-                vm.cancelDeuBasedOnPercentage(index, percentage);
+                vm.cancelDeuBasedOnPercentage(index, segment.calculatedPercentage);
             }
         };
 
@@ -423,20 +455,59 @@
 
             if (deu) {
                 var segment = deu.vestingSegments[index];
-                segment.continueToVest = (segment.unvested || segment.shares) - (segment.cancel || 0);
+                var availableCashInterest = segment.cashDeuInterest - segment.cancelledCashInterest;
+                if (deu.cashOrStockDeu === vm.constants.stockDeuType) {
+                    segment.continueToVest = (segment.unvested || segment.shares) - (segment.cancelShares || 0);
+                } else {
+                    segment.continueToVestCash = Math.round(((segment.unvestedCash || segment.cashDeu) - (segment.cancelCash || 0)) * 100) / 100 || 0;
+                    // if deu cancellation manually entered, recalculate the interest to cancel based on that amount
+                    segment.calculatedPercentage =
+                        vm.calculateCancellationPercentage(segment.cancelCash, segment.unvestedCash);
+                    if (segment.calculatedPercentage === 1) {
+                        // when deleting the 100% we need to round down so we don't cancel $.01 too many
+                        segment.cancelCashInterest = Math.floor(availableCashInterest * 100) / 100 || 0;
+                    } else {
+                        segment.cancelCashInterest = vm.calculateInterestToCancel(availableCashInterest, segment.calculatedPercentage);
+                    }
+                }
+                
             }
         };
 
-        //on deu cancellatoion changed based on percerntage
+        //on deu cancellation changed based on percentage
         vm.cancelDeuBasedOnPercentage = function (index, percentage) {
             if (vm.cancellation.deuCancellations && vm.cancellation.deuCancellations.length > 0) {
                 vm.cancellation.deuCancellations.forEach(function (deu) {
                     var segment = deu.vestingSegments[index];
-                    segment.cancel = Math.round(segment.unvested * percentage);
-                    segment.continueToVest = (segment.unvested || segment.shares) - (segment.cancel || 0);
+                    var availableCashInterest = segment.cashDeuInterest - segment.cancelledCashInterest;
+                    segment.cancelShares = Math.round(segment.unvested * percentage);
+                    segment.continueToVest = (segment.unvested || segment.shares) - (segment.cancelShares || 0);
+
+                    if (percentage === 1) {
+                        segment.cancelCash = segment.unvestedCash;
+                        // when deleting the 100% we need to round down so we don't cancel $.01 too many
+                        segment.cancelCashInterest = Math.floor(availableCashInterest * 100) / 100 || 0;
+                        segment.continueToVestCash = 0;
+                    } else {
+                        segment.cancelCash = parseFloat(((segment.unvestedCash * percentage)).toFixed(2));
+                        segment.cancelCashInterest = vm.calculateInterestToCancel(availableCashInterest, percentage);
+                        segment.continueToVestCash =
+                            Math.round(((segment.unvestedCash || segment.cashDeu) - (segment.cancelCash || 0)) * 100) / 100 || 0;
+                    }
+                    
                 });
             }
         };
+
+        vm.calculateCancellationPercentage = function(amountToCancel, totalAmount) {
+            return (amountToCancel || 0) / totalAmount;
+        }
+        
+        vm.calculateInterestToCancel = function (interestAmount, percentage) {
+            // round to 2 decimals using 5/4 rule
+            return Math.round((interestAmount * percentage) * 100) / 100 || 0;
+            
+        }
 
 
         //save change and exit
@@ -445,7 +516,7 @@
             vm.persistCancellation();
         };
 
-        //save, save and exists persist logic and validation
+        //persist logic and validation
         vm.persistCancellation = function () {
 
             uiAlertsService.clearAndSaving();
@@ -474,10 +545,10 @@
             var cancelSegmentValid = true;
             var noAwardCancellationDates = [];
             vm.cancellation.vestingSegments.forEach(function (segment) {
-                if (segment.cancel === 0) {
+                if (segment.cancelShares === 0) {
                     noAwardCancellationDates.push(segment.vestDate.toLocaleDateString());
                 }
-                if (segment && !segment.disabled && (segment.cancel === undefined || (segment.cancel || 0) > (segment.unvested || 0))) {
+                if (segment && !segment.disabled && (segment.cancelShares === undefined || (segment.cancelShares || 0) > (segment.unvested || 0))) {
                     errorMessage = {
                         title: 'Cancellation Vesting segment',
                         msg: 'Cancel/Forfeit should be in the range of 0 and ' + segment.unvested + ' for the vest date - ' + segment.vestDate.toLocaleDateString() + '.'
@@ -493,7 +564,7 @@
             vm.cancellation.deuCancellations.forEach(function (deu) {
                 deu.vestingSegments.forEach(function (segment) {
                     deuCancelled[segment.vestDate.toLocaleDateString()] = (deuCancelled[segment.vestDate.toLocaleDateString()] || 0) + segment.cancel;
-                    if (segment && !segment.disabled && (segment.cancel === undefined || (segment.cancel || 0) > (segment.unvested || 0))) {
+                    if (segment && !segment.disabled && (segment.cancelShares === undefined || (segment.cancelShares || 0) > (segment.unvested || 0))) {
                         errorMessage = {
                             title: 'DEU Cancellation Vesting segment',
                             msg: 'For DEU record date - ' + deu.recordDate.toLocaleDateString() + '- Cancel/Forfeit should be in the range of 0 and ' + segment.unvested + ' for the vest date - ' + segment.vestDate.toLocaleDateString() + '.'
@@ -515,8 +586,6 @@
                 }
             }
 
-
-
             //if error, then show error on screen
             if (!cancelSegmentValid || !cancelDeuSegmentValid || !deuWithNoAwardCancellationValid) {
                 uiAlertsService.clearAlerts();
@@ -537,20 +606,21 @@
             var isValid = vm.validationContext.isValid();
             if (!isValid) {
                 uiAlertsService.clearAndError('Cancellation', 'Fix all the issues on the webpage before continuing.');
-                $scope.$broadcast("createNewCancellationValidation", true);
+                $scope.$broadcast('createNewCancellationValidation', true);
             } else {
 
                 //if valid then start saving
                 vm.grantService.isInitialized.initialized = false;
 
                 var cancelPromise = {};
-                if (vm.baseType() === 'option') {
+                // this is where we save the changes for the cancellation
+                if (vm.baseType() === vm.constants.baseGrantType.option) {
                     cancelPromise = vm.grantService.cancelOption(vm.grantService.grant.id, vm.cancellation);
-                } else if (vm.baseType() === 'award') {
+                } else if (vm.baseType() === vm.constants.baseGrantType.award) {
                     cancelPromise = vm.grantService.cancelAward(vm.grantService.grant.id, vm.cancellation);
-                } else if (vm.baseType() === 'performanceAward') {
+                } else if (vm.baseType() === vm.constants.baseGrantType.perfAward) {
                     cancelPromise = vm.grantService.cancelPerformanceAward(vm.grantService.grant.id, vm.cancellation);
-                } else if (vm.baseType() === 'performanceOption') {
+                } else if (vm.baseType() === vm.constants.baseGrantType.perfOption) {
                     cancelPromise = vm.grantService.cancelPerformanceOption(vm.grantService.grant.id, vm.cancellation);
                 }
 
@@ -592,19 +662,19 @@
 
         vm.actionList = [
             {
-                displayName: "Process Cancellations",
+                displayName: 'Process Cancellations',
                 action: vm.ProcessCancellationsAndExit,
                 safeForReadOnly: false
             },
             {
-                displayName: "Exit Without Saving",
+                displayName: 'Exit Without Saving',
                 action: vm.exitWithoutSaving
             }
         ];
 
         $scope.$on('grantDataReady', function () {
             if (vm.exitSelected) {
-                $state.go("Cancellations");
+                $state.go('Cancellations');
             } else {
                 initPartialCancellationData();
             }
@@ -617,7 +687,7 @@
             }
         });
 
-        $scope.$on("createNewCancellationValidation", function () {
+        $scope.$on('createNewCancellationValidation', function () {
             vm.valSvc.setFormDirty($scope.createNewCancellationForm);
         });
     }
