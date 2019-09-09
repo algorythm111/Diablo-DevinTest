@@ -499,8 +499,12 @@
             }
         };
 
-        vm.calculateCancellationPercentage = function(amountToCancel, totalAmount) {
-            return (amountToCancel || 0) / totalAmount;
+        vm.calculateCancellationPercentage = function (amountToCancel, totalAmount) {
+            if (totalAmount === 0) {
+                return 0;
+            } else {
+                return (amountToCancel || 0) / totalAmount;
+            }
         }
         
         vm.calculateInterestToCancel = function (interestAmount, percentage) {
