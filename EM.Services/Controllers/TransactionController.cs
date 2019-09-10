@@ -1128,21 +1128,41 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Deletes the specified LongShares (lot)
         /// </summary>
+        /// <param name="id"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpDelete]
         [Route("longshares/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage DeleteLot(int lotId)
+        public HttpResponseMessage DeleteLot(int id)
         {
-            var result = _longsharesRepository.DeleteLot(SessionVars.CompanyID, lotId);
+            var result = _longsharesRepository.DeleteLot(SessionVars.CompanyID, id);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }
             var response = Request.CreateResponse(result);
             return response;
+        }
+
+        /// <summary>
+        /// Request Shares Deposit
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("longshares/sharesdeposit")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateSharesDepositRequest([FromBody] List<int> lotIds)
+        {
+            var result = _longsharesRepository.CreateSharesDepositRequest(SessionVars.CompanyID, lotIds);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(result);
         }
         #endregion Long Shares
     }

@@ -613,5 +613,10 @@
             var deletePromise = transactionsGatewaySvc.deleteLots(lotId);
             return deletePromise;
         };
+
+        vm.createSharesDepositRequest = function (lotIds) {
+            var sharesDepositPromise = transactionsGatewaySvc.createSharesDepositRequest(lotIds);
+            return sharesDepositPromise;
+        };
     }
 })();

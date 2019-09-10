@@ -360,9 +360,14 @@
         }
 
         vm.deleteLots = function (lotId) {
-            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/longshares/delete/:id', { id: lotId });
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/longshares/:id', { id: lotId });
             var deletePromise = apiResource.delete().$promise;
             return deletePromise;
+        };
+
+        vm.createSharesDepositRequest = function (lotIds) {
+            var sharesDepositPromise = gatewaySvc.createResource('/em/api/transaction/longshares/sharesdeposit');
+            return sharesDepositPromise.set(angular.toJson(lotIds)).$promise;
         };
     }
 })();

@@ -533,8 +533,9 @@ namespace EM.Entities.Repositories
             return Enumerable.Empty<LotTransactionDetails>();
         }
 
-        public void CreateSharesDepositRequest(int companyId, List<int> lotIds)
+        public ISaveResult CreateSharesDepositRequest(int companyId, List<int> lotIds)
         {
+            var result = new SaveResult();
             var rsSaleLotIds = new List<int>();
 
             foreach (int lotId in lotIds)
@@ -558,12 +559,13 @@ namespace EM.Entities.Repositories
                         }
                     }
                     // Save Changes
-                    context.SaveChanges();
+                    result.RecordsChanged += context.SaveChanges();
                 }
                 catch (Exception ex)
                 {
                     Log.Error(string.Format("Unable to manually queue lot {0} for processing", lotId), ex);
-                }
+                    result.AddError(string.Format("Unable to manually queue lot {0} for processing", lotId));
+                };
             }
 
             // Get Partner Info
@@ -596,6 +598,8 @@ namespace EM.Entities.Repositories
                     ProcessQueuedRSSaleItems(partnerApiClient, companyId, rsSaleLotIds);
                 }
             }
+
+            return result;
         }
 
         public bool UpdateLots(int companyId, List<int> lotIds)
@@ -908,17 +912,25 @@ namespace EM.Entities.Repositories
         public ISaveResult DeleteLot(int companyId, int lotId)
         {
             var result = new SaveResult();
-            var lot = context.EMS_LONG_SHARES_LOTS
-                .FirstOrDefault(l => l.LOTID == lotId 
-                                  && l.COMPANYID == companyId);
-            if (lot != null)
+            try
             {
-                context.EMS_LONG_SHARES_LOTS.Remove(lot);
-                result.RecordsChanged++;
+                var lot = context.EMS_LONG_SHARES_LOTS
+                    .FirstOrDefault(l => l.LOTID == lotId
+                                      && l.COMPANYID == companyId);
+                if (lot != null)
+                {
+                    context.EMS_LONG_SHARES_LOTS.Remove(lot);
+                    result.RecordsChanged = context.SaveChanges(); 
+                }
+                else
+                {
+                    result.AddError("Could not locate lot to delete");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                result.AddError("Could not locate lot to delete");
+                Log.Error(string.Format("Unable to delete lot {0}", lotId), ex);
+                result.AddError("Unable to delete lot");
             }
             return result;
         }

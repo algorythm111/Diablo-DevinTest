@@ -9,6 +9,7 @@
         vm.pageName = "Long Shares";
         vm.transactionSvc = transactionSvc;
         vm.selectedLongShares = [];
+        vm.allLotIdsWithCreatedStatus = [];
         vm.spinnerStatus = { active: false };
         vm.transactionSvc.isInitialized.initialized = false;
         vm.columnDefs = [
@@ -70,7 +71,55 @@
                         vm.callingDataPagerDirFn();
                     });
                 });
-        }
+        };
+
+        vm.pushSelectedToBroker = function () {
+            var lotids = [];
+            vm.selectedLongShares.forEach(function (row) {
+                lotids.push(row.lotid);
+            });
+            vm.createSharesDepositRequest(lotids);
+        };
+
+        vm.pushAllToBroker = function () {
+            vm.createSharesDepositRequest(vm.allLotIdsWithCreatedStatus);
+        };
+
+        vm.createSharesDepositRequest = function (lotIds) {
+
+            $confirm(
+                { text: 'Creating shares reposit request for the selected lot(s) cannot be reversed. Continue?' },
+                { size: 'sm' })
+                .then(function () {
+                    vm.spinnerStatus.active = true;
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNewAlert({
+                        type: "info",
+                        message: "Creating shares deposit request " + vm.selectedLongShares.length + " lot(s)..."
+                    });
+
+                    var sharesDepositPromises = [];
+                    sharesDepositPromises.push(transactionSvc.createSharesDepositRequest(lotIds));
+
+                    $q.all(sharesDepositPromises).then(function (result) {
+
+                        uiAlertsService.clearAlerts();
+                        var recordCount = result.recordChanged;
+                        var alert = recordCount === vm.selectedLongShares.length
+                            ? {
+                                type: "success",
+                                message: "Successfully create shares deposit for the selected lot(s)."
+                            }
+                            : {
+                                type: "warning",
+                                message: "Unable to create shares deposit for all the selected lot(s)."
+                            };
+                        uiAlertsService.addNewAlert(alert);
+                        vm.spinnerStatus.active = false;
+                        vm.callingDataPagerDirFn();
+                    });
+                });
+        };
 
         vm.actionList = [
             {
@@ -111,6 +160,9 @@
                 if (item.status !== "Created" || item.sourceevent === "OptionExercise") {
                     item.isCheckboxRemoved = true;
                 }
+                else {
+                    vm.allLotIdsWithCreatedStatus.push(item.lotid);
+                }                
             });
             vm.transactionSvc.isInitialized.initialized = true;
         });
@@ -129,7 +181,6 @@
                         break;
                 }
             });
-
         });
     }
 })();
