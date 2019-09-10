@@ -127,28 +127,28 @@ License: https://jqwidgets.com/license/
                     "aria-disabled": { name: "disabled", type: "boolean" }
                 },
                 events:
-                    [
-                        // triggered when the user selects an item.
-                        'select',
-                        // triggered when the user unselects an item.
-                        'unselect',
-                        // triggered when the selection is changed.
-                        'change',
-                        // triggered when the user checks or unchecks an item. 
-                        'checkChange',
-                        // triggered when the user drags an item. 
-                        'dragStart',
-                        // triggered when the user drops an item. 
-                        'dragEnd',
-                        // triggered when the binding is completed.
-                        'bindingComplete',
-                        // triggered when a new item is added.
-                        'itemAdd',
-                        // triggered when a new item is removed.
-                        'itemRemove',
-                        // triggered when a new item is updated.
-                        'itemUpdate'
-                    ]
+                [
+                // triggered when the user selects an item.
+                    'select',
+                // triggered when the user unselects an item.
+                    'unselect',
+                // triggered when the selection is changed.
+                    'change',
+                // triggered when the user checks or unchecks an item. 
+                    'checkChange',
+                // triggered when the user drags an item. 
+                   'dragStart',
+                // triggered when the user drops an item. 
+                   'dragEnd',
+                // triggered when the binding is completed.
+                   'bindingComplete',
+                   // triggered when a new item is added.
+                    'itemAdd',
+                   // triggered when a new item is removed.
+                   'itemRemove',
+                   // triggered when a new item is updated.
+                   'itemUpdate'
+                ]
             }
             if (this === $.jqx._jqxListBox.prototype) {
                 return settings;
@@ -177,7 +177,8 @@ License: https://jqwidgets.com/license/
             this._updateSize();
         },
 
-        render: function () {
+        render: function()
+        {
             this.renderListBox();
             this.refresh();
         },
@@ -231,7 +232,7 @@ License: https://jqwidgets.com/license/
             else {
                 if (self.host.find('li').length > 0 || self.host.find('option').length > 0) {
                     var result = $.jqx.parseSourceTag(self.element);
-                    self.source = result.items;
+                   self.source = result.items;
                 }
             }
 
@@ -307,7 +308,7 @@ License: https://jqwidgets.com/license/
                 "<div id='bottomRight' style='align:left; valign:top; left: 0px; top: 0px; border: none; position: absolute;'/>" +
                 "</div>" +
                 "</div>";
-
+        
             self.host.attr('role', 'listbox');
 
             self.element.innerHTML = listBoxStructure;
@@ -322,7 +323,7 @@ License: https://jqwidgets.com/license/
             self.filterInput.attr('placeholder', self.filterPlaceHolder);
             self.filterInput.addClass(self.toThemeProperty('jqx-widget jqx-listbox-filter-input jqx-input jqx-rc-all'));
 
-            self.addHandler(self.filterInput, 'keyup.textchange', function (event) {
+            self.addHandler(self.filterInput, 'keyup.textchange', function (event) {                
                 if (event.keyCode == 13) {
                     self._search(event);
                 }
@@ -479,8 +480,10 @@ License: https://jqwidgets.com/license/
             this._render(false);
         },
 
-        propertiesChangedHandler: function (object, key, value) {
-            if (value.width && value.height && Object.keys(value).length == 2) {
+        propertiesChangedHandler: function(object, key, value)
+        {
+            if (value.width && value.height && Object.keys(value).length == 2)
+            {
                 object._cachedItemHtml = new Array();
                 object.refresh();
             }
@@ -493,7 +496,8 @@ License: https://jqwidgets.com/license/
             if (oldvalue == value)
                 return;
 
-            if (object.batchUpdate && object.batchUpdate.width && object.batchUpdate.height && Object.keys(object.batchUpdate).length == 2) {
+            if (object.batchUpdate && object.batchUpdate.width && object.batchUpdate.height && Object.keys(object.batchUpdate).length == 2)
+            {
                 return;
             }
 
@@ -637,7 +641,7 @@ License: https://jqwidgets.com/license/
 
             var searchElementId = '#' + id;
             var selectElement = $(searchElementId);
-            if (selectElement.length > 0) {
+            if (selectElement.length > 0) {              
                 var result = $.jqx.parseSourceTag(selectElement[0]);
                 var optionItems = result.items;
                 var selectedOption = result.index;
@@ -662,7 +666,7 @@ License: https://jqwidgets.com/license/
             if (this.vScrollBar == undefined) {
                 return;
             }
-
+        
             this.itemHeight = parseInt(this.itemHeight);
             this._cachedItemHtml = [];
             this.visibleItems = new Array();
@@ -696,7 +700,7 @@ License: https://jqwidgets.com/license/
                 }
                 this.items = this.loadItems(this.source);
             }
-
+        
             this._render(false, initialRefresh == true);
             selectInitialItem(initialRefresh);
             this._raiseEvent('6');
@@ -941,7 +945,24 @@ License: https://jqwidgets.com/license/
                     }
 
                     var spanElement = $(itemElement[0].firstChild); // itemElement.find('#spanElement');
-
+                    if (me.source._source) {
+                        var indxColumn = me.source._source.localdata.findIndex(function (newObj) { return newObj.id === item.value; })
+                        if (indxColumn !== -1) {
+                            if (me.source._source.localdata[indxColumn].isStyling == 'true' || me.source._source.localdata[indxColumn].isStyling == true) {
+                                spanElement.css("font-style", "italic");
+                                spanElement.css("font-weight", 100);
+                            }
+                            else {
+                                spanElement.css("font-style", "normal");
+                                spanElement.css("font-weight", "normal");
+                            }
+                        }
+                        else {
+                            spanElement.css("font-style", "normal");
+                            spanElement.css("font-weight", "normal");
+                        }
+                        
+                    }
                     if (this.checkboxes) {
                         spanElement = $(itemElement[0].lastChild);
                     }
@@ -1072,7 +1093,7 @@ License: https://jqwidgets.com/license/
                             if (this.host.css('box-sizing') === 'border-box') {
                                 itemWidth -= 2;
                             }
-                            //     itemWidth -= 2 * borderSize;
+                       //     itemWidth -= 2 * borderSize;
                             maxWidth = itemWidth;
                             if (this.checkboxes && this.hScrollBar[0].style.visibility == 'hidden') {
                                 maxWidth -= this.checkboxSize + 13;
@@ -1474,7 +1495,7 @@ License: https://jqwidgets.com/license/
                     html += "<div" + oldIEAttribute + " role='option' id='" + id + "' class='jqx-listitem-element'>";
                 }
                 if (me.checkboxes) {
-                    var checkSize = this.checkboxSize + 8;
+                    var checkSize = this.checkboxSize +8;
 
                     html += '<div style="background-color: transparent; padding: 0; margin: 0; overflow:hidden; position: absolute; float: left; width: ' + checkSize + 'px; height:  ' + checkSize + 'px;" class="' + me.toThemeProperty("jqx-checkbox") + ' ' + 'chkbox">';
                     var checkBoxContent = '<div class="' + me.toThemeProperty("jqx-checkbox-default") + ' ' + me.toThemeProperty("jqx-fill-state-normal") + ' ' + me.toThemeProperty("jqx-rc-all") + '"><div style="cursor: pointer; width:  ' + this.checkboxSize + 'px; height:  ' + this.checkboxSize + 'px;">';
@@ -1513,7 +1534,7 @@ License: https://jqwidgets.com/license/
                 itemElement[0].style.height = item.height + 'px';
                 itemElement[0].style.top = top + 'px';
 
-                top += item.height + 1;
+                top += item.height+1;
                 me.visualItems[virtualItemIndex] = itemElement;
             };
 
@@ -1699,7 +1720,8 @@ License: https://jqwidgets.com/license/
             this._raiseEvent('2', { index: index, type: 'api', item: this.getItem(index) });
         },
 
-        getInfo: function () {
+        getInfo: function()
+        {
             var that = this;
             var items = this.getItems();
             var visibleItems = this.getVisibleItems();
@@ -2020,9 +2042,9 @@ License: https://jqwidgets.com/license/
             if (!this.input)
                 return;
 
-            var isEmpty = function (obj) {
-                for (var key in obj) {
-                    if (obj.hasOwnProperty(key))
+            var isEmpty = function(obj) {
+                for(var key in obj) {
+                    if(obj.hasOwnProperty(key))
                         return false;
                 }
 
@@ -2053,8 +2075,10 @@ License: https://jqwidgets.com/license/
         },
 
         selectItem: function (item) {
-            if (item != null) {
-                if (item.index == undefined) {
+            if (item != null)
+            {
+                if (item.index == undefined)
+                {
                     var newItem = this.getItemByValue(item);
                     if (newItem) item = newItem;
                 }
@@ -2178,7 +2202,7 @@ License: https://jqwidgets.com/license/
                     if (newItem) {
                         me.selectedValues[newItem.value] = newItem.value;
                     }
-
+       
                     me._raiseEvent('0', { index: index, type: type, item: newItem, originalEvent: originalEvent });
                 }
                 var multipleSelect = function (index, oldIndex, type, oldItem, newItem, originalEvent) {
@@ -2266,10 +2290,10 @@ License: https://jqwidgets.com/license/
             return newSelection;
         },
 
-        _updateInputSelection: function () {
+        _updateInputSelection: function() {
             this._syncSelection();
             var selectedValues = new Array();
-            if (this.input) {
+            if (this.input) { 
                 if (this.selectedIndex == -1) {
                     this.input.val("");
                 }
@@ -2422,7 +2446,8 @@ License: https://jqwidgets.com/license/
             return -1;
         },
 
-        clearFilter: function () {
+        clearFilter: function()
+        {
             this.filterInput.val("");
             this._updateItemsVisibility("");
         },
@@ -2461,7 +2486,7 @@ License: https://jqwidgets.com/license/
                 return;
             }
 
-            that._updateItemsVisibility(value);
+            that._updateItemsVisibility(value);   
         },
 
         _updateItemsVisibility: function (value) {
@@ -2469,7 +2494,7 @@ License: https://jqwidgets.com/license/
             if (items == undefined) {
                 return { index: -1, matchItem: new Array() }
             }
-
+            
             var me = this;
             var index = -1;
             var matchItems = new Array();
@@ -2556,9 +2581,10 @@ License: https://jqwidgets.com/license/
                     }
                 }
             }
-
+        
             me._syncSelection();
-            if (me.filterChange) {
+            if (me.filterChange)
+            {
                 me.filterChange(value);
             }
         },
@@ -2716,7 +2742,7 @@ License: https://jqwidgets.com/license/
             var index = self.selectedIndex;
             var selectedIndex = self.selectedIndex;
             var newSelection = false;
-
+      
             if (!this.keyboardNavigation || !this.enableSelection)
                 return;
 
@@ -2727,7 +2753,7 @@ License: https://jqwidgets.com/license/
             if (event.target instanceof HTMLInputElement && $(event.target).ischildof(this.host)) {
                 return;
             }
-
+            
             var doClear = function () {
                 if (self.multiple || self.checkboxes) {
                     self.clearSelection(false);
@@ -2829,7 +2855,7 @@ License: https://jqwidgets.com/license/
                     return false;
             }
 
-
+          
             if (key == 33) {
                 var itemsInPage = self._itemsInPage();
                 if (self.selectedIndex - itemsInPage >= 0) {
@@ -3335,7 +3361,7 @@ License: https://jqwidgets.com/license/
                                     }, 100);
                                 }
                                 else {
-                                    doSelection(item, event);
+                                    doSelection(item, event);                            
                                 }
                             }
                         }
@@ -3344,7 +3370,7 @@ License: https://jqwidgets.com/license/
                             if (event.which) rightclick = (event.which == 3);
                             else if (event.button) rightclick = (event.button == 2);
                             if (rightclick) return true;
-                            //     return false;
+                       //     return false;
                         }
                     }
 
@@ -3362,7 +3388,7 @@ License: https://jqwidgets.com/license/
                     return false;
                 });
             }
-
+            
             // hover behavior.
             var isTouchDevice = this.isTouchDevice();
             if (this.enableHover && !isTouchDevice) {
@@ -3396,7 +3422,7 @@ License: https://jqwidgets.com/license/
                                 top = $.jqx.mobile.getTopPos(self.element);
                                 selfOffset.left = left; selfOffset.top = top;
                             }
-                            var y = parseInt(targetOffset.top) - parseInt(selfOffset.top);
+                            var y = parseInt(targetOffset.top) - parseInt(selfOffset.top);                      
                             var x = parseInt(targetOffset.left) - parseInt(selfOffset.left);
                             var item = self._hitTest(x, y);
                             if (item != null && !item.isGroup && !item.disabled) {
@@ -3491,7 +3517,7 @@ License: https://jqwidgets.com/license/
                 if (me.virtualSize) {
                     if (me.hScrollBar.css('visibility') != 'hidden') {
                         me.host.height(me.virtualSize.height + parseInt(me.scrollBarSize) + 3);
-                        me.height = me.virtualSize.height + parseInt(me.scrollBarSize) + 3;
+                        me.height =  me.virtualSize.height + parseInt(me.scrollBarSize) + 3;
                         height = me.height;
                     }
                     else {
@@ -3527,7 +3553,8 @@ License: https://jqwidgets.com/license/
                 }
             }
             else return;
-            if (scrollSize == 0) {
+            if (scrollSize == 0)
+            {
                 rightSizeOffset = 0;
                 bottomSizeOffset = 0;
             }
@@ -3630,7 +3657,7 @@ License: https://jqwidgets.com/license/
             if (parseInt(me.content[0].style.width) != (parseInt(width) - rightSizeOffset)) {
                 var w = parseInt(width) - rightSizeOffset;
                 if (w < 0) w = 0;
-                me.content[0].style.width = w + 'px';
+                me.content[0].style.width =  w + 'px';
             }
 
             if (me.rtl) {
@@ -3652,7 +3679,7 @@ License: https://jqwidgets.com/license/
                 var h = parseInt(height) - bottomSizeOffset;
                 if (h < 0) h = 0;
                 me.content[0].style.height = h + 'px';
-                me.content[0].style.top = '0px';
+                me.content[0].style.top =  '0px';
             }
             if (filterHeight > 0) {
                 me.content[0].style.top = filterHeight + 'px';
@@ -3850,7 +3877,7 @@ License: https://jqwidgets.com/license/
                         var label = record[me.displayMember];
                     }
                     var group = '';
-
+                    
                     if (me.groupMember) {
                         group = record[me.groupMember];
                     }
@@ -3909,7 +3936,7 @@ License: https://jqwidgets.com/license/
                     listBoxItem.disabled = disabled;
                     listBoxItem.checked = checked;
                     listBoxItem.hasThreeStates = hasThreeStates;
-
+                
                     return listBoxItem;
                 }
 
@@ -4139,8 +4166,8 @@ License: https://jqwidgets.com/license/
                 }
 
                 if (typeof listBoxItem.label === "string") {
-                    //          listBoxItem.label = listBoxItem.label.replace(/</g, '&lt;');
-                    //        listBoxItem.label = listBoxItem.label.replace(/>/g, '&gt;');
+          //          listBoxItem.label = listBoxItem.label.replace(/</g, '&lt;');
+            //        listBoxItem.label = listBoxItem.label.replace(/>/g, '&gt;');
                 }
 
                 listBoxItem.group = group;
@@ -4417,7 +4444,7 @@ License: https://jqwidgets.com/license/
             var listBoxItem = this.items[index];
             if (this.groups.length > 1) {
                 var nonGroups = new Array();
-                for (var itemIndex = 0; itemIndex < this.items.length; itemIndex++) {
+                for (var itemIndex = 0; itemIndex < this.items.length; itemIndex++) { 
                     if (!this.items[itemIndex].isGroup) {
                         nonGroups.push({ item: this.items[itemIndex], key: itemIndex });
                     }
@@ -4681,12 +4708,12 @@ License: https://jqwidgets.com/license/
 
                     if (i === rowOffset) {
                         sourceColumns.push({ text: columnName, dataField: columnName });
-                        dataFields.push({ name: columnName });
+                        dataFields.push({ name: columnName});
                     }
 
                     if (i === rowOffset + 1) {
-                        var type = typeof datarow[columnName];
-                        var format = '';
+                         var type = typeof datarow[columnName];
+                         var format = '';
 
                         if (type === "string") {
                             if (datarow[columnName] === "true" || datarow[columnName] === "false") {
@@ -4734,7 +4761,7 @@ License: https://jqwidgets.com/license/
             var source = {
                 localdata: data,
                 datatype: "array",
-                datafields: dataFields
+                datafields:dataFields
             };
 
             return { source: new $.jqx.dataAdapter(source), columns: sourceColumns };

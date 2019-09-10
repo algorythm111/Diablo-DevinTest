@@ -1048,7 +1048,7 @@ var subModuleG = (function (jqxGrid, window) {
         _selectcolumnobj = [];
         subModuleJ.calcColWidth();
 
-        // subModuleJ.setTableHeaderAggr();
+        subModuleJ.setTableHeaderAggr();
         ctrls.grid.jqxGrid('hideloadelement');
     }
     var _showColPrivate = function (event, ctrls) {
@@ -1111,7 +1111,7 @@ var subModuleG = (function (jqxGrid, window) {
     }
     var _setcustomhiddencolum = function (ctrls) {
         var _customState = CustomJQX.getCustomSaveStateObj();
-        _pushToAry(CustomJQX.columnheadercell, CustomJQX.columnheadertext, false, _hidecolumnobj);
+        _pushToAry(CustomJQX.columnheadercell, CustomJQX.columnheadertext, false, _hidecolumnobj, false);
         _customState.customJqxState.hiddencolumn = _hidecolumnobj;
         // _addremoveGroup(ctrls, CustomJQX.columnheadercell, 1, 1);
         CustomJQX.setCustomSaveStateObj(_customState);
@@ -1285,7 +1285,7 @@ var subModuleG = (function (jqxGrid, window) {
         // console.log("columnreorder end time-" + new Date().toLocaleString())
 
         subModuleJ.calcColWidth();
-        //  subModuleJ.setTableHeaderAggr();
+        subModuleJ.setTableHeaderAggr();
 
 
     }
@@ -1496,8 +1496,6 @@ var subModuleG = (function (jqxGrid, window) {
             }
 
         }
-        //  $("#grid").jqxGrid('endupdate');
-
         ctrls.grid.jqxGrid({ groups: temprptcolumn });
         ctrls.grid.jqxGrid('expandallgroups');
         ctrls.grid.jqxGrid('hideloadelement');
@@ -1541,7 +1539,7 @@ var subModuleG = (function (jqxGrid, window) {
                 });
                 if (_gchkgroupheader[i]["isshowcolumn"] == false) {
                     if (hiddenindex == -1) {
-                        _pushToAry(_gchkgroupheader[i]["title"], _gchkgroupheader[i]["displayname"], false, _hidecolumnobj);
+                        _pushToAry(_gchkgroupheader[i]["title"], _gchkgroupheader[i]["displayname"], false, _hidecolumnobj, false);
                     }
                     ctrls.grid.jqxGrid('setcolumnproperty', _gchkgroupheader[i]["title"], 'hidden', true);
 
@@ -1552,7 +1550,7 @@ var subModuleG = (function (jqxGrid, window) {
         $("#grid").jqxGrid('endupdate');
         if (chkcondforgroup !== undefined && chkcondforgroup == true) {
             subModuleJ.calcColWidth();
-            //   subModuleJ.setTableHeaderAggr();
+            subModuleJ.setTableHeaderAggr();
         }
         // customeventshowhide(ctrls, "applysort");
         //$("#grid").jqxGrid('endupdate');
@@ -4663,7 +4661,7 @@ var subModuleG = (function (jqxGrid, window) {
                 if (el.ControlBreakLevel > 0) {
                     tempGroup.isgroup = true;
                     if (el.ShowOnReport === true)
-                        _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj);                    
+                        _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj, false);                    
                 }
                 else {
                     tempGroup.isgroup = false;
@@ -4846,6 +4844,7 @@ var subModuleG = (function (jqxGrid, window) {
         });
         $("#grid").on("columnreordered", function (event) {
             $("#grid").jqxGrid("refreshdata");
+            subModuleJ.setTableHeaderAggr();
         });
         ctrls.gridheader.off('click').on('click', function (event) {
             $("#grid").jqxGrid({ columnsreorder: false });
@@ -4859,16 +4858,16 @@ var subModuleG = (function (jqxGrid, window) {
         ctrls.showCol.off('click').on('click', function (event) {
             var e = event;
             _showColPrivate(e, ctrls);
-            ctrls.showColWindow.jqxWindow('open');
+            ctrls.showColWindow.jqxWindow('open');           
         });
         ctrls.hideCol.off('click').on('click', function (event) {
             jqxGridMenu.jqxMenu('close');
             ctrls.grid.jqxGrid('showloadelement');
             setTimeout(function () {
                 _setcustomhiddencolum(ctrls);
+                subModuleJ.applyAggregation(ctrls);
                 subModuleJ.calcColWidth();
-                // subModuleJ.setTableHeaderAggr();
-
+                subModuleJ.setTableHeaderAggr();
                 ctrls.grid.jqxGrid('hideloadelement');
             }, 10);
         });
@@ -4880,7 +4879,7 @@ var subModuleG = (function (jqxGrid, window) {
 
                 } else {
                     $.each(_selectcolumnobj, function (i, el) {
-                        _pushToAry(_selectcolumnobj[i]["id"], _selectcolumnobj[i]["title"], false, _hidecolumnobj);
+                        _pushToAry(_selectcolumnobj[i]["id"], _selectcolumnobj[i]["title"], false, _hidecolumnobj,false);
                         // _selectcolumnobj.splice(i, 1);
                     });
                     _selectcolumnobj = [];
@@ -4929,7 +4928,7 @@ var subModuleG = (function (jqxGrid, window) {
         });
         ctrls.hide_btncancel.off('click').on('click', function (event) {
             $.each(_selectcolumnobj, function (i, el) {
-                _pushToAry(_selectcolumnobj[i]["id"], _selectcolumnobj[i]["title"], false, _hidecolumnobj);
+                _pushToAry(_selectcolumnobj[i]["id"], _selectcolumnobj[i]["title"], false, _hidecolumnobj,false);
             });
             _selectcolumnobj = [];
             _hidecolumnobj = _removeDuplicates(_hidecolumnobj, "title");
@@ -7111,6 +7110,10 @@ var subModuleJ = (function (jqxGrid, window) {
         { "Title": "Ascending", "Id": "asc" },
         { "Title": "Descending", "Id": "desc" }
     ];
+    //var _aggrouplevel = [
+    //    { "Title": "For Group", "Id": "grp" },
+    //    { "Title": "For all Groups", "Id": "allgrp" },
+    //];
 
     var _agQuartile = [
         { "label": "First Quartile", "value": "25" },
@@ -8431,7 +8434,77 @@ var subModuleJ = (function (jqxGrid, window) {
             return null;
         }
     }
+    var _getGroupAggStatus = function () {
+        var retobj = {};
+        var customState = CustomJQX.getCustomSaveStateObj();
+        var aggArr = customState.customJqxState.aggregation;
+        var hiddenColumns = customState.customJqxState.hiddencolumn;
+        var onGrpHeaderCount = 0;
+        var onGrpFooterCount = 0;
+        retobj.onGrpHeaderMax = 0;
+        retobj.onGrpFooterMax = 0;
+        var visibleAggArr = aggArr.filter(function (value) {
+            if (value.aggregateBy.length > 0) {
+                var currEl = hiddenColumns.find(function (element) {
+                    return element.id == value.elName;
+                });
+                if (!currEl)
+                    return value;
+               }
+        });
+        visibleAggArr.forEach(function (value) {
+            value.aggregateBy.forEach(function (currAggBy) {
+                if (currAggBy.onGrp) {
+                    retobj.onGrp = true;
+                    if (currAggBy.onGrpFooterPos) {
+                        onGrpFooterCount += 1;
+                    }
+                    else {
+                        onGrpHeaderCount += 1;
+                    }
+                }        
+            });
+            if (retobj.onGrpHeaderMax < onGrpHeaderCount) {
+                retobj.onGrpHeaderMax = onGrpHeaderCount;
+            }
+            if (retobj.onGrpFooterMax < onGrpFooterCount) {
+                retobj.onGrpFooterMax = onGrpFooterCount;
+            }
+            onGrpHeaderCount = 0;
+            onGrpFooterCount = 0;
+        });
+        return retobj       
+    }
+    var _setClassAggr = function (col, aggr_index, onGrpHeaderFlag) {
+        var retClass;
+        var customState = CustomJQX.getCustomSaveStateObj();
+        var aggArr = customState.customJqxState.aggregation;
+        var aggArrIndex = aggArr.findIndex(function (newobj) {
+            return newobj.elName === col;
+        });
+        if (aggArrIndex > -1) {
+            if (aggArr[aggArrIndex].aggregateBy[aggr_index].onGrp) {
+                if (aggArr[aggArrIndex].aggregateBy[aggr_index].onGrpFooterPos && !onGrpHeaderFlag) {
+                    retClass = 'foot';
+                }
+                else if (!aggArr[aggArrIndex].aggregateBy[aggr_index].onGrpFooterPos && onGrpHeaderFlag) {
+                    retClass = 'head';
+                }
+                else {
+                    retClass = 'none';
+                }
+            }
+            else {
+                retClass = 'none';
+            }
+            return retClass;
 
+        }
+        else {
+            return ' ';
+        }
+
+    }
     var _setStyleFormatAggr = function (ctrls, col, aggr_index) {
         var retObj = {};
         var customState = CustomJQX.getCustomSaveStateObj();
@@ -8445,9 +8518,6 @@ var subModuleJ = (function (jqxGrid, window) {
                 var styleObj = aggArr[aggArrIndex].aggregateBy[aggr_index].format.style;
                 //console.log('background-color:#' + styleObj.backgroundcolor + '; color:#' + styleObj.color + '; font-family:' + styleObj.fontfamily + '; font-size:' + styleObj.fontsize + 'px; font-style:' + styleObj.fontstyle + '; font-weight :' + styleObj.fontweight + '; text-decoration:' + styleObj.textdecorationline + ';');
                 retObj['stylecontent'] = 'background-color:#' + styleObj.backgroundcolor + '; color:#' + styleObj.color + '; font-family:' + styleObj.fontfamily + '; font-size:' + styleObj.fontsize + 'px; font-style:' + styleObj.fontstyle + '; font-weight :' + styleObj.fontweight + '; text-decoration:' + styleObj.textdecorationline + ';';
-
-
-
             }
             return retObj;
         } else {
@@ -9177,7 +9247,7 @@ var subModuleJ = (function (jqxGrid, window) {
             }
             subModuleG.applyfilterconditions(ctrls);
             //subModuleG._applysortinggrouping(ctrls);
-            // subModuleJ.setTableHeaderAggr();
+            subModuleJ.setTableHeaderAggr();
         }
 
         ctrls.grid.jqxGrid('hideloadelement');
@@ -9255,10 +9325,10 @@ var subModuleJ = (function (jqxGrid, window) {
         //        straghtml += '<div class="ag_borderclass" style="padding:10px 5px;"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Function:</label></div><div style="float:left;" id="jqxagfunctiondropdown' + id + '"></div><div style="float:left;width:100px;padding-left:10px;"><label class="lbl_controls">Sort Direction:</label></div><div class="drp-sort" style="float:left;" id="jqxagsortdropdown' + id + '"></div><div id="divweightedavg' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Column:</label></div><div style="float:left;" id="jqxagwavgdropdown' + id + '"></div></div><div id="divquartile' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;">Select Quartile:</div><div style="float:left;" id="jqxagquartiledropdown' + id + '"></div></div></div></div>';
         straghtml += '<div class="ag_borderclass" style="padding:10px 5px;"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Function:</label></div><div style="float:left;" id="jqxagfunctiondropdown' + id + '"></div><div id="divweightedavg' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Column:</label></div><div style="float:left;" id="jqxagwavgdropdown' + id + '"></div></div><div id="divquartile' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;">Select Quartile:</div><div style="float:left;" id="jqxagquartiledropdown' + id + '"></div></div></div></div>';
         //straghtml += '<div class="cdf_height ag_borderclass" style="height: 100px; margin-top:10px;padding:0px 5px;" id="divaggregateon' + id + '"><label class="lbl_controls">Aggregate on:</label><div><div><div id="jqxagchktable' + id + '" style="float:left">table level</div><div><div id="jqxagtableheader' + id + '" style="float:left">header</div><div id="jqxagtablefooter' + id + '">footer</div></div></div>';
-        straghtml += '<div class="cdf_height ag_borderclass" style="display:none; height: 100px; margin-top:10px;padding:0px 5px;" id="divaggregateon' + id + '"><label class="lbl_controls">Aggregate on:</label><div><div><div id="jqxagchktable' + id + '" style="float:left">table level</div></div>';
-        straghtml += '<div><div id="jqxagchkgroup' + id + '"  style="float:left">group level</div><div id="jqxaggroupdropdown' + id + '" style="float:left; display:none"></div><div style="float:left;visibility:hidden"><div id="jqxaggroupheader' + id + '" style="float:left">header</div><div id="jqxaggroupfooter' + id + '" >footer</div></div></div></div></div>';
+        straghtml += '<div class="cdf_height ag_borderclass" style="height: 100px; margin-top:10px;padding:0px 5px;" id="divaggregateon' + id + '"><label class="lbl_controls">Aggregate on:</label><div><div><div id="jqxagchktable' + id + '" style="float:left">table level</div><div id="jqxagtableheader' + id + '" style="float:left">header</div><div id="jqxagtablefooter' + id + '" >footer</div></div>';
+        straghtml += '<div><div id="jqxagchkgroup' + id + '"  style="float:left">group level</div><div id="jqxaggroupdropdown' + id + '" style="float:left; display:none"></div><div style="float:left"><div id="jqxaggroupheader' + id + '" style="float:left">header</div><div id="jqxaggroupfooter' + id + '" >footer</div></div></div></div></div>';
         straghtml += '<div class="cdf_height ag_borderclass" id="divagsum' + id + '" style="margin-top:10px;padding:5px 5px;" ><div class="cdf_floatleft" style="padding-left:5px;" id="divagtotalsum' + id + '"></div><div class="cdf_floatleft" id="divagtotalsumvalue' + id + '"></div>';
-        straghtml += '<div style="float:right; width:60%"><div style="float:left;padding-top:6px;margin-left: 40px;" class="lbl_controls"> Enter Label:</div><div style="float:left; padding-left:5px;"> <input class="label_txt label_disabled" readonly="readonly" id="jqxaginputlabel' + id + '"/></div><div style="margin-top:10px"><a style="margin-left:5px;" href="javascript:void(0);" id="hrefagformat' + id + '">Format</a></div></div></div>';
+        straghtml += '<div style="float:right; width:60%"><div style="float:left;padding-top:6px;margin-left: 40px;" class="lbl_controls"> Enter Label:</div><div style="float:left; padding-left:5px;"> <input class="label_txt" id="jqxaginputlabel' + id + '"/></div><div style="margin-top:10px"><a style="margin-left:5px;" href="javascript:void(0);" id="hrefagformat' + id + '">Format</a></div></div></div>';
         straghtml += '</div></div>';
         agruntimediv.append(straghtml);
 
@@ -9289,10 +9359,14 @@ var subModuleJ = (function (jqxGrid, window) {
         $('#jqxagchkgroup' + id).jqxCheckBox({ checked: false, width: 120, height: 25, checked: true });
         $('#jqxaggroupdropdown' + id).jqxDropDownList({
             selectedIndex: 0, source: _agsortdirection, displayMember: "Title", valueMember: "Id", height: 32, width: 98
+            //selectedIndex: 0, source: _aggrouplevel, displayMember: "Title", valueMember: "Id", height: 32, width: 98
         });
         // create jqxRadioButton.
         $('#jqxaggroupheader' + id).jqxRadioButton({ groupName: "group" + id, width: 70, height: 25 });
         $('#jqxaggroupfooter' + id).jqxRadioButton({ groupName: "group" + id, width: 70, height: 25, checked: true });
+        $('#jqxagtableheader' + id).jqxRadioButton({ groupName: "table" + id, width: 70, height: 25 });
+        $('#jqxagtablefooter' + id).jqxRadioButton({ groupName: "table" + id, width: 70, height: 25, checked: true });
+
         $('#divagtotalsumvalue' + id).html('');
         $("#jqxaginputlabel" + id).jqxInput({ width: '150px', height: 32 });
         $("#jqxaginputlabel" + id).val($('#jqxagfunctiondropdown' + id).jqxDropDownList('getSelectedItem').value);
@@ -9322,8 +9396,12 @@ var subModuleJ = (function (jqxGrid, window) {
             // create jqxRadioButton.
             $('#jqxaggroupheader' + id).jqxRadioButton({ checked: !value.onGrpFooterPos });
             $('#jqxaggroupfooter' + id).jqxRadioButton({ checked: value.onGrpFooterPos });
+
+            $('#jqxagtableheader' + id).jqxRadioButton({ checked: !value.onTblFooterPos });
+            $('#jqxagtablefooter' + id).jqxRadioButton({ checked: value.onTblFooterPos });
+
             $('#divagtotalsumvalue' + id).html('');
-            $("#jqxaginputlabel" + id).val(value.func);
+            $("#jqxaginputlabel" + id).val(value.label);
             if (value.format && value.format !== null) {
                 aggrStyle[id] = {
                     'style': {
@@ -9516,14 +9594,21 @@ var subModuleJ = (function (jqxGrid, window) {
             intemp.sorting = "none";//$('#jqxagsortdropdown' + i).jqxDropDownList('getSelectedItem').value;
             intemp.onTbl = $('#jqxagchktable' + i).jqxCheckBox('checked');
             intemp.onGrp = $('#jqxagchkgroup' + i).jqxCheckBox('checked');
-            intemp.onTblFooterPos = true;//$('#jqxagtablefooter' + i).jqxRadioButton('checked');
-            //  intemp.onGrpFooterPos = $('#jqxaggroupfooter' + i).jqxRadioButton('checked');
-            intemp.label = $('#jqxagfunctiondropdown' + i).jqxDropDownList('getSelectedItem').value;
+            intemp.onTblFooterPos = $('#jqxagtablefooter' + i).jqxRadioButton('checked');
+            intemp.onGrpFooterPos = $('#jqxaggroupfooter' + i).jqxRadioButton('checked');
+            intemp.label = $('#jqxaginputlabel' + i).jqxInput('val');
             if (aggrStyle !== '' && aggrStyle[i]) {
                 intemp.format = aggrStyle[i];
             }
 
-            var groupfooter = $('#jqxaggroupfooter' + i).jqxRadioButton('checked');
+            var onGrp = $('#jqxagchkgroup' + i).jqxCheckBox('checked');
+            if (onGrp) {
+                $("#grid").jqxGrid({ showgroupaggregates: true });
+            } else {
+                $("#grid").jqxGrid({ showgroupaggregates: false });
+            }
+
+            var groupfooter = $('#jqxaggroupfooter' + i).jqxRadioButton('checked');            
             if (!groupfooter) {
                 $("#grid").jqxGrid({ showgroupaggregatesheader: true });
             } else {
@@ -9557,10 +9642,7 @@ var subModuleJ = (function (jqxGrid, window) {
     var _setAggregateGrid = function (ctrls, obj) {
         var currColType = CustomJQX.getreportColumnsType(obj.elName);
         var aggrValues = $.map(obj.aggregateBy, function (elem, index) {
-            // if (elem.onTblFooterPos == false) {
-            //     headFlg = true;
-            // }
-            return _calcAggr(ctrls, elem, obj.elName);
+             return _calcAggr(ctrls, elem, obj.elName);
         })
         // $('#grid').jqxGrid('beginupdate');
         ctrls.grid.jqxGrid('setcolumnproperty', obj.elName, 'aggregates', aggrValues);
@@ -9585,6 +9667,9 @@ var subModuleJ = (function (jqxGrid, window) {
                         aggrposition = 'head';
                     }
                 }
+                else {
+                    aggrposition = 'none';
+                }         
                 if (f) {
                     var StyleClass = 'style="font-family:' + f.style["fontfamily"] + '; font-size:' + f.style["fontsize"] + 'px ; font-style:' + f.style["fontstyle"] + '; font-weight:' + f.style["fontweight"] + '; color:#' + f.style["color"] + '; background-color:#' + f.style["backgroundcolor"] + '; text-decoration-line:' + f.style["textdecorationline"] + '; position: relative; height:auto; padding:1px; margin: 2px; overflow: hidden;"';
                 } else {
@@ -9625,10 +9710,12 @@ var subModuleJ = (function (jqxGrid, window) {
         //     $("#grid").jqxGrid('sortby', CustomJQX.columnheadercell, obj.sorting);
         // } else {
         //     $("#grid").jqxGrid('sortby', CustomJQX.columnheadercell, null);
-        // }
+        // }      
+        
+        ctrls.grid.jqxGrid('setstatusaggregates', _getGroupAggStatus());
         ctrls.grid.jqxGrid('refreshdata');
         ctrls.grid.jqxGrid('renderaggregates'); //commented 
-        //setTableHeaderAggr();
+        setTableHeaderAggr();        
         $('.modalbox').hide();
     };
 
@@ -9663,7 +9750,7 @@ var subModuleJ = (function (jqxGrid, window) {
         $('#grid').jqxGrid('refresh');
         var rData = CustomJQX.getRptData();
         if (rData != undefined) {
-
+            
             $("#grid").jqxGrid('beginupdate');
             $.each(rData.ColumnInformation, function (i, l) {
                 var _nextwidth = colWidth;
@@ -9675,41 +9762,53 @@ var subModuleJ = (function (jqxGrid, window) {
                     if ((l.ColumnWidth * 4) > colWidth) {
                         _nextwidth = l.ColumnWidth * 2.5;
                     } else {
-                        _nextwidth = parseInt(colWidth) - 1;
+                        _nextwidth = parseInt(colWidth) - 1;                        
                     }
                 }
                 else if (cLen <= 10) {
                     if ((l.ColumnWidth * 4) > colWidth) {
                         _nextwidth = l.ColumnWidth * 4;
                     } else {
-                        _nextwidth = parseInt(colWidth) - 3;
+                        _nextwidth = parseInt(colWidth) - 3;                        
                     }
-
-                }
+                }                
                 $('#grid').jqxGrid('setcolumnproperty', l.SqlColumnName.toLowerCase(), 'width', _nextwidth);
-            });
+            });            
             $("#grid").jqxGrid('endupdate');
         }
-
+        
         CustomJQX.getNewColumnHeight();
     }
-
+   
     var setTableHeaderAggr = function () {
         var headlen = $('#statusrowgrid').find('.head').length;
         if (headlen > 0) {
-            if (headFlg == true) {
-                $('#grid').jqxGrid({ 'showstatusbartop': true });
-                $('.jqx-grid-statusbar-top').remove();
-                var wd = $('.jqx-grid-statusbar').width();
-                var tHTML = $("<div class='jqx-grid-statusbar-top' style='width:" + wd + "px; height:60px; overflow:hidden; display:block'></div>");
-                var inHTML = $("<div style='position:relative; width:" + wd + "px; height:100%;'></div>");
-                var tcontent = $('#statusrowgrid').html();
-                tHTML.append(inHTML.append(tcontent));
-                $(tHTML).prependTo('.jqx-grid-content');
-                // console.log($('#statusrowgrid').find('.head').length);
-            }
+            headlen = 0;
+            $('#statusrowgrid').find('.head').toArray().forEach(function (element) {
+                if (element.parentNode.style.display != 'none') {
+                    headlen++;
+                }
+            });
+        }
+        if (headlen > 0) {           
+            $('#grid').jqxGrid({ 'showstatusbartop': true });
+            $('.jqx-grid-statusbar-top').remove();
+            var wd = $('.jqx-grid-statusbar').width();
+            var tHTML = $("<div class='jqx-grid-statusbar-top' style='width:" + wd + "px; height:70px; overflow:hidden; display:block'></div>");
+            var inHTML = $("<div style='position:relative; width:" + wd + "px; height:100%;'></div>");
+            var tcontent = $('#statusrowgrid').html();
+            tHTML.append(inHTML.append(tcontent));
+            $(tHTML).prependTo('.jqx-grid-content');
         } else {
             $('#grid').jqxGrid({ 'showstatusbartop': false });
+            $('.jqx-grid-statusbar-top').remove();
+        }
+        var footlen = $('#statusrowgrid').find('.foot').length;
+        if (footlen > 0) {
+            $('#grid').jqxGrid({ 'showstatusbar': true });
+        }
+        else {
+            $('#grid').jqxGrid({ 'showstatusbar': false });
         }
 
     }
@@ -11348,11 +11447,14 @@ var subModuleJ = (function (jqxGrid, window) {
         removeDNR: removeDNR,
         toggleTempDNR: toggleTempDNR,
         setTableHeaderAggr: setTableHeaderAggr,
+        applyAggregation: _applyAggregation,
         calcColWidth: calcColWidth,
         showhideLoader: showhideLoader,
         setFormattedAggrData: _setFormattedAggrData,
         setStyleFormatAggr: _setStyleFormatAggr,
-        getaggregateType: _getaggregateType
+        getaggregateType: _getaggregateType,
+        setClassAggr: _setClassAggr,
+        getGroupAggStatus: _getGroupAggStatus,
     };
 
 })(jqxGrid, window);
@@ -11936,8 +12038,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                     header[0].textContent = h.textValue;
                 }
 
-            }
-            // subModuleJ.setTableHeaderAggr();
+            }            
         }
 
         var groupsrenderer = function (text, group, expanded, data) {
@@ -11979,7 +12080,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 showfiltercolumnbackground: false,
                 enableellipsis: false,
                 showstatusbar: false,
-                statusbarheight: 60,
+                statusbarheight: 70,
                 //columns: data.ColumnInformation.map(o=>({ text: o.ColumnHeading, datafield: o.SqlColumnName.toLowerCase(), cellsrenderer: cellsrenderer, rendered: rendered, cellsformat: getCellformat(o.ColumnTypeCode), cellsalign: getAlignment(o), align: getAlignment(o), minWidth: 100 })),
                 columns: (data.ColumnInformation).map(o => ({ text: _getupdatecolumngeader(o.SqlColumnName.toLowerCase(), o.ColumnHeading), datafield: o.SqlColumnName.toLowerCase(), cellsrenderer: cellsrenderer, rendered: rendered, cellsformat: getCellformat(o.ColumnTypeCode), cellsalign: getAlignment(o), align: getAlignment(o), width: colWidth, menu: false })),
                 ready: function () {
@@ -11994,7 +12095,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 columns: (data.ColumnInformation).map(o => ({ text: _getupdatecolumngeader(o.SqlColumnName.toLowerCase(), o.ColumnHeading), datafield: o.SqlColumnName.toLowerCase(), cellsrenderer: cellsrenderer, rendered: rendered, cellsformat: getCellformat(o.ColumnTypeCode), cellsalign: getAlignment(o), align: getAlignment(o), width: colWidth, menu: false })),
             });
         }
-
         $("#grid").jqxGrid('showloadelement');
 
         setTimeout(function () {
@@ -12011,7 +12111,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             getNewColumnHeight();
             //  }, 1);
             $('.modalbox').hide();
-            // subModuleJ.setTableHeaderAggr();
+            subModuleJ.setTableHeaderAggr();
         });
     }
 
@@ -12092,7 +12192,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             ctrls.grid.jqxGrid('setcolumnproperty', CustomJQX.columnheadercell, 'hidden', true);
             CustomJQX.removereportColumns(CustomJQX.columnheadercell);
             subModuleJ.calcColWidth();
-            //  subModuleJ.setTableHeaderAggr();
+            subModuleJ.setTableHeaderAggr();
             if (isComputed === true) {
                 var _customState = CustomJQX.getCustomSaveStateObj();
                 var _computedclm = _customState.customJqxState.computedColumns;
@@ -12144,7 +12244,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 tempID = tempID.replace('gridheader-', '');
                 $("#grid").jqxGrid('setcolumnproperty', tempID, 'width', oWidthTemp);
             }
-        });
+        });       
         $("#grid").jqxGrid('endupdate');
         $('#grid').jqxGrid({ columnsheight: oHeight });
 
@@ -12253,8 +12353,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         removereportColumns: removereportColumns,
         removeallreportColumns: removeallreportColumns,
         renameColNames: renameColNames,
-        renameColName: renameColName,
-
+        renameColName: renameColName,        
     };
 
 

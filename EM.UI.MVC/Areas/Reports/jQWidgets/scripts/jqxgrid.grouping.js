@@ -24,9 +24,7 @@ License: https://jqwidgets.com/license/
             var i = startindex;
             var currentRowIndex = startindex;
             var groupslength = self.groups.length;
-
-            //console.log(aggrheadstatus)
-
+            var status = subModuleJ.getGroupAggStatus();
             this.loadedrecords = new Array();
 
             this.bounditems = new Array();
@@ -213,31 +211,31 @@ License: https://jqwidgets.com/license/
                 var totalRows = 1;
                 var columns = self.grid.columns.records ? self.grid.columns.records : self.grid.columns;
                 if (self.aggregates == true) {
-                    for (var i = 0; i < columns.length; i++) {
-                        if (columns[i].aggregates) {
-                            totalRows = Math.max(totalRows, columns[i].aggregates.length);
-                        }
+                   for (var i = 0; i < columns.length; i++) {
+                       if (columns[i].aggregates) {
+                           totalRows = Math.max(totalRows, columns[i].aggregates.length);
+                       }
                     }
                 }
-                var totals = function (group) {
+                var totals = function (group, onGrpHeaderFlag) {
                     //   console.log(self)
                     if (self.aggregates == true) {
                         var addTotalRows = function (j) {
                             var olditem = group;
                             var item = {};
-                            var addTotalValue = function (subItems) {
+                            var addTotalValue = function (subItems, onGrpHeaderFlag) {
                                 for (var m = 0; m < columns.length; m++) {
-                                    if (columns[m].aggregates) {
-                                        var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, columns[m].aggregates, true, subItems);
-                                        for (var i = 0; i < columns[m].aggregates.length; i++) {
-                                            if (columns[m].aggregates[j]) {
-                                                var column = columns[m];
-                                                var aggregate = columns[m].aggregates[j];
-                                                var name = aggregate;
-                                                name = self.grid._getaggregatename(name);
-                                                var field = name + ': ' + obj[aggregate];
-                                                if (obj[aggregate]) {
-                                                    item[column.datafield] = field;
+                                    if (columns[m].aggregates){
+                                            var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, columns[m].aggregates, true, subItems);
+                                            for (var i = 0; i < columns[m].aggregates.length; i++) {
+                                                if (columns[m].aggregates[j]) {
+                                                    var column = columns[m];
+                                                    var aggregate = columns[m].aggregates[j];
+                                                    var name = aggregate;
+                                                    name = self.grid._getaggregatename(name);
+                                                    var field = name + ': ' + obj[aggregate];
+                                                    if (obj[aggregate]) {
+                                                        item[column.datafield] = field;
                                                 }
                                                 else {
 
@@ -264,17 +262,21 @@ License: https://jqwidgets.com/license/
                   
                                                     }
                                                     var styleFormatAggr = subModuleJ.setStyleFormatAggr('ctrls', column.datafield, j); // added by intelliswift for styling sub group aggregation
+                                                    var classAggr = subModuleJ.setClassAggr(column.datafield, j, onGrpHeaderFlag); 
                                                     
                                                    if (name !== '') {
-                                                        item[column.datafield] = '<span style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">' + name + ': ' + taggr + '</span>';
+                                                       item[column.datafield] = '<span class ="' + classAggr +'" style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">' + name + ': ' + taggr + '</span>';
                                                     } else {
-                                                        item[column.datafield] = '<span style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">' + styleFormatAggr.lbl + ': ' + taggr + '</span>';
+                                                       item[column.datafield] = '<span class ="' + classAggr +'" style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">'+ taggr + '</span>';
                                                     }
                                                 }
                                             }
                                         }
                                     }
                                 }
+                                if (item.totalsrow)
+                                    item.label = '<span class ="aggLabel" >' + group.group + ' Group</span>';
+
                             }
 
                             if (olditem != null) {
@@ -282,10 +284,9 @@ License: https://jqwidgets.com/license/
                                 item.level = olditem.level;
                                 item.visibleindex = startvisibleindex + visualRows;
                                 //    console.log(item.visibleindex)
-                                item.uniqueid = self.generatekey();
+                                item.uniqueid = self.generatekey(); 
                                 self.rows[visualRows] = item;
                                 self.loadedrecords[visualRows++] = item;
-
                                 item.totalsrow = true;
                                 //     console.log(self.rows)
                                 //     console.log(self.loadedrecords);
@@ -294,11 +295,14 @@ License: https://jqwidgets.com/license/
                                     item.parentItem = olditem.parentItem;
                                     if (item.parentItem.subItems) {
                                         // condition added by intelliswift
-                                        if (aggrheadstatus) {
-                                            item.parentItem.subItems.splice(0, 0, item); // for group aggregate header
-                                        } else {
-                                            item.parentItem.subItems[item.parentItem.subItems.length] = item;
-                                        }
+                                        if (status.onGrp) {
+                                            if (status.onGrpHeaderMax > 0) {
+                                                item.parentItem.subItems.splice(0, 0, item); // for group aggregate header
+                                            }
+                                            if (status.onGrpFooterMax > 0){
+                                                item.parentItem.subItems[item.parentItem.subItems.length] = item;
+                                            }
+                                        }                                        
                                     }
 
                                     var subItems = [];
@@ -312,8 +316,7 @@ License: https://jqwidgets.com/license/
                                         }
                                     }
                                     getSubItems(group);
-                                    //     console.log(subItems);
-                                    addTotalValue(subItems);
+                                    addTotalValue(subItems, onGrpHeaderFlag);
                                 }
                                 else if (group.subGroups.length > 0) {
                                     olditem = group.subGroups[group.subGroups.length - 1];
@@ -337,7 +340,7 @@ License: https://jqwidgets.com/license/
                                         }
                                     }
                                     getSubItems(group);
-                                    addTotalValue(subItems);
+                                    addTotalValue(subItems, onGrpHeaderFlag);
                                 }
 
                             }
@@ -346,16 +349,26 @@ License: https://jqwidgets.com/license/
                         for (var j = 0; j < totalRows; j++) {
                             //     console.log('IN Total ' + j)
                             addTotalRows(j);
+                            if (onGrpHeaderFlag) {
+                                totalRows = status.onGrpHeaderMax;
+                            }
+                            else {
+                                totalRows = status.onGrpFooterMax;
+                            }
+
                         }
                         return visualRows; // added by intelliswift
                     }
+                }
+                if (status.onGrp && status.onGrpHeaderMax > 0) {
+                    totals(group, true);
                 }
                 for (subGroup in group.subGroups) {
                     var currentGroup = group.subGroups[subGroup];
                     if (currentGroup.subGroups) {
                         self.loadedgroups[self.loadedgroups.length] = currentGroup;
                         currentGroup.visibleindex = startvisibleindex + visualRows;
-                        //console.log(currentGroup.visibleindex)
+                        //console.log(currentGroup.visibleindex)                        
                         self.rows[visualRows] = currentGroup;
                         self.loadedrecords[visualRows] = currentGroup;
                         //   console.log(currentGroup)
@@ -364,26 +377,30 @@ License: https://jqwidgets.com/license/
                         if (currentGroup.subGroups.length > 0) {
                             visualRows = loopGroups(self, currentGroup, visualRows);
                         }
-                        else if (currentGroup.subItems.length > 0) {
-                            visualRows = loopitems(self, currentGroup, visualRows);
-                            totals(currentGroup); // added by intelliswift
+                        else if (currentGroup.subItems.length > 0) {                            
+                            if (status.onGrp) {
+                                if (status.onGrpHeaderMax > 0) {
+                                    totals(currentGroup, true);
+                                    visualRows = loopitems(self, currentGroup, visualRows);
+                                    if (status.onGrpFooterMax > 0) {
+                                        totals(currentGroup, false);
+                                    }
+                                } else {
+                                    visualRows = loopitems(self, currentGroup, visualRows);
+                                    totals(currentGroup, false);
+                                }
+                                
+                            }
+                            else {
+                                visualRows = loopitems(self, currentGroup, visualRows);
+                            }           
                         }
-                       // totals(currentGroup); 
                     }
                 }
-                if (aggrheadstatus) {
-                    visualRows = totals(group); // added by intelliswift
-                    if (group.subItems.length > 0) {
-                        //console.log(group.subItems)
-                        visualRows = loopitems(self, group, visualRows);
-                    }
-
-                } else {
-                    if (group.subItems.length > 0) {
-                        // console.log(group.subItems)
-                        visualRows = loopitems(self, group, visualRows);
-                    }
-                    visualRows = totals(group); // added by intelliswift
+                
+                visualRows = loopitems(self, group, visualRows);
+                if (status.onGrp && (status.onGrpFooterMax > 0)) {
+                    visualRows = totals(group, false);
                 }
 
                 return visualRows;
@@ -544,8 +561,7 @@ License: https://jqwidgets.com/license/
                         for (var i = 0; i < columns.length; i++) {
                             if (columns[i].aggregates) {
                                 totalRows = Math.max(totalRows, columns[i].aggregates.length);
-                                // console.log(totalRows);
-                            }
+                             }
                         }
                         //console.log(totalRows);
                     }
@@ -555,42 +571,41 @@ License: https://jqwidgets.com/license/
                                 var olditem = group;
                                 var item = {};
                                 var addTotalValue = function (subItems) {
-                                    for (var m = 0; m < columns.length; m++) {
-                                        if (columns[m].aggregates) {
-
-                                            var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, columns[m].aggregates, true, subItems);
-                                            for (var i = 0; i < columns[m].aggregates.length; i++) {
-                                                console.log('IN Down')
-                                                if (columns[m].aggregates[j]) {
-                                                    var column = columns[m];
-                                                    var aggregate = columns[m].aggregates[j];
-                                                    var name = aggregate;
-                                                    name = self.grid._getaggregatename(name);
-                                                    //console.log(name)
-                                                    // code added by Intelliswift
-                                                    var field;
-                                                    if (name == '') {
-                                                        field = obj[aggregate];
-                                                    } else {
-                                                        field = name + ': ' + obj[aggregate];
-                                                    }
-
-                                                    //  item[column.datafield] = field;          // code commented by Intelliswift
-                                                    item[newlevel] = j; // added by intelliswift 31may2019
-
-                                                    // code added by Intelliswift
-                                                    if (obj[aggregate]) {
-                                                        item[column.datafield] = field;
-                                                    }
-                                                    else {
-                                                        //    console.log(name)
+                                    for (var m = 0; m < columns.length; m++) {                                        
+                                        if (columns[m].aggregates){
+                                                var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, columns[m].aggregates, true, subItems);
+                                                for (var i = 0; i < columns[m].aggregates.length; i++) {
+                                                    console.log('IN Down')
+                                                    if (columns[m].aggregates[j]) {
+                                                        var column = columns[m];
+                                                        var aggregate = columns[m].aggregates[j];
+                                                        var name = aggregate;
+                                                        name = self.grid._getaggregatename(name);
+                                                        //console.log(name)
+                                                        // code added by Intelliswift
+                                                        var field;
                                                         if (name == '') {
-                                                            item[column.datafield] = obj[name];
+                                                            field = obj[aggregate];
                                                         } else {
-                                                            item[column.datafield] = name + ': ' + obj[name];
+                                                            field = name + ': ' + obj[aggregate];
                                                         }
 
-                                                    }
+                                                        //  item[column.datafield] = field;          // code commented by Intelliswift
+                                                        item[newlevel] = j; // added by intelliswift 31may2019
+
+                                                        // code added by Intelliswift
+                                                        if (obj[aggregate]) {
+                                                            item[column.datafield] = field;
+                                                        }
+                                                        else {
+                                                            //    console.log(name)
+                                                            if (name == '') {
+                                                                item[column.datafield] = obj[name];
+                                                            } else {
+                                                                item[column.datafield] = name + ': ' + obj[name];
+                                                            }
+
+                                                        }
 
 
                                                 }

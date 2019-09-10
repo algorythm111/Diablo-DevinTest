@@ -87,7 +87,7 @@ License: https://jqwidgets.com/license/
                 toolbarheight: 36,
                 showstatusbar: false,
                 showstatusbartop: false,
-                statusbarheight: 60,
+                statusbarheight: 70,
                 enableellipsis: true,
                 // adds groups.
                 groups: [],
@@ -255,6 +255,7 @@ License: https://jqwidgets.com/license/
                 localization: null,
                 rtl: false,
                 menuitemsarray: [],
+                aggstatus: {},
                 events:
                     [
                 /*0*/'initialized',
@@ -4756,6 +4757,10 @@ License: https://jqwidgets.com/license/
             this.render();
         },
 
+        setstatusaggregates: function (status) {
+            this.aggstatus = status;
+        },
+
         _updatevscrollbarmax: function () {
             if (this._pageviews && this._pageviews.length > 0) {
                 var virtualheight = this._pageviews[0].height;
@@ -8206,7 +8211,7 @@ License: https://jqwidgets.com/license/
                 return;
             }
 
-            cellvalue = this._getcellvalue(column, renderrow);
+            cellvalue = this._getcellvalue(column, renderrow, rendercolumn);
             var tablecell = tablerow.cells[rendercolumn];
             var classname = cellclass;
 
@@ -9300,7 +9305,7 @@ License: https://jqwidgets.com/license/
             return cellvalue;
         },
 
-        _getcellvalue: function (column, row) {
+        _getcellvalue: function (column, row, rendercolumn) {
             var value = null;
             value = row.bounddata[column.datafield];
             if (column.displayfield != null) {
@@ -9308,6 +9313,7 @@ License: https://jqwidgets.com/license/
             }
 
             if (value == null) value = "";
+            if (rendercolumn == 0 && row.bounddata.label) value = row.bounddata.label;
             return value;
         },
 
@@ -11666,7 +11672,7 @@ License: https://jqwidgets.com/license/
                 this.columns = this._columns;
             }
 
-            if (this.groupable) {
+            if (this.groupable) { 
                 $.each(this.groups, function (index) {
                     var column = new jqxGridColumn(me, this);
                     column.visibleindex = visibleindex * 2;
@@ -11678,7 +11684,10 @@ License: https://jqwidgets.com/license/
                     column.sortable = false;
                     column.editable = false;
                     column.resizable = false;
-                    column.draggable = false;
+                    column.draggable = false;                    
+                    if ((me.aggstatus.onGrpHeaderMax > 0 || me.aggstatus.onGrpFooterMax > 0) && index == 0) {
+                        column.width = 160;
+                    }
                 });
             }
 
@@ -12728,7 +12737,9 @@ License: https://jqwidgets.com/license/
             var columnheaderheight = this.showheader ? this.columnsheader.height() + 2 : 0;
             var groupsheaderheight = this._groupsheader() ? this.groupsheader.height() : 0;
             var toolbarheight = this.showtoolbar ? this.toolbarheight : 0;
+            var statusbarheight = this.showstatusbartop ? this.statusbarheight : 0;
             groupsheaderheight += toolbarheight;
+            groupsheaderheight += statusbarheight;
 
             var hostoffset = this.host.coord();
             if (this.hasTransform) {
