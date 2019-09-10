@@ -4,9 +4,12 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.Features;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
+using LinqKit;
 using System;
 using System.Data;
+using System.Data.Entity;
 using System.Linq;
+using System.Linq.Expressions;
 
 namespace EM.Entities.Repositories
 {
@@ -16,8 +19,7 @@ namespace EM.Entities.Repositories
 
         public FeatureRepository(IOracleContext databaseContext) 
             : base(databaseContext)
-        {
-        }
+        { }
 
         public IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, int companyId)
         {
@@ -32,16 +34,10 @@ namespace EM.Entities.Repositories
                 throw new ArgumentException("Argument is null or white space", nameof(featureCode));
             }
 
-            EMS_FEATURE entity = context.EMS_FEATURES.FirstOrDefault(x => x.FEATURECODE.ToUpper() == featureCode.ToUpper());
-
-            if (entity == null)
-            {
-                throw new InvalidOperationException($"Feature not found (Feature Code: {featureCode}).");
-            }
-            else
-            {
-                return IsFeatureEnabled(entity.FEATUREID, companyId);
-            }
+            var featurePredicate = PredicateBuilder
+                .True<EMS_FEATURE>()
+                .And(x => x.FEATURECODE.ToUpper() == featureCode.ToUpper());
+            return IsFeatureEnabled(featurePredicate, companyId, featureCode);
         }
 
         public IsFeatureEnabledResult IsFeatureEnabled(int featureId, int companyId)
@@ -51,40 +47,54 @@ namespace EM.Entities.Repositories
 
         public IsFeatureEnabledResult IsFeatureEnabled(decimal featureId, int companyId)
         {
-            var entity = context.EMS_FEATURES.FirstOrDefault(x => x.FEATUREID == featureId);
+            var featurePredicate = PredicateBuilder
+                .True<EMS_FEATURE>()
+                .And(x => x.FEATUREID == featureId);
+            return IsFeatureEnabled(featurePredicate, companyId, featureId.ToString());
+        }
+
+        private IsFeatureEnabledResult IsFeatureEnabled(Expression<Func<EMS_FEATURE, bool>> featurePredicate,
+            int companyId, string featureId)
+        {
+            EMS_FEATURE entity = context.EMS_FEATURES
+                .AsExpandable()
+                .Include(f => f.EMS_FEATURE_PARTNER.Select(p => p.EMS_FEATURE_PARTNER_ISSUER))
+                .Include(f => f.EMS_FEATURE_COMPANY)
+                .Where(featurePredicate)
+                .FirstOrDefault();
+
             if (entity == null)
             {
-                throw new InvalidOperationException($"Feature not found (Feature ID: {featureId}).");
+                log.Warn($"Feature code {featureId} does not exist for company {companyId}.");
+                return new IsFeatureEnabledResult();
             }
-            if (entity.EMS_FEATURE_PARTNER.Any(x => x.FEATUREID == featureId))
+
+            var translator = new FeatureCodeEnumTranslator();
+            var mappedFeature = new Feature
             {
-                var partnerIds = entity.EMS_FEATURE_PARTNER.Where(x => x.FEATUREID == featureId
-                    && x.ENABLED != null
-                    && x.ENABLED.Equals("Y", StringComparison.InvariantCultureIgnoreCase)
-                    && x.EMS_FEATURE_PARTNER_ISSUER.Any(y => y.COMPANYID == companyId && y.ENABLED != null
-                        && y.ENABLED.Equals("Y", StringComparison.InvariantCultureIgnoreCase))).Select(x => x.PARTNERID.ToInt()).ToList();
-                return new IsFeatureEnabledResult(MapFeature(entity), partnerIds != null && partnerIds.Count > 0, true, partnerIds);
+                Code = translator.TranslateFeatureCode(entity.FEATURECODE),
+                Description = entity.DESCRIPTION,
+                Id = entity.FEATUREID.ToInt()
+            };
+
+            if (entity.EMS_FEATURE_PARTNER.Any())
+            {
+                var partnerIds = entity.EMS_FEATURE_PARTNER
+                    .Where(x => "Y".Equals(x.ENABLED, StringComparison.InvariantCultureIgnoreCase)
+                        && x.EMS_FEATURE_PARTNER_ISSUER
+                            .Any(y => y.COMPANYID == companyId
+                                && "Y".Equals(y.ENABLED, StringComparison.InvariantCultureIgnoreCase)))
+                    .Select(x => x.PARTNERID.ToInt())
+                    .ToList();
+                return new IsFeatureEnabledResult(mappedFeature, partnerIds != null && partnerIds.Count > 0, true, partnerIds);
             }
             else
             {
-                var companyFeature = entity.EMS_FEATURE_COMPANY.FirstOrDefault(x => x.COMPANYID == companyId
-                    && x.ENABLED != null
-                    && x.ENABLED.Equals("Y", StringComparison.InvariantCultureIgnoreCase));
-                return new IsFeatureEnabledResult(MapFeature(entity), companyFeature != null);
+                var companyFeature = entity.EMS_FEATURE_COMPANY
+                    .FirstOrDefault(x => x.COMPANYID == companyId
+                        && "Y".Equals(x.ENABLED, StringComparison.InvariantCultureIgnoreCase));
+                return new IsFeatureEnabledResult(mappedFeature, companyFeature != null, false, null);
             }
-        }
-
-        private Feature MapFeature(EMS_FEATURE entity)
-        {
-            var feature = new Feature();
-            if (entity != null)
-            {
-                var translator = new FeatureCodeEnumTranslator();
-                feature.Code = translator.TranslateFeatureCode(entity.FEATURECODE);
-                feature.Description = entity.DESCRIPTION;
-                feature.Id = entity.FEATUREID.ToInt();
-            }
-            return feature;
         }
     }
 }
