@@ -380,7 +380,11 @@ body.tda {
   .multiselect {
     & .btn.dropdown-toggle {
       @include input;
+      border: 1px solid $tda-gray-100;
       background-color: $tda-gray-97 !important;
+      &:hover, &:focus {
+        border-color: $tda-primary !important;
+      }
       &:hover {
         background-color: $tda-highlight !important;
       }
@@ -391,10 +395,6 @@ body.tda {
 
     & .btn-group:not(.open):not(.multiselect-not-empty):not(:hover) .btn.dropdown-toggle {
       border-color: $tda-gray-100 !important;
-    }
-
-    & .btn-group.multiselect-not-empty .btn.dropdown-toggle {
-      border-color: $tda-primary;
     }
 
     .multi-select-popup {
