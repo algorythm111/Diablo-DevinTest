@@ -10,12 +10,14 @@ using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Plans.Enums;
+using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Securities;
 using EM.Tests.Core;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using EM.Tests.UI.Model.Components;
+using EM.Tests.UI.Model.Diablo;
 using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.Model.Diablo.Reports.ReportLaunch;
 using EM.Tests.UI.TestBase;
@@ -255,6 +257,90 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             Assert.That(rows.Last().DateField(awardType.IsOptionGrant() ? "Fair Value As-of Date" : "Fair Value AsOf Date"), Is.EqualTo(asuDate));
             Assert.That(rows.Last().DecimalField(awardType.IsOptionGrant() ? "Market Price" : "Fair Market Value"),
                 Is.EqualTo(security.MarketPrices.Single(p => p.PriceDate == asuDate.AddDays(-1)).AveragePrice));
+        }
+
+        [TestCase(false, false, true, true)]
+        [TestCase(false, true, true, true)]
+        [TestCase(true, false, false, false)]
+        [TestCase(true, false, true, false)]
+        [TestCase(true, true, false, false)]
+        [TestCase(true, true, true, false)]
+        public void ChangesBetweenEmployeeNonEmployeeDirectorNonDirectorBeforeAsuAdoption_TC45435(bool fromNonEmployee, bool fromDirector, bool toNonEmployee, bool toDirector)
+        {
+            var grantDate = DateTime.Today.AddMonths(-30);
+            var newRelationshipDate = grantDate.AddMonths(22);
+            var asuDate = newRelationshipDate.AddMonths(3);
+            var fairValueOverride = StaticRandom.GetInt(10, 100);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
+            plan.GrantLifeModel = GrantLifeModel.SingleLife;
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.EquityHolderCompanyInfo.Relationship = fromNonEmployee ? EquityHolderRelationship.NonEmployee : EquityHolderRelationship.Employee;
+            equityHolder.EquityHolderCompanyInfo.RelationshipAsOf = equityHolder.AsOfDate;
+            equityHolder.EquityHolderCompanyInfo.IsDirector = fromDirector;
+            equityHolder.EquityHolderCompanyInfo.IsDirectorAsOf = equityHolder.AsOfDate;
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var grant = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateFourYear25.Id, grantDate);
+            grant.GrantPrice = 5;
+            grant = TestTemporaryEntities.CreateAndGetAward(grant, true);
+
+            grant.FairValueOverrides.Add(new OptionFairValueOverride
+            {
+                AsOfDate = grantDate,
+                FairValue = fairValueOverride
+            });
+            ApiClient.UpdateAward(grant);
+
+            equityHolder = ApiClient.GetEquityHolder(equityHolder.Id);
+            if (toNonEmployee != fromNonEmployee)
+            {
+                equityHolder.EquityHolderCompanyInfo.Relationship = toNonEmployee ? EquityHolderRelationship.NonEmployee : EquityHolderRelationship.Employee;
+                equityHolder.EquityHolderCompanyInfo.RelationshipAsOf = newRelationshipDate;
+            }
+            if (toDirector != fromDirector)
+            {
+                equityHolder.EquityHolderCompanyInfo.IsDirector = toDirector;
+                equityHolder.EquityHolderCompanyInfo.IsDirectorAsOf = newRelationshipDate;
+            }
+            ApiClient.UpdateEquityHolder(equityHolder);
+
+            AccountingSetup.Load();
+            AccountingSetup.EnterAsu201807Date(asuDate);
+            AccountingSetup.SaveChanges();
+
+            var launchPage = ReportsManager.Load(ReportsEnum.AllAwardsExpenseAccrualbySubsidiary);
+            launchPage.SelectPlan(plan.PlanName);
+            launchPage.SelectReportType(ReportResponseFormat.Csv);
+            using (var report = DiabloHelper.CsvToDataTable(launchPage.Actions.RunStandardExpectingDownload()))
+            {
+                var rows = report.AsEnumerable();
+                var rowsBeforeNewRelationship = rows.Where(r => r.DateField("RPTFISCALPERIODENDDATE") < newRelationshipDate);
+                var rowsBetweenNewRelationshipAndAdoption = rows.Where(r => r.DateField("RPTFISCALPERIODENDDATE") >= newRelationshipDate && r.DateField("RPTFISCALPERIODENDDATE") < asuDate);
+                var rowsAfterAdoption = rows.Where(r => r.DateField("RPTFISCALPERIODENDDATE") >= asuDate);
+                Assert.That(rows.Select(r => r.DecimalField("PRIOREXPENSE")), Has.All.Positive);
+                Assert.That(rows.Select(r => r.DecimalField("UNAMORTIZEDEXPENSE")), Has.All.Positive);
+                Assert.That(rows, Has.All.Matches<DataRow>(r =>
+                    r.DecimalField("CURRENTEXPENSE") < r.DecimalField("TOTALEXPENSE")));
+                if (!fromNonEmployee || fromDirector)
+                {
+                    Assert.That(rowsBeforeNewRelationship.Select(r => r.DecimalField("FAIRVALUE")), Has.All.EqualTo(fairValueOverride));
+                    Assert.That(rowsBeforeNewRelationship.Select(r => r.DecimalField("TOTALEXPENSE")), Has.All.EqualTo(fairValueOverride * grant.SharesGranted));
+                    Assert.That(rowsBeforeNewRelationship.Select(r => r.EnumField<EmployeeAwardAccountingMethod>("ACCTMETHOD")), Has.All.EqualTo(EmployeeAwardAccountingMethod.Fixed));
+                }
+                else
+                {
+                    Assert.That(rowsBeforeNewRelationship.Select(r => r.EnumField<EmployeeAwardAccountingMethod>("ACCTMETHOD")), Has.All.EqualTo(EmployeeAwardAccountingMethod.Variable));
+                }
+                if (toNonEmployee && !toDirector)
+                    Assert.That(rowsBetweenNewRelationshipAndAdoption.Select(r => r.EnumField<EmployeeAwardAccountingMethod>("ACCTMETHOD")), Has.All.EqualTo(EmployeeAwardAccountingMethod.Variable));
+                else
+                    Assert.That(rowsBetweenNewRelationshipAndAdoption.Select(r => r.EnumField<EmployeeAwardAccountingMethod>("ACCTMETHOD")), Has.All.EqualTo(EmployeeAwardAccountingMethod.Fixed));
+                Assert.That(rowsAfterAdoption.Select(r => r.EnumField<EmployeeAwardAccountingMethod>("ACCTMETHOD")), Has.All.EqualTo(EmployeeAwardAccountingMethod.Fixed));
+                Assert.That(rowsAfterAdoption.Select(r => r.DecimalField("FAIRVALUE")).Distinct(), Has.Exactly(1).Items);
+            }
         }
     }
 }
