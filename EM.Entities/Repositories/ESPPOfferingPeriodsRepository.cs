@@ -1046,10 +1046,10 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public ISaveResult ExportAllPurchases(int companyId, int purchasePeriodId)
+        public ISaveResult ExportAllPurchases(int companyId, int purchasePeriodId,int includetemptable)
         {
             var result = new ReportResult();
-            var sql = GetSelectSql4Purchases(companyId, purchasePeriodId);
+            var sql = GetSelectSql4Purchases(companyId, purchasePeriodId, includetemptable);
             var conn = new OracleConnection(context.Database.Connection.ConnectionString);
             if (conn.State != ConnectionState.Open)
             {
@@ -1079,7 +1079,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private string GetSelectSql4Purchases(int companyId, int purchasePeriodId)
+        private string GetSelectSql4Purchases(int companyId, int purchasePeriodId,int includetemptable)
         {
             var sql = "select a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t from ( ";
             sql += "select 1, 'APPROVED' a, 'PARTICIPANT NAME' b, 'PARTICIPANT ID' c, 'INITIAL ELECTION DATE' d, 'TOTAL CONTRIBUTIONS' e, 'TRANSACTION SHARES' f, 'PURCHASE PRICE' g, 'GRANT DATE' h, 'GRANT DATE FMV' i, 'PURCHASE DATE' j, ";
@@ -1124,6 +1124,20 @@ namespace EM.Entities.Repositories
             sql += "and ee.asofdate  = (select max(enn.asofdate)   from espp_employee_enrollment enn ";
             sql += "where enn.equityholderid = ee.equityholderid   and enn.offeringperiodid = ee.offeringperiodid ";
             sql += "and enn.enrollmentstatus = 'Y' and enn.asofdate < et.transactiondate) ";
+
+            sql += " union ";
+            sql += " select eqh.equityholdercode, 0 Id, 0 employeetransactionid, t.purchaseperiodid, t.offeringperiodid,op.esppplanid PlanId,0 purchaseid, ";
+            sql += "  t.ADJSHARES transactionshares, t.purchaseprice, t.purchasedate purchasedate, t.adjcontrib PurchaseTotal, t.fmvonpurchdate PurchaseDateFMV, t.settlementdate, null masterpurchaseid, ";
+            sql += "  t.equityholderid,f_ems_equityholder_name(eqh.equityholderid, 'H') as Displayname, t.grantdate , t.fmvatgrant GrantDateFairMarketValue, ";
+            sql += "  t.adjshares* t.fmvatgrant ValueAsOfGrantDate,'No' Approved, ";
+            sql += "  t.netcontrib TotalContributionsCollected, ";
+            sql += "  t.limitresid LimitResidual, t.fracresid FractionResidual, t.carryfwdresid CarryForwardResidual,null LimitRefund, null FractionRefund ";
+            sql += "  , replace(t.reason, '<br/>', '') REASON ";
+            sql += " ,pkg_espp_dispositions.F_GET_EQH_QUALIFIEDSTATUS(t.equityholderid, t.purchaseperiodid, t.offeringperiodid, op.esppplanid) ";
+            sql += " QUALIFIED423PLAN ";
+            sql += " from EMS_TempPurchasePreview t, espp_offering_period op , ems_equityholder eqh ";
+            sql += " where t.offeringperiodid = op.offeringperiodid and t.purchaseperiodid = " + purchasePeriodId.ToString();
+            sql += " and t.equityholderid = eqh.equityholderid and 1 = "+  includetemptable ;
             sql += ") E order by 1) ";
             return sql;
         }
