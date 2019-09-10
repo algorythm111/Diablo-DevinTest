@@ -905,6 +905,12 @@
     <Content Include="Content\assets\certent\help-chat.png" />
     <Content Include="Content\assets\certent\help-find-answer.png" />
     <Content Include="Content\assets\certent\help-open-case.png" />
+    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.css">
+      <DependentUpon>loader_v1.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.min.css">
+      <DependentUpon>loader_v1.css</DependentUpon>
+    </Content>
     <Content Include="Scripts\Angular\modules\uicomponents\inputNumberPrecisionValidation.js" />
     <Content Include="Content\primary.css">
       <DependentUpon>primary.scss</DependentUpon>
@@ -2680,6 +2686,7 @@
     <Content Include="Areas\Reports\JQWidgets\styles\images\sunny\Thumbs.db" />
     <Content Include="Content\Styles\tda.scss" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.js" />
+    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.scss" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
     <Content Include="Scripts\jquery-2.1.4.min.js" />
