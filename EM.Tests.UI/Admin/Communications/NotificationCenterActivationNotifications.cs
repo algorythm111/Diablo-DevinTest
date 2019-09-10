@@ -7,6 +7,7 @@ using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.Tests.Core.Db;
 
 namespace EM.Tests.UI.Admin.Communications
 {
@@ -166,7 +167,7 @@ namespace EM.Tests.UI.Admin.Communications
             equityHolder.ResidentialAddress.AddressLine1 = null;
             var name = equityHolder.DisplayName.Trim();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
-            //Prepare am outstanding shares 
+            //Prepare an outstanding shares 
             OutstandingShare(AwardType.NQSO, equityHolder.Id);
             //go to the UI
             var activationNotifications = ActivationNotifications.Reload();
@@ -186,7 +187,7 @@ namespace EM.Tests.UI.Admin.Communications
             equityHolder.ResidentialAddress.PostalCode = null;
             var name = equityHolder.DisplayName.Trim();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
-            //Prepare am outstanding shares 
+            //Prepare an outstanding shares 
             OutstandingShare(AwardType.NQSO, equityHolder.Id);
             //go to the UI
             var activationNotifications = ActivationNotifications.Reload();
@@ -206,7 +207,29 @@ namespace EM.Tests.UI.Admin.Communications
             equityHolder.ResidentialAddress.Country = null;
             var name = equityHolder.DisplayName.Trim();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
-            //Prepare am outstanding shares 
+            //Prepare an outstanding shares 
+            OutstandingShare(AwardType.NQSO, equityHolder.Id);
+            //go to the UI
+            var activationNotifications = ActivationNotifications.Reload();
+            activationNotifications.ShowListQualifiedParticipants(notificationType, notificationTemplate);
+            ActivationNotifications.Grid.FilterReset(ActivationNotifications.Column.Name, name);
+            var names = activationNotifications.Grid.GetColumn(ActivationNotifications.Column.Name);
+
+            Assert.That(names.Count, Is.EqualTo(0));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void EquityHolderNotDisplayedWithAccountNumberTest_TC40781()
+        {
+            //Prepare a new equity holder
+            var equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
+            var name = equityHolder.DisplayName.Trim();
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Add an account number to te participant
+            string accountNumber = "AccountN" + StaticRandom.GetDigits(5);
+            Db.AddAccountNumber(equityHolder.Id, "Y", accountNumber);
+            //Prepare an outstanding shares 
             OutstandingShare(AwardType.NQSO, equityHolder.Id);
             //go to the UI
             var activationNotifications = ActivationNotifications.Reload();

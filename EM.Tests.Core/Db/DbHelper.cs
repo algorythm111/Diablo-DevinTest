@@ -727,12 +727,12 @@ namespace EM.Tests.Core.Db
         public static string FederationIdFromDatabase(this DbSetup db, int companyId, string equityHolderCode, int providerId)
         {
             string federationIdValue = (from fm in db.Database.EMS_SSO_FEDERATIONID_MAP
-                                 where fm.TABLENAME == "EMS_EQUITYHOLDER"
-                                     && fm.FIELDNAME == "EQUITYHOLDERCODE"
-                                     && fm.FIELDVALUE == equityHolderCode
-                                     && fm.PROVIDERID == providerId
-                                     && fm.COMPANYID == companyId
-                                 select fm.FEDERATIONID).FirstOrDefault();
+                                        where fm.TABLENAME == "EMS_EQUITYHOLDER"
+                                            && fm.FIELDNAME == "EQUITYHOLDERCODE"
+                                            && fm.FIELDVALUE == equityHolderCode
+                                            && fm.PROVIDERID == providerId
+                                            && fm.COMPANYID == companyId
+                                        select fm.FEDERATIONID).FirstOrDefault();
             return federationIdValue;
         }
 
@@ -817,6 +817,11 @@ namespace EM.Tests.Core.Db
             Db.Database.SaveChanges();
         }
 
+        /// <summary>
+        /// Creates a new TDA association record in the database
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="companyId"></param>
         public static void CreateTdaIssuerAssociation(this DbSetup Db, int companyId)
         {
             var partnerId = "10";
@@ -829,6 +834,12 @@ namespace EM.Tests.Core.Db
             Db.Database.SaveChanges();
         }
 
+        /// <summary>
+        /// Creates a new feature enabling record in the database
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="companyId"></param>
+        /// <param name="featureId"></param>
         public static void AddFeatureRecord(this DbSetup Db, int companyId, int featureId)
         {
             var partnerId = "10";
@@ -839,6 +850,31 @@ namespace EM.Tests.Core.Db
                 values (:featureId, :partnerId, :companyId, :enabled)";
 
             Db.Database.Database.ExecuteSqlCommand(sql, featureId, partnerId, companyId, enabled);
+            Db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// Created a new record with the participant account number in the database
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="equityHolderId"></param>
+        /// <param name="accountActiveFlag"></param>
+        /// <param name="accountNumber"></param>
+        public static void AddAccountNumber(this DbSetup Db, int equityHolderId, string accountActiveFlag, string accountNumber)
+        {
+            string participantadvisorid = "94508";
+            string brokerid = "101845";
+            var lastmoddatetime = DateTime.Today;
+            string lastmoduserid = "3821265";
+
+            var sql = @"merge into ems_participant_advisor
+                using DUAL on (participantadvisorid = :participantadvisorid and brokerid = :brokerid 
+                and equityholderid = :equityHolderId and accountactiveflag = :accountActiveFlag 
+                and lastmoddatetime = :lastmoddatetime and lastmoduserid = :lastmoduserid and (f_decrypt(accountNumber)) = :accountNumber)
+                when not matched then insert (participantadvisorid, brokerid, equityholderid, accountactiveflag, lastmoddatetime, lastmoduserid, accountNumber) 
+                values (:participantadvisorid, :brokerid, :equityHolderId, :accountActiveFlag, :lastmoddatetime, :lastmoduserid, (f_encrypt(:accountNumber)))";
+
+            Db.Database.Database.ExecuteSqlCommand(sql, participantadvisorid, brokerid, equityHolderId, accountActiveFlag, lastmoddatetime, lastmoduserid, accountNumber);
             Db.Database.SaveChanges();
         }
 
