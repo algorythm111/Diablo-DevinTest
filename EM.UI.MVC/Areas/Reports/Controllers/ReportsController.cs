@@ -182,7 +182,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
                 var api = new API(_apiPath, _bearerToken);
                 var resource = "reports/standardv1";
                 
-                Log.Debug("Querying WebApi for resource reports/standard");
+                Log.Debug("Querying WebApi for resource reports/standardv1");
                 dto = api.SharpPost<ReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
             }
             catch (Exception ex)
