@@ -1111,7 +1111,7 @@ var subModuleG = (function (jqxGrid, window) {
     }
     var _setcustomhiddencolum = function (ctrls) {
         var _customState = CustomJQX.getCustomSaveStateObj();
-        _pushToAry(CustomJQX.columnheadercell, CustomJQX.columnheadertext, false, _hidecolumnobj,false);
+        _pushToAry(CustomJQX.columnheadercell, CustomJQX.columnheadertext, false, _hidecolumnobj, false);
         _customState.customJqxState.hiddencolumn = _hidecolumnobj;
         // _addremoveGroup(ctrls, CustomJQX.columnheadercell, 1, 1);
         CustomJQX.setCustomSaveStateObj(_customState);
@@ -4667,7 +4667,7 @@ var subModuleG = (function (jqxGrid, window) {
                 if (el.ControlBreakLevel > 0) {
                     tempGroup.isgroup = true;
                     if (el.ShowOnReport === true)
-                        _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj, false);
+                        _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj, false);                    
                 }
                 else {
                     tempGroup.isgroup = false;
