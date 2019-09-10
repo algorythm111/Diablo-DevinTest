@@ -681,11 +681,42 @@ namespace EM.Entities.Repositories
                 context.Database
                     .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_CANCELLED(:divequivalentsid, sysdate, 'T') FROM DUAL", parameters).FirstOrDefault();
 
-           deuVestingScheduleDetails.Unvested = deuVestingScheduleDetails.Unvested > 0 ? deuVestingScheduleDetails.Unvested : 0;
+            deuVestingScheduleDetails.Unvested = deuVestingScheduleDetails.Unvested > 0 ? deuVestingScheduleDetails.Unvested : 0;
+
+            //total cash + interest where vest date <= asofdate
+            deuVestingScheduleDetails.EarnedCash =
+                context.Database
+                    .SqlQuery<decimal>(
+                        "SELECT PKG_EMS_DEU.F_EMS_DEU_VESTEDCASH_PER_SCHED(:divequivalentsid, sysdate) FROM DUAL",
+                        parameters).FirstOrDefault()
+                - context.Database
+                    .SqlQuery<decimal>(
+                        "SELECT PKG_EMS_DEU.F_EMS_DEU_CASH_CANCELLED(:divequivalentsid,sysdate,'T') FROM DUAL", parameters)
+                    .FirstOrDefault();
+            //deuVestingScheduleDetails.EarnedCash = Convert.ToDecimal(453.8899);  //delete before commit
+
+            //total cash + interest where vest date > asofdate
+            deuVestingScheduleDetails.UnearnedCash =
+                context.Database
+                    .SqlQuery<decimal>(
+                        "SELECT PKG_EMS_DEU.F_EMS_DEU_UNVSTEDCASH_PER_SCHD(:divequivalentsid, sysdate) FROM DUAL",
+                        parameters).FirstOrDefault()
+                - context.Database
+                    .SqlQuery<decimal>(
+                        "SELECT PKG_EMS_DEU.F_EMS_DEU_CASH_CANCELLED(:divequivalentsid,sysdate,'T') FROM DUAL", parameters)
+                    .FirstOrDefault();
+            //deuVestingScheduleDetails.UnearnedCash = Convert.ToDecimal(607.8344);  //delete before commit
+
+            deuVestingScheduleDetails.UnearnedCash = deuVestingScheduleDetails.UnearnedCash > 0 ? deuVestingScheduleDetails.UnearnedCash : 0;
 
             deuVestingScheduleDetails.CancelledShares = context.Database
                 .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_CANCELLED(:divequivalentsid, sysdate) FROM DUAL",
                     parameters).FirstOrDefault();
+
+            deuVestingScheduleDetails.CancelledCashPlusInterest = 
+                context.Database
+                        .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_CASH_CANCELLED(:divequivalentsid, sysdate) FROM DUAL",
+                        parameters).FirstOrDefault();
 
             deuVestingScheduleDetails.DeuPecision =
                 (int) (context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.DEUPRECISION)

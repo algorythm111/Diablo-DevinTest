@@ -16,12 +16,12 @@
         vm.totalCashDeu = 0;  //cash accrued type only
         vm.totalCashDeuInterest = 0;  //cash accrued type only
         vm.totalCashPlusInterest = 0;  //cash accrued type only
-        // earned = any cash + interest for vest dates prior to and including today, unearned is after (parameterize with asofdate for use in other areas)
-        vm.totalCashDeuEarned = 0; // to calculate later once we have cash accrued cancellation complete, must subtract cancellations
-        vm.totalCashDeuUnEarned = 0; // to calculate later once we have cash accrued cancellation complete, must subtract cancellations
+        vm.totalCashDeuEarned = 0;
+        vm.totalCashDeuUnEarned = 0;
+        vm.totalCancelledCashPlusInterest = 0;
 
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
-        vm.cashPrecision = 4;  //match field from create new cash deu
+        vm.cashPrecision = 4;  //matches field from create new cash deu
 
         initVestingScheduleData();
 
@@ -47,6 +47,10 @@
                 vm.totalCashDeu = parseFloat(vm.totalCashDeu.toFixed(vm.cashPrecision));
                 vm.totalCashDeuInterest = parseFloat(vm.totalCashDeuInterest.toFixed(vm.cashPrecision));
                 vm.totalCashPlusInterest = parseFloat(vm.totalCashPlusInterest.toFixed(vm.cashPrecision));
+                vm.totalCashDeuEarned = parseFloat(vm.deuVestingScheduleDetails.earnedCash.toFixed(vm.cashPrecision));
+                vm.totalCashDeuUnEarned = parseFloat(vm.deuVestingScheduleDetails.unearnedCash.toFixed(vm.cashPrecision));
+                vm.totalCancelledCashPlusInterest =
+                    parseFloat(vm.deuVestingScheduleDetails.cancelledCashPlusInterest.toFixed(vm.cashPrecision));
                 
                 if (vm.deuVestingScheduleDetails.divEquivType === "A") {
                     vm.showCashColumn = true;
