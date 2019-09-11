@@ -860,21 +860,18 @@ namespace EM.Tests.Core.Db
         /// <param name="equityHolderId"></param>
         /// <param name="accountActiveFlag"></param>
         /// <param name="accountNumber"></param>
-        public static void AddAccountNumber(this DbSetup Db, int equityHolderId, string accountActiveFlag, string accountNumber)
+        public static void AddAccountNumber(this DbSetup Db, string participantAdvisorId, string brokerId, int equityHolderId, string accountActiveFlag, string lastModUserId, string accountNumber)
         {
-            string participantadvisorid = "94508";
-            string brokerid = "101845";
             var lastmoddatetime = DateTime.Today;
-            string lastmoduserid = "3821265";
 
             var sql = @"merge into ems_participant_advisor
-                using DUAL on (participantadvisorid = :participantadvisorid and brokerid = :brokerid 
-                and equityholderid = :equityHolderId and accountactiveflag = :accountActiveFlag 
-                and lastmoddatetime = :lastmoddatetime and lastmoduserid = :lastmoduserid and (f_decrypt(accountNumber)) = :accountNumber)
-                when not matched then insert (participantadvisorid, brokerid, equityholderid, accountactiveflag, lastmoddatetime, lastmoduserid, accountNumber) 
-                values (:participantadvisorid, :brokerid, :equityHolderId, :accountActiveFlag, :lastmoddatetime, :lastmoduserid, (f_encrypt(:accountNumber)))";
+                using DUAL on (participantAdvisorId = :participantAdvisorId and brokerId = :brokerId 
+                and equityHolderId = :equityHolderId and accountActiveFlag = :accountActiveFlag 
+                and lastmoddatetime = :lastmoddatetime and lastModUserId = :lastModUserId and (f_decrypt(accountNumber)) = :accountNumber)
+                when not matched then insert (participantAdvisorId, brokerId, equityHolderId, accountActiveFlag, lastmoddatetime, lastModUserId, accountNumber) 
+                values (:participantAdvisorId, :brokerId, :equityHolderId, :accountActiveFlag, :lastmoddatetime, :lastModUserId, (f_encrypt(:accountNumber)))";
 
-            Db.Database.Database.ExecuteSqlCommand(sql, participantadvisorid, brokerid, equityHolderId, accountActiveFlag, lastmoddatetime, lastmoduserid, accountNumber);
+            Db.Database.Database.ExecuteSqlCommand(sql, participantAdvisorId, brokerId, equityHolderId, accountActiveFlag, lastmoddatetime, lastModUserId, accountNumber);
             Db.Database.SaveChanges();
         }
 
