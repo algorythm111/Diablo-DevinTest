@@ -152,27 +152,27 @@
                             </div>
                             <div class="col-sm-1">
                                 <div class="form form-group">
-                                    <input class="form-control input-sm" type="number" ng-value="segment.vested | number:ctrl.grantService.sharePrecision" disabled id="vested-{{$index}}" />
+                                    <input class="form-control input-sm text-right" type="number" ng-value="segment.vested | number:ctrl.grantService.sharePrecision" disabled id="vested-{{$index}}" />
                                 </div>
                             </div>
                             <div class="col-sm-2">
                                 <div class="form form-group">
-                                    <input class="form-control input-sm" type="number" ng-value="segment.cancelledShares | number:ctrl.grantService.sharePrecision" disabled id="cancelled-{{$index}}" />
+                                    <input class="form-control input-sm text-right" type="number" ng-value="segment.cancelledShares | number:ctrl.grantService.sharePrecision" disabled id="cancelled-{{$index}}" />
                                 </div>
                             </div>
                             <div class="col-sm-2">
                                 <div class="form form-group">
-                                    <input class="form-control input-sm" type="number" ng-value="segment.unvested | number:ctrl.grantService.sharePrecision" disabled id="Unvested-{{$index}}" />
+                                    <input class="form-control input-sm text-right" type="number" ng-value="segment.unvested | number:ctrl.grantService.sharePrecision" disabled id="Unvested-{{$index}}" />
                                 </div>
                             </div>
                             <div class="col-sm-2">
                                 <div class="form form-group">
-                                    <input class="form-control input-sm" type="text" ng-model="segment.continueToVest" disabled id="continueToVest-{{$index}}" valuetype="shares" format-numbers />
+                                    <input class="form-control input-sm text-right" type="text" ng-model="segment.continueToVest" disabled id="continueToVest-{{$index}}" valuetype="shares" format-numbers />
                                 </div>
                             </div>
                             <div class="col-sm-2">
                                 <div class="form form-group">
-                                    <input class="form-control input-sm" type="text" ng-model="segment.cancelShares" ng-disabled="segment.disabled" id="cancelShares-{{$index}}" required
+                                    <input class="form-control input-sm text-right" type="text" ng-model="segment.cancelShares" ng-disabled="segment.disabled" id="cancelShares-{{$index}}" required
                                            ng-change="ctrl.onCancellationChange($index)" min="0" ng-max="segment.unvested" element-modifier="inputValModifier" valuetype="shares" format-numbers/>
                                 </div>
                             </div>
@@ -284,54 +284,55 @@
                                 </div>
                                 <div class="col-sm-2" ng-if="segment.cashOrStockDeu === 'stock'">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-value="segment.vested" disabled id="vested-{{deu.id + $index}}" />
+                                        <input class="form-control input-sm text-right" type="number" ng-value="segment.vested" disabled id="vested-{{deu.id + $index}}" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2" ng-if="segment.cashOrStockDeu === 'cash'">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-value="segment.vestedCash" disabled id="vestedCash-{{deu.id + $index}}" />
+                                        <input class="form-control input-sm text-right" type="number" ng-value="segment.vestedCash | number: 2" disabled id="vestedCash-{{deu.id + $index}}" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2"  ng-if="segment.cashOrStockDeu === 'stock'">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-value="segment.cancelledShares" disabled id="cancelledShares-{{deu.id + $index}}" />
+                                        <input class="form-control input-sm text-right" type="number" ng-value="segment.cancelledShares" disabled id="cancelledShares-{{deu.id + $index}}" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2"  ng-if="segment.cashOrStockDeu === 'cash'">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-value="segment.cancelledCash" disabled id="cancelledCash-{{deu.id + $index}}" />
+                                        <input class="form-control input-sm text-right" type="number" ng-value="segment.cancelledCash | number: 2" disabled id="cancelledCash-{{deu.id + $index}}" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2" ng-if="segment.cashOrStockDeu === 'stock'">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-value="segment.unvested" disabled id="Unvested-{{deu.id + $index}}" />
+                                        <input class="form-control input-sm text-right" type="number" ng-value="segment.unvested" disabled id="Unvested-{{deu.id + $index}}" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2" ng-if="segment.cashOrStockDeu === 'cash'">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-value="segment.unvestedCash" disabled id="UnvestedCash-{{deu.id + $index}}" />
+                                        <input class="form-control input-sm text-right" type="number" ng-value="segment.unvestedCash | number: 2" disabled id="UnvestedCash-{{deu.id + $index}}" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2" ng-if="segment.cashOrStockDeu === 'stock'">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-model="segment.continueToVest" disabled id="continueToVest-{{deu.id + $index}}" />
+                                        <input class="form-control input-sm text-right" type="number" ng-model="segment.continueToVest" disabled id="continueToVest-{{deu.id + $index}}" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2" ng-if="segment.cashOrStockDeu === 'cash'">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-model="segment.continueToVestCash" disabled id="continueToVestCash-{{deu.id + $index}}" />
+                                        <input class="form-control input-sm text-right" type="number" ng-value="segment.continueToVestCash | number: 2" disabled id="continueToVestCash-{{deu.id + $index}}" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2" ng-if="segment.cashOrStockDeu === 'stock'">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-model="segment.cancelShares" ng-disabled="segment.disabled" id="cancelShares-{{deu.id + $index}}" required
+                                        <input class="form-control input-sm text-right" type="number" ng-model="segment.cancelShares" ng-disabled="segment.disabled" id="cancelShares-{{deu.id + $index}}" required
                                                ng-change="ctrl.onDeuCancellationChange(deu.id, $index)" min="0" ng-max="segment.unvested" element-modifier="inputValModifier" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2" ng-if="segment.cashOrStockDeu === 'cash'">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-model="segment.cancelCash" ng-disabled="segment.disabled" id="cancelCash-{{deu.id + $index}}" required
-                                               ng-change="ctrl.onDeuCancellationChange(deu.id, $index)" min="0" ng-max="segment.unvestedCash" element-modifier="inputValModifier" />
+                                        <input class="form-control input-sm text-right" type="text" ng-model="segment.cancelCash" ng-disabled="segment.disabled" id="cancelCash-{{deu.id + $index}}" required
+                                               ng-change="ctrl.onDeuCancellationChange(deu.id, $index)" min="0" ng-max="segment.unvestedCash" element-modifier="inputValModifier" valuetype="price" 
+                                               format-numbers precision="2" ng-pattern="/^[0-9]+(\.[0-9]{1,38})?$/" custom-error="Input must be a number"/>
                                     </div>
                                 </div>
                                 <div class="clearfix"></div>

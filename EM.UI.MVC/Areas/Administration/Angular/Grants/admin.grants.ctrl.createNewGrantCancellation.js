@@ -130,7 +130,6 @@
                     var availableShares = item.shares - item.cancelledShares;
                     var availableCash = item.cashDeu - item.cancelledCash;  // double check the calculation here once we have a cancellation of cash
                     var availableCashInterest = item.cashDeuInterest - item.cancelledCashInterest;
-                    
 
                     item.disabled = deuDisabled[item.vestDate.toLocaleDateString()];
                     if (item.disabled) {
@@ -513,7 +512,6 @@
             
         }
 
-
         //save change and exit
         vm.ProcessCancellationsAndExit = function () {
             vm.exitSelected = true;
@@ -575,6 +573,19 @@
                         };
                         errorMessages.push(errorMessage);
                         cancelDeuSegmentValid = false;
+                    }
+                    if (segment.cashOrStockDeu === 'cash') {
+                        var cashIsNumber = parseFloat(segment.cancelCash);
+                        if (!cashIsNumber) {
+                            errorMessage = {
+                                title: 'DEU Cancellation Vesting segment',
+                                msg: 'For DEU record date - ' +
+                                    deu.recordDate.toLocaleDateString() +
+                                    '- Cancel/Forfeit must be a number'
+                            };
+                            errorMessages.push(errorMessage);
+                            cancelDeuSegmentValid = false;
+                        }
                     }
                 });
             });
