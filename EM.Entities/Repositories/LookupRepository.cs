@@ -92,7 +92,7 @@ namespace EM.Entities.Repositories
             }
 
             //Check if user has permissions to SOA role
-            var userHasSOA = context.BS__EMS_USER_ROLES.Where(x => x.USERID == userId && x.ROLEID == (int)RoleEnum.Stock_Option_Admin).FirstOrDefault();
+            var userHasSOA = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId && x.COMPANYID == companyId && x.ROLEID == (int)RoleEnum.Stock_Option_Admin).FirstOrDefault();
 
             //Check if current role is ESPP the company has SOA role.
 
