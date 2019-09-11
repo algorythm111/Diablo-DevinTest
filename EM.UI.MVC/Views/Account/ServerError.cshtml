@@ -42,7 +42,14 @@
             <div class="navbar-header">
                 <div class="float-left">
                     <a class="navbar-brand header-branding-logo" href="">
-                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" />
+                        @if (isTdaEnv)
+                        {
+                            <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo-black.svg" />
+                        }
+                        else
+                        {
+                            <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" />
+                        }
                     </a>
                 </div>
                 @if (colorScheme.ToLower().Contains("non-prod"))
