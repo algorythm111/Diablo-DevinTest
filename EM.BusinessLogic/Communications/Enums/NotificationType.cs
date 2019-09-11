@@ -65,7 +65,9 @@ namespace EM.BusinessLogic.Communications.Enums
         [Description("Send notification when HRPC files process successfully with errors.")]
         HRPCSUCCESSWITHERRORS,
         [Description("Send notification when HRPC files are received and processing fails.")]
-        HRPCFAILURE
+        HRPCFAILURE,
+        [Description("Send notification when new participant is created.")]
+        PARTICIPANTSUCCESS
 
     }
 }
