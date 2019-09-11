@@ -94,11 +94,19 @@
             </div>
 
             <!-- Cancelled -->
-            <div class="col-sm-4">
+            <div class="col-sm-4" ng-hide="ctrl.showCashColumn">
                 <div class="form form-group">
                     <label class="control-label" for="cancelled">CANCELLED</label>
                     <input type="text" class="form-control input-sm text-right" name="cancelled" id="cancelled"
-                           ng-model="ctrl.deuVestingScheduleDetails.cancelled" readonly />
+                           ng-model="ctrl.deuVestingScheduleDetails.cancelledShares" readonly />
+                </div>
+            </div>
+            <!-- Cancelled Cash -->
+            <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
+                <div class="form form-group">
+                    <label class="control-label" for="cancelled">CANCELLED CASH PLUS INTEREST</label>
+                    <input type="text" class="form-control input-sm text-right" name="cancelledCash" id="cancelledCash"
+                           ng-model="ctrl.totalCancelledCashPlusInterest" readonly />
                 </div>
             </div>
 

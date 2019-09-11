@@ -21,7 +21,10 @@ namespace EM.BusinessLogic.Dividends
         public decimal? DividendEquivalentUnits { get; set; }
         public decimal Vested { get; set; }
         public decimal Unvested { get; set; }
+        public decimal EarnedCash { get; set; }
+        public decimal UnearnedCash { get; set; }
         public decimal CancelledShares { get; set; }
+        public decimal CancelledCashPlusInterest { get; set; }
         public DateTime? RecordDate { get; set; }
         public int DeuPecision { get; set; }
         public bool IsScheduleEditable { get; set; }
