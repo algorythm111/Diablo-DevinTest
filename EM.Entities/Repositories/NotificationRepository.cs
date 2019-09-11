@@ -634,9 +634,11 @@ namespace EM.Entities.Repositories
             if (featureId.HasValue)
             {
                 var isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureId.Value.ToInt(), companyId);
-                if (isFeatureEnabledResult == null) throw new NullReferenceException($"{nameof(isFeatureEnabledResult)} is null.");
-                if (isFeatureEnabledResult.Feature == null) throw new NullReferenceException($"{nameof(isFeatureEnabledResult.Feature)} is null.");
-                if (!isFeatureEnabledResult.Enabled)
+                bool isFeatureEnabled = isFeatureEnabledResult != null &&
+                    isFeatureEnabledResult.Feature != null &&
+                    isFeatureEnabledResult.Enabled;
+
+                if (!isFeatureEnabled)
                 {
                     log.WarnFormat("Feature not enabled for company (Feature ID: {0}, Company ID: {1}).",
                         isFeatureEnabledResult.Feature.Id, companyId);
