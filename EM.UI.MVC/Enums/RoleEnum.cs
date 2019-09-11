@@ -62,7 +62,7 @@
         EM_TEST_DRIVE = 30701,
         REPORT_BUILDER = 30721,
         DEVELOPER_OPERATIONS = 30722,
-        ESPP_Plan_Admin_AS = 30741,
+        ESPP_Plan_Admin_AS = 30741, // Inactive
         SA_FOR_USER_MANAGEMENT = 30761,
         ESPP_INTEGRATOR = 30762,
         ESPP_REPORTS_ONLY = 550792,

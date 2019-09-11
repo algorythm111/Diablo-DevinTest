@@ -9,15 +9,15 @@ namespace EM.UI.MVC.Helpers
     {
         public static string AddNgLanding(string controller, int roleId = 0, string roleName = null)
         {
-            if ((roleId == 23 || roleName == "ESPP Plan Admin AS") && controller.ToLower() == "status" )
+            if (roleId == 23 && controller.ToLower() == "status" )
             {
                 return "#/UploadStatus";
             }
-            if ((roleId == 23 || roleName == "ESPP Plan Admin AS") && controller.ToLower() == "utilities")
+            if (roleId == 23 && controller.ToLower() == "utilities")
             {
                 return "#/ImporterTemplates";
             }
-            if ((roleId == 23 || roleName == "ESPP Plan Admin AS") && controller.ToLower() == "securities")
+            if (roleId == 23 && controller.ToLower() == "securities")
             {
                 return "#/Prices";
             }

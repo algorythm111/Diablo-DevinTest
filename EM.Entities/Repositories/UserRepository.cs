@@ -84,7 +84,7 @@ namespace EM.Entities.Repositories
         {
             // get the data about the role that should be passed back
             Role role = new Role(this);
-            var entity = context.BS__EMS_ROLES.FirstOrDefault(x => x.ROLEID == roleId);
+            var entity = context.BS__EMS_ROLES.FirstOrDefault(x => x.ROLEID == roleId && x.ACTIVE == "Y");
             if (entity != null)
             {
                 role.Id = entity.ROLEID.ToInt();
@@ -93,6 +93,7 @@ namespace EM.Entities.Repositories
                 role.ProxyEquityHolderRequired = entity.PROXYEQUITYHOLDERIDREQUIRED == "Y";
                 role.StandardRole = entity.STANDARDROLE == "Y";
                 role.Name = entity.ROLENAME;
+                role.Active = entity.ACTIVE == "Y";
             }
             return role;
         }
@@ -336,7 +337,7 @@ namespace EM.Entities.Repositories
 
             websiteSession.ROLEID = roleId;
 
-            var role = context.BS__EMS_ROLES.FirstOrDefault(x => x.ROLEID == roleId);
+            var role = context.BS__EMS_ROLES.FirstOrDefault(x => x.ROLEID == roleId && x.ACTIVE == "Y");
             if (role != null)
             {
                 websiteSession.PARENTROLEID = role.PARENTROLEID;
@@ -2411,7 +2412,7 @@ namespace EM.Entities.Repositories
         private List<Role> GetRolesByIds(List<decimal> ids)
         {
             var roles = new List<Role>();
-            var entities = context.BS__EMS_ROLES.Where(x => ids.Contains(x.ROLEID)).ToList();
+            var entities = context.BS__EMS_ROLES.Where(x => ids.Contains(x.ROLEID) && x.ACTIVE == "Y").ToList();
             foreach (var entity in entities)
             {
                 var role = new Role(this);
@@ -2421,6 +2422,7 @@ namespace EM.Entities.Repositories
                 role.ProxyEquityHolderRequired = entity.PROXYEQUITYHOLDERIDREQUIRED == "Y";
                 role.StandardRole = entity.STANDARDROLE == "Y";
                 role.Name = entity.ROLENAME;
+                role.Active = entity.ACTIVE == "Y";
                 roles.Add(role);
             }
             return roles;

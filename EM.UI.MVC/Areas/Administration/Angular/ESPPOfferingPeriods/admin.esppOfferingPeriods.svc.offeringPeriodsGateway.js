@@ -311,10 +311,10 @@
             return resource.set(offeringPeriodId).$promise;
         }
 
-        me.ExportAllPurchases = function (purchasePeriodId, responseAsByteArray) {
+        me.ExportAllPurchases = function (purchasePeriodId, includetemptable, responseAsByteArray) {
             var resource = gatewaySvc
                 .createResourceWithParams("/em/api/espp/offeringperiods/exportallpurchases/:purchasePeriodId",
-                { purchasePeriodId: purchasePeriodId }, null, false, responseAsByteArray);
+                { purchasePeriodId: purchasePeriodId, includetemptable: includetemptable }, null, false, responseAsByteArray);
             return resource.set(purchasePeriodId).$promise;
         }
 
