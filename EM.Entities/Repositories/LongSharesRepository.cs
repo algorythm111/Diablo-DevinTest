@@ -417,7 +417,6 @@ namespace EM.Entities.Repositories
                                 // Get all partner issuer
                                 var issuers = context.PARTINT_ISSUERS.Where(i => i.PARTNERID == partnerApiClient._partnerId).ToList();
 
-                                var lotSource = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
                                 var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
                                 var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
 
@@ -428,13 +427,15 @@ namespace EM.Entities.Repositories
                                     var entities = context.EMS_LONG_SHARES_EVENT_LOG
                                         .Where(l => l.EVENTSTATUS == lotEventStatus
                                                  && l.EVENTTYPE == lotEventType
-                                                 && l.EMS_LONG_SHARES_LOT.COMPANYID == issuer.COMPANYID
-                                                 && l.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == lotSource)
+                                                 && l.EMS_LONG_SHARES_LOT.COMPANYID == issuer.COMPANYID)
                                         .OrderBy(l => l.EVENTID)
                                         .ToList();
 
                                     // Process all queued shares deposit transactions for Option Exercises 
                                     ProcessQueuedSharesDepositItems(partnerApiClient, issuer.COMPANYID.ToInt(), entities);
+
+                                    // Process all queued RS Sale Requests
+                                    ProcessQueuedRSSaleItems(partnerApiClient, issuer.COMPANYID.ToInt());
                                 }
                             }
                         }
@@ -533,9 +534,9 @@ namespace EM.Entities.Repositories
             return Enumerable.Empty<LotTransactionDetails>();
         }
 
-        public void CreateSharesDepositRequest(int companyId, List<int> lotIds)
+        public ISaveResult CreateSharesDepositRequest(int companyId, List<int> lotIds)
         {
-            var rsSaleLotIds = new List<int>();
+            var result = new SaveResult();
 
             foreach (int lotId in lotIds)
             {
@@ -554,48 +555,20 @@ namespace EM.Entities.Repositories
                         && lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == "STC")
                         {
                             QueueLongSharesLots(lot, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale));
-                            rsSaleLotIds.Add(lot.LOTID.ToInt());
                         }
                     }
                     // Save Changes
+                    result.RecordsChanged++;
                     context.SaveChanges();
                 }
                 catch (Exception ex)
                 {
                     Log.Error(string.Format("Unable to manually queue lot {0} for processing", lotId), ex);
-                }
+                    result.AddError(string.Format("Unable to manually queue lot {0} for processing", lotId));
+                };
             }
 
-            // Get Partner Info
-            var partner = GetPartner(companyId);
-            if (partner != null)
-            {
-                // Get the ParnerDictionary records for Long Shares
-                var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.PARTNERID.ToInt());
-                if (partnerDictionary != null)
-                {
-                    // Create an instance of the PatnerAPIClient
-                    var partnerApiClient = new PartnerAPIClient(partnerDictionary, partner.PARTNERID.ToInt(), partner.COMPANYID.ToInt());
-
-                    var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
-                    var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
-
-                    // Get all Queued Shares Deposit Request Event found in the list of lotIds
-                    var entities = context.EMS_LONG_SHARES_EVENT_LOG
-                        .Where(l => l.EVENTSTATUS == lotEventStatus
-                                 && l.EVENTTYPE == lotEventType
-                                 && l.EMS_LONG_SHARES_LOT.COMPANYID == companyId
-                                 && lotIds.Contains(l.LOTID.ToInt()))
-                        .OrderBy(l => l.EVENTID)
-                        .ToList();
-
-                    // Process all queued Shares Deposit Requests
-                    ProcessQueuedSharesDepositItems(partnerApiClient, companyId, entities);
-
-                    // Process all queued RS Sale Requests
-                    ProcessQueuedRSSaleItems(partnerApiClient, companyId, rsSaleLotIds);
-                }
-            }
+            return result;
         }
 
         public bool UpdateLots(int companyId, List<int> lotIds)
@@ -903,6 +876,32 @@ namespace EM.Entities.Repositories
                 totalTransactionFee);
 
             return totalFees;
+        }
+
+        public ISaveResult DeleteLot(int companyId, int lotId)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var lot = context.EMS_LONG_SHARES_LOTS
+                    .FirstOrDefault(l => l.LOTID == lotId
+                                      && l.COMPANYID == companyId);
+                if (lot != null)
+                {
+                    context.EMS_LONG_SHARES_LOTS.Remove(lot);
+                    result.RecordsChanged = context.SaveChanges(); 
+                }
+                else
+                {
+                    result.AddError("Could not locate lot to delete");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(string.Format("Unable to delete lot {0}", lotId), ex);
+                result.AddError("Unable to delete lot");
+            }
+            return result;
         }
         #endregion
 
@@ -1686,18 +1685,20 @@ namespace EM.Entities.Repositories
             return lkp;
         }
 
-        private void ProcessQueuedRSSaleItems(PartnerAPIClient partnerApiClient, int companyId, List<int> rsSaleLotIds)
+        private void ProcessQueuedRSSaleItems(PartnerAPIClient partnerApiClient, int companyId)
         {
             var rsReleaseRequests = new List<RSReleaseRequest>();
             var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
             var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale);
+            var pendingLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Pending);
 
-            // Get all Queued Shares Deposit Request Event
+            // Get all Queued RS Sale Request Event with 'Pending' lot status 
+            // Pending lot status means that the Shares Deposit has been requested.
             var entities = context.EMS_LONG_SHARES_EVENT_LOG
                 .Where(l => l.EVENTSTATUS == lotEventStatus
                          && l.EVENTTYPE == lotEventType
                          && l.EMS_LONG_SHARES_LOT.COMPANYID == companyId
-                         && rsSaleLotIds.Contains(l.LOTID.ToInt()))
+                         && l.EMS_LONG_SHARES_LOT.STATUS == pendingLotStatus)
                 .ToList();
 
             foreach (var entity in entities)
