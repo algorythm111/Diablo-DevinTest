@@ -109,6 +109,10 @@ namespace EM.Entities.Workflow
         [StringLength(1)]
         public string HRPCFAILURE { get; set; }
 
+        [Required]
+        [StringLength(1)]
+        public string PARTICIPANTSUCCESS { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
     }

@@ -1193,6 +1193,13 @@ namespace EM.Entities.Repositories
                 Show = true
             };
 
+            result.SendNotificationWhenNewParticipantIsCreated = new Preference
+            {
+                Label = NotificationType.PARTICIPANTSUCCESS.GetDescription(),
+                Value = false,
+                Show = true
+            };
+
             if (preferences.Any())
             {
                 var preference = preferences.FirstOrDefault();
@@ -1240,6 +1247,8 @@ namespace EM.Entities.Repositories
                     result.SendNotificationWhenHrpcFilesImportSuccessfullyWithNoErrors.Value = preference.HRPCSUCCESSNOERRORS.Equals("Y");
                     result.SendNotificationWhenHrpcFilesProcessSuccessfullyWithErrors.Value = preference.HRPCSUCCESSWITHERRORS.Equals("Y");
                     result.SendNotificationWhenHrpcFilesAreReceivedAndProcessingFails.Value = preference.HRPCFAILURE.Equals("Y");
+
+                    result.SendNotificationWhenNewParticipantIsCreated.Value = preference.PARTICIPANTSUCCESS.Equals("Y");
 
                 }
             }
@@ -1317,6 +1326,8 @@ namespace EM.Entities.Repositories
                     preference.HRPCSUCCESSNOERRORS = notificationPreference.SendNotificationWhenHrpcFilesImportSuccessfullyWithNoErrors.Result;
                     preference.HRPCSUCCESSWITHERRORS = notificationPreference.SendNotificationWhenHrpcFilesProcessSuccessfullyWithErrors.Result;
                     preference.HRPCFAILURE = notificationPreference.SendNotificationWhenHrpcFilesAreReceivedAndProcessingFails.Result;
+
+                    preference.PARTICIPANTSUCCESS = notificationPreference.SendNotificationWhenNewParticipantIsCreated.Result;
                 }
 
 

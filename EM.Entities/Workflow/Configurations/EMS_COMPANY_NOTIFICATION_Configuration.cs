@@ -163,6 +163,9 @@ namespace EM.Entities.Workflow.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+                Property(e => e.PARTICIPANTSUCCESS)
+                .IsFixedLength()    
+                .IsUnicode(false);
         }
     }
 }
