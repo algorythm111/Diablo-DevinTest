@@ -12,8 +12,9 @@
         vm.allLotIdsWithCreatedStatus = [];
         vm.spinnerStatus = { active: false };
         vm.transactionSvc.isInitialized.initialized = false;
+
         vm.columnDefs = [
-            { field: "lotid",                   displayName: "LSID",                 visible: false },
+            { field: "id",                      displayName: "LSID",                 visible: false },
             { field: "equityholdercode",        displayName: "PARTICIPANT ID",       visible: true },
             { field: "name",                    displayName: "NAME",                 visible: true },
             { field: "numberofshares",          displayName: "SHARES HELD",          visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: "number" },
@@ -45,7 +46,7 @@
 
                     var deletePromises = [];
                     vm.selectedLongShares.forEach(function (ls) {
-                        deletePromises.push(transactionSvc.deleteLots(ls.lotid));
+                        deletePromises.push(transactionSvc.deleteLots(ls.id));
                     });
 
                     $q.all(deletePromises).then(function (results) {
@@ -76,7 +77,7 @@
         vm.pushSelectedToBroker = function () {
             var lotids = [];
             vm.selectedLongShares.forEach(function (row) {
-                lotids.push(row.lotid);
+                lotids.push(row.id);
             });
             vm.createSharesDepositRequest(lotids);
         };
@@ -103,22 +104,32 @@
 
                     $q.all(sharesDepositPromises).then(function (result) {
 
-                        uiAlertsService.clearAlerts();
-                        var recordCount = result.recordChanged;
-                        var alert = recordCount === vm.selectedLongShares.length
+                        var recordCount = (result !== null) ? result[0].recordsChanged : 0;
+                        var alert = recordCount === lotIds.length
                             ? {
                                 type: "success",
-                                message: "Successfully create shares deposit for the selected lot(s)."
+                                message: "Successfully created shares deposit for the selected lot(s)."
                             }
                             : {
                                 type: "warning",
                                 message: "Unable to create shares deposit for all the selected lot(s)."
                             };
+
+                        uiAlertsService.clearAlerts();
                         uiAlertsService.addNewAlert(alert);
-                        vm.spinnerStatus.active = false;
                         vm.callingDataPagerDirFn();
+                        vm.spinnerStatus.active = false;
+
+                    }, function (err) {
+                        uiAlertsService.clearAlerts(alert);
+                        uiAlertsService.createErrorAlert(err);
+                        vm.spinnerStatus.active = false;
                     });
                 });
+        };
+
+        vm.setRefreshAfterDelFn = function (directiveFn) {
+            vm.callingDataPagerDirFn = directiveFn;
         };
 
         vm.actionList = [
@@ -142,7 +153,7 @@
         ];
 
         vm.onclickfunc = function (rowEntity) {
-            $state.go("Transactions.LongShares.Details", { id: rowEntity.lotid });
+            $state.go("Transactions.LongShares.Details", { id: rowEntity.id });
         };
 
         vm.dataTransformer = function (data) {
@@ -157,6 +168,7 @@
         vm.datasourcePromise = dataPromise;
         vm.datasourcePromise.then(function (result) {
             result.data.forEach(function (item) {
+                item.id = item.lotid;
                 if (item.status !== "Created" || item.sourceevent === "OptionExercise") {
                     item.isCheckboxRemoved = true;
                 }
