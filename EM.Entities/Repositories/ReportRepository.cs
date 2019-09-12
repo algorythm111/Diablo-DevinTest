@@ -4165,31 +4165,6 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private string changeHiddenColumn(string iNTERACTIVEDATA, List<ReportColumnInformation> result)
-        {
-            if (iNTERACTIVEDATA != null)
-            {
-                var interecriveData = JsonConvert.DeserializeObject<dynamic>(iNTERACTIVEDATA);
-                var columnreorder = interecriveData.customJqxState.columnreorder;
-                List<IDictionary<string, string>> hiddencolumn = interecriveData.customJqxState.hiddencolumn.ToObject<List<IDictionary<string, string>>>();
-                foreach (var columnInf in result)
-                    if (!columnInf.ShowOnReport)
-                    {
-                        columnInf.ShowOnReport = true;
-                        foreach (var column in columnreorder)
-                            if (column.elName == columnInf.ColumnHeading.ToLower() && column.isHidden == false)
-                            {
-                                column.isHidden = true;
-                                hiddencolumn.Add(new Dictionary<string, string>() { { "id", column.elName.ToObject<string>() }, { "title", columnInf.ColumnHeading }, { "isshowcolumn", "false" }, { "isStyling", "true" } });
-                            }
-                    }
-                var jhiddencolumn = JsonConvert.SerializeObject(hiddencolumn);
-                interecriveData.customJqxState.hiddencolumn = JsonConvert.DeserializeObject<dynamic>(jhiddencolumn);
-                return JsonConvert.SerializeObject(interecriveData);
-            }
-            return iNTERACTIVEDATA;
-        }
-
         /// <summary>
         /// 
         /// </summary>

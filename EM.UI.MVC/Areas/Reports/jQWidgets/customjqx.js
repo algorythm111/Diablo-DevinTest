@@ -1111,7 +1111,7 @@ var subModuleG = (function (jqxGrid, window) {
     }
     var _setcustomhiddencolum = function (ctrls) {
         var _customState = CustomJQX.getCustomSaveStateObj();
-        _pushToAry(CustomJQX.columnheadercell, CustomJQX.columnheadertext, false, _hidecolumnobj, false);
+        _pushToAry(CustomJQX.columnheadercell, CustomJQX.columnheadertext, false, _hidecolumnobj,false);
         _customState.customJqxState.hiddencolumn = _hidecolumnobj;
         // _addremoveGroup(ctrls, CustomJQX.columnheadercell, 1, 1);
         CustomJQX.setCustomSaveStateObj(_customState);
@@ -4605,7 +4605,6 @@ var subModuleG = (function (jqxGrid, window) {
         var customState = CustomJQX.getCustomSaveStateObj();
         var dArr = data.ColumnInformation;
         $.each(dArr, function (i, el) {
-           
             if (el.ColumnAlignmentCode) {
                 var tempObj = {};
                 tempObj.elName = el.SqlColumnName.toLowerCase();
@@ -4661,7 +4660,7 @@ var subModuleG = (function (jqxGrid, window) {
                 if (el.ControlBreakLevel > 0) {
                     tempGroup.isgroup = true;
                     if (el.ShowOnReport === true)
-                        _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj, false);                    
+                        _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj, false);
                 }
                 else {
                     tempGroup.isgroup = false;
@@ -4879,7 +4878,7 @@ var subModuleG = (function (jqxGrid, window) {
 
                 } else {
                     $.each(_selectcolumnobj, function (i, el) {
-                        _pushToAry(_selectcolumnobj[i]["id"], _selectcolumnobj[i]["title"], false, _hidecolumnobj,false);
+                        _pushToAry(_selectcolumnobj[i]["id"], _selectcolumnobj[i]["title"], false, _hidecolumnobj, false);
                         // _selectcolumnobj.splice(i, 1);
                     });
                     _selectcolumnobj = [];
@@ -4928,7 +4927,7 @@ var subModuleG = (function (jqxGrid, window) {
         });
         ctrls.hide_btncancel.off('click').on('click', function (event) {
             $.each(_selectcolumnobj, function (i, el) {
-                _pushToAry(_selectcolumnobj[i]["id"], _selectcolumnobj[i]["title"], false, _hidecolumnobj,false);
+                _pushToAry(_selectcolumnobj[i]["id"], _selectcolumnobj[i]["title"], false, _hidecolumnobj, false);
             });
             _selectcolumnobj = [];
             _hidecolumnobj = _removeDuplicates(_hidecolumnobj, "title");
@@ -11939,7 +11938,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     // Fill the grid data
     var _generateGridData = function (data) {
 
-        _reportcolumns = (data.ColumnInformation).map(o => ({ displaytext: o.ColumnHeading.replace(/<br *\/?>/gi, ' '), text: o.ColumnHeading, datafield: o.SqlColumnName.toLowerCase(), type: getDataType(o.ColumnTypeCode), displaycolumn: "Y", iscomputed: o.IsComputedColumn }));
+        _reportcolumns = data.ColumnInformation.map(o => ({ displaytext: o.ColumnHeading.replace(/<br *\/?>/gi, ' '), text: o.ColumnHeading, datafield: o.SqlColumnName.toLowerCase(), type: getDataType(o.ColumnTypeCode), displaycolumn: "Y", iscomputed: o.IsComputedColumn }));
         _reportallcolumns = data.ColumnInformation.map(o => ({ displaytext: o.ColumnHeading.replace(/<br *\/?>/gi, ' '), text: o.ColumnHeading, datafield: o.SqlColumnName.toLowerCase(), type: getDataType(o.ColumnTypeCode), displaycolumn: "Y", iscomputed: o.IsComputedColumn }));
         _reportdata = data.StringData;
         var tempjsonreportdata = JSON.parse(_reportdata);
@@ -11949,7 +11948,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         _reportsource =
             {
                 datatype: "json",
-                datafields: (data.ColumnInformation).map(o => ({ name: o.SqlColumnName.toLowerCase(), type: getDataType(o.ColumnTypeCode) })),
+                datafields: data.ColumnInformation.map(o => ({ name: o.SqlColumnName.toLowerCase(), type: getDataType(o.ColumnTypeCode) })),
                 id: 'ProductID',
                 localdata: _reportdata,
                 totalrecords: tempreportdata.length
@@ -12082,7 +12081,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 showstatusbar: false,
                 statusbarheight: 70,
                 //columns: data.ColumnInformation.map(o=>({ text: o.ColumnHeading, datafield: o.SqlColumnName.toLowerCase(), cellsrenderer: cellsrenderer, rendered: rendered, cellsformat: getCellformat(o.ColumnTypeCode), cellsalign: getAlignment(o), align: getAlignment(o), minWidth: 100 })),
-                columns: (data.ColumnInformation).map(o => ({ text: _getupdatecolumngeader(o.SqlColumnName.toLowerCase(), o.ColumnHeading), datafield: o.SqlColumnName.toLowerCase(), cellsrenderer: cellsrenderer, rendered: rendered, cellsformat: getCellformat(o.ColumnTypeCode), cellsalign: getAlignment(o), align: getAlignment(o), width: colWidth, menu: false })),
+                columns: data.ColumnInformation.map(o => ({ text: _getupdatecolumngeader(o.SqlColumnName.toLowerCase(), o.ColumnHeading), datafield: o.SqlColumnName.toLowerCase(), cellsrenderer: cellsrenderer, rendered: rendered, cellsformat: getCellformat(o.ColumnTypeCode), cellsalign: getAlignment(o), align: getAlignment(o), width: colWidth, menu: false })),
                 ready: function () {
                     $('#jqxWidget').height(gridHeight);
                 }
@@ -12092,7 +12091,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             $("#grid").jqxGrid({ autorowheight: false, autoheight: false });
             $("#grid").jqxGrid({
                 source: dataAdapter,
-                columns: (data.ColumnInformation).map(o => ({ text: _getupdatecolumngeader(o.SqlColumnName.toLowerCase(), o.ColumnHeading), datafield: o.SqlColumnName.toLowerCase(), cellsrenderer: cellsrenderer, rendered: rendered, cellsformat: getCellformat(o.ColumnTypeCode), cellsalign: getAlignment(o), align: getAlignment(o), width: colWidth, menu: false })),
+                columns: data.ColumnInformation.map(o => ({ text: _getupdatecolumngeader(o.SqlColumnName.toLowerCase(), o.ColumnHeading), datafield: o.SqlColumnName.toLowerCase(), cellsrenderer: cellsrenderer, rendered: rendered, cellsformat: getCellformat(o.ColumnTypeCode), cellsalign: getAlignment(o), align: getAlignment(o), width: colWidth, menu: false })),
             });
         }
         $("#grid").jqxGrid('showloadelement');
