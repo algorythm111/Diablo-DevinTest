@@ -133,6 +133,7 @@ namespace EM.Tests.Core.Factory
                     {
                         ShowAllCanceledGrants = true,
                         ShowAllRepricedGrants = true,
+                        ShowLongShares = false
                     },
                     StatementsSettings = new StatementsSettings()
                     {

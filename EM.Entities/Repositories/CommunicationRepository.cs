@@ -9,10 +9,15 @@ using EM.BusinessLogic.Communications.Enums;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Notifications;
+using EM.BusinessLogic.Notifications.Enums;
+using EM.BusinessLogic.Notifications.TypeCodeData;
 using EM.Entities.Awards;
 using EM.Entities.Enums;
+using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
+using EM.Entities.Notifications;
 using EM.Entities.Results;
 using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
@@ -32,15 +37,17 @@ namespace EM.Entities.Repositories
             log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         private readonly IDocumentRepository _documentRepository;
+        private readonly IBrokerRepository _brokerRepository;
 
         /// <summary>
         /// default constructor
         /// </summary>
         /// <param name="databaseContext"></param>
         /// <param name="documentRepository"></param>
-        public CommunicationRepository(IOracleContext databaseContext, IDocumentRepository documentRepository) : base(databaseContext)
+        public CommunicationRepository(IOracleContext databaseContext, IDocumentRepository documentRepository, IBrokerRepository brokerRepository) : base(databaseContext)
         {
             _documentRepository = documentRepository;
+            _brokerRepository = brokerRepository;
         }
 
         #region online grant communication center
@@ -431,7 +438,7 @@ namespace EM.Entities.Repositories
                     {
                         MergeDoc += (char)x;
                     }
-                    
+
                     foreach (DataRow row in dt.Rows)
                     {
                         var searchTag = documentMergeInfo.BeginMarker + documentMergeFields[row.ItemArray[0].ToString().ToLower()] + documentMergeInfo.EndMarker;
@@ -506,7 +513,7 @@ namespace EM.Entities.Repositories
                 documentMergeFields.Add(fieldEntity.MergeFieldSQLName.ToLower(), fieldEntity.MergeFieldDisplayName);
             }
             return documentMergeFields;
-            
+
         }
 
 
@@ -1722,5 +1729,149 @@ namespace EM.Entities.Repositories
         }
 
         #endregion notification center
+
+        #region Activation Notification
+
+        public ActivationNoticeOptions GetActivationNoticeOptions()
+        {
+            var options = new ActivationNoticeOptions
+            {
+                ActivationNoticeTypes = GetActivationNoticeTypes(),
+                ActivationNoticeTypeTemplates = GetActivationNoticeTypeTemplates()
+            };
+            return options;
+        }
+
+        private List<ActivationNoticeType> GetActivationNoticeTypes()
+        {
+            var result =
+                context.NOTIFICATION_TYPES.Where(n => n.SYSTEMTYPE != "Y").Select(
+                        a =>
+                            new ActivationNoticeType
+                            {
+                                typeid   = (int)a.TYPEID,
+                                typecode = a.TYPECODE,
+                                typename = a.NAME
+                            }).OrderBy(a => a.typename).ToList();
+
+
+            return !result.Any() ? new List<ActivationNoticeType>() : result;
+
+        }
+
+        private List<ActivationNoticeTypeTemplate> GetActivationNoticeTypeTemplates()
+        {
+            var result =
+                context.NOTIFICATION_TYPE_TEMPLATES.Where(x => x.TEMPLATEID.HasValue && x.NOTIFICATION_TYPE.SYSTEMTYPE != "Y").Select(
+                        a =>
+                            new ActivationNoticeTypeTemplate
+                            {
+                                typetemplateid = (int)a.TYPETEMPLATEID,
+                                typeid = (int)a.TYPEID,
+                                templateid = (int)a.TEMPLATEID.Value,
+                                templatecode = a.NOTIFICATION_TEMPLATE.TEMPLATECODE
+                            }).OrderBy(a => a.templatecode).ToList();
+
+
+            return !result.Any() ? new List<ActivationNoticeTypeTemplate>() : result;
+
+        }
+
+        public List<ActivationNoticeRecipients> GetActivationNoticeRecipients(int companyId, int roleId, int typeTemplateId)
+        {
+            //get notification type code from typeTemplateId
+            string notificationTypeCode = GetNotificationType(typeTemplateId);
+
+            var translator = new NotificationEnumTranslator();
+            string notificationQueueStateSentString = translator.TranslateNotificationQueueState(NotificationQueueState.Sent).ToUpper();
+
+            decimal notificationQueueStateSentId = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == notificationQueueStateSentString).FirstOrDefault().QUEUESTATEID;
+
+            var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
+            var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
+
+            var recipientsList = new List<ActivationNoticeRecipients>();
+
+            //if there is a broker associated with company, only then eligible for activation emails 
+            if (brokerId.HasValue)
+            {
+                try
+                {
+                    var entities = context.Database.SqlQuery<Onboarding>(
+                        @"begin pkg_notification.sp_get_valid_participants(in_companyid => :COMPANYID, in_roleid => :ROLEID,  in_typecode => :TYPECODE, out_recordset => :RECORDSET); end;",
+                        new object[] {
+                    new OracleParameter("COMPANYID", companyId),
+                    new OracleParameter("ROLEID",    roleId),
+                    new OracleParameter("TYPECODE",  notificationTypeCode),
+                    new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
+
+                    ActivationNoticeRecipients recipientData;
+                    foreach (var entity in entities)
+                    {
+                        //if participant advisor exists for that broker, then account number shouldn't be present
+                        EMS_PARTICIPANT_ADVISOR participantAdvisor = context.EMS_PARTICIPANT_ADVISORS.Where(x => x.BROKERID == brokerId && x.EQUITYHOLDERID == entity.equityholderid).FirstOrDefault();
+
+                        if (participantAdvisor == null ||  participantAdvisor.ACCOUNTNUMBER == null)
+                        {
+                            recipientData = new ActivationNoticeRecipients();
+
+                            var notificationQueueItems = context.NOTIFICATION_QUEUE.Where(q =>
+                                    q.EQUITYHOLDERID == entity.equityholderid && q.TYPETEMPLATEID == typeTemplateId && q.QUEUESTATEID == notificationQueueStateSentId)
+                                .OrderByDescending(q => q.QUEUETIMESTAMP);
+
+                            if (notificationQueueItems.Count() > 0)
+                            {
+                                //Last modified for successful emails will be the delivery time. This code can be updated 
+                                //once we track information with sendgrid about actual delivery 
+                                recipientData.lastEmailSentDate = notificationQueueItems.FirstOrDefault().LASTMODDATETIME;
+                            }
+
+                            recipientData.emailCount = notificationQueueItems.Count();
+                            recipientData.equityholderid = entity.equityholderid;
+                            recipientData.equityholdercode = entity.equityholdercode;
+                            recipientData.sharesoutstanding = entity.sharesoutstanding;
+                            recipientData.name = entity.name;
+                            recipientData.dateofbirth = entity.dateofbirth;
+                            recipientData.jobtitle = entity.jobtitle;
+                            recipientData.emailaddress = entity.emailaddress;
+                            recipientData.addressline1 = entity.addressline1;
+                            recipientData.zipcode = entity.zipcode;
+                            recipientData.country = entity.countrycode;
+                            recipientData.insider = entity.insider;
+                            recipientData.department = entity.department;
+                            recipientData.usercode1 = entity.usercode1;
+                            recipientData.usercode2 = entity.usercode2;
+                            recipientData.usercode3 = entity.usercode3;
+                            recipientData.usercode4 = entity.usercode4;
+                            recipientData.usercode5 = entity.usercode5;
+                            recipientData.usercode6 = entity.usercode6;
+                            recipientData.usercode7 = entity.usercode7;
+                            recipientData.usercode8 = entity.usercode8;
+                            recipientData.usercode9 = entity.usercode9;
+                            recipientData.usercode10 = entity.usercode10;
+                            recipientData.usercode11 = entity.usercode11;
+                            recipientData.usercode12 = entity.usercode12;
+                            recipientsList.Add(recipientData);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Unable to get activation notice recipients", ex);
+                }
+            }           
+            return recipientsList;
+        }
+
+        private string GetNotificationType(int typeTemplateId)
+        {
+            string notificationTypecode = context.NOTIFICATION_TYPE_TEMPLATES
+                .Where(n => n.TYPETEMPLATEID == typeTemplateId).FirstOrDefault()
+                .NOTIFICATION_TYPE.TYPECODE;
+
+            return notificationTypecode;
+        }
+
+        #endregion Activation Notification
     }
 }

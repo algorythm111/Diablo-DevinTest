@@ -4190,5 +4190,27 @@ namespace EM.Entities.Repositories
         }
 
         #endregion Seed Capital
+
+        [Obsolete]
+        public List<LongSharesTransaction> GetLongSharesTransactions(int lotId)
+        {
+            var result =
+                context.EMS_LONG_SHARES_TRANSACTIONS.Where(a => a.LOTID == lotId)
+                       .Select(a =>
+                                   new LongSharesTransaction
+                                   {
+                                      transactionid     = a.TRANSACTIONID,
+                                      transactiondate   = a.TRANSACTIONDATE,
+                                      lotid             = a.LOTID,
+                                      fixorderid        = a.FIXORDERID,
+                                      transactiontype   = a.TRANSACTIONTYPE,
+                                      transactionshares = a.TRANSACTIONSHARES,
+                                      marketprice       = a.MARKETPRICE,
+                                      status            = a.STATUS
+                            }).OrderBy(a => a.transactiondate).ToList();
+
+
+            return !result.Any() ? new List<LongSharesTransaction>() : result;
+        }
     }
 }

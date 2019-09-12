@@ -182,16 +182,22 @@
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.tmpl.docDetails.docLinks.participantSearchOptions.html" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.tmpl.docDetails.html" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.tmpl.docDetails.main.html" />
+    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.activationNotifications.js" />
+    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.automatedNotifications.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.customNotifications.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationMain.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationNew.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.dashboard.js" />
+    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.notificationStatus.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.modal.notificationNew.html" />
+    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.activationNotifications.html" />
+    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.automatedNotifications.html" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.customNotifications.html" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.dashboard.html" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.svc.notificationGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.svc.notificationService.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.notificationMain.html" />
+    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.notificationStatus.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\admin.comms.ctrl.ogcMain.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\admin.comms.ctrl.ogcSendNotification.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\admin.comms.modal.ogcNew.html" />
@@ -441,11 +447,14 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.printTransactionSummary.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.exerciseStatusEnum.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.lookupService.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.modal.printTransactionSummary.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.newSecurityTransaction.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.repurchaseShares.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.rsEventDetails.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.SecurityTransactionsDetail.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.longshares.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.longsharesDetails.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.newSecurityTransactionBase.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.newtransaction.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.details.js" />
@@ -887,10 +896,21 @@
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.modal.messageNew.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.Images.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.messages.html" />
+    <Content Include="Content\assets\tda\core_icon.png" />
+    <Content Include="Content\assets\tda\favicon.ico" />
+    <Content Include="Content\assets\tda\icon-search-on.svg" />
+    <Content Include="Content\assets\tda\logo-black.svg" />
+    <Content Include="Content\assets\tda\logo.svg" />
     <Content Include="Content\assets\certent\help-call-us.png" />
     <Content Include="Content\assets\certent\help-chat.png" />
     <Content Include="Content\assets\certent\help-find-answer.png" />
     <Content Include="Content\assets\certent\help-open-case.png" />
+    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.css">
+      <DependentUpon>loader_v1.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.min.css">
+      <DependentUpon>loader_v1.css</DependentUpon>
+    </Content>
     <Content Include="Scripts\Angular\modules\uicomponents\inputNumberPrecisionValidation.js" />
     <Content Include="Content\primary.css">
       <DependentUpon>primary.scss</DependentUpon>
@@ -2664,6 +2684,9 @@
     <Content Include="Areas\Reports\JQWidgets\styles\images\smoothness\Thumbs.db" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\start\Thumbs.db" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\sunny\Thumbs.db" />
+    <Content Include="Content\Styles\tda.scss" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.js" />
+    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.scss" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
     <Content Include="Scripts\jquery-2.1.4.min.js" />
@@ -2938,6 +2961,7 @@
     <Compile Include="Attributes\MultipleButtonAttribute.cs" />
     <Compile Include="Controllers\HeaderController.cs" />
     <Compile Include="Controllers\HelpController.cs" />
+    <Compile Include="Helpers\BrandingHelper.cs" />
     <Compile Include="Helpers\HelpSystemHandler.cs" />
     <Compile Include="Helpers\LegacyRedirectHelper.cs" />
     <Compile Include="Helpers\NgRouteHelper.cs" />

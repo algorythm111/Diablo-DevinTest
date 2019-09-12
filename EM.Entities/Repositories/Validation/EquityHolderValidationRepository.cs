@@ -10,6 +10,10 @@ namespace EM.Entities.Repositories.Validation
         public EquityHolderValidationRepository(IOracleContext dbContext) : base(dbContext)
         {
         }
+        public bool Exists(int equityHolderID, int companyId)
+        {
+            return context.EMS_EQUITYHOLDERS.Any(x => x.EQUITYHOLDERID == equityHolderID && x.COMPANYID.HasValue && x.COMPANYID == companyId);
+        }
 
         public bool IsUniqueTaxId(string taxId, int companyId, int equityHolderId)
         {

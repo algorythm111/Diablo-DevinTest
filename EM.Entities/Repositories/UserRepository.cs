@@ -1355,7 +1355,8 @@ namespace EM.Entities.Repositories
                     {
                         Id = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.COMPANYID,
                         Name = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.COMPANYNAME,
-                        ClientCompanyId = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.CLIENTCOMPANYID
+                        ClientCompanyId = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.CLIENTCOMPANYID,
+                        TickerSymbol = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.TICKERSYMBOL
                     })
                     .ToList();
             var trackedIds = new List<decimal>();
@@ -1364,7 +1365,13 @@ namespace EM.Entities.Repositories
                 //TODO - use automapper
                 if (!trackedIds.Contains(kvp.Id) && !string.IsNullOrWhiteSpace(kvp.Name))
                 {
-                    companies.Add(new Company() { Id = kvp.Id.ToInt(), CompanyName = kvp.Name, ClientCompanyId = kvp.ClientCompanyId });
+                    companies.Add(new Company()
+                    {
+                        Id = kvp.Id.ToInt(),
+                        CompanyName = kvp.Name,
+                        ClientCompanyId = kvp.ClientCompanyId,
+                        FixSettings = new FixSettings() { FixTickerSymbol = kvp.TickerSymbol }
+                    });
                 }
                 trackedIds.Add(kvp.Id);
             }

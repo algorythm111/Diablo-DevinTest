@@ -84,6 +84,8 @@ namespace EM.BusinessLogic.Companies
 
         public bool EnablePGV { get; set; }
 
+        public bool EnableLongShares { get; set; }
+
         #endregion
 
         public ValidationResult Validate()

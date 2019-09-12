@@ -8430,6 +8430,53 @@ namespace EM.Entities.Repositories
             return result;
         }
         #endregion reset pnq vesting events
+
+        #region get equityholder options, grants 
+        public List<EquityHolderOption> GetEquityHolderOptions(int equityHolderId)
+        {
+            var badExerCodes = new[] { "M", "P", "C" };
+
+            var asOfDate = DateTime.Now;
+            var entities = context.BS__EMS_OPTION_GRANTS.Where(g => g.EQUITYHOLDERID == equityHolderId).Select(x => new EquityHolderOption()
+            {
+                GrantNumber = x.GRANTNUMBER,
+                GrantDate = x.GRANTDATE,
+                Type = x.OPTIONTYPECODE,
+                GrantDateFMV = x.MARKETPRICEATAWARD, 
+                Price = x.GRANTPRICE,
+                SharesGranted = x.SHARESGRANTED,
+                SharesVested =  OracleFunctions.F_EMS_GET_SHARES_VESTED(x.GRANTID, "O", asOfDate, "Y", "N", "Y"),
+                SharesUnvested = (x.SHARESGRANTED - OracleFunctions.F_EMS_GET_SHARES_VESTED(x.GRANTID, "O", asOfDate, "Y", "N", "Y")), 
+                SharesExercised = 
+                        x.BS__EMS_STOCK_OPTION_EXERCISE.Where(y => !badExerCodes.Contains(y.STATUS) && y.TRANSCODE == "EXER" && y.EXERCISEDATE <= asOfDate).Sum(y => y.SHARESEXERCISED),
+                SharesExercisable = OracleFunctions.F_WRAP_MAX_SHARES_FOR_EXERCISE(x.GRANTID, asOfDate),
+                SharesCancelled = OracleFunctions.F_WRAP_OPTION_SHARES_CANCELLED(x.GRANTID, asOfDate, "ALL"),
+                SharesOutStanding = OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) 
+            });
+
+            return entities.ToList();
+        }
+
+        public List<EquityHolderRSGrant> GetEquityHolderRSGrants(int equityHolderId)
+        {
+            var badExerCodes = new[] { "M", "P", "C" };
+            var asOfDate = DateTime.Now;
+
+            var entities = context.EMS_RS_AWARDS.Where(g => g.EQUITYHOLDERID == equityHolderId).Select(x => new EquityHolderRSGrant()
+            {
+                AwardNumber = x.AWARDNUMBER,
+                AwardDate = x.AWARDDATE,
+                Type = x.RESTRICTEDSTOCKTYPECODE,
+                AwardDateFMV = x.MARKETPRICEATAWARD,
+                SharesAwarded = x.SHARESORUNITSISSUED,
+                SharesVested = OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
+                SharesCancelled = (decimal?)OracleFunctions.F_WRAP_RS_SHARES_CANCELLED(x.RSAWARDID, x.VESTINGSTOPDATE ?? asOfDate, "ALL"), 
+                SharesUnvested = x.SHARESORUNITSISSUED - (OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate)) - (decimal?)OracleFunctions.F_WRAP_RS_SHARES_CANCELLED(x.RSAWARDID, x.VESTINGSTOPDATE ?? asOfDate, "ALL"),
+            });
+
+            return entities.ToList();
+        }
+        #endregion
     }
 }
 

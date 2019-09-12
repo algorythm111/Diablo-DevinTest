@@ -593,5 +593,30 @@
             var seedCapOptionsPromise = vm.transactionsGateway.getSeedCapOptions();
             return seedCapOptionsPromise;
         }
+
+        vm.getLongSharesList = function () {
+            var longSharesListPromise = vm.transactionsGateway.getLongSharesListPromise();
+            return longSharesListPromise;
+        };
+
+        vm.getLongSharesLotDetails = function (id) {
+            var longsharesResource = vm.transactionsGateway.getLongSharesLotDetails(id);
+            return longsharesResource;
+        };
+
+        vm.getLongSharesTransactions = function (id) {
+            var longsharesResource = vm.transactionsGateway.getLongSharesTransactions(id);
+            return longsharesResource;
+        };
+
+        vm.deleteLots = function (lotId) {
+            var deletePromise = transactionsGatewaySvc.deleteLots(lotId);
+            return deletePromise;
+        };
+
+        vm.createSharesDepositRequest = function (lotIds) {
+            var sharesDepositPromise = transactionsGatewaySvc.createSharesDepositRequest(lotIds);
+            return sharesDepositPromise;
+        };
     }
 })();

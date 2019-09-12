@@ -4,6 +4,8 @@ using EM.Entities.Awards;
 using EM.Entities.Awards.Configurations;
 using EM.Entities.Brokers;
 using EM.Entities.Brokers.Configurations;
+using EM.Entities.Communications;
+using EM.Entities.Communications.Configurations;
 using EM.Entities.Companies;
 using EM.Entities.Companies.Configurations;
 using EM.Entities.Connectors;
@@ -14,48 +16,56 @@ using EM.Entities.ESPP;
 using EM.Entities.ESPP.Configurations;
 using EM.Entities.Exercises;
 using EM.Entities.Exercises.Configurations;
+using EM.Entities.Features;
+using EM.Entities.Features.Configurations;
 using EM.Entities.Functions;
+using EM.Entities.Home;
+using EM.Entities.Home.Configurations;
 using EM.Entities.Identity;
 using EM.Entities.Importer;
 using EM.Entities.Importer.Configurations;
 using EM.Entities.Integrations;
 using EM.Entities.Integrations.Configurations;
+using EM.Entities.LongShares;
+using EM.Entities.LongShares.Configurations;
 using EM.Entities.Lookups;
 using EM.Entities.Lookups.Configurations;
 using EM.Entities.Management;
 using EM.Entities.Management.Configurations;
 using EM.Entities.Menus;
 using EM.Entities.Menus.Configurations;
+using EM.Entities.Metrics;
+using EM.Entities.Metrics.Configurations;
+using EM.Entities.Notifications;
+using EM.Entities.Notifications.Configurations;
+using EM.Entities.PartnerIntegration;
+using EM.Entities.PartnerIntegration.Configurations;
 using EM.Entities.Plans;
 using EM.Entities.Plans.Configurations;
 using EM.Entities.Reports;
 using EM.Entities.Reports.Configurations;
+using EM.Entities.SchemaProperties;
+using EM.Entities.SchemaProperties.Configurations;
 using EM.Entities.Section16;
 using EM.Entities.Section16.Configurations;
 using EM.Entities.Securities;
 using EM.Entities.Securities.Configurations;
 using EM.Entities.Taxes;
 using EM.Entities.Taxes.Configurations;
+using EM.Entities.TokenStore;
+using EM.Entities.TokenStore.Configurations;
 using EM.Entities.Users;
 using EM.Entities.Users.Configurations;
 using EM.Entities.Views;
 using EM.Entities.Views.Configurations;
 using EM.Entities.Workflow;
 using EM.Entities.Workflow.Configurations;
-using EM.Entities.Home;
-using EM.Entities.Home.Configurations;
 using Microsoft.AspNet.Identity.EntityFramework;
+using Oracle.ManagedDataAccess.Client;
 using System.Configuration;
 using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
-using EM.Entities.Communications;
-using EM.Entities.Communications.Configurations;
-using EM.Entities.Metrics;
-using EM.Entities.Metrics.Configurations;
-using EM.Entities.SchemaProperties;
-using EM.Entities.SchemaProperties.Configurations;
-using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities
 {
@@ -610,11 +620,46 @@ namespace EM.Entities
         //home
         public DbSet<EMS_HOMEPAGE_MESSAGE> EMS_HOMEPAGE_MESSAGES { get; set; }
 
+        //features
+        public DbSet<EMS_FEATURE> EMS_FEATURES { get; set; }
+        public DbSet<EMS_FEATURE_COMPANY> EMS_FEATURE_COMPANIES { get; set; }
+        public DbSet<EMS_FEATURE_PARTNER> EMS_FEATURE_PARTNERS { get; set; }
+        public DbSet<EMS_FEATURE_PARTNER_ISSUER> EMS_FEATURE_PARTNER_ISSUERS { get; set; }
+
         //metrics 
         public DbSet<METRICS_BDBI_CACHELOADS> METRICS_BDBI_CACHELOADS { get; set; }
         public DbSet<METRICS_BDBI_DAILYDETAIL> METRICS_BDBI_DAILYDETAIL { get; set; }
         public DbSet<METRICS_BDBI_DAILYSUMMARY> METRICS_BDBI_DAILYSUMMARY { get; set; }
         public DbSet<METRICS_BDBI_FILETRANSFERS> METRICS_BDBI_FILETRANSFERS { get; set; }
+
+        //notifications
+        public DbSet<NOTIFICATION_AUTOMATION> NOTIFICATION_AUTOMATIONS { get; set; }
+        public DbSet<NOTIFICATION_GROUP> NOTIFICATION_GROUPS { get; set; }
+        public DbSet<NOTIFICATION_QUEUE> NOTIFICATION_QUEUE { get; set; }
+        public DbSet<NOTIFICATION_QUEUE_STATE> NOTIFICATION_QUEUE_STATES { get; set; }
+        public DbSet<NOTIFICATION_SCHEDULE> NOTIFICATION_SCHEDULES { get; set; }
+        public DbSet<NOTIFICATION_TEMPLATE> NOTIFICATION_TEMPLATES { get; set; }
+        public DbSet<NOTIFICATION_TOKEN> NOTIFICATION_TOKENS { get; set; }
+        public DbSet<NOTIFICATION_TRACKING_STATE> NOTIFICATION_TRACKING_STATES { get; set; }
+        public DbSet<NOTIFICATION_TYPE> NOTIFICATION_TYPES { get; set; }
+        public DbSet<NOTIFICATION_TYPE_TEMPLATE> NOTIFICATION_TYPE_TEMPLATES { get; set; }
+        public DbSet<NOTIFICATION_EMAILSANDBOX> NOTIFICATION_EMAILSANDBOX { get; set; }
+
+        //partner integrations
+        public DbSet<PARTINT_DICTIONARY_KEY> PARTINT_DICTIONARY_KEYS { get; set; }
+        public DbSet<PARTINT_DICTIONARY_VALUE> PARTINT_DICTIONARY_VALUES { get; set; }
+        public DbSet<PARTINT_ISSUER> PARTINT_ISSUERS { get; set; }
+        public DbSet<PARTINT_NOTIFICATION> PARTINT_NOTIFICATIONS { get; set; }
+        public DbSet<PARTINT_NOTIFICATION_SCHEDULE> PARTINT_NOTIFICATION_SCHEDULES { get; set; }
+        public DbSet<PARTINT_PARTNER> PARTINT_PARTNERS { get; set; }
+
+        //long shares
+        public DbSet<EMS_LONG_SHARES_LOT> EMS_LONG_SHARES_LOTS { get; set; }
+        public DbSet<EMS_LONG_SHARES_TRANSACTION> EMS_LONG_SHARES_TRANSACTIONS { get; set; }
+        public DbSet<EMS_LONG_SHARES_EVENT_ERROR> EMS_LONG_SHARES_EVENT_ERRORS { get; set; }
+        public DbSet<EMS_LONG_SHARES_EVENT_LOG> EMS_LONG_SHARES_EVENT_LOG { get; set; }
+        public DbSet<EMS_LONG_SHARES_SALE> EMS_LONG_SHARES_SALE { get; set; }
+        public DbSet<EMS_LONG_SHARES_SALE_LOT> EMS_LONG_SHARES_SALE_LOT { get; set; }
 
         //schema properties
         public DbSet<EMS_SCHEMA_PROPERTY_MAST_NAME> EMS_SCHEMA_PROPERTY_MAST_NAME { get; set; }
@@ -626,6 +671,10 @@ namespace EM.Entities
         public DbSet<EmsVariableInterestRate>        VariableInterestRates     { get; set; }
         public DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
         public DbSet<EMS_SEEDCAPITAL_PAYMENT>        SeedCapitalPayments       { get; set; }
+
+        //token store
+        public DbSet<TOKEN_STORE> TOKEN_STORE { get; set; }
+        public DbSet<TOKEN_VALIDITY> TOKEN_VALIDITY { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -705,7 +754,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_EMS_GET_CERT_PREFIX_AND_NUM_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EXER_NET_PROCEEDS_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_EMS_GET_SHARES_VESTED_Convention());
-
+            modelBuilder.Conventions.Add(new F_WRAP_GET_TRANSACTION_SHARES_Convention());
 
             // Identity specific entities. Needed since we aren't using the standard ASP identity tables.
             modelBuilder.Configurations.Add(new IdentityUserLoginConfiguration());
@@ -1152,11 +1201,43 @@ namespace EM.Entities
             //home
             modelBuilder.Configurations.Add(new EMS_HOMEPAGE_MESSAGE_Configuration());
 
+            //features
+            modelBuilder.Configurations.Add(new EMS_FEATURE_COMPANY_Configuration());
+            modelBuilder.Configurations.Add(new EMS_FEATURE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_FEATURE_PARTNER_Configuration());
+            modelBuilder.Configurations.Add(new EMS_FEATURE_PARTNER_ISSUER_Configuration());
+
             //metrics
             modelBuilder.Configurations.Add(new METRICS_BDBI_DAILYDETAILS_Configuration());
             modelBuilder.Configurations.Add(new METRICS_BDBI_DAILYSUMMARY_Configuration());
             modelBuilder.Configurations.Add(new METRICS_BDBI_CACHELOADS_Configuration());
             modelBuilder.Configurations.Add(new METRICS_BDBI_FILETRANSFERS_Configuration());
+
+            //notifications
+            modelBuilder.Configurations.Add(new NOTIFICATION_AUTOMATION_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_GROUP_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_QUEUE_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_QUEUE_STATE_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_SCHEDULE_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_TEMPLATE_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_TRACKING_STATE_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_TEMPLATE_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_TOKEN_Configuration());
+
+            //partner integrations
+            modelBuilder.Configurations.Add(new PARTINT_DICTIONARY_KEY_Configuration());
+            modelBuilder.Configurations.Add(new PARTINT_DICTIONARY_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new PARTINT_ISSUER_Configuration());
+            modelBuilder.Configurations.Add(new PARTINT_NOTIFICATION_Configuration());
+            modelBuilder.Configurations.Add(new PARTINT_NOTIFICATION_SCHEDULE_Configuration());
+            modelBuilder.Configurations.Add(new PARTINT_PARTNER_Configuration());
+
+            //long shares
+            modelBuilder.Configurations.Add(new EMS_LONG_SHARES_LOT_Configuration());
+            modelBuilder.Configurations.Add(new EMS_LONG_SHARES_TRANSACTION_Configuration());
+            modelBuilder.Configurations.Add(new EMS_LONG_SHARES_SALE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_LONG_SHARES_SALE_LOT_Configuration());
 
             //schema properties
             modelBuilder.Configurations.Add(new EMS_SCHEMA_PROPERTY_MAST_NAME_Configuration());
@@ -1168,6 +1249,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EmsVariableInterestRateConfiguration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_SECURITY_ISSUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_PAYMENT_Configuration());
+
+            //token store
+            modelBuilder.Configurations.Add(new TOKEN_STORE_Configuration());
+            modelBuilder.Configurations.Add(new TOKEN_VALIDITY_Configuration());
         }
     }
 }

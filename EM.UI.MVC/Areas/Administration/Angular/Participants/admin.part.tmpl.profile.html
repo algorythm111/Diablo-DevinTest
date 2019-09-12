@@ -383,29 +383,58 @@
             </div>
             <div class="card card-default" ng-if="ctrl.participantService.equityHolder.equityHolderBrokerData && ctrl.participantService.equityHolder.equityHolderBrokerData.userCodes.length > 0">
                 <div class="card-heading">
-                    Participant Level User Defined Fields
+                  Participant Level User Defined Fields
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div ng-repeat="userCode in ctrl.participantService.equityHolder.equityHolderBrokerData.userCodes track by $index">
                             <div class="clearfix" ng-if="$index % 3 == 0"></div>
-                            <div class="col-sm-4">
-                                <div class="form form-group" ng-if="userCode.controlType === 'text'">
-                                    <label class="control-label" for="userCode.objectKey-{{$index}}">{{userCode.objectValue}}</label>
-                                    <input class="form-control input-sm" type="text" id="userCode.objectKey-{{$index}}" maxlength="250" ng-model="userCode.valueFromCode" ng-required="userCode.isRequired" element-modifier="inputValModifier">
-                                </div>
-                                <div class="form form-group" ng-if="userCode.controlType === 'checkbox'">
-                                    <label>&nbsp;</label>
-                                    <div class="checkbox checkbox-primary">
-                                        <input type="checkbox" id="userCode.objectKey-{{$index}}" ng-model="userCode.checkboxValueFromCode">
-                                        <label class="control-label" for="userCode.objectKey-{{$index}}">{{userCode.objectValue}}</label>
-                                    </div>
+                              <div class="col-sm-4">
+                                  <div class="form form-group" ng-if="userCode.controlType === 'text'">
+                                      <label class="control-label" for="userCode.objectKey-{{$index}}">{{userCode.objectValue}}</label>
+                                      <input class="form-control input-sm" type="text" id="userCode.objectKey-{{$index}}" maxlength="250" ng-model="userCode.valueFromCode" ng-required="userCode.isRequired" element-modifier="inputValModifier">
+                                  </div>
+                                  <div class="form form-group" ng-if="userCode.controlType === 'checkbox'">
+                                      <label>&nbsp;</label>
+                                      <div class="checkbox checkbox-primary">
+                                          <input type="checkbox" id="userCode.objectKey-{{$index}}" ng-model="userCode.checkboxValueFromCode">
+                                          <label class="control-label" for="userCode.objectKey-{{$index}}">{{userCode.objectValue}}</label>
+                                      </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <div class="card card-default" ng-if="ctrl.isLongSharesEnabled()">
+              <div class="card-heading">Long Shares</div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-sm-12">
+                    <div class="form form-group">
+                      <div class="checkbox checkbox-primary">
+                        <input id="prohibitEsppLongShares" ng-model="ctrl.participantService.equityHolder.prohibitEsppLongShares" type="checkbox" />
+                        <label class="control-label" for="prohibitEsppLongShares">Prohibit ESPP Long Share Creation</label>
+                      </div>
+                    </div>
+                    <div class="form form-group">
+                      <div class="checkbox checkbox-primary">
+                        <input id="prohibitRsLongShares" ng-model="ctrl.participantService.equityHolder.prohibitRsLongShares" type="checkbox" />
+                        <label class="control-label" for="prohibitRsLongShares">Prohibit RS Long Share Creation</label>
+                      </div>
+                    </div>
+                    <div class="form form-group">
+                      <div class="checkbox checkbox-primary">
+                        <input id="prohibitOptionLongShares" ng-model="ctrl.participantService.equityHolder.prohibitOptionLongShares" type="checkbox" />
+                        <label class="control-label" for="prohibitOptionLongShares">Prohibit Option Long Share Creation</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
         </div>
     </div>
 </div>

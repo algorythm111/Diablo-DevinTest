@@ -29,6 +29,8 @@ namespace EM.DTO.Companies
         public string HideInteractiveV1 { get; set; }
         public bool EnablePGV { get; set; }
     
+
+        public bool EnableLongShares { get; set; }
     }
 
 }
