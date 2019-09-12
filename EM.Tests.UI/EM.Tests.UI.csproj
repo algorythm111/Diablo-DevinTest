@@ -239,6 +239,7 @@
     <Compile Include="SelfTest\ChromeDevToolsTest.cs" />
     <Compile Include="SelfTest\EsppTestDataSetup.cs" />
     <Compile Include="Settings\Accounting\PeerGroupVolatilityCompanySetting.cs" />
+    <Compile Include="Settings\Accounting\PeerGroupVolatilityTests.cs" />
     <Compile Include="Settings\Plans\GrantSettings.cs" />
     <Compile Include="Settings\Securities\SeedCapital.cs" />
     <Compile Include="Settings\Securities\SecuritySplit.cs" />
