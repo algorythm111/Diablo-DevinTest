@@ -5425,6 +5425,7 @@ var subModuleJ = (function (jqxGrid, window) {
     var sourcefontfamily = [
         "Auto",
         "Arial",
+        "Calibri",
         "Comic Sans MS",
         "Courier New",
         "Georgia",
@@ -6927,17 +6928,27 @@ var subModuleJ = (function (jqxGrid, window) {
         { name: 'OR', value: 'OR' },
         { name: '&', value: '&' }
     ];
-
-    var _currentFontSetting = {
-        "fontfamily": '',
-        "fontsize": '',
-        "color": '',
-        "backgroundcolor": '',
-        "fontweight": '',
-        "fontstyle": '',
+    var _defaultFontSetting = {
+        "fontfamily": "Calibri",
+        "fontsize": '12',
+        "color": '#000000',
+        "backgroundcolor": '#FFFFFF',
+        "fontweight": 'normal',
+        "fontstyle": 'normal',
         "textdecorationline": '',
         "applyToSrc": ''
     };
+    var _currentFontSetting = _defaultFontSetting;
+    //{
+    //    "fontfamily": '',
+    //    "fontsize": '',
+    //    "color": '',
+    //    "backgroundcolor": '',
+    //    "fontweight": '',
+    //    "fontstyle": '',
+    //    "textdecorationline": '',
+    //    "applyToSrc": ''
+    //};
 
     var _currentFormatDataSetting = {
         "elName": '',
@@ -7106,6 +7117,7 @@ var subModuleJ = (function (jqxGrid, window) {
     var _agcountelements = [];
     var computedDataType = '';
     var popupboldcount, popupItaliccount, popupunderlinecount, _srcId, _aggrStyleIndex, aggrStyle = {}, _agSortFlag = true;
+    
 
     /***** Font Format Context Menu *****/
     var _formatStyle = function (srcId, ctrls, param1) {
@@ -7135,16 +7147,17 @@ var subModuleJ = (function (jqxGrid, window) {
             var h = storedArr.find(function (newobj) { return newobj.elName === CustomJQX.columnheadercell; });
 
             if (h === null || h === undefined) {
-                _currentFontSetting = {
-                    "fontfamily": '',
-                    "fontsize": '',
-                    "color": '',
-                    "backgroundcolor": '',
-                    "fontweight": '',
-                    "fontstyle": '',
-                    "textdecorationline": '',
-                    "applyToSrc": ''
-                };
+                _currentFontSetting = _defaultFontSetting;
+                //{
+                //    "fontfamily": '"Calibri", "Helvetica Neue", Helvetica, Arial, sans-serif',
+                //    "fontsize": '12',
+                //    "color": 'black',
+                //    "backgroundcolor": 'white',
+                //    "fontweight": 'normal',
+                //    "fontstyle": '',
+                //    "textdecorationline": '',
+                //    "applyToSrc": ''
+                //};
             }
             else {
                 _currentFontSetting = {
@@ -7164,16 +7177,17 @@ var subModuleJ = (function (jqxGrid, window) {
             var storedArr = _customState.customJqxState.format;
             var h = storedArr.find(function (newobj) { return newobj.elName === CustomJQX.columnheadercell; });
             if (h === null || h === undefined) {
-                _currentFontSetting = {
-                    "fontfamily": '',
-                    "fontsize": '',
-                    "color": '',
-                    "backgroundcolor": '',
-                    "fontweight": '',
-                    "fontstyle": '',
-                    "textdecorationline": '',
-                    "applyToSrc": ''
-                };
+                _currentFontSetting = _defaultFontSetting;
+                //    {
+                //    "fontfamily": '"Calibri", "Helvetica Neue", Helvetica, Arial, sans-serif',
+                //    "fontsize": '12',
+                //    "color": 'black',
+                //    "backgroundcolor": 'white',
+                //    "fontweight": 'normal',
+                //    "fontstyle": '"Calibri", "Helvetica Neue", Helvetica, Arial, sans-serif',
+                //    "textdecorationline": '',
+                //    "applyToSrc": ''
+                //};
             }
             else {
                 _currentFontSetting = {
@@ -7191,16 +7205,17 @@ var subModuleJ = (function (jqxGrid, window) {
         else if (srcId == 'ff_conditionformatpreview') {
             _srcId = srcId
             if (param1 == '') {
-                _currentFontSetting = {
-                    "fontfamily": '',
-                    "fontsize": '',
-                    "color": '',
-                    "backgroundcolor": '',
-                    "fontweight": '',
-                    "fontstyle": '',
-                    "textdecorationline": '',
-                    "applyToSrc": ''
-                };
+                _currentFontSetting = _defaultFontSetting;
+                //{
+                //    "fontfamily": '',
+                //    "fontsize": '',
+                //    "color": '',
+                //    "backgroundcolor": '',
+                //    "fontweight": '',
+                //    "fontstyle": '',
+                //    "textdecorationline": '',
+                //    "applyToSrc": ''
+                //};
             }
             else {
                 if (param1 !== undefined) {
@@ -7220,16 +7235,17 @@ var subModuleJ = (function (jqxGrid, window) {
         else if (srcId == 'ff_aggregateformat') {
             _srcId = srcId
             if (param1 == '' || param1 == undefined) {
-                _currentFontSetting = {
-                    "fontfamily": '',
-                    "fontsize": '',
-                    "color": '',
-                    "backgroundcolor": '',
-                    "fontweight": '',
-                    "fontstyle": '',
-                    "textdecorationline": '',
-                    "applyToSrc": ''
-                };
+                _currentFontSetting = _defaultFontSetting;
+                //{
+                //    "fontfamily": '',
+                //    "fontsize": '',
+                //    "color": '',
+                //    "backgroundcolor": '',
+                //    "fontweight": '',
+                //    "fontstyle": '',
+                //    "textdecorationline": '',
+                //    "applyToSrc": ''
+                //};
             }
             else {
                 var h = param1;
@@ -7313,14 +7329,16 @@ var subModuleJ = (function (jqxGrid, window) {
         //} else {
         ctrls.ff_btncolumn.jqxRadioButton({ checked: true });
         // }
-        if (_currentFontSetting['fontfamily'] !== '' && _currentFontSetting['fontfamily'] !== 'Calibri') {
+        //if (_currentFontSetting['fontfamily'] !== '' && _currentFontSetting['fontfamily'] !== 'Calibri') {
+        if (_currentFontSetting['fontfamily'] !== '') {
 
             ctrls.ff_drpFont.jqxDropDownList('selectItem', _currentFontSetting['fontfamily']);
         }
         else {
-            ctrls.ff_drpFont.jqxDropDownList({
-                selectedIndex: 0
-            });
+            ctrls.ff_drpFont.jqxDropDownList('selectItem', _defaultFontSetting['fontfamily']);
+            //ctrls.ff_drpFont.jqxDropDownList({
+            //    selectedIndex: 0
+            //});
         }
         if (_currentFontSetting['fontsize'] !== '' && _currentFontSetting['fontsize'] !== 'inherit') {
             ctrls.ff_drpsize.jqxDropDownList('selectItem', _currentFontSetting['fontsize']);
@@ -7505,15 +7523,16 @@ var subModuleJ = (function (jqxGrid, window) {
             ctrls.ff_drpsize.jqxDropDownList({
                 selectedIndex: 0,
             });
-            _currentFontSetting['fontsize'] = "";
-            ctrls.ff_previewbox.css("font-size", "");
+            _currentFontSetting['fontsize'] = _defaultFontSetting['fontsize'];
+            ctrls.ff_previewbox.css("font-size", _defaultFontSetting['fontsize']);
 
         } else if (target == 'fontname') {
-            ctrls.ff_drpFont.jqxDropDownList({
-                selectedIndex: 0,
-            });
-            _currentFontSetting['fontfamily'] = 'Calibri';
-            ctrls.ff_previewbox.css("font-family", 'Calibri');
+            ctrls.ff_drpFont.jqxDropDownList('selectItem', _defaultFontSetting['fontfamily']);
+            //ctrls.ff_drpFont.jqxDropDownList({
+            //    //selectedIndex: 0,
+            //});
+            _currentFontSetting['fontfamily'] = _defaultFontSetting['fontfamily'];
+            ctrls.ff_previewbox.css("font-family", _defaultFontSetting['fontfamily']);
         }
     }
     /* Set font-size and font-name*/
@@ -7523,7 +7542,7 @@ var subModuleJ = (function (jqxGrid, window) {
             _currentFontSetting['fontsize'] = tempSize;
             ctrls.ff_previewbox.css("font-size", tempSize + "px");
         } else if (target == 'fontname') {
-            var tempFont = ctrls.ff_drpFont.jqxDropDownList('getSelectedItem').value == 'Auto' ? 'Calibri' : ctrls.ff_drpFont.jqxDropDownList('getSelectedItem').value;
+            var tempFont = ctrls.ff_drpFont.jqxDropDownList('getSelectedItem').value == 'Auto' ? _defaultFontSetting['fontfamily'] : ctrls.ff_drpFont.jqxDropDownList('getSelectedItem').value;
             _currentFontSetting['fontfamily'] = tempFont;
             ctrls.ff_previewbox.css("font-family", tempFont);
         }
