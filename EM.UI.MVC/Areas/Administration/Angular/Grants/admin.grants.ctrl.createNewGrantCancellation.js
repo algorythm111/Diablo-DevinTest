@@ -576,12 +576,10 @@
                     }
                     if (segment.cashOrStockDeu === 'cash') {
                         var cashIsNumber = parseFloat(segment.cancelCash);
-                        if (!cashIsNumber) {
+                        if (isNaN(cashIsNumber)) {
                             errorMessage = {
                                 title: 'DEU Cancellation Vesting segment',
-                                msg: 'For DEU record date - ' +
-                                    deu.recordDate.toLocaleDateString() +
-                                    '- Cancel/Forfeit must be a number'
+                                msg: 'Input value must be a number.'
                             };
                             errorMessages.push(errorMessage);
                             cancelDeuSegmentValid = false;
