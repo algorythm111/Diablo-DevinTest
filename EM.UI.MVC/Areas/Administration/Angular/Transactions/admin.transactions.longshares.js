@@ -119,7 +119,7 @@
                         uiAlertsService.addNewAlert(alert);
                         vm.callingDataPagerDirFn();
                         vm.spinnerStatus.active = false;
-
+                        $state.reload();
                     }, function (err) {
                         uiAlertsService.clearAlerts(alert);
                         uiAlertsService.createErrorAlert(err);
