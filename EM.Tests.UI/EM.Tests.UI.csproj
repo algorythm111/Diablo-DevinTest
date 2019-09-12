@@ -719,6 +719,18 @@
     <Content Include="InputFiles\SamlResponses\ashetty%40apttus.com.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="InputFiles\SamlResponses\BAMLBrokerCompany-BIMRAN.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\BAMLBrokerCompany-BLARE.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\BAMLBrokerCompany-SSUTTON12.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\BAMLBrokerCompany-WLAURA1.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="InputFiles\SamlResponses\Bethany.Krzywiecki%40us.mcd.com.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
