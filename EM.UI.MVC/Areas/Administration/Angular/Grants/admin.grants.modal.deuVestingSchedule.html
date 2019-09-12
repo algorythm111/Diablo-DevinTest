@@ -54,7 +54,7 @@
             <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
                 <div class="form form-group">
                     <label class="control-label" for="deuCashTotal">DIVIDEND EQUIVALENT CASH AND INTEREST</label>
-                    <input type="text" class="form-control input-sm" name="deuCashTl" id="deuCashTl"
+                    <input type="text" class="form-control input-sm text-right" name="deuCashTl" id="deuCashTl"
                            ng-model="ctrl.totalCashPlusInterest" readonly />
                 </div>
             </div>
@@ -62,7 +62,7 @@
             <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
                 <div class="form form-group">
                     <label class="control-label" for="deuEarned">DIVIDEND EQUIVALENT CASH EARNED</label>
-                    <input type="text" class="form-control input-sm" name="deuEarned" id="deuEarned"
+                    <input type="text" class="form-control input-sm text-right" name="deuEarned" id="deuEarned"
                            ng-model="ctrl.totalCashDeuEarned" readonly />
                 </div>
             </div>
@@ -70,7 +70,7 @@
             <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
                 <div class="form form-group">
                     <label class="control-label" for="deuUnEarned">DIVIDEND EQUIVALENT CASH UNEARNED</label>
-                    <input type="text" class="form-control input-sm" name="deuUnEarned" id="deuUnEarned"
+                    <input type="text" class="form-control input-sm text-right" name="deuUnEarned" id="deuUnEarned"
                            ng-model="ctrl.totalCashDeuUnEarned" readonly />
                 </div>
             </div>
@@ -104,7 +104,7 @@
             <!-- Cancelled Cash -->
             <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
                 <div class="form form-group">
-                    <label class="control-label" for="cancelled">CANCELLED CASH PLUS INTEREST</label>
+                    <label class="control-label" for="cancelled">CANCELLED CASH</label>
                     <input type="text" class="form-control input-sm text-right" name="cancelledCash" id="cancelledCash"
                            ng-model="ctrl.totalCancelledCashPlusInterest" readonly />
                 </div>
