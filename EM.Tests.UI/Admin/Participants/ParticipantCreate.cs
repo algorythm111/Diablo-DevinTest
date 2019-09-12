@@ -6,7 +6,9 @@ using NUnit.Framework;
 using System;
 using System.Linq;
 using EM.BusinessLogic.Equityholders.Enums;
+using EM.Entities.Enums;
 using EM.Tests.Core;
+using EM.Tests.Core.Factory;
 using EM.Tests.UI.Model.Diablo.Administration.Participants;
 using Assert = NUnit.Framework.Assert;
 
@@ -372,6 +374,42 @@ namespace EM.Tests.UI.Admin.Participants
 
             var participantProfile = ParticipantsList.Open(0);
             Assert.That(participantProfile.RelationshipAsEnum, Is.EqualTo(relationship));
+        }
+
+        [Test]
+        public void NewParticipantEmploymentTab_TC45810()
+        {
+            var lookupSection = LookupFactory.CreateLookup(LookupCategory.Section, GetNextName(), GetNextName());
+            lookupSection.Id = TestTemporaryEntities.CreateLookup(lookupSection);
+            var lookupSubsidiary = LookupFactory.CreateLookup(LookupCategory.SubsidiaryCode, GetNextName(), GetNextName());
+            lookupSubsidiary.Id = TestTemporaryEntities.CreateLookup(lookupSubsidiary);
+            var lookupExperienceGroup = LookupFactory.CreateLookup(LookupCategory.ExperienceGroup, GetNextName(), GetNextName());
+            lookupExperienceGroup.Id = TestTemporaryEntities.CreateLookup(lookupExperienceGroup);
+
+            var taxEntity = AccountingFactory.CreateTaxEntity(StaticRandom.GetAlphanumericString(10), GetNextName());
+            taxEntity.Id = TestTemporaryEntities.CreateTaxEntity(taxEntity);
+
+            NewParticipantProfile.Load();
+            NewParticipantProfile.EnterFirstName(participantManager.FirstName);
+            NewParticipantProfile.EnterLastName(participantManager.LastName);
+            NewParticipantProfile.EnterParticipantId(participantManager.EquityHolderCode);
+            NewParticipantProfile.EnterHiredOn(DateTime.Today.AddYears(-10));
+            var employmentTab = NewParticipantTabBar.OpenEmployment();
+            employmentTab.SelectSection(lookupSection.Value);
+            employmentTab.SelectSubsidiary(lookupSubsidiary.Value);
+            employmentTab.SelectTaxEntity(taxEntity.TaxEntityDescription);
+            employmentTab.SelectExperienceGroup(lookupExperienceGroup.Value);
+            NewParticipantActions.Save();
+
+            ParticipantsList.Load();
+            ParticipantsList.FilterById(participantManager.EquityHolderCode);
+            var participantProfile = ParticipantsList.Open(0);
+            var participantEmployment = ParticipantDetailsTabBar.OpenEmployment();
+
+            Assert.That(participantEmployment.Section, Is.EqualTo(lookupSection.Value));
+            Assert.That(participantEmployment.Subsidiary, Is.EqualTo(lookupSubsidiary.Value));
+            Assert.That(participantEmployment.TaxEntityCode, Is.EqualTo(taxEntity.TaxEntityDescription));
+            Assert.That(participantEmployment.ExperienceGroup, Is.EqualTo(lookupExperienceGroup.Value));
         }
     }
 }
