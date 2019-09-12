@@ -239,6 +239,7 @@
     <Compile Include="SelfTest\ChromeDevToolsTest.cs" />
     <Compile Include="SelfTest\EsppTestDataSetup.cs" />
     <Compile Include="Settings\Accounting\PeerGroupVolatilityCompanySetting.cs" />
+    <Compile Include="Settings\Accounting\PeerGroupVolatilityTests.cs" />
     <Compile Include="Settings\Plans\GrantSettings.cs" />
     <Compile Include="Settings\Securities\SeedCapital.cs" />
     <Compile Include="Settings\Securities\SecuritySplit.cs" />
@@ -717,6 +718,18 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="InputFiles\SamlResponses\ashetty%40apttus.com.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\BAMLBrokerCompany-BIMRAN.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\BAMLBrokerCompany-BLARE.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\BAMLBrokerCompany-SSUTTON12.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="InputFiles\SamlResponses\BAMLBrokerCompany-WLAURA1.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="InputFiles\SamlResponses\Bethany.Krzywiecki%40us.mcd.com.xml">
