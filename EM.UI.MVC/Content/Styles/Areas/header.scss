@@ -286,16 +286,115 @@ ul.dropdown-menu-custom{
 }
 
 .help-modal {
-    > h1 {
-        font-size: 28px;
-        padding-top: 40px;
-        padding-bottom: 40px;
+    background-color: $certent-card;
+
+    .help-header-box {
+        background-color: $navbar-default-bg;
+        color: #ffffff;
+        padding: 30px 20px;
+        text-align: center;
+        margin-bottom: 40px;
     }
 
-    > h2 {
-        font-size: 17px;
-        padding-left: 25px;
-        padding-bottom: 20px;
+    h1 {
+        font-size: 3.25em;
+    }
+
+    h2 {
+        font-size: 2em;
+        text-align: center;
+        margin-bottom: 70px;
+    }
+
+    h3 {
+        font-size: 1.25em;
+        line-height: 0.5;
+    }
+
+    h3 span {
+        display: inline-block;
+        position: relative;
+    }
+
+    h3 span:before,
+    h3 span:after {
+        content: "";
+        position: absolute;
+        height: 1px;
+        border-top: 1px solid #ffffff;
+        top: 4px;
+        width: 30px;
+    }
+
+    h3 span:before {
+        right: 100%;
+        margin-right: 5px;
+    }
+
+    h3 span:after {
+        left: 100%;
+        margin-left: 5px;
+    }
+
+    .help-links,
+    .help-contact-us {
+        display: inline-flex;
+        width: 100%;
+        justify-content: space-around;
+    }
+
+    .error-message {
+        display: inline-flex;
+        width: 100%;
+        justify-content: space-around;
+        margin-top: 60px;
+        color: $brand-danger;
+        font-weight: bold;
+    }
+
+    .help-circle-link {
+        height: 125px;
+        width: 125px;
+        background-color: #ffffff;
+        border: 3px solid $certent-primary;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        align-content: center;
+
+        img {
+            margin: 10px 0 0 10px;
+        }
+
+        span {
+            font-size: 1.1em;
+            font-weight: bold;
+            position: relative;
+            top: 40px;
+        }
+
+        .break {
+            flex-basis: 100%;
+            height: 0;
+        }
+
+        &:hover {
+            background-color: lighten( $certent-primary, 30% );
+            cursor: pointer;
+        }
+    }
+
+    &.modal-footer {
+        border-top-width: 0;
+    }
+}
+
+.non-prod {
+    .help-modal {
+        .help-header-box {
+            background-color: $certent-primary;
+        }
     }
 }
 

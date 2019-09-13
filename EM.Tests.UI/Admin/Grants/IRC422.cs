@@ -221,8 +221,8 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.True(grantDetailsPage.AllowEarlyExercise.Selected);
             Assert.True(grantDetailsPage.RequireExerciseApproval.Selected);
 
-            // Grant Package Code must be "None" (unlike in the original grant)
-            Assert.That(grantDetailsPage.GrantPackage, Is.EqualTo("None"));
+            // Grant Package Code must be the same as in the original grant
+            Assert.That(grantDetailsPage.GrantPackage, Is.EqualTo(TestData.GrantLabel.RankAndFileLabel));
 
             // Amortize Expense From must be "Grant Date" (unlike in the original grant)
             Assert.That(grantDetailsPage.AmortizeExpenseFromAsEnum, Is.EqualTo(ExpenseStartType.GrantDate));

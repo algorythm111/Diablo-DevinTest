@@ -1814,10 +1814,10 @@ namespace EM.Services.Controllers
         [Route("offeringperiods/ExportAllPurchases/{purchasePeriodId:int}")]
         [ResponseType(typeof(DTO.Reports.ReportResultDTO))]
         [SkipReadOnlyCheck]
-        public HttpResponseMessage ExportAllPurchases(int purchasePeriodId)
+        public HttpResponseMessage ExportAllPurchases(int purchasePeriodId, int includetemptable)
         {
             var runReport =
-                _esppOfferingPeriodsRepository.ExportAllPurchases(SessionVars.CompanyID, purchasePeriodId) as ReportResult;
+                _esppOfferingPeriodsRepository.ExportAllPurchases(SessionVars.CompanyID, purchasePeriodId, includetemptable) as ReportResult;
             var dtoReport = Mapper.Map<DTO.Reports.ReportResultDTO>(runReport);
 
             var result = new HttpResponseMessage(HttpStatusCode.OK);

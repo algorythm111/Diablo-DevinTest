@@ -23,7 +23,5 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             string targetGroup, int? companyId);
 
         Tuple<int, List<WorkflowEmail>> GetWorkflowEmailHistory(int companyId, int pageSize, int pageNum, Dictionary<string, List<string>> filters = null, string sortColumn = "LASTMODDATETIME", bool sortDescending = false);
-
-        int GetEsppAdminServicesRoleIdByName();
     }
 }

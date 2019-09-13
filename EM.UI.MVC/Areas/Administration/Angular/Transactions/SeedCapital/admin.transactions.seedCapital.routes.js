@@ -134,6 +134,9 @@
             controller: "transactionPaymentsController",
             controllerAs: "payments",
             name: routeNames.payments,
+            onEnter: function() {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.SEEDCAPITAL.PAYMENTS");
+            },
             templateUrl: "/em/areas/administration/angular/transactions/seedcapital/transaction.payments.tmpl.html",
             url: "/Payments"
         });

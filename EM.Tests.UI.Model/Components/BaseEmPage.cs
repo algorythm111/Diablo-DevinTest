@@ -99,9 +99,9 @@ namespace EM.Tests.UI.Model.Components
             return value == "" ? (DateTime?)null : DiabloHelper.ParseDate(value);
         }
 
-        protected T EnterDate(IWebElement element, DateTime value)
+        protected T EnterDate(IWebElement element, DateTime? value)
         {
-            return EnterValue(element, DiabloHelper.Date(value));
+            return EnterValue(element, value == null ? "" : DiabloHelper.Date(value.Value));
         }
 
         protected bool GetCheckBoxSelected(IWebElement element)

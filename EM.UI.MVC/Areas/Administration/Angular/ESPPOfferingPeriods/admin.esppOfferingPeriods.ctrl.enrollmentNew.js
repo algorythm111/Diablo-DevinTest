@@ -22,7 +22,7 @@
         }
 
         if ($localStorage.userProfileLocal.hideEqhCode === 'Y' &&
-            ($localStorage.userProfileLocal.roleId === 23 || $localStorage.userProfileLocal.roleId === 30741)) {
+            ($localStorage.userProfileLocal.roleId === 23)) {
             vm.showIcon = true;
             vm.eqhCodeVisible = false;
         } else {

@@ -18,7 +18,7 @@
         if (vm.securitySvc.securityDetail.securityId > 0) {
             vm.reloadData();
         }
-        if ($localStorage.userProfileLocal.roleId === 23 || $localStorage.userProfileLocal.roleId === 30741)
+        if ($localStorage.userProfileLocal.roleId === 23)
         {
             vm.safeForReadOnly = false;
         }
@@ -104,7 +104,7 @@
         };
         vm.gridOptions.selectionRowHeaderWidth = 80;
         vm.gridOptions.rowHeight = 40;
-        if ($localStorage.userProfileLocal.roleId === 23 || $localStorage.userProfileLocal.roleId === 30741) {
+        if ($localStorage.userProfileLocal.roleId === 23) {
             vm.gridOptions.enableRowHeaderSelection = false;
         }
         else {

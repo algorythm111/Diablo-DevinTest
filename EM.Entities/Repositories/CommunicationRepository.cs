@@ -737,8 +737,7 @@ namespace EM.Entities.Repositories
         {
             var predicate = PredicateBuilder.True<EMS_WORKFLOW_NOTIFICATION_LIST>();
             predicate = predicate.And(a => a.COMPANYID == companyId);
-            predicate = predicate.And(a => (decimal)RoleEnum.ESPP_Plan_Admin != a.EMS_WORKFLOW_ITEM_CODE.ROLEID 
-                                           && (decimal)RoleEnum.ESPP_Plan_Admin_AS != a.EMS_WORKFLOW_ITEM_CODE.ROLEID);
+            predicate = predicate.And(a => (decimal)RoleEnum.ESPP_Plan_Admin != a.EMS_WORKFLOW_ITEM_CODE.ROLEID);
             var result = QueryNotifications(predicate, pageSize, page, true);
 
             return result;
@@ -755,9 +754,7 @@ namespace EM.Entities.Repositories
         {
             var predicate = PredicateBuilder.True<EMS_WORKFLOW_NOTIFICATION_LIST>();
             predicate = predicate.And(a => a.COMPANYID == companyId);
-            predicate = predicate.And(a =>
-                (decimal)RoleEnum.ESPP_Plan_Admin == a.EMS_WORKFLOW_ITEM_CODE.ROLEID ||
-                 (decimal)RoleEnum.ESPP_Plan_Admin_AS == a.EMS_WORKFLOW_ITEM_CODE.ROLEID);
+            predicate = predicate.And(a => (decimal)RoleEnum.ESPP_Plan_Admin == a.EMS_WORKFLOW_ITEM_CODE.ROLEID);
 
             var result = QueryNotifications(predicate, pageSize, page, true);
 
@@ -773,8 +770,7 @@ namespace EM.Entities.Repositories
         {
             var predicate = PredicateBuilder.True<EMS_WORKFLOW_NOTIFICATION_LIST>();
             predicate = predicate.And(a => a.COMPANYID == companyId);
-            predicate = predicate.And(a => (decimal)RoleEnum.ESPP_Plan_Admin != a.EMS_WORKFLOW_ITEM_CODE.ROLEID
-                                           && (decimal)RoleEnum.ESPP_Plan_Admin_AS != a.EMS_WORKFLOW_ITEM_CODE.ROLEID);
+            predicate = predicate.And(a => (decimal)RoleEnum.ESPP_Plan_Admin != a.EMS_WORKFLOW_ITEM_CODE.ROLEID);
 
             var count = context.EMS_WORKFLOW_NOTIFICATION_LISTS.AsExpandable().Where(predicate).Count();
             return count;
@@ -789,9 +785,7 @@ namespace EM.Entities.Repositories
         {
             var predicate = PredicateBuilder.True<EMS_WORKFLOW_NOTIFICATION_LIST>();
             predicate = predicate.And(a => a.COMPANYID == companyId);
-            predicate = predicate.And(a =>
-                (decimal)RoleEnum.ESPP_Plan_Admin == a.EMS_WORKFLOW_ITEM_CODE.ROLEID ||
-                (decimal)RoleEnum.ESPP_Plan_Admin_AS == a.EMS_WORKFLOW_ITEM_CODE.ROLEID);
+            predicate = predicate.And(a => (decimal)RoleEnum.ESPP_Plan_Admin == a.EMS_WORKFLOW_ITEM_CODE.ROLEID);
 
             var count = context.EMS_WORKFLOW_NOTIFICATION_LISTS.AsExpandable().Where(predicate).Count();
             return count;
@@ -1199,6 +1193,13 @@ namespace EM.Entities.Repositories
                 Show = true
             };
 
+            result.SendNotificationWhenNewParticipantIsCreated = new Preference
+            {
+                Label = NotificationType.PARTICIPANTSUCCESS.GetDescription(),
+                Value = false,
+                Show = true
+            };
+
             if (preferences.Any())
             {
                 var preference = preferences.FirstOrDefault();
@@ -1246,6 +1247,8 @@ namespace EM.Entities.Repositories
                     result.SendNotificationWhenHrpcFilesImportSuccessfullyWithNoErrors.Value = preference.HRPCSUCCESSNOERRORS.Equals("Y");
                     result.SendNotificationWhenHrpcFilesProcessSuccessfullyWithErrors.Value = preference.HRPCSUCCESSWITHERRORS.Equals("Y");
                     result.SendNotificationWhenHrpcFilesAreReceivedAndProcessingFails.Value = preference.HRPCFAILURE.Equals("Y");
+
+                    result.SendNotificationWhenNewParticipantIsCreated.Value = preference.PARTICIPANTSUCCESS.Equals("Y");
 
                 }
             }
@@ -1323,6 +1326,8 @@ namespace EM.Entities.Repositories
                     preference.HRPCSUCCESSNOERRORS = notificationPreference.SendNotificationWhenHrpcFilesImportSuccessfullyWithNoErrors.Result;
                     preference.HRPCSUCCESSWITHERRORS = notificationPreference.SendNotificationWhenHrpcFilesProcessSuccessfullyWithErrors.Result;
                     preference.HRPCFAILURE = notificationPreference.SendNotificationWhenHrpcFilesAreReceivedAndProcessingFails.Result;
+
+                    preference.PARTICIPANTSUCCESS = notificationPreference.SendNotificationWhenNewParticipantIsCreated.Result;
                 }
 
 
@@ -1543,8 +1548,7 @@ namespace EM.Entities.Repositories
                         a =>
                             (a.COMPANYID == 0 || a.COMPANYID == companyId) && a.EMS_WORKFLOW_ITEM_CODE != null &&
                             a.WORKFLOWTYPEID == 1 && !new[] { 1007M, 1008M }.Contains(a.WORKFLOWITEMID) &&
-                            (decimal)RoleEnum.ESPP_Plan_Admin != a.EMS_WORKFLOW_ITEM_CODE.ROLEID && 
-                            (decimal)RoleEnum.ESPP_Plan_Admin_AS != a.EMS_WORKFLOW_ITEM_CODE.ROLEID)
+                            (decimal)RoleEnum.ESPP_Plan_Admin != a.EMS_WORKFLOW_ITEM_CODE.ROLEID)
                     .Select(
                         a =>
                             new WorkflowItem
@@ -1571,8 +1575,7 @@ namespace EM.Entities.Repositories
                         a =>
                             (a.COMPANYID == 0 || a.COMPANYID == companyId) && a.EMS_WORKFLOW_ITEM_CODE != null &&
                             a.WORKFLOWTYPEID == 1 && !new[] { 1007M, 1008M }.Contains(a.WORKFLOWITEMID) &&
-                            ((decimal)RoleEnum.ESPP_Plan_Admin == a.EMS_WORKFLOW_ITEM_CODE.ROLEID || 
-                             (decimal)RoleEnum.ESPP_Plan_Admin_AS == a.EMS_WORKFLOW_ITEM_CODE.ROLEID))
+                            ((decimal)RoleEnum.ESPP_Plan_Admin == a.EMS_WORKFLOW_ITEM_CODE.ROLEID))
                     .Select(
                         a =>
                             new WorkflowItem
