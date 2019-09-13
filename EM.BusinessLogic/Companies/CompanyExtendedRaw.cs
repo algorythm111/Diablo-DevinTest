@@ -101,6 +101,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PRT_ESPP { get; set; }
         public string PPT_PRT_SHOWCANCELEDGRANTS { get; set; }
         public string PPT_PRT_SHOWREPRICEDGRANTS { get; set; }
+        public string PPT_PRT_SHOWLONGSHARES { get; set; }
         public string PPT_REPORT_ENABLE_DATE_RANGE { get; set; }
         public string PPT_RPT_ESSPPARTSUMMARY { get; set; }
         public string PPT_RPT_EXERCISESTATEMENT { get; set; }

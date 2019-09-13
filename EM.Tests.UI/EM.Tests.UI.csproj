@@ -72,6 +72,9 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Admin\Communications\NotificationCenterActivationNotifications.cs" />
+    <Compile Include="Admin\Communications\NotificationCenterTdaTests.cs" />
+    <Compile Include="Admin\Communications\NotificationCenterTempCompanyTdaTests.cs" />
     <Compile Include="Admin\Grants\CancellationDialog.cs" />
     <Compile Include="Admin\Grants\CreateGrantFractionalShares.cs" />
     <Compile Include="Admin\Grants\EditAward.cs" />
@@ -156,6 +159,7 @@
     <Compile Include="Admin\Transactions\TaxPayment\Normal.cs" />
     <Compile Include="Admin\Transactions\TaxPayment\TaxPaymentMethods.cs" />
     <Compile Include="Admin\Transactions\TaxPayment\TaxPaymentMethodsNormalRelease.cs" />
+    <Compile Include="Admin\Transactions\TransactionsTdaTempCompanyTests.cs" />
     <Compile Include="Admin\Transactions\WarrantTests.cs" />
     <Compile Include="Api\DividendControllerTest.cs" />
     <Compile Include="Api\AccountControllerTest.cs" />
@@ -166,6 +170,7 @@
     <Compile Include="Api\AccountingControllerTest.cs" />
     <Compile Include="Api\AwardControllerTest.cs" />
     <Compile Include="Api\EquityHolderControllerTest.cs" />
+    <Compile Include="Api\OnboardingTwoFactorAuthenticationTest.cs" />
     <Compile Include="Api\PlanControllerTest.cs" />
     <Compile Include="Api\EsppControllerTest.cs" />
     <Compile Include="Api\ReportControllerTest.cs" />
@@ -348,6 +353,7 @@
     <Compile Include="Settings\Utilities\VestingTemplateTests.cs" />
     <Compile Include="TestBase\AssemblySetup.cs" />
     <Compile Include="TestBase\BaseDiabloTempCompanyTest.cs" />
+    <Compile Include="TestBase\BaseTdaDiabloTest.cs" />
     <Compile Include="TestBase\Browser.cs" />
     <Compile Include="TestBase\BrowserMode.cs" />
     <Compile Include="TestBase\BrowserModeAttribute.cs" />
@@ -561,6 +567,24 @@
     <None Include="RunSettings\engspl4.chrome.headless.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Include="RunSettings\qatdaclintman.ie.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qatdaclintman.firefox.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qatdaclintman.edge.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qatdaclintman.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qatdaclintman.chrome.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qatdaclintman.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="RunSettings\qaintman.ie.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -585,22 +609,31 @@
     <None Include="RunSettings\qaintmanbaml.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="RunSettings\qatdaclintman.chrome.headless.runsettings">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="RunSettings\qatdaclintman.chrome.runsettings">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="RunSettings\qatdaclwebman.chrome.headless.runsettings">
+    <None Include="RunSettings\qatdaclwebman.chrome.gui.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="RunSettings\qatdaclwebman.chrome.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Include="RunSettings\qatdaclwebman.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="RunSettings\qawebman.chrome.gui.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Include="RunSettings\qatdaclwebman.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="RunSettings\qawebman.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qatdaclwebman.edge.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qatdaclwebman.firefox.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\qatdaclwebman.ie.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="RunSettings\qawebman.ie.runsettings">
@@ -630,6 +663,12 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="RunSettings\qawebmanbaml.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\tdacltc.chrome.headless.runsettings">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="RunSettings\tdacltc.Chrome.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="RunSettings\verbose.runsettings" />
@@ -980,9 +1019,9 @@
     <PackageReference Include="System.Threading">
       <Version>4.0.11</Version>
     </PackageReference>
-    <PackageReference Include="EM.BusinessLogic" Version="19.*" />
-    <PackageReference Include="EM.Entities" Version="19.*" />
-    <PackageReference Include="EM.Utilities" Version="19.*" />
+    <PackageReference Include="EM.BusinessLogic" Version="99.5.*" />
+    <PackageReference Include="EM.Entities" Version="99.5.*" />
+    <PackageReference Include="EM.Utilities" Version="99.5.*" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ProjectExtensions />

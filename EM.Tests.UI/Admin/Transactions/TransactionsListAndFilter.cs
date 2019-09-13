@@ -297,5 +297,16 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.True(page.Grid.Count > 0, $"Grid filtered by '{columnName} = {expected}' has no items");
             Assert.That(page.Grid.GetColumn(columnName), Is.All.EqualTo(expected));
         }
+
+        [Category(TestCategory.Smoke)]
+        [Test]
+        [Priority(2)]
+        public void LongSharesTabNotDisplayedTest_TC45867()
+        {
+            EquityTransactionsList.Load();
+            var tabDisplayed = TransactionsTabBar.LongSharesDisplayed;
+
+            Assert.That(tabDisplayed, Is.False);
+        }
     }
 }

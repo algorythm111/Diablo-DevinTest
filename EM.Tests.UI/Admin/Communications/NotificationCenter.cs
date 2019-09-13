@@ -250,5 +250,27 @@ namespace EM.Tests.UI.Admin.Communications
             else
                 Assert.That(emails, Is.Not.Empty);
         }
+
+        [Category(TestCategory.Smoke)]
+        [Test]
+        [Priority(2)]
+        public void ActivationNotificationsTabNotDisplayedTest_TC45868()
+        {
+            NotificationsDashboard.Reload();
+            var tabDisplayed = NotificationCenterTabBar.ActivationNotificationsDisplayed;
+
+            Assert.That(tabDisplayed, Is.False);
+        }
+
+        [Category(TestCategory.Smoke)]
+        [Test]
+        [Priority(2)]
+        public void NotificationStatusTabNotDisplayedTest_TC45868()
+        {
+            NotificationsDashboard.Reload();
+            var tabDisplayed = NotificationCenterTabBar.NotificationStatusDisplayed;
+
+            Assert.That(tabDisplayed, Is.False);
+        }
     }
 }

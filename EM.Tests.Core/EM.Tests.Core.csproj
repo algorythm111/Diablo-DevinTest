@@ -155,11 +155,11 @@
     <PackageReference Include="System.Net.Http.Formatting.Extension">
       <Version>5.2.3</Version>
     </PackageReference>
-    <PackageReference Include="EM.BusinessLogic" Version="19.*" />
-    <PackageReference Include="EM.DTO" Version="19.*" />
-    <PackageReference Include="EM.Entities" Version="19.*" />
-    <PackageReference Include="EM.Services.Mappings" Version="19.*" />
-    <PackageReference Include="EM.Utilities" Version="19.*" />
+    <PackageReference Include="EM.BusinessLogic" Version="99.5.*" />
+    <PackageReference Include="EM.DTO" Version="99.5.*" />
+    <PackageReference Include="EM.Entities" Version="99.5.*" />
+    <PackageReference Include="EM.Services.Mappings" Version="99.5.*" />
+    <PackageReference Include="EM.Utilities" Version="99.5.*" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

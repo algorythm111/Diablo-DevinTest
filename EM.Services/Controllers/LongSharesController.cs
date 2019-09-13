@@ -1,0 +1,121 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.LongShares;
+using EM.DTO;
+using EM.DTO.Awards;
+using EM.DTO.LongShares;
+using EM.Entities.Results;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Net;
+using System.Net.Http;
+using System.Web.Http;
+using System.Web.Http.Description;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// Operates on all long shares type objects
+    /// </summary>
+    [RoutePrefix("longshares")]
+    public class LongSharesController : BaseController
+    {
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly ILongSharesRepository _longSharesRepository;
+
+        /// <summary>
+        /// Default ctor with DI 
+        /// </summary>
+        /// <param name="longSharesRepository"></param>
+        public LongSharesController(ILongSharesRepository longSharesRepository)
+        {
+            _longSharesRepository = longSharesRepository;
+        }
+
+        /// <summary>
+        /// Shares Deposit Confirmed
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [ResponseType(typeof(SaveResult))]
+        [Route("sharesdepositconfirmed")]
+        public HttpResponseMessage SharesDepositConfirmed(SharesDepositConfirmedDTO dto)
+        {
+            var bo = Mapper.Map<SharesDepositConfirmed>(dto);
+            var result = _longSharesRepository.SharesDepositConfirmed(SessionVars.UserID, bo);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Update Lots
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns>lotId</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("lot")]
+        [ResponseType(typeof(int))]
+        public HttpResponseMessage UpdateLot(LotDTO dto)
+        {
+            var bo = Mapper.Map<Lot>(dto);
+            var lotId = _longSharesRepository.UpdateLots(SessionVars.CompanyID, SessionVars.UserID, bo);
+            var response = Request.CreateResponse(HttpStatusCode.OK, lotId);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets Lot Details.
+        /// </summary>
+        /// <param name="accountNumber"></param>
+        /// <returns>array of long shares lots detail</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("lot/{accountNumber}")]
+        [ResponseType(typeof(LotDetailsDTO))]
+        public HttpResponseMessage LotsDetail(string accountNumber)
+        {
+            var lotDetail = _longSharesRepository.GetLotDetail(SessionVars.CompanyID, accountNumber);
+            var dto = Mapper.Map<LotDetailsDTO>(lotDetail);
+            return Request.CreateResponse(dto);
+        }
+
+        /// <summary>
+        /// get longshares associated with EquityHolderId
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("{equityholderId:int}/getequityholderlongshares")]
+        [ResponseType(typeof(List<LongShareDTO>))]
+        public HttpResponseMessage GetEquityHolderLongshares(int equityHolderId)
+        {
+            List<LongShare> equityHolderlongshares = _longSharesRepository.GetEquityHolderLongshares(equityHolderId);
+            var dtos = Mapper.Map<List<LongShareDTO>>(equityHolderlongshares);
+            HttpResponseMessage response = Request.CreateResponse(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// RSSaleConfirmed
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [ResponseType(typeof(SaveResult))]
+        [Route("rssaleconfirmed")]
+        public HttpResponseMessage RSSaleConfirmed(RSSalesConfirmationRequestsDTO dto)
+        {
+            var bo = Mapper.Map<RSSalesConfirmationRequests>(dto);
+            var result = _longSharesRepository.RSSalesConfirmation(SessionVars.UserID, bo);
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+    }
+}

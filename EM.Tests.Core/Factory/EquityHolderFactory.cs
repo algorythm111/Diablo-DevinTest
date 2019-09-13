@@ -39,5 +39,32 @@ namespace EM.Tests.Core.Factory
 
             return equityHolder;
         }
+
+        public static EquityHolder CreateOnboardingEquityHolder(int companyId)
+        {
+            var days = StaticRandom.GetInt(7665, 29200);
+            var dateOfBirth = DateTime.Today.AddDays(-days);
+            var hireDate = DateTime.Today.AddYears(-2);
+            var taxId = StaticRandom.GetDigits(13);
+            var addr1 = StaticRandom.GetDigits(4) + " " + StaticRandom.GetUppercaseLatinLetters(1) + StaticRandom.GetLowercaseLatinLetters(11) + " str";
+            var postalCode = StaticRandom.GetDigits(5);
+
+            var equityHolder = new EquityHolder();
+            equityHolder.CompanyId = companyId;
+            equityHolder.FirstName = "bot";
+            equityHolder.LastName = StaticRandom.GetAlphanumericString(7);
+            equityHolder.AsOfDate = DateTime.Today;
+            equityHolder.EquityHolderCode = equityHolder.FirstName + equityHolder.LastName;
+            equityHolder.EmailAddress = equityHolder.FirstName + equityHolder.LastName + "@certenttestauto.com";
+            equityHolder.EquityHolderCompanyInfo.HireDate = hireDate;
+            equityHolder.AsOfDate = DateTime.Today.AddYears(-3);
+            equityHolder.DateOfBirth = dateOfBirth;
+            equityHolder.TaxID = taxId;
+            equityHolder.ResidentialAddress.AddressLine1 = addr1;
+            equityHolder.ResidentialAddress.PostalCode = postalCode;
+            equityHolder.ResidentialAddress.Country = "United States";
+
+            return equityHolder;
+        }
     }
 }

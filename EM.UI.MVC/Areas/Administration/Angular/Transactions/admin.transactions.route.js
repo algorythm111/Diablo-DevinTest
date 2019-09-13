@@ -415,5 +415,27 @@
                     currentContext.set("ADMINISTRATION.TRANSACTIONS.SEEDCAPITAL.DETAILS");
                 }
             });
+
+        //Long Shares
+        $stateProvider.state("Transactions.LongShares", {
+            url: "/LongShares",
+            views: {
+                "innerview@Transactions": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.longshares.html",
+                    controller: "adminTransactionsLongSharesController as ctrl"
+                }
+            }
+        });
+
+        $stateProvider.state("Transactions.LongShares.Details", {
+            url: "/:id/Details",
+            views: {
+                "main@Transactions": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.longsharesDetails.html",
+                    controller: "adminTransactionsLongSharesDetailController as ctrl"
+                }
+            }
+        });
+
     }
 })();

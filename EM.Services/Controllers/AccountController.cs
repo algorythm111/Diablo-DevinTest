@@ -465,6 +465,38 @@ namespace EM.Services.Controllers
 
         }
 
+        /// <summary>
+        /// Returns a list of company qualifiers available to your logged in user ID and chosen role. This requires you choose a role first
+        /// as that will be stored in the server side session.
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="roleID">Optional role ID to constrain output</param>
+        /// <response code="200">OK, here is your array of strings</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>        
+        [Route("companyqualifier")]
+        [HttpGet]
+        [ResponseType(typeof(MetaData<ICollection<CompanyQualifierDTO>>))]
+        [SkipURLCheck]
+        public HttpResponseMessage GetCompanyQualifiers(int roleID = 0)
+        {
+            int theRoleID = roleID;
+            if (roleID.Equals(0))
+            {
+                theRoleID = SessionVars.RoleID;
+            }
+            try
+            {
+                var companies = _userRepo.GetAvailableCompanies(SessionVars.UserID, theRoleID);
+                var dto = Mapper.Map<ICollection<CompanyQualifierDTO>>(companies);
+                var response = Request.CreateResponseMessage(dto);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Failed to retrieve available companies for role ID of " + roleID, ex);
+                return Request.CreateResponseMessage(new List<CompanyQualifierDTO>());
+            }
+        }
 
         /// <summary>
         /// Choose a company that is available to your logged in user ID and role ID.
@@ -534,7 +566,7 @@ namespace EM.Services.Controllers
             if (!session.Validate().IsValid)
                 //return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
                 return Request.CreateResponse(HttpStatusCode.OK, true);
-            var success = session.AssignParticipantCompanyRole();
+            var success = session.AssignParticipantCompanyRole(Request.Headers.Authorization.Parameter);
 
             //return !success.Equals("Success") ? Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Unable to set participant settings") : Request.CreateResponse(HttpStatusCode.OK, true);
             return Request.CreateResponse(HttpStatusCode.OK, true);
@@ -678,7 +710,7 @@ namespace EM.Services.Controllers
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
             if (!session.Validate().IsValid)
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
-            var success = session.AssignProxyEquityHolder(equityHolderId);
+            var success = session.AssignProxyEquityHolder(equityHolderId, Request.Headers.Authorization.Parameter);
 
             return success ? Request.CreateResponse(HttpStatusCode.OK) : Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Unauthorized proxy equityholder");
         }

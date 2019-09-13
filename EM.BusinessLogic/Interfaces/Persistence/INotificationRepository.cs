@@ -1,0 +1,31 @@
+﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Notifications;
+using EM.BusinessLogic.Notifications.Enums;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using EM.BusinessLogic.Communications;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
+{
+    public interface INotificationRepository
+    {
+        ISaveResult QueueNotifications(List<int> equityHolderIds, int typeTemplateId, bool isManual, DateTime? sendAfter);
+        ISaveResult QuickSendNotification(int equityHolderId, int typeTemplateId, bool isManual, DateTime? sendAfter);
+        Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(int queueId);
+        void LogEmailProviderAcceptance(int queueId);
+        void LogQueueItemProcessingFailure(int queueId);
+        Task ProcessNotificationQueueItemAsync(int queueId);
+        void ProcessNotificationQueueItems();
+        void ChangeQueueStatusOfItemsReadyToBeProcessed();
+        void QueueItemsForProcessing();
+        AutomatedNotificationConfiguration GetAutomatedNotificationsConfiguration(int companyId);
+        ISaveResult UpdateAutomatedNotificationsConfiguration(AutomatedNotificationConfiguration automatedNotificationConfiguration, int companyId);
+        NotificationTokenAttemptResult AttemptNotificationToken(NotificationToken notificationToken);
+        void IncrementNotificationTokenAttempts(NotificationToken notificationToken);
+        int? GetNotificationGroupFeatureId(NotificationGroupCode notificationGroupCode);
+        int? GetTwoFactorTypeTemplateId(NotificationGroupCode notificationGroupCode, int companyId, int? partnerId);
+        List<NotificationStatus> GetNotificationStatusForCompanyParticipants(int companyId);
+        bool IsParticipantOnboardingEligible(int equityHolderId, int companyId, int roleId);
+    }
+}

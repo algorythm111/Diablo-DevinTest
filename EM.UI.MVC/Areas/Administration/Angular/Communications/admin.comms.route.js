@@ -42,6 +42,7 @@
         $stateProvider.state("NotificationCenter", {
             url: "/NotificationCenter",
             templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.notificationMain.html",
+            controller: "notificationMainController as ctrl",
             onEnter: function () {
                 currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER');
             }
@@ -66,6 +67,36 @@
                 "main@NotificationCenter" : {
                     templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.customNotifications.html",
                     controller: "customNotificationsController as ctrl"
+                }
+            }
+        });
+
+        $stateProvider.state("NotificationCenter.ActivationNotifications", {
+            url: "/ActivationNotifications",
+            views: {
+                "main@NotificationCenter": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.activationNotifications.html",
+                    controller: "activationNotificationsController as ctrl"
+                }
+            }
+        });
+
+        $stateProvider.state("NotificationCenter.NotificationStatus", {
+            url: "/NotificationStatus",
+            views: {
+                "main@NotificationCenter": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.notificationStatus.html",
+                    controller: "notificationStatusController as ctrl"
+                }
+            }
+        });
+
+        $stateProvider.state("NotificationCenter.AutomatedNotifications", {
+            url: "/AutomatedNotifications",
+            views: {
+                "main@NotificationCenter": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.automatedNotifications.html",
+                    controller: "automatedNotificationsController as ctrl"
                 }
             }
         });
