@@ -2174,6 +2174,12 @@ namespace EM.Entities.Repositories
                 oracleParams.First(x => x.ParameterName == "INTAXABLECOMP").Value = exer.TaxableGain;
             }
 
+            // When updating exercise details only if exercise date has been changes should it check blackout periods 
+            var entry = context.BS__EMS_STOCK_OPTION_EXERCISES.FirstOrDefault(x => x.EXERCISEID == exer.Id);
+            if (entry != null && entry.EXERCISEDATE.Equals(exer.ExerciseDate))
+            {
+                oracleParams.First(x => x.ParameterName == "IN_ACTION_VALIDATE_BLACKOUT").Value = "N";
+            }
 
             return oracleParams;
         }
