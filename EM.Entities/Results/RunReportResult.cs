@@ -276,6 +276,231 @@ namespace EM.Entities.Results
             #endregion
         }
 
+        /// <summary>
+        /// Loop through the FilterGraph building the following:
+        ///- ReportParameters -> later saved into EMS_REPORT_XML_PARAMS
+        ///- conditions -> is saved in the logs
+        ///- selectedParams -> is saved as string and will be shown in report header
+        ///- ReportSupport -> has information on which filters have been selected. It is later used when building the final SQL query.
+        /// </summary>
+        /// <param name="filterGraph"></param>
+        /// <param name="companyId"></param>
+        public void BuildReportResultWithFilterGraphV1(ReportFilterGraph filterGraph, int companyId, bool skipSupport = false, List<string> validFilters = null)
+        {
+            // will be used in the Report Header (SelectedParameters)
+            var selectedParameters = new StringBuilder();
+
+            // will be used when inserting in the LOG table
+            var conditions = new StringBuilder();
+            conditions.Append($"[CompanyID -{companyId}]");
+
+            #region Loop Filters
+            if (Report.Type == ReportingType.Online) // FilterCollection.vb ln 1623
+            {
+                ReportParameters = AddParametersForOnlineReport(Report);
+                //ReportSupport.PageVars.Add("ReportCompanyId", companyId.ToString());
+                //ReportSupport.PageVars.Add("RequesterCompanyID", companyId.ToString());
+                //ReportSupport.PageVars.Add("rptid", filterGraph.ReportCode);
+            }
+            //ReportSupport.PageVars.Add("reporttype", _report.Type.ToString());
+
+            //Add Default report date range
+            if (!filterGraph.Filters.Any(x => x.FilterCode == "ReportDateRange"))
+            {
+                filterGraph.Filters.Add(new ReportFilter()
+                {
+                    FilterCode = "ReportDateRange",
+                    FilterType = FilterType.DateRange,
+                    ReportFilterItems = new List<ReportFilterItem>
+                    {
+                        new ReportFilterItem
+                        {
+                            Value = "1/1/1900"
+                        },
+                        new ReportFilterItem
+                        {
+                            Value = DateTime.Today.ToString("MM/dd/yyyy")
+                        }
+                    }
+                });
+            }
+            var varKeyword = "";
+
+            foreach (var filter in filterGraph.Filters.Where(x => x.ReportFilterItems.Any()))
+            {
+                varKeyword = GetVarKeyword(filter.FilterCode);
+
+                // VestingTranche & PostForfRate must both keep the comma (,) separated list as a param in order to function the way Legacy used to
+                if (filter.FilterType == FilterType.Text
+                    && !"vestingtranche".Equals(filter.FilterCode, StringComparison.OrdinalIgnoreCase)
+                    && !"postforfrate".Equals(filter.FilterCode, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (string.IsNullOrWhiteSpace(filter.ReportFilterItems.First().Value))
+                        continue;
+                    var filterValue = filter.ReportFilterItems.First().Value;
+                    if (filter.IsRange && !string.IsNullOrEmpty(filterValue))
+                    {
+                        filter.ReportFilterItems = new List<ReportFilterItem>();
+                        filterValue.Split(',')
+                            .ToList()
+                            .Where(x => !string.IsNullOrEmpty(x))
+                            .ForEach(
+                                x => filter.ReportFilterItems.Add(new ReportFilterItem() { Value = x.TrimIfNotNull() }));
+                    }
+                }
+
+                var isMultiSelect = filter.ReportFilterItems.Count > 1;
+                var allSelected = false;
+                if (filter.ReportFilterItems.First().Value != null)
+                    allSelected = filter.ReportFilterItems.First().Value.ToString().ToLower().Contains("all");
+
+                if (!skipSupport && !allSelected && filter.FilterType != FilterType.Checkbox) ReportSupport.UpdateWithFilter(filter.FilterCode, isMultiSelect);
+
+                if (!skipSupport && filter.FilterType == FilterType.Checkbox && filter.ReportFilterItems[0].Value == "True")
+                {
+                    ReportSupport.UpdateWithFilter(filter.FilterCode, isMultiSelect);
+                }
+                //ReportSupport.prmGranteeName == "y" selectedParameters.Append($";Name={gname}"); // where does gname come from
+
+                switch (filter.FilterCode.ToLower()) // ems_reports_launch_page.aspx.vb ln 1024 => Drop Down filter for ReportType breaks away without writing into conditions string
+                {
+                    case "reporttype": // for excluding it from the [Conditions - ] and SelectedParams
+                        Report.ReportType = filter.ReportFilterItems.First().Value;
+                        continue;
+                    case "taxrateasof": // for excluding it from the [Conditions - ] 
+                        ReportParameters.Add(filter.ReportFilterItems.First().Id.IsNumeric()
+                         ? new ReportParameter(filter.FilterCode, filter.ReportFilterItems.First().Value, Convert.ToInt32(filter.ReportFilterItems.First().Id), paramName: filter.FilterName)
+                         : new ReportParameter(filter.FilterCode, filter.ReportFilterItems.First().Id, paramName: filter.FilterName));
+                        continue;
+                    case "monthquarter":
+                    case "reportperiodtype":
+                        Report.ReportDateRangeType = filter.ReportFilterItems.First().Value;
+                        //conditions.Append("[MonthQuarter-");
+                        break;
+                    case "securitysingle":
+                        filter.FilterCode = "Security";
+                        conditions.Append($"[{filter.FilterCode}-");
+                        break;
+                    case "div_aw_nonforf":
+                    case "div_aw_ff_nonff":
+                        conditions.Append($"[Dividends-");
+                        break;
+                    default:
+                        conditions.Append($"[{filter.FilterCode}-");
+                        break;
+                }
+
+                if (filter.FilterType == FilterType.DateRange && filter.FilterCode == "ReportDateRange")
+                {
+                    var isSingleDate = filter.ReportFilterItems.Count < 2;
+                    if (!isSingleDate)
+                    {
+                        var fromDate = filter.ReportFilterItems.Count > 1
+                            ? filter.ReportFilterItems.ElementAt(0).Value.ToDateTime()
+                            : new DateTime(1900, 1, 1);
+                        var toDate = filter.ReportFilterItems.Count > 1
+                            ? filter.ReportFilterItems.ElementAt(1).Value.ToDateTime()
+                            : DateTime.Now;
+
+                        Report.ReportFromDate = $"{fromDate:d}"; //fromDate.ToString("d");
+                        Report.ReportToDate = $"{toDate:d}"; // toDate.ToString("d");
+
+                        conditions.Append($"{Report.ReportFromDate} to {Report.ReportToDate}");
+
+                        ReportParameters.Add(new ReportParameter("ReportFromDate", Report.ReportFromDate));
+                        ReportParameters.Add(new ReportParameter("ReportToDate", Report.ReportToDate));
+                        ReportParameters.Add(new ReportParameter("ReportDates",
+                            $"{Report.ReportFromDate}-{Report.ReportToDate}", paramFromDate: fromDate,
+                            paramToDate: toDate));
+
+                        selectedParameters.Append($" {filter.FilterName} {Report.ReportFromDate}-{Report.ReportToDate};");
+                    }
+                }
+                else
+                {
+
+                    // default condition string
+                    conditions.Append(string.Join(",", filter.ReportFilterItems.Select(x => x.Value)));
+
+                    if (validFilters != null && validFilters.Contains(filter.FilterCode.ToLower()))
+                    {
+                        var headerCode = GetHeaderCode(filter.FilterCode);
+                        // if we want to print, for example, the COUNTRY and not the abbreviation or code of the country, we need to get the code and make a query into the lookup tables.
+                        // this behavior is done in Report_Support.vb line 1111 method GetFilterDisplay()
+                        selectedParameters.Append(!isMultiSelect
+                            ? filter.ReportFilterItems.First().Value != "-- All --"
+                                ? $" {headerCode}={filter.ReportFilterItems.First().Value};"
+                                : ""
+                            : $" {headerCode}=Multiple;");
+                    }
+
+                    // filter where the value is not -- All --, this do not need to be inserted into the temp tables.
+                    var filterItems = filter.ReportFilterItems.Where(x => x.Value != "-- All --").ToList();
+                    if (!filterItems.Any()) continue;
+                    switch (filter.FilterType)
+                    {
+                        case FilterType.Text:
+                            foreach (var item in filterItems)
+                            {
+                                //ReportSupport.PageVars.Add(varKeyword, item.Value);
+                                ReportParameters.Add(new ReportParameter(filter.FilterCode, item.Value, paramName: filter.FilterName));
+                            }
+                            break;
+                        case FilterType.DropDown:
+                            //ReportSupport.PageVars.Add(varKeyword, filterItems.First().Identifier.IsNumeric() ? filterItems.First().Value : filterItems.First().Identifier);
+
+                            ReportParameters.Add(filterItems.First().Id.IsNumeric()
+                                ? new ReportParameter(filter.FilterCode, filterItems.First().Value, Convert.ToInt32(filterItems.First().Id), paramName: filter.FilterName)
+                                : new ReportParameter(filter.FilterCode, filterItems.First().Id, paramName: filter.FilterName));
+                            break;
+                        case FilterType.RadioList:
+                        case FilterType.SearchAndAdd:
+                        case FilterType.Checkbox:
+                        case FilterType.CheckboxDropDown:
+                            foreach (var item in filterItems)
+                            {
+                                //ReportSupport.PageVars.Add(varKeyword, item.Identifier.IsNumeric() ? item.Value : item.Identifier);
+                                ReportParameters.Add(item.Id.IsNumeric()
+                                    ? new ReportParameter(filter.FilterCode, item.Value, Convert.ToInt32(item.Id), paramName: filter.FilterName)
+                                    : new ReportParameter(filter.FilterCode, item.Id, paramName: filter.FilterName));
+                            }
+                            break;
+                        case FilterType.DateRange:
+                            var fromDate = filter.ReportFilterItems.Count > 1
+                                ? filter.ReportFilterItems.ElementAt(0).Value.ToDateTime()
+                                : new DateTime(1900, 1, 1);
+                            var toDate = filter.ReportFilterItems.Count > 1
+                                ? filter.ReportFilterItems.ElementAt(1)?.Value.ToDateTime()
+                                : null;
+
+                            var dateHelper = GetDateHelper(filter.FilterCode);
+
+                            ReportParameters.Add(new ReportParameter(paramCode: dateHelper.FromKey, paramValue: $"{fromDate:d}", paramId: null, paramFromDate: fromDate, paramToDate: null, paramName: filter.FilterName));
+                            if (toDate.HasValue)
+                            {
+                                ReportParameters.Add(new ReportParameter(paramCode: dateHelper.ToKey, paramValue: $"{toDate:d}", paramId: null, paramFromDate: null, paramToDate: toDate, paramName: filter.FilterName));
+                                ReportParameters.Add(new ReportParameter(paramCode: !string.IsNullOrEmpty(dateHelper.AllKey) ? dateHelper.AllKey : filter.FilterCode, paramValue: $"{fromDate:d}-{toDate:d}", paramId: null, paramFromDate: fromDate, paramToDate: toDate, paramName: filter.FilterName));
+
+                                selectedParameters.Append($" {filter.FilterName} {fromDate:d}-{toDate:d};");
+                            }
+                            break;
+                    }
+                }
+                conditions.Append("]");
+            }
+
+            if (selectedParameters.Length > 0)
+            {
+                ReportParameters.Add(new ReportParameter("headerText",
+                    selectedParameters.ToString().Substring(0, selectedParameters.Length - 1), paramName: ""));
+            }
+
+            ReportParameters = ReportParameters;
+            Conditions = conditions.ToString();
+            SelectedParameters = selectedParameters.ToString();
+            #endregion
+        }
+
         private string GetHeaderCode(string filterCode)
         {
             switch (filterCode.ToLower())

@@ -145,6 +145,19 @@ namespace EM.Entities.Repositories
             "fairvalue",
             "div_aw_nonforf",
             "div_aw_ff_nonff"
+            //,
+            //"vestingtranche",
+            //"postforfrate",
+            //"grantdate",
+            //"sharesgranted",
+            //"exerciseprice",
+            //"volatilityrate",
+            //"pricingterm",
+            //"marketprice",
+            //"riskfreerate",
+            //"dividendrate",
+            //"forfratemethod"
+
         };
 
         private readonly ICommunicationRepository _communicationRepository;
@@ -3571,7 +3584,7 @@ namespace EM.Entities.Repositories
                 }
             };
 
-            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters);
+            result.BuildReportResultWithFilterGraphV1(filterGraph, companyId, validFilters: validFilters);
 
             // if !empty, return now, it is a VB report.
             if (_vbReports.Contains(filterGraph.ReportCode.ToUpper()))
@@ -4929,7 +4942,7 @@ namespace EM.Entities.Repositories
                                                        "P_PARAMFROMDATE => :InParamFromDate, " +
                                                        "P_PARAMTODATE => :InParamToDate);" +
                                                        "END;", parameters);
-
+            
                     if (!report.IsBirtReport) continue;
 
                     parameters = BuildParametersForReportFilter(param, sessionId, reportCode);
