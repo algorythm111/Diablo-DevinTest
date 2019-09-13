@@ -13,8 +13,8 @@
         vm.runningReport = false;
         var protocol = $location.protocol();
         var host = $location.host();
-        var standardReportURL = protocol + "://" + host + "/em/Reports/Standard";
-        var standardLaunchUrl = protocol + "://" + host + "/em/Reports/Launcher";
+        var standardReportURL = protocol + "://" + host + "/em/Reports/StandardV1";
+        var standardLaunchUrl = protocol + "://" + host + "/em/Reports/LauncherV1";
 
         vm.printSummary = function () {
             vm.runningReport = true;

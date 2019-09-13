@@ -274,7 +274,7 @@
                 displayName: "RUN STANDARD CLASSIC",
                 action: me.runStandardV1,
                 disabled: true,
-                hide: !me.hideInteractive || me.hideVersion1
+                hide: me.hideVersion1 //!me.hideInteractive || me.hideVersion1
             },
             {
                 displayName: "RUN INTERACTIVE CLASSIC",
