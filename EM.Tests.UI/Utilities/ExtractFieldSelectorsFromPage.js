@@ -70,6 +70,8 @@ fields.each((i, element) => {
             } else if (fieldType == "check") {
                 accessors += "public bool " + propertyName + " => GetCheckBoxSelected(" + name + ");\n";
                 accessors += "public PAGEOBJECTTYPE Set" + propertyName + "(bool value) => SetCheckBoxSelected(" + name + ", value);\n";
+            } else if (fieldType == "radio") {
+                accessors += "public CheckboxElement " + propertyName + " => new CheckboxElement(" + name + ");\n";
             }
         }
     }
@@ -119,6 +121,8 @@ function getFieldType(element) {
     if (element.tagName.toLowerCase() == "input") {
         if (element.type.toLowerCase() == "checkbox")
             return "check";
+        else if (element.type.toLowerCase() == "radio")
+            return "radio";
         else if (element.type.toLowerCase() == "number")
             return "number";
         else if (element.type.toLowerCase() == "text") {
