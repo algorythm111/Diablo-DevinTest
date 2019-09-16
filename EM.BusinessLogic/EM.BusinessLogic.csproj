@@ -66,6 +66,9 @@
     <Reference Include="RestSharp, Version=105.2.3.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\RestSharp.105.2.3\lib\net46\RestSharp.dll</HintPath>
     </Reference>
+    <Reference Include="SendGrid, Version=9.10.0.0, Culture=neutral, PublicKeyToken=4f047e93159395ca, processorArchitecture=MSIL">
+      <HintPath>..\packages\Sendgrid.9.10.0\lib\net452\SendGrid.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
@@ -141,6 +144,9 @@
     <Compile Include="Awards\Cancellation.cs" />
     <Compile Include="Awards\CancellationSegment.cs" />
     <Compile Include="Awards\DeuCancellation.cs" />
+    <Compile Include="Awards\EquityHolderOption.cs" />
+    <Compile Include="Awards\EquityHolderRSGrant.cs" />
+    <Compile Include="Awards\EquityHolderESPPPurchase.cs" />
     <Compile Include="Awards\GeneralCodes.cs" />
     <Compile Include="Awards\BrokerData.cs" />
     <Compile Include="Awards\DividendEquivalent.cs" />
@@ -151,6 +157,7 @@
     <Compile Include="Awards\Helpers\AwardEnumHelper.cs" />
     <Compile Include="Awards\IPurchaseable.cs" />
     <Compile Include="Awards\ISupportsDEU.cs" />
+    <Compile Include="Awards\LongShare.cs" />
     <Compile Include="Awards\PerformanceCycleParameter.cs" />
     <Compile Include="Awards\ProcessedBankingEvent.cs" />
     <Compile Include="Awards\StockOptionCancellation.cs" />
@@ -175,6 +182,7 @@
     <Compile Include="Awards\VestingTemplateOption.cs" />
     <Compile Include="Awards\VestingTemplateSegment.cs" />
     <Compile Include="Brokers\Advisor.cs" />
+    <Compile Include="Brokers\BrokerRelation.cs" />
     <Compile Include="Brokers\Schedule.cs" />
     <Compile Include="Brokers\CompanyBrokerSettings.cs" />
     <Compile Include="CapControls\CapTableInfo.cs" />
@@ -199,11 +207,19 @@
     <Compile Include="CapControls\WarrantPlanExerciseData.cs" />
     <Compile Include="CapControls\WarrantPlanOwnershipData.cs" />
     <Compile Include="CapControls\WarrantPlanSeriesData.cs" />
+    <Compile Include="Communications\ActivationNoticeOptions.cs" />
+    <Compile Include="Communications\ActivationNoticeRecipients.cs" />
+    <Compile Include="Communications\AutomatedNotificationConfiguration.cs" />
     <Compile Include="Communications\DocumentMergeFields.cs" />
     <Compile Include="Communications\DocumentMergeInfo.cs" />
+    <Compile Include="Communications\ActivationNoticeType.cs" />
+    <Compile Include="Communications\ActivationNoticeTypeTemplate.cs" />
+    <Compile Include="Communications\NotificationConfiguration.cs" />
+    <Compile Include="Communications\NotificationStatus.cs" />
     <Compile Include="Communications\Validation\OgcNotificationValidator.cs" />
     <Compile Include="Companies\CompanyExtendedShallow.cs" />
     <Compile Include="Companies\CompanyExtendedRaw.cs" />
+    <Compile Include="Companies\Enums\CompanyType.cs" />
     <Compile Include="Companies\LabelInfo.cs" />
     <Compile Include="Companies\PortfolioPageSettings.cs" />
     <Compile Include="Companies\Validation\LabelInfoValidator.cs" />
@@ -236,10 +252,16 @@
     <Compile Include="Dividends\Validations\DEUVestingScheduleDetailsValidator.cs" />
     <Compile Include="Dividends\Validations\DEVestingSegmentValidator.cs" />
     <Compile Include="DomainServices\FileTransfer.cs" />
+    <Compile Include="DomainServices\PartnerAPIClient.cs" />
+    <Compile Include="DomainServices\Sendgrid.cs" />
+    <Compile Include="DomainServices\SendgridSandbox.cs" />
+    <Compile Include="Equityholders\EquityHolderAccount.cs" />
+    <Compile Include="Equityholders\ParticipantAdvisor.cs" />
     <Compile Include="Equityholders\EquityHolderDataRaw.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallow.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerData.cs" />
     <Compile Include="Equityholders\UserCodes.cs" />
+    <Compile Include="Equityholders\Validation\ParticipantAdvisorValidator.cs" />
     <Compile Include="ESPPProvider\ESPPTransferFile.cs" />
     <Compile Include="ESPPProvider\ESPPTransferStatusEvent.cs" />
     <Compile Include="ESPP\Enums\ESPPApplyMidCycleChangeTo.cs" />
@@ -335,6 +357,9 @@
     <Compile Include="ESPP\Validation\ESPPPurchasePeriodValidator.cs" />
     <Compile Include="ESPP\Validation\ESPPPurchaseValidator.cs" />
     <Compile Include="ESPP\Validation\ESPPVolatilityRateValidator.cs" />
+    <Compile Include="Features\Enums\FeatureCode.cs" />
+    <Compile Include="Features\Feature.cs" />
+    <Compile Include="Features\IsFeatureEnabledResult.cs" />
     <Compile Include="Home\DashboardMessage.cs" />
     <Compile Include="Common\Enums\CommonDateType.cs" />
     <Compile Include="Home\Enums\WidgetEnum.cs" />
@@ -412,8 +437,13 @@
     <Compile Include="Integrations\IssuerIntegrationTransferStatusError.cs" />
     <Compile Include="Integrations\Validation\IssuerIntegrationTransferStatusValidator.cs" />
     <Compile Include="Interfaces\ICustomCodes.cs" />
+    <Compile Include="Interfaces\ISendgrid.cs" />
     <Compile Include="Interfaces\Persistence\IAuditTableRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISeedCapitalPaymentsRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IFeatureRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ILongSharesRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IPartnerIntegrationRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ITokenStoreRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISeedCapitalRepository.cs" />
     <Compile Include="Interfaces\Persistence\IESPPProviderRepository.cs" />
     <Compile Include="Interfaces\Persistence\IESPPNotificationPreferenceRepository.cs" />
@@ -438,6 +468,7 @@
     <Compile Include="Interfaces\Persistence\IESPPParticipantPortalConfigRepository.cs" />
     <Compile Include="Interfaces\Persistence\IESPPPlansRepository.cs" />
     <Compile Include="Interfaces\Persistence\IESPPEligibilityRepository.cs" />
+    <Compile Include="Interfaces\Persistence\INotificationRepository.cs" />
     <Compile Include="Interfaces\Persistence\IESPPTransactionsMoneyAmountRepository.cs" />
     <Compile Include="Interfaces\Persistence\IESPPVolatilityRateRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEventRepository.cs" />
@@ -465,6 +496,43 @@
     <Compile Include="Interfaces\Results\ICalculationResult.cs" />
     <Compile Include="Interfaces\Validation\ITaxValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\ITransactionValidationRepository.cs" />
+    <Compile Include="LongShares\BrokerFeeTier.cs" />
+    <Compile Include="LongShares\CreateLotRequest.cs" />
+    <Compile Include="LongShares\DepositConfResult.cs" />
+    <Compile Include="LongShares\Deposit.cs" />
+    <Compile Include="LongShares\DepositRequest.cs" />
+    <Compile Include="LongShares\DepositResponse.cs" />
+    <Compile Include="LongShares\Enums\ConfirmationError.cs" />
+    <Compile Include="LongShares\Enums\LotSource.cs" />
+    <Compile Include="LongShares\Enums\LotStatus.cs" />
+    <Compile Include="LongShares\Enums\ResultCodes.cs" />
+    <Compile Include="LongShares\Enums\SaleStatus.cs" />
+    <Compile Include="LongShares\Enums\LotEventStatus.cs" />
+    <Compile Include="LongShares\Enums\LotEventType.cs" />
+    <Compile Include="LongShares\Holding.cs" />
+    <Compile Include="LongShares\LongSharesDetailPptDto.cs" />
+    <Compile Include="LongShares\LongSharesLotPptDto.cs" />
+    <Compile Include="LongShares\LongSharesPptResponse.cs" />
+    <Compile Include="LongShares\LotDetails.cs" />
+    <Compile Include="LongShares\LotSaleReviewResponse.cs" />
+    <Compile Include="LongShares\LotSaleReviewResult.cs" />
+    <Compile Include="LongShares\LotTransactionDetails.cs" />
+    <Compile Include="LongShares\LotTransactionDetailsPptDto.cs" />
+    <Compile Include="LongShares\RSSaleConfirmationResult.cs" />
+    <Compile Include="LongShares\RSSaleRequests.cs" />
+    <Compile Include="LongShares\RSReleaseRequest.cs" />
+    <Compile Include="LongShares\RSSalesConfirmationRequests.cs" />
+    <Compile Include="LongShares\RSSalesConfirmation.cs" />
+    <Compile Include="LongShares\RSSalesConfirmationResponse.cs" />
+    <Compile Include="LongShares\SharesDepositConfirmedResponse.cs" />
+    <Compile Include="LongShares\SharesDepositRequests.cs" />
+    <Compile Include="LongShares\Transaction.cs" />
+    <Compile Include="LongShares\SharesDepositConfirmed.cs" />
+    <Compile Include="LongShares\Lot.cs" />
+    <Compile Include="LongShares\UpdateLot.cs" />
+    <Compile Include="LongShares\UpdateLotResult.cs" />
+    <Compile Include="LongShares\UpdateLotsRequests.cs" />
+    <Compile Include="LongShares\UpdateLotsResponse.cs" />
     <Compile Include="Lookup\ExchangeRateOptions.cs" />
     <Compile Include="Lookup\LookupCategoryValueDomain.cs" />
     <Compile Include="Lookup\LookupCategoryDomain.cs" />
@@ -478,6 +546,21 @@
     <Compile Include="Lookup\LookupValueDomain.cs" />
     <Compile Include="Lookup\Validation\LookupCategoryValueDomainValidator.cs" />
     <Compile Include="Lookup\Validation\LookupExchangeRateChangesValidator.cs" />
+    <Compile Include="Menus\MenuItem.cs" />
+    <Compile Include="Menus\MenuSearchResult.cs" />
+    <Compile Include="Notifications\EmailTemplate.cs" />
+    <Compile Include="Notifications\Enums\NotificationTrackingState.cs" />
+    <Compile Include="Notifications\Enums\NotificationQueueState.cs" />
+    <Compile Include="Notifications\Enums\NotificationTemplateType.cs" />
+    <Compile Include="Notifications\Enums\NotificationTokenType.cs" />
+    <Compile Include="Notifications\Enums\NotificationGroupCode.cs" />
+    <Compile Include="Notifications\Enums\NotificationTypeCode.cs" />
+    <Compile Include="Notifications\NotificationToken.cs" />
+    <Compile Include="Notifications\NotificationTokenAttemptResult.cs" />
+    <Compile Include="Notifications\RenderedEmail.cs" />
+    <Compile Include="Notifications\TypeCodeData\Onboarding.cs" />
+    <Compile Include="Notifications\Validation\NotificationTokenValidator.cs" />
+    <Compile Include="PartnerIntegration\Partner.cs" />
     <Compile Include="PerformanceMonitor\BdbiDailyDetail.cs" />
     <Compile Include="PerformanceMonitor\BdbiCacheLoads.cs" />
     <Compile Include="PerformanceMonitor\BdbiDailyDetailForCompany.cs" />
@@ -528,6 +611,7 @@
     <Compile Include="Securities\Enums\Extensions\FractionalPayoutMethodType.cs" />
     <Compile Include="Securities\Enums\Extensions\InterestCalculationFrequencyTypeExtensions.cs" />
     <Compile Include="Securities\Enums\Extensions\InterestPaymentMethodTypeExtensions.cs" />
+    <Compile Include="Securities\SecurityPriorDateFmv.cs" />
     <Compile Include="Securities\SeedCapital.cs" />
     <Compile Include="Securities\Enums\AccrualDaysType.cs" />
     <Compile Include="Securities\Enums\InterestCalculationFrequencyType.cs" />
@@ -540,6 +624,9 @@
     <Compile Include="Securities\Validation\SeedCapitalValidator.cs" />
     <Compile Include="Securities\Validation\InterestRateValidator.cs" />
     <Compile Include="Services\SeedCapitalCalculatorService.cs" />
+    <Compile Include="TokenStore\Token.cs" />
+    <Compile Include="TokenStore\Enums\TokenValidity.cs" />
+    <Compile Include="TokenStore\Validation\TokenValidator.cs" />
     <Compile Include="Transactions\Enums\PerformanceOverrideAcctEffectiveDateType.cs" />
     <Compile Include="Transactions\Enums\PerformanceEventType.cs" />
     <Compile Include="Transactions\Enums\SeedCapitalSecurityIssueStatus.cs" />
@@ -555,6 +642,9 @@
     <Compile Include="Transactions\GrantTempOptionNum.cs" />
     <Compile Include="Transactions\GrantTempPerformanceOption.cs" />
     <Compile Include="Transactions\InterimPerformanceAward.cs" />
+    <Compile Include="LongShares\LongSharesLot.cs" />
+    <Compile Include="LongShares\LongSharesLotDetail.cs" />
+    <Compile Include="Transactions\LongSharesTransaction.cs" />
     <Compile Include="Transactions\PendingExerciseApproval.cs" />
     <Compile Include="Transactions\PerformanceAwardTempData.cs" />
     <Compile Include="Transactions\ProcessEventsFilters.cs" />
@@ -893,7 +983,6 @@
     <Compile Include="Interfaces\Persistence\ISiteRepository.cs" />
     <Compile Include="Interfaces\Persistence\IUserRepository.cs" />
     <Compile Include="Interfaces\Persistence\IWorkflowRepository.cs" />
-    <Compile Include="Menus\MenuSearchResult.cs" />
     <Compile Include="Properties\Settings.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
@@ -906,7 +995,6 @@
     <Compile Include="Accounting\ValuationAssumptions\ForfeiturePercentage.cs" />
     <Compile Include="Accounting\ValuationAssumptions\PeerGroupVolatility.cs" />
     <Compile Include="Accounting\PerformanceFactors\PerformanceFlag.cs" />
-    <Compile Include="Menus\MenuItem.cs" />
     <Compile Include="NetSuite\HeadsetCrypto.cs" />
     <Compile Include="NetSuite\NetSuiteCrypto.cs" />
     <Compile Include="Plans\StockIncentivePlan.cs" />
@@ -1149,6 +1237,10 @@
     <None Include="Web References\xiGlobalHistoricalV3\xGlobalHistorical.wsdl" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
+      <Project>{13C6AE75-6FD7-4A47-9F67-C75443F4F1E5}</Project>
+      <Name>EM.DTO</Name>
+    </ProjectReference>
     <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>
@@ -1199,6 +1291,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

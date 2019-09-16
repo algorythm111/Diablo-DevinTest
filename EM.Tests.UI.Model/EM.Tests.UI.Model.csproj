@@ -58,6 +58,8 @@
     <Compile Include="Components\BaseEmComponent.cs" />
     <Compile Include="Components\CookieCollectionExtensions.cs" />
     <Compile Include="Components\DataTableExtensions.cs" />
+    <Compile Include="Diablo\Administration\Communication\NotificationCenter\ActivationNotifications.cs" />
+    <Compile Include="Diablo\Administration\Communication\NotificationCenter\NotificationStatus.cs" />
     <Compile Include="Diablo\Administration\Dispositions\EsppDispositionsDetailActions.cs" />
     <Compile Include="Diablo\Administration\Grants\GrantDetailsTabs\AccountingEffectiveDateModal.cs" />
     <Compile Include="Diablo\Administration\Grants\GrantDetailsTabs\GrantDetailsNewCancellation.cs" />
@@ -88,6 +90,7 @@
     <Compile Include="Diablo\Administration\Transactions\NewSeedCapitalIssuanceConfirm.cs" />
     <Compile Include="Diablo\Administration\Transactions\NewSeedCapitalIssuanceDetails.cs" />
     <Compile Include="Diablo\Administration\Transactions\NewSeedCapitalIssuanceParticipant.cs" />
+    <Compile Include="Diablo\Administration\Transactions\Tabs\LongShares.cs" />
     <Compile Include="Diablo\Administration\Transactions\Tabs\SeedCapitalTransactionsList.cs" />
     <Compile Include="Diablo\Administration\Transactions\Tabs\SeedCapitalTransactionsListActions.cs" />
     <Compile Include="Diablo\Enums\EsppLookupCategory.cs" />
@@ -96,6 +99,11 @@
     <Compile Include="Diablo\Reports\ReportLaunch\ReportFilterFactory.cs" />
     <Compile Include="Diablo\Settings\Accounting\PeerGroupProfileModal.cs" />
     <Compile Include="Diablo\Settings\Accounting\RechargeDetails.cs" />
+    <Compile Include="Diablo\Settings\DashboardEditor\DashboardEditorImagesEditor.cs" />
+    <Compile Include="Diablo\Settings\DashboardEditor\DashboardEditorMessagesEditor.cs" />
+    <Compile Include="Diablo\Settings\DashboardEditor\DashboardEditorMessagesEditorActions.cs" />
+    <Compile Include="Diablo\Settings\DashboardEditor\DashboardEditorNewMessageModal.cs" />
+    <Compile Include="Diablo\Settings\DashboardEditor\DashboardEditorTabBar.cs" />
     <Compile Include="Diablo\Settings\EsppLookups\EsppLookupDetails.cs" />
     <Compile Include="Diablo\Settings\EsppLookups\EsppLookupDetailsActions.cs" />
     <Compile Include="Diablo\Settings\EsppLookups\EsppLookupsActions.cs" />
@@ -107,6 +115,7 @@
     <Compile Include="Diablo\TitleBar.cs" />
     <Compile Include="Legacy\BaseLegacyPage.cs" />
     <Compile Include="Legacy\Exceptions\AuthorizationFailedException.cs" />
+    <Compile Include="Legacy\LegacyAuthorizationFailed.cs" />
     <Compile Include="Legacy\LegacyCompanyDetail.cs" />
     <Compile Include="Legacy\LegacySsoSessionEnd.cs" />
     <Compile Include="Legacy\LegacySecured.cs" />

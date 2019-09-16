@@ -55,6 +55,18 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        public void ExistsTest()
+        {
+            int equityHolderId = 2485865; // hank aaron
+                                          // ABCC
+            var exists = EquityHolderRepository.Exists(equityHolderId, companyId);
+            Assert.True(exists);
+            equityHolderId = 3425905; //CompanyId: 152943 (QA-TDA BOOMI QA TEST)
+            exists = EquityHolderRepository.Exists(equityHolderId, companyId);
+            Assert.False(exists);
+        }
+
+        [Fact]
         public void FindByIdTest()
         {
             int equityHolderId = 2485865; // hank aaron

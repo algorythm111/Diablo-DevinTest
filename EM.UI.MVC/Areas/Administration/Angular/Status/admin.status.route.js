@@ -9,7 +9,7 @@
         
         // default route
         //ESPP role only has upload Status tab. Adding the below condition so the pages can be re-used.
-        if (userProfile.roleId === 23 || userProfile.roleName === 'ESPP Plan Admin AS') {
+        if (userProfile.roleId === 23) {
             $urlRouterProvider.when('', 'UploadStatus');
         }
         else { $urlRouterProvider.when('', 'ExerciseApprovals'); }

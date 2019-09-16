@@ -39,6 +39,9 @@ namespace EM.Tests.UI.Model.OldPortal
         [FindsBy(How = How.CssSelector, Using = "a[ng-click='crtHeaderCtrl.logout()']")]
         IWebElement logout;
 
+        [FindsBy(How = How.CssSelector, Using = "a[ng-click='crtHeaderCtrl.redirectNg7()']")]
+        IWebElement newPortal;
+
 #pragma warning restore 649
         #endregion
 

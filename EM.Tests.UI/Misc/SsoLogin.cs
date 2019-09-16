@@ -99,7 +99,7 @@ namespace EM.Tests.UI.Misc
         //[TestCase("willy.campbell@imperva.com.xml", LoginTargetKind.SignIn)]
         [TestCase("david.wilbur@imperva.com.xml", LoginTargetKind.SignIn)]
         //[TestCase("gerry.blunt@imperva.com.xml", LoginTargetKind.SignIn)]
-        [TestCase("NationalVisionInc-KKUMARI1.xml", LoginTargetKind.NewPortal)]
+        //[TestCase("NationalVisionInc-KKUMARI1.xml", LoginTargetKind.NewPortal)]
         [TestCase("AirbnbInc-JESSE@AIRBNB.COM.xml", LoginTargetKind.NewPortal)]
         [TestCase("TCFFinancialCorporation-NJONES98.xml", LoginTargetKind.NewPortal)]
         [TestCase("SungardAvailabilityServices-KGRAFJE1.xml", LoginTargetKind.NewPortal)]
@@ -123,6 +123,10 @@ namespace EM.Tests.UI.Misc
         [TestCase("IdahoPowerCompany-JED1888.xml", LoginTargetKind.NewPortal)]
         [TestCase("ApttusCorporation-ashetty@apttus.com.xml", LoginTargetKind.NewPortal)]
         [TestCase("AmericanEquityInvestmentLifeHoldingCompany-JTOLMEN.xml", LoginTargetKind.NewPortal)]
+        [TestCase("BAMLBrokerCompany-WLAURA1.xml", LoginTargetKind.Diablo, Category = TestCategory.BamlOnly)]
+        [TestCase("BAMLBrokerCompany-SSUTTON12.xml", LoginTargetKind.Diablo, Category = TestCategory.BamlOnly)]
+        [TestCase("BAMLBrokerCompany-BIMRAN.xml", LoginTargetKind.Diablo, Category = TestCategory.BamlOnly)]
+        [TestCase("BAMLBrokerCompany-BLARE.xml", LoginTargetKind.Diablo, Category = TestCategory.BamlOnly)]
         [Priority(2)]
         public void LogInUsingSamlResponse_TC36077(string fileName, LoginTargetKind loginTargetKind)
         {

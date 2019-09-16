@@ -167,6 +167,7 @@ namespace EM.Tests.Core.Db
             container.Register<IUserManagementRepository, UserManagementRepository>(Lifestyle.Singleton);
             container.Register<ICapControlsRepository, CapControlsRepository>(Lifestyle.Singleton);
             container.Register<ISeedCapitalRepository, SeedCapitalRepository>(Lifestyle.Singleton);
+            container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Singleton);
 
             // non-db dependency injection
             //container.Register<IPathProvider>(() => new TestPathProvider(""));

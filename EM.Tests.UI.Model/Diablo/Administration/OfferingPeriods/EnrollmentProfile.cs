@@ -8,6 +8,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.BusinessLogic.ESPP.Enums;
+using EM.Utilities.Extensions;
 
 namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
 {
@@ -44,6 +46,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         [FindsBy(How = How.Id)]
         private IWebElement fractionalResidualHandling;
 
+        [FindsBy(How = How.CssSelector, Using = ".card-body actions-dropdown button[ng-click='vm.actions[0].action()']")]
+        private IWebElement saveResidualHandling;
+
         // Mid-Cycle Elections
         [FindsBy(How = How.ClassName, Using = "ui-grid-container")]
         private IWebElement gridContainer;
@@ -60,6 +65,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
 
         public UiGrid Grid { get; }
         public EnrollmentProfileMidCycleElectionsActions MidCycleElectionActions { get; }
+        public IList<Row> Rows => Grid.GetRows((h, e) => new Row(h, e));
 
         public EnrollmentProfile(IWebDriver driver)
             : this(driver, null, null, null)
@@ -101,6 +107,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         public string ParticipantName => participantName.Value();
         public string ParticipantStatus => participantStatus.Value();
         public string EnrollmentStatus => enrollmentStatus.Value();
+        public ESPPPlanPostPurchaseResidualHandling LimitResidualHandling => limitResidualHandling.Value().GetValueFromDescription<ESPPPlanPostPurchaseResidualHandling>();
+        public EnrollmentProfile SelectLimitResidualHandling(ESPPPlanPostPurchaseResidualHandling value) => EnterValue(limitResidualHandling, value.GetDescription());
+        public ESPPPlanPostPurchaseResidualHandling FractionalResidualHandling => fractionalResidualHandling.Value().GetValueFromDescription<ESPPPlanPostPurchaseResidualHandling>();
+        public EnrollmentProfile SelectFractionalResidualHandling(ESPPPlanPostPurchaseResidualHandling value) => EnterValue(fractionalResidualHandling, value.GetDescription());
 
         public string RolledFrom => rolledFrom.Value();
         public EnrollmentProfile EnterRolledFrom(string value) => EnterValue(rolledFrom, value);
@@ -108,5 +118,42 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         public EnrollmentProfile EnterRolledTo(string value) => EnterValue(rolledTo, value);
         public IReadOnlyList<string> LimitResidualHandlingOptions => limitResidualHandling.Values();
         public IReadOnlyList<string> FractionalResidualHandlingOptions => fractionalResidualHandling.Values();
+
+        public Alert SaveResidualHandling()
+        {
+            Alert.CloseAll(driver);
+            saveResidualHandling.Click();
+
+            return new Alert(driver).ExpectingSuccess().Load();
+        }
+
+        public static class Column
+        {
+            public static readonly string ElectionDate = "ELECTION DATE";
+            public static readonly string ElectionType = "ELECTION TYPE";
+            public static readonly string ElectionSource = "ELECTION SOURCE";
+            public static readonly string PayrollDeduction = "PAYROLL DEDUCTION";
+            public static readonly string RefundAmount = "REFUND AMOUNT";
+            public static readonly string EnrollmentPeriodNumber = "ENROLLMENT PERIOD NUMBER";
+            public static readonly string PurchasePeriodNumber = "PURCHASE PERIOD NUMBER";
+            public static readonly string EnrollmentType = "ENROLLMENT TYPE";
+            public static readonly string ModifiedDate = "MODIFIED DATE";
+        }
+
+        public class Row : UiGrid.UiGridRow
+        {
+            public DateTime? ElectionDate => Cell("ELECTION DATE").AsDate;
+            public EnrollmentElectionType ElectionType => Cell("ELECTION TYPE").AsEnum<EnrollmentElectionType>();
+            public ElectionSource ElectionSource => Cell("ELECTION SOURCE").AsEnum<ElectionSource>();
+            public string PayrollDeduction => Cell("PAYROLL DEDUCTION").AsString;
+            public string RefundAmount => Cell("REFUND AMOUNT").AsString;
+            public string EnrollmentPeriodNumber => Cell("ENROLLMENT PERIOD NUMBER").AsString;
+            public string PurchasePeriodNumber => Cell("PURCHASE PERIOD NUMBER").AsString;
+            public string EnrollmentType => Cell("ENROLLMENT TYPE").AsString;
+            public string ModifiedDate => Cell("MODIFIED DATE").AsString;
+
+            public Row(IEnumerable<string> headers, IWebElement element)
+                : base(headers, element) { }
+        }
     }
 }

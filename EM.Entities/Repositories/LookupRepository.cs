@@ -91,15 +91,16 @@ namespace EM.Entities.Repositories
                 trans.Commit();
             }
 
-            var companyHasSOA = context.BS__EMS_COMPANY_ROLES.Where(x => x.COMPANYID == companyId && x.ROLEID == 22).FirstOrDefault();
+            //Check if user has permissions to SOA role
+            var userHasSOA = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId && x.COMPANYID == companyId && x.ROLEID == (int)RoleEnum.Stock_Option_Admin).FirstOrDefault();
 
             //Check if current role is ESPP the company has SOA role.
 
-            if (roleId == (int)RoleEnum.ESPP_Plan_Admin || roleId == (int)RoleEnum.ESPP_Plan_Admin_AS)
+            if (roleId == (int)RoleEnum.ESPP_Plan_Admin)
             {
-                //if ESPP role and company doesn't have SOA role,  do not show the following look up categories.                                                       
+                //if user doesn't have SOA role,  do not show the following look up categories.                                                       
                 //AwardLabel, GrantPackageCode, ExercisePackageCode, CertificateLocation
-                if (companyHasSOA == null)
+                if (userHasSOA == null)
                 {
                     var esppLookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y"
                                                    && (a.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel && a.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode

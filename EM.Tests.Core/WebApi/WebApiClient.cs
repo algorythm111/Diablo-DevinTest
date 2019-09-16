@@ -67,7 +67,9 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
+using EM.BusinessLogic.Home;
 using EM.BusinessLogic.Transactions.SeedCapital;
+using EM.DTO.Home;
 
 namespace EM.Tests.Core.WebApi
 {
@@ -1875,7 +1877,7 @@ namespace EM.Tests.Core.WebApi
 
         public ReportResult RunStandardReport(ReportFilterGraph filterGraph)
         {
-            string path = $"/EM/api/reports/standard";
+            string path = $"/EM/api/reports/standardv1";
             return MakeApiCall<ReportResult, ReportResultDTO, ReportFilterGraph, ReportFilterGraphDTO>(HttpMethod.Post, path, filterGraph);
         }
 
@@ -2696,6 +2698,40 @@ namespace EM.Tests.Core.WebApi
         }
 
         #endregion // WorkflowController
+
+        #region HomeController
+
+        public List<DashboardMessage> GetDashboardMessages()
+        {
+            string path = $"/em/api/home/messages";
+            return MakeApiCall<List<DashboardMessage>, List<DashboardMessageDTO>>(HttpMethod.Get, path);
+        }
+
+        public List<DashboardMessage> GetAllDashboardMessages()
+        {
+            string path = $"/em/api/home/messageslist";
+            return MakeApiCall<List<DashboardMessage>, List<DashboardMessageDTO>>(HttpMethod.Get, path);
+        }
+
+        public SaveResult CreateDashboardMessage(DashboardMessage model)
+        {
+            string path = $"/EM/api/home/messages";
+            return MakeApiCall<SaveResult, SaveResult, DashboardMessage, DashboardMessageDTO>(HttpMethod.Put, path, model);
+        }
+
+        public SaveResult DeleteDashboardMessage(int id)
+        {
+            string path = $"/em/api/home/messages/{id}";
+            return MakeApiCall<SaveResult, SaveResult>(HttpMethod.Delete, path);
+        }
+
+        public SaveResult DeleteDashboardImage(int imageType)
+        {
+            string path = $"/em/api/home/image/{imageType}";
+            return MakeApiCall<SaveResult, SaveResult>(HttpMethod.Delete, path);
+        }
+
+        #endregion // HomeController
 
         public void Dispose()
         {

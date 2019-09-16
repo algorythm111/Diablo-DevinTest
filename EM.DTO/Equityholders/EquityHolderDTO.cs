@@ -25,6 +25,14 @@ namespace EM.DTO.Equityholders
         public int UserId { get; set; }
         public int CompanyId { get; set; }
 
+        #region Participant-level Long Shares restrictions
+
+        public bool ProhibitEsppLongShares { get; set; }
+        public bool ProhibitOptionLongShares { get; set; }
+        public bool ProhibitRsLongShares { get; set; }
+
+        #endregion
+
         public AddressDTO ResidentialAddress { get; set; }
         public AddressDTO BusinessAddress { get; set; }
         public EquityHolderInfoDTO EquityHolderInfo { get; set; }

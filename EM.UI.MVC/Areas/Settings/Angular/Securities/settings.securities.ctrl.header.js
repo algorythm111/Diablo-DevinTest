@@ -271,7 +271,7 @@
                     break;
                 }
                 case "prices":{
-                    vm.disabledBtnClass = (userProfile.roleId === 23 || userProfile.roleId === 30741) ? "disabled-btn" : "";
+                    vm.disabledBtnClass = (userProfile.roleId === 23) ? "disabled-btn" : "";
                     break;
                 }
                 case "splits": {
@@ -449,8 +449,7 @@
         }
 
         // if current role is ESPP Plan Admin, disable the Seed Capital view
-        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || 
-            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin_AS) {
+        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin) {
             return false;
         }
 

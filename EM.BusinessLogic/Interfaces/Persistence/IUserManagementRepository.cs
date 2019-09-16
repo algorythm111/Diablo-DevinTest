@@ -20,6 +20,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult RemoveUserAssociation(int userId, int? roleId = null);
         ISaveResult RemoveCompanyAssociation(int userId, int? roleId = null, int? companyId = null);
 
+        int? FindSsoMapIdByEquityHolder(int equityHolderId, int companyId, int providerId);
+        FederationMap GetFederationMap(int ssomapid);
         ISaveResult CreateFederationMap(FederationMap federationMap, int lastModUserId);
         ISaveResult UpdateFederationMap(FederationMap federationMap, int lastModUserId);
     }
