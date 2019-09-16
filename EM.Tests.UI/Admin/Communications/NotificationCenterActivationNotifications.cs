@@ -11,9 +11,7 @@ using EM.Tests.Core.Db;
 
 namespace EM.Tests.UI.Admin.Communications
 {
-
     [Category(TestCategory.TdaOnly)]
-
     class NotificationCenterActivationNotifications : BaseTdaDiabloTest
     {
         private int threeYearsVestingScheduleId = 121095;
