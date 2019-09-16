@@ -1019,9 +1019,9 @@
     <PackageReference Include="System.Threading">
       <Version>4.0.11</Version>
     </PackageReference>
-    <PackageReference Include="EM.BusinessLogic" Version="99.5.*" />
-    <PackageReference Include="EM.Entities" Version="99.5.*" />
-    <PackageReference Include="EM.Utilities" Version="99.5.*" />
+    <PackageReference Include="EM.BusinessLogic" Version="19.*" />
+    <PackageReference Include="EM.Entities" Version="19.*" />
+    <PackageReference Include="EM.Utilities" Version="19.*" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ProjectExtensions />

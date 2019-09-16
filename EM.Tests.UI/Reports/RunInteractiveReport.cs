@@ -12,7 +12,7 @@ namespace EM.Tests.UI.Reports
     [Category(TestCategory.NonTda)]
     [BrowserMode(Browser.Chrome, BrowserMode.Gui)]
     [ExcludeBrowser(Browser.Firefox)]
-   public class RunInteractiveReport : BaseDiabloTest
+    public class RunInteractiveReport : BaseDiabloTest
     {
         [Priority(2)]
         [TestCase(28871, ReportsEnum.RestrictedStockExpenseAccrualbyAwardType)]

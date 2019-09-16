@@ -350,7 +350,6 @@ namespace EM.Tests.UI.Model.Components
             EnsureElement(element, e => e.Displayed, "Element not displayed");
         }
 
-
         protected void ElementAttached(IWebElement element)
         {
             EnsureElement(element, e => e.Enabled, "Element not attached");
