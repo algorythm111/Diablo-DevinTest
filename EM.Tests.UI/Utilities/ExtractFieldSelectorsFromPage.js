@@ -1,6 +1,7 @@
 ﻿var fields = $("[ng-model],[ng-value],.form-control,button");
 var definitions = "";
 var accessors = "";
+var publicProperties = "";
 var clickMethods = "";
 
 fields.each((i, element) => {
@@ -9,7 +10,7 @@ fields.each((i, element) => {
     var ngValue = element.getAttribute("ng-value");
     var ngClick = element.getAttribute("ng-click");
     var form = findAncestorForm(element);
-    if (!element.hasAttribute("uib-datepicker-popup-wrap") && !element.closest('nav')) {
+    if (!element.hasAttribute("uib-datepicker-popup-wrap") && !element.closest('nav') && !element.closest('actions-dropdown') && !element.closest('[ui-grid]') && !element.closest('list-page .title-bar [ng-model="vm.filterPicker"]')) {
         var selector = "";
         if (element.id) {
             if (element.id.match(/_\d+$/g))
@@ -82,6 +83,13 @@ $("[ng-form]").each((i, element) => {
 }
 );
 
+var gridContainer = $(".ui-grid-contents-wrapper");
+if(gridContainer) {
+    definitions += '[FindsBy(How = How.ClassName, Using = "ui-grid-contents-wrapper")]\n';
+    definitions += 'private IWebElement gridContainer;\n';
+    publicProperties += 'public UiGrid Grid { get; }\n'
+}
+
 console.log(
     'public class PAGEOBJECTTYPE : BaseEmPage<PAGEOBJECTTYPE>\n' +
     '{\n' +
@@ -95,6 +103,7 @@ console.log(
     '#region Accessors\n\n' +
     accessors + '\n' +
     '#endregion\n\n' +
+    publicProperties + '\n' + 
     clickMethods +
     '}\n'
 );
