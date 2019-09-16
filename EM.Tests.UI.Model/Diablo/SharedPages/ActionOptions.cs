@@ -112,5 +112,8 @@
         internal static readonly string ReverseConversion = "REVERSE CONVERSION";
         internal static readonly string ProcessCancellations = "PROCESS CANCELLATIONS";
         internal static readonly string NewMessage = "NEW MESSAGE";
+        internal static readonly string Payments = "PAYMENTS";
+        internal static readonly string ProcessCashRepayments = "PROCESS CASH REPAYMENTS";
+        internal static readonly string DeleteSelectedPayments = "DELETE SELECTED PAYMENTS";
     }
 }

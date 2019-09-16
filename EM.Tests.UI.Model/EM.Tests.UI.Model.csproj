@@ -91,8 +91,11 @@
     <Compile Include="Diablo\Administration\Transactions\NewSeedCapitalIssuanceDetails.cs" />
     <Compile Include="Diablo\Administration\Transactions\NewSeedCapitalIssuanceParticipant.cs" />
     <Compile Include="Diablo\Administration\Transactions\Tabs\LongShares.cs" />
+    <Compile Include="Diablo\Administration\Transactions\Tabs\SeedCapitalTransactionsCreatePayments.cs" />
     <Compile Include="Diablo\Administration\Transactions\Tabs\SeedCapitalTransactionsList.cs" />
     <Compile Include="Diablo\Administration\Transactions\Tabs\SeedCapitalTransactionsListActions.cs" />
+    <Compile Include="Diablo\Administration\Transactions\Tabs\SeedCapitalTransactionsPayments.cs" />
+    <Compile Include="Diablo\Administration\Transactions\Tabs\SeedCapitalTransactionsPaymentsActions.cs" />
     <Compile Include="Diablo\Enums\EsppLookupCategory.cs" />
     <Compile Include="Diablo\Exceptions\AlertException.cs" />
     <Compile Include="Diablo\Help\EmHelpPage.cs" />
