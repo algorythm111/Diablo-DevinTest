@@ -3115,6 +3115,7 @@ namespace EM.Tests.Core.WebApi
                         Mapper.AddProfile(new FromImportRunLogDTOProfile());
                         Mapper.AddProfile(new ToRepurchaseProfile());
                         Mapper.AddProfile(new FromPendingExerciseApprovalDTOProfile());
+                        Mapper.AddProfile(new FromSeedCapitalPaymentDto());
                         IsConfigured = true;
                     }
                 }
@@ -3318,6 +3319,14 @@ namespace EM.Tests.Core.WebApi
             protected override void Configure()
             {
                 Mapper.CreateMap<PendingExerciseApprovalDTO, PendingExerciseApproval>();
+            }
+        }
+
+        public class FromSeedCapitalPaymentDto : Profile
+        {
+            protected override void Configure()
+            {
+                Mapper.CreateMap<SeedCapitalPaymentDto, SeedCapitalPayment>();
             }
         }
     }
