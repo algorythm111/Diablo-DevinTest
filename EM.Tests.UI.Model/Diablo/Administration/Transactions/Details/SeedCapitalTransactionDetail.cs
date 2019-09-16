@@ -60,8 +60,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         private IWebElement interestRate;
         [FindsBy(How = How.CssSelector, Using = "[ng-form='profile.service.issuanceDetailsForm'] #interestAccruedToDate[ng-model='profile.service.issuance.interestAccruedToDate']")]
         private IWebElement interestAccruedToDate;
-        [FindsBy(How = How.CssSelector, Using = "[ng-form='profile.service.issuanceDetailsForm'] #interestPmtAmount[ng-model='ctrl.options.interestPmtAmount']")]
-        private IWebElement interestPmtAmount;
+        //[FindsBy(How = How.CssSelector, Using = "[ng-form='profile.service.issuanceDetailsForm'] #interestPmtAmount[ng-model='ctrl.options.interestPmtAmount']")]
+        //private IWebElement interestPmtAmount;
+        [FindsBy(How = How.CssSelector, Using = "[ng-form='profile.service.issuanceDetailsForm'] #interestPaymentAmount[ng-model='profile.service.issuance.interestPaymentAmount']")]
+        private IWebElement interestPaymentAmount;
         [FindsBy(How = How.CssSelector, Using = "[ng-form='profile.service.issuanceDetailsForm'] #estimatedConversionShares[ng-value='profile.service.issuance.estimatedConversionSharesToDate']")]
         private IWebElement estimatedConversionShares;
         [FindsBy(How = How.CssSelector, Using = "[ng-form='profile.service.issuanceDetailsForm'] #conversionSecurity[name='conversionSecurity'][ng-model='profile.service.issuance.conversionSecurityId']")]
@@ -181,8 +183,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         public SeedCapitalTransactionDetail EnterInterestRate(decimal value) => EnterDecimal(interestRate, value);
         public decimal InterestAccruedToDate => GetDecimal(interestAccruedToDate);
         //public SeedCapitalTransactionDetail EnterInterestAccruedToDate(decimal value) => EnterDecimal(interestAccruedToDate, value);
-        public decimal InterestPmtAmount => GetDecimal(interestPmtAmount);
+        //public decimal InterestPmtAmount => GetDecimal(interestPmtAmount);
         //public SeedCapitalTransactionDetail EnterInterestPmtAmount(decimal value) => EnterDecimal(interestPmtAmount, value);
+        public decimal InterestPaymentAmount => GetDecimal(interestPaymentAmount);
+        //public SeedCapitalTransactionDetail EnterInterestPaymentAmount(decimal value) => EnterDecimal(interestPaymentAmount, value);
         public decimal EstimatedConversionShares => GetDecimal(estimatedConversionShares);
         //public SeedCapitalTransactionDetail EnterEstimatedConversionShares(decimal value) => EnterDecimal(estimatedConversionShares, value);
         public string ConversionSecurity => conversionSecurity.Value();

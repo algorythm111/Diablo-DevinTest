@@ -486,5 +486,62 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             SecurityTransactionsList.FilterByParticipant(equityHolderNamePrefix);
             Assert.That(SecurityTransactionsList.Grid.Count, Is.Zero);
         }
+
+        [Test]
+        public void ProcessSeedCapitalCashPayment()
+        {
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
+
+            var paymentDate = DateTime.Today;
+
+            var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, SecurityType.ConvertibleDebt, TestData.SecurityId.AwardShares, GetNextName());
+            seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var issuance = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital, equityHolder.Id, GetNextName());
+            issuance.InterestPaymentMethod = InterestPaymentMethodType.PaidInCash;
+            issuance.Id = TestTemporaryEntities.CreateSeedCapitalIssuance(issuance);
+
+            issuance = ApiClient.GetSeedCapitalTransaction(issuance.Id);
+            var interestAccrued = issuance.InterestAccruedToDate;
+
+            ApiClient.ActivateSeedCapitalTransaction(issuance.Id);
+
+            var processCashRepaymentsPage = SeedCapitalTransactionsList.Load().Actions.Payments().Actions.ProcessCashRepayments();
+            processCashRepaymentsPage.EnterPaymentDate(paymentDate);
+            processCashRepaymentsPage.PayCurrentInterestAccrued.Select();
+            processCashRepaymentsPage.Grid.FilterReset(SeedCapitalTransactionsCreatePayments.Column.ParticipantId, equityHolder.EquityHolderCode);
+            Assert.That(processCashRepaymentsPage.Grid.Count, Is.EqualTo(1));
+            var issuanceRow = processCashRepaymentsPage.Rows.Single();
+            Assert.That(issuanceRow.Name, Is.EqualTo(equityHolder.DisplayName.Trim()));
+            Assert.That(issuanceRow.ParticipantId, Is.EqualTo(equityHolder.EquityHolderCode));
+            Assert.That(issuanceRow.SeedCapitalId, Is.EqualTo(issuance.SeedCapitalIdNumber));
+            Assert.That(issuanceRow.IssueDate, Is.EqualTo(issuance.DateIssued));
+            Assert.That(issuanceRow.InterestAccrued, Is.EqualTo(interestAccrued).Within(0.01));
+            Assert.That(issuanceRow.InterestStartDate, Is.EqualTo(issuance.InterestStartDate));
+            Assert.That(issuanceRow.SecurityName, Is.EqualTo(seedCapital.SecurityName));
+            Assert.That(issuanceRow.ConversionSecurity, Is.EqualTo(TestData.SecurityName.AwardShares));
+            Assert.That(issuanceRow.InterestRate, Is.EqualTo(issuanceRow.InterestRate));
+
+            processCashRepaymentsPage.Grid.SelectAll();
+            var paymentsPage = processCashRepaymentsPage.SubmitPayments();
+
+            paymentsPage.Grid.FilterReset(SeedCapitalTransactionsCreatePayments.Column.ParticipantId, equityHolder.EquityHolderCode);
+            Assert.That(paymentsPage.Grid.Count, Is.EqualTo(1));
+            var paymentRow = paymentsPage.Rows.Single();
+            Assert.That(paymentRow.Name, Is.EqualTo(equityHolder.DisplayName.Trim()));
+            Assert.That(paymentRow.ParticipantId, Is.EqualTo(equityHolder.EquityHolderCode));
+            Assert.That(paymentRow.SeedCapitalId, Is.EqualTo(issuance.SeedCapitalIdNumber));
+            Assert.That(paymentRow.PaymentDate, Is.EqualTo(paymentDate));
+            Assert.That(paymentRow.PaymentAmount, Is.EqualTo(interestAccrued).Within(0.01));
+            Assert.That(paymentRow.InterestPaidInCash, Is.EqualTo(interestAccrued).Within(0.01));
+
+            var issuancePage = new SeedCapitalTransactionDetail(Driver, issuance.Id, SecuredPage).Load();
+            Assert.That(issuancePage.InterestPaymentAmount, Is.EqualTo(interestAccrued).Within(0.01));
+            Assert.That(issuancePage.InterestAccruedToDate, Is.Zero);
+        }
     }
 }
