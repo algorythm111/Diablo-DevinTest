@@ -875,5 +875,115 @@ namespace EM.Tests.Core.Db
             Db.Database.SaveChanges();
         }
 
+        /// <summary>
+        /// Created a new record with the participant account number in the database
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="equityHolderId"></param>
+        /// <param name="accountActiveFlag"></param>
+        /// <param name="accountNumber"></param>
+        public static void AddAccountNumber2(this DbSetup Db, string participantAdvisorId, string brokerId, int equityHolderId, string accountActiveFlag, string lastModUserId, string accountNumber)
+        {
+            var lastmoddatetime = DateTime.Today;
+
+            var sql = @"merge into ems_participant_advisor
+                using DUAL on (participantAdvisorId = :participantAdvisorId and brokerId = :brokerId 
+                and equityHolderId = :equityHolderId and accountActiveFlag = :accountActiveFlag 
+                and lastmoddatetime = :lastmoddatetime and lastModUserId = :lastModUserId and (f_decrypt(accountNumber)) = :accountNumber)
+                when not matched then insert (participantAdvisorId, brokerId, equityHolderId, accountActiveFlag, lastmoddatetime, lastModUserId, accountNumber) 
+                values (:participantAdvisorId, :brokerId, :equityHolderId, :accountActiveFlag, :lastmoddatetime, :lastModUserId, (f_encrypt(:accountNumber)))";
+
+            Db.Database.Database.ExecuteSqlCommand(sql, participantAdvisorId, brokerId, equityHolderId, accountActiveFlag, lastmoddatetime, lastModUserId, accountNumber);
+            Db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// Returns the LotId by the given exerciseId
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="exerciseId"></param>
+        /// <returns></returns>
+        public static int LotIdForOptionsFromDatabase(this DbSetup Db, int exerciseId)
+        {
+            decimal lotIdDb = (from l in Db.Database.EMS_LONG_SHARES_LOTS
+                join e in Db.Database.BS__EMS_STOCK_OPTION_EXERCISES on l.EXERCISEID equals e.EXERCISEID
+                where l.EXERCISEID == exerciseId
+                select l.LOTID).FirstOrDefault();
+            int lotId = Convert.ToInt32(lotIdDb);
+            return lotId;
+        }
+
+        /// <summary>
+        /// This deletes a sale record to get an ability to delete a lot
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="lotId"></param>
+        public static void DeleteLongShareSaleRecord(this DbSetup Db, int lotId)
+        {
+            var longSareSaleRecords = (from s in Db.Database.EMS_LONG_SHARES_SALE
+                join sl in Db.Database.EMS_LONG_SHARES_SALE_LOT on s.SALEID equals sl.SALEID
+                where sl.LOTID == lotId
+                select s);
+            log.Debug($"Deleting {longSareSaleRecords.Count()} items from EMS_LONG_SHARES_SALE table where EMS_LONG_SHARES_SALE_LOT:LOTID = {lotId}");
+            Db.Database.EMS_LONG_SHARES_SALE.RemoveRange(longSareSaleRecords);
+            Db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// This deletes a sale lot record to get an ability to delete a lot
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="lotId"></param>
+        public static void DeleteLongShareSaleLotRecord(this DbSetup Db, int lotId)
+        {
+            var records = (from e in Db.Database.EMS_LONG_SHARES_SALE_LOT where e.LOTID == lotId select e);
+            log.Debug($"Deleting {records.Count()} items from EMS_LONG_SHARES_SALE_LOT table where LOTID = {lotId}");
+            Db.Database.EMS_LONG_SHARES_SALE_LOT.RemoveRange(records);
+            Db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// This deletes a LS event log record to get an ability to delete a lot 
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="lotId"></param>
+        public static void DeleteLongShareEventLogRecord(this DbSetup Db, int lotId)
+        {
+            var records = (from e in Db.Database.EMS_LONG_SHARES_EVENT_LOG where e.LOTID == lotId select e);
+            log.Debug($"Deleting {records.Count()} items from EMS_LONG_SHARES_EVENT_LOG table where LOTID = {lotId}");
+            Db.Database.EMS_LONG_SHARES_EVENT_LOG.RemoveRange(records);
+            Db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// This deletes a LS event error record to get an ability to delete a lot 
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="lotId"></param>
+        public static void DeleteLongShareEventErrorRecord(this DbSetup Db, int lotId)
+        {
+            var records = (from e in Db.Database.EMS_LONG_SHARES_EVENT_ERRORS where e.LOTID == lotId select e);
+            log.Debug($"Deleting {records.Count()} items from EMS_LONG_SHARES_EVENT_ERRORS table where LOTID = {lotId}");
+            Db.Database.EMS_LONG_SHARES_EVENT_ERRORS.RemoveRange(records);
+            Db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// Deletes a long shares record from the database, to get an ability to delete a transaction, etc.
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="companyId"></param>
+        /// <param name="equityHolderId"></param>
+        /// <param name="lotId"></param>
+        public static void DeleteLongSharesLotRecord(this DbSetup Db, int lotId)
+        {
+            DeleteLongShareEventErrorRecord(Db, lotId);
+            DeleteLongShareEventLogRecord(Db, lotId);
+            DeleteLongShareSaleRecord(Db, lotId);
+            DeleteLongShareSaleLotRecord(Db, lotId);
+            Db.Database.EMS_LONG_SHARES_LOTS.Remove(Db.Database.EMS_LONG_SHARES_LOTS.Single(e => e.LOTID == lotId));
+            Db.Database.SaveChanges();
+        }
+
     }
 }
