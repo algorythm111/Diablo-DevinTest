@@ -18,6 +18,12 @@ namespace EM.Tests.UI.Admin.Communications
         private string notificationType = "On-boarding Introduction Notification";
         private string notificationTemplate = "TdaOnBoardingIntro";
 
+        [SetUp]
+        public void SetUp()
+        {
+            Assert.That(Db.FeatureRepository.IsFeatureEnabled(TestData.Feature.OnBoarding, CompanyId).Enabled, Is.True, "OnBoarding feature is disabled for the company " + CompanyName);
+        }
+
         /// <summary>
         /// 1. Create a new participant, who is pre-qualified for getting onboarding notifications, using API
         /// 2. Go to the UI and make sure the participant appears on ActivationNotifications page 

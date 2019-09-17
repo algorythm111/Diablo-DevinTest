@@ -80,6 +80,10 @@ namespace EM.Tests.Core.Db
         public IESPPTransactionsMoneyAmountRepository EsppTransactionsMoneyAmountRepository =>
             _container.GetInstance<IESPPTransactionsMoneyAmountRepository>();
 
+        public ITokenStoreRepository TokenStoreRepository => _container.GetInstance<ITokenStoreRepository>();
+        public IPartnerIntegrationRepository PartnerIntegrationRepository => _container.GetInstance<IPartnerIntegrationRepository>();
+        public IFeatureRepository FeatureRepository => _container.GetInstance<IFeatureRepository>();
+        public ILongSharesRepository LongSharesRepository => _container.GetInstance<ILongSharesRepository>();
 
         public IUserManagementRepository UserManagementRepository => _container.GetInstance<UserManagementRepository>();
         public ICapControlsRepository CapControlsRepository => _container.GetInstance<CapControlsRepository>();
