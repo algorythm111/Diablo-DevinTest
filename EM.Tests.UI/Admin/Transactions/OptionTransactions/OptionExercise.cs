@@ -1287,5 +1287,42 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
                 Assert.That(transactionDetails.SharesExercisedAsDecimal, Is.Zero);
             }
         }
+
+        [TestCase(AwardType.NQSO, ExerciseStatus.Modeled)]
+        [TestCase(AwardType.ISO, ExerciseStatus.Transacted)]
+        [TestCase(AwardType.SSAR, ExerciseStatus.Modeled)]
+        [TestCase(AwardType.CSAR, ExerciseStatus.Transacted)]
+        public void ChangingExerciseToZeroShares(AwardType awardType, ExerciseStatus exerciseStatus)
+        {
+            var award = (IStockOption)AwardFactory.CreateAward(awardType, FixtureEntityBin.EquityHolder.Id, FixtureEntityBin.Plan.Id, TestData.VestingTemplateId.OneMonth, null, DateTime.Today.AddMonths(-2));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(award);
+            exerciseSubmission.SharesToExercise = award.SharesGranted;
+            exerciseSubmission.ExerciseStatus = exerciseStatus;
+            exerciseSubmission.Id = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedIds.Single();
+
+            var transactionDetailsPage = new TransactionDetails(Driver, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage).Load();
+            transactionDetailsPage.Actions.Load();
+            Assert.That(transactionDetailsPage.Actions.SaveEnabled, Is.True, "SaveEnabled");
+            Assert.That(transactionDetailsPage.Actions.SaveAndExitEnabled, Is.True, "SaveAndExitEnabled");
+            Assert.That(transactionDetailsPage.Actions.RecalculateAndSaveEnabled, Is.True, "RecalculateAndSaveEnabled");
+            Assert.That(transactionDetailsPage.Actions.SaveAsSettledEnabled, Is.True, "SaveAsSettledEnabled");
+
+            transactionDetailsPage.EnterSharesExercised(0);
+            transactionDetailsPage.Actions.Load();
+            Assert.That(transactionDetailsPage.Actions.SaveEnabled, Is.False, "SaveEnabled");
+            Assert.That(transactionDetailsPage.Actions.SaveAndExitEnabled, Is.False, "SaveAndExitEnabled");
+            Assert.That(transactionDetailsPage.Actions.RecalculateAndSaveEnabled, Is.True, "RecalculateAndSaveEnabled");
+            Assert.That(transactionDetailsPage.Actions.SaveAsSettledEnabled, Is.False, "SaveAsSettledEnabled");
+
+            transactionDetailsPage.EnterSharesExercised(1);
+            transactionDetailsPage.Actions.Load();
+            Assert.That(transactionDetailsPage.Actions.SaveEnabled, Is.True, "SaveEnabled");
+            Assert.That(transactionDetailsPage.Actions.SaveAndExitEnabled, Is.True, "SaveAndExitEnabled");
+            Assert.That(transactionDetailsPage.Actions.RecalculateAndSaveEnabled, Is.True, "RecalculateAndSaveEnabled");
+            Assert.That(transactionDetailsPage.Actions.SaveAsSettledEnabled, Is.True, "SaveAsSettledEnabled");
+        }
     }
 }
