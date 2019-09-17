@@ -2,12 +2,13 @@
     "use strict";
     angular.module("admin.transactions").controller("adminTransactionsLongSharesController", ctrlFn);
 
-    ctrlFn.$inject = ["$state", "transactionSvc", "uiAlertsService", "$confirm", "$q", "$scope", "$uibModal"];
-    function ctrlFn($state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal) {
+    ctrlFn.$inject = ["$state", "transactionSvc", "uiAlertsService", "$confirm", "$q", "$scope", "$uibModal", "downloadFileSvc"];
+    function ctrlFn($state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal, downloadFileSvc) {
 
         var vm = this;
         vm.pageName = "Long Shares";
         vm.transactionSvc = transactionSvc;
+        vm.downloadFileSvc = downloadFileSvc;
         vm.selectedLongShares = [];
         vm.allLotIdsWithCreatedStatus = [];
         vm.spinnerStatus = { active: false };
@@ -128,6 +129,20 @@
                 });
         };
 
+        vm.exportAll = function () {
+            var promise = vm.transactionSvc.ExportAllLongShares();
+            promise.then(function (response) {
+                // detected octet-stream means I'm receiving a csv.
+                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
+                    var headers = response.headers;
+                    var fileName = "downloadAll.csv";
+                    var contentType = headers["content-type"];
+                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
+                    return;
+                }
+            });
+        }
+
         vm.setRefreshAfterDelFn = function (directiveFn) {
             vm.callingDataPagerDirFn = directiveFn;
         };
@@ -148,6 +163,11 @@
                 displayName: "Delete Selected",
                 action: vm.deleteSelected,
                 disabled: true,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Export All",
+                action: vm.exportAll,
                 safeForReadOnly: false
             }
         ];
