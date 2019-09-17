@@ -1249,5 +1249,43 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             Assert.That(alert.MessageText, Is.EqualTo(
                 "The company is currently in a Blackout period that does not allow the exercise election selected."));
         }
+
+        [TestCase(AwardType.NQSO, ExerciseStatus.Modeled)]
+        [TestCase(AwardType.ISO, ExerciseStatus.Transacted)]
+        [TestCase(AwardType.SSAR, ExerciseStatus.Modeled)]
+        [TestCase(AwardType.CSAR, ExerciseStatus.Transacted)]
+        [TestCase(AwardType.NQSO, ExerciseStatus.Settled)]
+        [TestCase(AwardType.SSAR, ExerciseStatus.Settled)]
+        public void NewExerciseOfZeroShares(AwardType awardType, ExerciseStatus exerciseStatus)
+        {
+            var award = AwardFactory.CreateAward(awardType, FixtureEntityBin.EquityHolder.Id, FixtureEntityBin.Plan.Id, TestData.VestingTemplateId.OneMonth, null, DateTime.Today.AddMonths(-2));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            NewOptionExercisePage.Load();
+            NewOptionExercisePage.SetParticipant(FixtureEntityBin.EquityHolder.EquityHolderCode);
+            NewOptionExercisePage.SelectGrant(award.AwardNumber);
+            NewOptionExercisePage.EnterExerciseDate(DateTime.Today);
+            NewOptionExercisePage.EnterSharesToExercise(0);
+            NewOptionExercisePage.SelectExerciseMode(exerciseStatus);
+            if (NewOptionExercisePage.GrantPricePaymentMethodDisplayed)
+            {
+                if (awardType == AwardType.SSAR)
+                    NewOptionExercisePage.SelectGrantPricePaymentMethod("Other");
+                else
+                    NewOptionExercisePage.SelectGrantPricePaymentMethod(AwardPaymentMethod.CashCheck);
+            }
+            NewOptionExercisePage.SelectTaxesDuePaymentMethod(TaxPaymentMethod.CashCheck);
+            if (exerciseStatus == ExerciseStatus.Settled)
+            {
+                var alert = NewOptionExercisePage.SaveExerciseExpectingError();
+                Assert.That(alert.MessageText, Is.EqualTo("An exercise of 0 shares cannot be saved in a settled status."));
+            }
+            else
+            {
+                var transactionDetails = NewOptionExercisePage.SaveExercise();
+                Assert.That(transactionDetails.SharesExercisedAsDecimal, Is.Zero);
+            }
+        }
     }
 }
