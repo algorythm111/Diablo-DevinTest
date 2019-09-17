@@ -103,6 +103,24 @@ namespace EM.Tests.UI.Misc
             signInPage.ContinueToDashboard();
         }
 
+        [TestCase("O'")]
+        [TestCase("O''")]
+        [TestCase("'")]
+        [TestCase("O'X")]
+        [Priority(2)]
+        public void LoginWithUsernameContainingApostrophe(string loginIdPrefix)
+        {
+            var loginId = loginIdPrefix + GetNextName();
+            var userId = CreateUser(Db, loginId, UserPassword, new[] { LoginRole.StockOptionAdmin }, new[] { EnvironmentManager.Instance.CompanyId });
+            TestTemporaryEntities.QueueDisposal(() => Db.UserManagementRepository.DeleteUser(userId));
+
+            var loginPage = new LoginPage(Driver);
+            loginPage.Load();
+            loginPage.EnterUsername(loginId);
+            loginPage.EnterPassword(UserPassword);
+            loginPage.LoginToDashboard();
+        }
+
         private static int CreateUser(DbSetup db, string loginId, string password, LoginRole[] roleIds, int[] companyIds)
         {
             int userId = db.CreateUser(loginId, password);
