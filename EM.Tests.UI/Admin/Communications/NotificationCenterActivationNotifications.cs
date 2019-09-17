@@ -14,7 +14,6 @@ namespace EM.Tests.UI.Admin.Communications
     [Category(TestCategory.TdaOnly)]
     class NotificationCenterActivationNotifications : BaseTdaDiabloTest
     {
-        private int threeYearsVestingScheduleId = 121095;
         private string notificationType = "On-boarding Introduction Notification";
         private string notificationTemplate = "TdaOnBoardingIntro";
 
@@ -30,7 +29,7 @@ namespace EM.Tests.UI.Admin.Communications
         /// </summary>     
 
         [TestCase(AwardType.ISO)]
-        [TestCase(AwardType.PSUM)] //Attention: Hidden Performance Cycle for Performance ... Multiplier awards
+        //[TestCase(AwardType.PSUM)] //Attention: Hidden Performance Cycle for Performance ... Multiplier awards
         [TestCase(AwardType.RSA)]
         [TestCase(AwardType.CPSUB)] //Performance Cycle is needed
         [TestCase(AwardType.PSSB)] //Performance Cycle is needed

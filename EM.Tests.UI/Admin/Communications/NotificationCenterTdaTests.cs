@@ -13,7 +13,7 @@ namespace EM.Tests.UI.Admin.Communications
     /// <summary>
     /// This class contains test cases for the existing company, which has assocation with the broker and the onboarding  feature is enabled
     /// </summary>
-    [Category(TestCategory.TdaOnly)]
+   
     public class NotificationCenterTdaTests : BaseTdaDiabloTest
     {
         [OneTimeSetUp]

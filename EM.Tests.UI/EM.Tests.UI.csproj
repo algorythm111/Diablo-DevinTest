@@ -171,7 +171,6 @@
     <Compile Include="Api\AccountingControllerTest.cs" />
     <Compile Include="Api\AwardControllerTest.cs" />
     <Compile Include="Api\EquityHolderControllerTest.cs" />
-    <Compile Include="Api\OnboardingTwoFactorAuthenticationTest.cs" />
     <Compile Include="Api\PlanControllerTest.cs" />
     <Compile Include="Api\EsppControllerTest.cs" />
     <Compile Include="Api\ReportControllerTest.cs" />
