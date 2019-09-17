@@ -132,6 +132,7 @@
     <Compile Include="Admin\Transactions\BankingCycleEventList.cs" />
     <Compile Include="Admin\Transactions\DividendsAndDeus.cs" />
     <Compile Include="Admin\Transactions\EquityTransactionsDelete.cs" />
+    <Compile Include="Admin\Transactions\LongSharesList.cs" />
     <Compile Include="Admin\Transactions\NewOptionExercise.cs" />
     <Compile Include="Admin\Transactions\OptionTransactions\ExerciseCsarTests.cs" />
     <Compile Include="Admin\Transactions\OptionTransactions\ExerciseIsoTests.cs" />
