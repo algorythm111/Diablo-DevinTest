@@ -420,6 +420,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 
         public string ExerciseDate { get { return exerciseDate.Value(); } set { exerciseDate.Set(value); } }
         public DateTime ExerciseDateAsDateTime => DiabloHelper.ParseDate(ExerciseDate);
+        public TransactionDetails EnterExerciseDate(DateTime value) => EnterDate(exerciseDate, value);
         public string ExerciseStatus => exerciseStatus.Value();
         public ExerciseStatus ExerciseStatusAsEnum => ExerciseStatus.GetValueFromDescription<ExerciseStatus>();
 

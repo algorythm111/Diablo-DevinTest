@@ -95,6 +95,13 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
             return new Alert(driver).ExpectingError().Load();
         }
 
+        public Alert SaveExpectingError()
+        {
+            ClickOnAction(ActionOptions.Save);
+            Alert.WaitSpinning(driver);
+            return new Alert(driver).ExpectingError().Load();
+        }
+
         public ExerciseSummaryModal PrintSummary()
         {
             ClickOnAction(ActionOptions.PrintSummary);

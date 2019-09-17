@@ -1214,5 +1214,40 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             Assert.That(transactionPage.SecurityIssuanceRecords, Has.One.Items);
             Assert.That(transactionPage.SecurityIssuanceRecords.Single().IssuedShares, Is.EqualTo(expectedAppreciationShares - expectedSharesWithheld));
         }
+
+        [Test]
+        public void EditExerciseInBlackoutPeriod()
+        {
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneMonth, DateTime.Today.AddMonths(-2));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(award);
+            exerciseSubmission.ExerciseStatus = ExerciseStatus.Transacted;
+            var transactionId = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedId();
+
+            var blackoutPeriod = SecurityFactory.CreateBlackoutPeriod(GetNextName(), DateTime.Today.AddMonths(-3), DateTime.Today.AddMonths(3));
+            ApiClient.CreateBlackout(security.Id, blackoutPeriod);
+
+            EquityTransactionsList.Load();
+            var transactionDetailsPage = EquityTransactionsList.OpenTransaction(award.AwardNumber);
+
+            transactionDetailsPage.EnterSharesExercised(transactionDetailsPage.SharesExercisedAsDecimal - 50);
+            transactionDetailsPage.Actions.Save();
+
+            transactionDetailsPage.EnterExerciseDate(blackoutPeriod.BlackoutEnd.AddDays(1));
+            transactionDetailsPage.Actions.Save();
+
+            transactionDetailsPage.EnterExerciseDate(blackoutPeriod.BlackoutEnd.AddDays(-1));
+            var alert = transactionDetailsPage.Actions.SaveExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo(
+                "The company is currently in a Blackout period that does not allow the exercise election selected."));
+        }
     }
 }
