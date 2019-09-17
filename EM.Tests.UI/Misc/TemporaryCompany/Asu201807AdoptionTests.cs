@@ -256,7 +256,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                 Is.All.LessThan(asuDate));
             Assert.That(rows.Last().DateField(awardType.IsOptionGrant() ? "Fair Value As-of Date" : "Fair Value AsOf Date"), Is.EqualTo(asuDate));
             Assert.That(rows.Last().DecimalField(awardType.IsOptionGrant() ? "Market Price" : "Fair Market Value"),
-                Is.EqualTo(security.MarketPrices.Single(p => p.PriceDate == asuDate.AddDays(-1)).AveragePrice));
+                Is.EqualTo(security.MarketPrices.Single(p => p.PriceDate == asuDate).AveragePrice));
         }
 
         [TestCase(false, false, true, true)]
