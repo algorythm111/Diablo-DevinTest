@@ -13,7 +13,6 @@ namespace EM.Tests.UI.Admin.Communications
     /// <summary>
     /// This class contains test cases for a temporary company
     /// </summary>
-    [Category(TestCategory.TdaOnly)]
     public class NotificationCenterTempCompanyTdaTests : BaseDiabloTempCompanyTest
     {
         [SetUp]

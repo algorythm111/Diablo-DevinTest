@@ -17,9 +17,6 @@ using NUnit.Framework;
 
 namespace EM.Tests.UI.Admin.Transactions
 {
-
-    [Category(TestCategory.TdaOnly)]
-
     class LongSharesList : BaseTdaDiabloTest
     {
         

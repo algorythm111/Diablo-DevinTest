@@ -14,7 +14,6 @@ namespace EM.Tests.UI.Admin.Transactions
     /// <summary>
     /// This class contains test cases for a temporary company
     /// </summary>
-    [Category(TestCategory.TdaOnly)]
     class TransactionsTdaTempCompanyTests : BaseDiabloTempCompanyTest
     {
         [SetUp]
