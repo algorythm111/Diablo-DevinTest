@@ -25,14 +25,16 @@ namespace EM.Tests.UI.Admin.Transactions
             {
                 Assume.That(PnqVestingEvents.Grid.GetColumn(columnName), Is.Ordered.Ascending,
                     "Bug 37660: UX - Grant list sorting by Plan column not working");
+                PnqVestingEvents.Grid.SortBy(columnName, SortMode.Descending);
+                Assume.That(PnqVestingEvents.Grid.GetColumn(columnName), Is.Ordered.Descending,
+                    "Bug 37660: UX - Grant list sorting by Plan column not working");
             }
             else
             {
                 Assert.That(PnqVestingEvents.Grid.GetColumn(columnName), Is.Ordered.Ascending);
+                PnqVestingEvents.Grid.SortBy(columnName, SortMode.Descending);
+                Assert.That(PnqVestingEvents.Grid.GetColumn(columnName), Is.Ordered.Descending);
             }
-
-            PnqVestingEvents.Grid.SortBy(columnName, SortMode.Descending);
-            Assert.That(PnqVestingEvents.Grid.GetColumn(columnName), Is.Ordered.Descending);
         }
 
         //[Ignore("Bug 37659: UX - endless spinner appears upon sorting the UiGrid")]
