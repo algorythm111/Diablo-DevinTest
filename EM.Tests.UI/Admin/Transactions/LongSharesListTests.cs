@@ -6,20 +6,32 @@ using System.Threading.Tasks;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.ESPP;
+using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Securities.Enums;
+using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Tests.Core;
 using EM.Tests.Core.Db;
+using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
+using EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 
 namespace EM.Tests.UI.Admin.Transactions
 {
-    class LongSharesList : BaseTdaDiabloTest
+    class LongSharesListTests : BaseTdaDiabloTest
     {
-        
+        [SetUp]
+        public void SetUp()
+        {
+            Db.CreateTdaIssuerAssociation(CompanyId);
+            Db.AddFeatureRecord(CompanyId, 2);
+        }
+
         [Test]
         [Priority(2)]
         public void OptionExerciseSettledInLongSharesList_TC46390()
@@ -32,13 +44,13 @@ namespace EM.Tests.UI.Admin.Transactions
             var grant = (IStockOption)AwardFactory.CreateAward(AwardType.NQSO, equityHolder.Id, FixtureEntityBin.Plan.Id, FixtureEntityBin.VestingTemplateOneMonth.Id, null, awardDate);
             grant.AwardNumber = GetNextName();
             grant = TestTemporaryEntities.CreateAndGetAward(grant, true);
-            
+
             var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(grant);
             exerciseSubmission.ExerciseStatus = ExerciseStatus.Settled;
             exerciseSubmission.Id = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedIds.Single();
 
             var lotId = Db.LotIdForOptionsFromDatabase(exerciseSubmission.Id);
-            TestTemporaryEntities.QueueDisposal(()=>Db.DeleteLongSharesLotRecord(lotId));
+            TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteLongSharesLot(lotId));
 
             EquityTransactionsList.Load();
             var longShares = LongShares.Reload();
@@ -65,7 +77,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(grant);
             exerciseSubmission.ExerciseStatus = ExerciseStatus.Modeled;
             exerciseSubmission.Id = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedIds.Single();
-            
+
             //No lots are being created, when an exercise is in Transacted status
 
             EquityTransactionsList.Load();
@@ -101,6 +113,37 @@ namespace EM.Tests.UI.Admin.Transactions
             var grantNumbers = longShares.Grid.GetColumn(LongShares.Column.SourceId);
 
             Assert.That(grantNumbers.Count, Is.EqualTo(0));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void RsAwardInLongSharesList_TC46391()
+        {
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Give an award to the participant
+            var award = AwardFactory.CreateRSA(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.Cliff, DateTime.Today.AddMonths(-1));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+            ApiClient.ProcessRestrictedAwardEvent(TaxEventType.VestWithRelease, award.Id, award.AwardNumber, DateTime.Today).CheckSuccess();
+
+            var allRsTaxableEventIds = ApiClient.GetRestrictedAwardEventsByAwardId(award.Id).Select(x => x.Id);
+            var alLotsByRsTaxableEventIds = Db.AllLotIdsForRsAwardsFromDatabase(allRsTaxableEventIds);
+            TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteAllLongShareLots(alLotsByRsTaxableEventIds));
+
+            // Find the security transaction in list and open it
+            SecurityTransactionsList.Load();
+
+
+            EquityTransactionsList.Load();
+            var longShares = LongShares.Reload();
+            longShares.Grid.FilterReset(LongShares.Column.SourceId, award.AwardNumber);
+            var grantNumbers = longShares.Grid.GetColumn(LongShares.Column.SourceId);
+
+            Assert.That(grantNumbers.Count, Is.EqualTo(1));
+            Assert.That(grantNumbers, Is.All.Contain(award.AwardNumber).IgnoreCase);
         }
 
     }

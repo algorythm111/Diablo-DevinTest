@@ -906,11 +906,27 @@ namespace EM.Tests.Core.Db
         public static int LotIdForOptionsFromDatabase(this DbSetup Db, int exerciseId)
         {
             decimal lotIdDb = (from l in Db.Database.EMS_LONG_SHARES_LOTS
-                join e in Db.Database.BS__EMS_STOCK_OPTION_EXERCISES on l.EXERCISEID equals e.EXERCISEID
-                where l.EXERCISEID == exerciseId
-                select l.LOTID).FirstOrDefault();
+                               join e in Db.Database.BS__EMS_STOCK_OPTION_EXERCISES on l.EXERCISEID equals e.EXERCISEID
+                               where l.EXERCISEID == exerciseId
+                               select l.LOTID).FirstOrDefault();
             int lotId = Convert.ToInt32(lotIdDb);
             return lotId;
+        }
+
+        /// <summary>
+        /// Returns the object of LotIds
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="allRsTaxableEventIds"></param>
+        /// <returns></returns>
+        public static IEnumerable<int> AllLotIdsForRsAwardsFromDatabase(this DbSetup Db, IEnumerable<int> allRsTaxableEventIds)
+        {
+            return allRsTaxableEventIds
+                .Select(rsTaxableEventId =>
+                    from l in Db.Database.EMS_LONG_SHARES_LOTS
+                    join e in Db.Database.EMS_RS_TAXABLE_EVENTS on l.RSTAXABLEEVENTID equals e.RSTAXABLEEVENTID
+                    where l.RSTAXABLEEVENTID == rsTaxableEventId
+                    select l.LOTID).SelectMany(x => x).Select(x => Convert.ToInt32(x));
         }
 
         /// <summary>
@@ -921,9 +937,9 @@ namespace EM.Tests.Core.Db
         public static void DeleteLongShareSaleRecord(this DbSetup Db, int lotId)
         {
             var longSareSaleRecords = (from s in Db.Database.EMS_LONG_SHARES_SALE
-                join sl in Db.Database.EMS_LONG_SHARES_SALE_LOT on s.SALEID equals sl.SALEID
-                where sl.LOTID == lotId
-                select s);
+                                       join sl in Db.Database.EMS_LONG_SHARES_SALE_LOT on s.SALEID equals sl.SALEID
+                                       where sl.LOTID == lotId
+                                       select s);
             log.Debug($"Deleting {longSareSaleRecords.Count()} items from EMS_LONG_SHARES_SALE table where EMS_LONG_SHARES_SALE_LOT:LOTID = {lotId}");
             Db.Database.EMS_LONG_SHARES_SALE.RemoveRange(longSareSaleRecords);
             Db.Database.SaveChanges();
