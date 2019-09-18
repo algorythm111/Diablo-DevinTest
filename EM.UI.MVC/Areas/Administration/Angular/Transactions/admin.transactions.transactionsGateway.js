@@ -369,5 +369,10 @@
             var sharesDepositPromise = gatewaySvc.createResource('/em/api/transaction/longshares/sharesdeposit');
             return sharesDepositPromise.set(angular.toJson(lotIds)).$promise;
         };
+
+        vm.ExportAllLongShares = function (responseAsByteArray) {
+            var resource = gatewaySvc.createResourceWithParams("/em/api/transaction/longshares/exportalllongshares", {}, null, false, responseAsByteArray);
+            return resource.set().$promise;
+        }
     }
 })();
