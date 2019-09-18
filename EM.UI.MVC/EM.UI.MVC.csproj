@@ -911,7 +911,7 @@
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.min.css">
       <DependentUpon>loader_v1.css</DependentUpon>
     </Content>
-    <Content Include="Scripts\Angular\modules\account\account.facory.accounts.js" />
+    <Content Include="Scripts\Angular\modules\account\account.factory.accounts.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\inputNumberPrecisionValidation.js" />
     <Content Include="Content\primary.css">
       <DependentUpon>primary.scss</DependentUpon>
