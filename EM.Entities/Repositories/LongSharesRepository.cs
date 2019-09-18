@@ -817,6 +817,32 @@ namespace EM.Entities.Repositories
             };
         }
 
+        public LotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, int companyId, int equityHolderId)
+        {
+            var review = GetLotSaleReviewData(dto, companyId, equityHolderId);
+            if (review == null)
+            {
+                return new LotSaleSubmittedResult();
+            }
+
+            // TODO create Lot Sale record and submit FIX order. Capture orderid and sale date
+            string orderId = "123-placeholder-567";
+            DateTime saleDate = DateTime.Now;
+
+            return new LotSaleSubmittedResult
+            {
+                AccountHasBalance = review.AccountHasBalance,
+                CompanyTicker = review.CompanyTicker,
+                CurrentMarketPrice = review.CurrentMarketPrice,
+                IsLotSaleRequestValid = review.IsLotSaleRequestValid,
+                LotsToReview = review.LotsToReview,
+                TotalFeesAndCommissions = review.TotalFeesAndCommissions,
+
+                OrderId = orderId,
+                OrderSubmissionTime = saleDate
+            };
+        }
+
         private decimal? GetLotSaleFees(decimal totalSharesToSell, double marketPrice, int companyId)
         {
             var brokerFees = context.EMS_COMPANY_BROKERS

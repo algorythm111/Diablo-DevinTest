@@ -117,8 +117,24 @@ namespace EM.Services.Controllers
         public HttpResponseMessage CalculateLotSaleFees(LotSaleRequestDto dto)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            var result = _longSharesRepository.GetLotSaleReviewData(dto, companyId, SessionVars.ProxyEquityHolderID);
+            LotSaleReviewResult result = _longSharesRepository.GetLotSaleReviewData(dto, companyId, SessionVars.ProxyEquityHolderID);
             LotSaleReviewResponse response = Mapper.Map<LotSaleReviewResponse>(result);
+            return Request.CreateResponse(response);
+        }
+
+        /// <summary>
+        /// Calculate lot sale commissions and fees total
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("submitlotsale")]
+        [ResponseType(typeof(LotSaleSubmittedResponse))]
+        public HttpResponseMessage SubmitLotSale(LotSaleRequestDto dto)
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            LotSaleSubmittedResult result = _longSharesRepository.SubmitLotSale(dto, companyId, SessionVars.ProxyEquityHolderID);
+            LotSaleSubmittedResponse response = Mapper.Map<LotSaleSubmittedResponse>(result);
             return Request.CreateResponse(response);
         }
     }
