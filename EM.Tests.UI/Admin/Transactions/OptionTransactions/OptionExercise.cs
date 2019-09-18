@@ -546,7 +546,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             exerciseSubmission.Id = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedIds.Single();
 
             // Open the exercise detail page
-            var transactionPage = new TransactionDetails(Driver, SecuredPage, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail).Reload();
+            var transactionPage = new TransactionDetails(Driver, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage).Reload();
             Assert.That(transactionPage.GrantNumber, Is.EqualTo(award.AwardNumber));
 
             // Open the summary dialog
@@ -1020,6 +1020,39 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
                 Assert.That(exercisePage.GrantPriceMethodAsEnum, Is.EqualTo(paymentMethod));
         }
 
+        [TestCase(44873, AwardType.NQSO, ExerciseStatus.Transacted, AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount)]
+        [TestCase(44874, AwardType.ISO, ExerciseStatus.Transacted, AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount)]
+        [TestCase(44875, AwardType.NQSO, ExerciseStatus.Transacted, AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck)]
+        [TestCase(44876, AwardType.ISO, ExerciseStatus.Transacted, AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck)]
+        [TestCase(44877, AwardType.NQSO, ExerciseStatus.Transacted, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.WithholdToCover)]
+        [TestCase(44878, AwardType.ISO, ExerciseStatus.Transacted, AwardPaymentMethod.WithholdToCover, TaxPaymentMethod.WithholdToCover)]
+        [TestCase(0, AwardType.NQSO, ExerciseStatus.Transacted, AwardPaymentMethod.SellToCover, TaxPaymentMethod.SellToCover)]
+        [Priority(2)]
+        public void NewOptionExerciseStatusShouldNotDependOnPaymentMethod(int tc, AwardType awardType, ExerciseStatus status, AwardPaymentMethod awardPaymentMethod, TaxPaymentMethod taxPaymentMethod)
+        {
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
+            plan.AddAllAllowedPaymentAndShareElectionMethods();
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create an award
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneMonth, null, DateTime.Today.AddYears(-1));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Process an exercise
+            var exercisePage = NewOptionExercisePage.Reload().Process(equityHolder.EquityHolderCode, award.AwardNumber, paymentMethod: awardPaymentMethod, taxPaymentMethod: taxPaymentMethod, exerciseMode: status);
+
+            // Check the status and payment methods
+            Assert.That(exercisePage.ExerciseStatusAsEnum, Is.EqualTo(status));
+            Assert.That(exercisePage.TaxPaymentMethodAsEnum, Is.EqualTo(taxPaymentMethod));
+            Assert.That(exercisePage.GrantPriceMethodAsEnum, Is.EqualTo(awardPaymentMethod));
+        }
+
         [Test]
         public void ManuallyAddedTaxesInParticipantTaxWithholding()
         {
@@ -1050,7 +1083,7 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             transactionDetailsPage.AddTaxItem(manuallyAddedTaxItem, TaxItemType.Rate, 8);
             transactionDetailsPage.Actions.RecalculateAndSave();
 
-            var participantTaxPage = new ParticipantDetailsTax(Driver, equityHolder.Id.ToString(), SecuredPage).Load();
+            var participantTaxPage = new ParticipantDetailsTax(Driver, equityHolder.Id, SecuredPage).Load();
             var participantTaxItems = participantTaxPage.TaxWithholdings.Select(tw => tw.TaxItem).ToArray();
             Assert.That(participantTaxItems, Does.Contain(taxItem.Name));
             Assume.That(participantTaxItems, Does.Contain(manuallyAddedTaxItem), "Bug 36067: Manually added taxes don't appear in participant's tax withholdings");
@@ -1150,6 +1183,116 @@ namespace EM.Tests.UI.Admin.Transactions.OptionTransactions
             Assert.That(transactionPage.ExerciseSettlementDetailsRecords.Single(r => r.Name == "Residual").CashValueAsDecimal, Is.EqualTo(expectedResidual));
             Assert.That(transactionPage.SecurityIssuanceRecords, Has.One.Items);
             Assert.That(transactionPage.SecurityIssuanceRecords.Single().IssuedShares, Is.EqualTo(expectedAppreciationShares - expectedSharesWithheld));
+        }
+
+        [Test]
+        public void EditExerciseInBlackoutPeriod()
+        {
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, TestData.VestingTemplateId.OneMonth, DateTime.Today.AddMonths(-2));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(award);
+            exerciseSubmission.ExerciseStatus = ExerciseStatus.Transacted;
+            var transactionId = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedId();
+
+            var blackoutPeriod = SecurityFactory.CreateBlackoutPeriod(GetNextName(), DateTime.Today.AddMonths(-3), DateTime.Today.AddMonths(3));
+            ApiClient.CreateBlackout(security.Id, blackoutPeriod);
+
+            EquityTransactionsList.Load();
+            var transactionDetailsPage = EquityTransactionsList.OpenTransaction(award.AwardNumber);
+
+            transactionDetailsPage.EnterSharesExercised(transactionDetailsPage.SharesExercisedAsDecimal - 50);
+            transactionDetailsPage.Actions.Save();
+
+            transactionDetailsPage.EnterExerciseDate(blackoutPeriod.BlackoutEnd.AddDays(1));
+            transactionDetailsPage.Actions.Save();
+
+            transactionDetailsPage.EnterExerciseDate(blackoutPeriod.BlackoutEnd.AddDays(-1));
+            var alert = transactionDetailsPage.Actions.SaveExpectingError();
+            Assert.That(alert.MessageText, Is.EqualTo(
+                "The company is currently in a Blackout period that does not allow the exercise election selected."));
+        }
+
+        [TestCase(AwardType.NQSO, ExerciseStatus.Modeled)]
+        [TestCase(AwardType.ISO, ExerciseStatus.Transacted)]
+        [TestCase(AwardType.SSAR, ExerciseStatus.Modeled)]
+        [TestCase(AwardType.CSAR, ExerciseStatus.Transacted)]
+        [TestCase(AwardType.NQSO, ExerciseStatus.Settled)]
+        [TestCase(AwardType.SSAR, ExerciseStatus.Settled)]
+        public void NewExerciseOfZeroShares(AwardType awardType, ExerciseStatus exerciseStatus)
+        {
+            var award = AwardFactory.CreateAward(awardType, FixtureEntityBin.EquityHolder.Id, FixtureEntityBin.Plan.Id, TestData.VestingTemplateId.OneMonth, null, DateTime.Today.AddMonths(-2));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            NewOptionExercisePage.Load();
+            NewOptionExercisePage.SetParticipant(FixtureEntityBin.EquityHolder.EquityHolderCode);
+            NewOptionExercisePage.SelectGrant(award.AwardNumber);
+            NewOptionExercisePage.EnterExerciseDate(DateTime.Today);
+            NewOptionExercisePage.EnterSharesToExercise(0);
+            NewOptionExercisePage.SelectExerciseMode(exerciseStatus);
+            if (NewOptionExercisePage.GrantPricePaymentMethodDisplayed)
+            {
+                if (awardType == AwardType.SSAR)
+                    NewOptionExercisePage.SelectGrantPricePaymentMethod("Other");
+                else
+                    NewOptionExercisePage.SelectGrantPricePaymentMethod(AwardPaymentMethod.CashCheck);
+            }
+            NewOptionExercisePage.SelectTaxesDuePaymentMethod(TaxPaymentMethod.CashCheck);
+            if (exerciseStatus == ExerciseStatus.Settled)
+            {
+                var alert = NewOptionExercisePage.SaveExerciseExpectingError();
+                Assert.That(alert.MessageText, Is.EqualTo("An exercise of 0 shares cannot be saved in a settled status."));
+            }
+            else
+            {
+                var transactionDetails = NewOptionExercisePage.SaveExercise();
+                Assert.That(transactionDetails.SharesExercisedAsDecimal, Is.Zero);
+            }
+        }
+
+        [TestCase(AwardType.NQSO, ExerciseStatus.Modeled)]
+        [TestCase(AwardType.ISO, ExerciseStatus.Transacted)]
+        [TestCase(AwardType.SSAR, ExerciseStatus.Modeled)]
+        [TestCase(AwardType.CSAR, ExerciseStatus.Transacted)]
+        public void ChangingExerciseToZeroShares(AwardType awardType, ExerciseStatus exerciseStatus)
+        {
+            var award = (IStockOption)AwardFactory.CreateAward(awardType, FixtureEntityBin.EquityHolder.Id, FixtureEntityBin.Plan.Id, TestData.VestingTemplateId.OneMonth, null, DateTime.Today.AddMonths(-2));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(award);
+            exerciseSubmission.SharesToExercise = award.SharesGranted;
+            exerciseSubmission.ExerciseStatus = exerciseStatus;
+            exerciseSubmission.Id = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedIds.Single();
+
+            var transactionDetailsPage = new TransactionDetails(Driver, exerciseSubmission.Id, TransactionDetails.TransactionDetailsType.Detail, SecuredPage).Load();
+            transactionDetailsPage.Actions.Load();
+            Assert.That(transactionDetailsPage.Actions.SaveEnabled, Is.True, "SaveEnabled");
+            Assert.That(transactionDetailsPage.Actions.SaveAndExitEnabled, Is.True, "SaveAndExitEnabled");
+            Assert.That(transactionDetailsPage.Actions.RecalculateAndSaveEnabled, Is.True, "RecalculateAndSaveEnabled");
+            Assert.That(transactionDetailsPage.Actions.SaveAsSettledEnabled, Is.True, "SaveAsSettledEnabled");
+
+            transactionDetailsPage.EnterSharesExercised(0);
+            transactionDetailsPage.Actions.Load();
+            Assert.That(transactionDetailsPage.Actions.SaveEnabled, Is.False, "SaveEnabled");
+            Assert.That(transactionDetailsPage.Actions.SaveAndExitEnabled, Is.False, "SaveAndExitEnabled");
+            Assert.That(transactionDetailsPage.Actions.RecalculateAndSaveEnabled, Is.True, "RecalculateAndSaveEnabled");
+            Assert.That(transactionDetailsPage.Actions.SaveAsSettledEnabled, Is.False, "SaveAsSettledEnabled");
+
+            transactionDetailsPage.EnterSharesExercised(1);
+            transactionDetailsPage.Actions.Load();
+            Assert.That(transactionDetailsPage.Actions.SaveEnabled, Is.True, "SaveEnabled");
+            Assert.That(transactionDetailsPage.Actions.SaveAndExitEnabled, Is.True, "SaveAndExitEnabled");
+            Assert.That(transactionDetailsPage.Actions.RecalculateAndSaveEnabled, Is.True, "RecalculateAndSaveEnabled");
+            Assert.That(transactionDetailsPage.Actions.SaveAsSettledEnabled, Is.True, "SaveAsSettledEnabled");
         }
     }
 }

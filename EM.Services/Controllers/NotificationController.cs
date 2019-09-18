@@ -1,0 +1,248 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Features;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Notifications;
+using EM.BusinessLogic.Notifications.Enums;
+using EM.DTO.Notifications;
+using EM.Entities.Helpers;
+using EM.Entities.Results;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Web.Http;
+using System.Web.Http.Description;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// Notifications endpoints
+    /// </summary>
+    [RoutePrefix("notifications")]
+    public class NotificationController : BaseController
+    {
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly INotificationRepository _notificationRepository;
+        private readonly IFeatureRepository _featureRepository;
+        private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
+        private readonly IEquityHolderRepository _equityHolderRepository;
+
+        /// <summary>
+        /// Default ctor that requires dependencies
+        /// </summary>
+        public NotificationController(INotificationRepository notificationRepository, IFeatureRepository featureRepository,
+            IPartnerIntegrationRepository partnerIntegrationRepository, IEquityHolderRepository equityHolderRepository)
+        {
+            _notificationRepository = notificationRepository;
+            _featureRepository = featureRepository;
+            _partnerIntegrationRepository = partnerIntegrationRepository;
+            _equityHolderRepository = equityHolderRepository;
+        }
+
+        /// <summary>
+        /// Builds a pipleline for sending out notifications
+        /// Might need more endpoints as more features come in, cannot re use same endpoint as it checks feature flag for company
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("queueNotifications")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage NotifyEquityHolders(int typeTemplateId, [FromBody] List<int> equityHolderIds)
+        {
+            ISaveResult result;
+
+            try
+            {
+                IsFeatureEnabledResult featureEnabledResult = _featureRepository.IsFeatureEnabled(FeatureCode.Onboarding, SessionVars.CompanyID);
+
+                if (featureEnabledResult.Enabled == true)
+                {
+                    equityHolderIds = equityHolderIds ?? new List<int>();
+                    result = _notificationRepository.QueueNotifications(equityHolderIds, typeTemplateId, true, null);
+                    if (!result.Successful)
+                    {
+                        return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                    }
+                }
+                else
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error("There was an error while queueing notifications.", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error while queueing notifications.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Attempts to validate the notification token and equity holder 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("attemptNotificationToken")]
+        [ResponseType(typeof(NotificationTokenAttemptResultDTO))]
+        public HttpResponseMessage AttemptNotificationToken(NotificationTokenDTO notificationTokenDTO)
+        {
+            try
+            {
+                var status = HttpStatusCode.OK;
+                var errors = new List<string>();
+                var notificationToken = Mapper.Map<NotificationToken>(notificationTokenDTO);
+                if (notificationToken == null)
+                {
+                    errors.Add("The resulting business object mapped from the DTO is null");
+                    status = HttpStatusCode.BadRequest;
+                }
+                else
+                {
+                    var validationResult = notificationToken.Validate();
+                    if (!validationResult.IsValid)
+                    {
+                        errors.AddRange(validationResult.Errors.Select(error => error.ErrorMessage));
+                        status = HttpStatusCode.BadRequest;
+                    }
+                    if (notificationToken.EquityHolderId.HasValue && !_equityHolderRepository.Exists(notificationToken.EquityHolderId.Value, SessionVars.CompanyID))
+                    {
+                        errors.Add("Invalid equity holder ID");
+                        status = HttpStatusCode.BadRequest;
+                    }
+                    var partnerId = _partnerIntegrationRepository.GetPartnerIdByUserId(SessionVars.UserID);
+                    var featureId = _notificationRepository.GetNotificationGroupFeatureId(notificationToken.NotificationGroupCode);
+                    if (featureId.HasValue)
+                    {
+                        var isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureId.Value, SessionVars.CompanyID);
+                        if (!isFeatureEnabledResult.Enabled)
+                        {
+                            errors.Add("Feature is not enabled");
+                            status = HttpStatusCode.Forbidden;
+                        }
+                        else if (isFeatureEnabledResult.IsPartnerFeature)
+                        {
+                            if (!partnerId.HasValue)
+                            {
+                                errors.Add("Feature is a partner feature");
+                                status = HttpStatusCode.Forbidden;
+                            }
+                            else if (isFeatureEnabledResult.PartnerIds == null || !isFeatureEnabledResult.PartnerIds.Contains(partnerId.Value))
+                            {
+                                errors.Add("Partner is not associated with the partner feature");
+                                status = HttpStatusCode.Forbidden;
+                            }
+                        }
+                    }
+                }
+                if (status != HttpStatusCode.OK)
+                {
+                    _notificationRepository.IncrementNotificationTokenAttempts(notificationToken);
+                    return (errors.Count > 0) ? Request.CreateErrorResponse(status, string.Join(", ", errors)) : Request.CreateErrorResponse(status, "Unknown error");
+                }
+                var result = _notificationRepository.AttemptNotificationToken(notificationToken);
+                return Request.CreateResponse(Mapper.Map<NotificationTokenAttemptResultDTO>(result));
+            }
+            catch (Exception ex)
+            {
+                Log.Error("There was an error while attempting the notification token.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest);
+            }
+        }
+
+        /// <summary>
+        /// Request a two factor notification 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("requestTwoFactorNotification")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage RequestTwoFactorNotification(int equityHolderId, [FromBody] string notificationGroupCode)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var status = HttpStatusCode.OK;
+                if (!_equityHolderRepository.Exists(equityHolderId, SessionVars.CompanyID))
+                {
+                    result.Errors.Add("Invalid equity holder ID");
+                    status = HttpStatusCode.BadRequest;
+                }
+                var partnerId = _partnerIntegrationRepository.GetPartnerIdByUserId(SessionVars.UserID);
+                var translator = new NotificationEnumTranslator();
+                var code = translator.TranslateNotificationGroupCode(notificationGroupCode);
+                var featureId = _notificationRepository.GetNotificationGroupFeatureId(code);
+                if (featureId.HasValue)
+                {
+                    var isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureId.Value, SessionVars.CompanyID);
+                    if (!isFeatureEnabledResult.Enabled)
+                    {
+                        result.Errors.Add("Feature is not enabled");
+                        status = HttpStatusCode.Forbidden;
+                    }
+                    else if (isFeatureEnabledResult.IsPartnerFeature)
+                    {
+                        if (!partnerId.HasValue)
+                        {
+                            result.Errors.Add("Feature is a partner feature");
+                            status = HttpStatusCode.Forbidden;
+                        }
+                        else if (isFeatureEnabledResult.PartnerIds == null || !isFeatureEnabledResult.PartnerIds.Contains(partnerId.Value))
+                        {
+                            result.Errors.Add("Partner is not associated with the partner feature");
+                            status = HttpStatusCode.Forbidden;
+                        }
+                    }
+                }
+                var typeTemplateId = _notificationRepository.GetTwoFactorTypeTemplateId(code, SessionVars.CompanyID, partnerId);
+                if (!typeTemplateId.HasValue)
+                {
+                    result.Errors.Add("Notification type template ID not found");
+                    status = HttpStatusCode.NotFound;
+                }
+                if (status != HttpStatusCode.OK)
+                {
+                    return Request.CreateResponse(status, result);
+                }
+                return Request.CreateResponse(_notificationRepository.QuickSendNotification(equityHolderId, typeTemplateId.Value, false, DateTime.Now));
+            }
+            catch (Exception ex)
+            {
+                Log.Error("There was an error while requesting the two factor notification.", ex);
+                result.Errors.Add("Unexpected exception while requesting the two factor notification");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+        }
+
+        /// <summary>
+        /// check if equityholder is eligible to receive onboarding notification -  used in partner integration solution
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("isOnboardingEligible")]
+        [ResponseType(typeof(bool))]
+        public HttpResponseMessage IsOnboardingEligible(string equityHolderId, string notificationGroupCode)
+        {
+            bool isOnboardingEligible = _notificationRepository.IsParticipantOnboardingEligible(Int32.Parse(equityHolderId), SessionVars.CompanyID, SessionVars.RoleID);
+            return Request.CreateResponse(isOnboardingEligible);
+        }
+    }
+}

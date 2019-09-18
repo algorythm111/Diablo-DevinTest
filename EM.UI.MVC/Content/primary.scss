@@ -19,7 +19,7 @@ html, body {
 
 @import "Styles/Mixins/_radius.scss";
 @import "Styles/Mixins/_v-align.scss";
-@import "Styles/_ct-multiselect.scss"; 
+@import "Styles/_ct-multiselect.scss";
 @import "Styles/_ct-tour.scss";
 @import "Styles/_card.scss";
 @import "Styles/_icons.scss";
@@ -43,8 +43,10 @@ html, body {
 @import "Styles/_alerts.scss";
 
 @import "Styles/Areas/Accounting/accountingstyles.scss";
+@import "Styles/Areas/Administration/Status/uploadStatus.scss";
 @import "Styles/Areas/Settings/Securities/securityStyles.scss";
 @import "Styles/Areas/Settings/Utilities/settings.perfcycles.scss";
 @import "Styles/Areas/Settings/Utilities/settings.vestingtemplates.scss";
 @import "Styles/Areas/Settings/Plans/planStyles.scss";
-@import "Styles/baml.scss"; 
+@import "Styles/baml.scss";
+@import "Styles/tda.scss";

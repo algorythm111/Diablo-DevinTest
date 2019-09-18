@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.Interfaces.Results;
 
@@ -14,6 +15,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string PlanTermContribUndefinedMessage(int companyId);
         ISaveResult SubmitExport(int connectorId, int companyId, int connectorFileId, int esppPlanId,
             int offeringPeriodId, int purchasePeriodId, int masterPurchaseId, string destinationCode, bool exportSentItems, bool forceExport);
+        List<EquityHolderESPPPurchase> GetEquityHolderEsppPurchases(int equityHolderId);
 
     }
 }

@@ -1,0 +1,111 @@
+﻿<div class="container-fluid title-bar-container">
+  <div class="row title-bar">
+    <div class="col-xs-10">
+      <h1>
+        <a class="disabled-gray" href="{{payments.getSeedCapitalTransactionsListUrl()}}">Seed Capital Transactions</a>
+        <i class="fa fa-angle-right disabled-gray"></i>
+        Create Payments
+      </h1>
+    </div>
+    <div class="col-xs-2">
+      <div class="pull-right">
+        <actions-dropdown action-list="payments.actionsList" action-menu-name="ACTIONS" btn-sz-class="btn-lg" disabled-btn-class="payments.disabledActionButtonClass">
+        </actions-dropdown>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-sm-offset-3 col-sm-6 top-buffer">
+    <form-alert class="borderless"></form-alert>
+  </div>
+</div>
+
+<div class="row-spacer"></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card" ng-form="newPaymentsForm">
+        <div class="card-heading">
+          <h4>Payment Details</h4>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-sm-3 col-md-2">
+              <div class="form-group">
+                <label class="control-label" for="paymentDate">PAYMENT DATE</label>
+                <date-picker-input date-model="payments.model.paymentDate" element-modifier="inputValModifier" input-id="paymentDate" is-required="true"></date-picker-input>
+              </div>
+            </div>
+            <div class="col-sm-offset-3 col-md-offset-6 col-md-4 col-sm-6">
+              <div class="form-group">
+                <button class="btn btn-primary" ng-click="payments.onViewRecordsClick()">View Records</button>
+                <button class="btn btn-default" ng-click="payments.onResetClick()">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <br />
+
+          <div class="row">
+            <div class="col-xs-6 col-sm-4 col-md-3">
+              <div class="form-group">
+                <label>&nbsp;</label>
+                <div class="radio radio-primary">
+                  <input id="payCurrentInterestAccrued" name="paymentOptions" ng-model="payments.model.paymentOptions" type="radio" value="1"/>
+                  <label for="payCurrentInterestAccrued">PAY CURRENT INTEREST ACCRUED</label>
+                </div>
+              </div>
+            </div>
+            <div class="col-xs-6 col-sm-3 col-md-2">
+              <div class="form-group">
+                <label>&nbsp;</label>
+                <div class="radio radio-primary">
+                  <input id="payPartialInterest" name="paymentOptions" ng-model="payments.model.paymentOptions" type="radio" value="2" />
+                  <label for="payPartialInterest">PAY PARTIAL INTEREST</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-sm-5 col-md-7">
+              <fieldset ng-disabled="payments.isPartialInterestPaymentOptionsDisabled()">
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                  <div class="form-group">
+                    <label class="control-label" for="partialInterestFixedAmount">PAY FIXED AMOUNT</label>
+                    <input class="form-control input-sm" element-modifier="inputValModifier" ng-change="payments.onPartialInterestFixedAmountChange()"
+                           ng-disabled="payments.partialInterestFixedAmountDisabled()" id="partialInterestFixedAmount"
+                           ng-min="0" ng-model="payments.model.partialInterestFixedAmount" type="number" />
+                  </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                  <div class="form-group">
+                    <label class="control-label" for="partialInterestPercentageAmount">PAY PERCENTAGE</label>
+                    <input class="form-control input-sm" element-modifier="inputValModifier" ng-change="payments.onPartialInterestPercentageAmountChange()"
+                           ng-disabled="payments.partialInterestPercentageAmountDisabled()" id="partialInterestPercentageAmount"
+                           ng-max="100" ng-min="0" ng-model="payments.model.partialInterestPercentageAmount" type="number" />
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <list-page actionlist="payments.actionButtonItems"
+             callingdatapager="payments.setRefreshIssuancesList(theDirFn)"
+             columndefs="payments.columnDefinitions"
+             datapager="payments.dataPaginator"
+             enablecolumnresizing="true"
+             enableserverfiltering="true"
+             name="Issuances"
+             onfilterchangedfunc="payments.onIssuanceFilterChange()"
+             preventrowclick="true"
+             selectedrows="payments.selectedIssuanceRecords"
+             spinnerstatus="payments.isLoadingData"/>
+</div>

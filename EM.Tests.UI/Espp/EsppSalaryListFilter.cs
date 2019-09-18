@@ -31,7 +31,7 @@ namespace EM.Tests.UI.Espp
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
 
             payrollData = EsppFactory.CreateESPPEquityholderPayrollData(equityHolder, annualSalary);
-            payrollData.Id = EsppFixtureTemporaryEntities.CreateEspPayrollData(payrollData);
+            payrollData.Id = EsppFixtureTemporaryEntities.CreateEsppPayrollData(payrollData);
         }
 
         [TestCase(1, Model.Diablo.Settings.EsppSalaries.Column.NameLastFirst, "bot")]

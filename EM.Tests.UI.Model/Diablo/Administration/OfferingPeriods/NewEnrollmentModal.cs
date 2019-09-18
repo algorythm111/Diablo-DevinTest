@@ -7,6 +7,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
 using OpenQA.Selenium.Support.UI;
 using System;
+using System.Linq;
 
 namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
 {
@@ -57,15 +58,19 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         public DateFormatEnum EnrollmentDateFormat => DiabloHelper.GetDateFormat(enrollmentDate);
         public DateFormatEnum ElectionDateFormat => DiabloHelper.GetDateFormat(electionDate);
 
-        public NewEnrollmentModal SelectEnrollmentPeriod(string value)
+        public NewEnrollmentModal SelectEnrollmentPeriodByNumber(string value)
         {
-            enrollmentPeriod.Set(value);
+            var enrollmentPeriodSelect = new SelectElement(enrollmentPeriod);
+            var itemText = enrollmentPeriodSelect.Options.Select(x => x.Text).First(x => x.StartsWith(value + " ("));
+            enrollmentPeriod.Set(itemText);
+            driver.WaitForPendingRequestsAndDigestCycle();
             return this;
         }
 
-        public NewEnrollmentModal SelectEnrollmentPeriod(int enrollmentPeriodId)
+        public NewEnrollmentModal SelectEnrollmentPeriodById(int enrollmentPeriodId)
         {
             new SelectElement(enrollmentPeriod).SelectByValue($"number:{enrollmentPeriodId}");
+            driver.WaitForPendingRequestsAndDigestCycle();
             return this;
         }
 
@@ -75,12 +80,13 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
             return this;
         }
 
-        public NewEnrollmentModal EnterEnrollmentDate(string value)
-        {
-            enrollmentDate.Set(value);
-            return this;
-        }
-        public NewEnrollmentModal EnterEnrollmentDate(DateTime value) => EnterEnrollmentDate(DiabloHelper.Date(value));
+        //public NewEnrollmentModal EnterEnrollmentDate(string value)
+        //{
+        //    enrollmentDate.Set(value);
+        //    return this;
+        //}
+        //public NewEnrollmentModal EnterEnrollmentDate(DateTime value) => EnterEnrollmentDate(DiabloHelper.Date(value));
+        public DateTime? EnrollmentDate => GetNullableDate(enrollmentDate);
 
         public NewEnrollmentModal EnterElectionDate(string value)
         {
@@ -118,11 +124,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
             return new OfferingPeriodsDetailsEnrollment(driver).Load();
         }
 
-        public OfferingPeriodsDetailsEnrollment Save(int enrollmentPeriodId, string pptCode, DateTime enrollmentDate, DateTime electionDate, ElectionContributionMethod amountType, decimal electionAmount)
+        public OfferingPeriodsDetailsEnrollment Save(string enrollmentPeriodNumber, string pptCode, /*DateTime enrollmentDate, */DateTime electionDate, ElectionContributionMethod amountType, decimal electionAmount)
         {
-            SelectEnrollmentPeriod(enrollmentPeriodId);
+            SelectEnrollmentPeriodByNumber(enrollmentPeriodNumber);
             EnterParticipant(pptCode);
-            EnterEnrollmentDate(enrollmentDate);
+            //EnterEnrollmentDate(enrollmentDate);
             EnterElectionDate(electionDate);
             SelectAmountType(amountType);
             EnterAmount(electionAmount);

@@ -1,5 +1,6 @@
-﻿"use strict";
-(function() {
+﻿(function() {
+    "use strict";
+
     angular.module("admin.transactions.seedcapital",
         [
             "ngAnimate",

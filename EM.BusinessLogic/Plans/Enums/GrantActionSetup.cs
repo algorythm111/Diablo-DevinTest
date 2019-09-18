@@ -9,8 +9,6 @@ namespace EM.BusinessLogic.Plans.Enums
         [Description("Acceptance Requested")]
         AcceptanceRequested,
         [Description("Acceptance Required")]
-        AcceptanceRequired,
-        [Description("Acceptance Enforced")]
-        AcceptanceEnforced
+        AcceptanceRequired
     }
 }

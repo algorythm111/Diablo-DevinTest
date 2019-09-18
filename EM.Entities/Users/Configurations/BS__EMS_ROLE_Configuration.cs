@@ -34,6 +34,10 @@ namespace EM.Entities.Users.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.ACTIVE)
+                .IsFixedLength()
+                .IsUnicode(false);
+
             HasMany(e => e.BS__EMS_WEB_SITE_SESSION)
                 .WithOptional(e => e.BS__EMS_ROLE)
                 .WillCascadeOnDelete();

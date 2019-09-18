@@ -47,7 +47,11 @@ namespace EM.Tests.UI.SelfTest
             graph.Filters.Add(ReportFilterFactory.MonthQuarter("Monthly"));
             graph.Filters.Add(ReportFilterFactory.PlanAwardDates(DateTime.Today, DateTime.Today.AddMonths(1)));
             graph.Filters.Add(ReportFilterFactory.AwardNumber("80"));
-            graph.Filters.Add(ReportFilterFactory.Grantee(TestData.EquityHolderName.Calresien, TestData.EquityHolderName.Chewbaca, TestData.EquityHolderName.McLego));
+            graph.Filters.Add(ReportFilterFactory.Grantee(
+                ApiClient.GetEquityHolder(TestData.EquityHolderId.Lcalresien).LastName,
+                ApiClient.GetEquityHolder(TestData.EquityHolderId.Cchewbaca).LastName,
+                ApiClient.GetEquityHolder(TestData.EquityHolderId.Mclego).LastName
+            ));
             graph.Filters.Add(ReportFilterFactory.ForfeitPercent("7"));
             graph.Filters.Add(ReportFilterFactory.TaxRate("1.25"));
             graph.Filters.Add(ReportFilterFactory.HypoMarketPrice("42"));
@@ -312,7 +316,7 @@ namespace EM.Tests.UI.SelfTest
 
         private void CanChangePlanTerminationSettings(string grant, string action, string periodType)
         {
-            var page = new PlanDetailsTermination(Driver, "97481", SecuredPage).Load();
+            var page = new PlanDetailsTermination(Driver, 97481, SecuredPage).Load();
             var num = StaticRandom.GetIntAsString(1, 100);
             var cfg = page.GetConfig(grant);
 

@@ -336,6 +336,13 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
             throw new NotImplementedException();
         }
 
+        #region Long Shares
+        public List<LongSharesTransaction> GetLongSharesTransactions(int lotId)
+        {
+            throw new NotImplementedException();
+        }
+        #endregion Long Shares
+
         #region private utility methods
 
         private static BusinessLogic.Companies.Company CreateCompanyObject(int companyId, 
@@ -372,6 +379,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                        HasBoxApiKey = false,
                        HideEquityholderCode = "N",
                        HideInteractive = "N",
+                       EnableLongShares = false,
                        Id = companyId,
                        IsActive = true,
                        IsBamlOrFidelity = false,

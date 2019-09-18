@@ -13,6 +13,10 @@
         me.preferenceDTO = {};
         me.preferenceObj = {};
 
+        me.isLoadingNotificationConfiguration = false;
+        me.notificationConfigurationDTO = {};
+        me.notificationConfigurationObj = {};
+
         me.getEventsForNotifications = function () {
             var getPromise = notificationGatewayService.getEventsForNotifications();
             return getPromise;
@@ -79,6 +83,54 @@
             });
         }
 
+        me.getActivationNoticeOptions = function () {
+            var getPromise = notificationGatewayService.getActivationNoticeOptions();
+            return getPromise;
+        }
+
+        me.getActivationNoticeRecipients = function (typeTemplateId) {
+            var getPromise = notificationGatewayService.getActivationNoticeRecipients(typeTemplateId);
+            return getPromise;
+        }
+
+        me.getIsFeatureEnabled = function(featureCode) {
+            var getPromise = notificationGatewayService.getIsFeatureEnabled(featureCode);
+            return getPromise;
+        }
+
+        me.getNotificationLog = function () {
+            var getPromise = notificationGatewayService.getNotificationLog();
+            return getPromise;
+        }
+
+        me.queueNotifications = function (typeTemplateId, equityHolderIds) {
+            var postPromise = notificationGatewayService.queueNotifications(typeTemplateId, equityHolderIds);
+            return postPromise;
+        }
+
+        me.initNotificationConfiguration = function () {
+            me.isLoadingNotificationConfiguration = true;
+            var getPromise = notificationGatewayService.getNotificationConfiguration();
+            getPromise.then(function (result) {
+
+                me.notificationConfigurationDTO = result;
+                var notificationConfigurationObj = JSON.parse(angular.toJson(result.data));
+                me.notificationConfigurationObj.id = notificationConfigurationObj.id;
+                me.notificationConfigurationObj.preferences = [];
+  
+                for (var key in notificationConfigurationObj) {
+                    me.notificationConfigurationObj.preferences.push(notificationConfigurationObj[key]);
+                }
+            });
+            getPromise.finally(function () {
+                me.isLoadingNotificationConfiguration = false;
+            });
+        }
+
+        me.updatenotificationConfiguration = function (notificationConfigurationDTO) {
+            var putPromise = notificationGatewayService.updatenotificationConfiguration(notificationConfigurationDTO);
+            return putPromise;
+        }
     }
 
 })();

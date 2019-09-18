@@ -3,10 +3,20 @@
 
     angular.module('settings.company').controller('settingsCompanyGeneral', ctrlFn);
 
-    ctrlFn.$inject = ["companySvc", "$scope", "validationService"];
-    function ctrlFn(companySvc, $scope, validationService) {
-        var me = this;
+    ctrlFn.$inject = ["companySvc", "$scope", "validationService", "$localStorage", "roleEnum", "$state"];
+    function ctrlFn(companySvc, $scope, validationService, $localStorage, roleEnum, $state) {
+        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_REPORTS_ONLY ||
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS ||
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
+            $state.go("ESPPGeneral");
+            return;
+        }
 
+        //setting currentcontext as below,  otherwise "SETTINGS.ACCOUNTING" context is always getting set.
+        currentContext.set("SETTINGS.COMPANY.GENERAL");
+       
+        var me = this;
         me.valSvc = validationService;
         me.companySvc = companySvc;
 

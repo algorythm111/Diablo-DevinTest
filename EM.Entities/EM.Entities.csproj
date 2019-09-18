@@ -25,7 +25,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
-    <LangVersion>6</LangVersion>
+    <LangVersion>7</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -300,6 +300,14 @@
     <Compile Include="Exercises\Configurations\EMS_FIX_ORDER_LOG_Configuration.cs" />
     <Compile Include="Exercises\EMS_FIX_ORDER.cs" />
     <Compile Include="Exercises\EMS_FIX_ORDER_LOG.cs" />
+    <Compile Include="Features\Configurations\EMS_FEATURE_COMPANY_Configuration.cs" />
+    <Compile Include="Features\Configurations\EMS_FEATURE_Configuration.cs" />
+    <Compile Include="Features\Configurations\EMS_FEATURE_PARTNER_ISSUER_Configuration.cs" />
+    <Compile Include="Features\Configurations\EMS_FEATURE_PARTNER_Configuration.cs" />
+    <Compile Include="Features\EMS_FEATURE.cs" />
+    <Compile Include="Features\EMS_FEATURE_COMPANY.cs" />
+    <Compile Include="Features\EMS_FEATURE_PARTNER_ISSUER.cs" />
+    <Compile Include="Features\EMS_FEATURE_PARTNER.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_GRANT_PREFIX_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_GRANT_SUFFIX_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_GET_AUTHSHRS_Convention.cs" />
@@ -331,6 +339,7 @@
     <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEM_COST_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_GET_SHARES_VESTED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EQH_QUALIFIEDSTATUS_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_GET_TRANSACTION_SHARES.cs" />
     <Compile Include="Functions\F_WRAP_PKG_EXER_NET_PROCEEDS_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_ESPP_ELECTIONAMT_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_ESPP_ELECTIONDATE_Convention.cs" />
@@ -352,12 +361,15 @@
     <Compile Include="Functions\F_WRAP_PKG_EXER_SHARES_ISSUED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PPT_EXER_COST_Convention.cs" />
     <Compile Include="Functions\F_WRAP_TAX_TRANS_TYPE_CODE_Convention.cs" />
+    <Compile Include="Helpers\CompanyTypeEnumTranslator.cs" />
     <Compile Include="Helpers\ConnectorEnumTranslator.cs" />
+    <Compile Include="Helpers\LongSharesEnumTranslator.cs" />
     <Compile Include="Helpers\ReflectionHelper.cs" />
-    <Compile Include="Helpers\SeedCapitalEnumExtensions.cs" />
+    <Compile Include="Helpers\FeatureCodeEnumTranslator.cs" />
     <Compile Include="Helpers\DividendEnumTranslator.cs" />
     <Compile Include="Helpers\DividendsAccrualFrequencyTypeTranslator.cs" />
     <Compile Include="Helpers\DividendsPaidUponTypeEnumTranslator.cs" />
+    <Compile Include="Helpers\NotificationEnumTranslator.cs" />
     <Compile Include="Helpers\ESPPEnumTranslator.cs" />
     <Compile Include="Helpers\ExternalUserFlagEnumTranslator.cs" />
     <Compile Include="Helpers\FTPFlagEnumTranslator.cs" />
@@ -365,6 +377,7 @@
     <Compile Include="Helpers\IntervalEnumTranslator.cs" />
     <Compile Include="Helpers\SeedCapitalSecurityTransactionExtensions.cs" />
     <Compile Include="Helpers\StateEnumTranslator.cs" />
+    <Compile Include="Helpers\TokenEnumTranslator.cs" />
     <Compile Include="Helpers\UserManagementTranslator.cs" />
     <Compile Include="Helpers\WidgetEnumTranslator.cs" />
     <Compile Include="Home\Configurations\EMS_HOMEPAGE_MESSAGE_Configuration.cs" />
@@ -372,6 +385,7 @@
     <Compile Include="Importer\Configurations\EMS_IMPORT_SECURITY_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_DELIMITER_VALIDATION_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_DETAILINPUT_Configuration.cs" />
+    <Compile Include="Importer\Configurations\IMP_ERRORLOG_CACHE_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_MASTERINPUT_Configuration.cs" />
     <Compile Include="Brokers\EMS_AUTOEXSVC.cs" />
     <Compile Include="Brokers\EMS_AUTOEX_COMPANY_CONFIG.cs" />
@@ -384,6 +398,7 @@
     <Compile Include="Importer\EMS_IMPORT_SECURITY.cs" />
     <Compile Include="Importer\IMP_DELIMITER_VALIDATION.cs" />
     <Compile Include="Importer\IMP_DETAILINPUT.cs" />
+    <Compile Include="Importer\IMP_ERRORLOG_CACHE.cs" />
     <Compile Include="Importer\IMP_MASTERINPUT.cs" />
     <Compile Include="Companies\BS__EMS_WEB_SITE_SESSION_SSO.cs" />
     <Compile Include="Companies\Configurations\BS__EMS_WEB_SITE_SESSION_SSO_Configuration.cs" />
@@ -666,6 +681,18 @@
     <Compile Include="Integrations\Configurations\EMS_INTG_TYPE_Configuration.cs" />
     <Compile Include="Integrations\EMS_INTG_VALIDATION_ERRORS.cs" />
     <Compile Include="IOracleContext.cs" />
+    <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_ERROR_Configuration.cs" />
+    <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_LOG_Configuration.cs" />
+    <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_LOT_Configuration.cs" />
+    <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_SALE_Configuration.cs" />
+    <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_SALE_LOT_Configuration.cs" />
+    <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_TRANSACTION_Configuration.cs" />
+    <Compile Include="LongShares\EMS_LONG_SHARES_EVENT_ERROR.cs" />
+    <Compile Include="LongShares\EMS_LONG_SHARES_EVENT_LOG.cs" />
+    <Compile Include="LongShares\EMS_LONG_SHARES_LOT.cs" />
+    <Compile Include="LongShares\EMS_LONG_SHARES_SALE.cs" />
+    <Compile Include="LongShares\EMS_LONG_SHARES_SALE_LOT.cs" />
+    <Compile Include="LongShares\EMS_LONG_SHARES_TRANSACTION.cs" />
     <Compile Include="Lookups\BS__EMS_STATUS_CODE_LOOKUP.cs" />
     <Compile Include="Lookups\BS__LOOKUP_CATEGORY.cs" />
     <Compile Include="Lookups\Configurations\BS__EMS_STATUS_CODE_LOOKUP_Configuration.cs" />
@@ -722,6 +749,38 @@
     <Compile Include="Metrics\METRICS_BDBI_DAILYDETAILS.cs" />
     <Compile Include="Metrics\METRICS_BDBI_DAILYSUMMARY.cs" />
     <Compile Include="Metrics\METRICS_BDBI_FILETRANSFERS.cs" />
+    <Compile Include="Notifications\Configurations\NOTIFICATION_EMAILSANDBOX_Configuration.cs" />
+    <Compile Include="Notifications\Configurations\NOTIFICATION_SCHEDULE_Configuration.cs" />
+    <Compile Include="Notifications\Configurations\NOTIFICATION_AUTOMATION_Configuration.cs" />
+    <Compile Include="Notifications\Configurations\NOTIFICATION_GROUP_Configuration.cs" />
+    <Compile Include="Notifications\Configurations\NOTIFICATION_TYPE_TEMPLATE_Configuration.cs" />
+    <Compile Include="Notifications\Configurations\NOTIFICATION_TYPE_Configuration.cs" />
+    <Compile Include="Notifications\Configurations\NOTIFICATION_TRACKING_STATE_Configuration.cs" />
+    <Compile Include="Notifications\Configurations\NOTIFICATION_TEMPLATE_Configuration.cs" />
+    <Compile Include="Notifications\Configurations\NOTIFICATION_QUEUE_STATE_Configuration.cs" />
+    <Compile Include="Notifications\Configurations\NOTIFICATION_QUEUE_Configuration.cs" />
+    <Compile Include="Notifications\NOTIFICATION_EMAILSANDBOX.cs" />
+    <Compile Include="Notifications\NOTIFICATION_SCHEDULE.cs" />
+    <Compile Include="Notifications\NOTIFICATION_QUEUE.cs" />
+    <Compile Include="Notifications\NOTIFICATION_QUEUE_STATE.cs" />
+    <Compile Include="Notifications\NOTIFICATION_TEMPLATE.cs" />
+    <Compile Include="Notifications\NOTIFICATION_TRACKING_STATE.cs" />
+    <Compile Include="Notifications\NOTIFICATION_AUTOMATION.cs" />
+    <Compile Include="Notifications\NOTIFICATION_GROUP.cs" />
+    <Compile Include="Notifications\NOTIFICATION_TYPE.cs" />
+    <Compile Include="Notifications\NOTIFICATION_TYPE_TEMPLATE.cs" />
+    <Compile Include="PartnerIntegration\Configurations\PARTINT_DICTIONARY_VALUE_Configuration.cs" />
+    <Compile Include="PartnerIntegration\Configurations\PARTINT_NOTIFICATION_SCHEDULE_Configuration.cs" />
+    <Compile Include="PartnerIntegration\Configurations\PARTINT_ISSUER_Configuration.cs" />
+    <Compile Include="PartnerIntegration\Configurations\PARTINT_NOTIFICATION_Configuration.cs" />
+    <Compile Include="PartnerIntegration\Configurations\PARTINT_DICTIONARY_KEY_Configuration.cs" />
+    <Compile Include="PartnerIntegration\Configurations\PARTINT_PARTNER_Configuration.cs" />
+    <Compile Include="PartnerIntegration\PARTINT_DICTIONARY_VALUE.cs" />
+    <Compile Include="PartnerIntegration\PARTINT_NOTIFICATION_SCHEDULE.cs" />
+    <Compile Include="PartnerIntegration\PARTINT_ISSUER.cs" />
+    <Compile Include="PartnerIntegration\PARTINT_NOTIFICATION.cs" />
+    <Compile Include="PartnerIntegration\PARTINT_DICTIONARY_KEY.cs" />
+    <Compile Include="PartnerIntegration\PARTINT_PARTNER.cs" />
     <Compile Include="Plans\BS__EMS_PLAN_RESERVE_SHARES.cs" />
     <Compile Include="Plans\BS__EMS_RESTRICTION_EXEMPTED.cs" />
     <Compile Include="Plans\BS__EMS_STK_OPT_PLAN_PROVISION.cs" />
@@ -792,6 +851,11 @@
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\Infrastructure\ConversionCalculator.cs" />
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
+    <Compile Include="Repositories\SeedCapitalPaymentsRepository.cs" />
+    <Compile Include="Repositories\FeatureRepository.cs" />
+    <Compile Include="Repositories\LongSharesRepository.cs" />
+    <Compile Include="Repositories\PartnerIntegrationRepository.cs" />
+    <Compile Include="Repositories\TokenStoreRepository.cs" />
     <Compile Include="Repositories\SeedCapitalRepository.cs" />
     <Compile Include="Repositories\ESPPProviderRepository.cs" />
     <Compile Include="Repositories\ESPPNotificationPreferenceRepository.cs" />
@@ -814,6 +878,7 @@
     <Compile Include="Repositories\ESPPParticipantPortalConfigRepository.cs" />
     <Compile Include="Repositories\ESPPPlansRepository.cs" />
     <Compile Include="Repositories\ESPPEligibilityRepository.cs" />
+    <Compile Include="Repositories\NotificationRepository.cs" />
     <Compile Include="Repositories\ESPPTransactionsMoneyAmountRepository.cs" />
     <Compile Include="Repositories\ESPPVolatilityRateRepository.cs" />
     <Compile Include="Repositories\EventRepository.cs" />
@@ -827,6 +892,8 @@
     <Compile Include="Repositories\Rule701SummaryRepository.cs" />
     <Compile Include="Repositories\SchemaPropertiesRepository.cs" />
     <Compile Include="Repositories\SearchRepository.cs" />
+    <Compile Include="Repositories\SeedCapitalRepositoryBase.cs" />
+    <Compile Include="Repositories\SeedCapitalTransactionRepository.cs" />
     <Compile Include="Repositories\SessionInfoRepository.cs" />
     <Compile Include="Repositories\StockLedgerRepository.cs" />
     <Compile Include="Repositories\UserManagementRepository.cs" />
@@ -839,13 +906,21 @@
     <Compile Include="SchemaProperties\EMS_SCHEMA_PROPERTY_MAST_NAME.cs" />
     <Compile Include="SchemaProperties\EMS_SCHEMA_PROPERTY_MAST_VALUE.cs" />
     <Compile Include="Securities\Configurations\EMS_SEEDCAPITAL_CONVERSIONS_Configuration.cs" />
+    <Compile Include="Securities\Configurations\EMS_SEEDCAPITAL_PAYMENT_Configuration.cs" />
     <Compile Include="Securities\Configurations\EMS_SEEDCAPITAL_SECURITY_ISSUE_Configuration.cs" />
     <Compile Include="Securities\EMS_SEEDCAPITAL_CONVERSIONS.cs" />
+    <Compile Include="Securities\EMS_SEEDCAPITAL_PAYMENT.cs" />
     <Compile Include="Securities\EMS_SEEDCAPITAL_SECURITY_ISSUE.cs" />
     <Compile Include="Securities\Configurations\EmsSeedCapitalConfiguration.cs" />
     <Compile Include="Securities\Configurations\EmsVariableInterestRateConfiguration.cs" />
     <Compile Include="Securities\EmsSeedCapital.cs" />
     <Compile Include="Securities\EmsVariableInterestRate.cs" />
+    <Compile Include="Notifications\Configurations\NOTIFICATION_TOKEN_Configuration.cs" />
+    <Compile Include="TokenStore\Configurations\TOKEN_VALIDITY_Configuration.cs" />
+    <Compile Include="TokenStore\Configurations\TOKEN_STORE_Configuration.cs" />
+    <Compile Include="Notifications\NOTIFICATION_TOKEN.cs" />
+    <Compile Include="TokenStore\TOKEN_VALIDITY.cs" />
+    <Compile Include="TokenStore\TOKEN_STORE.cs" />
     <Compile Include="Users\BS__EMS_USER_PASSWORDS.cs" />
     <Compile Include="Users\Configurations\BS__EMS_USER_PASSWORDS_Configuration.cs" />
     <Compile Include="Users\Configurations\EMS_CERTENT_INTERNAL_USER_Configuration.cs" />
@@ -1107,6 +1182,10 @@
     <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
       <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
       <Name>EM.BusinessLogic</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
+      <Project>{13C6AE75-6FD7-4A47-9F67-C75443F4F1E5}</Project>
+      <Name>EM.DTO</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.NCalc\EM.NCalc.csproj">
       <Project>{5F014003-50D8-49E0-8AFE-91D38DCCC97C}</Project>

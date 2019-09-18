@@ -221,8 +221,8 @@ namespace EM.Tests.UI.Admin.Grants
             Assert.True(grantDetailsPage.AllowEarlyExercise.Selected);
             Assert.True(grantDetailsPage.RequireExerciseApproval.Selected);
 
-            // Grant Package Code must be "None" (unlike in the original grant)
-            Assert.That(grantDetailsPage.GrantPackage, Is.EqualTo("None"));
+            // Grant Package Code must be the same as in the original grant
+            Assert.That(grantDetailsPage.GrantPackage, Is.EqualTo(TestData.GrantLabel.RankAndFileLabel));
 
             // Amortize Expense From must be "Grant Date" (unlike in the original grant)
             Assert.That(grantDetailsPage.AmortizeExpenseFromAsEnum, Is.EqualTo(ExpenseStartType.GrantDate));
@@ -436,8 +436,7 @@ namespace EM.Tests.UI.Admin.Grants
             var grantPackageCode = TestData.GrantPackageCode.Officers;
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             foreach (var d in plan.FairMarketValueDefinitions)
             {
                 d.PriceDay = PriceDay.TransactionDay;
@@ -657,6 +656,169 @@ namespace EM.Tests.UI.Admin.Grants
             var alert = new Alert(Driver).Load();
             Assume.That(alert.MessageText, Does.Not.Contain("Error while saving"), "Bug 36904: Unable to delete a grant that belongs to a participant with unrelated IRC 422 non-compliant ISO");
             Assert.That(alert.IsSuccess);
+        }
+
+        [Test]
+        public void IsoPriceBelowMarketPrice()
+        {
+            var grantDate = DateTime.Today.AddYears(-2);
+            var grantPrice = 75;
+            var marketPrice = 76;
+
+            // Create a security
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.AddMarketPrices(grantDate.AddDays(60), 90, marketPrice);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an ISO grant
+            var newGrantPage = NewGrantParticipant.Reload().Select(equityHolder.EquityHolderCode).Next();
+            var isoDetailsSection = newGrantPage.SelectIsoGrantType();
+            isoDetailsSection.EnterSharesGranted(10);
+            isoDetailsSection.EnterGrantPrice(grantPrice);
+            newGrantPage.EnterGrantDate(grantDate);
+            newGrantPage.SelectPlan(plan.PlanName);
+            newGrantPage.SelectVestingTemplate(TestData.VestingTemplateName.OneYear);
+
+            var confirmationPage = newGrantPage.Next();
+            Assert.That(confirmationPage.Grantees.Single().ErrorMessage, Is.EqualTo("Grant price cannot be less than Fair Market Value per IRS rule 422(b)."));
+            confirmationPage.Validate().Create();
+        }
+
+        [Test]
+        public void IsoPriceEqualToMarketPrice()
+        {
+            var grantDate = DateTime.Today.AddYears(-2);
+            var marketPrice = 51;
+
+            // Create a security
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.AddMarketPrices(grantDate.AddDays(60), 90, marketPrice);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a participant
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an ISO grant            
+            var newGrantPage = NewGrantParticipant.Reload().Select(equityHolder.EquityHolderCode).Next();
+            var isoDetailsSection = newGrantPage.SelectIsoGrantType();
+            isoDetailsSection.EnterSharesGranted(10);
+            isoDetailsSection.EnterGrantPrice(marketPrice);
+            newGrantPage.EnterGrantDate(grantDate);
+            newGrantPage.SelectPlan(plan.PlanName);
+            newGrantPage.SelectVestingTemplate(TestData.VestingTemplateName.OneYear);
+            newGrantPage.Next().Create();
+        }
+
+        [Test]
+        public void IsoPriceTenPercentShareholderRule()
+        {
+            var grantDate = DateTime.Today.AddYears(-2);
+            var marketPrice = 200;
+            var minimumGrantPrice = marketPrice * 1.1m;
+
+            // Create a security
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.AddMarketPrices(grantDate.AddDays(60), 90, marketPrice);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            // Create a plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Create a 10% shareholder
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.EquityHolderCompanyInfo.OwnershipPercent = 11;
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an ISO grant
+            var newGrantPage = NewGrantParticipant.Reload().Select(equityHolder.EquityHolderCode).Next();
+            var isoDetailsSection = newGrantPage.SelectIsoGrantType();
+            isoDetailsSection.EnterSharesGranted(10);
+            isoDetailsSection.EnterGrantPrice(minimumGrantPrice - 1);
+            newGrantPage.EnterGrantDate(grantDate);
+            newGrantPage.SelectPlan(plan.PlanName);
+            newGrantPage.SelectVestingTemplate(TestData.VestingTemplateName.OneYear);
+
+            var confirmationPage = newGrantPage.Next();
+            Assert.That(confirmationPage.Grantees.Single().ErrorMessage, Is.EqualTo("ISO grant price has been adjusted for 10% owner."));
+            confirmationPage./*Validate().*/Create();
+        }
+
+        [Test]
+        [Priority(2)]
+        public void IsoValidationWithMultipleParticipants_TC44726()
+        {
+            var grantDate = DateTime.Today.AddYears(-1);
+            var grantPrice = 75;
+            var equityHolderCodePrefix = GetNextName();
+
+            // Create a temporary security
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.AddMarketPrices(grantDate.AddDays(3), 7, grantPrice);
+            security.Id = FixtureTemporaryEntities.CreateSecurity(security);
+
+            // Create a temporary plan
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
+            plan.Id = FixtureTemporaryEntities.CreatePlan(plan);
+
+            // Create four temporary participants
+            var equityHolders = new EquityHolder[4];
+            for (var equityHolderIndex = 0; equityHolderIndex < 4; ++equityHolderIndex)
+            {
+                equityHolders[equityHolderIndex] = EquityHolderFactory.CreateEquityHolder(CompanyId, equityHolderCodePrefix + equityHolderIndex);
+                equityHolders[equityHolderIndex].Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolders[equityHolderIndex]);
+            }
+
+            // Try to grant 100000 shares to each participant
+            var newGrantPage = NewGrantParticipant.Reload().SelectMultipleBySubstring(equityHolderCodePrefix).Next();
+            newGrantPage.SelectIsoGrantType();
+            newGrantPage.SelectPlan(plan.PlanName).EnterGrantDate(grantDate).SelectVestingTemplate(TestData.VestingTemplateName.Cliff);
+            newGrantPage.FillGrantDetails(AwardType.ISO, 100000, grantPrice);
+            var confirmNewGrantPage = newGrantPage.Next();
+
+            // Warnings about IRC 422(d) non-compliance should appear
+            Assert.That(confirmNewGrantPage.Grantees.Select(x => x.ErrorMessage),
+                Has.Exactly(4).Items.And.All.EqualTo("Some or all shares must be converted to NQSOs per IRS rule 422(d)."));
+
+            // Go back and change the number of shares to a compliant one
+            newGrantPage = confirmNewGrantPage.Back();
+            newGrantPage.EnterSharesGranted(1000);
+            confirmNewGrantPage = newGrantPage.Next();
+
+            // There shouldn't be any warnings now
+            Assert.That(confirmNewGrantPage.Grantees.Select(x => x.ErrorMessage),
+                Has.Exactly(4).Items.And.All.Empty);
+
+            // Go back and change the price to one below the market price
+            newGrantPage = confirmNewGrantPage.Back();
+            newGrantPage.EnterGrantPrice(grantPrice - 1);
+            confirmNewGrantPage = newGrantPage.Next();
+
+            // Warnings about non-compliant price should appear
+            Assert.That(confirmNewGrantPage.Grantees.Select(x => x.ErrorMessage),
+                Has.Exactly(4).Items.And.All.EqualTo("Grant price cannot be less than Fair Market Value per IRS rule 422(b)."));
+
+            // Go back and change the number of shares back to 100000
+            newGrantPage = confirmNewGrantPage.Back();
+            newGrantPage.EnterSharesGranted(100000);
+            confirmNewGrantPage = newGrantPage.Next();
+
+            // Both warnings about the price and warnings the number of shares should appear
+            Assert.That(confirmNewGrantPage.Grantees.Select(x => x.ErrorMessage),
+                Has.Exactly(4).Items.And.All.EqualTo("Some or all shares must be converted to NQSOs per IRS rule 422(d).  Grant price cannot be less than Fair Market Value per IRS rule 422(b)."));
         }
     }
 }

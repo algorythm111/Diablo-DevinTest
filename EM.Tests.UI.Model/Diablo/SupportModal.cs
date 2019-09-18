@@ -17,10 +17,10 @@ namespace EM.Tests.UI.Model.Diablo
         #region Elements
 #pragma warning disable 649
 
-        [FindsBy(How = How.CssSelector, Using = ".modal-body [href$='/Header/Netsuite']")]
+        [FindsBy(How = How.CssSelector, Using = ".modal-body [ng-click='ctrl.caseAction()']")]
         private IWebElement openSupportCaseLink;
 
-        [FindsBy(How = How.CssSelector, Using = ".modal-body [ng-click='ctrl.caseNumberModal()']")]
+        [FindsBy(How = How.CssSelector, Using = ".modal-body [ng-click='ctrl.chatAction()']")]
         private IWebElement startChatLink;
 
 #pragma warning restore 649

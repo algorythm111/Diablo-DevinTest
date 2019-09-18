@@ -65,7 +65,7 @@ namespace EM.Tests.UI.Reports
             using (var csv = dsv.DataTable)
             {
                 Assert.That(csv.Rows, Is.Not.Empty);
-                var row = csv.AsEnumerable().Single(x => x.StringField("EQUITYHOLDERCODE") == equityHolder.EquityHolderCode);
+                var row = csv.FindRow("EQUITYHOLDERCODE", equityHolder.EquityHolderCode);
                 Assert.That(row.StringField("FIRSTNAME"), Is.EqualTo(equityHolder.FirstName));
                 Assert.That(row.StringField("LASTNAME"), Is.EqualTo(equityHolder.LastName));
                 Assert.That(row.StringField("ADDRESSLINE1"), Is.EqualTo(equityHolder.ResidentialAddress.AddressLine1));
@@ -109,10 +109,10 @@ namespace EM.Tests.UI.Reports
                 var rows = csv.AsEnumerable();
                 Assert.Multiple(() =>
                 {
-                    Assert.That(rows.Single(r => r.StringField("PARAMNAME") == "Award Number").StringField("PARAMVALUE"), Does.StartWith(awardNumber), "Award Number");
-                    Assert.That(rows.Single(r => r.StringField("PARAMNAME") == "Shares Awarded").StringField("PARAMVALUE"), Does.StartWith(award.GetSharesGranted().ToString("N0") + " "), "Shares Awarded");
-                    Assert.That(rows.Single(r => r.StringField("PARAMNAME") == "Plan Name").StringField("PARAMVALUE"), Is.EqualTo(FixtureEntityBin.Plan.BusinessObject.PlanName), "Plan Name");
-                    Assert.That(rows.Single(r => r.StringField("PARAMNAME") == "Employee Name").StringField("PARAMVALUE"), Does.StartWith(FixtureEntityBin.EquityHolder.BusinessObject.LastName), "Employee Name");
+                    Assert.That(rows.FindRow("PARAMNAME", "Award Number").StringField("PARAMVALUE"), Does.StartWith(awardNumber), "Award Number");
+                    Assert.That(rows.FindRow("PARAMNAME", "Shares Awarded").StringField("PARAMVALUE"), Does.StartWith(award.GetSharesGranted().ToString("N0") + " "), "Shares Awarded");
+                    Assert.That(rows.FindRow("PARAMNAME", "Plan Name").StringField("PARAMVALUE"), Is.EqualTo(FixtureEntityBin.Plan.BusinessObject.PlanName), "Plan Name");
+                    Assert.That(rows.FindRow("PARAMNAME", "Employee Name").StringField("PARAMVALUE"), Does.StartWith(FixtureEntityBin.EquityHolder.BusinessObject.LastName), "Employee Name");
                 });
             }
         }
@@ -381,7 +381,7 @@ namespace EM.Tests.UI.Reports
             page.SelectReportType(ReportResponseFormat.Csv);
             var dsv = ReportLaunchActions.RunStandard(ReportResponseFormat.Csv);
 
-            Assert.That(dsv.DataTable.AsEnumerable().Where(x => x.StringField("Owner ID") == FixtureEntityBin.EquityHolder.BusinessObject.EquityHolderCode), Is.Not.Empty);
+            Assert.That(dsv.DataTable.FindRows("Owner ID", FixtureEntityBin.EquityHolder.BusinessObject.EquityHolderCode), Is.Not.Empty);
         }
 
 
@@ -457,7 +457,7 @@ namespace EM.Tests.UI.Reports
 
             using (var csv = dsv.DataTable)
             {
-                var records = csv.AsEnumerable().Where(x => x.StringField("EQUITYHOLDERCODE") == equityHolder.EquityHolderCode);
+                var records = csv.FindRows("EQUITYHOLDERCODE", equityHolder.EquityHolderCode);
                 Assert.That(records, Has.Exactly(2).Items);
                 Assert.That(records.Select(x => x.StringField("NAME")), Is.All.EqualTo(equityHolder.LastName + ", " + equityHolder.FirstName));
                 Assert.That(records.Select(x => x.StringField("AWARDNUMBER")), Is.All.EqualTo(award.AwardNumber));
@@ -507,7 +507,7 @@ namespace EM.Tests.UI.Reports
 
             using (var csv = ReportsManager.RunCsv(ReportsEnum.RestrictedAwardStatus))
             {
-                var row = csv.AsEnumerable().Single(r => r.StringField("Award Number") == award.AwardNumber);
+                var row = csv.FindRow("Award Number", award.AwardNumber);
                 Assert.That(row.DecimalField("SHARES_UNITS_AWARDED_PRESPLIT"), Is.EqualTo(sharesGranted));
             }
         }

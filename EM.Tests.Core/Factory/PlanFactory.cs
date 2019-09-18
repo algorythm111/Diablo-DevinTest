@@ -16,14 +16,14 @@ namespace EM.Tests.Core.Factory
 {
     public static class PlanFactory
     {
-        public static StockIncentivePlan CreateStockIncentivePlan(int companyId, int securityId)
+        public static StockIncentivePlan CreateStockIncentivePlan(int companyId, int securityId, string name = null)
         {
             var plan = new StockIncentivePlan();
             plan.CompanyId = companyId;
 
             // General Tab
             plan.Security = new Security() { Id = securityId };
-            plan.PlanName = StaticRandom.GetString();
+            plan.PlanName = name ?? StaticRandom.GetString();
             plan.EffectiveDate = new DateTime(2001, 1, 1);
             plan.PlanExpirationYears = 90;
             plan.ApprovedByShareholders = false;

@@ -29,6 +29,8 @@ using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using System.Data;
+using System.Text;
 
 namespace EM.Tests.UI.SelfTest
 {
@@ -119,12 +121,13 @@ namespace EM.Tests.UI.SelfTest
             return marketPrices;
         }
 
-        [Test]
-        public void CreateUser()
+        [TestCase("AUTOM8")]
+        [TestCase("ATEST14")]
+        [TestCase("READONLY")]
+        [TestCase("SREADONLY")]
+        public void CreateUser(string loginId)
         {
-            string loginId = EnvironmentManager.Instance.MultipleRolesRW.Name.ToUpper();
-
-            if (!Db.Database.BS__EMS_USERS.Any(x => x.LOGINID == loginId))
+            if (!Db.Database.BS__EMS_USERS.Any(x => x.LOGINID.ToUpper() == loginId))
             {
                 var userId = Db.UserManagementRepository.CreateUser(new User
                 {
@@ -148,19 +151,37 @@ namespace EM.Tests.UI.SelfTest
             var SecurityAdmin = EnvironmentManager.Instance.SecurityAdmin;
 
             ChangePasswordAndEnable(multipleRolesRW.Name, multipleRolesRW.Password);
-            ChangePasswordAndEnable(multipleRolesRO.Name, multipleRolesRO.Password);
-            ChangePasswordAndEnable(StockOptionAdminRO.Name, StockOptionAdminRO.Password);
-            ChangePasswordAndEnable(SecurityAdmin.Name, SecurityAdmin.Password);
+            if (multipleRolesRO != null)
+                ChangePasswordAndEnable(multipleRolesRO.Name, multipleRolesRO.Password);
+            if (StockOptionAdminRO != null)
+                ChangePasswordAndEnable(StockOptionAdminRO.Name, StockOptionAdminRO.Password);
+            if (SecurityAdmin != null)
+                ChangePasswordAndEnable(SecurityAdmin.Name, SecurityAdmin.Password);
         }
 
-        [TestCase(111)]
-        [TestCase(561)]
-        [TestCase(562)]
-        [TestCase(563)]
-        public void AddCompanyRoleUser(int roleId)
+        [TestCase("ATEST14", LoginRole.SecurityAdmin)]
+        [TestCase("SREADONLY", LoginRole.StockOptionAdmin)]
+        [TestCase("READONLY", LoginRole.AccountingAnonymous)]
+        [TestCase("READONLY", LoginRole.AccountingSetup)]
+        [TestCase("READONLY", LoginRole.BatchReportingOnly)]
+        [TestCase("READONLY", LoginRole.Broker)]
+        [TestCase("READONLY", LoginRole.CustomerServiceRep)]
+        [TestCase("READONLY", LoginRole.ESPPPlanAdmin)]
+        [TestCase("READONLY", LoginRole.HrAdmin)]
+        [TestCase("READONLY", LoginRole.HrWithExercises)]
+        [TestCase("READONLY", LoginRole.ImplementationAdmin)]
+        [TestCase("READONLY", LoginRole.Modeling)]
+        [TestCase("READONLY", LoginRole.ReportsOnly)]
+        [TestCase("READONLY", LoginRole.Section16Admin)]
+        [TestCase("READONLY", LoginRole.SoaPptRo)]
+        [TestCase("READONLY", LoginRole.SoaTransactionsRo)]
+        [TestCase("READONLY", LoginRole.StockOptionAdmin)]
+        public void AddCompanyRoleUser(string loginId, LoginRole loginRole)
         {
+            int roleId = (int)loginRole;
+
             var userId = Db.Database.BS__EMS_USERS.Single(
-                x => x.LOGINID == EnvironmentManager.Instance.MultipleRolesRW.Name.ToUpper()
+                x => x.LOGINID.ToUpper() == loginId.ToUpper()
             ).USERID;
 
             if (!Db.Database.BS__EMS_COMPANY_ROLES.Any(cr => cr.COMPANYID == CompanyId && cr.ROLEID == roleId))
@@ -217,6 +238,14 @@ namespace EM.Tests.UI.SelfTest
             }
         }
 
+        [TestCase("Certent Automation Company")]
+        public void EnablePeerGroupVolatility(string companyName)
+        {
+            var companyEntity = Db.Database.BS__EMS_COMPANIES.Single(x => x.COMPANYNAME == companyName);
+            companyEntity.PEERGROUPVOLATILITYENABLEDFLAG = "Y";
+            Db.Database.SaveChanges();
+        }
+
         [Test]
         public void AssignRoles()
         {
@@ -228,8 +257,10 @@ namespace EM.Tests.UI.SelfTest
                 LoginRole.AccountingSetup,
                 LoginRole.BatchReportingOnly,
                 LoginRole.CustomerServiceRep,
+                LoginRole.DashboardEditor,
                 LoginRole.DeveloperOperations,
                 LoginRole.EmTestDrive,
+                LoginRole.ESPPAccountingAnonymous,
                 LoginRole.ESPPPlanAdmin,
                 LoginRole.ESPPReportsOnly,
                 LoginRole.HrAdmin,
@@ -361,6 +392,14 @@ namespace EM.Tests.UI.SelfTest
             var userId = Db.Database.BS__EMS_USERS.Single(u => u.LOGINID == loginId).USERID;
             var roleId = (int)Db.Database.BS__EMS_ROLES.Single(r => r.ROLENAME == roleName).ROLEID;
             Db.AddCompanyRoleUser(CompanyId, roleId, userId);
+        }
+
+        [Test]
+        public void SetBamlPartnerApiUrls()
+        {
+            var apiUrl = new Uri(new Uri(EnvironmentManager.Instance.BaseUrl), "em/api/").ToString();
+            Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "PARTNER_API_BAML_BASEURL", apiUrl);
+            Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "PARTNER_API_BAML_USERMGMT_BASEURL", apiUrl);
         }
 
         [Test]
@@ -573,6 +612,118 @@ namespace EM.Tests.UI.SelfTest
 
         [Test]
         [Category(TestCategory.SelfTest)]
+        public void SetSchemaPropertyInParallel()
+        {
+            Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_PENDO", "OFF");
+            Parallel.For(1, 8, i =>
+            {
+                for (int j = 0; j < 8; ++j)
+                {
+                    //TestContext.WriteLine($"Before SetSchemaProperty; i = {i}; j = {j}");
+                    Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_PENDO", "OFF");
+                    //TestContext.WriteLine($"After SetSchemaProperty; i = {i}; j = {j}");
+                }
+            });
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
+        public void TestPortalInterfaceGrantDetails()
+        {
+            /*var p1 = new OracleParameter("InCompanyID", 153600);
+            var p2 = new OracleParameter("InEquityholderID", 3737035);
+            var p3 = new OracleParameter("InOpsCode", "grantdetails");
+            var p4 = new OracleParameter("InNVPString", "grantid=7372258|awardtype=o");
+            var p5 = new OracleParameter("OutCursor", OracleDbType.RefCursor, ParameterDirection.Output);
+            var parameters = new object[] { p1, p2, p3, p4, p5 };
+
+            var sql = @"begin 
+                            pkg_ems_portal_interface2.GetRequestedData(
+                                InCompanyID => :InCompanyID,
+                                InEquityholderID => :InEquityholderID,
+                                InOpsCode => :InOpsCode,
+                                InNVPString => :InNVPString,
+                                OutCursor => :OutCursor);
+                        end;";
+
+            var result = Db.Database.Database.ExecuteSqlCommand(sql, parameters);*/
+
+            using (OracleConnection objConn = new OracleConnection(Db.Database.Database.Connection.ConnectionString))
+            {
+                OracleCommand cmd = new OracleCommand();
+                cmd.Connection = objConn;
+                cmd.CommandText = "pkg_ems_portal_interface2.GetRequestedData";
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add("InCompanyID", OracleDbType.Int32).Value = 153600;
+                cmd.Parameters.Add("InEquityholderID", OracleDbType.Int32).Value = 3737035;
+                cmd.Parameters.Add("InOpsCode", OracleDbType.Varchar2).Value = "grantdetails";
+                cmd.Parameters.Add("InNVPString", OracleDbType.Varchar2).Value = "grantid=7372258|awardtype=o";
+                cmd.Parameters.Add("OutCursor", OracleDbType.RefCursor).Direction = ParameterDirection.Output;
+
+                cmd.ExecuteNonQuery();
+                OracleDataAdapter da = new OracleDataAdapter(cmd);
+                DataSet dataset = new DataSet();
+                da.Fill(dataset);
+                objConn.Close();
+            }
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
+        public void SetFtpPassword()
+        {
+            var company = ApiClient.GetCompany(CompanyId);
+
+            company.FtpProfile.Password = "Password123@";
+            company.FtpProfile.ExpirationDate = "8/18/2050 12:00:00 AM";
+            ApiClient.UpdateCompany(company).CheckSuccess();
+
+            company = ApiClient.GetCompany(CompanyId);
+            company.Validate();
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
+        public void ExtractSamlResponses()
+        {
+            var sql = @"
+                SELECT COMPANYNAME, LOGINID, POSTSAML FROM
+                (
+	                SELECT EMS_SSO_LOG.*,
+	                ROW_NUMBER() OVER(PARTITION BY PROVIDER ORDER BY POSTDATE DESC) AS date_ranking
+	                FROM EMS_SSO_LOG
+	                WHERE POSTSUCCESS = 1 
+	                AND POSTDATE > sysdate - 60
+                ) sso_log_with_date_ranking
+                JOIN BS__EMS_COMPANY
+                ON BS__EMS_COMPANY.COMPANYID = sso_log_with_date_ranking.COMPANYID 
+                WHERE date_ranking = 1
+                ORDER BY PROVIDER, COMPANYNAME
+            ";
+
+            var table = new DataTable();
+            using (var conn = new OracleConnection(Db.Database.Database.Connection.ConnectionString))
+            {
+                using (var adapter = new OracleDataAdapter(new OracleCommand(sql, conn)))
+                {
+                    adapter.Fill(table);
+                }
+            }
+
+            foreach (var row in table.AsEnumerable())
+            {
+                var companyName = row.StringField("COMPANYNAME");
+                var loginId = row.StringField("LOGINID");
+                var saml = row.StringField("POSTSAML");
+
+                var fileName = Regex.Replace(companyName, @"[^a-zA-Z]", "") + "-" + loginId + ".xml";
+                var path = Path.Combine(EnvironmentManager.Instance.CurrentDirectory, fileName);
+                File.WriteAllText(path, saml, Encoding.UTF8);
+            }
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
         public void PostRefreshPreparation()
         {
             // Enable the test users and change their passwords
@@ -583,6 +734,9 @@ namespace EM.Tests.UI.SelfTest
 
             // This is necessary to test login with pre-recorded SAML responses
             Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "SKIP_TOKEN_AND_TIMESTAMP_CHECK", "ON");
+
+            // Without the FTP password, UpdateCompany will return Error 500
+            SetFtpPassword();
         }
     }
 }

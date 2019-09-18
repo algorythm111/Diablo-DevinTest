@@ -1,5 +1,20 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <RunSettings>
+  <LegacySettings>
+    <Execution>
+      <Timeouts runTimeout="43200000" />
+    </Execution>
+  </LegacySettings>
+  <Execution>
+    <Timeouts runTimeout="43200000" />
+  </Execution>
+  <RunConfiguration>
+    <!-- TestSessionTimeout is only available with Visual Studio 2017 version 15.5 and higher -->
+    <!-- Specify timeout in milliseconds. A valid value should be greater than 0 -->
+    <!-- 12h * 60m * 60s * 1000ms -->
+    <TestSessionTimeout>43200000</TestSessionTimeout>
+  </RunConfiguration>
+
   <TestRunParameters>
     <Parameter name="TargetEnv" value="engtdacldev" />
     <Parameter name="Browser" value="chrome" />

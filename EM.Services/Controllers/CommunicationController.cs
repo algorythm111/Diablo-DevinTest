@@ -32,14 +32,16 @@ namespace EM.Services.Controllers
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ICommunicationRepository _communicationRepository;
+        private readonly INotificationRepository _notificationRepository;
 
         /// <summary>
         /// Default ctor with DI
         /// </summary>
         /// <param name="communicationRepository"></param>
-        public CommunicationController(ICommunicationRepository communicationRepository)
+        public CommunicationController(ICommunicationRepository communicationRepository, INotificationRepository notificationRepository)
         {
             _communicationRepository = communicationRepository;
+            _notificationRepository = notificationRepository;
         }
 
         #region online grant communication center
@@ -620,5 +622,101 @@ namespace EM.Services.Controllers
 
 
         #endregion notification center
+
+        #region activation notification
+        /// <summary>
+        /// Get activation notification options
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("notificationcenter/activationnoticeoptions")]
+        [ResponseType(typeof(ActivationNoticeOptionsDTO))]
+        public HttpResponseMessage GetActivationNoticeOptions()
+        {
+            var options = _communicationRepository.GetActivationNoticeOptions();
+            var dto = Mapper.Map<ActivationNoticeOptionsDTO>(options);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Get activation notification recipients
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("notificationcenter/activationnoticerecipients")]
+        [ResponseType(typeof(MetaData<List<ActivationNoticeRecipientsDTO>>))]
+        public HttpResponseMessage GetActivationNoticeRecipients(int typeTemplateId)
+        {
+            var recipients = _communicationRepository.GetActivationNoticeRecipients(SessionVars.CompanyID, SessionVars.RoleID, typeTemplateId);
+            var dto = Mapper.Map<List<ActivationNoticeRecipientsDTO>>(recipients);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+        #endregion activation notification
+
+        #region notifiactions configurations
+        /// <summary>
+        /// Get GetAutomated Notification Configuration Options
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("notificationcenter/notificationconfiguration")]
+        [ResponseType(typeof(MetaData<AutomatedNotificationConfigDTO>))]
+        public HttpResponseMessage GetAutomatedNotificationConfigurationOptions()
+        {
+            AutomatedNotificationConfiguration options = _notificationRepository.GetAutomatedNotificationsConfiguration(SessionVars.CompanyID);
+            AutomatedNotificationConfigDTO dto = Mapper.Map<AutomatedNotificationConfigDTO>(options);
+            HttpResponseMessage response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Update notifications configuration 
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("notificationcenter/notificationconfiguration")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateAutomatedNotificationConfiguration(AutomatedNotificationConfigDTO dto)
+        {
+            AutomatedNotificationConfiguration automatedNotificationConfiguration;
+
+            try
+            {
+                automatedNotificationConfiguration = Mapper.Map<AutomatedNotificationConfiguration>(dto);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while mapping notification preference dto to domain", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error while mapping Automated Notification Config dto to domain.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = _notificationRepository.UpdateAutomatedNotificationsConfiguration(automatedNotificationConfiguration, SessionVars.CompanyID);
+            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        }
+
+        #endregion
+
+        #region Notification Status 
+        /// <summary>
+        /// Get notification status
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("notificationcenter/notificationStatus")]
+        [ResponseType(typeof(MetaData<List<NotificationStatusDTO>>))]
+        public HttpResponseMessage GetNotificationStatus()
+        {
+            List<NotificationStatus> notificationStatuses = _notificationRepository.GetNotificationStatusForCompanyParticipants(SessionVars.CompanyID);
+            var dto = Mapper.Map<List<NotificationStatusDTO>>(notificationStatuses);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        #endregion
     }
 }

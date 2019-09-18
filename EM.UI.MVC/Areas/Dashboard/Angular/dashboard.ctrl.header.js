@@ -19,14 +19,23 @@
         me.hasMultipleCompanies = false;
         me.dashboardMessages = {};
         me.uploadStatusDataExists = false;
-
-        //share balance will call a plan api for those roles which are included in the includedPlans array
-        var includedPlans = [22, 31, 32, 301, 601];
-        if (me.state && me.state.storage && includedPlans.indexOf(me.state.storage.roleId) >= 0) {
-            me.shareBalanceData = me.dashboardService.getShareBalancePromise();
+        me.imageAnnouncement = null;
+        var reloadPromise;
+        if (me.state.suid.length === 0) {
+            reloadPromise = me.state.reload(true);
+        } else
+        {
+            reloadPromise = me.state.reload();
         }
+        reloadPromise.then(function () {
+            me.hasMultipleCompanies = me.state.companyCount > 0;
+            //share balance will call a plan api for those roles which are included in the includedPlans array
+            var includedPlans = [22, 31, 32, 301, 601];
+            if (me.state && me.state.storage && includedPlans.indexOf(me.state.storage.roleId) >= 0) {
+                me.shareBalanceData = me.dashboardService.getShareBalancePromise();
+            }
 
-            if (me.state.storage.roleId === 23 || me.state.storage.roleId === 30741) {
+            if (me.state.storage.roleId === 23) {
                 me.esppMilestonesData = me.dashboardService.getEsppMilestone();
                 var esppUploadStatus = me.dashboardService.getEsppUploadStatus();
                 esppUploadStatus.then(function (result) {
@@ -45,7 +54,7 @@
 
         // tour triggering
         var storagePrefix = "dashboard-" + $location.absUrl();
-        if ($sessionStorage[storagePrefix] == null) {
+        if ($sessionStorage[storagePrefix] === null) {
             $sessionStorage[storagePrefix] = {};
         }
         me.storage = $sessionStorage[storagePrefix];
@@ -81,6 +90,11 @@
                             });
         });
 
+        var promise = dashboardSvc.getImagePromise(0);
+        promise.then(function (result) {
+            me.imageAnnouncement = result.data;
+        });
+        
 
         //me.showTour = function () { disabled until we want the tour to show up by default
         //    if (!me.seenTour) {

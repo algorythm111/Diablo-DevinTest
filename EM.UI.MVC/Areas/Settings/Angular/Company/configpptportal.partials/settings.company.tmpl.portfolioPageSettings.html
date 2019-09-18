@@ -18,6 +18,15 @@
                     </div>
                 </div>
             </div>
+            <div class="col-sm-4">
+                <div class="form form-group" ng-if="headerCtrl.EnableLongShares === true">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="showLongShares" id="showLongShares" element-modifier="inputValModifier"
+                               ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioPageSettings.showLongShares" />
+                        <label class="control-label" for="showLongShares">Show Long Shares</label>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

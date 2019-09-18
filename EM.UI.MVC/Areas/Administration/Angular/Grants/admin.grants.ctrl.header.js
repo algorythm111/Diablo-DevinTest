@@ -401,7 +401,7 @@
         },
             function () {
                 me.actionList.forEach(function (action) {
-                    if (action.displayName === "ISO 422 ADJUSTMENT") {
+                    if (action.displayName.toUpperCase() === "ISO 422 ADJUSTMENT") {
                         action.hide = me.isNotIso;
                         action.disabled = $localStorage.userProfileLocal.securityLevel < 2;
                     }

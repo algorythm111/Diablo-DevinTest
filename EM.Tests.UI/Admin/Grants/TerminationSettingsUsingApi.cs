@@ -115,8 +115,7 @@ namespace EM.Tests.UI.Admin.Grants
             var withExercisePeriod = units != null;
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetTerminationConfiguration(awardType, termReason.ToTerminationType(), terminationAction, period ?? TerminationExercisePeriod.Days, units ?? 0);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 

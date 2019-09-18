@@ -5,6 +5,7 @@ using EM.Tests.UI.Model.Diablo.Enums;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
+using EM.BusinessLogic.Awards.Enums;
 using EM.Tests.Core;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
@@ -62,7 +63,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesReadOnlyParticipantDetailsTabs_TC28748()
         {
-            FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
+            new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
             Assert.True(ParticipantDetailsTabBar.ProfileDisplayed);
             Assert.True(ParticipantDetailsTabBar.EmploymentDisplayed);
             Assert.True(ParticipantDetailsTabBar.ContactDisplayed);
@@ -82,7 +83,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesReadOnlyGrantDetailsTabs_TC28748()
         {
-            FixtureEntityBin.Iso.GrantDetailsProfile.Load();
+            new GrantDetailsProfile(Driver, AwardType.ISO, FixtureEntityBin.Iso.Id, SecuredPage).Load();
             Assert.True(GrantDetailsTabBar.ProfileDisplayed);
             Assert.True(GrantDetailsTabBar.VestingScheduleDisplayed);
             Assert.True(GrantDetailsTabBar.OverridesDisplayed);
@@ -126,7 +127,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesReadOnlyPerformanceEventActionsMenu_TC28748()
         {
-            var transactionDetails = FixtureEntityBin.PssmEvent.TransactionDetails;
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.PssmEvent.Id, TransactionDetailsType.PerformanceEvent, SecuredPage);
             transactionDetails.Load();
             transactionDetails.Actions.Load();
             Assert.Multiple(() =>
@@ -143,7 +144,7 @@ namespace EM.Tests.UI.Roles
         [Priority(1)]
         public void RoleHrWithExercisesReadOnlyRsEventActionsMenu_TC28748()
         {
-            var transactionDetails = FixtureEntityBin.RsaRsEvent.TransactionDetails.Load();
+            var transactionDetails = new TransactionDetails(Driver, FixtureEntityBin.RsaRsEvent.Id, TransactionDetailsType.RSEvent, SecuredPage).Load();
             transactionDetails.Actions.Load();
             Assert.Multiple(() =>
             {
@@ -168,7 +169,7 @@ namespace EM.Tests.UI.Roles
             var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(award);
             exerciseSubmission.Id = TestTemporaryEntities.CreateExercise(exerciseSubmission);
 
-            var TransactionDetails = new TransactionDetails(Driver, SecuredPage, exerciseSubmission.Id, TransactionDetailsType.Detail);
+            var TransactionDetails = new TransactionDetails(Driver, exerciseSubmission.Id, TransactionDetailsType.Detail, SecuredPage);
             TransactionDetails.Load();
 
             Assert.True(TransactionDetailsTabBar.ExerciseDetailsDisplayed);

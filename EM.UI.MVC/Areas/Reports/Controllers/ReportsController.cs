@@ -226,9 +226,40 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
                 : View(dto);
         }
 
-        /* // Method commented by Shravan 25-Jul-2018
-         *   [Route("interactive")]
-        public ActionResult InteractiveReport(ReportFilterGraphDTO filterGraph)
+        /*
+        //Method added by Shravan 19-Sep-18
+        [Route("interactive")]
+        public JsonResult InteractiveReport(ReportFilterGraphDTO filterGraph)
+        {
+            var dto = new InteractiveReportResultDTO();
+            _apiPath = HttpContext.GetAPIPath();
+            _bearerToken = HttpContext.GetBearerToken();
+
+            try
+            {
+                var api = new API(_apiPath, _bearerToken);
+                var resource = "reports/interactive";
+
+                Log.Debug("Querying WebApi for resource reports/interactive");
+                dto = api.SharpPost<InteractiveReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
+
+                var request = new List<KeyValuePair<string, string>>
+                {
+                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                    new KeyValuePair<string, string>("ReportCode", null)
+                };
+                api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error getting the dto " + ex);
+            }
+            return Json(dto);
+        }
+
+        [Route("interactivev1")]
+        public ActionResult InteractiveReportV1(ReportFilterGraphDTO filterGraph)
         {
             var dto = new ReportResultDTO();
             _apiPath = HttpContext.GetAPIPath();
@@ -237,7 +268,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             try
             {
                 var api = new API(_apiPath, _bearerToken);
-                var resource = "reports/interactive";
+                var resource = "reports/interactivev1";
 
                 Log.Debug("Querying WebApi for resource reports/interactive");
                 dto = api.SharpPost<ReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
@@ -382,10 +413,10 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
             var request = new List<KeyValuePair<string, string>>
             {
-                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
-                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
-                    new KeyValuePair<string, string>("ReportCode", reportCode)
-                };
+                new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                new KeyValuePair<string, string>("ReportCode", reportCode)
+            };
             api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
             return View();
         }

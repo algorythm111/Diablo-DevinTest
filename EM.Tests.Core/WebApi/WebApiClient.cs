@@ -67,6 +67,9 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
+using EM.BusinessLogic.Home;
+using EM.BusinessLogic.Transactions.SeedCapital;
+using EM.DTO.Home;
 
 namespace EM.Tests.Core.WebApi
 {
@@ -1024,6 +1027,12 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<Company, CompanyDTO>(HttpMethod.Get, path);
         }
 
+        public CompanyOptions GetCompanyOptions(int id)
+        {
+            string path = $"/EM/api/company/{id}/options";
+            return MakeApiCall<CompanyOptions, CompanyOptionsDTO>(HttpMethod.Get, path);
+        }
+
         public SaveResult UpdateCompany(Company company)
         {
             string path = $"/EM/api/company";
@@ -1603,7 +1612,14 @@ namespace EM.Tests.Core.WebApi
         public List<ESPPForfeitureExpPercent> GetEsppForfeiturePercentageList()
         {
             string path = "/em/api/espp/forfeiturepercentage";
-            return MakeApiCall<List<ESPPForfeitureExpPercent>, List<ESPPForfeitureExpPercentDTO>>(HttpMethod.Get, path);
+            var dto = MakeRawApiCall<MetaData<List<ESPPForfeitureExpPercentDTO>>>(HttpMethod.Get, path);
+
+            // Mapping from CompanyDTO to Company fails on objects returned by this call because of missing
+            // FMVBasis values. The workaround is to remove the CompanyDTO references before mapping.
+            foreach (var volatilityRate in dto.Data)
+                volatilityRate.Company = null;
+
+            return Mapper.Map<List<ESPPForfeitureExpPercent>>(dto.Data);
         }
 
         public SaveResult CreateEsppForfeiturePercentage(ESPPForfeitureExpPercent model)
@@ -1646,6 +1662,19 @@ namespace EM.Tests.Core.WebApi
                 ++page;
             }
             return result;
+        }
+
+        public List<ESPPVolatilityRate> GetEsppVolatilityRates()
+        {
+            string path = $"/EM/api/espp/volatilityrate";
+            var dto = MakeRawApiCall<MetaData<List<ESPPVolatilityRateDTO>>>(HttpMethod.Get, path);
+
+            // Mapping from ESPPPlanDTO to ESPPPlan fails on objects returned by this call because of missing
+            // EsppPurchasePriceBasis values. The workaround is to remove the ESPPPlanDTO references before mapping.
+            foreach (var volatilityRate in dto.Data)
+                volatilityRate.EsppPlan = null;
+
+            return Mapper.Map<List<ESPPVolatilityRate>>(dto.Data);
         }
 
         public SaveResult CreateEsppVolatilityRate(ESPPVolatilityRate model)
@@ -1848,7 +1877,7 @@ namespace EM.Tests.Core.WebApi
 
         public ReportResult RunStandardReport(ReportFilterGraph filterGraph)
         {
-            string path = $"/EM/api/reports/standard";
+            string path = $"/EM/api/reports/standardv1";
             return MakeApiCall<ReportResult, ReportResultDTO, ReportFilterGraph, ReportFilterGraphDTO>(HttpMethod.Post, path, filterGraph);
         }
 
@@ -2113,15 +2142,15 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<SaveResult, SaveResult, SeedCapital, SeedCapitalDto>(HttpMethod.Put, path, seedCapital);
         }
 
-        public SaveResult CreateSeedCapitalTransactions(List<SeedCapitalSecurityTransaction> seedCapitalTransactions)
+        public SaveResult CreateSeedCapitalTransactions(List<SeedCapitalIssuance> seedCapitalTransactions)
         {
             const string path = "/EM/api/seedcapital/transactions";
-            return MakeApiCall<SaveResult, SaveResult, List<SeedCapitalSecurityTransaction>, List<SeedCapitalSecurityTransactionDTO>>(HttpMethod.Post, path, seedCapitalTransactions);
+            return MakeApiCall<SaveResult, SaveResult, List<SeedCapitalIssuance>, List<SeedCapitalIssuanceDto>>(HttpMethod.Post, path, seedCapitalTransactions);
         }
 
-        public SaveResult CreateSeedCapitalTransaction(SeedCapitalSecurityTransaction seedCapitalTransaction)
+        public SaveResult CreateSeedCapitalTransaction(SeedCapitalIssuance seedCapitalTransaction)
         {
-            return CreateSeedCapitalTransactions(new List<SeedCapitalSecurityTransaction> { seedCapitalTransaction });
+            return CreateSeedCapitalTransactions(new List<SeedCapitalIssuance> { seedCapitalTransaction });
         }
 
         public SaveResult DeleteSeedCapitalTransaction(int id)
@@ -2130,17 +2159,16 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<SaveResult>(HttpMethod.Delete, path);
         }
 
-        public SeedCapital GetSeedCapitalTransaction(int id)
+        public SeedCapitalIssuance GetSeedCapitalTransaction(int id)
         {
-            string path = $"/EM/api/seedcapital/transactions/{id}";
-            var dto = MakeRawApiCall<MetaData<SeedCapitalDto>>(HttpMethod.Get, path);
-            return Mapper.Map<SeedCapital>(dto.Data);
+            string path = $"/EM/api/seedcapital/transactions/details/{id}";
+            return MakeApiCall<SeedCapitalIssuance, SeedCapitalIssuanceDto>(HttpMethod.Get, path);
         }
 
-        public SaveResult UpdateSeedCapitalTransaction(SeedCapitalSecurityTransaction seedCapitalTransaction)
+        public SaveResult UpdateSeedCapitalTransaction(SeedCapitalIssuance seedCapitalTransaction)
         {
             string path = $"/EM/api/seedcapital/transactions/{seedCapitalTransaction.Id}";
-            return MakeApiCall<SaveResult, SaveResult, SeedCapitalSecurityTransaction, SeedCapitalSecurityTransactionDTO>(HttpMethod.Put, path, seedCapitalTransaction);
+            return MakeApiCall<SaveResult, SaveResult, SeedCapitalIssuance, SeedCapitalIssuanceDto>(HttpMethod.Put, path, seedCapitalTransaction);
         }
 
         public SaveResult ActivateSeedCapitalTransaction(int id)
@@ -2409,6 +2437,12 @@ namespace EM.Tests.Core.WebApi
             return ProcessRestrictedAwardEvents(process);
         }
 
+        public RestrictedStockEvent GetRestrictedAwardEvent(int id)
+        {
+            string path = $"/EM/api/transaction/rsevents/{id}";
+            return MakeApiCall<RestrictedStockEvent, RestrictedStockEventDTO>(HttpMethod.Get, path);
+        }
+
         public SaveResult DeleteRestrictedAwardEvent(int id)
         {
             var path = $"/EM/api/transaction/rsevents/delete/{id}";
@@ -2431,6 +2465,32 @@ namespace EM.Tests.Core.WebApi
                 ++page;
             }
             return result;
+        }
+
+        public SaveResult AddTaxItemToExercise(int exerciseId, bool isRate, decimal rateOrAmount, string taxItemName, string taxItemCode)
+        {
+            string path = $"/EM/api/transaction/exercise/{exerciseId}/tax";
+            var simpleNewTaxForEvent = new SimpleNewTaxForEventDTO
+            {
+                IsRate = isRate,
+                RateOrAmount = rateOrAmount,
+                TaxItemName = taxItemName,
+                TaxItemCode = taxItemCode
+            };
+            return MakeApiCall<SaveResult, SaveResult, SimpleNewTaxForEventDTO, SimpleNewTaxForEventDTO>(HttpMethod.Post, path, simpleNewTaxForEvent);
+        }
+
+        public SaveResult AddTaxItemToRsEvent(int rsEventId, bool isRate, decimal rateOrAmount, string taxItemName, string taxItemCode)
+        {
+            string path = $"/EM/api/transaction/rsevents/{rsEventId}/tax";
+            var simpleNewTaxForEvent = new SimpleNewTaxForEventDTO
+            {
+                IsRate = isRate,
+                RateOrAmount = rateOrAmount,
+                TaxItemName = taxItemName,
+                TaxItemCode = taxItemCode
+            };
+            return MakeApiCall<SaveResult, SaveResult, SimpleNewTaxForEventDTO, SimpleNewTaxForEventDTO>(HttpMethod.Post, path, simpleNewTaxForEvent);
         }
 
         /// <summary>
@@ -2507,9 +2567,9 @@ namespace EM.Tests.Core.WebApi
         /// <summary>
         /// Repurchases a security issuance
         /// </summary>
-        public SaveResult RepurchaseSecurityTransaction(int id, Repurchase repurchase)
+        public SaveResult RepurchaseSecurityTransaction(Repurchase repurchase)
         {
-            var path = $"/em/api/transaction/securitytransactions/{id}/repurchase";
+            string path = $"/EM/api/transaction/securitytransactions/{repurchase.OriginalSecurityTransactionId}/repurchase";
             return MakeApiCall<SaveResult, SaveResult, Repurchase, RepurchaseDTO>(HttpMethod.Post, path, repurchase);
         }
 
@@ -2639,6 +2699,40 @@ namespace EM.Tests.Core.WebApi
         }
 
         #endregion // WorkflowController
+
+        #region HomeController
+
+        public List<DashboardMessage> GetDashboardMessages()
+        {
+            string path = $"/em/api/home/messages";
+            return MakeApiCall<List<DashboardMessage>, List<DashboardMessageDTO>>(HttpMethod.Get, path);
+        }
+
+        public List<DashboardMessage> GetAllDashboardMessages()
+        {
+            string path = $"/em/api/home/messageslist";
+            return MakeApiCall<List<DashboardMessage>, List<DashboardMessageDTO>>(HttpMethod.Get, path);
+        }
+
+        public SaveResult CreateDashboardMessage(DashboardMessage model)
+        {
+            string path = $"/EM/api/home/messages";
+            return MakeApiCall<SaveResult, SaveResult, DashboardMessage, DashboardMessageDTO>(HttpMethod.Put, path, model);
+        }
+
+        public SaveResult DeleteDashboardMessage(int id)
+        {
+            string path = $"/em/api/home/messages/{id}";
+            return MakeApiCall<SaveResult, SaveResult>(HttpMethod.Delete, path);
+        }
+
+        public SaveResult DeleteDashboardImage(int imageType)
+        {
+            string path = $"/em/api/home/image/{imageType}";
+            return MakeApiCall<SaveResult, SaveResult>(HttpMethod.Delete, path);
+        }
+
+        #endregion // HomeController
 
         public void Dispose()
         {
@@ -3022,6 +3116,7 @@ namespace EM.Tests.Core.WebApi
                         Mapper.AddProfile(new FromImportRunLogDTOProfile());
                         Mapper.AddProfile(new ToRepurchaseProfile());
                         Mapper.AddProfile(new FromPendingExerciseApprovalDTOProfile());
+                        Mapper.AddProfile(new FromSeedCapitalPaymentDto());
                         IsConfigured = true;
                     }
                 }
@@ -3225,6 +3320,14 @@ namespace EM.Tests.Core.WebApi
             protected override void Configure()
             {
                 Mapper.CreateMap<PendingExerciseApprovalDTO, PendingExerciseApproval>();
+            }
+        }
+
+        public class FromSeedCapitalPaymentDto : Profile
+        {
+            protected override void Configure()
+            {
+                Mapper.CreateMap<SeedCapitalPaymentDto, SeedCapitalPayment>();
             }
         }
     }

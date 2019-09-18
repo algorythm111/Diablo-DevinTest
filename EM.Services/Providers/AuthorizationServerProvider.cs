@@ -188,7 +188,9 @@ namespace EM.Services.Providers
             using (var oracleContext = new OracleContext())
             {
                 using (var legacyRepo = new LegacyRepository(oracleContext))
-                using (var userRepo = new UserRepository(oracleContext, new CompanyRepository(oracleContext, new BrokerRepository(oracleContext), new SchemaPropertiesRepository(oracleContext)), new EquityHolderRepository(oracleContext, new EquityHolderValidationRepository(oracleContext)), legacyRepo, new WorkflowRepository(oracleContext)))
+                using (var userRepo = new UserRepository(oracleContext, new CompanyRepository(oracleContext, new BrokerRepository(oracleContext),
+                    new SchemaPropertiesRepository(oracleContext), new FeatureRepository(oracleContext)),
+                    new EquityHolderRepository(oracleContext, new EquityHolderValidationRepository(oracleContext), new BrokerRepository(oracleContext)), legacyRepo, new WorkflowRepository(oracleContext)))
                 {
                     var userSession = userRepo.FindUserSessionDetailBySUID(suid);
                     var availableRoles = userRepo.GetAvailableRoles(userSession.UserId);
@@ -196,7 +198,7 @@ namespace EM.Services.Providers
                     {
                         if (availableRoles.First().Id == 2)
                         {
-                            var companyResult = userSession.AssignParticipantCompanyRole();
+                            var companyResult = userSession.AssignParticipantCompanyRole(null);
                             if (companyResult != "Success")
                             {
                                 if (companyResult == "CompanySuspended")
@@ -330,11 +332,14 @@ namespace EM.Services.Providers
                 {
                     using (var oracleContext = new OracleContext())
                     {
-                        using (var siteRepo = new SiteRepository(oracleContext, new UserRepository(oracleContext, new CompanyRepository(oracleContext, new BrokerRepository(oracleContext), new SchemaPropertiesRepository(oracleContext)), new EquityHolderRepository(oracleContext, new EquityHolderValidationRepository(oracleContext)), new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext))))
+                        using (var siteRepo = new SiteRepository(oracleContext, new UserRepository(oracleContext, new CompanyRepository(oracleContext,
+                            new BrokerRepository(oracleContext), new SchemaPropertiesRepository(oracleContext), new FeatureRepository(oracleContext)),
+                            new EquityHolderRepository(oracleContext, new EquityHolderValidationRepository(oracleContext), new BrokerRepository(oracleContext)),
+                            new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext))))
                         {
                             if (!siteRepo.IsNameReserved(vanityUrl))
                             {
-                                using (var companyRepo = new CompanyRepository(oracleContext, new BrokerRepository(oracleContext), new SchemaPropertiesRepository(oracleContext)))
+                                using (var companyRepo = new CompanyRepository(oracleContext, new BrokerRepository(oracleContext), new SchemaPropertiesRepository(oracleContext), new FeatureRepository(oracleContext)))
                                 {
                                     var companyId = companyRepo.GetCompanyIdByURL(vanityUrl);
                                     var channelPartnerId = siteRepo.GetChannelPartnerId(vanityUrl);

@@ -77,8 +77,7 @@ namespace EM.Tests.UI.Api
         {
             var awardType = AwardType.RSA;
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateAward(awardType, TestData.EquityHolderId.Aveers, plan.Id, TestData.VestingTemplateId.OneYear, null, DateTime.Today.AddMonths(-6));

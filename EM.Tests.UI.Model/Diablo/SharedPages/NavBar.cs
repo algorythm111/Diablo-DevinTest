@@ -16,8 +16,6 @@ using EM.Tests.UI.Model.Diablo.Settings;
 using EM.Tests.UI.Model.Diablo.Settings.Accounting;
 using EM.Tests.UI.Model.Diablo.Settings.Company;
 using EM.Tests.UI.Model.Diablo.Settings.EsppLookups;
-using EM.Tests.UI.Model.Diablo.Settings.EsppVolatilityRate;
-using EM.Tests.UI.Model.Diablo.Settings.ForfeiturePercentage;
 using EM.Tests.UI.Model.Diablo.Settings.Plans;
 using EM.Tests.UI.Model.Diablo.Settings.Securities;
 using EM.Tests.UI.Model.Diablo.Settings.Utilities.ImporterTemplates;
@@ -30,6 +28,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
 using OpenQA.Selenium.Support.UI;
 using System;
+using EM.Tests.UI.Model.Diablo.Settings.DashboardEditor;
 
 namespace EM.Tests.UI.Model.Diablo.SharedPages
 {
@@ -128,6 +127,9 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         [FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/Utilities/Index')]")]
         private IWebElement utilities;
 
+        [FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/DashboardEditor/Index')]")]
+        private IWebElement dashboardEditor;
+
         [FindsBy(How = How.CssSelector, Using = "#searchBox > input")]
         private IWebElement searchBox;
 
@@ -141,11 +143,11 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         [FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/EsppSalaries/Index')]")]
         private IWebElement esppSalaries;
 
-        [FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/EsppForfeiturePercentage/Index')]")]
-        private IWebElement esppForfeiturePercentage;
+        //[FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/EsppForfeiturePercentage/Index')]")]
+        //private IWebElement esppForfeiturePercentage;
 
-        [FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/EsppVolatilityRate/Index')]")]
-        private IWebElement esppVolatilityRate;
+        //[FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/EsppVolatilityRate/Index')]")]
+        //private IWebElement esppVolatilityRate;
 
         [FindsBy(How = How.XPath, Using = "//nav//a[contains(@href, '/Settings/EsppLookups/Index')]")]
         private IWebElement esppLookups;
@@ -156,7 +158,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         private IWebElement helpMenuBox;
 
         [FindsBy(How = How.CssSelector, Using = "nav a[ng-click='ctrl.currentContextHelp();']")]
-        [FindsBy(How = How.CssSelector, Using = "[onclick^='currentContext.go(']")] // TODO old locator as of 29-NOV-2018
+        //[FindsBy(How = How.CssSelector, Using = "[onclick^='currentContext.go(']")] // TODO old locator as of 29-NOV-2018
         private IWebElement help;
 
         [FindsBy(How = How.XPath, Using = "//nav//a[contains(@ng-click, '/Header/Netsuite')]")]
@@ -222,13 +224,14 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         public bool PlansDisplayed => plans.IsDisplayed();
         public bool AccountingDisplayed => accounting.IsDisplayed();
         public bool UtilitiesDisplayed => utilities.IsDisplayed();
+        public bool DashboardEditorDisplayed => dashboardEditor.IsDisplayed();
 
         // ESPP Settings
         public bool EsppPlansDisplayed => esppPlans.IsDisplayed();
         public bool EsppParticipantPortalDisplayed => esppParticipantPortal.IsDisplayed();
         public bool EsppSalariesDisplayed => esppSalaries.IsDisplayed();
-        public bool EsppForfeiturePercentageDisplayed => esppForfeiturePercentage.IsDisplayed();
-        public bool EsppVolatilityRateDisplayed => esppVolatilityRate.IsDisplayed();
+        //public bool EsppForfeiturePercentageDisplayed => esppForfeiturePercentage.IsDisplayed();
+        //public bool EsppVolatilityRateDisplayed => esppVolatilityRate.IsDisplayed();
         public bool EsppLookupsDisplayed => esppLookups.IsDisplayed();
 
         // Help
@@ -441,6 +444,12 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return new LookupTablesList(driver).Load();
         }
 
+        public DashboardEditorMessagesEditor OpenDashboardEditor()
+        {
+            dashboardEditor.Click();
+            return new DashboardEditorMessagesEditor(driver).Load();
+        }
+
         public EsppParticipantPortal OpenParticipantPortalConfiguration()
         {
             esppParticipantPortal.Click();
@@ -453,17 +462,17 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return new EsppSalaries(driver).Load();
         }
 
-        public EsppForfeiturePercentageList OpenForfeiturePercentage()
-        {
-            esppForfeiturePercentage.Click();
-            return new EsppForfeiturePercentageList(driver).Load();
-        }
+        //public EsppForfeiturePercentageList OpenForfeiturePercentage()
+        //{
+        //    esppForfeiturePercentage.Click();
+        //    return new EsppForfeiturePercentageList(driver).Load();
+        //}
 
-        public EsppVolatilityRateList OpenVolatilityRate()
-        {
-            esppVolatilityRate.Click();
-            return new EsppVolatilityRateList(driver).Load();
-        }
+        //public EsppValuationAssumptions OpenVolatilityRate()
+        //{
+        //    esppVolatilityRate.Click();
+        //    return new EsppValuationAssumptions(driver).Load();
+        //}
 
         public EsppLookups OpenLookupTables()
         {
@@ -633,16 +642,6 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return ExpandSettings().OpenSalaries();
         }
 
-        public EsppForfeiturePercentageList EsppForfeiturePercentage()
-        {
-            return ExpandSettings().OpenForfeiturePercentage();
-        }
-
-        public EsppVolatilityRateList EsppVolatilityRate()
-        {
-            return ExpandSettings().OpenVolatilityRate();
-        }
-
         public EsppLookups EsppLookupTables()
         {
             return ExpandSettings().OpenLookupTables();
@@ -666,6 +665,11 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         public LookupTablesList UtilitiesExpectingLookupTables()
         {
             return ExpandSettings().OpenUtilitiesExpectingLookupTables();
+        }
+
+        public DashboardEditorMessagesEditor DashboardEditor()
+        {
+            return ExpandSettings().OpenDashboardEditor();
         }
 
         public EmHelpPage Help()

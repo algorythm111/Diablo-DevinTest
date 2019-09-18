@@ -135,6 +135,7 @@ bld/
 *.user
 *.userosscache
 *.sln.docstates
+*.idea
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
@@ -145,6 +146,16 @@ node_modules
 #Legacy Assembly refs
 AssemblyReferences
 
+EM.Services/EM.Services.XML
+
 #legacy proj user settings
 *.vbproj.user
 *.csproj.user
+
+# Generated files
+/EM.UI.MVC/Content/primary.css
+/EM.UI.MVC/Content/primary.css.map
+/EM.UI.MVC/Content/primary.min.css
+
+# Help Files
+/EM.UI.MVC/help*

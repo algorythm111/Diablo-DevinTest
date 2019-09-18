@@ -1,4 +1,4 @@
-﻿(function() {
+﻿(function () {
     //"use strict";
 
     angular.module("reports").controller("launchReportController", ctrlFn);
@@ -10,7 +10,7 @@
         var profileStorage = $localStorage["userProfileLocal"];
         me.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
         me.hideInteractive = profileStorage["hideInteractive"] === "Y";
-        me.hideVersion1 =  profileStorage["hideInteractiveV1"] === "Y";
+        me.hideVersion1 = profileStorage["hideInteractiveV1"] === "Y";
         uiAlertsService.clearAlerts();
 
         currentContext.set("REPORTS.RUNREPORTS");
@@ -47,11 +47,11 @@
             }
         };
 
-        me.favoriteClick = function() {
+        me.favoriteClick = function () {
             me.reportService.updateFavorite();
         };
 
-        me.saveCriteria = function() {
+        me.saveCriteria = function () {
             uiAlertsService.clearAlerts();
             if (me.reportService.criteriaName === "" || me.reportService.criteriaName === undefined) {
                 uiAlertsService.addNew("validation", null, "Empty criteria name");
@@ -65,22 +65,22 @@
             uiAlertsService.addNew("saving", "Criteria");
 
             var promise = me.reportService.saveCriteria();
-            promise.then(function(response) {
+            promise.then(function (response) {
                 if (!response.data.successful) {
                     errorAlert(response);
                     return;
                 }
                 uiAlertsService.addNew("saved", "Criteria");
             });
-            promise.catch(function(err) {
+            promise.catch(function (err) {
                 errorAlert(err, "Criteria");
             });
-            promise.finally(function() {
+            promise.finally(function () {
                 cleanupAlerts();
             });
         };
 
-        me.saveCategorization = function() {
+        me.saveCategorization = function () {
             uiAlertsService.clearAlerts();
             uiAlertsService.addNew("saving", "Categorization");
 
@@ -91,13 +91,13 @@
             };
 
             var promise = me.gateway.updateOptions(me.reportService.reportCode, options);
-            promise.then(function(response) {
+            promise.then(function (response) {
                 uiAlertsService.addNew("saved", "Categorization");
             });
-            promise.catch(function(err) {
+            promise.catch(function (err) {
                 errorAlert(err, "Criteria");
             });
-            promise.finally(function() {
+            promise.finally(function () {
                 cleanupAlerts();
             });
         };
@@ -127,12 +127,12 @@
                     "ACCT_FV_RS_LOC", "ACCT_FV_RS_PLAN", "ACCT_FV_RS_SECT", "ACCT_FV_RS_SUBS", "ACCT_FV_RS_TAX"].indexOf(reportCodeUpper) > -1) {
                     totango.track("Running Black Scholes Report", totangoModules.report);
                 } else if (["ACCT_ENTRIES_LIAB_AWRD", "ACCT_ENTRIES_LIAB_BRCH", "ACCT_ENTRIES_LIAB_CNTY", "ACCT_ENTRIES_LIAB_DEPT", "ACCT_ENTRIES_LIAB_EXPG",
-                            "ACCT_ENTRIES_LIAB_NAME", "ACCT_ENTRIES_LIAB_PLAN", "ACCT_ENTRIES_LIAB_SECT", "ACCT_ENTRIES_LIAB_SUBS", "ACCT_ENTRIES_LIAB_TAXN",
-                            "ACCT_ENTRIES_OPT_AWRD", "ACCT_ENTRIES_OPT_BRCH", "ACCT_ENTRIES_OPT_CNTY", "ACCT_ENTRIES_OPT_DEPT", "ACCT_ENTRIES_OPT_EXPG",
-                            "ACCT_ENTRIES_OPT_NAME", "ACCT_ENTRIES_OPT_PLAN", "ACCT_ENTRIES_OPT_SECT", "ACCT_ENTRIES_OPT_SUBS", "ACCT_ENTRIES_OPT_TAXN",
-                            "ACCT_ENTRIES_RS_AWRD", "ACCT_ENTRIES_RS_BRCH", "ACCT_ENTRIES_RS_CNTY", "ACCT_ENTRIES_RS_DEPT", "ACCT_ENTRIES_RS_EXPG",
-                            "ACCT_ENTRIES_RS_NAME", "ACCT_ENTRIES_RS_PLAN", "ACCT_ENTRIES_RS_SECT", "ACCT_ENTRIES_RS_SUBS", "ACCT_ENTRIES_RS_TAXN",
-                            "IFRS_ACCT_ENTRIES"].indexOf(reportCodeUpper) > -1) {
+                    "ACCT_ENTRIES_LIAB_NAME", "ACCT_ENTRIES_LIAB_PLAN", "ACCT_ENTRIES_LIAB_SECT", "ACCT_ENTRIES_LIAB_SUBS", "ACCT_ENTRIES_LIAB_TAXN",
+                    "ACCT_ENTRIES_OPT_AWRD", "ACCT_ENTRIES_OPT_BRCH", "ACCT_ENTRIES_OPT_CNTY", "ACCT_ENTRIES_OPT_DEPT", "ACCT_ENTRIES_OPT_EXPG",
+                    "ACCT_ENTRIES_OPT_NAME", "ACCT_ENTRIES_OPT_PLAN", "ACCT_ENTRIES_OPT_SECT", "ACCT_ENTRIES_OPT_SUBS", "ACCT_ENTRIES_OPT_TAXN",
+                    "ACCT_ENTRIES_RS_AWRD", "ACCT_ENTRIES_RS_BRCH", "ACCT_ENTRIES_RS_CNTY", "ACCT_ENTRIES_RS_DEPT", "ACCT_ENTRIES_RS_EXPG",
+                    "ACCT_ENTRIES_RS_NAME", "ACCT_ENTRIES_RS_PLAN", "ACCT_ENTRIES_RS_SECT", "ACCT_ENTRIES_RS_SUBS", "ACCT_ENTRIES_RS_TAXN",
+                    "IFRS_ACCT_ENTRIES"].indexOf(reportCodeUpper) > -1) {
                     totango.track("Running Expense Report", totangoModules.report);
                 }
             }
@@ -152,7 +152,7 @@
             var promise = me.reportService.runStandardReport();
 
             if (promise === "undefined" || me.reportService.reportFormat === "html") return;
-            
+
             promise.then(function (response) {
                 // detected octet-stream means I'm receiving a csv.
                 if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
@@ -300,22 +300,22 @@
         me.dropDownSelectChange = function (filterName, selectedValue) {
 
             if (filterName === "ESPP Offering Period:") {
-                $timeout(function() {
+                $timeout(function () {
                     $scope.esppOfferingPeriodValue = _.find(me.reportService.reportFilterObj.filters,
                         function (filter) { return filter.filterName === filterName }).selectedFilterItems;
-                    $scope.ppFilter = _.find(me.reportService.reportFilterObj.filters, function (filter) { return filter.filterName === "ESPP Purchase Period:"});
+                    $scope.ppFilter = _.find(me.reportService.reportFilterObj.filters, function (filter) { return filter.filterName === "ESPP Purchase Period:" });
 
                     if ($scope.ppFilter.filterName === "ESPP Purchase Period:") {
                         var promise = me.reportService.getPurchasePeriodsForEsppReports($scope.esppOfferingPeriodValue.id);
-                        promise.then(function(result) {
+                        promise.then(function (result) {
                             if (result.data && result.data.length > 0) {
-                                $scope.ppFilter.reportFilterItems =[];
-                                for(var i = 0; i< result.data.length; i++)
-                                {
+                                $scope.ppFilter.reportFilterItems = [];
+                                for (var i = 0; i < result.data.length; i++) {
                                     var id = result.data[i].purchasePeriodId;
-                                    var value = $scope.esppOfferingPeriodValue.value.split(',')[0]+ '. PP' +result.data[i].purchasePeriodNum;
+                                    var value = $scope.esppOfferingPeriodValue.value.split(',')[0] + '. PP' + result.data[i].purchasePeriodNum;
                                     $scope.ppFilter.reportFilterItems.push({
-                                        id: id, value: value, isSelected: false});
+                                        id: id, value: value, isSelected: false
+                                    });
                                 }
 
                             }
@@ -396,10 +396,10 @@
                             columnData: function () { return response.columnInformation; },
                             profileData: function () { return me.reportService.state; }
                         } :
-                        {
-                            reportInfo: function () { return response; },
-                            profileData: function () { return me.reportService.state; }
-                        }
+                            {
+                                reportInfo: function () { return response; },
+                                profileData: function () { return me.reportService.state; }
+                            }
                     }).closed.then(function () {
                         //for (var key in actuate) {
 
@@ -417,7 +417,7 @@
 
         function errorAlert(resp, itemSaved) {
             if (angular.isDefined(resp.data)) {
-                resp.data.errors.forEach(function(errorMsg) {
+                resp.data.errors.forEach(function (errorMsg) {
                     uiAlertsService.addNew("error", itemSaved + " ", errorMsg);
                 });
             } else {
@@ -475,10 +475,10 @@
                     columnData: function () { return response.columnInformation; },
                     profileData: function () { return me.reportService.state; }
                 } :
-                        {
-                            reportInfo: function () { return response; },
-                            profileData: function () { return me.reportService.state; },
-                        }
+                    {
+                        reportInfo: function () { return response; },
+                        profileData: function () { return me.reportService.state; },
+                    }
             });
             me.reportService.isInitialized.initialized = true;
         }

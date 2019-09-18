@@ -245,7 +245,7 @@ namespace EM.Services.Controllers
                 return errorController.Handle404();
 
             }
-            
+
         }
         /// <summary>
         /// Updates a report's favorite status
@@ -939,11 +939,11 @@ namespace EM.Services.Controllers
                                                         {
                                                             predictedDataType = typeof(decimal);
                                                             if (!string.IsNullOrEmpty(dsReportData.Tables[0].Rows[j][name].ToString()))
-                                                                args.Result = Convert.ToDecimal(IsNumeric(dsReportData.Tables[0].Rows[j][name].ToString()) ? dsReportData.Tables[0].Rows[j][name] : 0); 
+                                                                args.Result = Convert.ToDecimal(IsNumeric(dsReportData.Tables[0].Rows[j][name].ToString()) ? dsReportData.Tables[0].Rows[j][name] : 0);
                                                             else if (string.IsNullOrEmpty(dsReportData.Tables[0].Rows[j][name].ToString()))
-                                                                args.Result = "0.00"; 
+                                                                args.Result = "0.00";
                                                             else
-                                                                args.Result = dsReportData.Tables[0].Rows[j][name]; 
+                                                                args.Result = dsReportData.Tables[0].Rows[j][name];
                                                         }
                                                         break;
 
@@ -974,7 +974,7 @@ namespace EM.Services.Controllers
                                                 //Type t = e.DataType;
                                                 if (customCol[d].Formula.Contains("&") && !string.IsNullOrEmpty(objResult.ToString()))
                                                 {
-                                                    objResult = objResult.ToString().Replace(" 12:00:00 AM","");
+                                                    objResult = objResult.ToString().Replace(" 12:00:00 AM", "");
                                                 }
 
                                                 if (objResult.GetType().Name == "DateTime" && objResult != null && !customCol[d].FunctionName.Contains("NOW"))

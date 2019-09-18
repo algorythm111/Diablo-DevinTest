@@ -39,7 +39,7 @@ namespace EM.Entities.Repositories.Validation
 
         public decimal GetReserveShares(int planId, DateTime grantDate)
         {
-            var reserveShares = context.Database.SqlQuery<decimal>("SELECT F_BS__EMS_GET_AVAIL_OPTIONS(:planId,:grantDate) RESSHR FROM DUAL", planId, grantDate).FirstOrDefault();
+            var reserveShares = context.Database.SqlQuery<decimal>("SELECT F_BS__EMS_GET_RESERVE_SHARES(:planId,:grantDate) RESSHR FROM DUAL", planId, grantDate).FirstOrDefault();
             return reserveShares;
         }
 

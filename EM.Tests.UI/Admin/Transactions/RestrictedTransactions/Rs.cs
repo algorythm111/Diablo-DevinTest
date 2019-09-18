@@ -16,12 +16,20 @@ using EM.Utilities.Extensions;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Enums;
 using EM.Tests.Core;
 using EM.Tests.Core.Factory;
 using static EM.Tests.UI.Model.Diablo.Administration.Grants.ProcessRsEventsPage;
 using Assert = NUnit.Framework.Assert;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
+using EM.Tests.Core.Enums;
+using EM.BusinessLogic.Equityholders.Enums;
+using EM.Tests.Core.Extensions;
+using EM.Tests.Core.WebApi;
+using EM.Tests.UI.Model.Components;
 
 namespace EM.Tests.UI.Admin.Transactions
 {
@@ -317,7 +325,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.EnterCancellationDate(DateTime.Today);
             cancellationPage.EnterEffectiveDate(DateTime.Today);
@@ -398,7 +406,7 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessRsEventsPage.Load().Process(awardNumber, RsEventTypes.VestWithRelease);
 
             // Open the award profile page and check the number of released shares
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.VestedReleasedAsDecimal, Is.EqualTo(sharesGranted));
 
             // Open the transaction list and delete one of the 4 transactions
@@ -408,7 +416,7 @@ namespace EM.Tests.UI.Admin.Transactions
             EquityTransactionsActions.DeleteSelectedAndConfirm();
 
             // Open the award profile page and check the new number of released shares
-            grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.VestedReleasedAsDecimal, Is.EqualTo(expectedReleasedSharesAfterDeletingTransaction));
         }
 
@@ -427,8 +435,7 @@ namespace EM.Tests.UI.Admin.Transactions
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant
@@ -479,8 +486,7 @@ namespace EM.Tests.UI.Admin.Transactions
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create an award
@@ -489,7 +495,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Open award profile and file an 83(b) election
-            var awardDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var awardDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             awardDetailsPage.Select83bElection(true);
             awardDetailsPage.Enter83bFilingDate(awardDate);
             awardDetailsPage.Actions.Save();
@@ -512,7 +518,7 @@ namespace EM.Tests.UI.Admin.Transactions
             EquityTransactionsList.Actions.DeleteSelectedAction();
 
             // Open award profile and remove the 83(b) election
-            awardDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            awardDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             awardDetailsPage.Select83bElection(false);
             awardDetailsPage.Actions.Save();
 
@@ -548,8 +554,7 @@ namespace EM.Tests.UI.Admin.Transactions
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
             // Create a plan with Sell To Cover as the default tax payment method
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.AddAllTaxPaymentMethods();
             var taxPaymentConfiguration = plan.FindTaxPaymentConfiguration(awardType, transactionType);
             taxPaymentConfiguration.DefaultTaxPaymentMethod = taxPaymentMethod;
@@ -615,7 +620,7 @@ namespace EM.Tests.UI.Admin.Transactions
             award = TestTemporaryEntities.CreateAndGetAward(award, false);
 
             // Open the award profile page and check if 83(b) elections are available
-            var detailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var detailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
             if (awardType == AwardType.PSSM || awardType == AwardType.PSSB || awardType == AwardType.CPSUB)
                 Assume.That(detailsPage.Opted83bEnabled, Is.EqualTo(expected83bEnabled), "Bug 34189:UX - 83(b) election field in award profile is enabled for PSS and CPSUB awards");
             Assert.That(detailsPage.Opted83bEnabled, Is.EqualTo(expected83bEnabled));
@@ -644,8 +649,7 @@ namespace EM.Tests.UI.Admin.Transactions
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant
@@ -770,7 +774,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open the award details and check that the number of shares withheld matches that in the transaction details
             var grantDetailsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.TaxableEventsGrid.Count, Is.EqualTo(1));
-            var sharesWithheldInAward = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals("Shares Withheld").Single();
+            var sharesWithheldInAward = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.SharesWithheld).Single();
             Assert.That(sharesWithheldInAward, Is.EqualTo(sharesWithheld));
 
             // Open the transaction details and add another tax item
@@ -784,7 +788,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open the award details and check that the number of shares withheld matches the new value
             grantDetailsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
             Assert.That(grantDetailsPage.TaxableEventsGrid.Count, Is.EqualTo(1));
-            var sharesWithheldInAward2 = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals("Shares Withheld").Single();
+            var sharesWithheldInAward2 = grantDetailsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.SharesWithheld).Single();
             Assert.That(sharesWithheldInAward2, Is.EqualTo(sharesWithheld2));
         }
 
@@ -805,7 +809,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Filter by a date interval that includes the grant date, and check that the award appears in the list
             ProcessRsEventsPage.Reload();
             ProcessRsEventsPage.SelectEventType(RsEventTypes.VestWithRelease);
-            ProcessRsEventsPage.SetVestDateRanges("", "");
+            ProcessRsEventsPage.ClearVestDateRanges();
             ProcessRsEventsPage.SetGrantDateRanges(awardDate.AddDays(-1), awardDate.AddDays(1));
             ProcessRsEventsPage.ViewRecords();
             ProcessRsEventsPage.Grid.FilterReset(Column.GrantNumber, award.AwardNumber);
@@ -814,7 +818,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Filter by a date interval that doesn't include the grant date, and check that the award doesn't appear in the list
             ProcessRsEventsPage.Reset();
             ProcessRsEventsPage.SelectEventType(RsEventTypes.VestWithRelease);
-            ProcessRsEventsPage.SetVestDateRanges("", "");
+            ProcessRsEventsPage.ClearVestDateRanges();
             ProcessRsEventsPage.SetGrantDateRanges(awardDate.AddDays(-2), awardDate.AddDays(-3));
             ProcessRsEventsPage.ViewRecordsOrNoRecords();
             if (!ProcessRsEventsPage.NoRecordsDisplayed)
@@ -961,8 +965,7 @@ namespace EM.Tests.UI.Admin.Transactions
             security.Id = TestTemporaryEntities.CreateSecurity(security);
 
             // Create a plan
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create a participant
@@ -982,7 +985,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // The award should not be available for Vest with Deferral because there is no market price on the vesting date
             ProcessRsEventsPage.Reload()
                 .SelectEventType(RsEventTypes.VestWithDeferral)
-                .SetVestDateRanges("", "")
+                .ClearVestDateRanges()
                 .EnterGrantNumber(award1.AwardNumber)
                 .ViewRecords();
             Assert.That(ProcessRsEventsPage.Grid.Count, Is.Positive);
@@ -1008,6 +1011,218 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Now Deferred Release can be processed
             ProcessRsEventsPage.Reload().Process(award1.AwardNumber, RsEventTypes.DeferredRelease);
+        }
+
+        [TestCase(AwardType.RSA)]
+        [TestCase(AwardType.CRSU)]
+        [TestCase(AwardType.PSUB)]
+        [TestCase(AwardType.CPSUM)]
+        [Priority(2)]
+        public void ParticipantStatusInTransactionDetails_TC44337(AwardType awardType)
+        {
+            var awardDate = DateTime.Today.AddMonths(-5);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, FixtureEntityBin.Plan.Id, FixtureEntityBin.VestingTemplateOneMonth.Id, null, awardDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            if (awardType.IsPerformance())
+            {
+                if (awardType.IsBankingModel())
+                    ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, 100);
+                ApiClient.ProcessPerformanceEvent(
+                    award.AwardNumber,
+                    awardType.GetPerformanceAwardType(),
+                    awardType.IsCashSettled() ? PerformanceEventType.CpsuPayoutWithRelease : PerformanceEventType.VestWithRelease,
+                    100);
+            }
+            else
+            {
+                ApiClient.ProcessRestrictedAwardEvent(
+                    awardType.IsCashSettled() ? TaxEventType.CRSUPayoutWithRelease : TaxEventType.VestWithRelease,
+                    award.Id, award.AwardNumber,
+                    award.VestingStopDate.Value);
+            }
+
+            EquityTransactionsList.Load();
+            var transactionDetailsPage = EquityTransactionsList.OpenTransaction(award.AwardNumber);
+            Assert.That(transactionDetailsPage.ParticipantStatusAsEnum, Is.EqualTo(EquityHolderStatus.Active));
+
+            var participantProfile = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
+            participantProfile.Load().Terminate(DateTime.Today, TermReason.Involuntary);
+
+            EquityTransactionsList.Load();
+            transactionDetailsPage = EquityTransactionsList.OpenTransaction(award.AwardNumber);
+            Assert.That(transactionDetailsPage.ParticipantStatusAsEnum, Is.EqualTo(EquityHolderStatus.Terminated));
+        }
+
+        [TestCase(AwardType.RSA)]
+        [TestCase(AwardType.CRSU)]
+        public void SuspendVestProcessingDateRange(AwardType awardType)
+        {
+            var eventType = awardType.IsCashSettled() ? RsEventTypes.CrsuPayoutWithRelease : RsEventTypes.VestWithRelease;
+            var awardDate = DateTime.Today.AddMonths(-5);
+            var suspensionBegin = awardDate.AddMonths(11);
+            var suspensionEnd = awardDate.AddMonths(13);
+
+            var award = AwardFactory.CreateAward(awardType, FixtureEntityBin.EquityHolder.Id, FixtureEntityBin.Plan.Id, FixtureEntityBin.VestingTemplateOneYear.Id, FixtureEntityBin.PerformanceCycleOneYear.Id, awardDate);
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage).Load();
+            grantDetailsPage.SelectSuspendVestProcessing(AwardSuspensionType.Other);
+            grantDetailsPage.EnterSuspenseEffectiveDate(suspensionBegin);
+            grantDetailsPage.EnterSuspenseReleaseDate(suspensionEnd);
+            grantDetailsPage.Actions.Save();
+
+            // An award with suspension should not appear in the list unless "Unsuspended" is checked
+            ProcessRsEventsPage.Load()
+                .SelectEventType(eventType)
+                .EnterGrantNumber(award.AwardNumber)
+                .ClearVestDateRanges()
+                .ViewRecordsOrNoRecords();
+            Assert.That(ProcessRsEventsPage.NoRecordsDisplayed, Is.True, "NoRecordsDisplayed");
+
+            // Select "Unsuspended" and find the award in the list
+            ProcessRsEventsPage.Reset()
+                .SelectEventType(eventType)
+                .EnterGrantNumber(award.AwardNumber);
+            ProcessRsEventsPage.Unsuspended.Select();
+            ProcessRsEventsPage.SetVestDateRanges(awardDate, suspensionEnd);
+            ProcessRsEventsPage.ViewRecords();
+            Assert.That(ProcessRsEventsPage.Grid.Count, Is.EqualTo(1), "Grid.Count");
+            Assert.That(ProcessRsEventsPage.Grid.GetColumn(Column.GrantNumber).Single(), Is.EqualTo(award.AwardNumber), "AwardNumber");
+        }
+
+        [Test]
+        public void DeletingRsaVestWithReleaseShouldDeleteWithholdToCoverRepurchase()
+        {
+            // Create a tax item
+            var taxItem = TaxItemFactory.CreateTaxItem(TestData.Country.UnitedStates, TestData.State.NorthDakota);
+            taxItem.Name = GetNextName();
+            taxItem.AddRate(DateTime.Today.AddYears(-10), 8);
+            taxItem.Id = TestTemporaryEntities.CreateTaxItemForTransactionType(taxItem, "FullRSTax");
+
+            // Create a participant the tax item applies to
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.WithAddress(AddressType.Residential, taxItem.Country, taxItem.StateOrProvince);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = AwardFactory.CreateRSA(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.FourYear25);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = StaticRandom.GetInt(300, 1000);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Set tax election for Vest with Release to Withhold to Cover
+            award.SetAwardProcessingDefault(TransactionType.FullRSTax, ElectionMethod.WithholdToCover, AwardPaymentMethod.WithholdToCover, ShareElectionMethod.HoldRemaining);
+            ApiClient.UpdateAward(award);
+
+            // Open award details and look at the number of shares issued
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
+            var activeSharesIssued = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.RestrictedStock)
+                .Select(r => r.SharesIssued).ToArray();
+            var purchases = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.Purchase)
+                .Select(r => r.SharesIssued).ToArray();
+            Assert.That(purchases, Is.Empty);
+            Assert.That(activeSharesIssued, Is.EqualTo(new[] { award.SharesGranted }));
+
+            // Process Vest with Release
+            ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease);
+
+            // Open award details and look at the number of shares issued again
+            awardTransactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var sharesWithheld = awardTransactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.SharesWithheld).ToArray();
+            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
+            activeSharesIssued = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.RestrictedStock)
+                .Select(r => r.SharesIssued).ToArray();
+            purchases = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.Purchase)
+                .Select(r => r.SharesIssued).ToArray();
+
+            // Now the WTC shares should be repurchased
+            Assert.That(purchases, Is.EqualTo(sharesWithheld));
+            Assert.That(activeSharesIssued, Is.EqualTo(new[] { award.SharesGranted - sharesWithheld.Sum() }));
+
+            // Delete the Vest with Release event
+            awardTransactionsPage.TaxableEventsGrid.SelectAll();
+            awardTransactionsPage.DeleteTaxableEventsAndConfirm();
+
+            // Security transactions should go back to the state before the vesting event
+            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
+            activeSharesIssued = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.RestrictedStock)
+                .Select(r => r.SharesIssued).ToArray();
+            purchases = securityTransactionRows.Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.Purchase)
+                .Select(r => r.SharesIssued).ToArray();
+            Assert.That(purchases, Is.Empty);
+            Assert.That(activeSharesIssued, Is.EqualTo(new[] { award.SharesGranted }));
+        }
+
+        [TestCase(AwardType.RSA)]
+        [TestCase(AwardType.RSU)]
+        [TestCase(AwardType.PSUM)]
+        [TestCase(AwardType.PSSB)]
+        public void ChangingSharesWithheldForTaxesShouldChangeSecurityTransactions(AwardType awardType)
+        {
+            // Create a tax item
+            var taxItem = TaxItemFactory.CreateTaxItem(TestData.Country.UnitedStates, TestData.State.NorthDakota);
+            taxItem.Name = GetNextName();
+            taxItem.AddRate(DateTime.Today.AddYears(-10), 8);
+            taxItem.Id = TestTemporaryEntities.CreateTaxItemForTransactionType(taxItem, "FullRSTax");
+
+            // Create a participant the tax item applies to
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.WithAddress(AddressType.Residential, taxItem.Country, taxItem.StateOrProvince);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            // Create an award
+            var award = (IRestrictedAward)AwardFactory.CreateAward(awardType, equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle);
+            award.AwardNumber = GetNextName();
+            award.SetSharesGranted(StaticRandom.GetInt(300, 1000));
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            // Set tax election for Vest with Release to Withhold to Cover
+            award.SetAwardProcessingDefault(TransactionType.FullRSTax, ElectionMethod.WithholdToCover, AwardPaymentMethod.WithholdToCover, ShareElectionMethod.HoldRemaining);
+            ApiClient.UpdateAward(award);
+
+            // Process a taxable event
+            if (awardType.IsPerformance())
+            {
+                if (awardType.IsBankingModel())
+                    ApiClient.ProcessPerformanceEvent(award.AwardNumber, PerformanceAwardType.Banking, PerformanceEventType.PerformanceBanking, 100);
+                ApiClient.ProcessPerformanceEvent(award.AwardNumber, awardType.GetPerformanceAwardType(), awardType.IsCashSettled() ? PerformanceEventType.CpsuPayoutWithRelease : PerformanceEventType.VestWithRelease, 100);
+            }
+            else
+            {
+                ApiClient.ProcessRestrictedAwardEvent(awardType.IsCashSettled() ? TaxEventType.CRSUPayoutWithRelease : TaxEventType.VestWithRelease, award.Id, award.AwardNumber, award.VestingStopDate.Value);
+            }
+
+            var transactionDetailsPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber);
+            var oldSharesWithheld = awardType.IsPerformance() ? transactionDetailsPage.SharesWithheldAsDecimal : transactionDetailsPage.SharesWithheldForTaxesAsDecimal;
+            Assert.That(oldSharesWithheld, Is.Positive);
+
+            // Open award details and look at the number of shares issued
+            var awardTransactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
+            var activeSharesIssued = securityTransactionRows
+                .Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.RestrictedStock)
+                .Select(r => r.SharesIssued).ToArray();
+            Assert.That(activeSharesIssued.Sum(), Is.EqualTo(award.SharesGranted - oldSharesWithheld));
+
+            transactionDetailsPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber);
+            transactionDetailsPage.AddTaxItem(TestData.TaxItem.Federal, TaxItemType.Amount, 1000);
+            var newSharesWithheld = awardType.IsPerformance() ? transactionDetailsPage.SharesWithheldAsDecimal : transactionDetailsPage.SharesWithheldForTaxesAsDecimal;
+            Assert.That(newSharesWithheld, Is.GreaterThan(oldSharesWithheld));
+
+            awardTransactionsPage.Reload();
+            securityTransactionRows = awardTransactionsPage.SecurityTransactionsGridRows;
+            activeSharesIssued = securityTransactionRows
+                .Where(r => r.Status == IssueStatus.Active && r.Type == IssueType.RestrictedStock)
+                .Select(r => r.SharesIssued).ToArray();
+            Assert.That(activeSharesIssued.Sum(), Is.EqualTo(award.SharesGranted - newSharesWithheld));
         }
     }
 }

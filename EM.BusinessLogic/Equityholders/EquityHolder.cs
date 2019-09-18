@@ -47,6 +47,14 @@ namespace EM.BusinessLogic.Equityholders
         public int UserId { get; set; }
         public int CompanyId { get; set; }
 
+        #region Participant-level Long Shares restrictions
+
+        public bool ProhibitEsppLongShares   { get; set; }
+        public bool ProhibitOptionLongShares { get; set; }
+        public bool ProhibitRsLongShares     { get; set; }
+
+        #endregion
+
         public EquityHolderInfo EquityHolderInfo { get; set; }
         public EquityHolderCompanyInfo EquityHolderCompanyInfo { get; set; }
         public Address ResidentialAddress { get; set; }
@@ -238,7 +246,10 @@ namespace EM.BusinessLogic.Equityholders
             EquityHolderCompanyInfo.DepartmentAsOf = hireDate;
             EquityHolderCompanyInfo.ExperienceGroupAsOf = hireDate;
             EquityHolderCompanyInfo.TitleAsOf = hireDate;
-            EquityHolderInfo.AnnualSalaryAsOf = hireDate;
+            EquityHolderCompanyInfo.TaxEntityIDAsOf = hireDate;
+            EquityHolderCompanyInfo.SectionAsOf = hireDate;
+            EquityHolderCompanyInfo.SubsidiaryAsOf = hireDate;
+            EquityHolderInfo.AnnualSalaryAsOf = hireDate; 
             EquityHolderInfo.CitizenshipAsOf = hireDate;
             EquityHolderInfo.CompensationSourceAsOf = hireDate;
             EquityHolderInfo.ExerciseTaxTreatmentAsOf = hireDate;

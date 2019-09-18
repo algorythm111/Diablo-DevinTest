@@ -36,6 +36,7 @@ namespace EM.Tests.Core
         protected TemporaryEntities EsppFixtureTemporaryEntities => lazyEsppFixtureTemporaryEntities.Value;
         protected TemporaryEntities TestTemporaryEntities => lazyTestTemporaryEntities.Value;
         protected TemporaryEntities EsppTestTemporaryEntities => lazyEsppTestTemporaryEntities.Value;
+        protected EntityBin FixtureEntityBin => lazyFixtureEntityBin.Value;
 
         private Lazy<WebApiClient> lazyApiClient;
         private Lazy<WebApiClient> lazyEsppApiClient;
@@ -44,9 +45,12 @@ namespace EM.Tests.Core
         private Lazy<TemporaryEntities> lazyEsppFixtureTemporaryEntities;
         private Lazy<TemporaryEntities> lazyTestTemporaryEntities;
         private Lazy<TemporaryEntities> lazyEsppTestTemporaryEntities;
+        private Lazy<EntityBin> lazyFixtureEntityBin;
 
         private List<string> attachmentPaths;
         private Stopwatch currentTestStopwatch;
+
+        protected TimeSpan CurrentTestTimeElapsed => currentTestStopwatch.Elapsed;
 
         protected BaseEmTest(int companyId)
         {
@@ -71,6 +75,7 @@ namespace EM.Tests.Core
             lazyEsppApiClient = new Lazy<WebApiClient>(() => WebApiClient.Login(user.Name, user.Password, (int)LoginRole.ESPPPlanAdmin, CompanyId));
             lazyFixtureTemporaryEntities = new Lazy<TemporaryEntities>(() => new TemporaryEntities(ApiClient));
             lazyEsppFixtureTemporaryEntities = new Lazy<TemporaryEntities>(() => new TemporaryEntities(EsppApiClient));
+            lazyFixtureEntityBin = new Lazy<EntityBin>(() => new EntityBin(FixtureTemporaryEntities, EsppFixtureTemporaryEntities, CompanyId));
         }
 
         [OneTimeTearDown]
@@ -200,7 +205,7 @@ namespace EM.Tests.Core
             try
             {
                 var stopwatch = Stopwatch.StartNew();
-                var logEntries = Db.GetDotNetLogs(currentTestStopwatch.Elapsed);
+                var logEntries = Db.GetDotNetLogs(CurrentTestTimeElapsed);
                 log.Debug($"Retrieved {logEntries.Count} records from EMS_DOTNET_LOG in {stopwatch.Elapsed.TotalSeconds} seconds");
 
                 if (logEntries.Any())

@@ -14,6 +14,18 @@
             }).join(' ');
         };
 
+        /**
+         * Determines if two string values are equal ignoring case and any leading or trailing whitespace.
+         * @param {string} value the value to compare.
+         * @returns {boolean} true if the values are equal; otherwise, false.
+         */
+        String.prototype.equalsIgnoreCase = function(value) {
+            if (typeof value === "string") {
+                return this.toString().trim().toLowerCase() === value.trim().toLowerCase();
+            }
+            return this === value;
+        };
+
         Array.prototype.clean = function () {
             return this.filter(function (n) { return n; });
         };

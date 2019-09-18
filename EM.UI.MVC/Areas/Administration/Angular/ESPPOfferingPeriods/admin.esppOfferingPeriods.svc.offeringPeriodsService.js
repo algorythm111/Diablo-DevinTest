@@ -199,8 +199,8 @@
             return me.gateway.ExportAllEnrollments(offeringPeriodId, me.responseAsByteArray);
         }
 
-        me.ExportAllPurchases = function (purchasePeriodId) {
-            return me.gateway.ExportAllPurchases(purchasePeriodId, me.responseAsByteArray);
+        me.ExportAllPurchases = function (purchasePeriodId, includetemptable) {
+            return me.gateway.ExportAllPurchases(purchasePeriodId, includetemptable, me.responseAsByteArray);
         }
 
         me.getContributions = function (offeringPeriodId, purchasePeriodId, pageSize, pageNum, filters, sort) {

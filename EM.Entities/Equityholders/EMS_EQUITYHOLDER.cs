@@ -116,6 +116,10 @@ namespace EM.Entities.Equityholders
         [MaxLength(512)]
         public byte[] TAXID { get; set; }
 
+        public string PROHIBITESPPLONGSHARES { get; set; }
+        public string PROHIBITOPTIONLONGSHARES { get; set; }
+        public string PROHIBITRSLONGSHARES { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANT { get; set; }

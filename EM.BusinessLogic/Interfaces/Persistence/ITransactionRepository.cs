@@ -59,18 +59,38 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         #region Seed Capital
 
+        [Obsolete("Use one of the " + nameof(ISeedCapitalTransactionRepository) + " methods instead")]
         SeedCapitalSecurityTransaction GetSeedCapitalSecurityTransaction(int companyId, int seedCapitalSecurityTransactionId);
+
+        [Obsolete("Use one of the " + nameof(ISeedCapitalTransactionRepository) + " methods instead")]
         List<SeedCapitalSecurityTransaction> GetSeedCapitalSecurityTransactions(int companyId, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
+
+        [Obsolete("Use one of the " + nameof(ISeedCapitalTransactionRepository) + " methods instead")]
         List<SeedCapitalSecurityTransactionWithOptions> GetSeedCapitalSecurityTransactionsWithOptions(int companyId, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
+
+        [Obsolete("Use one of the " + nameof(ISeedCapitalTransactionRepository) + " methods instead")]
         List<SeedCapitalSecurityTransactionWithOptions> GetSeedCapitalSecurityTransactionsWithOptionsByGrantPackageCode(int companyID, int pageSize, int page, int grantPackageCode, Dictionary<string, List<string>> deserializedFilters, string sortColumn, bool sortDescending);
+
+        [Obsolete("Use one of the " + nameof(ISeedCapitalTransactionRepository) + " methods instead")]
         ISaveResult CreateSeedCapitalSecurityIssuance(int companyId, int userId, int roleId, SeedCapitalSecurityTransaction seedCapitalSecurityTransaction);
+
+        [Obsolete("Use one of the " + nameof(ISeedCapitalTransactionRepository) + " methods instead")]
         ISaveResult UpdateSeedCapitalSecurityIssuance(int companyId, int userId, int roleId, SeedCapitalSecurityTransaction seedCapitalSecurityTransaction);
+
+        [Obsolete("Use one of the " + nameof(ISeedCapitalTransactionRepository) + " methods instead")]
         int GetSeedCapitalSecurityTransactionsCount(int companyId, Dictionary<string, List<string>> filters = null);
+
+        [Obsolete("Use one of the " + nameof(ISeedCapitalTransactionRepository) + " methods instead")]
         ISaveResult ActivatePendingSeedCapitalIssuance(int id, int companyID, int userID, int roleId);
+
+        [Obsolete("Use one of the " + nameof(ISeedCapitalTransactionRepository) + " methods instead")]
         ISaveResult DeleteSeedCapitalSecurityTransaction(int companyID, int id, int userID);
 
         #endregion Seed Capital
+
+        [Obsolete]
+        List<LongSharesTransaction> GetLongSharesTransactions(int lotId);
     }
 }

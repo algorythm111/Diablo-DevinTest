@@ -112,7 +112,7 @@ namespace EM.Tests.UI.Admin.Transactions
         {
             var awardNumber = GetNextName();
             var optionId = WorkPnqPreparation(awardNumber);
-            var detailsPage = new GrantDetailsProfile(Driver, "PNQ", optionId.ToString(), SecuredPage).Load();
+            var detailsPage = new GrantDetailsProfile(Driver, AwardType.PNQ, optionId, SecuredPage).Load();
             //Making exercise and open it
             TransactionDetails details = CompleteExercise(ExerciseStatus.Settled, type, awardNumber);
             SaveAsTransacted(details);
@@ -143,7 +143,7 @@ namespace EM.Tests.UI.Admin.Transactions
             details.AddTaxItem(taxItemName2, TaxItemType.Rate, taxRate2);
             details.Actions.SaveAndExit();
 
-            details = new TransactionDetails(Driver, SecuredPage, transactionId, TransactionDetails.TransactionDetailsType.RSEvent);
+            details = new TransactionDetails(Driver, transactionId, TransactionDetails.TransactionDetailsType.RSEvent, SecuredPage);
             details.Load();
             Assert.That(details.TaxItems.Any(x => x.Item == taxItemName1 && x.RateAmountAsDecimal == taxRate1));
             Assert.That(details.TaxItems.Any(x => x.Item == taxItemName2 && x.RateAmountAsDecimal == taxRate2));
@@ -156,33 +156,33 @@ namespace EM.Tests.UI.Admin.Transactions
         }
 
         [Priority(2)]
-        [TestCase(15827, SoePayments.CashOrCheck, "NQSO")]
-        [TestCase(15828, SoePayments.FromAccount, "PNQ")]
-        [TestCase(15829, SoePayments.PayrollWithholding, "ISO")]
-        [TestCase(15830, SoePayments.Loan, "NQSO")]
-        [TestCase(15831, SoePayments.Cashless, "ISO")]
-        [TestCase(15832, SoePayments.SellToCover, "PNQ")]
-        public void NqExercises(int tc, string type, string awardType)
+        [TestCase(15827, SoePayments.CashOrCheck, AwardType.NQSO)]
+        [TestCase(15828, SoePayments.FromAccount, AwardType.PNQ)]
+        [TestCase(15829, SoePayments.PayrollWithholding, AwardType.ISO)]
+        [TestCase(15830, SoePayments.Loan, AwardType.NQSO)]
+        [TestCase(15831, SoePayments.Cashless, AwardType.ISO)]
+        [TestCase(15832, SoePayments.SellToCover, AwardType.PNQ)]
+        public void NqExercises(int tc, string type, AwardType awardType)
         {
             var awardNumber = GetNextName();
             switch (awardType)
             {
-                case "NQSO":
+                case AwardType.NQSO:
                     {
                         var awardId = WorkNqsoPreparation(awardNumber);
-                        new GrantDetailsProfile(Driver, awardType, awardId.ToString(), SecuredPage).Load();
+                        new GrantDetailsProfile(Driver, awardType, awardId, SecuredPage).Load();
                         break;
                     }
-                case "ISO":
+                case AwardType.ISO:
                     {
                         var optionId = WorkIsoPreparation(awardNumber);
-                        new GrantDetailsProfile(Driver, awardType, optionId.ToString(), SecuredPage).Load();
+                        new GrantDetailsProfile(Driver, awardType, optionId, SecuredPage).Load();
                         break;
                     }
-                case "PNQ":
+                case AwardType.PNQ:
                     {
                         var optionId = WorkPnqPreparation(awardNumber);
-                        new GrantDetailsProfile(Driver, awardType, optionId.ToString(), SecuredPage).Load();
+                        new GrantDetailsProfile(Driver, awardType, optionId, SecuredPage).Load();
                         break;
                     }
                 default:
@@ -201,7 +201,7 @@ namespace EM.Tests.UI.Admin.Transactions
         {
             var awardNumber = GetNextName();
             var optionId = WorkNqsoPreparation(awardNumber);
-            new GrantDetailsProfile(Driver, "NQSO", optionId.ToString(), SecuredPage).Load();
+            new GrantDetailsProfile(Driver, AwardType.NQSO, optionId, SecuredPage).Load();
             var newExPage = GrantDetailsActions.NewOptionExercise();
             newExPage.MandatoryFieldsValuesInput(DiabloHelper.Today(), "50", ExerciseStatus.Transacted, type, 20);
             newExPage.OptionalFieldsFill(type, null, null, type == SoePayments.StockSwap);
@@ -224,7 +224,7 @@ namespace EM.Tests.UI.Admin.Transactions
         {
             var WorkItemNumber = GetNextName();
             var optionId = WorkNqsoPreparation(WorkItemNumber);
-            var detailsPage = new GrantDetailsProfile(Driver, "NQSO", optionId.ToString(), SecuredPage).Load();
+            var detailsPage = new GrantDetailsProfile(Driver, AwardType.NQSO, optionId, SecuredPage).Load();
             TransactionDetails details = CompleteExercise(ExerciseStatus.Transacted, type, WorkItemNumber);
             var verificationValue = AddTaxToTransaction(details);
             details.ExerciseDate = DiabloHelper.Today();
@@ -241,7 +241,7 @@ namespace EM.Tests.UI.Admin.Transactions
         {
             var awardNumber = GetNextName();
             var optionId = WorkNqsoPreparation(awardNumber);
-            var detailsPage = new GrantDetailsProfile(Driver, "NQSO", optionId.ToString(), SecuredPage).Load();
+            var detailsPage = new GrantDetailsProfile(Driver, AwardType.NQSO, optionId, SecuredPage).Load();
             //Making exercise and open it            
             TransactionDetails details = CompleteExercise(ExerciseStatus.Settled, type, awardNumber);
             SaveAsTransacted(details);

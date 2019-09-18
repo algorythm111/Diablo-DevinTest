@@ -27,8 +27,6 @@ using EM.Tests.UI.Model.Diablo.Settings;
 using EM.Tests.UI.Model.Diablo.Settings.Accounting;
 using EM.Tests.UI.Model.Diablo.Settings.Company;
 using EM.Tests.UI.Model.Diablo.Settings.EsppLookups;
-using EM.Tests.UI.Model.Diablo.Settings.EsppVolatilityRate;
-using EM.Tests.UI.Model.Diablo.Settings.ForfeiturePercentage;
 using EM.Tests.UI.Model.Diablo.Settings.Plans;
 using EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs;
 using EM.Tests.UI.Model.Diablo.Settings.Securities;
@@ -49,6 +47,8 @@ using EM.Tests.Core.Configuration;
 using EM.Tests.Core.Db;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.WebApi;
+using EM.Tests.UI.Model.Diablo.Administration.Communication.NotificationCenter;
+using EM.Tests.UI.Model.Diablo.Settings.DashboardEditor;
 
 namespace EM.Tests.UI.TestBase
 {
@@ -127,6 +127,8 @@ namespace EM.Tests.UI.TestBase
 
         public ProcessEventsActions ProcessEventsActions { get; private set; }
 
+        public LongShares LongShares { get; private set; }
+
         // Status
         public StatusTabBar StatusTabBar { get; private set; }
         public ExerciseApprovals ExerciseApprovals { get; private set; }
@@ -148,6 +150,8 @@ namespace EM.Tests.UI.TestBase
         public OnlineGrantCommunications OnlineGrantCommunications { get; private set; }
         public OnlineGrantCommunicationsActions OnlineGrantCommunicationsActions { get; private set; }
         public CommunicationsTabBar CommunicationsTabBar { get; private set; }
+        public ActivationNotifications ActivationNotifications { get; private set; }
+        public NotificationStatus NotificationStatus { get; set; }
 
         // Reports
         public ReportsList ReportsList { get; private set; }
@@ -222,6 +226,9 @@ namespace EM.Tests.UI.TestBase
 
         public ImporterTemplatesPage ImporterTemplatesPage { get; private set; }
 
+        public DashboardEditorMessagesEditor DashboardEditorMessagesEditor { get; private set; }
+        public DashboardEditorImagesEditor DashboardEditorImagesEditor { get; private set; }
+
         // ESPP Status
         public EsppIntegrations EsppIntegrations { get; private set; }
 
@@ -247,20 +254,15 @@ namespace EM.Tests.UI.TestBase
 
         public EsppSalaries EsppSalaries { get; private set; }
         public EsppSalariesDetail NewSalary { get; private set; }
-        public EsppVolatilityRate NewEsppVolatilityRate { get; private set; }
         public EsppForfeiturePercentageList EsppForfeiturePercentageList { get; private set; }
-        public EsppForfeiturePercentageDetail NewForfeiturePercentage { get; private set; }
-        public EsppVolatilityRateList EsppVolatilityRateList { get; private set; }
+        public EsppValuationAssumptions EsppValuationAssumptions { get; private set; }
         public EsppLookups EsppLookups { get; private set; }
         public EsppParticipantPortal EsppParticipantPortal { get; private set; }
 
         // Managers
         public ReportsManager ReportsManager { get; private set; }
 
-        protected EntityBin FixtureEntityBin => lazyFixtureEntityBin.Value;
         protected SecuredPage.LoginType LoginType { get; private set; }
-
-        private Lazy<EntityBin> lazyFixtureEntityBin;
 
         // this is needed unless WebDriver issue is fixed: https://github.com/SeleniumHQ/selenium/pull/4029
         private static object thisLock = new object();
@@ -309,6 +311,8 @@ namespace EM.Tests.UI.TestBase
             {
                 if (rolesCount == 1 && companyCount == 1)
                     loginType = SecuredPage.LoginType.SingleRoleSingleCompany;
+                else if (rolesCount > 1 && companyCount == 0)
+                    loginType = SecuredPage.LoginType.MultiRoleNoCompany;
                 else if (rolesCount > 1 && companyCount == 1)
                     loginType = SecuredPage.LoginType.MultiRoleSingleCompany;
                 else
@@ -326,7 +330,8 @@ namespace EM.Tests.UI.TestBase
             LoginType = GetLoginType(roles.Count, companyNames.Count, currentUserApiClient.Version);
 
             Assume.That(roles.Select(r => r.Id), Does.Contain((int)Role), "Missing role");
-            Assume.That(companyNames.Select(r => r.Value), Does.Contain(CompanyName), "Missing company");
+            if (!string.IsNullOrEmpty(CompanyName))
+                Assume.That(companyNames.Select(r => r.Value), Does.Contain(CompanyName), "Missing company");
 
             if (!string.IsNullOrEmpty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema))
             {
@@ -395,6 +400,7 @@ namespace EM.Tests.UI.TestBase
                 PnqVestingEvents = new PnqVestingEvents(Driver, SecuredPage);
 
                 ProcessEventsActions = new ProcessEventsActions(Driver);
+                LongShares = new LongShares(Driver, SecuredPage);
 
                 // Status
                 StatusTabBar = new StatusTabBar(Driver);
@@ -417,6 +423,8 @@ namespace EM.Tests.UI.TestBase
                 OnlineGrantCommunications = new OnlineGrantCommunications(Driver, SecuredPage);
                 OnlineGrantCommunicationsActions = new OnlineGrantCommunicationsActions(Driver);
                 CommunicationsTabBar = new CommunicationsTabBar(Driver);
+                ActivationNotifications = new ActivationNotifications(Driver, SecuredPage);
+                NotificationStatus = new NotificationStatus(Driver, SecuredPage);
 
                 // Reports
                 ReportsList = new ReportsList(Driver, SecuredPage);
@@ -490,6 +498,9 @@ namespace EM.Tests.UI.TestBase
 
                 ImporterTemplatesPage = new ImporterTemplatesPage(Driver, SecuredPage);
 
+                DashboardEditorMessagesEditor = new DashboardEditorMessagesEditor(Driver, SecuredPage);
+                DashboardEditorImagesEditor = new DashboardEditorImagesEditor(Driver, SecuredPage);
+
                 // ESPP
                 EsppIntegrations = new EsppIntegrations(Driver, SecuredPage);
                 EsppPlansList = new EsppPlansList(Driver, SecuredPage);
@@ -501,23 +512,19 @@ namespace EM.Tests.UI.TestBase
                 OfferingPeriodDetailsTabBar = new OfferingPeriodDetailsTabBar(Driver);
                 EsppSalaries = new EsppSalaries(Driver, SecuredPage);
                 NewSalary = new EsppSalariesDetail(Driver, -1, SecuredPage);
-                NewEsppVolatilityRate = new EsppVolatilityRate(Driver, -1, SecuredPage);
                 EsppForfeiturePercentageList = new EsppForfeiturePercentageList(Driver, SecuredPage);
                 EsppNotificationCenterTabBar = new EsppNotificationCenterTabBar(Driver);
                 EsppNotificationCenterProfile = new EsppNotificationCenterProfile(Driver, SecuredPage);
                 EsppNotificationCenterAdministration = new EsppNotificationCenterAdministration(Driver, SecuredPage);
                 EsppNotificationCenterHistory = new EsppNotificationCenterHistory(Driver, SecuredPage);
                 NewEsppDisposition = new EsppDispositionsDetail(Driver, -1, SecuredPage);
-                NewForfeiturePercentage = new EsppForfeiturePercentageDetail(Driver, SecuredPage);
-                EsppVolatilityRateList = new EsppVolatilityRateList(Driver, SecuredPage);
+                EsppValuationAssumptions = new EsppValuationAssumptions(Driver, SecuredPage);
                 EsppLookups = new EsppLookups(Driver, SecuredPage);
                 EsppParticipantPortal = new EsppParticipantPortal(Driver, SecuredPage);
 
                 //Managers
                 ReportsManager = new ReportsManager(Driver, SecuredPage);
             }
-
-            lazyFixtureEntityBin = new Lazy<EntityBin>(() => new EntityBin(FixtureTemporaryEntities, CompanyId, Driver, SecuredPage));
         }
     }
 }

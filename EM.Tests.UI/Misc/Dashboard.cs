@@ -65,11 +65,12 @@ namespace EM.Tests.UI.Misc
         {
             DashboardPage.Load();
             Assert.True(DashboardPage.AlertsWidgetDisplayed, "Alerts widget is not displayed");
+            //Assert.True(DashboardPage.NewsWidgetDisplayed, "News widget is not displayed");
 
             using (var page = DashboardPage.OpenSOC1())
             {
                 page.Load();
-                Assert.That(page.Title, Is.EqualTo("Certent EM Platform SOC & Security Documentation"));
+                Assert.That(page.Title, Is.EqualTo("Certent EM Platform SOC and Security Documentation"));
             }
         }
 
