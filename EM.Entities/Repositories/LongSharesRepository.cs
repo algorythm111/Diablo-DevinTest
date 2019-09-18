@@ -819,13 +819,12 @@ namespace EM.Entities.Repositories
         }
         public string ExportAllLongShares(int companyId, int roleId)
         {
-            var lotDtos = GetLongSharesRaw(companyId, roleId, null);
+            var lotDtos = GetLongShares(companyId, roleId);
             StringBuilder sb = new StringBuilder();
             sb.Append("LSID, PARTICIPANT ID, NAME, SHARES HELD, SHARES SOLD, SHARES OUTSTANDING, COST BASIS, ISSUE DATE, " +
                       "STATUS, SOURCE TYPE, SOURCE ID, GRANT TYPE, TAX PAYMENT METHOD, GRANT PAYMENT METHOD, UNDERLYING SECURITY" + Environment.NewLine);
             foreach (var item in lotDtos)
-            {
-  
+            {  
                 var fullName = "\"" + item.name + "\"";
                 sb.Append(item.lotid + "," +
                           item.equityholdercode + "," +
