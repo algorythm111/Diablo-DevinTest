@@ -1,8 +1,8 @@
 ﻿(function () {
     angular.module('account').controller('changePasswordController', ctrlFn);
 
-    ctrlFn.$inject = ["acctProfileGatewaySvc", "$window"];
-    function ctrlFn(acctProfileGatewaySvc, $window) {
+    ctrlFn.$inject = ["acctProfileGatewaySvc", "$window", "accountConstants"];
+    function ctrlFn(acctProfileGatewaySvc, $window, accountConstants) {
         var me = this;
         me.gateway = acctProfileGatewaySvc;
         me.loginId = '';
@@ -13,14 +13,22 @@
         me.changeDisabled = false;
         me.spinnerActive = false;
         me.passwordChangedSuccessfully = false;
+        me.tempPasswordExpired = false;
+        me.constants = accountConstants;
 
-        me.changePassword = function () {
+        me.allChanges = function() {
+            me.errrMessage = '';
+            me.passwordChangedSuccessfully = false;
+            me.tempPasswordExpired = false;
+        };
+
+        me.changePassword = function() {
             if (me.confirmPassword !== me.newPassword) {
-                me.errMessage = "Password does not match";
+                me.errMessage = me.constants.changePassword.errorMessage.passwordDoNotMatch;
                 return;
             }
             if (me.loginId === '') {
-                me.errMessage = "Login ID required";
+                me.errMessage = me.constants.changePassword.errorMessage.loginIdRequired;
                 return;
             }
 
@@ -34,25 +42,28 @@
             };
             var promise = me.gateway.changePassword(dto);
             me.spinnerActive = true;
-            promise.then(function (result) {
+            promise.then(function(result) {
                 if (result.successful) {
                     me.passwordChangedSuccessfully = true;
-                } 
+                }
             });
 
             promise.catch(function(result) {
                 me.errMessage = result.data.errors[0];
+                if (me.errMessage.indexOf(me.constants.changePassword.errorMessage.tempPasswordExpired) >= 0) {
+                    me.tempPasswordExpired = true;
+                }
             });
 
-            promise.finally(function () {
+            promise.finally(function() {
                 me.changeDisabled = false;
                 me.spinnerActive = false;
             });
-        }
+        };
 
         me.goToLogin = function() {
-            $window.location.href = '/EM/Account/Login';
-        }
+            $window.location.href = me.constants.changePassword.loginUrl;
+        };
 
 
     }
