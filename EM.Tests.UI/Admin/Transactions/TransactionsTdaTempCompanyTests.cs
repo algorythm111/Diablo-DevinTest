@@ -20,7 +20,7 @@ namespace EM.Tests.UI.Admin.Transactions
         public void SetUp()
         {
             Db.CreateTdaIssuerAssociation(CompanyId);
-            Db.AddFeatureRecord(CompanyId, 2);
+            Db.AddFeatureRecord(CompanyId, TestData.Feature.LongShares);
         }
 
         [TearDown]
@@ -88,7 +88,7 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(tabDisplayed3, Is.False);
 
             //Add the enabled feature and make sure the LS tab is displayed now
-            Db.AddFeatureRecord(CompanyId, 2);
+            Db.AddFeatureRecord(CompanyId, TestData.Feature.LongShares);
             EquityTransactionsList.Reload();
             Driver.Navigate().Refresh();
             var tabDisplayed4 = TransactionsTabBar.LongSharesDisplayed;
