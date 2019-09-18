@@ -160,5 +160,26 @@ namespace EM.Entities.Helpers
                      throw new ArgumentException("Cannot translate " + code + " to a SaleStatus enum");
             }
         }
+
+        public string TranslateTaxSource(string code)
+        {
+            switch (code.Trim().ToUpper())
+            {
+                case "CASH":
+                case "LOAN":
+                case "PAYROLL":
+                case "PROCEEDS":
+                case "STOCKSWAP":
+                     return "IssuerCash";
+                case "ACCOUNT":
+                     return "TDACash";
+                case "STC":
+                     return "Sell";
+                case "WHTC":
+                     return "Withhold";
+                default:
+                     return "None";
+            }
+        }
     }
 }
