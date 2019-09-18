@@ -17,7 +17,7 @@
         me.constants = accountConstants;
 
         me.allChanges = function() {
-            me.errrMessage = '';
+            me.errMessage = '';
             me.passwordChangedSuccessfully = false;
             me.tempPasswordExpired = false;
         };
