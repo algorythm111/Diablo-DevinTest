@@ -17,7 +17,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
 
         protected override bool EvaluateLoadedStatus()
         {
-            const string expectedModalBodyText = "Acceleration or modification outside the standard terms of the grant should be processed prior to terminating the participant.";
+            const string expectedModalBodyText = "Acceleration or modification outside the standard terms of the grant should be processed prior to terminating the participant. Any existing cancellations against vesting tranches that are being adjusted due to termination must be deleted and re-entered after entering the termination.";
 
             if (!base.EvaluateLoadedStatus())
                 return false;

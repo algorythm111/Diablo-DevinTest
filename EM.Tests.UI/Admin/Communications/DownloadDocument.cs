@@ -125,7 +125,7 @@ namespace EM.Tests.UI.Admin.Communications
             OnlineGrantCommunicationsActions.ReleaseGrantsInPackageForViewing();
 
             // Accept the grant
-            var portal = new PortalTest(Driver2, account);
+            var portal = new PortalTest(Driver, account);
             portal.Portfolio.Load().GetGrant(award.AwardNumber).Accept().AcceptGrant(equityHolder.LastName);
 
             // Download document

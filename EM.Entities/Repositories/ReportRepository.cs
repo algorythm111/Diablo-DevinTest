@@ -146,6 +146,19 @@ namespace EM.Entities.Repositories
             "fairvalue",
             "div_aw_nonforf",
             "div_aw_ff_nonff"
+            //,
+            //"vestingtranche",
+            //"postforfrate",
+            //"grantdate",
+            //"sharesgranted",
+            //"exerciseprice",
+            //"volatilityrate",
+            //"pricingterm",
+            //"marketprice",
+            //"riskfreerate",
+            //"dividendrate",
+            //"forfratemethod"
+
         };
 
         private readonly ICommunicationRepository _communicationRepository;
@@ -1852,8 +1865,8 @@ namespace EM.Entities.Repositories
         /// <param name="reportCode"></param>
         /// <returns></returns>
         public ISaveResult DeleteReport(Report report)
-        {        
-            
+        {
+
             var result = new SaveResult();
             //if (report.IsCustomBirt)
             //{
@@ -1876,6 +1889,7 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
+
 
         public List<BatchReportJob> GetAllBatchJobs(int companyId)
         {
@@ -2231,8 +2245,8 @@ namespace EM.Entities.Repositories
                 ESPPDefaultReportType = company.ESPPDEFAULTREPORTTYPE,
 
                 //Added By Shravan 20-Dec-18
-                XlsxEnabled = true,
-                PdfEnabled = true
+                XlsxEnabled = company.HIDEINTERACTIVE == "N",
+                PdfEnabled = company.HIDEINTERACTIVE == "N"
             };
 
             //var sql = "TRUNCATE TABLE EMS_TEMP_REPORT_PARAM_KEYS";
@@ -2255,9 +2269,10 @@ namespace EM.Entities.Repositories
 
                 #endregion
 
-                if (roleId == (int)RoleEnum.ESPP_Plan_Admin || roleId == (int)RoleEnum.ESPP_Plan_Admin_AS
+                if (roleId == (int)RoleEnum.ESPP_Plan_Admin
                     || roleId == (int)RoleEnum.ESPP_ACCOUNTING_ANONYMOUS || roleId == (int)RoleEnum.ESPP_Employee
-                    || roleId == (int)RoleEnum.ESPP_INTEGRATOR || roleId == (int)RoleEnum.ESPP_REPORTS_ONLY)
+                    || roleId == (int)RoleEnum.ESPP_INTEGRATOR || roleId == (int)RoleEnum.ESPP_REPORTS_ONLY
+                    || roleId == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN)
                 {
 
                     if (rptInformation.ESPPDefaultReportType == "html")
@@ -2730,7 +2745,7 @@ namespace EM.Entities.Repositories
             //    };
             //    reports.Add(report);
             //}
-            //if (string.IsNullOrEmpty(reportCode) && (roleId == 23 || roleId == 30741))
+            //if (string.IsNullOrEmpty(reportCode) && (roleId == 23))
             //{
             //    var report = new Report()
             //    {
@@ -3570,7 +3585,7 @@ namespace EM.Entities.Repositories
                 }
             };
 
-            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters);
+            result.BuildReportResultWithFilterGraphV1(filterGraph, companyId, validFilters: validFilters);
 
             // if !empty, return now, it is a VB report.
             if (_vbReports.Contains(filterGraph.ReportCode.ToUpper()))
@@ -4570,6 +4585,7 @@ namespace EM.Entities.Repositories
                     {
                         //dataTable = SimpleSafeLoad(reader, result);
                         ds = SafeLoadV1(reader, result);
+                        UseFractionalSharesPrecision(companyId, result);
                         //UpdateColumnPrecisionLength(ds, result);
 
                     }
@@ -4926,7 +4942,7 @@ namespace EM.Entities.Repositories
                                                        "P_PARAMFROMDATE => :InParamFromDate, " +
                                                        "P_PARAMTODATE => :InParamToDate);" +
                                                        "END;", parameters);
-
+            
                     if (!report.IsBirtReport) continue;
 
                     parameters = BuildParametersForReportFilter(param, sessionId, reportCode);
@@ -5850,6 +5866,357 @@ namespace EM.Entities.Repositories
         //                maxPrecision = (precisionCount > maxPrecision ? precisionCount : maxPrecision);
         //            }
         //        }
+
+        //DEPRECIATED METHOD REPLAED WITH ABOVE METHOD - BY SHRAVAN FOR NEW INTERACTIVE REPORT
+        //private DataSet SafeLoad(IDataReader reader, ReportResult result)
+        //{
+        //    int maxRecords = 200;
+        //    int rowCount = 0;
+
+
+        //    // 1. Build up dictionary with columns and datatype/precision on them.
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var columnType = result.ColumnInformation
+        //                            .Where(x => x.AutoAdjustDecimalPlaces == "N" && x.ShowOnReport)
+        //                            .ToSafeDictionary(x => x.SqlColumnName.ToLower(), x => x.ColumnTypeCode, x => x.SqlColumnName != null);
+
+        //    // 2. extract column names that will be added to ColumnInformation and used to access the url param
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var linkUrlParams = result.ColumnInformation
+        //        .Where(x => !String.IsNullOrEmpty(x.LinkUrlParam) && x.ShowOnReport).Select(x => x.LinkUrlParam).ToList();
+
+        //    // exclude unnecessary columns execpt for columns that have link info, and there are so many unused columns
+        //    // the columns in the linkUrlParams will be removed in the cshtml
+        //    //BELOW LINE COMMENTED BY SHRAVAN TO SHOW ALL COLUMN ON INTERACTIVE REPORT AS PER DISCUSSION WITH SEAN
+        //    //result.ColumnInformation =
+        //    //    result.ColumnInformation.Where(x =>
+        //    //           x.ShowOnReport || linkUrlParams.Contains(x.SqlColumnName.ToLower())).ToList();
+
+        //    // this need to be fixed if later we have DontPrintRepeatingValuesKey greater than 1
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var repeatingValuesBreakKey =
+        //        result.ColumnInformation.FirstOrDefault(x => x.DontPrintRepeatingValuesKey != null && x.ShowOnReport)?
+        //            .SqlColumnName.ToLower();
+
+        //    // 3. Build up break control information
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var controlBreakColumns =
+        //        result.ColumnInformation.Where(x => x.ControlBreakLevel > 0 && x.ShowOnReport).OrderBy(x => x.ControlBreakLevel).ToList();
+        //    List<string> controlBreakColumnList = new List<string>();
+        //    foreach (ReportColumnInformation rci in controlBreakColumns)
+        //    {
+        //        controlBreakColumnList.Add(rci.SqlColumnName);
+        //    }
+
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var pageBreakColumns =
+        //        result.ColumnInformation.Where(x => x.PageBreak == "Y" && x.ShowOnReport).ToList();
+
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var subTotalColumns =
+        //        result.ColumnInformation.Where(x => x.SubTotalFlag == "Y" && x.ShowOnReport)
+        //            .Select(x => x.SqlColumnName.ToLower())
+        //            .ToArray();
+        //    var firstControlBreakRun = true;
+        //    var firstPageBreakRun = true;
+
+        //    // 4. Build up new Data Table
+        //    var dt = new DataTable(result.Report.ReportCode);
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    result.ColumnInformation.Where(x => x.ShowOnReport).ToList().ForEach(x => dt.Columns.Add(x.SqlColumnName.ToLower(), typeof(string)));
+        //    // add the link url params to the dt.Columns so that it can be used to fetch the data in the reader
+        //    foreach (var linkUrlParam in linkUrlParams)
+        //    {
+        //        dt.Columns.Add(linkUrlParam.ToLower(), typeof(string));
+        //    }
+        //    dt.Columns.Add("issummary", typeof(bool));
+
+        //    //5. don't repeat values
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var repeatingValuesColumn =
+        //        result.ColumnInformation.Where(x => x.DontPrintRepeatingValues && x.ShowOnReport)
+        //            .ToDictionary(x => x.SqlColumnName.ToLower(), x => x.DontPrintRepeatingValues);
+        //    var prevRow = dt.NewRow();
+
+        //    var grandTotalTable = new DataTable("Grand Totals");
+        //    grandTotalTable = dt.Copy();
+        //    grandTotalTable.TableName = "Grand Totals";
+        //    var grandTotalRow = grandTotalTable.NewRow();
+        //    grandTotalRow["issummary"] = true;
+
+        //    var controlBreakCurrent = new List<string>();
+        //    var controlBreakRows = controlBreakColumns.Select(ctrlColumn => dt.NewRow()).ToList();
+
+        //    var pageBreakCurrent = new List<string>();
+
+        //    var hasAccumulators = subTotalColumns.Length > 0;
+        //    var hasGrouping = controlBreakColumns.Count == 1 && subTotalColumns.Length < 1;
+
+        //    // Final DataSet
+        //    var ds = new DataSet();
+
+        //    // 5. Loop through reader
+        //    while (reader.Read())
+        //    {
+        //        //Below if condition added by Shravan for max 200 rows for interactive report
+        //        if (rowCount < maxRecords)
+        //        {
+        //            var row = dt.NewRow();
+
+        //            #region ACCUMULATOR LOGIC
+
+        //            if (hasAccumulators)
+        //            {
+        //                #region firstRun set breaks;
+
+        //                if (firstControlBreakRun)
+        //                {
+        //                    controlBreakCurrent.AddRange(controlBreakColumns.Select(ctrlColumn => reader[ctrlColumn.SqlColumnName].ToString()));
+        //                    firstControlBreakRun = false;
+        //                }
+
+        //                #endregion
+
+        //                #region flush rows
+
+        //                for (var i = 0; i <= controlBreakCurrent.Count - 1; i++)
+        //                {
+        //                    if (controlBreakCurrent[i] == reader[controlBreakColumns.ElementAt(i).SqlColumnName].ToString())
+        //                    {
+        //                        continue;
+        //                    }
+
+        //                    for (var k = controlBreakCurrent.Count - 1; k >= i; k--)
+        //                    {
+        //                        // add row to table
+        //                        controlBreakRows[k][0] = $"{controlBreakCurrent[k]} Total";
+        //                        controlBreakRows[k]["isSummary"] = true;
+        //                        dt.Rows.Add(controlBreakRows[k]);
+
+        //                        // clear up control breaks
+        //                        controlBreakRows[k] = dt.NewRow();
+        //                        controlBreakCurrent[k] = reader[controlBreakColumns.ElementAt(k).SqlColumnName].ToString();
+        //                    }
+        //                }
+
+        //                #endregion
+        //            }
+
+        //            #endregion
+
+        //            #region PAGE BREAK LOGIC
+
+        //            if (pageBreakColumns.Count > 0)
+        //            {
+        //                #region firstRun set breaks;
+
+        //                if (firstPageBreakRun)
+        //                {
+        //                    pageBreakCurrent.AddRange(pageBreakColumns.Select(ctrlColumn => reader[ctrlColumn.SqlColumnName].ToString()));
+        //                    firstPageBreakRun = false;
+        //                }
+
+        //                #endregion
+
+        //                #region flush rows
+
+        //                for (var i = 0; i <= pageBreakCurrent.Count - 1; i++)
+        //                {
+        //                    if (pageBreakCurrent[i] == reader[pageBreakColumns.ElementAt(i).SqlColumnName].ToString())
+        //                    {
+        //                        continue;
+        //                    }
+
+        //                    string tableName = string.Empty;
+
+        //                    for (var k = pageBreakCurrent.Count - 1; k >= 0; k--)
+        //                    {
+        //                        tableName += $"{pageBreakCurrent[k]}";
+        //                        //if (ds.Tables.Contains($"{pageBreakCurrent[k]}"))
+        //                        //{
+        //                        //    ds.Tables[$"{pageBreakCurrent[k]}"].Merge(dt);
+        //                        //    dt.Clear();
+        //                        //}
+        //                        //else
+        //                        //{
+
+        //                        //}
+
+        //                        pageBreakCurrent[k] = reader[pageBreakColumns.ElementAt(k).SqlColumnName].ToString();
+        //                    }
+        //                    var dt_copy = new DataTable(tableName);
+        //                    dt_copy = dt.Copy();
+        //                    dt_copy.TableName = tableName;
+        //                    if (ds.Tables.Contains(tableName))
+        //                    {
+        //                        ds.Tables[tableName].Merge(dt_copy);
+        //                    }
+        //                    else
+        //                    {
+        //                        ds.Tables.Add(dt_copy);
+        //                    }
+        //                    //This needs to be dt.Rows.Clear instead of dt.Clear.
+        //                    //dt.Clear will also clear out the values in the controlBreakRows array that keeps the running totals of the subtotals & need to persist 
+        //                    dt.Rows.Clear();
+
+        //                }
+
+        //                #endregion
+        //            }
+
+        //            #endregion
+        //            //NOTE 12/5/18: ems_report_column has both columns dontprintrepeatingvalues & dontprintrepeatingvalueskey.  Don't know the difference.
+        //            //              So be aware there are 2 different repeating changed columns & collection objects in this code (keyChanged vs valueChanged)
+        //            //              keyChanged is used to supress repeating values, valueChanged is used for including the numberic value in subtotals
+
+        //            //check if the repeatingValuesKey has changed. if changed, this controlls whether we print repeating values or not.
+        //            //var keyChanged = repeatingValuesBreakKey != null
+        //            //    ? !Equals(prevRow[repeatingValuesBreakKey], reader[repeatingValuesBreakKey])
+        //            //    : false;
+        //            var keyChanged = repeatingValuesBreakKey != null && !Equals(prevRow[repeatingValuesBreakKey], reader[repeatingValuesBreakKey]);
+        //            var isNewControlBreak = false;
+        //            foreach (string cbColName in controlBreakColumnList)
+        //            {
+        //                if (prevRow[cbColName].ToString() != reader[cbColName].ToString())
+        //                {
+        //                    isNewControlBreak = true;
+        //                    break;
+        //                }
+        //            }
+
+        //            foreach (DataColumn col in dt.Columns)
+        //            {
+        //                if (col.ColumnName == "issummary")
+        //                {
+        //                    row[col.ColumnName] = false;
+        //                    continue;
+        //                }
+
+        //                var value = reader[col.ColumnName] == DBNull.Value ? "" : reader[col.ColumnName].ToString();
+        //                try
+        //                {
+        //                    var valueChanged = repeatingValuesColumn != null && !Equals(prevRow[col.ColumnName], reader[col.ColumnName].ToString());
+
+        //                    // Accumulators
+        //                    if (subTotalColumns.Contains(col.ColumnName) && (valueChanged || keyChanged || isNewControlBreak))
+        //                    {
+        //                        foreach (var t in controlBreakRows)
+        //                        {
+        //                            t[col.ColumnName] = t[col.ColumnName].ToString().Length > 0
+        //                                ? (decimal.Parse(t[col.ColumnName].ToString()) + decimal.Parse(value)).ToString()
+        //                                : value;
+        //                        }
+
+        //                        grandTotalRow[col.ColumnName] = grandTotalRow[col.ColumnName].ToString().Length > 0
+        //                            ? (decimal.Parse(grandTotalRow[col.ColumnName].ToString()) + decimal.Parse(value)).ToString(CultureInfo.InvariantCulture)
+        //                            : value;
+        //                    }
+        //                    if (repeatingValuesColumn.ContainsKey(col.ColumnName)) // if we do not print repeating values
+        //                    {
+        //                        row[col.ColumnName] = !Equals(prevRow[col.ColumnName], value) || keyChanged || isNewControlBreak ? value : "";
+        //                        prevRow[col.ColumnName] = value;
+        //                    }
+        //                    else
+        //                        row[col.ColumnName] = value;
+        //                }
+        //                catch
+        //                {
+        //                    row[col.ColumnName] = value;
+        //                    if (repeatingValuesColumn.ContainsKey(col.ColumnName))
+        //                        prevRow[col.ColumnName] = value;
+        //                }
+        //            }
+        //            if (!result.ReportSupport.BlnSummaryOnly)
+        //            {
+        //                dt.Rows.Add(row);
+        //            }
+
+        //            rowCount++;
+        //        }
+        //        else
+        //            break;
+        //    }
+
+        //    if (hasGrouping)
+        //    {
+        //        if (!dt.Columns.Contains(controlBreakColumns.First().SqlColumnName)) return ds;
+
+        //        var groupedRows = dt.AsEnumerable()
+        //                .GroupBy(row => row.Field<string>(controlBreakColumns.First().SqlColumnName));
+        //        //.Select(x => x.CopyToDataTable());
+        //        foreach (var grp in groupedRows)
+        //        {
+        //            var grpDt = dt.Clone();
+        //            grpDt.TableName = grp.Key;
+        //            foreach (var row in grp)
+        //            {
+        //                grpDt.ImportRow(row);
+        //            }
+        //            try
+        //            {
+        //                ds.Tables.Add(grpDt);
+        //            }
+        //            catch (System.Data.DuplicateNameException)
+        //            {
+        //                ds.Tables[grpDt.TableName].Merge(grpDt);
+        //            }
+        //        }
+        //        return ds;
+        //    }
+
+        //    if (!hasAccumulators)
+        //    {
+        //        ds.Tables.Add(dt);
+        //        return ds;
+        //    }
+
+        //    if (controlBreakCurrent.Count > 0)
+        //    {
+        //        for (var i = controlBreakCurrent.Count - 1; i >= 0; i--)
+        //        {
+        //            controlBreakRows[i][0] = $"{controlBreakCurrent[i]} Total";
+        //            controlBreakRows[i]["isSummary"] = true;
+        //            dt.Rows.Add(controlBreakRows[i]);
+        //        }
+        //    }
+
+        //    if (hasAccumulators)
+        //    {
+        //        //add one last row (the grand totals)
+        //        // need to copy grandTotal as new row for dt. 
+        //        var dt_copy = new DataTable();
+        //        dt_copy = dt.Copy();
+        //        grandTotalRow[0] = "Grand Totals";
+        //        dt_copy.Rows.Add(grandTotalRow.ItemArray);
+
+        //        ds.Tables.Add(dt_copy);
+        //        dt.Clear();
+        //    }
+
+        //    //this would add the grand totals as a new table, but this functionality was not liked by business :(
+        //    //grandTotalTable.Rows.Add(grandTotalRow);
+        //    //ds.Tables.Add(grandTotalTable);
+
+        //    return ds;
+        //}
+
+
+        private void UseFractionalSharesPrecision(int companyId, ReportResult result)
+        {
+
+            Dictionary<String, String> precisionCol = result.ColumnInformation
+                .Where(x => x.UseFractionalSharePrecision == "Y")
+                .ToSafeDictionary(x => x.SqlColumnName.ToLower(), x => x.ColumnTypeCode, x => x.SqlColumnName != null);
+
+            var plans = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
+            int maxPrecision = plans.Any() ? plans.Max(x => x.SHAREPRECISION).ToInt() : 0;
+
+            foreach (KeyValuePair<string, string> kvp in precisionCol)
+            {
+                ReportColumnInformation rci = result.ColumnInformation.Where(x => x.SqlColumnName.ToLower() == kvp.Key).FirstOrDefault();
+                rci.ColumnTypeCode = "dec" + maxPrecision.ToString();
+            }
+        }
 
         //DEPRECIATED METHOD REPLAED WITH ABOVE METHOD - BY SHRAVAN FOR NEW INTERACTIVE REPORT
         //private DataSet SafeLoad(IDataReader reader, ReportResult result)

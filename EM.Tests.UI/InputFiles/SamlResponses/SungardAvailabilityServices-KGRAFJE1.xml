@@ -1,0 +1,56 @@
+﻿<samlp:Response Version="2.0" ID="Oq3iPQFHJgNjCn.8WqEmn1OuZdM" IssueInstant="2018-06-08T12:51:46.230Z" xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol"><saml:Issuer xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion">idp.sungardas.com</saml:Issuer><samlp:Status><samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success" /></samlp:Status><saml:Assertion ID="ozkeyR9ne.P_P9lQ7ScjQp7R.Sw" IssueInstant="2018-06-08T12:51:46.230Z" Version="2.0" xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion" xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol"><saml:Issuer>idp.sungardas.com</saml:Issuer><ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+<ds:SignedInfo>
+<ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#" />
+<ds:SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1" />
+<ds:Reference URI="#ozkeyR9ne.P_P9lQ7ScjQp7R.Sw">
+<ds:Transforms>
+<ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature" />
+<ds:Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#" />
+</ds:Transforms>
+<ds:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1" />
+<ds:DigestValue>8P36CmkcgXlfKCBJVhRvi11Pn+w=</ds:DigestValue>
+</ds:Reference>
+</ds:SignedInfo>
+<ds:SignatureValue>
+pS/X7kCWC+4zuTKMd77P14LmG5de1rM+0HH5chOzasllOYuPqY97stuDChJHvBB1sr4y8oQOqMbP
+ewPOXCixy6MmOgrT680/ydBMhux2E4wL9JhXpqokvMPslxFYcJN5zUjFEWQ4F4midh5/hE+KKcxa
+xQJZQUlQkWDQBiWcHD9kCOPmrk96x4264P/dYhgvuThnZapS9Pzjhirsf/A9pw1VfzZ2Wy7Oiomz
+u2intv6Dlbtoo8t/Cs/jIPynVSoY49m5n/K5r1+PaANnUZWGTLwwcDX61Ti/1IxuhQ73qaRMO109
+6+UHbPRXzlSP/wTheb3vHS8IQTZ5yYPVFfQ/xg==
+</ds:SignatureValue>
+<ds:KeyInfo>
+<ds:X509Data>
+<ds:X509Certificate>
+MIIDnjCCAoagAwIBAgIGAVOpAqHdMA0GCSqGSIb3DQEBBQUAMIGPMQswCQYDVQQGEwJVUzEVMBMG
+A1UECBMMUGVubnN5bHZhbmlhMQ4wDAYDVQQHEwVXYXluZTEmMCQGA1UEChMdU3VuZ2FyZCBBdmFp
+bGFiaWxpdHkgU2VydmljZXMxHzAdBgNVBAsTFkluZm9ybWF0aW9uIFRlY2hub2xvZ3kxEDAOBgNV
+BAMTB0NlcnRlbnQwHhcNMTYwMzI0MTQyMzU1WhcNMjEwMzIzMTQyMzU1WjCBjzELMAkGA1UEBhMC
+VVMxFTATBgNVBAgTDFBlbm5zeWx2YW5pYTEOMAwGA1UEBxMFV2F5bmUxJjAkBgNVBAoTHVN1bmdh
+cmQgQXZhaWxhYmlsaXR5IFNlcnZpY2VzMR8wHQYDVQQLExZJbmZvcm1hdGlvbiBUZWNobm9sb2d5
+MRAwDgYDVQQDEwdDZXJ0ZW50MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArh0xFSpP
+rVWW2jyfk1eR2HoHU9bkZds0Xaa831I2F3nyiod3Xj46aUr+MMygbW3sz7E0G/LGuBdiyzG5g2Ld
+us9hdoqHcWfNCoiSNqxBc0Jj4pqWkcS/sWFLALtTU89DdSmijbWr9YlkUVfULylDMKRZrNe/ASfk
+ifyfRPAqWZgtAOwAdIzgGp466gs6lrC3h38tUoajmgc4lKL7vy44UIwHV3LiCKmNoKe3rjILo/bP
+/jXLcN3LFMeKrYPPmpXqyB28g32hHsBUimzO5yTNPB0HESYdSomN21rwVI6joi2Zo0Bh0OOyfsko
+UEjhww75AkEDLKGUoqLGjXdJUhJkZQIDAQABMA0GCSqGSIb3DQEBBQUAA4IBAQBq89e12K6ipbil
+cZT29DNKGcW6Cb/m1RHDe6rdAVuxua6FVqwt+nI8hzY8M4XpMYwvUlbMMo8bHzaG4HVgHfN57QiW
+vz0/RAVQbF+E2FHjoFxNNfY9MHQUK09q+2BZYRjsGeiVYc5nKpf7RMCBes7e8Ez9/cTl4iwHxtDV
+Cz4JNl0lccvud81aFBY6+lvK/z9Hmzv+vpAOzgxbxpvzgf3u/WZzRbzPaZjQies75SxtJThmmDWN
+0pVcnO+timNMKQzFx8Fytpo0zyJVYzRC8kAwNmF14jRDONbmF1N1dNt4Fdi+PUXyRw4a7ojxJaP1
+EtOC14ohph/Aekqsyry/XCyH
+</ds:X509Certificate>
+</ds:X509Data>
+<ds:KeyValue>
+<ds:RSAKeyValue>
+<ds:Modulus>
+rh0xFSpPrVWW2jyfk1eR2HoHU9bkZds0Xaa831I2F3nyiod3Xj46aUr+MMygbW3sz7E0G/LGuBdi
+yzG5g2Ldus9hdoqHcWfNCoiSNqxBc0Jj4pqWkcS/sWFLALtTU89DdSmijbWr9YlkUVfULylDMKRZ
+rNe/ASfkifyfRPAqWZgtAOwAdIzgGp466gs6lrC3h38tUoajmgc4lKL7vy44UIwHV3LiCKmNoKe3
+rjILo/bP/jXLcN3LFMeKrYPPmpXqyB28g32hHsBUimzO5yTNPB0HESYdSomN21rwVI6joi2Zo0Bh
+0OOyfskoUEjhww75AkEDLKGUoqLGjXdJUhJkZQ==
+</ds:Modulus>
+<ds:Exponent>AQAB</ds:Exponent>
+</ds:RSAKeyValue>
+</ds:KeyValue>
+</ds:KeyInfo>
+</ds:Signature><saml:Subject><saml:NameID Format="urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified">14032</saml:NameID><saml:SubjectConfirmation Method="urn:oasis:names:tc:SAML:2.0:cm:bearer"><saml:SubjectConfirmationData Recipient="https://app.easiadmin.com/sys/sso/saml/acs.aspx" NotOnOrAfter="2018-06-08T12:56:46.230Z" /></saml:SubjectConfirmation></saml:Subject><saml:Conditions NotBefore="2018-06-08T12:46:46.230Z" NotOnOrAfter="2018-06-08T12:56:46.230Z"><saml:AudienceRestriction><saml:Audience>https://app.easiadmin.com/sys/sso/saml/acs.aspx</saml:Audience></saml:AudienceRestriction></saml:Conditions><saml:AuthnStatement SessionIndex="ozkeyR9ne.P_P9lQ7ScjQp7R.Sw" AuthnInstant="2018-06-08T12:51:46.230Z"><saml:AuthnContext><saml:AuthnContextClassRef>urn:oasis:names:tc:SAML:2.0:ac:classes:unspecified</saml:AuthnContextClassRef></saml:AuthnContext></saml:AuthnStatement><saml:AttributeStatement><saml:Attribute Name="ROLE" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic"><saml:AttributeValue xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">PARTICIPANT</saml:AttributeValue></saml:Attribute><saml:Attribute Name="USER" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic"><saml:AttributeValue xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">14032</saml:AttributeValue></saml:Attribute><saml:Attribute Name="COMPANY" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic"><saml:AttributeValue xsi:type="xs:string" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">SUN19087</saml:AttributeValue></saml:Attribute></saml:AttributeStatement></saml:Assertion></samlp:Response>

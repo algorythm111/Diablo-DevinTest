@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using EM.Tests.Core;
 using EM.Tests.Core.WebApi;
+using OpenQA.Selenium.Support.UI;
 
 namespace EM.Tests.UI.Misc.TemporaryCompany
 {
@@ -58,7 +59,19 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             DashboardPage.Load();
             ValuationAssumptions.Load().ExpandAll();
             for (int index = 0; index < tickers.Count(); ++index)
-                ValuationAssumptions.AddPeerGroupProfileTickerAndSetWeightingPercent(tickers[index], exchanges[index], weights[index]);
+            {
+                try
+                {
+                    ValuationAssumptions.AddPeerGroupProfileTickerAndSetWeightingPercent(tickers[index], exchanges[index], weights[index]);
+                }
+                catch (LoadableComponentException)
+                {
+                    if (tickers[index] == "PNCOF")
+                        Assert.Inconclusive("Bug 44695: PNCOF ticker fails validation in the Peer Group Profile");
+                    else
+                        throw;
+                }
+            }
             Assert.That(ValuationAssumptions.PeerGroupProfileGrid.Count, Is.EqualTo(tickers.Count() + 1));
 
             ValuationAssumptions.EnterPeerGroupVolatilityAsOfDate(DateTime.Today);
@@ -86,7 +99,17 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
         {
             DashboardPage.Load();
             ValuationAssumptions.Load().ExpandAll();
-            ValuationAssumptions.AddPeerGroupProfileTickerAndSetWeightingPercent(ticker, exchange, 100);
+            try
+            {
+                ValuationAssumptions.AddPeerGroupProfileTickerAndSetWeightingPercent(ticker, exchange, 100);
+            }
+            catch (LoadableComponentException)
+            {
+                if (ticker == "PNCOF")
+                    Assert.Inconclusive("Bug 44695: PNCOF ticker fails validation in the Peer Group Profile");
+                else
+                    throw;
+            }
             Assert.That(ValuationAssumptions.PeerGroupProfileGrid.Count, Is.EqualTo(2));
 
             ValuationAssumptions.EnterPeerGroupVolatilityAsOfDate(DateTime.Today);

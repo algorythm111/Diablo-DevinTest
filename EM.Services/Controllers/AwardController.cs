@@ -472,6 +472,26 @@ namespace EM.Services.Controllers
             return ProcessResponse(masterResult);
         }
 
+        [HttpGet]
+        [Route("options/iso/{id}/validateIso422d")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        public HttpResponseMessage ValidateISO422d(int id)
+        {
+            try
+            {
+                var isValid = _validationRepository.Validate422dISO(id);
+                var returnObj = new PrimitiveDTO { Value = isValid };
+                var response = Request.CreateResponse(returnObj);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while validating ISO IRC 422(d)" + id, ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while validating ISO IRC 422(d)");
+            }
+            
+        }
+
 
         /// <summary>
         /// This api call will fetch the correct grant price for each iso dtos passed depending on grant date, planid and equityholder id
@@ -2829,6 +2849,43 @@ namespace EM.Services.Controllers
         #endregion
 
         #endregion pnq vesting events
+
+        #region get options, rs grants by EquityHolderID
+
+        /// <summary>
+        /// get award options associated with EquityHolderId
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("{equityholderId:int}/getequityholderoptions")]
+        [ResponseType(typeof(List<EquityHolderOptionDTO>))]
+        public HttpResponseMessage GetEquityHolderOptions(int equityHolderId)
+        {
+            List<EquityHolderOption> equityHolderOptions = _awardRepository.GetEquityHolderOptions(equityHolderId);
+            var dtos = Mapper.Map<List<EquityHolderOptionDTO>>(equityHolderOptions);
+            HttpResponseMessage response = Request.CreateResponse(dtos);
+            return response;
+        }
+
+
+        /// <summary>
+        /// get rsgrants associated with EquityHolderId
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("{equityholderId:int}/getequityholderrsgrants")]
+        [ResponseType(typeof(List<EquityHolderRSGrantDTO>))]
+        public HttpResponseMessage GetEquityHolderRSGrants(int equityHolderId)
+        {
+            List<EquityHolderRSGrant> equityHolderRSGrants = _awardRepository.GetEquityHolderRSGrants(equityHolderId);
+            var dtos = Mapper.Map<List<EquityHolderRSGrantDTO>>(equityHolderRSGrants);
+            HttpResponseMessage response = Request.CreateResponse(dtos);
+            return response;
+        }
+
+        #endregion
 
         private HttpResponseMessage ProcessResponse(ISaveResult result)
         {

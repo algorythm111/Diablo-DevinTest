@@ -32,5 +32,15 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(advisor);
             // obfuscation kills everything else
         }
+
+        [Fact]
+        public void GetBrokerRelationTest()
+        {
+            var relation = BrokerRepository.GetBrokerRelation(118440);
+            relation = BrokerRepository.GetBrokerRelation(153940);
+            relation = BrokerRepository.GetBrokerRelation(138918);
+            relation = BrokerRepository.GetBrokerRelation(153026);
+            relation = BrokerRepository.GetBrokerRelation(116237);
+        }
     }
 }

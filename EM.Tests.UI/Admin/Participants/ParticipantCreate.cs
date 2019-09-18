@@ -5,7 +5,11 @@ using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
 using System.Linq;
+using EM.BusinessLogic.Equityholders.Enums;
+using EM.Entities.Enums;
 using EM.Tests.Core;
+using EM.Tests.Core.Factory;
+using EM.Tests.UI.Model.Diablo.Administration.Participants;
 using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Participants
@@ -315,9 +319,97 @@ namespace EM.Tests.UI.Admin.Participants
         [Priority(1)]
         public void NoPasswordFieldsInParticipantProfile_TC32443()
         {
-            var page = FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
+            var page = new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
             Assert.That(page.PasswordElements, Is.Empty);
             Assert.That(page.InputElements, Is.Not.Empty);
+        }
+
+        [TestCase(44914, EquityHolderRelationship.Employee)]
+        [TestCase(44915, EquityHolderRelationship.NonEmployee)]
+        [Priority(2)]
+        public void CreateParticipantWithRelationship(int tc, EquityHolderRelationship relationship)
+        {
+            var hireDate = DateTime.Today;
+
+            NewParticipantProfile.Load();
+            NewParticipantProfile.EnterFirstName(participantManager.FirstName);
+            NewParticipantProfile.EnterLastName(participantManager.LastName);
+            NewParticipantProfile.EnterParticipantId(participantManager.EquityHolderCode);
+            NewParticipantProfile.EnterHiredOn(hireDate);
+            NewParticipantProfile.SelectRelationship(relationship);
+            NewParticipantActions.Save();
+
+            ParticipantsList.Load();
+            ParticipantsList.FilterById(participantManager.EquityHolderCode);
+            Assert.That(ParticipantsList.Grid.Count, Is.EqualTo(1));
+            Assert.That(ParticipantsList.Grid.GetColumnOfEnums<EquityHolderRelationship>(ParticipantsList.Column.Relationship).Single(),
+                Is.EqualTo(relationship));
+
+            var participantProfile = ParticipantsList.Open(0);
+            Assert.That(participantProfile.RelationshipAsEnum, Is.EqualTo(relationship));
+        }
+
+        [Test]
+        public void CreateParticipantWithHireDateInFuture_TC44916()
+        {
+            var hireDate = DateTime.Today.AddMonths(1);
+            var relationship = EquityHolderRelationship.Employee;
+
+            NewParticipantProfile.Load();
+            NewParticipantProfile.EnterFirstName(participantManager.FirstName);
+            NewParticipantProfile.EnterLastName(participantManager.LastName);
+            NewParticipantProfile.EnterParticipantId(participantManager.EquityHolderCode);
+            NewParticipantProfile.EnterHiredOn(hireDate);
+            NewParticipantProfile.SelectRelationship(relationship);
+            NewParticipantActions.Save();
+
+            ParticipantsList.Load();
+            ParticipantsList.FilterById(participantManager.EquityHolderCode);
+            Assert.That(ParticipantsList.Grid.Count, Is.Zero);
+
+            ParticipantsList.Grid.EnterCurrentSelectedDate(hireDate);
+            Assert.That(ParticipantsList.Grid.Count, Is.EqualTo(1));
+            Assert.That(ParticipantsList.Grid.GetColumnOfEnums<EquityHolderRelationship>(ParticipantsList.Column.Relationship).Single(),
+                Is.EqualTo(relationship));
+
+            var participantProfile = ParticipantsList.Open(0);
+            Assert.That(participantProfile.RelationshipAsEnum, Is.EqualTo(relationship));
+        }
+
+        [Test]
+        public void NewParticipantEmploymentTab_TC45810()
+        {
+            var lookupSection = LookupFactory.CreateLookup(LookupCategory.Section, GetNextName(), GetNextName());
+            lookupSection.Id = TestTemporaryEntities.CreateLookup(lookupSection);
+            var lookupSubsidiary = LookupFactory.CreateLookup(LookupCategory.SubsidiaryCode, GetNextName(), GetNextName());
+            lookupSubsidiary.Id = TestTemporaryEntities.CreateLookup(lookupSubsidiary);
+            var lookupExperienceGroup = LookupFactory.CreateLookup(LookupCategory.ExperienceGroup, GetNextName(), GetNextName());
+            lookupExperienceGroup.Id = TestTemporaryEntities.CreateLookup(lookupExperienceGroup);
+
+            var taxEntity = AccountingFactory.CreateTaxEntity(StaticRandom.GetAlphanumericString(10), GetNextName());
+            taxEntity.Id = TestTemporaryEntities.CreateTaxEntity(taxEntity);
+
+            NewParticipantProfile.Load();
+            NewParticipantProfile.EnterFirstName(participantManager.FirstName);
+            NewParticipantProfile.EnterLastName(participantManager.LastName);
+            NewParticipantProfile.EnterParticipantId(participantManager.EquityHolderCode);
+            NewParticipantProfile.EnterHiredOn(DateTime.Today.AddYears(-10));
+            var employmentTab = NewParticipantTabBar.OpenEmployment();
+            employmentTab.SelectSection(lookupSection.Value);
+            employmentTab.SelectSubsidiary(lookupSubsidiary.Value);
+            employmentTab.SelectTaxEntity(taxEntity.TaxEntityDescription);
+            employmentTab.SelectExperienceGroup(lookupExperienceGroup.Value);
+            NewParticipantActions.Save();
+
+            ParticipantsList.Load();
+            ParticipantsList.FilterById(participantManager.EquityHolderCode);
+            var participantProfile = ParticipantsList.Open(0);
+            var participantEmployment = ParticipantDetailsTabBar.OpenEmployment();
+
+            Assert.That(participantEmployment.Section, Is.EqualTo(lookupSection.Value));
+            Assert.That(participantEmployment.Subsidiary, Is.EqualTo(lookupSubsidiary.Value));
+            Assert.That(participantEmployment.TaxEntityCode, Is.EqualTo(taxEntity.TaxEntityDescription));
+            Assert.That(participantEmployment.ExperienceGroup, Is.EqualTo(lookupExperienceGroup.Value));
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Data;
 using System.Dynamic;
 using System.Linq;
 using System.Text;
@@ -142,8 +143,15 @@ namespace EM.Entities.Repositories
                             yield return GetDynamicData(reader);
                         }
                     }
+
+                    //commit after select
+                    command.CommandText = "commit";
+                    command.CommandType = CommandType.Text;
+                    command.ExecuteNonQuery();
+
                     con.Close();
                 }
+
             }
         }
 

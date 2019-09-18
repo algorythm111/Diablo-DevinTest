@@ -1,6 +1,7 @@
 ﻿var fields = $("[ng-model],[ng-value],.form-control,button");
 var definitions = "";
 var accessors = "";
+var publicProperties = "";
 var clickMethods = "";
 
 fields.each((i, element) => {
@@ -9,7 +10,7 @@ fields.each((i, element) => {
     var ngValue = element.getAttribute("ng-value");
     var ngClick = element.getAttribute("ng-click");
     var form = findAncestorForm(element);
-    if (!element.hasAttribute("uib-datepicker-popup-wrap") && !element.closest('nav')) {
+    if (!element.hasAttribute("uib-datepicker-popup-wrap") && !element.closest('nav') && !element.closest('actions-dropdown') && !element.closest('[ui-grid]') && !element.closest('list-page .title-bar [ng-model="vm.filterPicker"]')) {
         var selector = "";
         if (element.id) {
             if (element.id.match(/_\d+$/g))
@@ -69,6 +70,8 @@ fields.each((i, element) => {
             } else if (fieldType == "check") {
                 accessors += "public bool " + propertyName + " => GetCheckBoxSelected(" + name + ");\n";
                 accessors += "public PAGEOBJECTTYPE Set" + propertyName + "(bool value) => SetCheckBoxSelected(" + name + ", value);\n";
+            } else if (fieldType == "radio") {
+                accessors += "public CheckboxElement " + propertyName + " => new CheckboxElement(" + name + ");\n";
             }
         }
     }
@@ -81,6 +84,13 @@ $("[ng-form]").each((i, element) => {
     definitions += 'private IWebElement form' + formName.replace(/[^a-z0-9_]/ig, '') + ';\n';
 }
 );
+
+var gridContainer = $(".ui-grid-contents-wrapper");
+if(gridContainer) {
+    definitions += '[FindsBy(How = How.ClassName, Using = "ui-grid-contents-wrapper")]\n';
+    definitions += 'private IWebElement gridContainer;\n';
+    publicProperties += 'public UiGrid Grid { get; }\n'
+}
 
 console.log(
     'public class PAGEOBJECTTYPE : BaseEmPage<PAGEOBJECTTYPE>\n' +
@@ -95,6 +105,7 @@ console.log(
     '#region Accessors\n\n' +
     accessors + '\n' +
     '#endregion\n\n' +
+    publicProperties + '\n' + 
     clickMethods +
     '}\n'
 );
@@ -110,6 +121,8 @@ function getFieldType(element) {
     if (element.tagName.toLowerCase() == "input") {
         if (element.type.toLowerCase() == "checkbox")
             return "check";
+        else if (element.type.toLowerCase() == "radio")
+            return "radio";
         else if (element.type.toLowerCase() == "number")
             return "number";
         else if (element.type.toLowerCase() == "text") {

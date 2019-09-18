@@ -15,8 +15,7 @@ namespace EM.Tests.UI.Settings.Plans
         [Priority(1)]
         public void PlanDelete_TC32413()
         {
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = ApiClient.CreatePlan(plan).CreatedPlanId;
 
             PlansList.Reload();
@@ -33,8 +32,7 @@ namespace EM.Tests.UI.Settings.Plans
         [Priority(1)]
         public void PlanCannotDeleteWithAssignedGrants_TC32413()
         {
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateNQSO(FixtureEntityBin.EquityHolder.BusinessObject.Id, plan.Id);
@@ -63,8 +61,7 @@ namespace EM.Tests.UI.Settings.Plans
         [Priority(1)]
         public void PlanDeleteAfterRemovingAssignedGrants_TC32413()
         {
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.Id = ApiClient.CreatePlan(plan).CreatedPlanId;
 
             var award = AwardFactory.CreateNQSO(FixtureEntityBin.EquityHolder.BusinessObject.Id, planId: plan.Id);

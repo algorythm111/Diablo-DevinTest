@@ -17,7 +17,6 @@ using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Admin.Communications
 {
-    [Category(TestCategory.BamlAndNonBaml)]
     public class DocumentLibraryCreate : BaseDiabloTest
     {
         private string documentName;
@@ -53,6 +52,7 @@ namespace EM.Tests.UI.Admin.Communications
         }
 
         [Priority(2)]
+        [Category(TestCategory.BamlAndNonBaml)]
         [TestCase(16196, "document.doc", true)]
         [TestCase(16196, "document.docx", true)]
         [TestCase(16198, "document.pdf", true)]
@@ -84,6 +84,7 @@ namespace EM.Tests.UI.Admin.Communications
 
         [Test]
         [Priority(2)]
+        [Category(TestCategory.BamlAndNonBaml)]
         public void DocumentLibraryDeleteDocumentFromGrantPackage_TC16223()
         {
             var fileName = EnvironmentManager.Instance.GetInputFile("document.docx");
@@ -109,6 +110,7 @@ namespace EM.Tests.UI.Admin.Communications
 
         [Test]
         [Priority(2)]
+        [Category(TestCategory.BamlAndNonBaml)]
         public void DocumentLibraryAddNewDocument_TC16230()
         {
             NewDocument.Load();
@@ -298,6 +300,7 @@ namespace EM.Tests.UI.Admin.Communications
 
         [Test]
         [Priority(2)]
+        [Category(TestCategory.BamlAndNonBaml)]
         public void DocumentLibraryDeleteDocument_TC16236()
         {
             NewDocument.Load().Save(documentFileName, documentName, documentCategory);
@@ -312,6 +315,7 @@ namespace EM.Tests.UI.Admin.Communications
 
         [Test]
         [Priority(2)]
+        [Category(TestCategory.BamlAndNonBaml)]
         public void DocumentLibraryLinkToPlan_TC28358()
         {
             var category = DocumentCategory.VestExerciseRelease;
@@ -341,6 +345,7 @@ namespace EM.Tests.UI.Admin.Communications
 
         [Test]
         [Priority(1)]
+        [Category(TestCategory.BamlAndNonBaml)]
         // Bug 33265:UX - Document Library new document does not appear on list page until refresh
         public void DocumentLibraryLinkToParticipantAndPlan_TC30853()
         {
@@ -387,6 +392,7 @@ namespace EM.Tests.UI.Admin.Communications
 
         [Test]
         [Priority(2)]
+        [Category(TestCategory.BamlAndNonBaml)]
         public void DocumentLibrarySaveAndExitDocumentShouldTakeBackToListPage_TC29260()
         {
             NewDocument.Load();
@@ -398,6 +404,7 @@ namespace EM.Tests.UI.Admin.Communications
 
         [Test]
         [Priority(1)]
+        [Category(TestCategory.BamlAndNonBaml)]
         public void DocumentLibrarySaveDocumentShouldRemainOnDetailsPage_TC31517()
         {
             NewDocument.Load();
@@ -409,6 +416,7 @@ namespace EM.Tests.UI.Admin.Communications
 
         [Test]
         [Priority(1)]
+        [Category(TestCategory.NonTdaPortal)]
         public void DocumentLibraryLinkToParticipantAsOfToday_TC41757()
         {
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);

@@ -50,7 +50,24 @@
             vm.selectedRows.forEach(function (item) {
                 item.equityholderCode = item.equityholderCodeActual;
             });
-        }
+        };
+
+        vm.isLongSharesEnabled = function () {
+            return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
+                $localStorage.userProfileLocal.enableLongShares;
+        };
+
+        vm.preApprovePurchase = function () {
+            if (vm.isLongSharesEnabled()) {
+                $confirm({ text: "Share lots will be created.  Lots must be pushed to broker for allocation to participants’ accounts." },
+                    { size: "sm" })
+                    .then(function () {
+                        approvePurchase();
+                    });
+            } else {
+                approvePurchase();
+            }
+        };
 
         vm.actionList = [
             {
@@ -60,7 +77,7 @@
             },
             {
                 displayName: "APPROVE/PROCESS PURCHASE",
-                action: approvePurchase,
+                action: vm.preApprovePurchase,
                 disabled: true,
                 safeForReadOnly: false
             },
@@ -83,7 +100,7 @@
             },
             {
                 displayName: "EXPORT ALL",
-                action: exportAll,
+                action: exportAll
             }
         ];
         vm.spinner.active = true;
@@ -126,13 +143,17 @@
                 }
             });
         }
-        vm.save = function() {
+        vm.save = function () {
 
-        }
+        };
 
         //export All Purchases
         function exportAll() {
-            var promise = adminEsppOfferingPeriodsService.ExportAllPurchases(vm.offeringPeriodsSvc.selectedPurchasePeriodId);
+            var includetemptable = 0;
+            if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.previewPurchase != null) {
+                includetemptable = 1;
+            }
+            var promise = adminEsppOfferingPeriodsService.ExportAllPurchases(vm.offeringPeriodsSvc.selectedPurchasePeriodId, includetemptable);
             promise.then(function (response) {
                 // detected octet-stream means I'm receiving a csv.
                 if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {

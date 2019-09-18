@@ -60,7 +60,7 @@ namespace EM.Tests.UI.Admin.Grants
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, vestingTemplateId, cycle.Id, grantDate);
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
-            var page = new GrantDetailsVestingSchedule(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var page = new GrantDetailsVestingSchedule(Driver, award.AwardType, award.Id, SecuredPage);
 
             page.Load();
             var newVestingScheduleModal = VestingScheduleMaintenanceActions.NewVestingSchedule();
@@ -106,7 +106,7 @@ namespace EM.Tests.UI.Admin.Grants
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, null, null, awardDate);
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
-            var page = new GrantDetailsVestingSchedule(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var page = new GrantDetailsVestingSchedule(Driver, award.AwardType, award.Id, SecuredPage);
 
             page.Load();
             var modal = VestingScheduleMaintenanceActions.ModifyVestingSchedule();
@@ -159,7 +159,7 @@ namespace EM.Tests.UI.Admin.Grants
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, null, null, awardDate);
             award.AwardNumber = GetNextName();
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
-            var page = new GrantDetailsVestingSchedule(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var page = new GrantDetailsVestingSchedule(Driver, award.AwardType, award.Id, SecuredPage);
 
             page.Load();
             var modal = VestingScheduleMaintenanceActions.ModifyVestingSchedule();
@@ -196,16 +196,16 @@ namespace EM.Tests.UI.Admin.Grants
             award.ReleaseDateAfterDeferral = DateTime.Today.AddYears(1);
             ApiClient.UpdateAward(award);
 
-            var awardProfilePage = new GrantDetailsProfile(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            var awardProfilePage = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
             Assert.That(awardProfilePage.OutstandingSharesAsDecimal, Is.EqualTo(0), "OutstandingShares");
             Assert.That(awardProfilePage.VestedBalanceAsDecimal, Is.EqualTo(numSharesGranted), "VestedBalance");
 
-            new GrantDetailsVestingSchedule(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            new GrantDetailsVestingSchedule(Driver, award.AwardType, award.Id, SecuredPage).Load();
             var modifyVestingScheduleModal = VestingScheduleMaintenanceActions.ModifyVestingSchedule();
             modifyVestingScheduleModal.Segments.Last().EnterVestDate(DateTime.Today.AddYears(2));
             modifyVestingScheduleModal.Save();
 
-            awardProfilePage = new GrantDetailsProfile(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            awardProfilePage = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
             Assert.That(awardProfilePage.OutstandingSharesAsDecimal, Is.EqualTo(numSharesGranted / 2), "OutstandingShares");
             Assert.That(awardProfilePage.VestedBalanceAsDecimal, Is.EqualTo(numSharesGranted / 2), "VestedBalance");
         }

@@ -16,7 +16,7 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
     /// </summary>
     public class ReportsLoader : BaseEmPage<ReportsLoader>
     {
-        private const string PATH = "/em/Reports/Loader";
+        private const string PATH = "/em/Reports/LoaderV1";
 
         #region Elements
 #pragma warning disable 649
@@ -35,6 +35,8 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
 
         [FindsBy(How = How.TagName)]
         private IList<IWebElement> th;
+
+        private IList<IWebElement> visibleHeaders => th.Where(e => e.IsDisplayed()).ToList();
 
         [FindsBy(How = How.Id)]
         private IWebElement overlay_more_menu_id;
@@ -115,11 +117,11 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
             return new ToolbarMenu(toolbar_menuDiv)/*.Load()*/;
         }
 
-        public IList<string> Headers => th.Select(e => e.Text).ToList().AsReadOnly();
+        public IList<string> Headers => visibleHeaders.Select(e => e.Text).ToList().AsReadOnly();
 
         public ContextMenu OpenColumnContextMenu(int v)
         {
-            th[v].InvokeOnceReady(e => new Actions(driver).Click(e).Perform(), 5);
+            visibleHeaders[v].InvokeOnceReady(e => new Actions(driver).Click(e).Perform(), 5);
             overlay_more_menu_id.ClickOnceReady(5);
             return new ContextMenu(driver).Load();
         }

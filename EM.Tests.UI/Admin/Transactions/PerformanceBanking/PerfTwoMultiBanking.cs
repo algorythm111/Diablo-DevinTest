@@ -80,21 +80,21 @@ namespace EM.Tests.UI.Admin.Transactions
         public void MultiVestWithRelease(int TC, int vesting)
         {
             // Prepare grants: update GrantNumber
-            var type1 = "PSUM";
-            var type2 = "PSSM";
+            var type1 = AwardType.PSUM;
+            var type2 = AwardType.PSSM;
             var uniqueNamePart = StaticRandom.GetString();
             ReturnAward(type1).AwardNumber = $"{TC}{type1}_{uniqueNamePart}";
             ApiClient.UpdateAward((IRestrictedAward)ReturnAward(type1));
             ReturnAward(type2).AwardNumber = $"{TC}{type2}_{uniqueNamePart}";
             ApiClient.UpdateAward((IRestrictedAward)ReturnAward(type2));
             // Nothing created at PSUM grant - type1
-            var detailsT1 = new GrantDetailsTransactions(Driver, type1, ReturnAward(type1).Id.ToString(), SecuredPage).Load();
+            var detailsT1 = new GrantDetailsTransactions(Driver, type1, ReturnAward(type1).Id, SecuredPage).Load();
             var numberOfSecurityCertificates1 = detailsT1.SecurityTransactionsGrid.Count;
             var numberOfTransactions1 = detailsT1.TaxableEventsGrid.Count;
             Assert.That(numberOfSecurityCertificates1, Is.EqualTo(0));
             Assert.That(numberOfTransactions1, Is.EqualTo(0));
             // Security transaction certificate created at PSSM grant - type2
-            var detailsT2 = new GrantDetailsTransactions(Driver, type2, ReturnAward(type2).Id.ToString(), SecuredPage).Load();
+            var detailsT2 = new GrantDetailsTransactions(Driver, type2, ReturnAward(type2).Id, SecuredPage).Load();
             var numberOfSecurityCertificates2 = detailsT2.SecurityTransactionsGrid.Count;
             var numberOfTransactions2 = detailsT2.TaxableEventsGrid.Count;
             Assert.That(numberOfSecurityCertificates2, Is.EqualTo(1));
@@ -103,12 +103,12 @@ namespace EM.Tests.UI.Admin.Transactions
             ProcessPerformanceEvents.CompleteCycle(PerformanceEventType.VestWithRelease, ReturnAward(type1).AwardNumber, vesting, true);
             ProcessPerformanceEvents.CompleteCycle(PerformanceEventType.VestWithRelease, ReturnAward(type2).AwardNumber, vesting, true);
             // PSUM veriication after processing
-            var details1 = new GrantDetailsProfile(Driver, type1, ReturnAward(type1).Id.ToString(), SecuredPage).Load();
+            var details1 = new GrantDetailsProfile(Driver, type1, ReturnAward(type1).Id, SecuredPage).Load();
             // Assert.AreEqual(100, details1.OutstandingSharesAsDecimal); //TODO what's expected value
             Assert.That(details1.VestedDeferredAsDecimal, Is.EqualTo(0));
             Assert.That(details1.VestedReleasedAsDecimal, Is.EqualTo(vesting));
             Assert.That(details1.CancelledSharesAsDecimal, Is.EqualTo(Cancelled(vesting)));
-            detailsT1 = new GrantDetailsTransactions(Driver, type1, ReturnAward(type1).Id.ToString(), SecuredPage).Load();
+            detailsT1 = new GrantDetailsTransactions(Driver, type1, ReturnAward(type1).Id, SecuredPage).Load();
             numberOfSecurityCertificates1 = detailsT1.SecurityTransactionsGrid.Count;
             numberOfTransactions1 = detailsT1.TaxableEventsGrid.Count;
             // In case of 0 we have no vested shares -> no securities
@@ -116,12 +116,12 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(numberOfSecurityCertificates1, Is.EqualTo(2 * securities));
             Assert.That(numberOfTransactions1, Is.EqualTo(2));
             // PSSM veriication after processing
-            var details2 = new GrantDetailsProfile(Driver, type2, ReturnAward(type2).Id.ToString(), SecuredPage).Load();
+            var details2 = new GrantDetailsProfile(Driver, type2, ReturnAward(type2).Id, SecuredPage).Load();
             //Assert.AreEqual(100, details2.OutstandingSharesAsDecimal); //TODO what's expected value
             Assert.That(details2.VestedDeferredAsDecimal, Is.EqualTo(0));
             Assert.That(details2.VestedReleasedAsDecimal, Is.EqualTo(vesting));
             Assert.That(details2.CancelledSharesAsDecimal, Is.EqualTo(Cancelled(vesting)));
-            detailsT2 = new GrantDetailsTransactions(Driver, type2, ReturnAward(type2).Id.ToString(), SecuredPage).Load();
+            detailsT2 = new GrantDetailsTransactions(Driver, type2, ReturnAward(type2).Id, SecuredPage).Load();
             numberOfSecurityCertificates2 = detailsT2.SecurityTransactionsGrid.Count;
             numberOfTransactions2 = detailsT2.TaxableEventsGrid.Count;
             /* In case 0 - we have 2 repurchased original certificate and 2 vested new for 0 shares
@@ -142,12 +142,12 @@ namespace EM.Tests.UI.Admin.Transactions
             return (vested < 100) ? 100 - vested : 0;
         }
 
-        BaseAward ReturnAward(string TestCase)
+        BaseAward ReturnAward(AwardType awardType)
         {
-            switch (TestCase)
+            switch (awardType)
             {
-                case "PSSM": return pssm;
-                case "PSUM": return psum;
+                case AwardType.PSSM: return pssm;
+                case AwardType.PSUM: return psum;
                 default: throw new NotSupportedException();
             }
         }

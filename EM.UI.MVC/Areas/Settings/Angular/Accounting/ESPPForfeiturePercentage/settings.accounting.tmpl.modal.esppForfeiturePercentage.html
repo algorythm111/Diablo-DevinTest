@@ -1,0 +1,60 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Forfeiture Percentage</h3>
+    <div class="row">
+        <modal-alert class="borderless"></modal-alert>
+    </div>
+</div>
+
+<div class="card" ng-form="updateEsppForfeiturePercentageForm">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-offset-1 col-sm-9">
+                <div class="form form-group">
+                    <label class="control-label" for="experienceGroup">Experience Group</label>
+                    <select id="experienceGroupId" ng-model="ctrl.forfeiturepercentage.experienceGroupId" class="form-control input-sm" required="required"
+                            ng-options="group.id *1  as group.value for group in ctrl.experienceGroups" tabindex="1"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-offset-1 col-sm-9">
+                <div class="form form-group">
+                    <label for="asOfDate">Effective Date</label>
+                    <date-picker-input input-id="asofdate" input-name="asofdate" is-required="true" date-model="ctrl.forfeiturepercentage.asofdate" tabindex="2"></date-picker-input>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-offset-1 col-sm-9">               
+                    <div class="form form-group">
+                        <label for="vestingPeriods">Purchase Period Months</label>
+                        <select id="ppmonths" ng-model="ctrl.forfeiturepercentage.ppmonths" class="form-control input-sm" required="required"
+                                ng-options="group.id *1 as group.value for group in ctrl.ppMonths" tabindex="3"></select>
+                    </div>
+                </div>
+         </div>
+
+
+        <div class="row">
+            <div class="col-sm-offset-1 col-sm-9">
+                <div class="form form-group">
+                    <label for="awardType">Forfeiture Experience Percentage</label>
+                    <input id="forfeiturePct" name="forfeiturePct" ng-model="ctrl.forfeiturepercentage.forfeiturePct" required="required" min="0" ng-max="100"
+                           element-modifier="inputValModifier" class="form-control input-sm" type="text" tabindex="4" format-numbers />
+                </div>
+            </div>
+        </div>
+    </div>
+ </div>
+ 
+
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.saveAndClose()">
+        SAVE
+    </button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">CANCEL</button>
+</div>
+
+

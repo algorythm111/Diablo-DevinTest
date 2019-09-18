@@ -263,9 +263,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         public TransactionDetailsActions<TransactionDetails> Actions { get; }
 
         public TransactionDetails(IWebDriver driver)
-                : this(driver, null, -1, TransactionDetailsType.Unknown) { }
+                : this(driver, -1, TransactionDetailsType.Unknown, null) { }
 
-        public TransactionDetails(IWebDriver driver, ILoadableComponent parentPage, int id, TransactionDetailsType type)
+        public TransactionDetails(IWebDriver driver, int id, TransactionDetailsType type, ILoadableComponent parentPage)
                 : base(driver)
         {
             this.parentPage = parentPage;
@@ -418,6 +418,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 
         public string ExerciseDate { get { return exerciseDate.Value(); } set { exerciseDate.Set(value); } }
         public DateTime ExerciseDateAsDateTime => DiabloHelper.ParseDate(ExerciseDate);
+        public TransactionDetails EnterExerciseDate(DateTime value) => EnterDate(exerciseDate, value);
         public string ExerciseStatus => exerciseStatus.Value();
         public ExerciseStatus ExerciseStatusAsEnum => ExerciseStatus.GetValueFromDescription<ExerciseStatus>();
 

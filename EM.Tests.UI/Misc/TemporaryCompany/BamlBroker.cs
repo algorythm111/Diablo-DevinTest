@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using EM.Tests.Core;
 using EM.Tests.Core.Db;
 using EM.Tests.Core.Factory;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
 using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Misc.TemporaryCompany
@@ -40,9 +41,9 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var award = AwardFactory.CreateNQSO(FixtureEntityBin.EquityHolder.BusinessObject.Id, FixtureEntityBin.Plan.BusinessObject.Id, FixtureEntityBin.VestingTemplateCliff.BusinessObject.Id, DateTime.Today);
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
-            FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Load();
-            FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.EnterUserDefinedFields(participantCodes);
-            FixtureEntityBin.EquityHolder.ParticipantDetailsProfile.Actions.Save();
+            var participantDetailsProfile = new ParticipantDetailsProfile(Driver, FixtureEntityBin.EquityHolder.Id, SecuredPage).Load();
+            participantDetailsProfile.EnterUserDefinedFields(participantCodes);
+            participantDetailsProfile.Actions.Save();
 
             var awardProfile = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
             awardProfile.UserDefinedFieldCheckBox(0).Select();

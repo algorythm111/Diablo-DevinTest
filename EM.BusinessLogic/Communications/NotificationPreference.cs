@@ -47,6 +47,7 @@ namespace EM.BusinessLogic.Communications
         public Preference SendNotificationWhenHrpcFilesImportSuccessfullyWithNoErrors { get; set; }
         public Preference SendNotificationWhenHrpcFilesProcessSuccessfullyWithErrors { get; set; }
         public Preference SendNotificationWhenHrpcFilesAreReceivedAndProcessingFails { get; set; }
+        public Preference SendNotificationWhenNewParticipantIsCreated { get; set; }
 
         /// <summary>
         /// Save notification

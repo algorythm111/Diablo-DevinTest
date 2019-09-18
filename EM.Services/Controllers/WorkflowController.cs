@@ -4,6 +4,7 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Workflow;
 using EM.DTO;
 using EM.DTO.Workflow;
 using EM.Entities.Results;
@@ -59,10 +60,16 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<ImportDataDTO>))]
         public HttpResponseMessage GetImportLogData(int id)
         {
-            var data = _workflowRepository.GetUploadLogData(SessionVars.CompanyID, id);
-            var dto = Mapper.Map<ImportDataDTO>(data);
+            ImportData data = _workflowRepository.GetUploadLogData(SessionVars.CompanyID, id);
+            ImportDataDTO dto = Mapper.Map<ImportDataDTO>(data);
+            int totalRecords = data.DataRows?.Count ?? 0;
 
-            var response = Request.CreateResponseMessage(dto);
+            HttpResponseMessage response = Request.CreateResponseMessage(
+                data: dto,
+                totalRecords: totalRecords,
+                page: 1,
+                pageSize: totalRecords);
+
             return response;
         }
 
@@ -77,10 +84,10 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<ImportErrorDTO>>))]
         public HttpResponseMessage GetImportLogErrors(int id)
         {
-            var errs = _workflowRepository.GetUploadErrorLogs(SessionVars.CompanyID, id);
-            var dtos = Mapper.Map<List<ImportErrorDTO>>(errs);
+            List<ImportError> errs = _workflowRepository.GetUploadErrorLogs(SessionVars.CompanyID, id);
+            List<ImportErrorDTO> dtos = Mapper.Map<List<ImportErrorDTO>>(errs);
 
-            var response = Request.CreateResponseMessage(dtos);
+            HttpResponseMessage response = Request.CreateResponseMessage(dtos);
             return response;
         }
 

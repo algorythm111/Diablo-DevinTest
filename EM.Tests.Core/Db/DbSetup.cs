@@ -80,6 +80,10 @@ namespace EM.Tests.Core.Db
         public IESPPTransactionsMoneyAmountRepository EsppTransactionsMoneyAmountRepository =>
             _container.GetInstance<IESPPTransactionsMoneyAmountRepository>();
 
+        public ITokenStoreRepository TokenStoreRepository => _container.GetInstance<ITokenStoreRepository>();
+        public IPartnerIntegrationRepository PartnerIntegrationRepository => _container.GetInstance<IPartnerIntegrationRepository>();
+        public IFeatureRepository FeatureRepository => _container.GetInstance<IFeatureRepository>();
+        public ILongSharesRepository LongSharesRepository => _container.GetInstance<ILongSharesRepository>();
 
         public IUserManagementRepository UserManagementRepository => _container.GetInstance<UserManagementRepository>();
         public ICapControlsRepository CapControlsRepository => _container.GetInstance<CapControlsRepository>();
@@ -167,6 +171,7 @@ namespace EM.Tests.Core.Db
             container.Register<IUserManagementRepository, UserManagementRepository>(Lifestyle.Singleton);
             container.Register<ICapControlsRepository, CapControlsRepository>(Lifestyle.Singleton);
             container.Register<ISeedCapitalRepository, SeedCapitalRepository>(Lifestyle.Singleton);
+            container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Singleton);
 
             // non-db dependency injection
             //container.Register<IPathProvider>(() => new TestPathProvider(""));

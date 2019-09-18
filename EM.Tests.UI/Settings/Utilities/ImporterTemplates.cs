@@ -26,13 +26,13 @@ namespace EM.Tests.UI.Settings.Utilities
 
             ImporterTemplatesPage.Grid.FilterBy(Column.Abstract, "year");
             Assert.That(ImporterTemplatesPage.Grid.GetColumn(Column.Abstract), Has.All.Matches<string>(s => s.Contains("year")));
-            var ytdTotalCompRow = ImporterTemplatesPage.Grid.GetData().AsEnumerable().Single(r => r.StringField(Column.TemplateName) == ytdTotalComp);
+            var ytdTotalCompRow = ImporterTemplatesPage.Grid.GetData().FindRow(Column.TemplateName, ytdTotalComp);
             var ytdTotalCompAbstract = ytdTotalCompRow.StringField(Column.Abstract);
             Assert.That(ytdTotalCompAbstract, Does.StartWith(ytdTotalCompExpectedAbstract));
 
             ImporterTemplatesPage.Grid.FilterBy(Column.Abstract, "option");
             Assert.That(ImporterTemplatesPage.Grid.GetColumn(Column.Abstract), Has.All.Matches<string>(s => s.Contains("option")));
-            var awardOverridesRow = ImporterTemplatesPage.Grid.GetData().AsEnumerable().Single(r => r.StringField(Column.TemplateName) == awardOverrides);
+            var awardOverridesRow = ImporterTemplatesPage.Grid.GetData().FindRow(Column.TemplateName, awardOverrides);
             var awardOverridesAbstract = awardOverridesRow.StringField(Column.Abstract);
             Assert.That(awardOverridesAbstract, Does.StartWith(awardOverridesExpectedAbstract));
         }

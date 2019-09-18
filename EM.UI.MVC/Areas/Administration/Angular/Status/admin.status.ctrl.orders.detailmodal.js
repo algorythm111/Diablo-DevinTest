@@ -108,7 +108,7 @@
             };
             var protocol = $location.protocol();
             var host = $location.host();
-            var standardReportURL = protocol + "://" + host + "/em/Reports/Standard";
+            var standardReportURL = protocol + "://" + host + "/em/Reports/StandardV1";
             $http.post(standardReportURL, filters)
                     .success(function (data, textStatus, jqXhr) {
                         me.reportRunning = false;

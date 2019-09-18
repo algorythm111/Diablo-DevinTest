@@ -84,7 +84,7 @@ namespace EM.Entities.Repositories
         {
             // get the data about the role that should be passed back
             Role role = new Role(this);
-            var entity = context.BS__EMS_ROLES.FirstOrDefault(x => x.ROLEID == roleId);
+            var entity = context.BS__EMS_ROLES.FirstOrDefault(x => x.ROLEID == roleId && x.ACTIVE == "Y");
             if (entity != null)
             {
                 role.Id = entity.ROLEID.ToInt();
@@ -93,6 +93,7 @@ namespace EM.Entities.Repositories
                 role.ProxyEquityHolderRequired = entity.PROXYEQUITYHOLDERIDREQUIRED == "Y";
                 role.StandardRole = entity.STANDARDROLE == "Y";
                 role.Name = entity.ROLENAME;
+                role.Active = entity.ACTIVE == "Y";
             }
             return role;
         }
@@ -336,7 +337,7 @@ namespace EM.Entities.Repositories
 
             websiteSession.ROLEID = roleId;
 
-            var role = context.BS__EMS_ROLES.FirstOrDefault(x => x.ROLEID == roleId);
+            var role = context.BS__EMS_ROLES.FirstOrDefault(x => x.ROLEID == roleId && x.ACTIVE == "Y");
             if (role != null)
             {
                 websiteSession.PARENTROLEID = role.PARENTROLEID;
@@ -351,6 +352,10 @@ namespace EM.Entities.Repositories
                 else if (role.ROLENAME == "Partner API")
                 {
                     websiteSession.SECURITYLEVEL = 2;
+                }
+                else if (role.ROLENAME == "Dashboard Editor")
+                {
+                    websiteSession.SECURITYLEVEL = 10;
                 }
             }
 
@@ -1263,7 +1268,7 @@ namespace EM.Entities.Repositories
             {
                 var role = context.BS__EMS_ROLES.FirstOrDefault(a => a.ROLEID == websiteSession.RoleId);
 
-                if (role != null && new[] { "Developer Operations", "SA For User Management", "ESPP Integrator" }.Contains(role.ROLENAME))
+                if (role != null && new[] { "Developer Operations", "SA For User Management", "ESPP Integrator", "Dashboard Editor" }.Contains(role.ROLENAME))
                     return true;
             }
             if (websiteSession.RoleId != 0 && websiteSession.CompanyId != 0)
@@ -1285,7 +1290,7 @@ namespace EM.Entities.Repositories
             {
                 var role = context.BS__EMS_ROLES.FirstOrDefault(a => a.ROLEID == roleId);
 
-                if (role != null && new[] {"Developer Operations", "SA For User Management", "ESPP Integrator" }.Contains(role.ROLENAME))
+                if (role != null && new[] {"Developer Operations", "SA For User Management", "ESPP Integrator", "Dashboard Editor" }.Contains(role.ROLENAME))
                     return true;
             }
             if (roleId != 0 && CompanyId != 0)
@@ -1350,7 +1355,8 @@ namespace EM.Entities.Repositories
                     {
                         Id = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.COMPANYID,
                         Name = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.COMPANYNAME,
-                        ClientCompanyId = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.CLIENTCOMPANYID
+                        ClientCompanyId = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.CLIENTCOMPANYID,
+                        TickerSymbol = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.TICKERSYMBOL
                     })
                     .ToList();
             var trackedIds = new List<decimal>();
@@ -1359,7 +1365,13 @@ namespace EM.Entities.Repositories
                 //TODO - use automapper
                 if (!trackedIds.Contains(kvp.Id) && !string.IsNullOrWhiteSpace(kvp.Name))
                 {
-                    companies.Add(new Company() { Id = kvp.Id.ToInt(), CompanyName = kvp.Name, ClientCompanyId = kvp.ClientCompanyId });
+                    companies.Add(new Company()
+                    {
+                        Id = kvp.Id.ToInt(),
+                        CompanyName = kvp.Name,
+                        ClientCompanyId = kvp.ClientCompanyId,
+                        FixSettings = new FixSettings() { FixTickerSymbol = kvp.TickerSymbol }
+                    });
                 }
                 trackedIds.Add(kvp.Id);
             }
@@ -2407,7 +2419,7 @@ namespace EM.Entities.Repositories
         private List<Role> GetRolesByIds(List<decimal> ids)
         {
             var roles = new List<Role>();
-            var entities = context.BS__EMS_ROLES.Where(x => ids.Contains(x.ROLEID)).ToList();
+            var entities = context.BS__EMS_ROLES.Where(x => ids.Contains(x.ROLEID) && x.ACTIVE == "Y").ToList();
             foreach (var entity in entities)
             {
                 var role = new Role(this);
@@ -2417,6 +2429,7 @@ namespace EM.Entities.Repositories
                 role.ProxyEquityHolderRequired = entity.PROXYEQUITYHOLDERIDREQUIRED == "Y";
                 role.StandardRole = entity.STANDARDROLE == "Y";
                 role.Name = entity.ROLENAME;
+                role.Active = entity.ACTIVE == "Y";
                 roles.Add(role);
             }
             return roles;

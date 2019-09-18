@@ -67,7 +67,7 @@ namespace EM.Tests.UI.Espp
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
 
             payrollData = EsppFactory.CreateESPPEquityholderPayrollData(equityHolder);
-            payrollData.Id = EsppFixtureTemporaryEntities.CreateEspPayrollData(payrollData);
+            payrollData.Id = EsppFixtureTemporaryEntities.CreateEsppPayrollData(payrollData);
 
             enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, equityHolder);
             enrollment.PayrollElections.ForEach(x => x.ElectionDate = offeringPeriod.BeginDate.Value);
@@ -96,7 +96,7 @@ namespace EM.Tests.UI.Espp
             Assert.That(launcher.CompanyName, Is.EqualTo(CompanyName));
             Assert.That(launcher.NoElementsDisplayed, Is.False);
             Assert.That(launcher.Contains("This report has no data."), Is.False);
-            Assert.That(launcher.Data.AsEnumerable().Count(x => x.StringField("ID") == equityHolder.EquityHolderCode), Is.AtLeast(1));
+            Assert.That(launcher.Data.FindRows("ID", equityHolder.EquityHolderCode), Is.Not.Empty);
         }
 
         [Priority(2)]
@@ -132,7 +132,7 @@ namespace EM.Tests.UI.Espp
             Assert.That(launcher.ReportCode, Is.EqualTo(reportsEnum.Code()));
             Assert.That(launcher.CompanyName, Is.EqualTo(CompanyName));
             Assert.That(launcher.TitleParametersAsString, Does.Contain($"EsppPlan={plan.PlanName}"));
-            Assert.That(launcher.Data.AsEnumerable().Count(x => x.StringField("Employee ID") == equityHolder.EquityHolderCode), Is.AtLeast(1));
+            Assert.That(launcher.Data.FindRows("Employee ID", equityHolder.EquityHolderCode), Is.Not.Empty);
         }
 
         [TestCase(37117, ReportsEnum.EquityHolderContributions)]
@@ -154,7 +154,7 @@ namespace EM.Tests.UI.Espp
 
             var report = ReportsManager.RunStandard(reportsEnum);
 
-            var rows = report.Data.AsEnumerable().Where(r => r.StringField("Employee ID") == equityHolder.EquityHolderCode).ToList();
+            var rows = report.Data.FindRows("Employee ID", equityHolder.EquityHolderCode).ToList();
             Assume.That(rows, Has.Exactly(contributions.Count).Items, "Bug 36185: IS4979 Equity Holder Contributions report is not displaying duplicate contribution records");
             Assert.That(rows.Select(x => x.StringField("Plan")), Is.All.EqualTo(plan.PlanName));
             Assert.That(rows.Select(x => x.DecimalField("Contribution Amount")), Is.All.EqualTo(contributionAmount));
@@ -172,7 +172,7 @@ namespace EM.Tests.UI.Espp
             string district = GetNextName();
 
             // If the lookup value fo Alabama doesn't exist, create it
-            ApiClient.CreateOrGetStateLookup(countryCode,stateCode,state);
+            ApiClient.CreateOrGetStateLookup(countryCode, stateCode, state);
 
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.WithAddress(BusinessLogic.Enums.AddressType.Residential, country, state, district);
@@ -182,7 +182,7 @@ namespace EM.Tests.UI.Espp
             enrollment.Id = EsppTestTemporaryEntities.CreateEnrollment(offeringPeriod.Id, enrollment);
 
             var report = ReportsManager.RunDsv(reportsEnum, ReportResponseFormat.Csv);
-            var record = report.DataTable.AsEnumerable().Single(x => x.StringField("EQUITYHOLDERCODE") == equityHolder.EquityHolderCode);
+            var record = report.DataTable.FindRow("EQUITYHOLDERCODE", equityHolder.EquityHolderCode);
             Assert.That(record.StringField("COUNTRYCODE"), Is.EqualTo(countryCode));
             Assert.That(record.StringField("STATEORPROVINCECODE"), Is.EqualTo(stateCode));
             Assert.That(record.StringField("DISTRICTORREGION"), Is.EqualTo(district));

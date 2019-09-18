@@ -19,15 +19,14 @@
             { action: activateSelectedPending, disabled: true, displayName: "Activate Selected Pending", safeForReadOnly: false },
             { action: convertToStock, disabled: false, displayName: "Convert to Stock", safeForReadOnly: false },
             { action: reverseConversions, disabled: true, displayName: "Reverse Conversion", safeForReadOnly: false },
-            { action: issuancePayments, disabled: true, displayName: "Payments", safeForReadOnly: false },
+            { action: issuancePayments, disabled: false, displayName: "Payments", safeForReadOnly: false },
             { action: deleteSelected, disabled: false, displayName: "Delete Selected", safeForReadOnly: false }
         ];
         vm.columnDefinitions = createColumnDefinitions(uiGridConstants);
         vm.selectedIssuances = [];
 
         vm.onSeedCapitalTransactionClick = function(rowEntity) {
-            $state.go("Transactions.SeedCapital.Details",
-                { id: rowEntity.id, seedCapitalSecurityTransaction: rowEntity });
+            $window.location.href = "/EM/Administration/Transactions/SeedCapital#/Details/" + rowEntity.id + "/Profile";
         };
 
         vm.setCallingDataPagerFn = function(directiveFn) {
@@ -122,7 +121,7 @@
         }
 
         function issuancePayments() {
-            // TODO
+            $window.location.href = "/EM/Administration/Transactions/SeedCapital#/Payments";
         }
 
         function deleteSelected() {

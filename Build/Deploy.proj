@@ -23,31 +23,29 @@
   </PropertyGroup>  
   
   <Target Name="PrepGlobalConfigs">    
-    <Message Text="%0a[EM.Deploy] Updating CustomErrorsOn attribute to $(CustomErrors) in the global transform config%0a" />
+    <Message Text="%0a[EM.Deploy] Updating CustomErrorsOn attribute to $(CustomErrors) in the transform config%0a" />
     <Attrib Files="$(TransformsDir)\Global\web.config" Normal="true" />
     <FileUpdate Files="$(TransformsDir)\Global\web.config"
                 Regex="{CustomErrorsOn}"
                 ReplacementText="$(CustomErrors)" />
+
+    <Message Text="%0a[EM.Deploy] Updating requireSSL attribute to true in the transform config%0a" />
+    <Attrib Files="$(TransformsDir)\Global\web.config" Normal="true" />
+    <FileUpdate Files="$(TransformsDir)\Global\web.config"
+                Regex="{requireSSL}"
+                ReplacementText="true" />
     
-    <Message Text="%0a[EM.Deploy] Updating AssemblyVersion attribute to $(BuildVersion) in the global transform config%0a" />
+    <Message Text="%0a[EM.Deploy] Updating AssemblyVersion attribute to $(BuildVersion) in the transform config%0a" />
     <Attrib Files="$(TransformsDir)\Global\web.config" Normal="true" />
     <FileUpdate Files="$(TransformsDir)\Global\web.config"
                 Regex="{AssemblyVersion}"
                 ReplacementText="$(BuildVersion)" />
 
-    <Message Text="%0a[EM.Deploy] Updating DeploymentContext attribute to $(DeploymentContext) in the global transform config%0a" />
+    <Message Text="%0a[EM.Deploy] Updating DeploymentContext attribute to $(DeploymentContext) in the transform config%0a" />
     <Attrib Files="$(TransformsDir)\Global\web.config" Normal="true" />
     <FileUpdate Files="$(TransformsDir)\Global\web.config"
                 Regex="{DeploymentContext}"
-                ReplacementText="$(DeploymentContext)" />
-
-    <!--
-    <Message Text="%0a[EM.Deploy] Updating __ENV__ token to $(MyEnvironment) in the global transform config%0a" />
-    <Attrib Files="$(TransformsDir)\Global\web.config" Normal="true" />
-    <FileUpdate Files="$(TransformsDir)\Global\web.config"
-                Regex="__ENV__"
-                ReplacementText="$(MyEnvironment)" />
-    -->
+                ReplacementText="$(DeploymentContext)" />    
   </Target>  
 
   <Target Name="PrepEMConfigs" />  

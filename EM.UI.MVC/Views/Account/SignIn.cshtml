@@ -1,5 +1,6 @@
 ﻿@using System.Configuration
 @using System.Web.Optimization
+@using EM.UI.MVC.Helpers
 @model EM.UI.MVC.Models.Login.LoginUserViewModel
 
 @{
@@ -9,6 +10,7 @@
     var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
         "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
     var isBamlEnv = companyName.ToLower() == "baml";
+    var isTdaEnv = BrandingHelper.IsTdaBrand(companyName.ToLower());
     var versionInfo = "";
     if (Model != null)
     {
@@ -26,14 +28,23 @@
         <meta http-equiv="X-UA-Compatible" content="IE=9; IE=10; IE=11; IE=edge">
     }
     <title>Login</title>
-    <link rel="icon" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
-    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+
+    @if (isTdaEnv)
+    {
+        <link rel="stylesheet" type="text/css" href="https://media.tdameritrade.com/media/css/tdasans_remote.css">
+    }
+    else
+    {
+        <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+    }
+
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
     @Html.Partial("_AntiClickjacking")
     @Styles.Render("~/Content/primaryCss")
     @Scripts.Render("~/bundles/angular")
     <link rel="stylesheet" href="@Url.Content("~/content/styles/areas/login/login.min.css")" />
 </head>
-<body class="@(companyName.ToLower())">
+<body class="@(BrandingHelper.GetBrandClass(companyName.ToLower()))">
     <div class="login-page">
         <div class="login-page-wrapper">
             <div class="container">
@@ -41,7 +52,16 @@
                     <div class="row">
                         <div class="col-md-4"></div>
                         <div class="col-md-4 text-center login-center">
-                            <img class="login-form-logo" src="@Url.Content("~/content/assets/" + companyName.ToLower() + "/trans-background.png")">
+
+                            @if (isTdaEnv)
+                            {
+                                <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/logo-black.svg")">
+                            }
+                            else
+                            {
+                                <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/trans-background.png")">
+                            }
+
                             @*<p class="login-content-text">Welcome to the new Equity Management login page.</p>*@
                             <form action="" method="POST">
                                 @Html.AntiForgeryToken()
@@ -49,7 +69,7 @@
                                     @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", @placeholder = "user name", @id = "loginUserName" })
                                 </div>
                                 <div class="form-group">
-                                    @Html.PasswordFor(m => m.Password, new { @class = "form-control", @placeholder = "password", @id = "loginPassword" })
+                                    @Html.PasswordFor(m => m.Password, new { @class = "form-control", @placeholder = "password", @id = "loginPassword", @autocomplete = "off" })
                                 </div>
                                 @Html.HiddenFor(x => x.CommunityReturnURL)
                                 @Html.HiddenFor(x => x.VersionInfo)
@@ -71,7 +91,7 @@
                     </div>
 
                 </div>
-            
+
                 <div class="row-spacer"></div>
 
             </div><!-- container -->

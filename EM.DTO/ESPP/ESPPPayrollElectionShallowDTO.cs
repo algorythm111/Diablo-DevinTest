@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 
 namespace EM.DTO.ESPP
 {
@@ -14,6 +15,8 @@ namespace EM.DTO.ESPP
         public int EquityHolderId { get; set; }
         public int EsppPlanId { get; set; }
         public bool IsDeleted { get; set; }
+
+        [JsonConverter(typeof(CustomDateTimeConverterIncludeFractionOfSecond))]
         public DateTime LastModDateTime { get; set; }
         public bool Modification { get; set; }
         public string PercentOrDollar { get; set; }//enum

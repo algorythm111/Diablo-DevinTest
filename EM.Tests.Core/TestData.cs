@@ -61,6 +61,9 @@ namespace EM.Tests.Core
             public const int Lcalresien = 3737035;
             public const int Lskywalker = 3737029;
             public const int Imashithead = 3737271;
+            public const int Solo = 3737025;
+            public const int Mann = 3737027;
+            public const int Mclego = 3737028;
         }
 
         public static class SecurityName
@@ -328,6 +331,12 @@ namespace EM.Tests.Core
         public static class CorporateTaxEntity
         {
             public const string NorthEast = "NorthEast";
+        }
+
+        public static class Feature
+        {
+            public const string OnBoarding = "OnBoarding";
+            public const string LongShares = "LongShares";
         }
 
         // ==============================================================================================================================

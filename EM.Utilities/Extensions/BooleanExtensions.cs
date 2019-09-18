@@ -1,0 +1,18 @@
+﻿namespace EM.Utilities.Extensions
+{
+    /// <summary>
+    /// Extension methods on the <see cref="bool"/> native type.
+    /// </summary>
+    public static class BooleanExtensions
+    {
+        /// <summary>
+        /// Converts the specified boolean value to an Oracle-compatible flag character representation.
+        /// </summary>
+        /// <param name="value">A <see cref="bool"/> value to convert.</param>
+        /// <returns><c>y</c> if <c>true</c>; otherwise <c>n</c>.</returns>
+        public static string ToDbString(this bool value)
+        {
+            return value ? "y" : "n";
+        }
+    }
+}

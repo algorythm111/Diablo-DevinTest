@@ -376,7 +376,7 @@
             }
         ];
         //vm.gridOptions.data = vm.data;
-        if (userProfile.roleId === 23 || userProfile.roleId === 30741) {
+        if (userProfile.roleId === 23) {
 
             vm.esppdata = _.filter(vm.data,
                            function (item) {

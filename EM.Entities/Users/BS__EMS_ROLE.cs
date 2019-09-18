@@ -58,6 +58,10 @@ namespace EM.Entities.Users
         [StringLength(1)]
         public string UDBIDATAENABLED { get; set; }
 
+        [Required]
+        [StringLength(1)]
+        public string ACTIVE { get; set; }
+
         public virtual ICollection<BS__EMS_COMPANY_ROLE> BS__EMS_COMPANY_ROLE { get; set; }
 
         //public virtual ICollection<EMS_REPORT_ROLE> EMS_REPORT_ROLE { get; set; }

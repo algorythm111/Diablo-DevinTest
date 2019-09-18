@@ -13,6 +13,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Securities.Enums.Extensions;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.Enums;
@@ -36,6 +37,7 @@ namespace EM.Entities.Repositories
     public sealed class SeedCapitalRepository : BaseRepository, ISeedCapitalRepository
     {
         private static readonly ILog _log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly SecurityEnumTranslator _securityEnumTranslator = new SecurityEnumTranslator();
 
         public SeedCapitalRepository(IOracleContext databaseContext) : base(databaseContext) {}
 
@@ -355,10 +357,9 @@ namespace EM.Entities.Repositories
                 entity.PostMoneyValuation = seedCapital.PostMoneyValuation;
                 entity.PreMoneyValuation = seedCapital.PreMoneyValuation;
                 entity.SecurityName = seedCapital.SecurityName;
-                entity.SecurityTypeId = seedCapital.SecurityType.ToSecurityTypeId();
+                entity.SecurityTypeId = _securityEnumTranslator.TranslateSecurityType(seedCapital.SecurityType);
                 entity.SeedCapitalStartingNumber = seedCapital.SeedCapitalStartingNumber;
                 entity.ValuationCap = seedCapital.ValuationCap;
-                entity.SecurityTypeId = seedCapital.SecurityType.ToSecurityTypeId();
 
                 await DeleteVariableInterestRatesAsync(entity, token);
                 await CreateVariableInterestRatesAsync(entity, seedCapital, token);
@@ -617,7 +618,7 @@ namespace EM.Entities.Repositories
                                   PostMoneyValuation = entity.PostMoneyValuation,
                                   PreMoneyValuation = entity.PreMoneyValuation,
                                   SecurityName = entity.SecurityName,
-                                  SecurityType = entity.SecurityType.VALUE.ToSecurityType(),
+                                  SecurityType = _securityEnumTranslator.TranslateSecurityType(entity.SecurityType.VALUE),
                                   SecurityTypeId = entity.SecurityTypeId.ToInt(),
                                   SeedCapitalStartingNumber = entity.SeedCapitalStartingNumber,
                                   SequenceNumber = entity.SequenceNumber.ToInt(),

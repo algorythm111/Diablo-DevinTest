@@ -23,32 +23,14 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.UI.MVC", "EM.UI.MVC\EM.U
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.DTO", "EM.DTO\EM.DTO.csproj", "{13C6AE75-6FD7-4A47-9F67-C75443F4F1E5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Tests.UI", "EM.Tests.UI\EM.Tests.UI.csproj", "{A1C9B0ED-F568-42A9-96C1-F983271D67FD}"
-	ProjectSection(ProjectDependencies) = postProject
-		{5F014003-50D8-49E0-8AFE-91D38DCCC97C} = {5F014003-50D8-49E0-8AFE-91D38DCCC97C}
-		{4B22DED7-8E67-4833-994D-049124A7BEDB} = {4B22DED7-8E67-4833-994D-049124A7BEDB}
-	EndProjectSection
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{57A4E4A0-F97C-499A-8868-84C0868A9499}"
 	ProjectSection(SolutionItems) = preProject
 		WebEssentials2015-Settings.json = WebEssentials2015-Settings.json
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Tests.UI.Model", "EM.Tests.Ui.Model\EM.Tests.UI.Model.csproj", "{4B22DED7-8E67-4833-994D-049124A7BEDB}"
-	ProjectSection(ProjectDependencies) = postProject
-		{EDCDF6A3-552E-4E42-9392-D9DD082FE6E6} = {EDCDF6A3-552E-4E42-9392-D9DD082FE6E6}
-	EndProjectSection
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.NCalc", "EM.NCalc\EM.NCalc.csproj", "{5F014003-50D8-49E0-8AFE-91D38DCCC97C}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "dlls", "dlls", "{1F57FB33-FE54-4542-83CD-27F4D2D47BAE}"
-	ProjectSection(SolutionItems) = preProject
-		dlls\Antlr3.Runtime.dll = dlls\Antlr3.Runtime.dll
-	EndProjectSection
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Services.Mappings", "EM.Services.Mappings\EM.Services.Mappings.csproj", "{E62A90D9-5636-4475-AA05-C61FCB2F0E1D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Tests.Core", "EM.Tests.Core\EM.Tests.Core.csproj", "{B16364D0-3BCB-448E-8C72-D76A6882A784}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.NCalc", "EM.NCalc\EM.NCalc.csproj", "{5F014003-50D8-49E0-8AFE-91D38DCCC97C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -110,85 +92,23 @@ Global
 		{13C6AE75-6FD7-4A47-9F67-C75443F4F1E5}.Deploy|Any CPU.Build.0 = Debug|Any CPU
 		{13C6AE75-6FD7-4A47-9F67-C75443F4F1E5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{13C6AE75-6FD7-4A47-9F67-C75443F4F1E5}.Release|Any CPU.Build.0 = Release|Any CPU
-		{A1C9B0ED-F568-42A9-96C1-F983271D67FD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{A1C9B0ED-F568-42A9-96C1-F983271D67FD}.Deploy|Any CPU.ActiveCfg = Debug|Any CPU
-		{A1C9B0ED-F568-42A9-96C1-F983271D67FD}.Deploy|Any CPU.Build.0 = Debug|Any CPU
-		{A1C9B0ED-F568-42A9-96C1-F983271D67FD}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{A1C9B0ED-F568-42A9-96C1-F983271D67FD}.Release|Any CPU.Build.0 = Release|Any CPU
-		{4B22DED7-8E67-4833-994D-049124A7BEDB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4B22DED7-8E67-4833-994D-049124A7BEDB}.Deploy|Any CPU.ActiveCfg = Debug|Any CPU
-		{4B22DED7-8E67-4833-994D-049124A7BEDB}.Deploy|Any CPU.Build.0 = Debug|Any CPU
-		{4B22DED7-8E67-4833-994D-049124A7BEDB}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4B22DED7-8E67-4833-994D-049124A7BEDB}.Release|Any CPU.Build.0 = Release|Any CPU
-		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Deploy|Any CPU.ActiveCfg = Debug|Any CPU
-		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Deploy|Any CPU.Build.0 = Debug|Any CPU
-		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Release|Any CPU.Build.0 = Release|Any CPU
 		{E62A90D9-5636-4475-AA05-C61FCB2F0E1D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{E62A90D9-5636-4475-AA05-C61FCB2F0E1D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E62A90D9-5636-4475-AA05-C61FCB2F0E1D}.Deploy|Any CPU.ActiveCfg = Debug|Any CPU
 		{E62A90D9-5636-4475-AA05-C61FCB2F0E1D}.Deploy|Any CPU.Build.0 = Debug|Any CPU
 		{E62A90D9-5636-4475-AA05-C61FCB2F0E1D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E62A90D9-5636-4475-AA05-C61FCB2F0E1D}.Release|Any CPU.Build.0 = Release|Any CPU
-		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Deploy|Any CPU.ActiveCfg = Debug|Any CPU
-		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{B16364D0-3BCB-448E-8C72-D76A6882A784}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Deploy|Any CPU.ActiveCfg = Debug|Any CPU
+		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Deploy|Any CPU.Build.0 = Debug|Any CPU
+		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5F014003-50D8-49E0-8AFE-91D38DCCC97C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {09786675-BFE4-4EDF-9F65-3FEB5E8919AB}
-	EndGlobalSection
-	GlobalSection(TeamFoundationVersionControl) = preSolution
-		SccNumberOfProjects = 15
-		SccEnterpriseProvider = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
-		SccTeamFoundationServer = https://tfs.certent.com/em
-		SccLocalPath0 = .
-		SccProjectUniqueName1 = EM.BusinessLogic\\EM.BusinessLogic.csproj
-		SccProjectName1 = EM.BusinessLogic
-		SccLocalPath1 = EM.BusinessLogic
-		SccProjectUniqueName2 = EM.Entities\\EM.Entities.csproj
-		SccProjectName2 = EM.Entities
-		SccLocalPath2 = EM.Entities
-		SccProjectUniqueName3 = EM.Services\\EM.Services.csproj
-		SccProjectName3 = EM.Services
-		SccLocalPath3 = EM.Services
-		SccProjectUniqueName4 = EM.Tests\\EM.Tests.csproj
-		SccProjectName4 = EM.Tests
-		SccLocalPath4 = EM.Tests
-		SccProjectUniqueName5 = EM.Utilities\\EM.Utilities.csproj
-		SccProjectName5 = EM.Utilities
-		SccLocalPath5 = EM.Utilities
-		SccProjectUniqueName6 = EM.LegacyBridge\\EM.LegacyBridge.csproj
-		SccProjectName6 = EM.LegacyBridge
-		SccLocalPath6 = EM.LegacyBridge
-		SccProjectUniqueName7 = EM.Identity\\EM.Identity.csproj
-		SccProjectName7 = EM.Identity
-		SccLocalPath7 = EM.Identity
-		SccProjectUniqueName8 = EM.UI.MVC\\EM.UI.MVC.csproj
-		SccProjectName8 = EM.UI.MVC
-		SccLocalPath8 = EM.UI.MVC
-		SccProjectUniqueName9 = EM.DTO\\EM.DTO.csproj
-		SccProjectName9 = EM.DTO
-		SccLocalPath9 = EM.DTO
-		SccProjectUniqueName10 = EM.Tests.Ui.Model\\EM.Tests.UI.Model.csproj
-		SccProjectName10 = EM.Tests.UI.Model
-		SccLocalPath10 = EM.Tests.UI.Model
-		SccProjectUniqueName11 = EM.Tests.UI\\EM.Tests.UI.csproj
-		SccProjectName11 = EM.Tests.UI
-		SccLocalPath11 = EM.Tests.UI
-		SccProjectUniqueName12 = EM.Services.Mappings\\EM.Services.Mappings.csproj
-		SccProjectName12 = EM.Services.Mappings
-		SccLocalPath12 = EM.Services.Mappings
-		SccProjectUniqueName13 = EM.Tests.Core\\EM.Tests.Core.csproj
-		SccProjectName13 = EM.Tests.Core
-		SccLocalPath13 = EM.Tests.Core
-		SccProjectUniqueName14 = EM.NCalc\\EM.NCalc.csproj
-		SccProjectName14 = EM.NCalc
-		SccLocalPath14 = EM.NCalc
 	EndGlobalSection
 EndGlobal

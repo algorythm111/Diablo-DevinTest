@@ -3,6 +3,7 @@ using EM.Tests.UI.Model.Diablo.SharedPages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
 using System;
+using OpenQA.Selenium.Support.UI;
 
 namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
 {
@@ -66,6 +67,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         public EnrollmentPeriodModal SelectAppliesTo(string value)
         {
             appliesToPurchasePeriod.Set(value);
+            return this;
+        }
+
+        public EnrollmentPeriodModal SelectAppliesTo(int purchasePeriodId)
+        {
+            new SelectElement(appliesToPurchasePeriod).SelectByValue($"number:{purchasePeriodId}");
             return this;
         }
 

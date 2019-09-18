@@ -33,7 +33,7 @@ namespace EM.Tests.UI.Admin.Transactions
     {
         private StockIncentivePlan plan;
         private EquityHolder equityHolder;
-        private DividendEquivalents dividendEquivalents;
+        private PlanDetailsDividendEquivalents dividendEquivalents;
 
         [OneTimeSetUp]
         public void OneTimeSetUp()
@@ -51,7 +51,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             plan.ReserveShares = new List<ReserveShares> { new ReserveShares { Shares = 1000000, AsOfDate = new DateTime(2001, 1, 1), Comment = nameof(DividendEquivalentUnits) } };
             plan.Id = FixtureTemporaryEntities.CreatePlan(plan);
-            dividendEquivalents = new DividendEquivalents(Driver, plan.Id.ToString(), SecuredPage);
+            dividendEquivalents = new PlanDetailsDividendEquivalents(Driver, plan.Id, SecuredPage);
 
             equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
             equityHolder.Id = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
@@ -343,7 +343,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the DEU on the event transactions page and make sure its vesting has been accelerated
             var awardTransactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
-            var unvestedShares = awardTransactionsPage.DividendEquivalentsGrid.GetData().Rows[0].DecimalField("Unvested Award Shares on Record Date");
+            var unvestedShares = awardTransactionsPage.DividendEquivalentsGridRows.Single().UnvestedAwardSharesOnRecordDate;
             Assert.That(unvestedShares, Is.EqualTo(expectedUnvestedShares));
             var vestingScheduleModal = awardTransactionsPage.OpenDividendEquivalentVestingSchedule(0);
             Assert.That(vestingScheduleModal.Segments.Select(s => s.SharesReadOnly), Is.EqualTo(new[] { true, false }));
@@ -364,8 +364,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var expectedTotalDeus = sharesGranted * deuAmount / deuFmv;
 
             // Create a plan with "Remaining Schedule" as the DEU vesting method
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetDividendEquivalentConfiguration(AwardType.RSU, DividendEquivalentType.EitherCashOrStock, DividendEquivalentVestingMethod.EntireSchedule);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -446,8 +445,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var deuName = GetNextName();
 
             // Create a plan with "Remaining Schedule" as the DEU vesting method
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetDividendEquivalentConfiguration(AwardType.RSU, DividendEquivalentType.EitherCashOrStock, DividendEquivalentVestingMethod.EntireSchedule);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -520,8 +518,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var newVestingScheduleDate = new DateTime(2017, 7, 31);
 
             // Create a plan with "Remaining Schedule" as the DEU vesting method
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetDividendEquivalentConfiguration(AwardType.RSU, DividendEquivalentType.EitherCashOrStock, DividendEquivalentVestingMethod.RemainingSchedule);
             var deRoundingRule = plan.RoundingRuleDefinitions.Single(d =>
                 d.RoundingCategory == RoundingCategory.ShareCalculation &&
@@ -603,7 +600,7 @@ namespace EM.Tests.UI.Admin.Transactions
             {
                 modifyVestingScheduleModal.Save();
             }
-            catch(LoadableComponentException)
+            catch (LoadableComponentException)
             {
                 Assert.Inconclusive("Bug 38535: UX - DEU Tranche shares and Error While Saving");
             }

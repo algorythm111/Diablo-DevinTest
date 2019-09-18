@@ -35,7 +35,7 @@
             },
             showQuickLook: function (item) {
                 var cshid = me.reportService.getCSHID(item.reportCode);
-                if (me.roleId !== 23 && me.roleId !== 30741) {
+                if (me.roleId !== 23) {
                     MadCap.OpenHelp(cshid, null, null, null, "../help");
                 } else {
                     MadCap.OpenHelp(cshid, null, null, null, "../help_espp");

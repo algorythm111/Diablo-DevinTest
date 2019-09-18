@@ -89,6 +89,15 @@
                 currentContext.set('SETTINGS.ACCOUNTING.RECHARGEDETAILS');
             }
         });
+        $stateProvider.state('EsppForfeiturePercentage', {
+            url: '/EsppForfeiturePercentage',
+            templateUrl: '/EM/Areas/Settings/Angular/Accounting/ESPPForfeiturePercentage/settings.accounting.tmpl.esppforfeitPercentage.html',
+            controller: 'settingsEsppForfeiturePercentageController as ctrl',
+            onEnter: function () {
+                currentContext.set('SETTINGS.ACCOUNTING.ESPPFORFEITUREPERCENTAGE');
+            }
+        });
+
 
         //$stateProvider.state('ExpectedLife', {
         //    url: '/ExpectedLife',

@@ -50,6 +50,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
             throw new NotImplementedException();
         }
 
+        public SeedCapitalTransactionsPayments Payments()
+        {
+            ClickOnAction(ActionOptions.Payments);
+            return new SeedCapitalTransactionsPayments(driver).Load();
+        }
+
         public ConfirmDialog DeleteSelected()
         {
             ClickOnAction(ActionOptions.DeleteSelected);

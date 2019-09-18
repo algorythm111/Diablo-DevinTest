@@ -229,7 +229,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open the award transaction page
             var awardTransactionsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
-            Assume.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
+            Assume.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>(GrantDetailsTransactions.TaxableEventsGridColumn.EventType), Is.EquivalentTo(new[]
             {
                 TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral,
                 TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease
@@ -242,7 +242,7 @@ namespace EM.Tests.UI.Admin.Transactions
             awardTransactionsPage.TaxableEventsGrid.SelectRow(awardTransactionsPage.TaxableEventsGrid.Count - 1);
             awardTransactionsPage.DeleteTaxableEventsAndConfirm();
 
-            Assume.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
+            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>(GrantDetailsTransactions.TaxableEventsGridColumn.EventType), Is.EquivalentTo(new[]
             {
                 TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral , TaxEventType.VestWithDeferral,
                 TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease
@@ -312,7 +312,7 @@ namespace EM.Tests.UI.Admin.Transactions
             }
 
             // Open cancellations page in the grant profile
-            new GrantDetailsProfile(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
             var cancellationItems = grantCancellationsPage.Items;
 
@@ -448,7 +448,7 @@ namespace EM.Tests.UI.Admin.Transactions
             }
 
             // Open cancellations page in the grant profile
-            new GrantDetailsProfile(Driver, award.AwardType.GetDescription(), award.Id.ToString(), SecuredPage).Load();
+            new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
             var grantCancellationsPage = GrantDetailsTabBar.OpenCancellations();
             var cancellationItems = grantCancellationsPage.Items;
 
@@ -588,7 +588,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the created DEU on the Summary page
             DividendsAndDeusSummary.Grid.FilterReset();
-            DividendsAndDeusSummary.Grid.FilterBy("DIV/DE IDENTIFIER", dividendName);
+            DividendsAndDeusSummary.Grid.FilterBy(DividendsAndDeusSummary.Column.DivDeIdentifier, dividendName);
             Assert.That(DividendsAndDeusSummary.Grid.Count, Is.EqualTo(1));
 
             // Open the DEU detail page and find the award in the list
@@ -655,7 +655,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open the transactions tab in the award profile and find the DEU
             var awardPage = new GrantDetailsTransactions(Driver, AwardType.PSUM, award.Id, SecuredPage).Load();
             Assert.That(awardPage.DividendEquivalentsGrid.Count, Is.EqualTo(1));
-            Assert.That(DiabloHelper.ParseDate(awardPage.DividendEquivalentsGrid.GetColumn("Payment Date").Single()), Is.EqualTo(deu.PaymentDate));
+            Assert.That(awardPage.DividendEquivalentsGridRows.Single().PaymentDate, Is.EqualTo(deu.PaymentDate));
         }
 
         [Test]

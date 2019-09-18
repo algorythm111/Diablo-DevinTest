@@ -1,10 +1,12 @@
 ﻿using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.Brokers;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using LinqKit;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -79,25 +81,127 @@ namespace EM.Entities.Repositories
             return QueryBrokers(brokerId).FirstOrDefault() ?? new Broker();
         }
 
-        public CompanyBrokerSettings GetDedicatedFixBroker()
+        public BrokerRelation GetBrokerRelation(int companyId) //Attempt to isolate a broker ID
         {
-            var entity = (from c in context.BS__EMS_COMPANIES
-                          join b in context.EMS_BROKERS on c.BROKERID equals b.BROKERID
-                          join bt in context.EMS_BROKER_ONLINE_TEXT on b.BROKERID equals bt.BROKERID
-                          where b.FIXPROTOCOL != null
-                          select new
-                          {
-                              CompanyName = c.COMPANYNAME,
-                              CompanyId = c.COMPANYID
-                          }).FirstOrDefault();
-
-            var broker = new CompanyBrokerSettings
+            var relation = new BrokerRelation();
+            if (companyId > 0)
             {
-                BrokerName = entity.CompanyName,
-                CompanyId = entity.CompanyId.ToInt()
-            };
-
-            return broker;
+                var brokerIds = context.EMS_COMPANY_BROKERS.Where(x => x.COMPANYID == companyId).Select(x => x.BROKERID).Distinct().ToList();
+                if (brokerIds.Count > 1)
+                {
+                    Log.WarnFormat("Company has multiple broker relationships in the ems_company_broker table (CompanyId: {0})", companyId);
+                }
+                relation.FixBrokerId = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.COMPANYDEDICATEDFIXBROKER?.ToInt();
+                var trans = new ConnectorEnumTranslator();
+                string connectorTypeCode = trans.TranslateConnectorType(ConnectorType.Broker);
+                var connectors = context.EMS_CONNECTOR_COMPANY.Where(x => (x.COMPANYID == companyId) && (x.EMS_CONNECTOR != null) && (x.EMS_CONNECTOR.CONNECTORID > 0)
+                    && (x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE != null) && (x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE != null)
+                    && x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE.Equals(connectorTypeCode)).Select(x => x.EMS_CONNECTOR).Distinct().ToList();
+                if (connectors.Count == 0)
+                {
+                    if (relation.FixBrokerId.HasValue)
+                    {
+                        if (brokerIds.Any(x => x == relation.FixBrokerId.Value))
+                        {
+                            //Fix broker is also in the list of brokers for ems_company_broker
+                            relation.DefaultBrokerId = brokerIds.Single(x => x == relation.FixBrokerId.Value).ToInt();
+                        }
+                        else
+                        {
+                            Log.WarnFormat("Company's dedicated fix broker is not associated to the company in the ems_company_broker table (CompanyId: {0}, CompanyDedicatedFixBroker: {1})",
+                                companyId, relation.FixBrokerId.Value);
+                        }
+                    }
+                    else if (brokerIds.Count == 1)
+                    {
+                        relation.DefaultBrokerId = brokerIds[0].ToInt();
+                    }
+                    else if (brokerIds.Count > 1)
+                    {
+                        throw new InvalidOperationException(
+                            $"Unable to determine broker relations. Company only has relations in the ems_company_broker table and multiple relations found (CompanyId: {companyId}).");
+                    }
+                }
+                else if (connectors.Count == 1)
+                {
+                    var connector = connectors[0];
+                    relation.ConnectorId = connector.CONNECTORID.ToInt();
+                    var connectorCompanyId = connector.COMPANYID.ToInt();
+                    if (brokerIds.Contains(connectorCompanyId))
+                    {
+                        if (relation.FixBrokerId.HasValue)
+                        {
+                            if (relation.FixBrokerId.Value == connectorCompanyId)
+                            {
+                                //Broker connector company ID matches the fix broker ID is in the list of brokers from ems_company_broker
+                                relation.DefaultBrokerId = connectorCompanyId;
+                            }
+                            else
+                            {
+                                Log.WarnFormat("Company's broker connector does not match the dedicated fix broker (CompanyId: {0}, ConnectorId: {1}, CompanyDedicatedFixBroker: {2})",
+                                    companyId, relation.ConnectorId.Value, relation.FixBrokerId.Value);
+                            }
+                        }
+                        else
+                        {
+                            //Broker connector company ID is in the list of brokers from ems_company_broker
+                            relation.DefaultBrokerId = connectorCompanyId;
+                        }
+                    }
+                    else
+                    {
+                        Log.WarnFormat("Company's broker connector is not associated to the company in the ems_company_broker table (CompanyId: {0}, ConnectorId: {1})",
+                            companyId, relation.ConnectorId.Value);
+                    }
+                }
+                else
+                {
+                    Log.WarnFormat("Company has multiple broker connectors (CompanyId: {0})", companyId);
+                    var intersection = brokerIds.Intersect(connectors.Select(x => x.COMPANYID)).ToList();
+                    if ((intersection.Count == 1))
+                    {
+                        var id = intersection[0].ToInt();
+                        //One record exists in common between the list of connectors and the list of brokers from ems_company_broker
+                        relation.ConnectorId = connectors.FirstOrDefault(x => x.COMPANYID == id)?.CONNECTORID.ToInt();
+                        if (relation.FixBrokerId.HasValue)
+                        {
+                            if (relation.FixBrokerId.Value == id)
+                            {
+                                //Broker connector company ID matches the fix broker ID is in the list of brokers from ems_company_broker
+                                relation.DefaultBrokerId = id;
+                            }
+                            else
+                            {
+                                Log.WarnFormat("Company's broker connector does not match the dedicated fix broker (CompanyId: {0}, ConnectorId: {1}, CompanyDedicatedFixBroker: {2})",
+                                    companyId, relation.ConnectorId.HasValue ? relation.ConnectorId.Value.ToString() : "null", relation.FixBrokerId.Value);
+                            }
+                        }
+                        else
+                        {
+                            //Broker connector company ID is in the list of brokers from ems_company_broker
+                            relation.DefaultBrokerId = id;
+                        }
+                    }
+                    else if (intersection.Count > 1)
+                    {
+                        if (relation.FixBrokerId.HasValue)
+                        {
+                            if (intersection.Contains(relation.FixBrokerId.Value))
+                            {
+                                //Fix broker ID is in the list of intersecting connectors and brokers from ems_company_broker
+                                relation.ConnectorId = connectors.FirstOrDefault(x => x.COMPANYID == relation.FixBrokerId.Value)?.CONNECTORID.ToInt();
+                                relation.DefaultBrokerId = relation.FixBrokerId.Value;
+                            }
+                            else
+                            {
+                                Log.WarnFormat("Company's dedicated fix broker does not match any of the multiple broker connectors found (CompanyId: {0}, CompanyDedicatedFixBroker: {1})",
+                                    companyId, relation.FixBrokerId.Value);
+                            }
+                        }
+                    }
+                }
+            }
+            return relation;
         }
 
         private List<Broker> QueryBrokers(int? brokerId = null)

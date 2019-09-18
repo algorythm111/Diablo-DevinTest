@@ -17,7 +17,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         //GetBatchReportJobByBatchId Method added by Shravan 29-Nov-18
         BatchReportJob GetBatchReportJobByBatchId(int companyId, int batchId);
 
-        //BatchReportJob GetBatchReportJobById(int batchReportJobId);
         ISaveResult SaveBatchReportJob(int companyId, BatchReportQueueEntry batchReportJob);
         ISaveResult DeleteBatchReportJob(int batchReportJobId, int userId);
 
@@ -37,7 +36,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         //Schedule && Submit
         SubmitBatchOptions GetOptions(int companyId, int reportBatchId);
         ScheduleBatchOptions GetScheduleOptions(int companyId, int reportBatchId);
-        ISaveResult SubmitBatch(SubmitBatch settings, int roleId, int userId, int companyId, int priority =1);
+        ISaveResult SubmitBatch(SubmitBatch settings, int roleId, int userId, int companyId, int priority = 1);
         BatchReportSchedule GetBatchReportSchedule(int companyId, int batchReportId);
         ISaveResult SaveBatchReportSchedule(int companyId, int userId, int roleId, int batchReportId, BatchReportSchedule batchReportSchedule);
         ISaveResult UpdateScheduleState(int batchReportId, int scheduleId, int state);

@@ -218,8 +218,7 @@ namespace EM.Tests.UI.Admin.Grants
         {
             var reservedShares = 100;
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.ReserveShares = new List<ReserveShares>() { new ReserveShares() { AsOfDate = plan.EffectiveDate, Shares = reservedShares } };
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -242,18 +241,7 @@ namespace EM.Tests.UI.Admin.Grants
             basic.SelectPlan(plan.PlanName);
             basic.EnterGrantDate(DateTime.Today);
             basic.SelectVestingTemplate(TestData.VestingTemplateName.OneMonth);
-            basic.EnterSharesGranted(reservedShares + 1);
-            if (awardType.IsOptionGrant())
-                basic.EnterGrantPrice(1);
-            if (awardType.IsPerformance())
-            {
-                basic.SelectPerformanceTreatmentType(PerformanceTreatmentType.Market);
-                if (awardType.IsBankingModel())
-                    basic.SelectPerformanceCycle(cycleName);
-                else
-                    basic.EnterMetricName("metric");
-                basic.EnterMarketPrice(10);
-            }
+            basic.FillGrantDetails(awardType, reservedShares + 1, 1, cycleName);
 
             var page = basic.Next();
 

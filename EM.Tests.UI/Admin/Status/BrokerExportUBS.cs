@@ -25,13 +25,14 @@ namespace EM.Tests.UI.Admin.Status
         private const string BrokerName = "UBS";
         private const string BrokerInterfaceCode = "BDBI";
 
+        [Category(TestCategory.NonTda)]
         //[TestCase(16247, ExportType.ToBroker)]
         [TestCase(16248, ExportType.ToIssuer)]
         //[TestCase(16249, ExportType.ToBrokerAndIssuer)]
         [Priority(2)]
         public void BrokerExportNow(int tc, ExportType exportType)
         {
-            var host = new Uri(EnvironmentManager.Instance.BaseUrl).Host;
+            var host = new Uri(EnvironmentManager.Instance.AppServerUrl).Host;
             var company = ApiClient.GetCompany(CompanyId);
             var exportFolder = $"//{host}/SecureFTP/{company.ClientCompanyId}";
             var exportPath = exportFolder + "/grant.txt";

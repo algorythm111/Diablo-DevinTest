@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface ILookupRepository
     {
-        IList<LookupCategoryDomain> GetLookups(int companyId, int userId);
+        IList<LookupCategoryDomain> GetLookups(int companyId, int userId, int roleId);
         IList<LookupCategoryDomain> GetEsppLookups(int companyId, int userId);
         LookupCategoryDomain GetEsppLookupCategoriesByLookupId(int lookupCategoryId, int companyId);
         LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId);

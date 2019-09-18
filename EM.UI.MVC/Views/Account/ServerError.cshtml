@@ -1,5 +1,6 @@
 ﻿@using System.Configuration
 @using System.Web.Optimization
+@using EM.UI.MVC.Helpers
 @model EM.UI.MVC.Models.Session.SessionTimeoutViewModel
 @{
     Layout = null;
@@ -8,6 +9,7 @@
     var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
         "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
     var isBamlEnv = companyName.ToLower() == "baml";
+    var isTdaEnv = BrandingHelper.IsTdaBrand(companyName.ToLower());
 }
 
 <!DOCTYPE html>
@@ -21,19 +23,33 @@
     }
     <meta charset="utf-8" />
     <title>Login</title>
-    <link rel="icon" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
+    @if (isTdaEnv)
+    {
+        <link rel="stylesheet" type="text/css" href="https://media.tdameritrade.com/media/css/tdasans_remote.css">
+    }
+    else
+    {
+        <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+    }
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
 
-    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
     @Html.Partial("_AntiClickjacking")
     @Styles.Render("~/Content/primaryCss")
 </head>
-<body class="@(companyName.ToLower())">
+<body class="@(BrandingHelper.GetBrandClass(companyName.ToLower()))">
     <nav class="navbar navbar-default @colorScheme">
         <div class="container-fluid">
             <div class="navbar-header">
                 <div class="float-left">
                     <a class="navbar-brand header-branding-logo" href="">
-                        <img src="~/Content/assets/@companyName.ToLower()/logo.png" />
+                        @if (isTdaEnv)
+                        {
+                            <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo-black.svg" />
+                        }
+                        else
+                        {
+                            <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" />
+                        }
                     </a>
                 </div>
                 @if (colorScheme.ToLower().Contains("non-prod"))
@@ -56,7 +72,7 @@
             <div class="row">
                 <div class="col-sm-12">
                     <div class="FormInstr">
-                        Server Error: If problem persists please contact support. 
+                        Server Error: If problem persists please contact support.
                     </div>
                 </div>
             </div>

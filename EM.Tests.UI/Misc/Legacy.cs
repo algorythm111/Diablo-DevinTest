@@ -42,7 +42,7 @@ namespace EM.Tests.UI.Misc
 
         [Test]
         [Priority(1)]
-        public void LegacyManuDoesNotContainCommunityItem_TC32101()
+        public void LegacyMenuDoesNotContainCommunityItem_TC32101()
         {
             DashboardPage.Load();
             var page = NavBar.ClassicExperience();
@@ -58,6 +58,15 @@ namespace EM.Tests.UI.Misc
             DashboardPage.Load();
             var repotBuilder = NavBar.ReportsBuilder();
             repotBuilder.CreateFromStandardReport();
+        }
+
+        [Test]
+        [Priority(2)]
+        public void LegacyMenuDoesNotContainHelp_TC44091()
+        {
+            DashboardPage.Load();
+            var page = NavBar.ClassicExperience();
+            Assert.That(page.NavBar.Items, Does.Not.Contain("System Help").IgnoreCase);
         }
     }
 }

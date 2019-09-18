@@ -69,7 +69,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Grants -> Step into grant 
             if (awardId != 0)
-                overridesPage = new GrantDetailsOverrides(Driver, type.GetDescription(), awardId.ToString(), SecuredPage).Load();
+                overridesPage = new GrantDetailsOverrides(Driver, type, awardId, SecuredPage).Load();
 
             // Add 3 records per Override type
             List<int> list = new List<int> { 1, 2, 3 };
@@ -181,7 +181,7 @@ namespace EM.Tests.UI.Admin.Grants
             var newVestedExpense = fieldToChange == ExpenseOverrideFieldToChange.VestedExpense ? 500 : oldVestedExpense;
 
             int awardId = CreateAward(awardType);
-            overridesPage = new GrantDetailsOverrides(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Load();
+            overridesPage = new GrantDetailsOverrides(Driver, awardType, awardId, SecuredPage).Load();
             overridesPage.AddExpense(today, oldCEExpenseToDate, oldExpenseToDate, oldVestedExpense);
             GrantDetailsActions.Save();
             overridesPage.Reload();
@@ -231,7 +231,7 @@ namespace EM.Tests.UI.Admin.Grants
             var newForfeitureRate = 15;
 
             int awardId = CreateAward(awardType);
-            overridesPage = new GrantDetailsOverrides(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Load();
+            overridesPage = new GrantDetailsOverrides(Driver, awardType, awardId, SecuredPage).Load();
             overridesPage.AddForfeitureRate(today, oldForfeitureRate);
             GrantDetailsActions.Save();
             overridesPage.Reload();
@@ -298,7 +298,7 @@ namespace EM.Tests.UI.Admin.Grants
             bool newRecognizeStraightline = fieldToChange == ServicePeriodOverrideFieldToChange.RecognizeStraightline;
 
             int awardId = CreateAward(awardType);
-            overridesPage = new GrantDetailsOverrides(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Load();
+            overridesPage = new GrantDetailsOverrides(Driver, awardType, awardId, SecuredPage).Load();
             overridesPage.AddServicePeriodOverride(today, oldBeginDate, oldEndDate, oldRecognizeStraightline);
             GrantDetailsActions.Save();
             overridesPage.Reload();
@@ -358,7 +358,7 @@ namespace EM.Tests.UI.Admin.Grants
             var newDividendRate = oldDividendRate + (fieldToChange == FairValueOverrideFieldToChange.Price ? 1 : 0);
 
             int awardId = CreateAward(awardType);
-            overridesPage = new GrantDetailsOverrides(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Load();
+            overridesPage = new GrantDetailsOverrides(Driver, awardType, awardId, SecuredPage).Load();
             overridesPage.AddOptionFairValue(today, trancheDate, oldDividendRate, oldFairValue, oldVolatilityRate, oldExpectedTerm, oldMarketPriceAtGrant, oldRiskFreeInterestRate);
             GrantDetailsActions.Save();
             overridesPage.Reload();
@@ -422,7 +422,7 @@ namespace EM.Tests.UI.Admin.Grants
             var newPurchasePrice = oldPurchasePrice + (fieldToChange == FairValueOverrideFieldToChange.Price ? 1 : 0);
 
             int awardId = CreateAward(awardType);
-            overridesPage = new GrantDetailsOverrides(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Load();
+            overridesPage = new GrantDetailsOverrides(Driver, awardType, awardId, SecuredPage).Load();
             overridesPage.AddAwardFairValue(today, today, oldFairValue, oldMarketPrice, oldPurchasePrice);
             GrantDetailsActions.Save();
             overridesPage.Reload();
@@ -471,7 +471,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Create an award and open its overrides page
             int awardId = CreateAward(awardType);
-            overridesPage = new GrantDetailsOverrides(Driver, awardType.GetDescription(), awardId.ToString(), SecuredPage).Load();
+            overridesPage = new GrantDetailsOverrides(Driver, awardType, awardId, SecuredPage).Load();
 
             // Check that expense override cells are not editable
 
@@ -566,8 +566,7 @@ namespace EM.Tests.UI.Admin.Grants
 
             // Create a plan.
             // Initially, the action for termination is set to "forfeit in 7 days"
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             plan.SetTerminationConfiguration(awardType, TerminationType.Disability, TerminationAction.Forfeit, TerminationExercisePeriod.Days, 7);
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
@@ -586,7 +585,7 @@ namespace EM.Tests.UI.Admin.Grants
             grantProfilePage.Actions.Save();
 
             // Open the plan settings page and change the action to "forfeit in 0 months"
-            var planTerminationSettingsPage = new PlanDetailsTermination(Driver, plan.Id.ToString(), SecuredPage).Load();
+            var planTerminationSettingsPage = new PlanDetailsTermination(Driver, plan.Id, SecuredPage).Load();
             var section = planTerminationSettingsPage.GetConfig(awardType);
             section.Set(termReason, TerminationAction.Forfeit, TerminationExercisePeriod.Months, 0);
             PlanDetailsActions.Save();

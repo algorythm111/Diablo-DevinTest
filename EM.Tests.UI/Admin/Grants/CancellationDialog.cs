@@ -159,7 +159,7 @@ namespace EM.Tests.UI.Admin.Grants
                 }
             }
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
@@ -227,8 +227,7 @@ namespace EM.Tests.UI.Admin.Grants
             int numSharesVestedAtCancellation = numSharesGranted * 3 / 4;
             int numSharesToCancel = numSharesGranted - numSharesExercised;
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.FourYear25, null, date);
@@ -242,7 +241,7 @@ namespace EM.Tests.UI.Admin.Grants
                 ProcessPerformanceEvents.CompleteCycle(PerformanceEventType.PerformanceNqVesting, award.AwardNumber, 100);
             }
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
 
             var optionExercisePage = GrantsListActions.NewOptionExercise();
@@ -294,8 +293,7 @@ namespace EM.Tests.UI.Admin.Grants
             int numSharesVestedAtCancellation = numSharesGranted * 3 / 4;
             int numSharesToCancel = numSharesGranted - numSharesExercised;
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.FourYear25, null, date);
@@ -322,7 +320,7 @@ namespace EM.Tests.UI.Admin.Grants
             NewOptionExercisePage.SelectTaxesDuePaymentMethod(TaxPaymentMethod.CashCheck);
             NewOptionExercisePage.SaveExercise();
 
-            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType.GetDescription(), award.Id.ToString(), SecuredPage);
+            var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, 100);
@@ -430,8 +428,7 @@ namespace EM.Tests.UI.Admin.Grants
             int numSharesGranted = 160;
             var date = DateTime.Today.AddMonths(-3);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle, date);
@@ -458,8 +455,7 @@ namespace EM.Tests.UI.Admin.Grants
             int numSharesToCancel = 20;
             var date = DateTime.Today.AddMonths(-5);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle, date);
@@ -496,8 +492,7 @@ namespace EM.Tests.UI.Admin.Grants
             var expectedPerformanceSharesIncremental = Math.Max(0, expectedSharesEarned - numSharesRemainingAfterCancellation);
             var date = DateTime.Today.AddMonths(-1);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var planId = TestTemporaryEntities.CreatePlan(plan);
 
             var award = AwardFactory.CreateAward(awardType, equityHolder.Id, planId, TestData.VestingTemplateId.OneYear, TestData.PerformanceCycleId.OneYearCycle, date);
@@ -611,9 +606,9 @@ namespace EM.Tests.UI.Admin.Grants
             var expectedSharesPurchased = awardType == AwardType.RSA ? sharesToCancel.Sum() : 0;
 
             var transactionPage = GrantDetailsTabBar.OpenTransactions();
-            var securityTransactionRows = transactionPage.SecurityTransactionsGrid.GetData().AsEnumerable();
-            var sharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueType>("Type") == IssueType.RestrictedStock && r.EnumField<IssueStatus>("Status") == IssueStatus.Active).Select(r => r.DecimalField("Shares Issued"));
-            var sharesPurchased = securityTransactionRows.Where(r => r.EnumField<IssueType>("Type") == IssueType.Purchase && r.EnumField<IssueStatus>("Status") == IssueStatus.Active).Select(r => r.DecimalField("Shares Issued"));
+            var securityTransactionRows = transactionPage.SecurityTransactionsGridRows;
+            var sharesIssued = securityTransactionRows.Where(r => r.Type == IssueType.RestrictedStock && r.Status == IssueStatus.Active).Select(r => r.SharesIssued);
+            var sharesPurchased = securityTransactionRows.Where(r => r.Type == IssueType.Purchase && r.Status == IssueStatus.Active).Select(r => r.SharesIssued);
             Assert.That(sharesIssued, Is.EqualTo(new[] { expectedSharesIssued }));
             Assert.That(sharesPurchased.Sum(), Is.EqualTo(expectedSharesPurchased));
         }
@@ -857,7 +852,19 @@ namespace EM.Tests.UI.Admin.Grants
             modifyVestingScheduleModal.Segments[2].EnterShares(250 - sharesToAccelerate);
             modifyVestingScheduleModal.Save();
 
-            // TODO: Once the bug 33595 is fixed, accelerate DEUs as well
+            decimal[] newDeuShares = null;
+            if (withDeu)
+            {
+                // Accelerate 10 more DE shares from the (former) second tranche to the current date
+                var awardTransactionsPage = GrantDetailsTabBar.OpenTransactions();
+                var modal = awardTransactionsPage.OpenDividendEquivalentVestingSchedule(0);
+                newDeuShares = modal.Segments.Select(s => s.SharesAsDecimal).ToArray();
+                newDeuShares[1] += 10;
+                newDeuShares[2] -= 10;
+                modal.Segments[1].EnterShares(newDeuShares[1]);
+                modal.Segments[2].EnterShares(newDeuShares[2]);
+                modal.Save();
+            }
 
             var cancellationPage = GrantDetailsTabBar.OpenCancellations().NewCancellation();
             cancellationPage.EnterCancellationDate(cancellationDate);
@@ -868,16 +875,26 @@ namespace EM.Tests.UI.Admin.Grants
             {
                 Assert.That(cancellationPage.DeuItems.Select(x => x.CancelEnabled),
                     Is.EqualTo(new[] { false, cancellationOfSecondTrancheShouldBeEnabled, true, true, true }));
+                Assert.That(cancellationPage.DeuItems.Select(x => x.Vested + x.Unvested),
+                    Is.EqualTo(newDeuShares));
             }
 
             if (cancellationOfSecondTrancheShouldBeEnabled)
             {
                 cancellationPage.Items[1].EnterCancel(sharesToCancel);
+
+                decimal deSharesToCancel = 0;
                 if (withDeu)
-                    cancellationPage.DeuItems[1].EnterCancel(cancellationPage.DeuItems[1].Unvested / 2);
+                {
+                    deSharesToCancel = cancellationPage.DeuItems[1].Unvested / 2;
+                    cancellationPage.DeuItems[1].EnterCancel(deSharesToCancel);
+                }
+
                 var cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
                 Assert.That(cancellationsPage.Items, Has.One.Items);
                 Assert.That(cancellationsPage.Items.Single().CancellationDateAsDateTime, Is.EqualTo(cancellationDate));
+                Assert.That(cancellationsPage.Items.Single().SharesCancelled, Is.EqualTo(sharesToCancel));
+                Assert.That(cancellationsPage.Items.Single().DeSharesCancelled, Is.EqualTo(deSharesToCancel));
             }
         }
 
@@ -1480,8 +1497,7 @@ namespace EM.Tests.UI.Admin.Grants
             var cancellationDate = DateTime.Today.AddMonths(-2);
             var deuDate = awardDate.AddMonths(1);
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == AwardType.RSU);
             deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
@@ -1557,13 +1573,13 @@ namespace EM.Tests.UI.Admin.Grants
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease);
 
             var transactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("Award Shares Taxed"), Is.EqualTo(
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.AwardSharesTaxed), Is.EqualTo(
                 new[] { sharesPerTranche, expectedSharesReleasedPerTranche, expectedSharesReleasedPerTranche, expectedSharesReleasedPerTranche }));
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("DE Shares Taxed"), Is.EqualTo(
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.DeSharesTaxed), Is.EqualTo(
                 new[] { deuSharesPerTranche, expectedDeuSharesReleasedPerTranche, expectedDeuSharesReleasedPerTranche, expectedDeuSharesReleasedPerTranche }));
-            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals("Shares Awarded"), Is.EqualTo(
+            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals(GrantDetailsTransactions.DividendEquivalentsGridColumn.SharesAwarded), Is.EqualTo(
                 new[] { deuSharesPerTranche * 4 }));
-            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals("DE Shares Cancelled"), Is.EqualTo(
+            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals(GrantDetailsTransactions.DividendEquivalentsGridColumn.DeSharesCancelled), Is.EqualTo(
                 new[] { expectedDeuSharesCancelled }));
 
             var profilePage = new GrantDetailsProfile(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
@@ -1588,8 +1604,7 @@ namespace EM.Tests.UI.Admin.Grants
             var cancellationDate = DateTime.Today.AddMonths(-2);
             var deuDates = new[] { awardDate.AddMonths(2), awardDate.AddMonths(4), awardDate.AddMonths(6) };
 
-            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares);
-            plan.PlanName = GetNextName();
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
             var deConfiguration = plan.DividendEquivalentConfigurations.Single(c => c.AwardType == AwardType.RSU);
             deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
@@ -1899,8 +1914,81 @@ namespace EM.Tests.UI.Admin.Grants
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             var cancellationsPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load();
-            var dialog = cancellationsPage.ClickNewCancellationExpectingDialog();
+            var dialog = cancellationsPage.ClickNewCancellationExpectingRedirectAndDialog();
             Assert.That(dialog.ModalBodyText, Does.Contain("Manually cancelled shares will not be considered in the final number of shares earned."));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void DontAllowCancellationOfIRC422NonCompliantIso_TC44841()
+        {
+            var marketPrice = 50;
+
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.AddMarketPrices(DateTime.Today.AddDays(15), 30, marketPrice);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateISO(equityHolder.Id, plan.Id);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = 3000;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var cancellationsPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var dialog = cancellationsPage.ClickNewCancellationExpectingDialog();
+            Assert.That(dialog.ModalBodyText, Does.Contain("This grant is not in compliance with IRC 422(d), the ISO 100K rule. The grant must first be split before a cancellation can be processed."));
+        }
+
+        [Test]
+        [Priority(2)]
+        public void AllowCancellationAfterIRC422Split_TC44841()
+        {
+            var marketPrice = 40;
+            var sharesGranted = 3000;
+            var remainingSharesGranted = 100000 / marketPrice;
+
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.AddMarketPrices(DateTime.Today.AddDays(15), 30, marketPrice);
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award = AwardFactory.CreateISO(equityHolder.Id, plan.Id);
+            award.AwardNumber = GetNextName();
+            award.SharesGranted = sharesGranted;
+            award = ApiClient.CreateAndGetAward(award, true);
+
+            // Process IRC 422 Adjustment
+            var grantDetailsPage = new GrantDetailsProfile(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var alert = grantDetailsPage.Actions.Iso422Adjustment().ProcessAdjustment();
+            Assert.That(alert.IsSuccess);
+            Assert.That(grantDetailsPage.SharesGrantedAndOriginalSharesGrantedAsDecimals, Is.EqualTo(new[] { remainingSharesGranted, award.SharesGranted }));
+
+            // Cancel half of the remaining ISO shares
+            var cancellationsPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load();
+            var cancellationPage = cancellationsPage.NewCancellation();
+            cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, 50);
+            cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Single().SharesCancelled, Is.EqualTo(remainingSharesGranted * 0.5m));
+
+            // Open the complementary NQSO grant
+            GrantsList.Load().FilterByGrantNumber(award.AwardNumber + "N").Open(0);
+
+            // Cancel half of the NQSO shares
+            cancellationsPage = GrantDetailsTabBar.OpenCancellations();
+            cancellationPage = cancellationsPage.NewCancellation();
+            cancellationPage.ApplyPercentage(DateTime.Today, DateTime.Today, 50);
+            cancellationsPage = cancellationPage.CancellationActions.ProcessCancellations();
+            Assert.That(cancellationsPage.Items.Single().SharesCancelled, Is.EqualTo((award.SharesGranted - remainingSharesGranted) * 0.5m));
         }
 
         public enum SharesVestedAtCancellation

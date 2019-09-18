@@ -68,6 +68,9 @@
     <Compile Include="Awards\CancellationDTO.cs" />
     <Compile Include="Awards\CancellationSegmentDTO.cs" />
     <Compile Include="Awards\DeuCancellationDTO.cs" />
+    <Compile Include="Awards\EquityHolderOptionDTO.cs" />
+    <Compile Include="Awards\EquityHolderRSGrantDTO.cs" />
+    <Compile Include="Awards\EquityHolderESPPPurchaseDTO.cs" />
     <Compile Include="Awards\GeneralCodesDTO.cs" />
     <Compile Include="Awards\BrokerDataDTO.cs" />
     <Compile Include="Awards\CPSUBDTO.cs" />
@@ -78,6 +81,7 @@
     <Compile Include="Awards\DividendEquivalentDTO.cs" />
     <Compile Include="Awards\ExpenseOverrideDTO.cs" />
     <Compile Include="Awards\ForfeitureRateOverrideDTO.cs" />
+    <Compile Include="Awards\LongShareDTO.cs" />
     <Compile Include="Awards\PerformanceCycleParameterDTO.cs" />
     <Compile Include="Awards\ProcessedBankingEventDTO.cs" />
     <Compile Include="Awards\VestingTemplateOptionDTO.cs" />
@@ -100,6 +104,14 @@
     <Compile Include="CapControls\WarrantPlanExerciseDataDTO.cs" />
     <Compile Include="CapControls\WarrantPlanOwnershipDataDTO.cs" />
     <Compile Include="CapControls\WarrantPlanSeriesDataDTO.cs" />
+    <Compile Include="Communications\ActivationNoticeOptionsDTO.cs" />
+    <Compile Include="Communications\ActivationNoticeRecipientsDTO.cs" />
+    <Compile Include="Communications\ActivationNoticeTypeDTO.cs" />
+    <Compile Include="Communications\ActivationNoticeTypeTemplateDTO.cs" />
+    <Compile Include="Communications\AutomatedNotificationConfigDTO.cs" />
+    <Compile Include="Communications\AutomatedNotificationDTO.cs" />
+    <Compile Include="Communications\NotificationStatusDTO.cs" />
+    <Compile Include="Companies\CompanyQualifierDTO.cs" />
     <Compile Include="Companies\CompanyExtendedShallowDTO.cs" />
     <Compile Include="Companies\LabelInfoDTO.cs" />
     <Compile Include="Companies\PortfolioPageSettingsDTO.cs" />
@@ -115,10 +127,12 @@
     <Compile Include="Connectors\FilterConfigurationDTO.cs" />
     <Compile Include="Connectors\TransferJobDTO.cs" />
     <Compile Include="Connectors\TransferJobErrorDTO.cs" />
+    <Compile Include="CustomDateTimeConverterIncludeFractionOfSecond.cs" />
     <Compile Include="Dividend\DEUVestingScheduleDetailsDTO.cs" />
     <Compile Include="Dividend\DEVestingSegmentDTO.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerDataDTO.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallowDTO.cs" />
+    <Compile Include="Equityholders\ParticipantAdvisorDTO.cs" />
     <Compile Include="Equityholders\UserCodesDTO.cs" />
     <Compile Include="ESPPProvider\ESPPTransferFileDTO.cs" />
     <Compile Include="ESPPProvider\ESPPTransferStatusEventDTO.cs" />
@@ -183,6 +197,20 @@
     <Compile Include="Integrations\IssuerIntegrationTransferStatusErrorDTO.cs" />
     <Compile Include="Log\LogRequestDTO.cs" />
     <Compile Include="CapControls\CapTableInfoDTO.cs" />
+    <Compile Include="LongShares\CreateLotRequestDTO.cs" />
+    <Compile Include="LongShares\DepositConfResultDTO.cs" />
+    <Compile Include="LongShares\DepositDTO.cs" />
+    <Compile Include="LongShares\HoldingDTO.cs" />
+    <Compile Include="LongShares\LotDetailsDTO.cs" />
+    <Compile Include="LongShares\LotSaleRequest.cs" />
+    <Compile Include="LongShares\RSSaleConfirmationResultDTO.cs" />
+    <Compile Include="LongShares\RSSalesConfirmationDTO.cs" />
+    <Compile Include="LongShares\RSSalesConfirmationRequestsDTO.cs" />
+    <Compile Include="LongShares\RSSalesConfirmationResponseDTO.cs" />
+    <Compile Include="LongShares\SharesDepositConfirmedDTO.cs" />
+    <Compile Include="LongShares\LotDTO.cs" />
+    <Compile Include="LongShares\SharesDepositConfirmedResponseDTO.cs" />
+    <Compile Include="LongShares\TransactionDTO.cs" />
     <Compile Include="Lookup\ExchangeRateOptionsDTO.cs" />
     <Compile Include="Lookup\LookupCategoryDTO.cs" />
     <Compile Include="Lookup\LookupCategoryValueDTO.cs" />
@@ -194,23 +222,26 @@
     <Compile Include="Lookup\LookupOptionsDTO.cs" />
     <Compile Include="Lookup\LookupStateDTO.cs" />
     <Compile Include="Lookup\LookupValueDTO.cs" />
+    <Compile Include="Notifications\NotificationTokenAttemptResultDTO.cs" />
+    <Compile Include="Notifications\NotificationTokenDTO.cs" />
+    <Compile Include="PartnerIntegration\PartnerDTO.cs" />
     <Compile Include="Reports\BatchReportDTO.cs" />
     <Compile Include="Reports\BatchReportEntryDTO.cs" />
     <Compile Include="Reports\BatchReportQueueEntryDTO.cs" />
     <Compile Include="Reports\BatchReportScheduleDTO.cs" />
     <Compile Include="Reports\BatchScheduleEventDTO.cs" />
+    <Compile Include="Reports\ComputedColumnDTO.cs" />
     <Compile Include="Reports\ComputedColumnResultDTO.cs" />
     <Compile Include="Reports\FormReportDataDTO.cs" />
     <Compile Include="Reports\FormReportDTO.cs" />
     <Compile Include="Reports\FormReportFilterDTO.cs" />
     <Compile Include="Reports\FormReportGraphDTO.cs" />
     <Compile Include="Reports\InteractiveDataDTO.cs" />
-    <Compile Include="Reports\ComputedColumnDTO.cs" />
-    <Compile Include="Reports\ReportColumnInformationDTO.cs" />
     <Compile Include="Reports\InteractiveReportDTO.cs" />
+    <Compile Include="Reports\InteractiveReportResultDTO.cs" />
+    <Compile Include="Reports\ReportColumnInformationDTO.cs" />
     <Compile Include="Reports\ReportDetailsDTO.cs" />
     <Compile Include="Reports\ReportParameterDTO.cs" />
-    <Compile Include="Reports\InteractiveReportResultDTO.cs" />
     <Compile Include="Reports\ReportPoolingDTO.cs" />
     <Compile Include="Reports\ReportPoolingResultDTO.cs" />
     <Compile Include="Reports\ReportResultDTO.cs" />
@@ -220,11 +251,15 @@
     <Compile Include="Reports\SubmitBatchOptionsDTO.cs" />
     <Compile Include="SchemaProperties\SchemaPropertyDTO.cs" />
     <Compile Include="Section16\Section16EventDTO.cs" />
+    <Compile Include="Securities\NewSeedCapitalPaymentsDto.cs" />
+    <Compile Include="Securities\SecurityPriorDateFmvDTO.cs" />
     <Compile Include="Securities\SeedCapitalConversionDto.cs" />
     <Compile Include="Securities\SeedCapitalDto.cs" />
     <Compile Include="Securities\InterestRateDto.cs" />
     <Compile Include="Securities\RepurchaseDTO.cs" />
+    <Compile Include="Securities\SeedCapitalIssuanceDto.cs" />
     <Compile Include="Securities\SeedCapitalOptionsDto.cs" />
+    <Compile Include="Securities\SeedCapitalPaymentDto.cs" />
     <Compile Include="Taxes\ExerciseTaxItemDTO.cs" />
     <Compile Include="Taxes\TaxItemRateDTO.cs" />
     <Compile Include="Taxes\TaxItemTransactionsDTO.cs" />
@@ -320,6 +355,9 @@
     <Compile Include="Reports\ReportOptionsDTO.cs" />
     <Compile Include="Securities\BlackoutAssignmentDTO.cs" />
     <Compile Include="Transactions\InterimPerformanceAwardDTO.cs" />
+    <Compile Include="Transactions\LongSharesLotDetailDTO.cs" />
+    <Compile Include="Transactions\LongSharesLotDTO.cs" />
+    <Compile Include="Transactions\LongSharesTransactionDTO.cs" />
     <Compile Include="Transactions\PendingExerciseApprovalDTO.cs" />
     <Compile Include="Transactions\PerformanceAwardTempDataDTO.cs" />
     <Compile Include="Transactions\ProcessEventsFiltersDTO.cs" />
@@ -395,6 +433,12 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Communications\DocumentCategoryDTO.cs" />
+    <Content Include="EM.DTO.nuspec">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <None Include="packages.config">
+      <SubType>Designer</SubType>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Companies\StatementsSettingsDTO.cs" />
