@@ -945,10 +945,11 @@ License: https://jqwidgets.com/license/
                     }
 
                     var spanElement = $(itemElement[0].firstChild); // itemElement.find('#spanElement');
+
                     if (me.source._source) {
                         var indxColumn = me.source._source.localdata.findIndex(function (newObj) { return newObj.id === item.value; })
                         if (indxColumn !== -1) {
-                            if (me.source._source.localdata[indxColumn].isStyling == 'true' || me.source._source.localdata[indxColumn].isStyling == true) {
+                            if (me.source._source.localdata[indxColumn].isStyling == 'True' || me.source._source.localdata[indxColumn].isStyling == true) {
                                 spanElement.css("font-style", "italic");
                                 spanElement.css("font-weight", 100);
                             }
@@ -961,8 +962,9 @@ License: https://jqwidgets.com/license/
                             spanElement.css("font-style", "normal");
                             spanElement.css("font-weight", "normal");
                         }
-                        
+
                     }
+
                     if (this.checkboxes) {
                         spanElement = $(itemElement[0].lastChild);
                     }

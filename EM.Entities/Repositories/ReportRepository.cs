@@ -3973,7 +3973,7 @@ namespace EM.Entities.Repositories
 
             //var namesString = result.ColumnInformation.Select(s => new { s.ColumnAlignmentCode, s.ColumnHeading }).ToList();
 
-            result.Report.InteractiveData = changeHiddenColumn(emsReport.INTERACTIVEDATA, result.ColumnInformation);
+            //result.Report.InteractiveData = changeHiddenColumn(emsReport.INTERACTIVEDATA, result.ColumnInformation);
             var sqlColumn =
                 result.ColumnInformation.Where(
                         x => x.SortOrder != "0")
