@@ -568,5 +568,48 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             Assert.That(issuancePage.InterestPaymentAmount, Is.EqualTo(expectedInterestPaid).Within(0.01));
             Assert.That(issuancePage.InterestAccruedToDate, Is.EqualTo(interestAccrued - expectedInterestPaid).Within(0.01));
         }
+
+        [Test]
+        public void DeleteSeedCapitalCashPayment()
+        {
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            Assert.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
+
+            var paymentDate = DateTime.Today;
+            var paymentPercentage = 35;
+
+            var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, SecurityType.ConvertibleDebt, TestData.SecurityId.AwardShares, GetNextName());
+            seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var issuance = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital, equityHolder.Id, GetNextName());
+            issuance.InterestPaymentMethod = InterestPaymentMethodType.PaidInCash;
+            issuance.Id = TestTemporaryEntities.CreateSeedCapitalIssuance(issuance);
+
+            issuance = ApiClient.GetSeedCapitalTransaction(issuance.Id);
+            var interestAccrued = issuance.InterestAccruedToDate;
+            var expectedInterestPaid = interestAccrued * paymentPercentage / 100m;
+
+            ApiClient.ActivateSeedCapitalTransaction(issuance.Id);
+
+            var payments = SeedCapitalFactory.CreateNewSeedCapitalPaymentsForPercentage(CompanyId, paymentDate, paymentPercentage, issuance.Id);
+            ApiClient.CreateSeedCapitalPayments(payments);
+
+            var issuancePage = new SeedCapitalTransactionDetail(Driver, issuance.Id, SecuredPage).Load();
+            Assert.That(issuancePage.InterestPaymentAmount, Is.EqualTo(expectedInterestPaid).Within(0.01));
+            Assert.That(issuancePage.InterestAccruedToDate, Is.EqualTo(interestAccrued - expectedInterestPaid).Within(0.01));
+
+            var paymentsPage = new SeedCapitalTransactionsPayments(Driver, SecuredPage).Load();
+            paymentsPage.Grid.FilterReset(SeedCapitalTransactionsPayments.Column.ParticipantId, equityHolder.EquityHolderCode);
+            Assert.That(paymentsPage.Grid.Count, Is.EqualTo(1));
+            paymentsPage.Grid.SelectRow(0);
+            paymentsPage.Actions.DeleteSelectedPaymentsAndConfirm();
+
+            issuancePage = new SeedCapitalTransactionDetail(Driver, issuance.Id, SecuredPage).Load();
+            Assert.That(issuancePage.InterestPaymentAmount, Is.EqualTo(0).Within(0.01));
+            Assert.That(issuancePage.InterestAccruedToDate, Is.EqualTo(interestAccrued).Within(0.01));
+        }
     }
 }

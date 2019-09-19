@@ -2194,6 +2194,36 @@ namespace EM.Tests.Core.WebApi
             return CreateSeedCapitalConversions(new List<SeedCapitalConversion> { seedCapitalConversion });
         }
 
+        public SaveResult CreateSeedCapitalPayments(NewSeedCapitalPayments seedCapitalPayments)
+        {
+            const string path = "/EM/api/seedcapital/payments";
+            return MakeApiCall<SaveResult, SaveResult, NewSeedCapitalPayments, NewSeedCapitalPaymentsDto>(HttpMethod.Post, path, seedCapitalPayments);
+        }
+
+        public SaveResult DeleteSeedCapitalPayments(params int[] ids)
+        {
+            string path = "/EM/api/seedcapital/payments?" + string.Join("&", ids.Select(x => "ids=" + x));
+            return MakeApiCall<SaveResult, SaveResult>(HttpMethod.Delete, path);
+        }
+
+        public List<SeedCapitalPayment> GetSeedCapitalPayments(Dictionary<string, List<string>> filters = null)
+        {
+            const int pageSize = 100;
+            string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters, jsonSerializerSettings));
+            var result = new List<SeedCapitalPayment>();
+            int page = 1;
+            while (true)
+            {
+                string path = $"/EM/api/seedcapital/payments?filters={filtersUriParameter}&page={page}&pageSize={pageSize}";
+                var pageData = MakeApiCall<List<SeedCapitalPayment>, List<SeedCapitalPaymentDto>>(HttpMethod.Get, path);
+                if (pageData.Count == 0)
+                    break;
+                result.AddRange(pageData);
+                ++page;
+            }
+            return result;
+        }
+
         #endregion
 
         #region TaxController
@@ -3116,6 +3146,7 @@ namespace EM.Tests.Core.WebApi
                         Mapper.AddProfile(new ToRepurchaseProfile());
                         Mapper.AddProfile(new FromPendingExerciseApprovalDTOProfile());
                         Mapper.AddProfile(new FromSeedCapitalPaymentDto());
+                        Mapper.AddProfile(new ToNewSeedCapitalPaymentsDtoProfile());
                         IsConfigured = true;
                     }
                 }
@@ -3327,6 +3358,14 @@ namespace EM.Tests.Core.WebApi
             protected override void Configure()
             {
                 Mapper.CreateMap<SeedCapitalPaymentDto, SeedCapitalPayment>();
+            }
+        }
+
+        public class ToNewSeedCapitalPaymentsDtoProfile : Profile
+        {
+            protected override void Configure()
+            {
+                Mapper.CreateMap<NewSeedCapitalPayments, NewSeedCapitalPaymentsDto>();
             }
         }
     }
