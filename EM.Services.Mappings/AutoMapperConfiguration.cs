@@ -897,8 +897,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToSharesDepositConfirmedResponseDTOProfile());
                 config.AddProfile(new ToLongSharesDetailPptDtoProfile());
                 config.AddProfile(new ToLotTransactionsPptDto());
-                config.AddProfile(new ToLotSaleReviewResponse());
-                config.AddProfile(new ToLotSaleSubmittedResponse());
 
                 //Notifications
                 config.AddProfile(new FromNotificationTokenDTOProfile());

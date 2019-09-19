@@ -896,6 +896,8 @@
     <Compile Include="Repositories\StockLedgerRepository.cs" />
     <Compile Include="Repositories\UserManagementRepository.cs" />
     <Compile Include="Repositories\Validation\ESPPValidationRepository.cs" />
+    <Compile Include="Results\LotSaleReviewResult.cs" />
+    <Compile Include="Results\LotSaleSubmittedResult.cs" />
     <Compile Include="Results\SaveBankingResetResult.cs" />
     <Compile Include="Results\SaveIsoGrantPriceResult.cs" />
     <Compile Include="Results\SaveVolatilityRateResult.cs" />

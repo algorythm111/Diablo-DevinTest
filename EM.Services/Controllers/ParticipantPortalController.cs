@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.DTO.LongShares;
 using EM.Entities.Results;
@@ -113,13 +114,12 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("calculatelotsalefees")]
-        [ResponseType(typeof(LotSaleReviewResponse))]
+        [ResponseType(typeof(ILotSaleReviewResult))]
         public HttpResponseMessage CalculateLotSaleFees(LotSaleRequestDto dto)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            LotSaleReviewResult result = _longSharesRepository.GetLotSaleReviewData(dto, companyId, SessionVars.ProxyEquityHolderID);
-            LotSaleReviewResponse response = Mapper.Map<LotSaleReviewResponse>(result);
-            return Request.CreateResponse(response);
+            ILotSaleReviewResult result = _longSharesRepository.GetLotSaleReviewData(dto, companyId, SessionVars.ProxyEquityHolderID);
+            return Request.CreateResponse(result);
         }
 
         /// <summary>
@@ -129,13 +129,12 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("submitlotsale")]
-        [ResponseType(typeof(LotSaleSubmittedResponse))]
+        [ResponseType(typeof(ILotSaleSubmittedResult))]
         public HttpResponseMessage SubmitLotSale(LotSaleRequestDto dto)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            LotSaleSubmittedResult result = _longSharesRepository.SubmitLotSale(dto, companyId, SessionVars.ProxyEquityHolderID);
-            LotSaleSubmittedResponse response = Mapper.Map<LotSaleSubmittedResponse>(result);
-            return Request.CreateResponse(response);
+            ILotSaleSubmittedResult result = _longSharesRepository.SubmitLotSale(dto, companyId, SessionVars.ProxyEquityHolderID);
+            return Request.CreateResponse(result);
         }
     }
 }
