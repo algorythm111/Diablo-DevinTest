@@ -89,7 +89,7 @@ namespace EM.Tests.UI.Espp
         [TestCase("/em/Settings/Utilities/Index")]
         [TestCase("/em/Settings/Securities/Index")]
         [TestCase("/em/Settings/Securities/Detail/67503")] // Option Shares
-        [TestCase("/em/Settings/Company/Index")]
+        //[TestCase("/em/Settings/Company/Index")] // Since 19.3, ESPP Accounting Anonymous does have access to the company settings. See WI 44941.
         [TestCase("/em/Settings/Plan/Index")]
         [TestCase("/em/Settings/Plan/Detail/74993#/Profile")] // Option Plan
         public void RoleEsppAccountingAnonymousShouldShowUnauthorized(string p)
