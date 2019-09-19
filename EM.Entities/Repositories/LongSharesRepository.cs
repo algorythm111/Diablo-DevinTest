@@ -903,6 +903,21 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
+
+        public CoverResponse GetCoverResponse(int userId, List<int> depositIDs)
+        {
+            var coverResponse = new CoverResponse { deposits = new List<CoverData>() };
+            foreach (var depositId in depositIDs)
+            {
+                // Get Cover Detail
+                var coverDetail = GetCoverDetail(userId, depositId);
+
+                // Add Cover Detail to CoverResponse
+                coverResponse.deposits.Add(coverDetail);
+
+            }
+            return coverResponse;
+        }
         #endregion
 
         #region Public non-interface methods
@@ -1308,7 +1323,7 @@ namespace EM.Entities.Repositories
                                           TaxFundingAmount = OracleFunctions.F_EMS_TRANSACTION_TAX_AMOUNT(e.EXERCISEID, "OptionExercise")
                                       }).FirstOrDefault();
 
-                taxFundingAmount = (exercise.TaxPaymentMethod == "ACCOUNT") ? exercise.TaxFundingAmount : 0;
+                taxFundingAmount = exercise.TaxFundingAmount;
 
             }
             else if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease))
@@ -1331,7 +1346,7 @@ namespace EM.Entities.Repositories
                                                                         : e.RSTAXEVENTTYPECODE)
                                       }).FirstOrDefault();
 
-                taxFundingAmount = (string.IsNullOrEmpty(eventType) ? ((rstaxevent.TaxPaymentMethod == "ACCOUNT") ? rstaxevent.TaxFundingAmount : 0)
+                taxFundingAmount = (string.IsNullOrEmpty(eventType) ? rstaxevent.TaxFundingAmount  
                                                                     : ((rstaxevent.TaxPaymentMethod == "STC") ? rstaxevent.TaxFundingAmount : 0));          
             }
 
@@ -1341,8 +1356,7 @@ namespace EM.Entities.Repositories
         private decimal GetExerciseFundingAmount(EMS_LONG_SHARES_LOT lot)
         {
             decimal exerciseFundingAmount = 0;
-            if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise)
-            &&  lot.BS__EMS_STOCK_OPTION_EXERCISE.TAXPAYMENTMETHOD == "ACCOUNT")
+            if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise))
             {
                 exerciseFundingAmount = lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED * lot.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT.GRANTPRICE.Value;
             }
@@ -2285,6 +2299,79 @@ namespace EM.Entities.Repositories
             }
 
             return taxSource;
+        }
+
+        private CoverData GetCoverDetail(int userId, int depositId)
+        {
+            var coverData = new CoverData
+            {
+                DepositId = depositId,
+                TaxFundingAmount = 0,
+                ExerciseFundingAmount = 0,
+                Result = (int)ResultCodes.SUCCESSFUL,
+                ResultDetail = new List<int>()
+            };
+
+            try
+            {
+                var eventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
+                var eventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
+
+                // Get Lot Deposit Information
+                var depositEvent = context.EMS_LONG_SHARES_EVENT_LOG
+                    .Join(context.EMS_LONG_SHARES_LOTS,
+                      dep => dep.LOTID,
+                      lot => lot.LOTID,
+                      (dep, lot) => new { dep, lot })
+                    .Where(e => e.dep.DEPOSITID == depositId
+                             && e.dep.EVENTTYPE == eventType
+                             && e.dep.EVENTSTATUS == eventStatus)
+                    .FirstOrDefault();
+                if (depositEvent != null)
+                {
+                    // Get Tax Funding Amount
+                    coverData.TaxFundingAmount = GetTaxFundingAmount(depositEvent.lot);
+
+                    // Get Exercise Funding Amount
+                    coverData.ExerciseFundingAmount = GetExerciseFundingAmount(depositEvent.lot);
+
+                    // Create an entry in the ems_long_shares_event_log for the Cover Sent.
+                    var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
+                    {
+                        EVENTTYPE = _lsEnumTranslator.TranslateLotEventType(LotEventType.CoverSent),
+                        EVENTSTATUS = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed),
+                        DEPOSITID = depositId,
+                        TAXFUNDAMOUNT = coverData.TaxFundingAmount,
+                        EXERCISEFUNDAMOUNT = coverData.ExerciseFundingAmount,
+                        TRANSFERDATETIME = null,
+                        LASTMODUSERID = userId
+                    };
+                    CreateLongSharesEventLog(depositEvent.lot, lsEventLog);
+
+                    //save changes
+                    context.SaveChanges();
+                }
+                else
+                {
+                    // Update Result code
+                    coverData.Result = (int)ResultCodes.BAD_REQUEST;
+
+                    // Add error code to resultDetails
+                    coverData.ResultDetail.Add((int)ConfirmationError.DEPOSIT_ID_NOT_FOUND);
+                }
+            }
+            catch (Exception ex)
+            {
+                //catch and log exception
+                Log.Error(string.Format("Failed to get cover data for depositid {0} - ", depositId), ex);
+
+                // Update Result code
+                coverData.Result = (int)ResultCodes.BAD_REQUEST;
+
+                // Add error code to resultDetails
+                coverData.ResultDetail.Add((int)ConfirmationError.UNKNOWN);
+            }
+            return coverData;
         }
         #endregion
 

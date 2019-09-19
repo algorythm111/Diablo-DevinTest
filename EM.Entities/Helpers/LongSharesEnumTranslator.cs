@@ -39,6 +39,7 @@ namespace EM.Entities.Helpers
         {
             switch (code)
             {
+                case LotEventType.CoverSent: return "CoverSent";
                 case LotEventType.Deposit: return "Deposit";
                 case LotEventType.LSSale: return "LSSale";
                 case LotEventType.RSSale: return "RSSale";
@@ -54,6 +55,7 @@ namespace EM.Entities.Helpers
         {
             switch (code.Trim().ToUpper())
             {
+                case "COVERSENT": return LotEventType.CoverSent;
                 case "DEPOSIT": return LotEventType.Deposit;
                 case "LSSALE": return LotEventType.LSSale;
                 case "RSSALE": return LotEventType.RSSale;
