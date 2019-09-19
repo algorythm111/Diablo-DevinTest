@@ -737,13 +737,27 @@ namespace EM.Tests.Core.Db
         }
 
         /// <summary>
+        /// Returns feature id by the feature code
+        /// </summary>
+        /// <param name="db"></param>
+        /// <param name="featureCode"></param>
+        /// <returns></returns>
+        public static decimal FeatureIdFromDatabase(this DbSetup db, string featureCode)
+        {
+            decimal featureId = (from f in db.Database.EMS_FEATURES
+                                 where f.FEATURECODE == featureCode
+                                 select f.FEATUREID).FirstOrDefault();
+            return featureId;
+        }
+
+        /// <summary>
         /// Enables (Y) / Disables (N) a feature by the featureId if the company is associated partner
         /// </summary>
         /// <param name="db"></param>
         /// <param name="featureId"></param>
         /// <param name="enabled"></param>
         /// <param name="companyId"></param>
-        public static void ChangeTdaFeature(this DbSetup db, int featureId, string enabled, int companyId)
+        public static void ChangeTdaFeature(this DbSetup db, decimal featureId, string enabled, int companyId)
         {
             var partnerFeatureRecord = db.Database.EMS_FEATURE_PARTNER_ISSUERS.Single(t => t.COMPANYID == companyId && t.FEATUREID == featureId);
             partnerFeatureRecord.ENABLED = enabled;
@@ -751,7 +765,7 @@ namespace EM.Tests.Core.Db
         }
 
         /// <summary>
-        /// Disables  the Onboarding feature for a company
+        /// Enables  the Onboarding feature for a company
         /// </summary>
         /// <param name="db"></param>
         /// <param name="companyId"></param>
@@ -761,7 +775,7 @@ namespace EM.Tests.Core.Db
         }
 
         /// <summary>
-        /// Disables the Long Shares feature for a company
+        /// Enables the Long Shares feature for a company
         /// </summary>
         /// <param name="db"></param>
         /// <param name="companyId"></param>
@@ -811,7 +825,7 @@ namespace EM.Tests.Core.Db
         /// <param name="Db"></param>
         /// <param name="companyId"></param>
         /// <param name="featureId"></param>
-        public static void DeleteFeatureRecord(this DbSetup Db, int companyId, int featureId)
+        public static void DeleteFeatureRecord(this DbSetup Db, int companyId, decimal featureId)
         {
             Db.Database.EMS_FEATURE_PARTNER_ISSUERS.Remove(Db.Database.EMS_FEATURE_PARTNER_ISSUERS.Single(e => e.COMPANYID == companyId && e.PARTNERID == 10 && e.FEATUREID == featureId));
             Db.Database.SaveChanges();
@@ -840,10 +854,11 @@ namespace EM.Tests.Core.Db
         /// <param name="Db"></param>
         /// <param name="companyId"></param>
         /// <param name="featureId"></param>
-        public static void AddFeatureRecord(this DbSetup Db, int companyId, int featureId)
+        public static void AddFeatureRecord(this DbSetup Db, int companyId, string featureCode)
         {
             var partnerId = "10";
             var enabled = "Y";
+            var featureId = FeatureIdFromDatabase(Db, featureCode);
             var sql = @"merge into EMS_FEATURE_PARTNER_ISSUER
                 using DUAL on (featureId = :featureId and partnerId = :partnerId and companyId = :companyId and enabled = :enabled)
                 when not matched then insert (featureId, partnerId, companyId, enabled) 

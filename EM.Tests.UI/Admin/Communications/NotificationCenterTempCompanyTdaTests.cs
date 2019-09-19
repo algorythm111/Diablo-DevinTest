@@ -13,14 +13,14 @@ namespace EM.Tests.UI.Admin.Communications
     /// <summary>
     /// This class contains test cases for a temporary company
     /// </summary>
+    [Category(TestCategory.TdaOnly)]
     public class NotificationCenterTempCompanyTdaTests : BaseDiabloTempCompanyTest
     {
         [SetUp]
         public void SetUp()
         {
             Db.CreateTdaIssuerAssociation(CompanyId);
-            Db.AddFeatureRecord(CompanyId, 1);
-            NotificationsDashboard.Load();
+            Db.AddFeatureRecord(CompanyId, TestData.Feature.OnBoarding);
         }
 
         [TearDown]
@@ -74,7 +74,7 @@ namespace EM.Tests.UI.Admin.Communications
             Assert.That(tabDisplayed3, Is.False);
 
             //Add the enabled feature and make sure the ActivationNotifications tab is displayed now
-            Db.AddFeatureRecord(CompanyId, 1);
+            Db.AddFeatureRecord(CompanyId, TestData.Feature.OnBoarding);
             NotificationsDashboard.Reload();
             var tabDisplayed4 = NotificationCenterTabBar.ActivationNotificationsDisplayed;
             Assert.That(tabDisplayed4, Is.True);
@@ -103,7 +103,7 @@ namespace EM.Tests.UI.Admin.Communications
             Assert.That(tabDisplayed3, Is.False);
 
             //Add the enabled feature and make sure the NotificationStatus tab is displayed now
-            Db.AddFeatureRecord(CompanyId, 1);
+            Db.AddFeatureRecord(CompanyId, TestData.Feature.OnBoarding);
             NotificationsDashboard.Reload();
             var tabDisplayed4 = NotificationCenterTabBar.NotificationStatusDisplayed;
             Assert.That(tabDisplayed4, Is.True);

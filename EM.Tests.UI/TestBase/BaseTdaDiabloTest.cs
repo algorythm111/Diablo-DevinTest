@@ -5,10 +5,13 @@ using System.Text;
 using System.Threading.Tasks;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Equityholders;
+using EM.Tests.Core;
 using EM.Tests.Core.Configuration;
+using EM.Tests.Core.Db;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
 using EM.Tests.UI.Model.Diablo.Enums;
+using NUnit.Framework;
 
 namespace EM.Tests.UI.TestBase
 {
@@ -19,6 +22,14 @@ namespace EM.Tests.UI.TestBase
 
         public BaseTdaDiabloTest() : base(LoginRole.StockOptionAdmin, true, TdaClientCompanyName, TdaClientCompanyId)
         {
+        }
+        
+        [SetUp]
+        public void SetUp()
+        {
+            Db.CreateTdaIssuerAssociation(CompanyId);
+            Db.AddFeatureRecord(CompanyId, TestData.Feature.OnBoarding);
+            Db.AddFeatureRecord(CompanyId, TestData.Feature.LongShares);
         }
 
         public void OutstandingShare(AwardType awardType, int equityHolderId)

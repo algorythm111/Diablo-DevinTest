@@ -23,14 +23,16 @@ using NUnit.Framework;
 
 namespace EM.Tests.UI.Admin.Transactions
 {
+    [Category(TestCategory.TdaOnly)]
     class LongSharesListTests : BaseTdaDiabloTest
     {
+
         [SetUp]
         public void SetUp()
         {
-            Db.CreateTdaIssuerAssociation(CompanyId);
-            Db.AddFeatureRecord(CompanyId, 2);
+            Db.AddFeatureRecord(CompanyId, TestData.Feature.LongShares);
         }
+
 
         [Test]
         [Priority(2)]
