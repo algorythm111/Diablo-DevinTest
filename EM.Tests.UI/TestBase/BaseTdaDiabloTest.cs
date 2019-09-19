@@ -23,7 +23,7 @@ namespace EM.Tests.UI.TestBase
         public BaseTdaDiabloTest() : base(LoginRole.StockOptionAdmin, true, TdaClientCompanyName, TdaClientCompanyId)
         {
         }
-        
+
         [SetUp]
         public void SetUp()
         {
@@ -49,5 +49,14 @@ namespace EM.Tests.UI.TestBase
             award.AwardNumber = GetNextName();
             TestTemporaryEntities.CreateAndGetAward(award, true); //1) Creates an award 2) Changes it's name 3) Activates the award
         }
+
+        public void AddTdaAccountNumber(int equityHolderId)
+        {
+            string brokerId = "101845";
+            string lastModUserId = "3821265";
+            string accountNumber = "AccountNum" + equityHolderId;
+            Db.AddAccountNumber(brokerId, equityHolderId, "Y", lastModUserId, accountNumber);
+        }
+
     }
 }
