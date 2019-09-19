@@ -1,58 +1,69 @@
 ﻿(function () {
     angular.module('account').controller('changePasswordController', ctrlFn);
 
-    ctrlFn.$inject = ["acctProfileGatewaySvc", "$window"];
-    function ctrlFn(acctProfileGatewaySvc, $window) {
-        var me = this;
-        me.gateway = acctProfileGatewaySvc;
-        me.loginId = '';
-        me.currentPassword = '';
-        me.newPassword = '';
-        me.confirmPassword = '';
-        me.errMessage = '';
-        me.changeDisabled = false;
-        me.spinnerActive = false;
-        me.passwordChangedSuccessfully = false;
+    ctrlFn.$inject = ["acctProfileGatewaySvc", "$window", "accountConstants"];
+    function ctrlFn(acctProfileGatewaySvc, $window, accountConstants) {
+        var vm = this;
+        vm.gateway = acctProfileGatewaySvc;
+        vm.loginId = '';
+        vm.currentPassword = '';
+        vm.newPassword = '';
+        vm.confirmPassword = '';
+        vm.errMessage = '';
+        vm.changeDisabled = false;
+        vm.spinnerActive = false;
+        vm.passwordChangedSuccessfully = false;
+        vm.tempPasswordExpired = false;
+        vm.constants = accountConstants;
 
-        me.changePassword = function () {
-            if (me.confirmPassword !== me.newPassword) {
-                me.errMessage = "Password does not match";
+        vm.allChanges = function() {
+            vm.errMessage = '';
+            vm.passwordChangedSuccessfully = false;
+            vm.tempPasswordExpired = false;
+        };
+
+        vm.changePassword = function() {
+            if (vm.confirmPassword !== vm.newPassword) {
+                vm.errMessage = vm.constants.changePassword.errorMessage.passwordDoNotMatch;
                 return;
             }
-            if (me.loginId === '') {
-                me.errMessage = "Login ID required";
+            if (vm.loginId === '') {
+                vm.errMessage = vm.constants.changePassword.errorMessage.loginIdRequired;
                 return;
             }
 
-            me.errMessage = '';
+            vm.errMessage = '';
 
             var dto = {
-                loginId: me.loginId,
-                oldPassword: me.currentPassword,
-                newPassword: me.newPassword,
-                confirmPassword: me.confirmPassword
+                loginId: vm.loginId,
+                oldPassword: vm.currentPassword,
+                newPassword: vm.newPassword,
+                confirmPassword: vm.confirmPassword
             };
-            var promise = me.gateway.changePassword(dto);
-            me.spinnerActive = true;
-            promise.then(function (result) {
+            var promise = vm.gateway.changePassword(dto);
+            vm.spinnerActive = true;
+            promise.then(function(result) {
                 if (result.successful) {
-                    me.passwordChangedSuccessfully = true;
-                } 
+                    vm.passwordChangedSuccessfully = true;
+                }
             });
 
             promise.catch(function(result) {
-                me.errMessage = result.data.errors[0];
+                vm.errMessage = result.data.errors[0];
+                if (vm.errMessage.indexOf(vm.constants.changePassword.errorMessage.tempPasswordExpired) >= 0) {
+                    vm.tempPasswordExpired = true;
+                }
             });
 
-            promise.finally(function () {
-                me.changeDisabled = false;
-                me.spinnerActive = false;
+            promise.finally(function() {
+                vm.changeDisabled = false;
+                vm.spinnerActive = false;
             });
-        }
+        };
 
-        me.goToLogin = function() {
-            $window.location.href = '/EM/Account/Login';
-        }
+        vm.goToLogin = function() {
+            $window.location.href = vm.constants.changePassword.loginUrl;
+        };
 
 
     }
