@@ -28,6 +28,7 @@ using System.Data.Entity;
 using EM.DTO.LongShares;
 using EM.BusinessLogic.xiGlobalHistoricalV3;
 using EM.BusinessLogic.Interfaces;
+using System.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -815,6 +816,34 @@ namespace EM.Entities.Repositories
                 TotalFeesAndCommissions = fees,
                 LotsToReview = lotSales.Select(l => l.Lot).ToList()
             };
+        }
+        public string ExportAllLongShares(int companyId, int roleId)
+        {
+            var lotDtos = GetLongShares(companyId, roleId);
+            StringBuilder sb = new StringBuilder();
+            sb.Append("LSID, PARTICIPANT ID, NAME, SHARES HELD, SHARES SOLD, SHARES OUTSTANDING, COST BASIS, ISSUE DATE, " +
+                      "STATUS, SOURCE TYPE, SOURCE ID, GRANT TYPE, TAX PAYMENT METHOD, GRANT PAYMENT METHOD, UNDERLYING SECURITY" + Environment.NewLine);
+            foreach (var item in lotDtos)
+            {  
+                var fullName = "\"" + item.name + "\"";
+                sb.Append(item.lotid + "," +
+                          item.equityholdercode + "," +
+                          fullName + "," + 
+                          item.numberofshares + "," +
+                          item.sharessold + "," +
+                          item.availableshares + "," +
+                          item.costbasis + "," +
+                          item.lotdate + "," + 
+                          item.status + "," +
+                          item.sourceevent + "," +
+                          item.sourceid + "," + 
+                          item.granttype + "," + 
+                          item.taxpaymentmethod + "," +
+                          item.grantpricepaymentmethod + "," +
+                          item.securityname + "," +
+                          Environment.NewLine);
+            }
+            return sb.ToString();
         }
 
         private decimal? GetLotSaleFees(decimal totalSharesToSell, double marketPrice, int companyId)

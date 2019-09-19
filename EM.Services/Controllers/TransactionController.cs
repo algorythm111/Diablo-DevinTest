@@ -1164,6 +1164,28 @@ namespace EM.Services.Controllers
             }
             return Request.CreateResponse(result);
         }
+
+        /// <summary>
+        /// Export All Long Shares Transactions
+        /// </summary>
+        /// <param></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("longshares/exportalllongshares")]
+        [ResponseType(typeof(HttpResponseMessage))]
+        [SkipReadOnlyCheck]
+        public HttpResponseMessage ExportAllPartTransactions()
+        {
+            var stringData = _longsharesRepository.ExportAllLongShares(SessionVars.CompanyID, SessionVars.RoleID);
+            var result = new HttpResponseMessage(HttpStatusCode.OK);
+            result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(stringData));
+            result.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+            result.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment")
+            {
+                FileName = "download.csv"
+            };
+            return result;
+        }
         #endregion Long Shares
     }
 }
