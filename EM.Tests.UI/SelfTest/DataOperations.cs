@@ -260,6 +260,7 @@ namespace EM.Tests.UI.SelfTest
                 LoginRole.DashboardEditor,
                 LoginRole.DeveloperOperations,
                 LoginRole.EmTestDrive,
+                LoginRole.ESPPAccountingAdmin,
                 LoginRole.ESPPAccountingAnonymous,
                 LoginRole.ESPPPlanAdmin,
                 LoginRole.ESPPReportsOnly,

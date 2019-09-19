@@ -74,6 +74,7 @@ namespace EM.Tests.UI.Espp
             Assert.True(AccountingTabBar.ValuationAssumptionsDisplayed, "ValuationAssumptionsDisplayed");
             //Assert.True(AccountingTabBar.PerformanceSettingsDisplayed, "PerformanceSettingsDisplayed");
             //Assert.True(AccountingTabBar.ModelingDisplayed, "ModelingDisplayed");
+            Assert.True(AccountingTabBar.EsppForfeiturePercentageDisplayed, "EsppForfeiturePercentageDisplayed");
         }
 
         [TestCase("/em/Administration/Status/Index")]

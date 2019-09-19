@@ -28,6 +28,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public bool CorporateTaxEntitiesDisplayed => IsDisplayedByUiSref("CorporateTaxEntities");
         public bool ExpectedForfeituresDisplayed => IsDisplayedByUiSref("ExpectedForfeitures");
         public bool ValuationAssumptionsDisplayed => IsDisplayedByUiSref("ValuationAssumptions");
+        public bool EsppForfeiturePercentageDisplayed => IsDisplayedByUiSref("EsppForfeiturePercentage");
         public bool PerformanceSettingsDisplayed => IsDisplayedByUiSref("PerformanceSettings");
         public bool ModelingDisplayed => IsDisplayedByUiSref("Modeling");
 

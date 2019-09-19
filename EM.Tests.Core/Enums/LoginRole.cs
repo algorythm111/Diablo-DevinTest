@@ -44,6 +44,9 @@ namespace EM.Tests.Core.Enums
         [Description("ESPP Reports Only")]
         ESPPReportsOnly = 550792,
 
+        [Description("ESPP Accounting Admin")]
+        ESPPAccountingAdmin = 550794,
+
         [Description("ESPP Accounting Anonymous")]
         ESPPAccountingAnonymous = 550793,
 
