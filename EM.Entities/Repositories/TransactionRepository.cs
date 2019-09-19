@@ -2176,7 +2176,7 @@ namespace EM.Entities.Repositories
 
             // When updating exercise details only if exercise date has been changes should it check blackout periods 
             var entry = context.BS__EMS_STOCK_OPTION_EXERCISES.FirstOrDefault(x => x.EXERCISEID == exer.Id);
-            if (entry != null && entry.EXERCISEDATE.Equals(exer.ExerciseDate))
+            if (entry != null && entry.EXERCISEDATE.Equals(exer.ExerciseDate) && exerTranslator.TranslateExerciseStatus(entry.STATUS).Equals(exer.ExerciseStatus)) 
             {
                 oracleParams.First(x => x.ParameterName == "IN_ACTION_VALIDATE_BLACKOUT").Value = "N";
             }
