@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.DomainServices
                 var client = new SendGridClient(options);
                 var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
                 var msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
-                if (!string.IsNullOrEmpty(emailSenderBccAddress))
+                if (!string.IsNullOrEmpty(emailSenderBccAddress) && emailSenderBccAddress!= "OFF")
                 {
                     msg.AddBcc(new EmailAddress(emailSenderBccAddress));
                 }
