@@ -875,18 +875,17 @@ namespace EM.Tests.Core.Db
         /// <param name="equityHolderId"></param>
         /// <param name="accountActiveFlag"></param>
         /// <param name="accountNumber"></param>
-        public static void AddAccountNumber(this DbSetup Db, string participantAdvisorId, string brokerId, int equityHolderId, string accountActiveFlag, string lastModUserId, string accountNumber)
+        public static void AddAccountNumber(this DbSetup Db, string brokerId, int equityHolderId, string accountActiveFlag, string lastModUserId, string accountNumber)
         {
             var lastmoddatetime = DateTime.Today;
-
+            
             var sql = @"merge into ems_participant_advisor
-                using DUAL on (participantAdvisorId = :participantAdvisorId and brokerId = :brokerId 
-                and equityHolderId = :equityHolderId and accountActiveFlag = :accountActiveFlag 
+                using DUAL on (brokerId = :brokerId and equityHolderId = :equityHolderId and accountActiveFlag = :accountActiveFlag 
                 and lastmoddatetime = :lastmoddatetime and lastModUserId = :lastModUserId and (f_decrypt(accountNumber)) = :accountNumber)
                 when not matched then insert (participantAdvisorId, brokerId, equityHolderId, accountActiveFlag, lastmoddatetime, lastModUserId, accountNumber) 
-                values (:participantAdvisorId, :brokerId, :equityHolderId, :accountActiveFlag, :lastmoddatetime, :lastModUserId, (f_encrypt(:accountNumber)))";
+                values (seq_ems_participant_advisor_id.nextval, :brokerId, :equityHolderId, :accountActiveFlag, :lastmoddatetime, :lastModUserId, (f_encrypt(:accountNumber)))";
 
-            Db.Database.Database.ExecuteSqlCommand(sql, participantAdvisorId, brokerId, equityHolderId, accountActiveFlag, lastmoddatetime, lastModUserId, accountNumber);
+            Db.Database.Database.ExecuteSqlCommand(sql, brokerId, equityHolderId, accountActiveFlag, lastmoddatetime, lastModUserId, accountNumber);
             Db.Database.SaveChanges();
         }
 
