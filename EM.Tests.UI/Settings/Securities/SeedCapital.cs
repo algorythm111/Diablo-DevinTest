@@ -22,7 +22,7 @@ namespace EM.Tests.UI.Settings.Securities
         public void CreateConvertibleDebt_TC44596()
         {
             var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
-            Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
+            Assert.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var securityName = GetNextName();
             var boardApprovalDate = DateTime.Today.AddYears(-5);
@@ -95,7 +95,7 @@ namespace EM.Tests.UI.Settings.Securities
         public void UpdateConvertibleDebt()
         {
             var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
-            Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
+            Assert.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var securityName = GetNextName();
             var boardApprovalDate = DateTime.Today.AddYears(-5);
@@ -169,7 +169,7 @@ namespace EM.Tests.UI.Settings.Securities
         public void CreateSafeSecurity_TC44598()
         {
             var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
-            Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
+            Assert.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var securityName = GetNextName();
             var boardApprovalDate = DateTime.Today.AddYears(-5);
@@ -226,7 +226,7 @@ namespace EM.Tests.UI.Settings.Securities
         public void UpdateSafeSecurity()
         {
             var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
-            Assume.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
+            Assert.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
 
             var securityName = GetNextName();
             var boardApprovalDate = DateTime.Today.AddYears(-5);
