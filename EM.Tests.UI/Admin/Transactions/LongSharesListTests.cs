@@ -26,6 +26,8 @@ namespace EM.Tests.UI.Admin.Transactions
     [Category(TestCategory.TdaOnly)]
     class LongSharesListTests : BaseTdaDiabloTest
     {
+        private Security security;
+        private ESPPPlan plan;
 
         [SetUp]
         public void SetUp()
@@ -33,6 +35,17 @@ namespace EM.Tests.UI.Admin.Transactions
             Db.AddFeatureRecord(CompanyId, TestData.Feature.LongShares);
         }
 
+        [OneTimeSetUp]
+        public void OneTimeSetUp()
+        {
+            security = SecurityFactory.CreateSecurity(CompanyId, SecurityType.CommonStock);
+            security.Id = FixtureTemporaryEntities.CreateSecurity(security);
+
+            plan = EsppFactory.CreateEsppPlan(security.Id);
+            plan.Id = EsppFixtureTemporaryEntities.CreateEsppPlan(plan);
+
+            EquityTransactionsList.Load().Grid.FilterReset();
+        }
 
         [Test]
         [Priority(2)]
@@ -40,8 +53,11 @@ namespace EM.Tests.UI.Admin.Transactions
         {
             var awardDate = DateTime.Today.AddMonths(-5);
 
+            //Prepare a new equity holder
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Add an account number to te participant
+            AddTdaAccountNumber(equityHolder.Id);
 
             var grant = (IStockOption)AwardFactory.CreateAward(AwardType.NQSO, equityHolder.Id, FixtureEntityBin.Plan.Id, FixtureEntityBin.VestingTemplateOneMonth.Id, null, awardDate);
             grant.AwardNumber = GetNextName();
@@ -69,8 +85,11 @@ namespace EM.Tests.UI.Admin.Transactions
         {
             var awardDate = DateTime.Today.AddMonths(-5);
 
+            //Prepare a new equity holder
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Add an account number to te participant
+            AddTdaAccountNumber(equityHolder.Id);
 
             var grant = (IStockOption)AwardFactory.CreateAward(AwardType.NQSO, equityHolder.Id, FixtureEntityBin.Plan.Id, FixtureEntityBin.VestingTemplateOneMonth.Id, null, awardDate);
             grant.AwardNumber = GetNextName();
@@ -96,8 +115,11 @@ namespace EM.Tests.UI.Admin.Transactions
         {
             var awardDate = DateTime.Today.AddMonths(-5);
 
+            //Prepare a new equity holder
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Add an account number to te participant
+            AddTdaAccountNumber(equityHolder.Id);
 
             var grant = (IStockOption)AwardFactory.CreateAward(AwardType.NQSO, equityHolder.Id, FixtureEntityBin.Plan.Id, FixtureEntityBin.VestingTemplateOneMonth.Id, null, awardDate);
             grant.AwardNumber = GetNextName();
@@ -121,9 +143,11 @@ namespace EM.Tests.UI.Admin.Transactions
         [Priority(2)]
         public void RsAwardInLongSharesList_TC46391()
         {
-            // Create a participant
+            //Prepare a new equity holder
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Add an account number to te participant
+            AddTdaAccountNumber(equityHolder.Id);
 
             // Give an award to the participant
             var award = AwardFactory.CreateRSA(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.Cliff, DateTime.Today.AddMonths(-1));
@@ -131,13 +155,10 @@ namespace EM.Tests.UI.Admin.Transactions
             award = TestTemporaryEntities.CreateAndGetAward(award, true);
             ApiClient.ProcessRestrictedAwardEvent(TaxEventType.VestWithRelease, award.Id, award.AwardNumber, DateTime.Today).CheckSuccess();
 
+            //Prepare the info for the lot deletion
             var allRsTaxableEventIds = ApiClient.GetRestrictedAwardEventsByAwardId(award.Id).Select(x => x.Id);
-            var alLotsByRsTaxableEventIds = Db.AllLotIdsForRsAwardsFromDatabase(allRsTaxableEventIds);
-            TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteAllLongShareLots(alLotsByRsTaxableEventIds));
-
-            // Find the security transaction in list and open it
-            SecurityTransactionsList.Load();
-
+            var allLotsByRsTaxableEventIds = Db.AllLotIdsForRsAwardsFromDatabase(allRsTaxableEventIds);
+            TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteAllLongShareLots(allLotsByRsTaxableEventIds));
 
             EquityTransactionsList.Load();
             var longShares = LongShares.Reload();
@@ -147,6 +168,6 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(grantNumbers.Count, Is.EqualTo(1));
             Assert.That(grantNumbers, Is.All.Contain(award.AwardNumber).IgnoreCase);
         }
-
+        
     }
 }
