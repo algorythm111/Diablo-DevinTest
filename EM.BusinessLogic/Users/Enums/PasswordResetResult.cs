@@ -7,5 +7,6 @@
         public static string PasswordNotMatch = "Password does not match";
         public static string FailsComplexity = "Passwords must be at least 10 characters long and contain three of these four character types – uppercase letter, lowercase letter, number, special character.";
         public static string FailsHistory = "You have already used this password recently";
+        public static string TemporaryPasswordExpired = "Temporary password has expired. Please go to login page and click on forgot password link to generate password again.";
     }
 }
