@@ -5483,8 +5483,17 @@ namespace EM.Entities.Repositories
 
                 for (int i = 0; i < dt.Columns.Count; i++)
                 {
-                    var value = reader.IsDBNull(reader.GetOrdinal(dt.Columns[i].ColumnName)) ? "" : reader[dt.Columns[i].ColumnName].ToString();
-                    row[dt.Columns[i].ColumnName] = value;
+                    try
+                    {
+                        var value = reader.IsDBNull(reader.GetOrdinal(dt.Columns[i].ColumnName))
+                            ? ""
+                            : reader[dt.Columns[i].ColumnName].ToString();
+                        row[dt.Columns[i].ColumnName] = value;
+                    }
+                    catch
+                    {
+                        row[dt.Columns[i].ColumnName] = "";
+                    }
                 }
 
                 dt.Rows.Add(row);
