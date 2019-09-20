@@ -18,6 +18,7 @@ using EM.Tests.Core.WebApi;
 using EM.Tests.UI.Model.Diablo.Administration.Transactions.Details;
 using EM.BusinessLogic.Plans.Enums;
 using EM.Entities.Enums;
+using EM.Tests.UI.Model.Diablo.Administration.Transactions;
 
 namespace EM.Tests.UI.Admin.Transactions.SeedCapital
 {
@@ -610,6 +611,49 @@ namespace EM.Tests.UI.Admin.Transactions.SeedCapital
             issuancePage = new SeedCapitalTransactionDetail(Driver, issuance.Id, SecuredPage).Load();
             Assert.That(issuancePage.InterestPaymentAmount, Is.EqualTo(0).Within(0.01));
             Assert.That(issuancePage.InterestAccruedToDate, Is.EqualTo(interestAccrued).Within(0.01));
+        }
+
+        [TestCase(SecurityType.ConvertibleDebt)]
+        public void SeedCapitalConvertToStockAfterCashPayment(SecurityType securityType)
+        {
+            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            Assert.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
+
+            var paymentDate = DateTime.Today;
+
+            var seedCapital = SeedCapitalFactory.CreateSeedCapitalSecurity(CompanyId, securityType, TestData.SecurityId.AwardShares, GetNextName());
+            seedCapital.Id = TestTemporaryEntities.CreateSeedCapital(seedCapital, id => Db.DeleteSeedCapitalSecurity(id));
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var issuance = SeedCapitalFactory.CreateSeedCapitalIssuance(seedCapital, equityHolder.Id, GetNextName());
+            issuance.InterestPaymentMethod = InterestPaymentMethodType.PaidInCash;
+            issuance.Id = TestTemporaryEntities.CreateSeedCapitalIssuance(issuance);
+
+            ApiClient.ActivateSeedCapitalTransaction(issuance.Id);
+
+            var payments = SeedCapitalFactory.CreateNewSeedCapitalPaymentsForInterestAccrued(CompanyId, paymentDate, issuance.Id);
+            ApiClient.CreateSeedCapitalPayments(payments);
+
+            SeedCapitalTransactionsList.Reload();
+            var newSeedCapitalConversionIssuance = SeedCapitalTransactionsList.Actions.ConvertToStock();
+            newSeedCapitalConversionIssuance.SelectByParticipantCode(equityHolder.EquityHolderCode);
+            Assert.That(newSeedCapitalConversionIssuance.Grid.GetColumnOfDecimals(NewSeedCapitalConversionIssuance.Column.InterestAccrued).Single(), Is.Zero);
+
+            var newSeedCapitalConversionDetails = newSeedCapitalConversionIssuance.Next();
+            Assert.That(newSeedCapitalConversionDetails.Items, Has.One.Items);
+            newSeedCapitalConversionDetails.Items.Single().EnterConversionDate(DateTime.Today);
+            newSeedCapitalConversionDetails.Items.Single().EnterApprovalDate(DateTime.Today);
+
+            var newSeedCapitalConversionConfirm = newSeedCapitalConversionDetails.Next();
+            Assert.That(newSeedCapitalConversionConfirm.Items, Has.One.Items);
+            Assert.That(newSeedCapitalConversionConfirm.Items.Single().Principal, Is.EqualTo(issuance.PrincipalIssued));
+            Assert.That(newSeedCapitalConversionConfirm.Items.Single().ConversionInterest, Is.Zero);
+
+            var issuancePage = new SeedCapitalTransactionDetail(Driver, issuance.Id, SecuredPage).Load();
+            Assert.That(issuancePage.InterestAccruedToDate, Is.Zero);
+            Assert.That(issuancePage.InterestConverted, Is.Zero);
         }
     }
 }
