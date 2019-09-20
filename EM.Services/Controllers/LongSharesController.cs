@@ -117,5 +117,20 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponse(result);
             return response;
         }
+
+        /// <summary>
+        /// Get/Calculate lot cover amount
+        /// </summary>
+        /// <param name="depositIds"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("cover")]
+        [ResponseType(typeof(CoverResponseDTO))]
+        public HttpResponseMessage GetCoverData([FromUri] string depositIds)
+        {
+            var result = _longSharesRepository.GetCoverResponse(SessionVars.UserID, depositIds);
+            var response = Mapper.Map<CoverResponseDTO>(result);
+            return Request.CreateResponse(response);
+        }
     }
 }

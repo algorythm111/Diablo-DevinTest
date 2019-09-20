@@ -35,6 +35,8 @@ namespace EM.Entities.LongShares
         public decimal RETRYCOUNT { get; set; }
         public decimal LASTMODUSERID { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
+        public string TAXSOURCE { get; set; }
+        public string PURCHASESOURCE { get; set; }
         public virtual EMS_LONG_SHARES_LOT EMS_LONG_SHARES_LOT { get; set; }
     }
 }
