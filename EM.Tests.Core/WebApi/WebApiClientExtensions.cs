@@ -144,6 +144,12 @@ namespace EM.Tests.Core.WebApi
             return apiClient.DeleteExpectedPerformanceFactor(expectedPerformanceFactor.Id);
         }
 
+        public static SaveResult DeleteExpectedPerformanceFactorsForPlan(this WebApiClient apiClient, int planId)
+        {
+            var expectedPerformanceFactor = apiClient.GetExpectedVestPerformanceFactors().Single(x => x.Plan == planId);
+            return apiClient.DeleteExpectedPerformanceFactor(expectedPerformanceFactor.Id);
+        }
+
         public static SaveResult DeleteForfeiturePercentage(this WebApiClient apiClient, string ExperienceGroup,
             decimal ForfeitureExperiencePercentage, AwardType? awardType)
         {
