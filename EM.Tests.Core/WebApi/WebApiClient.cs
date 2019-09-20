@@ -1206,20 +1206,9 @@ namespace EM.Tests.Core.WebApi
 
         public List<EquityHolder> GetEquityHolders()
         {
-            int pageSize = 100;
             string asOfDate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
-            var result = new List<EquityHolder>();
-            int page = 1;
-            while (true)
-            {
-                string path = $"/EM/api/equityholders?asOfDate={asOfDate}&page={page}&pageSize={pageSize}";
-                var pageData = MakeApiCall<List<EquityHolder>, List<EquityHolderDTO>>(HttpMethod.Get, path);
-                if (pageData.Count == 0)
-                    break;
-                result.AddRange(pageData);
-                ++page;
-            }
-            return result;
+            var pathPrefix = $"/EM/api/equityholders?asOfDate={asOfDate}&";
+            return GetAllPages<EquityHolder, EquityHolderDTO>(pathPrefix, null);
         }
 
         public EquityHolder GetEquityHolderByCode(string equityHolderCode)
@@ -1463,20 +1452,8 @@ namespace EM.Tests.Core.WebApi
 
         public List<ESPPContribution> GetPurchasePeriodContributions(int offeringPeriodId, int purchasePeriodId, Dictionary<string, List<string>> filters = null, string sort = "")
         {
-            const int pageSize = 100;
-            string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters ?? new Dictionary<string, List<string>>(), jsonSerializerSettings));
-            var result = new List<ESPPContribution>();
-            int page = 1;
-            while (true)
-            {
-                string path = $"/em/api/espp/offeringperiods/{offeringPeriodId}/purchaseperiods/{purchasePeriodId}/contributions?filters={filtersUriParameter}&sort={sort}&pageNum={page}&pageSize={pageSize}";
-                var pageData = MakeApiCall<List<ESPPContribution>, List<ESPPContributionDTO>>(HttpMethod.Get, path);
-                if (pageData.Count == 0)
-                    break;
-                result.AddRange(pageData);
-                ++page;
-            }
-            return result;
+            var pathPrefix = $"/em/api/espp/offeringperiods/{offeringPeriodId}/purchaseperiods/{purchasePeriodId}/contributions?sort={sort}&";
+            return GetAllPages<ESPPContribution, ESPPContributionDTO>(pathPrefix, filters, "pageNum");
         }
 
         public SaveResult CreateContribution(int offeringPeriodId, int purchasePeriodId, ESPPContribution model)
@@ -1506,20 +1483,8 @@ namespace EM.Tests.Core.WebApi
 
         public List<ESPPEquityholderPayrollData> GetEsppPayrollDataList(Dictionary<string, List<string>> filters = null)
         {
-            const int pageSize = 100;
-            string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters, jsonSerializerSettings));
-            var result = new List<ESPPEquityholderPayrollData>();
-            int page = 1;
-            while (true)
-            {
-                string path = $"/EM/api/espp/salaries?filters={filtersUriParameter}&page={page}&pageSize={pageSize}";
-                var pageData = MakeApiCall<List<ESPPEquityholderPayrollData>, List<ESPPEquityholderPayrollDataDTO>>(HttpMethod.Get, path);
-                if (pageData.Count == 0)
-                    break;
-                result.AddRange(pageData);
-                ++page;
-            }
-            return result;
+            var pathPrefix = $"/EM/api/espp/salaries?";
+            return GetAllPages<ESPPEquityholderPayrollData, ESPPEquityholderPayrollDataDTO>(pathPrefix, filters);
         }
 
         public SaveResult DeleteEsppPayrollData(int payrollDataId)
@@ -1561,20 +1526,8 @@ namespace EM.Tests.Core.WebApi
 
         public List<ESPPPurchase> GetPurchasePeriodPurchases(int offeringPeriodId, int purchasePeriodId, int includetemptable, Dictionary<string, List<string>> filters = null)
         {
-            const int pageSize = 100;
-            string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters ?? new Dictionary<string, List<string>>(), jsonSerializerSettings));
-            var result = new List<ESPPPurchase>();
-            int page = 1;
-            while (true)
-            {
-                string path = $"/em/api/espp/offeringperiods/{offeringPeriodId}/purchaseperiods/{purchasePeriodId}/purchases?filters={filtersUriParameter}&includetemptable={includetemptable}&pageNum={page}&pageSize={pageSize}";
-                var pageData = MakeApiCall<List<ESPPPurchase>, List<ESPPPurchaseDTO>>(HttpMethod.Get, path);
-                if (pageData.Count == 0)
-                    break;
-                result.AddRange(pageData);
-                ++page;
-            }
-            return result;
+            var pathPrefix = $"/em/api/espp/offeringperiods/{offeringPeriodId}/purchaseperiods/{purchasePeriodId}/purchases?includetemptable={includetemptable}&";
+            return GetAllPages<ESPPPurchase, ESPPPurchaseDTO>(pathPrefix, filters, "pageNum");
         }
 
         public SaveResult DeletePurchase(int offeringPeriodId, int purchasePeriodId, int transactionId)
@@ -1648,20 +1601,8 @@ namespace EM.Tests.Core.WebApi
 
         public List<Notification> GetEsppWorkflowNotificationHistory(Dictionary<string, List<string>> filters = null, string sort = "")
         {
-            const int pageSize = 100;
-            string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters ?? new Dictionary<string, List<string>>(), jsonSerializerSettings));
-            var result = new List<Notification>();
-            int page = 1;
-            while (true)
-            {
-                string path = $"/em/api/espp/notifications/history/list?filters={filtersUriParameter}&sort={sort}&page={page}&pageSize={pageSize}";
-                var pageData = MakeApiCall<List<Notification>, List<NotificationDTO>>(HttpMethod.Get, path);
-                if (pageData.Count == 0)
-                    break;
-                result.AddRange(pageData);
-                ++page;
-            }
-            return result;
+            var pathPrefix = $"/em/api/espp/notifications/history/list?sort={sort}&";
+            return GetAllPages<Notification, NotificationDTO>(pathPrefix, filters);
         }
 
         public List<ESPPVolatilityRate> GetEsppVolatilityRates()
@@ -2208,20 +2149,8 @@ namespace EM.Tests.Core.WebApi
 
         public List<SeedCapitalPayment> GetSeedCapitalPayments(Dictionary<string, List<string>> filters = null)
         {
-            const int pageSize = 100;
-            string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters, jsonSerializerSettings));
-            var result = new List<SeedCapitalPayment>();
-            int page = 1;
-            while (true)
-            {
-                string path = $"/EM/api/seedcapital/payments?filters={filtersUriParameter}&page={page}&pageSize={pageSize}";
-                var pageData = MakeApiCall<List<SeedCapitalPayment>, List<SeedCapitalPaymentDto>>(HttpMethod.Get, path);
-                if (pageData.Count == 0)
-                    break;
-                result.AddRange(pageData);
-                ++page;
-            }
-            return result;
+            var pathPrefix = $"/EM/api/seedcapital/payments?";
+            return GetAllPages<SeedCapitalPayment, SeedCapitalPaymentDto>(pathPrefix, filters);
         }
 
         #endregion
@@ -2340,20 +2269,8 @@ namespace EM.Tests.Core.WebApi
 
         public List<OptionExercise> GetExercises(Dictionary<string, List<string>> filters = null)
         {
-            const int pageSize = 100;
-            string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters, jsonSerializerSettings));
-            var result = new List<OptionExercise>();
-            int page = 1;
-            while (true)
-            {
-                string path = $"/EM/api/transaction/exercise?filters={filtersUriParameter}&page={page}&pageSize={pageSize}";
-                var pageData = MakeApiCall<List<OptionExercise>, List<OptionExerciseDTO>>(HttpMethod.Get, path);
-                if (pageData.Count == 0)
-                    break;
-                result.AddRange(pageData);
-                ++page;
-            }
-            return result;
+            var pathPrefix = $"/EM/api/transaction/exercise?";
+            return GetAllPages<OptionExercise, OptionExerciseDTO>(pathPrefix, filters);
         }
 
         public SaveResult SubmitNewExercise(ExerciseSubmission exerciseSubmission)
@@ -2376,20 +2293,8 @@ namespace EM.Tests.Core.WebApi
 
         public List<RestrictedStockEvent> GetRestrictedAwardEvents(Dictionary<string, List<string>> filters = null)
         {
-            const int pageSize = 100;
-            string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters, jsonSerializerSettings));
-            var result = new List<RestrictedStockEvent>();
-            int page = 1;
-            while (true)
-            {
-                string path = $"/EM/api/transaction/rsevents?filters={filtersUriParameter}&page={page}&pageSize={pageSize}";
-                var pageData = MakeApiCall<List<RestrictedStockEvent>, List<RestrictedStockEventDTO>>(HttpMethod.Get, path);
-                if (pageData.Count == 0)
-                    break;
-                result.AddRange(pageData);
-                ++page;
-            }
-            return result;
+            var pathPrefix = $"/EM/api/transaction/rsevents?";
+            return GetAllPages<RestrictedStockEvent, RestrictedStockEventDTO>(pathPrefix, filters);
         }
 
         public ProcessInterimPerformanceAward GetPerformanceAwards(ProcessPerfAwardFilters filters)
@@ -2480,20 +2385,8 @@ namespace EM.Tests.Core.WebApi
 
         public List<ExerciseAndEvent> GetExercisesAndEvents(Dictionary<string, List<string>> filters = null)
         {
-            const int pageSize = 100;
-            string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters, jsonSerializerSettings));
-            var result = new List<ExerciseAndEvent>();
-            int page = 1;
-            while (true)
-            {
-                string path = $"/em/api/transaction/exercisesAndEvents?filters={filtersUriParameter}&page={page}&pageSize={pageSize}";
-                var pageData = MakeApiCall<List<ExerciseAndEvent>, List<ExerciseAndEventDTO>>(HttpMethod.Get, path);
-                if (pageData.Count == 0)
-                    break;
-                result.AddRange(pageData);
-                ++page;
-            }
-            return result;
+            var pathPrefix = $"/em/api/transaction/exercisesAndEvents?";
+            return GetAllPages<ExerciseAndEvent, ExerciseAndEventDTO>(pathPrefix, filters);
         }
 
         public SaveResult AddTaxItemToExercise(int exerciseId, bool isRate, decimal rateOrAmount, string taxItemName, string taxItemCode)
@@ -2545,20 +2438,8 @@ namespace EM.Tests.Core.WebApi
         /// </summary>
         public List<SecurityTransaction> GetSecurityTransactions(Dictionary<string, List<string>> filters = null)
         {
-            const int pageSize = 100;
-            string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters, jsonSerializerSettings));
-            var result = new List<SecurityTransaction>();
-            int page = 1;
-            while (true)
-            {
-                string path = $"/em/api/transaction/securitytransactions?filters={filtersUriParameter}&page={page}&pageSize={pageSize}";
-                var pageData = MakeApiCall<List<SecurityTransaction>, List<SecurityTransactionDTO>>(HttpMethod.Get, path);
-                if (pageData.Count == 0)
-                    break;
-                result.AddRange(pageData);
-                ++page;
-            }
-            return result;
+            var pathPrefix = $"/em/api/transaction/securitytransactions?";
+            return GetAllPages<SecurityTransaction, SecurityTransactionDTO>(pathPrefix, filters);
         }
 
         /// <summary>
@@ -2635,20 +2516,8 @@ namespace EM.Tests.Core.WebApi
 
         public List<UserAccount> GetUserAccountDetails(Dictionary<string, List<string>> filters = null)
         {
-            const int pageSize = 100;
-            string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters, jsonSerializerSettings));
-            var result = new List<UserAccount>();
-            int page = 1;
-            while (true)
-            {
-                string path = $"/EM/api/useraccounts?filters={filtersUriParameter}&page={page}&pageSize={pageSize}";
-                var pageData = MakeApiCall<List<UserAccount>, List<UserAccountDTO>>(HttpMethod.Get, path);
-                if (pageData.Count == 0)
-                    break;
-                result.AddRange(pageData);
-                ++page;
-            }
-            return result;
+            var pathPrefix = $"/EM/api/useraccounts?";
+            return GetAllPages<UserAccount, UserAccountDTO>(pathPrefix, filters);
         }
 
         public UserAccount GetUserAccountDetails(string equityholderCode)
@@ -2982,6 +2851,25 @@ namespace EM.Tests.Core.WebApi
             HttpResponseMessage response = client.SendAsync(request).Result;
             EnsureSuccessStatusCode(response);
             return response.Content.ReadAsAsync<ResultType>().Result;
+        }
+
+        private List<ResultItemType> GetAllPages<ResultItemType, ResultItemDTOType>(string pathPrefix, Dictionary<string, List<string>> filters, string pageNumParamName = "page")
+        {
+            const int pageSize = 100;
+            filters = filters ?? new Dictionary<string, List<string>>();
+            string filtersUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(filters, jsonSerializerSettings));
+            var result = new List<ResultItemType>();
+            int page = 1;
+            while (true)
+            {
+                string path = $"{pathPrefix}filters={filtersUriParameter}&{pageNumParamName}={page}&pageSize={pageSize}";
+                var pageData = MakeApiCall<List<ResultItemType>, List<ResultItemDTOType>>(HttpMethod.Get, path);
+                if (pageData.Count == 0)
+                    break;
+                result.AddRange(pageData);
+                ++page;
+            }
+            return result;
         }
 
         private byte[] DownloadFile(string path)
