@@ -14,7 +14,8 @@ namespace EM.DTO.ESPP
         public DateTime? OpEndDate { get; set; }
         public string PpName { get; set; }
         public DateTime? PpBeginDate { get; set; }
-        public DateTime? PpEndDate { get; set; }public DateTime? TerminationDate { get; set; }
+        public DateTime? PpEndDate { get; set; }
+        public DateTime? TerminationDate { get; set; }
         public string EnrollmentStatus { get; set; }
         public DateTime ElectionDate { get; set; }
         public string PayrollAmount { get; set; }
