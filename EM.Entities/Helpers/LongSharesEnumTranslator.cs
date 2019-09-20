@@ -39,6 +39,7 @@ namespace EM.Entities.Helpers
         {
             switch (code)
             {
+                case LotEventType.CoverSent: return "CoverSent";
                 case LotEventType.Deposit: return "Deposit";
                 case LotEventType.LSSale: return "LSSale";
                 case LotEventType.RSSale: return "RSSale";
@@ -54,6 +55,7 @@ namespace EM.Entities.Helpers
         {
             switch (code.Trim().ToUpper())
             {
+                case "COVERSENT": return LotEventType.CoverSent;
                 case "DEPOSIT": return LotEventType.Deposit;
                 case "LSSALE": return LotEventType.LSSale;
                 case "RSSALE": return LotEventType.RSSale;
@@ -158,6 +160,27 @@ namespace EM.Entities.Helpers
                 case "SOLD": return SaleStatus.Sold;
                 default:
                      throw new ArgumentException("Cannot translate " + code + " to a SaleStatus enum");
+            }
+        }
+
+        public string TranslateTaxSource(string code)
+        {
+            switch (code.Trim().ToUpper())
+            {
+                case "CASH":
+                case "LOAN":
+                case "PAYROLL":
+                case "PROCEEDS":
+                case "STOCKSWAP":
+                     return "IssuerCash";
+                case "ACCOUNT":
+                     return "TDACash";
+                case "STC":
+                     return "Sell";
+                case "WHTC":
+                     return "Withhold";
+                default:
+                     return "None";
             }
         }
     }

@@ -488,6 +488,8 @@
     <Compile Include="Interfaces\Validation\ITaxValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\ITransactionValidationRepository.cs" />
     <Compile Include="LongShares\BrokerFeeTier.cs" />
+    <Compile Include="LongShares\CoverData.cs" />
+    <Compile Include="LongShares\CoverResponse.cs" />
     <Compile Include="LongShares\CreateLotRequest.cs" />
     <Compile Include="LongShares\DepositConfResult.cs" />
     <Compile Include="LongShares\Deposit.cs" />

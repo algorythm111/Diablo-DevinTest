@@ -230,11 +230,10 @@ namespace EM.Tests.UI.Admin.Communications
             var name = equityHolder.DisplayName.Trim();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
             //Add an account number to te participant
-            string participantAdvisorId = "9999" + StaticRandom.GetDigits(5);
             string brokerId = "101845";
             string lastModUserId = "3821265";
             string accountNumber = "AccountN" + StaticRandom.GetDigits(5);
-            Db.AddAccountNumber(participantAdvisorId, brokerId, equityHolder.Id, "Y", lastModUserId, accountNumber);
+            Db.AddAccountNumber(brokerId, equityHolder.Id, "Y", lastModUserId, accountNumber);
             //Prepare an outstanding shares 
             OutstandingShare(AwardType.NQSO, equityHolder.Id);
             //go to the UI

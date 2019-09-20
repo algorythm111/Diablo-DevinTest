@@ -27,5 +27,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult CreateLot(int companyId, int equityHolderId, CreateLotRequest request);
         LotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto lotSalesRequest, int companyId, int equityHolderId);
         ISaveResult DeleteLot(int companyId, int lotId);
+        string ExportAllLongShares(int companyId, int roleId);
+        CoverResponse GetCoverResponse(int userId, string depositIds);
+
     }
 }
