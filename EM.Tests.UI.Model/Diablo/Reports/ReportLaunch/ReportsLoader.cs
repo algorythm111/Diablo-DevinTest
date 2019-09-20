@@ -16,7 +16,7 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
     /// </summary>
     public class ReportsLoader : BaseEmPage<ReportsLoader>
     {
-        private const string PATH = "/em/Reports/Loader";
+        private const string PATH = "/em/Reports/LoaderV1";
 
         #region Elements
 #pragma warning disable 649

@@ -887,6 +887,10 @@
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.modal.messageNew.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.Images.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.messages.html" />
+    <Content Include="Content\assets\certent\help-call-us.png" />
+    <Content Include="Content\assets\certent\help-chat.png" />
+    <Content Include="Content\assets\certent\help-find-answer.png" />
+    <Content Include="Content\assets\certent\help-open-case.png" />
     <Content Include="Scripts\Angular\modules\uicomponents\inputNumberPrecisionValidation.js" />
     <Content Include="Content\primary.css">
       <DependentUpon>primary.scss</DependentUpon>

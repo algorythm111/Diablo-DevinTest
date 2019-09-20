@@ -327,11 +327,17 @@
         function updateActionMenu() {
             if (vm.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent') {
                 vm.actionList.forEach(function (action) {
-                    if (action.displayName === "RECALCULATE AND SAVE" || action.displayName === 'SAVE AS SETTLED') {
+                    if (action.displayName === "RECALCULATE AND SAVE") {
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled;
+                    }
+                    if (action.displayName === 'SAVE AS SETTLED') {
+                        action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled || vm.transactionSvc.exercise.transaction.sharesExercised === 0;
                     }
                     if (action.displayName === 'SAVE AS TRANSACTED') {
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.transacted;
+                    }
+                    if (action.displayName === 'SAVE' || action.displayName === 'SAVE AND EXIT') {
+                        action.disabled = vm.transactionSvc.exercise.transaction.sharesExercised === 0;
                     }
                 });
             }
@@ -342,16 +348,8 @@
         }, function () {
             if (!vm.transactionSvc.exercise.transaction) return;
             if (!vm.transactionSvc.exercise.transaction.exerciseStatus) return;
-            var transactedDisabled = false;
-            vm.actionList.forEach(function (action) {
-                if (action.displayName === "RECALCULATE AND SAVE" || action.displayName === 'SAVE AS SETTLED') {
-                    action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled;
-                }
-                if (action.displayName === 'SAVE AS TRANSACTED') {
-                    action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.transacted;
-                    transactedDisabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.transacted;
-                }
-            });
+            updateActionMenu();
+            var transactedDisabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.transacted;
             if (transactedDisabled) {
                 vm.actionList.forEach(function (action) {
                     if (action.displayName === 'SAVE AS SETTLED') {
@@ -380,7 +378,12 @@
             }
         });
 
-
-
+        $scope.$watch(function () {
+            return vm.transactionSvc.exercise.transaction && vm.transactionSvc.exercise.transaction.sharesExercised;
+        }, function () {
+            if (vm.transactionSvc.exercise.transaction) {
+                updateActionMenu();
+            }
+        });
     }
 })();

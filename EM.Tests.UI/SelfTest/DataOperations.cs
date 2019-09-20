@@ -121,12 +121,13 @@ namespace EM.Tests.UI.SelfTest
             return marketPrices;
         }
 
-        [Test]
-        public void CreateUser()
+        [TestCase("AUTOM8")]
+        [TestCase("ATEST14")]
+        [TestCase("READONLY")]
+        [TestCase("SREADONLY")]
+        public void CreateUser(string loginId)
         {
-            string loginId = EnvironmentManager.Instance.MultipleRolesRW.Name.ToUpper();
-
-            if (!Db.Database.BS__EMS_USERS.Any(x => x.LOGINID == loginId))
+            if (!Db.Database.BS__EMS_USERS.Any(x => x.LOGINID.ToUpper() == loginId))
             {
                 var userId = Db.UserManagementRepository.CreateUser(new User
                 {
@@ -150,9 +151,12 @@ namespace EM.Tests.UI.SelfTest
             var SecurityAdmin = EnvironmentManager.Instance.SecurityAdmin;
 
             ChangePasswordAndEnable(multipleRolesRW.Name, multipleRolesRW.Password);
-            ChangePasswordAndEnable(multipleRolesRO.Name, multipleRolesRO.Password);
-            ChangePasswordAndEnable(StockOptionAdminRO.Name, StockOptionAdminRO.Password);
-            ChangePasswordAndEnable(SecurityAdmin.Name, SecurityAdmin.Password);
+            if (multipleRolesRO != null)
+                ChangePasswordAndEnable(multipleRolesRO.Name, multipleRolesRO.Password);
+            if (StockOptionAdminRO != null)
+                ChangePasswordAndEnable(StockOptionAdminRO.Name, StockOptionAdminRO.Password);
+            if (SecurityAdmin != null)
+                ChangePasswordAndEnable(SecurityAdmin.Name, SecurityAdmin.Password);
         }
 
         [TestCase("ATEST14", LoginRole.SecurityAdmin)]
@@ -253,6 +257,7 @@ namespace EM.Tests.UI.SelfTest
                 LoginRole.AccountingSetup,
                 LoginRole.BatchReportingOnly,
                 LoginRole.CustomerServiceRep,
+                LoginRole.DashboardEditor,
                 LoginRole.DeveloperOperations,
                 LoginRole.EmTestDrive,
                 LoginRole.ESPPAccountingAnonymous,
@@ -387,6 +392,14 @@ namespace EM.Tests.UI.SelfTest
             var userId = Db.Database.BS__EMS_USERS.Single(u => u.LOGINID == loginId).USERID;
             var roleId = (int)Db.Database.BS__EMS_ROLES.Single(r => r.ROLENAME == roleName).ROLEID;
             Db.AddCompanyRoleUser(CompanyId, roleId, userId);
+        }
+
+        [Test]
+        public void SetBamlPartnerApiUrls()
+        {
+            var apiUrl = new Uri(new Uri(EnvironmentManager.Instance.BaseUrl), "em/api/").ToString();
+            Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "PARTNER_API_BAML_BASEURL", apiUrl);
+            Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "PARTNER_API_BAML_USERMGMT_BASEURL", apiUrl);
         }
 
         [Test]

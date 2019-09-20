@@ -132,7 +132,11 @@
 
         //export All Purchases
         function exportAll() {
-            var promise = adminEsppOfferingPeriodsService.ExportAllPurchases(vm.offeringPeriodsSvc.selectedPurchasePeriodId);
+            var includetemptable = 0;
+            if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.previewPurchase != null) {
+                includetemptable = 1;
+            }
+            var promise = adminEsppOfferingPeriodsService.ExportAllPurchases(vm.offeringPeriodsSvc.selectedPurchasePeriodId, includetemptable);
             promise.then(function (response) {
                 // detected octet-stream means I'm receiving a csv.
                 if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {

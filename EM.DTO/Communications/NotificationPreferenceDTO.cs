@@ -42,5 +42,7 @@ namespace EM.DTO.Communications
         public PreferenceDTO SendNotificationWhenHrpcFilesImportSuccessfullyWithNoErrors { get; set; }
         public PreferenceDTO SendNotificationWhenHrpcFilesProcessSuccessfullyWithErrors { get; set; }
         public PreferenceDTO SendNotificationWhenHrpcFilesAreReceivedAndProcessingFails { get; set; }
+        public PreferenceDTO SendNotificationWhenNewParticipantIsCreated { get; set; }
+
     }
 }

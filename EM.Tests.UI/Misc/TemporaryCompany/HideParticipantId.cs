@@ -105,8 +105,8 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 
         [TestCase(LoginRole.ESPPPlanAdmin, true)]
         [TestCase(LoginRole.ESPPPlanAdmin, false)]
-        [TestCase(LoginRole.ESPPPlanAdminAS, true)]
-        [TestCase(LoginRole.ESPPPlanAdminAS, false)]
+        //[TestCase(LoginRole.ESPPPlanAdminAS, true)]
+        //[TestCase(LoginRole.ESPPPlanAdminAS, false)]
         [TestCase(LoginRole.StockOptionAdmin, true)]
         [TestCase(LoginRole.StockOptionAdmin, false)]
         [Priority(2)]

@@ -23,7 +23,7 @@
         };
         vm.quickLook = function () {
             var cshid = vm.reportService.getCSHID(vm.reportService.reportCode);
-            if (vm.roleId !== 23 && vm.roleId !== 30741) {
+            if (vm.roleId !== 23) {
                 MadCap.OpenHelp(cshid, null, null, null, "../../help");
             } else {
                 MadCap.OpenHelp(cshid, null, null, null, "../../help_espp");

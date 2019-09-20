@@ -118,7 +118,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
         [TestCase(LoginRole.EmTestDrive)]
         [TestCase(LoginRole.ESPPAccountingAnonymous)]
         [TestCase(LoginRole.ESPPPlanAdmin)]
-        [TestCase(LoginRole.ESPPPlanAdminAS)]
+        //[TestCase(LoginRole.ESPPPlanAdminAS)]
         [TestCase(LoginRole.ESPPReportsOnly)]
         [TestCase(LoginRole.HrWithExercises)]
         [TestCase(LoginRole.Section16Admin)]

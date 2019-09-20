@@ -44,12 +44,12 @@
             });
         }
 
-        vm.showHelp = function (netSuiteUrl) {
+        vm.showHelp = function (netSuiteUrl, colorScheme) {
             $uibModal.open({
                 templateUrl: helpModal,
                 controller: 'helpController',
                 controllerAs: 'ctrl',
-                windowClass: 'modal-help-page',
+                windowClass: 'modal-help-page ' + colorScheme,
                 resolve:
                 {
                     netSuiteURL: function () { return netSuiteUrl; }
