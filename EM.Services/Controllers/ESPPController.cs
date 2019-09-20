@@ -1811,6 +1811,7 @@ namespace EM.Services.Controllers
         /// Export All Purchases
         /// </summary>
         /// <param name="purchasePeriodId"></param>
+        /// <param name="includetemptable"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("offeringperiods/ExportAllPurchases/{purchasePeriodId:int}")]

@@ -686,6 +686,7 @@ namespace EM.Entities
             modelBuilder.HasDefaultSchema(DefaultSchema);
 
             // load function conventions
+            modelBuilder.Conventions.Add(new F_WRAP_PAYROLL_SITE_ID_Convention());
             modelBuilder.Conventions.Add(new F_BS__EMS_GRANT_SHARE_BALANCE_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_SHARES_CANCELLED_Convention());
             modelBuilder.Conventions.Add(new F_EMS_RS_SHARE_BALANCE_Convention());

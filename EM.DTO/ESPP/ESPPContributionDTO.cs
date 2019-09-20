@@ -14,5 +14,6 @@ namespace EM.DTO.ESPP
         public string TransactionType { get; set; } //enum
         public string DisplayName { get; set; }
         public string EquityHolderCode { get; set; }
+        public string PayrollSiteId { get; set; }
     }
 }

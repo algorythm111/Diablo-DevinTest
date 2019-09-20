@@ -28,7 +28,18 @@ namespace EM.Entities.Functions
             // must be called from EF and not here
             throw new NotSupportedException();
         }
-
+        /// <summary>
+        /// Wrapper for  pkg_espp_offeringPeriods.get_PayrollSiteId
+        /// </summary>
+        /// <param name="InCompanyId"></param>
+        /// <param name="InEquityholderId"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PAYROLL_SITE_ID")]
+        public static string F_WRAP_PAYROLL_SITE_ID(decimal InCompanyId, decimal InEquityholderId)
+        {
+            // must be called from EF and not here
+            throw new NotSupportedException();
+        }
         /// <summary>
         /// Wrapper for PKG_EMS_RS_CANCELLATION.f_shares_cancelled
         /// </summary>

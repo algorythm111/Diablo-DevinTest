@@ -77,6 +77,7 @@
             { field: 'payrollAmount', displayName: 'AMT OR PCT', visible: true, filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
             { field: 'enrollmentType', displayName: 'ENROLLMENT TYPE', visible: true, filter: { type: 'select' } },
             { field: 'lastModDateTime', displayName: 'LAST MOD DATE', visible: true, type: 'date' }
+            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: true }
 ];
 
         me.detailRelativeUrl = '/em/Administration/ESPPOfferingPeriods/Detail/';
