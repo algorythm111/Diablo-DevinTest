@@ -2,6 +2,7 @@
 {
     public enum LotEventType
     {
+        CoverSent,
         Deposit,
         LSSale,
         RSSale,

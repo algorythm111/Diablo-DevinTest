@@ -580,6 +580,8 @@
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationImportFilterOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationTransferStatusDTOProfile.cs" />
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationTransferStatusErrorDTOProfile.cs" />
+    <Compile Include="ToDTO\LongShares\ToCoverDataDTOProfile.cs" />
+    <Compile Include="ToDTO\LongShares\ToCoverResponseDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToDepositConfResultDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToLongSharesLotPptDtoProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToLotSaleReviewResponse.cs" />

@@ -13,21 +13,9 @@ namespace EM.Tests.UI.Admin.Communications
     /// <summary>
     /// This class contains test cases for the existing company, which has assocation with the broker and the onboarding  feature is enabled
     /// </summary>
-   
+    [Category(TestCategory.TdaOnly)]
     public class NotificationCenterTdaTests : BaseTdaDiabloTest
     {
-        [OneTimeSetUp]
-        public void OneTimeSetUp()
-        {
-            Db.CreateTdaIssuerAssociation(TdaClientCompanyId);
-        }
-
-        [SetUp]
-        public void SetUp()
-        {
-            Assert.That(Db.FeatureRepository.IsFeatureEnabled(TestData.Feature.OnBoarding, CompanyId).Enabled, Is.True, "OnBoarding feature is disabled for the company " + CompanyName);
-        }
-
         [Test]
         [Priority(2)]
         public void ActivationNotificationsTabDisplayedTest_TC45868()

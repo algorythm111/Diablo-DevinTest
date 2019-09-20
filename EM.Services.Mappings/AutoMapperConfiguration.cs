@@ -900,6 +900,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToLongSharesDetailPptDtoProfile());
                 config.AddProfile(new ToLotTransactionsPptDto());
                 config.AddProfile(new ToLotSaleReviewResponse());
+                config.AddProfile(new ToCoverDataDTOProfile());
+                config.AddProfile(new ToCoverResponseDTOProfile());
 
                 //Notifications
                 config.AddProfile(new FromNotificationTokenDTOProfile());
