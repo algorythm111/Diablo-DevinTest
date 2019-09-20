@@ -828,6 +828,8 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             {
                 log.Debug($"[UiGrid.Set] Double-clicking on editElement");
                 rowElement.Click();
+                rowElement.Focus();
+                editElement = rowElement.FindElements(By.TagName("a")).FirstOrDefault();
                 editElement.DoubleClick();
             }
             else
