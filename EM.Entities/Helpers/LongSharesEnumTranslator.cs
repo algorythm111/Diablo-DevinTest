@@ -165,6 +165,8 @@ namespace EM.Entities.Helpers
 
         public string TranslateTaxSource(string code)
         {
+            if (string.IsNullOrEmpty(code)) return "None";
+
             switch (code.Trim().ToUpper())
             {
                 case "CASH":
