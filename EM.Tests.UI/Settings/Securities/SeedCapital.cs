@@ -18,12 +18,16 @@ namespace EM.Tests.UI.Settings.Securities
 {
     public class SeedCapital : BaseDiabloTest
     {
-        [Test]
-        public void CreateConvertibleDebt_TC44596()
+        [SetUp]
+        public void SetUp()
         {
             var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             Assert.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
+        }
 
+        [Test]
+        public void CreateConvertibleDebt_TC44596()
+        {
             var securityName = GetNextName();
             var boardApprovalDate = DateTime.Today.AddYears(-5);
             const string conversionSecurity = TestData.SecurityName.OptionShares;
@@ -94,9 +98,6 @@ namespace EM.Tests.UI.Settings.Securities
         [Test]
         public void UpdateConvertibleDebt()
         {
-            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
-            Assert.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
-
             var securityName = GetNextName();
             var boardApprovalDate = DateTime.Today.AddYears(-5);
             const string conversionSecurity = TestData.SecurityName.OptionShares;
@@ -168,9 +169,6 @@ namespace EM.Tests.UI.Settings.Securities
         [Test]
         public void CreateSafeSecurity_TC44598()
         {
-            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
-            Assert.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
-
             var securityName = GetNextName();
             var boardApprovalDate = DateTime.Today.AddYears(-5);
             const string conversionSecurity = TestData.SecurityName.OptionShares;
@@ -225,9 +223,6 @@ namespace EM.Tests.UI.Settings.Securities
         [Test]
         public void UpdateSafeSecurity()
         {
-            var seedCapitalEnabled = Db.GetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "ENABLE_SEED_CAPITAL").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
-            Assert.That(seedCapitalEnabled, "This test is only valid when ENABLE_SEED_CAPITAL = ON");
-
             var securityName = GetNextName();
             var boardApprovalDate = DateTime.Today.AddYears(-5);
             const string conversionSecurity = TestData.SecurityName.OptionShares;
