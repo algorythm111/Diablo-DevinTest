@@ -933,17 +933,20 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public CoverResponse GetCoverResponse(int userId, List<int> depositIDs)
+        public CoverResponse GetCoverResponse(int userId, string depositIds)
         {
             var coverResponse = new CoverResponse { deposits = new List<CoverData>() };
-            foreach (var depositId in depositIDs)
+            if (!string.IsNullOrEmpty(depositIds))
             {
-                // Get Cover Detail
-                var coverDetail = GetCoverDetail(userId, depositId);
+                foreach (var depositId in depositIds.Split(','))
+                {
+                    // Get Cover Detail
+                    var coverDetail = GetCoverDetail(userId, depositId.ToInt());
 
-                // Add Cover Detail to CoverResponse
-                coverResponse.deposits.Add(coverDetail);
+                    // Add Cover Detail to CoverResponse
+                    coverResponse.deposits.Add(coverDetail);
 
+                }
             }
             return coverResponse;
         }
