@@ -390,7 +390,7 @@ namespace EM.Entities.Repositories
         {
             return QueryOfferingPeriodEnrollments(companyId, offeringPeriodId, enrollmentId);
         }
-        
+
         public ESPPEnrollment GetEnrollment(int companyId, int offeringPeriodId, int enrollmentId)
         {
             return QueryOfferingPeriodEnrollments(companyId, offeringPeriodId, enrollmentId).FirstOrDefault();
@@ -764,13 +764,13 @@ namespace EM.Entities.Repositories
             //for midcycle changes,  there will be no enrollment period id,  so passing null.  midcycle election will be tied to purchase period id
             if (election.PurchasePeriodId == 0)
             {
-              enrollmentPeriodIdParam.Value = election.EnrollmentPeriodId == 0 ? (object)DBNull.Value : election.EnrollmentPeriodId ;
+                enrollmentPeriodIdParam.Value = election.EnrollmentPeriodId == 0 ? (object)DBNull.Value : election.EnrollmentPeriodId ;
             }
             else
             {
                 enrollmentPeriodIdParam.Value = DBNull.Value ;
             }
-            
+
 
 
             var result = new SaveResult();
@@ -1084,13 +1084,14 @@ namespace EM.Entities.Repositories
             var sql = "select a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t from ( ";
             sql += "select 1, 'APPROVED' a, 'PARTICIPANT NAME' b, 'PARTICIPANT ID' c, 'INITIAL ELECTION DATE' d, 'TOTAL CONTRIBUTIONS' e, 'TRANSACTION SHARES' f, 'PURCHASE PRICE' g, 'GRANT DATE' h, 'GRANT DATE FMV' i, 'PURCHASE DATE' j, ";
             sql += "'PURCHASE DATE FMV' k, 'PURCHASE TOTAL' l, 'VALUE AS OF GRANT DATE' m, 'LIMIT RESIDUAL' n, 'FRACTIONAL RESIDUAL' o, 'CARRY FORWARD RESIDUAL' p, 'SETTLEMENT DATE' q, 'MASTER PURCHASE ID' r, 'REASON' s, 'QUALIFIED 423' t ";
-            sql += "from dual "; 
+            sql += " ,PAYROLLSITEID u from dual ";
             sql += "union ";
             sql += "select 9, e.approved, nvl('\"'||e.DisplayName||'\"', ' '), nvl(equityholdercode, ' '),nvl(to_char(PurchaseDate,'MM/DD/YYYY'), ' '), nvl(cast(TotalContributionsCollected as varchar2(100)), ' '), ";
             sql += "nvl(cast(TransactionShares as varchar2(100)), ' '),nvl(cast(PurchasePrice as varchar2(100)), ' '),nvl(to_char(GrantDate,'MM/DD/YYYY'), ' '),nvl(cast(GrantDateFairMarketValue as varchar2(100)), ' '), ";
             sql += "nvl(to_char(PurchaseDate,'MM/DD/YYYY'), ' '), nvl(cast(PurchaseDateFmv as varchar2(100)), ' '),nvl(cast(PurchaseTotal as varchar2(100)), ' '),nvl(cast(ValueAsOfGrantDate as varchar2(100)), ' '), ";
             sql += "nvl(cast(LimitResidual as varchar2(100)), ' '),nvl(cast(FractionResidual as varchar2(100)), ' '),nvl(cast(CarryForwardResidual as varchar2(100)), ' '),nvl(to_char(settlementdate,'MM/DD/YYYY'), ' '),  ";
             sql += "nvl(cast(masterpurchaseid as varchar2(100)), ' '),nvl(Reason, ' '),nvl(QUALIFIED423PLAN, ' ') ";
+            sql += " ,nvl(PAYROLLSITEID, ' ')";
             sql += "from ( ";
             sql += "select eqh.equityholdercode, et.employeetransactionid Id, et.employeetransactionid, et.purchaseperiodid, op.offeringperiodid,p.esppplanid PlanId ,et.purchaseid, ";
             sql += "et.transactionshares, et.purchaseprice, et.transactiondate purchasedate, et.transactionamountus PurchaseTotal, p.fmvonpurchdate PurchaseDateFMV, p.settlementdate, p.masterpurchaseid, ";
@@ -1116,6 +1117,7 @@ namespace EM.Entities.Repositories
             sql += "and trr.purchaseid = p.purchaseid) FractionRefund ";
             sql += ",replace( et.description,'<br/>','') reason ";
             sql += ",pkg_espp_dispositions.F_GET_EQH_QUALIFIEDSTATUS(eqh.equityholderid,pp.purchaseperiodid,op.offeringperiodid,op.esppplanid) QUALIFIED423PLAN ";
+            sql += ", pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID";
             sql += "from espp_employee_transaction et, espp_purchase_period pp, espp_offering_period op, espp_purchase p, ems_equityholder eqh, espp_employee_enrollment ee ";
             sql += "where et.purchaseperiodid = " + purchasePeriodId.ToString() + " and et.transactiontypecode = 'PURCHASE' ";
             sql += "and et.purchaseperiodid = pp.purchaseperiodid and pp.offeringperiodid = op.offeringperiodid ";
@@ -1135,14 +1137,15 @@ namespace EM.Entities.Repositories
             sql += "  , replace(t.reason, '<br/>', '') REASON ";
             sql += " ,pkg_espp_dispositions.F_GET_EQH_QUALIFIEDSTATUS(t.equityholderid, t.purchaseperiodid, t.offeringperiodid, op.esppplanid) ";
             sql += " QUALIFIED423PLAN ";
+            sql += ", pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID";
             sql += " from EMS_TempPurchasePreview t, espp_offering_period op , ems_equityholder eqh ";
             sql += " where t.offeringperiodid = op.offeringperiodid and t.purchaseperiodid = " + purchasePeriodId.ToString();
             sql += " and t.equityholderid = eqh.equityholderid and 1 = "+  includetemptable ;
             sql += ") E order by 1) ";
             return sql;
         }
-
-            private string GetSelectSql4Enrollments(int offeringPeriodId)
+        
+        private string GetSelectSql4Enrollments(int offeringPeriodId)
         {
             var sql = "select a,b,c,d,e,f,g,h,i,j from ( ";
             sql += "select 1, 'ENROLLMENT ID' a, 'PARTICIPANT NAME' b, 'PARTICIPANT ID' c, 'ENROLLMENT DATE' d, 'ENROLLMENT ELECTION DATE' e, 'ENROLLMENT PAYROLL ELECTION' f, 'LAST ELECTION DATE' g, 'LAST PAYROLL ELECTION' h, 'ENROLLMENT STATUS' i, 'CONTRIBUTION STATUS' j ";
@@ -1460,7 +1463,7 @@ namespace EM.Entities.Repositories
 
             var electionTypeParam = new OracleParameter("InElectionType", OracleDbType.Char);
             electionTypeParam.Value = electionType;
-           
+
             var errors = new OracleParameter("OutResults", OracleDbType.Varchar2, ParameterDirection.Output);
             errors.Size = 1000;
 
@@ -1810,6 +1813,11 @@ namespace EM.Entities.Repositories
             {
                 var filterPredicate = BuildFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
+                if (filters.ContainsKey("payrollSiteId") && filters["payrollSiteId"].Count > 0)
+                {
+                    var searchItem = filters["payrollSiteId"].FirstOrDefault();
+                    predicate = predicate.And(x => OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID).Contains(searchItem));
+                }
             }
             var entities =
                 context.ESPP_EMPLOYEE_TRANSACTIONS.AsExpandable().Where(predicate).Select(x => new
@@ -1826,6 +1834,8 @@ namespace EM.Entities.Repositories
                     LastName = x.EMS_EQUITYHOLDER.LASTNAME,
                     MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME
+                    ,
+                    PayrollSiteId = OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID)
 
                 }).Sort(GetSort(sortColumn), sortDescending);
             var materialized = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
@@ -1843,6 +1853,7 @@ namespace EM.Entities.Repositories
                 contribution.PurchasePeriodId = entity.PurchasePeriodId.ToInt();
                 contribution.DisplayName = !String.IsNullOrEmpty(entity.OwnerName) ? entity.OwnerName : entity.LastName + "," + entity.FirstName;
                 contribution.EquityHolderCode = entity.EquityHolderCode;
+                contribution.PayrollSiteId = entity.PayrollSiteId;
 
 
                 contributions.Add(contribution);
@@ -1857,6 +1868,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "contributionDate") return "TransactionDate";
             if (sortCol == "esppContributionType") return "ContributionType";
             if (sortCol == "amount") return "TransactionAmount";
+            if (sortCol == "payrollSiteId") return "PayrollSiteId";
             return "LastName";
         }
         public ISaveResult SavePurchasePeriodContribution(int companyId, ESPPContribution contribution, int userId)
@@ -2147,6 +2159,16 @@ namespace EM.Entities.Repositories
 
                             });
                             break;
+                        case "payrollSiteId":
+                            filterGraph.Filters.Add(new ReportFilter
+                            {
+                                FilterName = "PAYROLLSITEID",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems =
+                                    new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+
+                            });
+                            break;
                         case "purchaseDate":
                             {
                                 ReportFilter r = new ReportFilter { FilterName = "PURCHASEDATE", FilterType = FilterType.DateRange };
@@ -2327,6 +2349,7 @@ namespace EM.Entities.Repositories
                 case "settlementDate": return "SETTLEMENTDATE";
                 case "masterPurchaseId": return "MASTERPURCHASEID";
                 case "qualified423Plan": return "QUALIFIED423PLAN";
+                case "payrollSiteId": return "PAYROLLSITEID";
                 default: return "APPROVED";
             }
         }
@@ -2443,7 +2466,7 @@ namespace EM.Entities.Repositories
                 {
                     result.Messages.Add(p11.Value.ToString());
                 }
-               result.RecordsChanged = p9.Value.ToInt();
+                result.RecordsChanged = p9.Value.ToInt();
             }
             catch (Exception ex)
             {
@@ -2493,7 +2516,7 @@ namespace EM.Entities.Repositories
                 var p10 = new OracleParameter("outsingleprice", OracleDbType.Int32);
                 var p11 = new OracleParameter("OutResult", OracleDbType.Varchar2, ParameterDirection.Output);
                 p11.Size = 1000;
-                
+
 
 
                 var parameters = new object[] { p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,p11 };
@@ -2592,7 +2615,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        
+
         private ISaveResult UndoAutomaticActivation(int inActivationID, int? inEquityHolderId)
         {
             var p0 = new OracleParameter("InActivationID", inActivationID);
@@ -2604,9 +2627,9 @@ namespace EM.Entities.Repositories
             var sql = @"begin  SP_ESPP_UNDO_AUTO_ACTIVATE(InActivationID => :inActivationID, InEquityHolderID => :inEquityHolderID); end; ";
             try
             {
-               
+
                 context.Database.ExecuteSqlCommand(sql, parameters);
-                
+
             }
             catch (Exception ex)
             {
@@ -2627,7 +2650,7 @@ namespace EM.Entities.Repositories
             var sql = @"begin  pkg_espp_offeringPeriods.sp_set_grantDate_FMV(InOfferingPeriodID => :InOfferingPeriodID);  end; ";
             try
             {
-                context.Database.ExecuteSqlCommand(sql, parameters);                
+                context.Database.ExecuteSqlCommand(sql, parameters);
             }
             catch (Exception ex)
             {
@@ -2806,7 +2829,7 @@ namespace EM.Entities.Repositories
                         {
                             var actresult = new ESPPActivationResult();
                             actresult.Cnt = entity.cnt;
-                            actresult.Desc = entity.info.Replace("RO,", "").Replace("ER ,", "").Replace("Enrollment", "").Replace("FMV, ", ""); 
+                            actresult.Desc = entity.info.Replace("RO,", "").Replace("ER ,", "").Replace("Enrollment", "").Replace("FMV, ", "");
                             act.Add(actresult);
                         }
                     }
@@ -2944,15 +2967,15 @@ namespace EM.Entities.Repositories
             try
             {
                 context.Database.ExecuteSqlCommand(sql, parameters);
-                result = p2.Value.ToDateTime();              
-                
+                result = p2.Value.ToDateTime();
+
             }
             catch (Exception ex)
             {
                 Log.Error("Unable to get the fiscal / calendar year for purchase", ex);
             }
 
-            return result;    
+            return result;
         }
 
         public ISaveResult SaveIndividualPurchase(int companyId, ESPPPurchase purchase, int userId)
@@ -3008,7 +3031,7 @@ namespace EM.Entities.Repositories
                                                 outError => :outError);
                                                     end; ";
             try
-            {   
+            {
                 context.Database.ExecuteSqlCommand(sql, parameters);
                 if (p2.Value.ToString().Length > 0 && p2.Value.ToString() != "null")
                 {
@@ -3029,8 +3052,8 @@ namespace EM.Entities.Repositories
         public ISaveResult DeleteEntirePurchase(int companyId, int purchasePeriodId, int userId)
         {
             var result = new SaveResult();
-            
-            var p0 = new OracleParameter("InPurchasePeriodId", purchasePeriodId);           
+
+            var p0 = new OracleParameter("InPurchasePeriodId", purchasePeriodId);
             var p1 = new OracleParameter("InUserId", userId);
             var p2 = new OracleParameter("outError", OracleDbType.Varchar2, ParameterDirection.Output);
             p2.Size = 1000;
@@ -3056,15 +3079,15 @@ namespace EM.Entities.Repositories
                 return errResult;
             }
 
-            
+
             return result;
         }
 
 
-            //Reverting back to old code for checkin.  The below method should be made private and should be called if OK to delete.
+        //Reverting back to old code for checkin.  The below method should be made private and should be called if OK to delete.
 
-            private ISaveResult DeletePurchase_old(int companyId, int transactionId, int userId)
-          {
+        private ISaveResult DeletePurchase_old(int companyId, int transactionId, int userId)
+        {
             var result = new SaveResult();
 
             var resultStr = OkToDeletePurchase(transactionId);
@@ -3348,7 +3371,7 @@ namespace EM.Entities.Repositories
                 PlanName = x.ESPP_PLAN.ESPPPLANNAME,
                 PlanId = x.ESPP_PLAN.ESPPPLANID
                 , ResetDate = x.RESETDATE
-                
+
             });
             var translator = new ESPPEnumTranslator();
             foreach (var entity in entities)
@@ -3360,7 +3383,7 @@ namespace EM.Entities.Repositories
                 offeringPeriod.BeginDate = entity.BeginDate;
                 offeringPeriod.EndDate = entity.EndDate;
                 offeringPeriod.EnrolledCount = entity.Enrolled;
-                
+
                 if (entity.ResetDate == null)
                 {
                     offeringPeriod.ActivePurchasePeriod = entity.ActivePurchasePeriod ? "Yes" : "No";
@@ -3371,7 +3394,7 @@ namespace EM.Entities.Repositories
                     offeringPeriod.ActiveEnrollmentPeriod = "No";
                     offeringPeriod.ActivePurchasePeriod = "No";
                 }
-                
+
 
                 offeringPeriod.Plan = new ESPPSimplePlan();
                 offeringPeriod.Plan.Id = entity.PlanId.ToInt();
@@ -3490,7 +3513,7 @@ namespace EM.Entities.Repositories
                     AnnualCashContributionLimit = entity.AnnualCashContributionLimit,
                     AnnualSharesLimit = entity.AnnualSharesLimit.ToInt(),
                     CalendarFiscalYear = entity.CalendarFiscalYear
-            };
+                };
                 offeringPeriod.ElectionSettings = new ElectionSettings
                 {
                     AllowPercentBasedContributions = entity.AllowPercentContribution == "Y",
@@ -3577,7 +3600,7 @@ namespace EM.Entities.Repositories
                 offeringPeriod.Plan.OfferingPeriodUnits = plan.OfferingPeriodUnits;
                 offeringPeriod.Plan.EsppPurchasePriceBasis = plan.EsppPurchasePriceBasis;
                 offeringPeriod.Plan.FractionRefund = plan.FractionRefund;
-                offeringPeriod.Plan.OverlimitRefund = plan.OverlimitRefund;              
+                offeringPeriod.Plan.OverlimitRefund = plan.OverlimitRefund;
 
                 if (offeringPeriod.EndDate < currentDate)
                 {
@@ -3682,7 +3705,7 @@ namespace EM.Entities.Repositories
                 purchasePeriod.PurchaseDateFMV = entity.PurchaseDate.ToDateTime() > DateTime.Now ? 0 : GetMarketPriceForESPP(entity.PurchaseDate.ToDateTime(), entity.PlanId.ToInt(), "PURCHASEDATE");
 
 
-                
+
                 purchasePeriod.ResetDate = entity.ResetDate;
                 if (entity.ResetDate != null)
                 {
@@ -3815,7 +3838,7 @@ namespace EM.Entities.Repositories
 
             foreach (var entity in entities)
             {
-                
+
                 period.Id = entity.Id.ToInt();
                 period.Prefix = entity.Prefix;
                 period.Description = entity.Description;
@@ -3846,7 +3869,7 @@ namespace EM.Entities.Repositories
                     period.AppliesToPurchasePeriod = "Entire Offering Period";
                 }
 
-                period.OfferingPeriodId = entity.OfferingPeriodId.ToInt();                
+                period.OfferingPeriodId = entity.OfferingPeriodId.ToInt();
             }
             return period;
         }
@@ -3901,7 +3924,7 @@ namespace EM.Entities.Repositories
                 {
                     election.ElectionAmount = null;
                 }
-                if (electionEntity.refundTXNId != null && electionEntity.deleted == "N") 
+                if (electionEntity.refundTXNId != null && electionEntity.deleted == "N")
                     election.RefundAmount = context.ESPP_EMPLOYEE_TRANSACTIONS.Where(x => x.EMPLOYEETRANSACTIONID == electionEntity.refundTXNId).Max(y => y.TRANSACTIONAMOUNTUS);
                 if (election.EnrollmentPeriodId != null)
                 {
@@ -3949,18 +3972,18 @@ namespace EM.Entities.Repositories
             {
                 predicate = predicate.And(x => x.ENROLLMENTID == enrollmentId.Value);
             }
-            
+
             var predicate1 = PredicateBuilder.True<ESPP_PAYROLL_ELECTION>();
             if (enrollmentId.HasValue)
             {
                 predicate1 = predicate1.And(x => x.ENROLLMENTID == enrollmentId.Value);
             }
-            
+
             var initialElection = context.ESPP_PAYROLL_ELECTIONS.AsExpandable().Where(predicate1)
                                  .Select(x => new {
                                      electionamt = x.ELECTIONAMT,
                                      percentordollar = x.PERCENTORDOLLAR,
-                                     asofdate = x.ASOFDATE                                     
+                                     asofdate = x.ASOFDATE
                                  })
                .OrderBy(z => z.asofdate).ToList();
             var entities =
@@ -3977,7 +4000,7 @@ namespace EM.Entities.Repositories
                         FairMarketValueAtGrant = x.FMVATGRANT,
                         Status = x.ENROLLMENTSTATUS,
                         //PayrollHistInitElection = context.ESPP_PAYROLL_ELECTION_HISTORY.Where(p => p.ENROLLMENTID == x.ENROLLMENTID && p.ASOFDATE >= x.ESPP_OFFERING_PERIO)
-                        PayrollElections = context.ESPP_PAYROLL_ELECTIONS.Where(y => y.ENROLLMENTID == x.ENROLLMENTID).OrderBy(z => z.ASOFDATE).ThenBy(z => z.LASTMODDATETIME),                                         
+                        PayrollElections = context.ESPP_PAYROLL_ELECTIONS.Where(y => y.ENROLLMENTID == x.ENROLLMENTID).OrderBy(z => z.ASOFDATE).ThenBy(z => z.LASTMODDATETIME),
                         EquityholderId = x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                         PlanId = x.ESPP_OFFERING_PERIOD.ESPPPLANID,
                         EquityholderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
@@ -3994,7 +4017,7 @@ namespace EM.Entities.Repositories
                         OverlimitRefund = x.OVERLIMITREFUND,
                         withdrawsuspendoption = x.ESPP_OFFERING_PERIOD.CEASE_PARTICIPATE_SEL_GROUP,
                         withdrawdays = x.ESPP_OFFERING_PERIOD.SEL_GROUP4_WITHDRAW_DAYS,
-                        DateFormat = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 25 && lv.VALUE == "DATE").Max(lv => lv.DESCRIPTION)                        
+                        DateFormat = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 25 && lv.VALUE == "DATE").Max(lv => lv.DESCRIPTION)
                     }).ToList();
 
             var translator = new ESPPEnumTranslator();
@@ -4017,7 +4040,7 @@ namespace EM.Entities.Repositories
                 enrollment.withdrawdays = entity.withdrawdays;
                 enrollment.FractionRefund = translator.TranslatePlanPostPurchaseResidualHandling(entity.FractionRefund == null ? "N" : entity.FractionRefund);
                 enrollment.OverlimitRefund = translator.TranslatePlanPostPurchaseResidualHandling(entity.OverlimitRefund == null ? "N" : entity.OverlimitRefund);
-                DateFormatEnum DateFormat = DateFormatTranslator.TranslateDateFormat(entity.DateFormat);               
+                DateFormatEnum DateFormat = DateFormatTranslator.TranslateDateFormat(entity.DateFormat);
 
                 var rolledFromCount = context.Database.SqlQuery<int>("select count(*) from espp_activation a, espp_offering_period op where a.fromopid = op.offeringperiodid and op.roll_forward_to_new_offering in ('Y', 'O')" +
                                                                                         "  and a.toopid = " + entity.OfferingPeriodId.ToInt()).FirstOrDefault();
@@ -4133,7 +4156,7 @@ namespace EM.Entities.Repositories
                 };
                 var enrollmentPeriod = new ESPPEnrollmentPeriod();
                 enrollmentPeriod = QueryEnrollmentPeriodById(companyId, entity.EnrollmentPeriodId.ToInt());
-                 foreach (var electionEntity in entity.PayrollElections)
+                foreach (var electionEntity in entity.PayrollElections)
                 {
                     var election = new ESPPElection();
                     var intialElectionCount = 0;
@@ -4143,7 +4166,7 @@ namespace EM.Entities.Repositories
                                            "and h.isdeleted = 'N' and h.enrollmentid = :enrollmentId", enrollmentPeriod.BeginDate, enrollmentPeriod.EndDate, entity.Id.ToInt()).FirstOrDefault();
 
                     }
-                  
+
                     if (intialElectionCount == 1)
                     {
                         election.canDelete = false;
@@ -4172,7 +4195,7 @@ namespace EM.Entities.Repositories
                     if(electionEntity.REFUNDTXNID !=null)
                         election.RefundAmount = context.ESPP_EMPLOYEE_TRANSACTIONS.Where(x => x.EMPLOYEETRANSACTIONID == electionEntity.REFUNDTXNID).Max(y => y.TRANSACTIONAMOUNTUS);
                     election.ElectionSource = translator.TranslateElectionSource(electionEntity.SYSENTRYSOURCE);
-                    election.EsppPlanId = enrollment.PlanId;                    
+                    election.EsppPlanId = enrollment.PlanId;
                     election.EnrollmentPeriodId = electionEntity.ENROLLMENTPERIODID;
                     election.LastModDateTime = electionEntity.LASTMODDATETIME;
                     if (election.EnrollmentPeriodId != null)
@@ -4184,34 +4207,34 @@ namespace EM.Entities.Repositories
                         {
                             election.PurchasePeriodNumber = context.ESPP_PURCHASE_PERIODS.Where(x=> x.PURCHASEPERIODID == election.PurchasePeriodId).Select(x => x.PURCHASEPERIODNUM).FirstOrDefault().ToString();
                         }
-                        
+
                     }
                     else
                     {
                         election.EnrollmentNumber = null;
-                       //populate purchase period
+                        //populate purchase period
                         election.PurchasePeriodId = context.ESPP_PURCHASE_PERIODS.Where(x => x.OFFERINGPERIODID == offeringPeriodId && (x.PERIODBEGINDATE <= election.ElectionDate && election.ElectionDate <= x.PERIODENDDATE)).Select(x => x.PURCHASEPERIODID).FirstOrDefault().ToInt();
                         if (election.PurchasePeriodId != 0)
                         {
                             election.PurchasePeriodNumber = context.ESPP_PURCHASE_PERIODS.Where(x => x.PURCHASEPERIODID == election.PurchasePeriodId).Select(x => x.PURCHASEPERIODNUM).FirstOrDefault().ToString();
-                        }                       
+                        }
                         election.EnrollmentType = "Mid-cycle change";
-                    }                    
+                    }
                     election.EquityHolderId = electionEntity.EQUITYHOLDERID.ToInt();
                     payrollElections.Add(election);
                 }
                 enrollment.PayrollElections = payrollElections;
 
                 enrollment.InitialElection = "";
-                
+
                 if (initialElection != null)
-                {                    
+                {
                     var InitElec = initialElection[0];
                     if (InitElec.percentordollar == "%")
                     {
                         enrollment.InitialElection = InitElec.electionamt + InitElec.percentordollar;
                     }
-                   else if (InitElec.percentordollar == "$")
+                    else if (InitElec.percentordollar == "$")
                     {
                         enrollment.InitialElection = InitElec.percentordollar + InitElec.electionamt;
                     }
@@ -4244,7 +4267,7 @@ namespace EM.Entities.Repositories
                 BuildFilterPredicateForProc(filters);
                 count = GetEnrollmentsCountUsingProc(companyId, offeringPeriodId);
 
-                var sort = ParseEqhSortColumn(sortColumn);
+                var sort = ParseEnrollmentsSortColumn(sortColumn);
                 enrollments = GetEnrollmentsUsingProc(companyId, offeringPeriodId, page, pageSize, sort, sortDescending);
             }
 
@@ -4275,6 +4298,16 @@ namespace EM.Entities.Repositories
                             filterGraph.Filters.Add(new ReportFilter
                             {
                                 FilterName = "ENROLLMENTID",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems =
+                                    new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+
+                            });
+                            break;
+                        case "payrollSiteId":
+                            filterGraph.Filters.Add(new ReportFilter
+                            {
+                                FilterName = "PAYROLLSITEID",
                                 FilterType = FilterType.Text,
                                 ReportFilterItems =
                                     new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
@@ -4524,7 +4557,7 @@ namespace EM.Entities.Repositories
         {
             context.Database.Truncate("EMS_REPORT_XML_Params");
         }
-        private string ParseEqhSortColumn(string sortCol)
+        private string ParseEnrollmentsSortColumn(string sortCol)
         {
             // translate JS column defs to EF anon projection sort keys
             switch (sortCol)
@@ -4539,6 +4572,7 @@ namespace EM.Entities.Repositories
                 case "status": return "ENROLLMENTSTATUS";
                 case "contributionStatus": return "CONTRIBUTIONSTATUS";
                 case "equityholderCode": return "EQUITYHOLDERCODE";
+                case "payrollSiteId": return "PAYROLLSITEID";
                 default: return "DISPLAYNAME";
             }
         }
@@ -4819,7 +4853,7 @@ namespace EM.Entities.Repositories
                 FirstName = x.FIRSTNAME,
                 LastName = x.LASTNAME,
                 MiddleName = x.MIDDLENAME,
-//                OwnerName = x.OWNERNAME,
+                //                OwnerName = x.OWNERNAME,
                 Address1 = x.ADDRESSLINE1,
                 Address2 = x.ADDRESSLINE2,
                 Address3 = x.ADDRESSLINE3,
@@ -4861,7 +4895,7 @@ namespace EM.Entities.Repositories
                 eligibility.FirstName = entity.FirstName ?? "";
                 eligibility.LastName = entity.LastName ?? "";
                 eligibility.MiddleName = entity.MiddleName ?? "";
-//                eligibility.OwnerName = entity.OwnerName ?? "";
+                //                eligibility.OwnerName = entity.OwnerName ?? "";
                 eligibility.TaxId = GetDecryptedTaxId(eligibility.Id);
                 eligibility.Section16Insider = entity.Section16Insider;
                 eligibility.AddressLine1 = entity.Address1 ?? "";
@@ -5025,11 +5059,11 @@ namespace EM.Entities.Repositories
                     entity.MID_CYCLE_CHNG_ALLOWED_TIMES = null;
                 }
             }
-           
-           entity.LOCKOUT_PRIOR_TO_PP_DAYS = offeringPeriod.ElectionSettings.PurchasePeriodLockoutDays;
-            
 
-           
+            entity.LOCKOUT_PRIOR_TO_PP_DAYS = offeringPeriod.ElectionSettings.PurchasePeriodLockoutDays;
+
+
+
 
             entity.WITHDRAWALSALLOWED = offeringPeriod.ElectionSettings.AllowWithdrawals ? "Y" : "N";
             entity.LOCKOUTPERIOD_ALLOWWITHDRAW = offeringPeriod.ElectionSettings.AllowLockoutWithdrawal ? "Y" : "N";
@@ -5264,7 +5298,7 @@ namespace EM.Entities.Repositories
             entity.AUTHUSERDEFINEDFIELD4 = eligibility.AuthUserDefinedField4;
 
             entity.ENROLLMENTPERIODID = eligibility.EnrollmentPeriodId;
-            entity.OFFERINGPERIODID = eligibility.OfferingPeriodId; 
+            entity.OFFERINGPERIODID = eligibility.OfferingPeriodId;
 
             using (var trans = context.Database.BeginTransaction())
             {
@@ -5530,7 +5564,7 @@ namespace EM.Entities.Repositories
                 eqh.Id = eqh.EquityHolderId;
                 eqh.EquityHolderCode = entity.EQUITYHOLDERCODE;
                 eqh.FirstName = entity.FIRSTNAME.ConvertNullOrEmptyTo("");
-                eqh.LastName = entity.LASTNAME.ConvertNullOrEmptyTo("");                
+                eqh.LastName = entity.LASTNAME.ConvertNullOrEmptyTo("");
                 eqh.OwnerName = entity.OWNERNAME.ConvertNullOrEmptyTo("");
                 eqhlist.Add(eqh);
             }
@@ -5619,6 +5653,7 @@ namespace EM.Entities.Repositories
             sql += "trunc(ele.ASOFDATE) ElectionDate, ";
             sql += "decode(ele.percentordollar, '%', ele.electionamt ||'%',  '$', '$'||ele.electionamt, 'L', ele.electionamt, null) PAYROLLAMOUNT, ";
             sql += "decode(ele.electiontype,'E','Enrollment Period Change', decode(ele.enrollmenttype, 'Initial', 'Enrollment Period Change', ele.enrollmenttype))ENROLLMENTTYPE, ele.lastmoddatetime,op.offeringperiodid ";
+            sql += " , pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID";
             sql += "from espp_offering_period op ";
             sql += "inner join ESPP_PLAN p  on op.esppplanid = p.esppplanid and op.companyid = " + companyId.ToString();
             sql += " inner join espp_employee_enrollment en on en.offeringperiodid = op.offeringperiodid  and en.enrollmentstatus = 'Y' ";
@@ -5842,6 +5877,16 @@ namespace EM.Entities.Repositories
 
                             });
                             break;
+                        case "payrollSiteId":
+                            filterGraph.Filters.Add(new ReportFilter
+                            {
+                                FilterName = "PAYROLLSITEID",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems =
+                                    new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+
+                            });
+                            break;
                         case "ELECTIONDATE":
                             {
                                 ReportFilter r = new ReportFilter { FilterName = "ELECTIONDATE", FilterType = FilterType.DateRange };
@@ -5921,6 +5966,7 @@ namespace EM.Entities.Repositories
                 case "district": return "DISTRICT";
                 case "state": return "STATE";
                 case "country": return "COUNTRY";
+                case "payrollSiteId": return "PAYROLLSITEID";
                 default: return "NAME";
             }
         }
@@ -6006,23 +6052,23 @@ namespace EM.Entities.Repositories
                                  };
 
                 List<decimal> eqhsWithOverlappingOPsAndSpecificPPs = (from op in context.ESPP_OFFERING_PERIODS
-                                                                        join ee in context.ESPP_EMPLOYEE_ENROLLMENTS
-                                                                                   on op.OFFERINGPERIODID equals ee.OFFERINGPERIODID
-                                                                        join pp in context.ESPP_PURCHASE_PERIODS
-                                                                                   on ee.PURCHASEPERIODID equals pp.PURCHASEPERIODID
-                                                                        where op.COMPANYID == companyId
-                                                                              && ee.EQUITYHOLDERID == validEquityHolderId
-                                                                              && ee.WITHDRAWDATE == null
-                                                                              && pp.PERIODBEGINDATE <= (from ep2 in context.ESPP_ENROLLMENT_PERIODS
-                                                                                                             join op2 in context.ESPP_OFFERING_PERIODS
-                                                                                                                   on ep2.OFFERINGPERIODID equals op2.OFFERINGPERIODID
-                                                                                                             where ep2.ENROLLMENTPERIODID == enrollmentPeriodId
-                                                                                                                   && op.ESPPPLANID == op2.ESPPPLANID
-                                                                                                             select op2.OFFERINGENDDATE).FirstOrDefault()
-                                                                              && op.OFFERINGENDDATE >= (from bd in beginDates
-                                                                                                        where bd.enrollmentPeriodId == enrollmentPeriodId
-                                                                                                                && op.ESPPPLANID == bd.esppPlanID
-                                                                                                        select bd.periodBeginDate).FirstOrDefault()
+                                                                      join ee in context.ESPP_EMPLOYEE_ENROLLMENTS
+                                                                                 on op.OFFERINGPERIODID equals ee.OFFERINGPERIODID
+                                                                      join pp in context.ESPP_PURCHASE_PERIODS
+                                                                                 on ee.PURCHASEPERIODID equals pp.PURCHASEPERIODID
+                                                                      where op.COMPANYID == companyId
+                                                                            && ee.EQUITYHOLDERID == validEquityHolderId
+                                                                            && ee.WITHDRAWDATE == null
+                                                                            && pp.PERIODBEGINDATE <= (from ep2 in context.ESPP_ENROLLMENT_PERIODS
+                                                                                                      join op2 in context.ESPP_OFFERING_PERIODS
+                                                                                                              on ep2.OFFERINGPERIODID equals op2.OFFERINGPERIODID
+                                                                                                      where ep2.ENROLLMENTPERIODID == enrollmentPeriodId
+                                                                                                              && op.ESPPPLANID == op2.ESPPPLANID
+                                                                                                      select op2.OFFERINGENDDATE).FirstOrDefault()
+                                                                            && op.OFFERINGENDDATE >= (from bd in beginDates
+                                                                                                      where bd.enrollmentPeriodId == enrollmentPeriodId
+                                                                                                              && op.ESPPPLANID == bd.esppPlanID
+                                                                                                      select bd.periodBeginDate).FirstOrDefault()
                                                                       select ee.EQUITYHOLDERID).ToList();
 
 

@@ -5025,6 +5025,7 @@ namespace EM.Entities.Repositories
                 case "equityHolderCompanyInfo.isDirector": return "IsDirector";
                 case "equityHolderCompanyInfo.suspendAwardVestUponTerm": return "SuspendVestOnTerm";
                 case "equityHolderCompanyInfo.ownershipPercent": return "OwnershipPercent";
+                case "payrollSiteId": return "PAYROLLSITEID";
                 default: return "DisplayName";
             }
         }
@@ -6243,6 +6244,7 @@ namespace EM.Entities.Repositories
                 eqh.EquityHolderInfo.HomeCountryAsOf = comparisonDate;
                 eqh.EquityHolderInfo.HostCountry = entity.HostCountry ?? "";
                 eqh.EquityHolderInfo.HostCountryAsOf = comparisonDate;
+                eqh.PayrollSiteId = entity.PayrollSiteId;
 
                 // date cleanup
                 if (eqh.DateOfBirth?.Year < 1910)
@@ -6480,6 +6482,16 @@ namespace EM.Entities.Repositories
                 filterGraph.Filters.Add(new ReportFilter
                 {
                     FilterName = "DISPLAYNAME",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                });
+            }
+            if (filters.ContainsKey("payrollSiteId") && filters["payrollSiteId"].Count > 0)
+            {
+                var searchItem = filters["payrollSiteId"].FirstOrDefault();
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "PAYROLLSITEID",
                     FilterType = FilterType.Text,
                     ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
                 });
