@@ -5749,7 +5749,6 @@ namespace EM.Entities.Repositories
                 foreach (var i in filters)
                 {
                     var searchItem = i.Value.FirstOrDefault();
-                    var searchitem1 = searchItem.ToDecimal();
                     switch (i.Key.ToUpper())
                     {
                         case "NAME":
@@ -5877,7 +5876,7 @@ namespace EM.Entities.Repositories
 
                             });
                             break;
-                        case "payrollSiteId":
+                        case "PAYROLLSITEID":
                             filterGraph.Filters.Add(new ReportFilter
                             {
                                 FilterName = "PAYROLLSITEID",
