@@ -313,6 +313,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processRSEvents.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.viewGrantPackage.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.dir.listpage.js" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.factory.grantConstants.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.cancelReplaceGrantModification.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.deleteRSEvents.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.deuVestingSchedule.html" />
@@ -494,6 +495,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\BankingCycleEvents\admin.transactions.svc.bankingCycleService.js" />
     <Content Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.ctrl.dividendDetail.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grtants.ctrl.warningForBanking.js" />
+    <Content Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.factory.dividendConstants.js" />
     <Content Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.ctrl.warningForPSU.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.warningForBanking.html" />
     <Content Include="Areas\Administration\Angular\Transactions\Dividends\admin.transactions.tmpl.dividendPreview.html" />

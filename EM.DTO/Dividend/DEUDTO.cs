@@ -19,6 +19,9 @@ namespace EM.DTO.Dividend
         public bool CalculateBothUnvestedAndVested { get; set; }
         public string PaymentMethod { get; set; } //enum
         public decimal? PaymentAmountPerUnit { get; set; }
+        public decimal? InterestRate { get; set; }
+        public int? Frequency { get; set; }
+        public int? AccrualDays { get; set; }
         public decimal? FmvForRecordDate { get; set; }
         public string DividendOrDividendEquivalent { get; set; } //enum
         public string AwardOrSecurityType { get; set; }

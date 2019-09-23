@@ -1,9 +1,11 @@
 ﻿using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.SchemaProperties;
+using EM.DTO.Common;
 using EM.Services.Helpers;
 
 namespace EM.Services.Controllers
@@ -36,6 +38,21 @@ namespace EM.Services.Controllers
         {
             var schemaProperties = _schemaPropertiesRepository.GetSchemaProperties(schemaName);
             var response = Request.CreateResponseMessage(schemaProperties);
+            return response;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("schemapropertyvalue")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        public HttpResponseMessage GetSchemaPropertyValueByName(string name, string defaultValue = null)
+        {
+            var value = _schemaPropertiesRepository.GetSchemaPropertyValueByName(name, defaultValue);
+            var dto = new PrimitiveDTO { Value = value ?? string.Empty };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
             return response;
         }
 

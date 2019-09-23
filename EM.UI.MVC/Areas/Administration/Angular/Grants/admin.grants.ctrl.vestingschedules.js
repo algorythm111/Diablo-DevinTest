@@ -96,6 +96,11 @@
                     modifyPromise.catch(function (err) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
+                        if (err.data.errors.indexOf('Error modifying Vesting Schedule.') < 0) {
+                            $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
+                        } else {
+                            vm.grantService.isInitialized.initialized = true;
+                        }
                     });
 
                 });

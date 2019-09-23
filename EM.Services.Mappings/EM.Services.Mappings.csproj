@@ -489,6 +489,7 @@
     <Compile Include="ToDTO\Dividend\ToDEUDTOProfile.cs" />
     <Compile Include="ToDTO\Dividend\ToDEVestingScheduleDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\Dividend\ToDEVestingSegmentDTOProfile.cs" />
+    <Compile Include="ToDTO\Dividend\ToDividendAndDeuDTOProfile.cs" />
     <Compile Include="ToDTO\Dividend\ToDividendDTOProfile.cs" />
     <Compile Include="ToDTO\Dividend\ToDividendTransactionDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderRelationshipEnumProfile.cs" />
