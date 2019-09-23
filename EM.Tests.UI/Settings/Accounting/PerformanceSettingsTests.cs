@@ -337,7 +337,7 @@ namespace EM.Tests.UI.Settings.Accounting
             award1.AwardNumber = GetNextName();
             award1 = TestTemporaryEntities.CreateAndGetAward(award1, true);
 
-            var award2 = AwardFactory.CreatePSUM(equityHolder.Id, plan1.Id, FixtureEntityBin.VestingTemplateOneMonth.Id);
+            var award2 = AwardFactory.CreatePSUM(equityHolder.Id, plan2.Id, FixtureEntityBin.VestingTemplateOneMonth.Id);
             award2.AwardNumber = GetNextName();
             award2 = TestTemporaryEntities.CreateAndGetAward(award2, true);
 
