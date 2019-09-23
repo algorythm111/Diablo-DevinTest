@@ -2297,6 +2297,13 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<SaveResult>(HttpMethod.Delete, path);
         }
 
+        public OptionExercise ReloadTaxesForExercise(int id)
+        {
+            string path = $"/EM/api/transaction/exercise/{id}/tax";
+            var dto = MakeRawApiCall<MetaData<OptionExerciseDTO>>(HttpMethod.Get, path);
+            return Mapper.Map<OptionExercise>(dto.Data);
+        }
+        
         public List<RestrictedStockEvent> GetRestrictedAwardEvents(Dictionary<string, List<string>> filters = null)
         {
             var pathPrefix = $"/EM/api/transaction/rsevents?";
