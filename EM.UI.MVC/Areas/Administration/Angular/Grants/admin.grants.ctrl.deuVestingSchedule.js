@@ -21,7 +21,8 @@
         vm.totalCancelledCashPlusInterest = 0;
 
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
-        vm.cashPrecision = 4;  //matches field from create new cash deu
+        vm.cashPrecision = 2;  //matches field from create new cash deu
+
 
         initVestingScheduleData();
 
@@ -39,6 +40,8 @@
                 vm.deuVestingScheduleDetails.deVestingSegments.forEach(function (deVestingSegment) {
                     deVestingSegment.vestDate = new Date(deVestingSegment.vestDate);                    
                     vm.totalShares += deVestingSegment.shares;
+                    deVestingSegment.cashDeu = parseFloat(deVestingSegment.cashDeu.toFixed(vm.cashPrecision));
+                    deVestingSegment.cashDeuInterest = parseFloat(deVestingSegment.cashDeuInterest.toFixed(vm.cashPrecision));
                     vm.totalCashDeu += deVestingSegment.cashDeu;
                     vm.totalCashDeuInterest += deVestingSegment.cashDeuInterest;
                     vm.totalCashPlusInterest += deVestingSegment.cashDeu + deVestingSegment.cashDeuInterest;

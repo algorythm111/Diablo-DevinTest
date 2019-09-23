@@ -693,7 +693,6 @@ namespace EM.Entities.Repositories
                     .SqlQuery<decimal>(
                         "SELECT PKG_EMS_DEU.F_EMS_DEU_CASH_CANCELLED(:divequivalentsid,sysdate,'T') FROM DUAL", parameters)
                     .FirstOrDefault();
-            //deuVestingScheduleDetails.EarnedCash = Convert.ToDecimal(453.8899);  //delete before commit
 
             //total cash + interest where vest date > asofdate
             deuVestingScheduleDetails.UnearnedCash =
@@ -705,7 +704,6 @@ namespace EM.Entities.Repositories
                     .SqlQuery<decimal>(
                         "SELECT PKG_EMS_DEU.F_EMS_DEU_CASH_CANCELLED(:divequivalentsid,sysdate,'T') FROM DUAL", parameters)
                     .FirstOrDefault();
-            //deuVestingScheduleDetails.UnearnedCash = Convert.ToDecimal(607.8344);  //delete before commit
 
             deuVestingScheduleDetails.UnearnedCash = deuVestingScheduleDetails.UnearnedCash > 0 ? deuVestingScheduleDetails.UnearnedCash : 0;
 

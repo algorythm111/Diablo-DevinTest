@@ -6,6 +6,7 @@ namespace EM.BusinessLogic.Awards
     public class RestrictedAwardCancellation : BaseCancellation
     {
         public decimal DEUsCancelled { get; set; }
+        public decimal DEUsCashCancelled { get; set; }
 
         public ValidationResult Validate()
         {
