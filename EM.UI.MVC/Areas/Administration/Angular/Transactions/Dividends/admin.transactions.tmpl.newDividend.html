@@ -324,12 +324,12 @@
                         <div class="form-group">
                             <label class="form-label" for="interestRate">INTEREST RATE (%)</label>
                             <input type="number" class="form-control input-sm" id="interestRate" ng-model="ctrl.dividend.interestRate"
-                                   required="required" element-modifier="inputValModifier" min="0.0001" max="999999999" ng-blur="ctrl.changeToFixedDecimal($event, 4)" />
+                                   required="required" element-modifier="inputValModifier" min="0" max="999999999" ng-blur="ctrl.changeToFixedDecimal($event, 4)" />
                         </div>
                     </div>
                     <div class="col-sm-2" ng-if="ctrl.visibility.frequency ">
                         <div class="form-group">
-                            <label class="form-label" for="frequency">FREQUENCY</label>
+                            <label class="form-label" for="frequency">COMPOUNDING FREQUENCY</label>
                             <select name="frequency" ng-model="ctrl.dividend.frequency" class="form-control input-sm" element-modifier="inputValModifier"
                                     id="frequency" ng-options="item.id as item.value for item in ctrl.constants.frequencies | orderBy: item.sortOrder" required>
                             </select>
@@ -337,7 +337,7 @@
                     </div>
                     <div class="col-sm-2" ng-if="ctrl.visibility.accrualDays">
                         <div class="form-group">
-                            <label class="form-label" for="accuralDays">Accrual Days</label>
+                            <label class="form-label" for="accuralDays">ACCRUAL DAYS</label>
                             <select name="accuralDays" ng-model="ctrl.dividend.accrualDays" class="form-control input-sm" element-modifier="inputValModifier"
                                     id="accuralDays" ng-options="item as item for item in ctrl.constants.accrualDays" required>
                             </select>
