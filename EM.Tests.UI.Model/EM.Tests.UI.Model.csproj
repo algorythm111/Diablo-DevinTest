@@ -102,6 +102,7 @@
     <Compile Include="Diablo\Reports\ReportLaunch\ReportFilterFactory.cs" />
     <Compile Include="Diablo\Settings\Accounting\PeerGroupProfileModal.cs" />
     <Compile Include="Diablo\Settings\Accounting\RechargeDetails.cs" />
+    <Compile Include="Diablo\Settings\Company\CompanyGeneralEspp.cs" />
     <Compile Include="Diablo\Settings\DashboardEditor\DashboardEditorImagesEditor.cs" />
     <Compile Include="Diablo\Settings\DashboardEditor\DashboardEditorMessagesEditor.cs" />
     <Compile Include="Diablo\Settings\DashboardEditor\DashboardEditorMessagesEditorActions.cs" />
