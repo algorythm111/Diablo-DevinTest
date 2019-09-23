@@ -168,6 +168,53 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(grantNumbers.Count, Is.EqualTo(1));
             Assert.That(grantNumbers, Is.All.Contain(award.AwardNumber).IgnoreCase);
         }
-        
+
+        [Test]
+        [Priority(2)]
+        public void EsppPurchaseInLongSharesList_TC46392()
+        {
+            //Prepare a new equity holder
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Add an account number to te participant
+            AddTdaAccountNumber(equityHolder.Id);
+
+            var offeringPeriod = EsppFactory.CreateOfferingPeriod(plan, GetNextName());
+            offeringPeriod.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod);
+
+            var enrollmentPeriod = EsppFactory.CreateEnrollmentPeriod(offeringPeriod, GetNextName());
+            enrollmentPeriod.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod.Id, enrollmentPeriod);
+
+            EsppTestTemporaryEntities.CreateUpcomingOfferingPeriodWithEnrollmentPeriod(plan, offeringPeriod);
+
+            var enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, equityHolder);
+            enrollment.Id = EsppTestTemporaryEntities.CreateEnrollment(offeringPeriod.Id, enrollment);
+
+            var purchasePeriod = EsppApiClient.GetPurchasePeriodsByOfferingPeriod(offeringPeriod.Id).Single();
+
+            var contribution = EsppFactory.CreateContribution(purchasePeriod.Id, equityHolder, purchasePeriod.BeginDate.Value.AddDays(1));
+            contribution.Id = EsppTestTemporaryEntities.CreateContribution(offeringPeriod.Id, purchasePeriod.Id, contribution);
+
+            var purchase = EsppTestTemporaryEntities.CreatePurchase(plan.Id, offeringPeriod.Id, purchasePeriod.Id, purchasePeriod.EndDate.Value, 10, false).Single();
+            
+            //Prepare the info for the lot deletion
+            var lotId = Db.LotIdForEsppPurchaseFromDatabase(purchase.Id);
+            EsppTestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteLongSharesLot(lotId));
+
+
+            //Find the "SourceId" field value
+            var sourceId = "OP" + offeringPeriod.OfferingPeriodNumber + "PP" + purchasePeriod.PurchasePeriodNum.ToString();
+
+            EquityTransactionsList.Load();
+            var longShares = LongShares.Reload();
+            longShares.Grid.FilterReset(LongShares.Column.SourceId, sourceId);
+            var grantNumbers = longShares.Grid.GetColumn(LongShares.Column.SourceId);
+
+            Assert.That(grantNumbers.Count, Is.EqualTo(1));
+            Assert.That(grantNumbers, Is.All.Contain(sourceId));
+        }
+
+
+
     }
 }
