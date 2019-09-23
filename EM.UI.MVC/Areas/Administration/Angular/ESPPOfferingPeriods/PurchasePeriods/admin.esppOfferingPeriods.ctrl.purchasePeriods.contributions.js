@@ -39,6 +39,7 @@
             },
             { field: 'amount', displayName: 'AMOUNT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' }
 
+            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: true }
         ];
 
         vm.rowOnClick = function (rowEntity) {

@@ -42,6 +42,7 @@ namespace EM.BusinessLogic.ESPP
         public int? MasterPurchaseId { get; set; }
 
         public string Qualified423Plan { get; set; }
+        public string PayrollSiteId { get; set; }
         //public ISaveResult Save(IESPPOfferingPeriodsRepository repo, IESPPValidationRepository validationRepository, int companyId, int userId, int isTrial)
         //{
         //    var validationResult = Validate(validationRepository);

@@ -2204,6 +2204,12 @@ namespace EM.Tests.Core.WebApi
 
         #region TransactionController
 
+        public SaveResult DeleteLongSharesLot(int lotId)
+        {
+            string path = $"/em/api/transaction/longshares/{lotId}";
+            return MakeApiCall<SaveResult>(HttpMethod.Delete, path);
+        }
+
         public SaveResult CreateSecurityTransaction(SecurityTransaction securityTransaction)
         {
             string path = "/EM/api/transaction/securitytransactions";

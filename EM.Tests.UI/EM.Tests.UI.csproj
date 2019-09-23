@@ -132,6 +132,7 @@
     <Compile Include="Admin\Transactions\BankingCycleEventList.cs" />
     <Compile Include="Admin\Transactions\DividendsAndDeus.cs" />
     <Compile Include="Admin\Transactions\EquityTransactionsDelete.cs" />
+    <Compile Include="Admin\Transactions\LongSharesListTests.cs" />
     <Compile Include="Admin\Transactions\NewOptionExercise.cs" />
     <Compile Include="Admin\Transactions\OptionTransactions\ExerciseCsarTests.cs" />
     <Compile Include="Admin\Transactions\OptionTransactions\ExerciseIsoTests.cs" />
@@ -170,7 +171,6 @@
     <Compile Include="Api\AccountingControllerTest.cs" />
     <Compile Include="Api\AwardControllerTest.cs" />
     <Compile Include="Api\EquityHolderControllerTest.cs" />
-    <Compile Include="Api\OnboardingTwoFactorAuthenticationTest.cs" />
     <Compile Include="Api\PlanControllerTest.cs" />
     <Compile Include="Api\EsppControllerTest.cs" />
     <Compile Include="Api\ReportControllerTest.cs" />

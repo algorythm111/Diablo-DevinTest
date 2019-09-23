@@ -48,5 +48,6 @@ namespace EM.BusinessLogic.Equityholders
         public decimal? TaxEntityId { get; set; }
         public string ExperienceGroup { get; set; }
         public string Department { get; set; }
+        public string PayrollSiteId { get; set; }
     }
 }

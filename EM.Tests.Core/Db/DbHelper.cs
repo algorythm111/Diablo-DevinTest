@@ -737,13 +737,27 @@ namespace EM.Tests.Core.Db
         }
 
         /// <summary>
+        /// Returns feature id by the feature code
+        /// </summary>
+        /// <param name="db"></param>
+        /// <param name="featureCode"></param>
+        /// <returns></returns>
+        public static decimal FeatureIdFromDatabase(this DbSetup db, string featureCode)
+        {
+            decimal featureId = (from f in db.Database.EMS_FEATURES
+                                 where f.FEATURECODE == featureCode
+                                 select f.FEATUREID).FirstOrDefault();
+            return featureId;
+        }
+
+        /// <summary>
         /// Enables (Y) / Disables (N) a feature by the featureId if the company is associated partner
         /// </summary>
         /// <param name="db"></param>
         /// <param name="featureId"></param>
         /// <param name="enabled"></param>
         /// <param name="companyId"></param>
-        public static void ChangeTdaFeature(this DbSetup db, int featureId, string enabled, int companyId)
+        public static void ChangeTdaFeature(this DbSetup db, decimal featureId, string enabled, int companyId)
         {
             var partnerFeatureRecord = db.Database.EMS_FEATURE_PARTNER_ISSUERS.Single(t => t.COMPANYID == companyId && t.FEATUREID == featureId);
             partnerFeatureRecord.ENABLED = enabled;
@@ -751,7 +765,7 @@ namespace EM.Tests.Core.Db
         }
 
         /// <summary>
-        /// Disables  the Onboarding feature for a company
+        /// Enables  the Onboarding feature for a company
         /// </summary>
         /// <param name="db"></param>
         /// <param name="companyId"></param>
@@ -761,7 +775,7 @@ namespace EM.Tests.Core.Db
         }
 
         /// <summary>
-        /// Disables the Long Shares feature for a company
+        /// Enables the Long Shares feature for a company
         /// </summary>
         /// <param name="db"></param>
         /// <param name="companyId"></param>
@@ -811,7 +825,7 @@ namespace EM.Tests.Core.Db
         /// <param name="Db"></param>
         /// <param name="companyId"></param>
         /// <param name="featureId"></param>
-        public static void DeleteFeatureRecord(this DbSetup Db, int companyId, int featureId)
+        public static void DeleteFeatureRecord(this DbSetup Db, int companyId, decimal featureId)
         {
             Db.Database.EMS_FEATURE_PARTNER_ISSUERS.Remove(Db.Database.EMS_FEATURE_PARTNER_ISSUERS.Single(e => e.COMPANYID == companyId && e.PARTNERID == 10 && e.FEATUREID == featureId));
             Db.Database.SaveChanges();
@@ -840,10 +854,11 @@ namespace EM.Tests.Core.Db
         /// <param name="Db"></param>
         /// <param name="companyId"></param>
         /// <param name="featureId"></param>
-        public static void AddFeatureRecord(this DbSetup Db, int companyId, int featureId)
+        public static void AddFeatureRecord(this DbSetup Db, int companyId, string featureCode)
         {
             var partnerId = "10";
             var enabled = "Y";
+            var featureId = FeatureIdFromDatabase(Db, featureCode);
             var sql = @"merge into EMS_FEATURE_PARTNER_ISSUER
                 using DUAL on (featureId = :featureId and partnerId = :partnerId and companyId = :companyId and enabled = :enabled)
                 when not matched then insert (featureId, partnerId, companyId, enabled) 
@@ -860,7 +875,28 @@ namespace EM.Tests.Core.Db
         /// <param name="equityHolderId"></param>
         /// <param name="accountActiveFlag"></param>
         /// <param name="accountNumber"></param>
-        public static void AddAccountNumber(this DbSetup Db, string participantAdvisorId, string brokerId, int equityHolderId, string accountActiveFlag, string lastModUserId, string accountNumber)
+        public static void AddAccountNumber(this DbSetup Db, string brokerId, int equityHolderId, string accountActiveFlag, string lastModUserId, string accountNumber)
+        {
+            var lastmoddatetime = DateTime.Today;
+            
+            var sql = @"merge into ems_participant_advisor
+                using DUAL on (brokerId = :brokerId and equityHolderId = :equityHolderId and accountActiveFlag = :accountActiveFlag 
+                and lastmoddatetime = :lastmoddatetime and lastModUserId = :lastModUserId and (f_decrypt(accountNumber)) = :accountNumber)
+                when not matched then insert (participantAdvisorId, brokerId, equityHolderId, accountActiveFlag, lastmoddatetime, lastModUserId, accountNumber) 
+                values (seq_ems_participant_advisor_id.nextval, :brokerId, :equityHolderId, :accountActiveFlag, :lastmoddatetime, :lastModUserId, (f_encrypt(:accountNumber)))";
+
+            Db.Database.Database.ExecuteSqlCommand(sql, brokerId, equityHolderId, accountActiveFlag, lastmoddatetime, lastModUserId, accountNumber);
+            Db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// Created a new record with the participant account number in the database
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="equityHolderId"></param>
+        /// <param name="accountActiveFlag"></param>
+        /// <param name="accountNumber"></param>
+        public static void AddAccountNumber2(this DbSetup Db, string participantAdvisorId, string brokerId, int equityHolderId, string accountActiveFlag, string lastModUserId, string accountNumber)
         {
             var lastmoddatetime = DateTime.Today;
 
@@ -872,6 +908,110 @@ namespace EM.Tests.Core.Db
                 values (:participantAdvisorId, :brokerId, :equityHolderId, :accountActiveFlag, :lastmoddatetime, :lastModUserId, (f_encrypt(:accountNumber)))";
 
             Db.Database.Database.ExecuteSqlCommand(sql, participantAdvisorId, brokerId, equityHolderId, accountActiveFlag, lastmoddatetime, lastModUserId, accountNumber);
+            Db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// Returns the LotId by the given exerciseId
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="exerciseId"></param>
+        /// <returns></returns>
+        public static int LotIdForOptionsFromDatabase(this DbSetup Db, int exerciseId)
+        {
+            decimal lotIdDb = (from l in Db.Database.EMS_LONG_SHARES_LOTS
+                               join e in Db.Database.BS__EMS_STOCK_OPTION_EXERCISES on l.EXERCISEID equals e.EXERCISEID
+                               where l.EXERCISEID == exerciseId
+                               select l.LOTID).FirstOrDefault();
+            int lotId = Convert.ToInt32(lotIdDb);
+            return lotId;
+        }
+
+        /// <summary>
+        /// Returns the object of LotIds
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="allRsTaxableEventIds"></param>
+        /// <returns></returns>
+        public static IEnumerable<int> AllLotIdsForRsAwardsFromDatabase(this DbSetup Db, IEnumerable<int> allRsTaxableEventIds)
+        {
+            return allRsTaxableEventIds
+                .Select(rsTaxableEventId =>
+                    from l in Db.Database.EMS_LONG_SHARES_LOTS
+                    join e in Db.Database.EMS_RS_TAXABLE_EVENTS on l.RSTAXABLEEVENTID equals e.RSTAXABLEEVENTID
+                    where l.RSTAXABLEEVENTID == rsTaxableEventId
+                    select l.LOTID).SelectMany(x => x).Select(x => Convert.ToInt32(x));
+        }
+
+        /// <summary>
+        /// This deletes a sale record to get an ability to delete a lot
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="lotId"></param>
+        public static void DeleteLongShareSaleRecord(this DbSetup Db, int lotId)
+        {
+            var longSareSaleRecords = (from s in Db.Database.EMS_LONG_SHARES_SALE
+                                       join sl in Db.Database.EMS_LONG_SHARES_SALE_LOT on s.SALEID equals sl.SALEID
+                                       where sl.LOTID == lotId
+                                       select s);
+            log.Debug($"Deleting {longSareSaleRecords.Count()} items from EMS_LONG_SHARES_SALE table where EMS_LONG_SHARES_SALE_LOT:LOTID = {lotId}");
+            Db.Database.EMS_LONG_SHARES_SALE.RemoveRange(longSareSaleRecords);
+            Db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// This deletes a sale lot record to get an ability to delete a lot
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="lotId"></param>
+        public static void DeleteLongShareSaleLotRecord(this DbSetup Db, int lotId)
+        {
+            var records = (from e in Db.Database.EMS_LONG_SHARES_SALE_LOT where e.LOTID == lotId select e);
+            log.Debug($"Deleting {records.Count()} items from EMS_LONG_SHARES_SALE_LOT table where LOTID = {lotId}");
+            Db.Database.EMS_LONG_SHARES_SALE_LOT.RemoveRange(records);
+            Db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// This deletes a LS event log record to get an ability to delete a lot 
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="lotId"></param>
+        public static void DeleteLongShareEventLogRecord(this DbSetup Db, int lotId)
+        {
+            var records = (from e in Db.Database.EMS_LONG_SHARES_EVENT_LOG where e.LOTID == lotId select e);
+            log.Debug($"Deleting {records.Count()} items from EMS_LONG_SHARES_EVENT_LOG table where LOTID = {lotId}");
+            Db.Database.EMS_LONG_SHARES_EVENT_LOG.RemoveRange(records);
+            Db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// This deletes a LS event error record to get an ability to delete a lot 
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="lotId"></param>
+        public static void DeleteLongShareEventErrorRecord(this DbSetup Db, int lotId)
+        {
+            var records = (from e in Db.Database.EMS_LONG_SHARES_EVENT_ERRORS where e.LOTID == lotId select e);
+            log.Debug($"Deleting {records.Count()} items from EMS_LONG_SHARES_EVENT_ERRORS table where LOTID = {lotId}");
+            Db.Database.EMS_LONG_SHARES_EVENT_ERRORS.RemoveRange(records);
+            Db.Database.SaveChanges();
+        }
+
+        /// <summary>
+        /// Deletes a long shares record from the database, to get an ability to delete a transaction, etc.
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="companyId"></param>
+        /// <param name="equityHolderId"></param>
+        /// <param name="lotId"></param>
+        public static void DeleteLongSharesLotRecord(this DbSetup Db, int lotId)
+        {
+            DeleteLongShareEventErrorRecord(Db, lotId);
+            DeleteLongShareEventLogRecord(Db, lotId);
+            DeleteLongShareSaleRecord(Db, lotId);
+            DeleteLongShareSaleLotRecord(Db, lotId);
+            Db.Database.EMS_LONG_SHARES_LOTS.Remove(Db.Database.EMS_LONG_SHARES_LOTS.Single(e => e.LOTID == lotId));
             Db.Database.SaveChanges();
         }
 

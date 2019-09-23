@@ -13,14 +13,16 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
 {
     public class LongShares : BaseEmPage<LongShares>
     {
-        const string PATH = "/em/Administration/Transactions/Index";
-        const string FRAGMENT = "/Transactions/LongShares";
+        private const string PATH = "/em/Administration/Transactions/Index";
+        private const string FRAGMENT = "/Transactions/LongShares";
 
         public static class Column
         {
             public static readonly string ParticipantId = "PARTICIPANT ID";
             public static readonly string Name = "NAME";
             public static readonly string Status = "STATUS";
+            public static readonly string SourceId = "SOURCE ID";
+
         }
 
         #region Elements

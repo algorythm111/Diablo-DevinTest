@@ -14,7 +14,6 @@ namespace EM.Tests.UI.Admin.Communications
     [Category(TestCategory.TdaOnly)]
     class NotificationCenterActivationNotifications : BaseTdaDiabloTest
     {
-        private int threeYearsVestingScheduleId = 121095;
         private string notificationType = "On-boarding Introduction Notification";
         private string notificationTemplate = "TdaOnBoardingIntro";
 
@@ -30,7 +29,7 @@ namespace EM.Tests.UI.Admin.Communications
         /// </summary>     
 
         [TestCase(AwardType.ISO)]
-        [TestCase(AwardType.PSUM)] //Attention: Hidden Performance Cycle for Performance ... Multiplier awards
+        //[TestCase(AwardType.PSUM)] //Attention: Hidden Performance Cycle for Performance ... Multiplier awards
         [TestCase(AwardType.RSA)]
         [TestCase(AwardType.CPSUB)] //Performance Cycle is needed
         [TestCase(AwardType.PSSB)] //Performance Cycle is needed
@@ -231,11 +230,10 @@ namespace EM.Tests.UI.Admin.Communications
             var name = equityHolder.DisplayName.Trim();
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
             //Add an account number to te participant
-            string participantAdvisorId = "94508";
             string brokerId = "101845";
             string lastModUserId = "3821265";
             string accountNumber = "AccountN" + StaticRandom.GetDigits(5);
-            Db.AddAccountNumber(participantAdvisorId, brokerId, equityHolder.Id, "Y", lastModUserId, accountNumber);
+            Db.AddAccountNumber(brokerId, equityHolder.Id, "Y", lastModUserId, accountNumber);
             //Prepare an outstanding shares 
             OutstandingShare(AwardType.NQSO, equityHolder.Id);
             //go to the UI

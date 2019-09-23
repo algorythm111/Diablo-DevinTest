@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.LongShares
         public decimal CostBasis { get; set; }
         public DateTime DateAcquired { get; set; }
         public string ShareSource { get; set; }
-        public decimal TaxFundingAmount { get; set; }
-        public decimal ExerciseFundingAmount { get; set; }
+        public string TaxSource { get; set; }
+        public string PurchaseSource { get; set; }
     }
 }

@@ -18,7 +18,7 @@
         vm.formatShareNumber = function () {
             return 'formatNumberLocale:' + vm.sharePrecision;
         }
-
+        vm.responseAsByteArray = true;
         vm.rsEvent = {};
         vm.rsEventId = 0;
         
@@ -232,7 +232,7 @@
                 switch (vm.exercise.transaction.exerciseStatus) {
                     case "Elected":
                         vm.exercise.transaction.lockField = true;
-                        vm.exercise.transaction.lockSalePrice = true;
+                        vm.exercise.transaction.lockSalePrice = false;
                         vm.exercise.transaction.lockTaxItems = false;
                         break;
                     case "Cancelled":
@@ -618,5 +618,9 @@
             var sharesDepositPromise = transactionsGatewaySvc.createSharesDepositRequest(lotIds);
             return sharesDepositPromise;
         };
+
+        vm.ExportAllLongShares = function () {
+            return transactionsGatewaySvc.ExportAllLongShares(vm.responseAsByteArray);
+        }
     }
 })();

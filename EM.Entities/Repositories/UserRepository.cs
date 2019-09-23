@@ -1187,6 +1187,12 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
+            if (TempPasswordExpired(user.USERID))
+            {
+                result.Errors.Add(PasswordResetResult.TemporaryPasswordExpired);
+                return result;
+            }
+
             var currentPassword = GetPassword(loginId);
             if (currentPassword != oldPassword)
             {
@@ -1225,6 +1231,15 @@ namespace EM.Entities.Repositories
 
             context.SaveChanges();
             return result;
+        }
+
+        private bool TempPasswordExpired(decimal userId)
+        {
+            var userEntity = context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId);
+            if (userEntity == null) return true;
+            return userEntity.PASSWORDMUSTCHANGE == "Y" && !userEntity.PASSWORDMODIFIEDDATE.HasValue &&
+                   userEntity.LASTMODDATETIME.HasValue &&
+                   userEntity.LASTMODDATETIME.Value < DateTime.Now.AddDays(-1);
         }
 
         public bool PasswordMustChange(string loginId)

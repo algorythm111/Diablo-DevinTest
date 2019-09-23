@@ -14,14 +14,13 @@ namespace EM.Tests.UI.Admin.Transactions
     /// <summary>
     /// This class contains test cases for a temporary company
     /// </summary>
-    [Category(TestCategory.TdaOnly)]
     class TransactionsTdaTempCompanyTests : BaseDiabloTempCompanyTest
     {
         [SetUp]
         public void SetUp()
         {
             Db.CreateTdaIssuerAssociation(CompanyId);
-            Db.AddFeatureRecord(CompanyId, 2);
+            Db.AddFeatureRecord(CompanyId, TestData.Feature.LongShares);
         }
 
         [TearDown]
@@ -89,7 +88,7 @@ namespace EM.Tests.UI.Admin.Transactions
             Assert.That(tabDisplayed3, Is.False);
 
             //Add the enabled feature and make sure the LS tab is displayed now
-            Db.AddFeatureRecord(CompanyId, 2);
+            Db.AddFeatureRecord(CompanyId, TestData.Feature.LongShares);
             EquityTransactionsList.Reload();
             Driver.Navigate().Refresh();
             var tabDisplayed4 = TransactionsTabBar.LongSharesDisplayed;
