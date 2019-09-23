@@ -199,6 +199,7 @@
     <Compile Include="Espp\EsppStatus.cs" />
     <Compile Include="Espp\EsppDateFormat.cs" />
     <Compile Include="Espp\EsppTmpCompany.cs" />
+    <Compile Include="Espp\RoleEsppAccountingAdmin.cs" />
     <Compile Include="Espp\RoleEsppPlanAdminRO.cs" />
     <Compile Include="Flows\TaxableEventManager.cs" />
     <Compile Include="Misc\ClipboardTests.cs" />

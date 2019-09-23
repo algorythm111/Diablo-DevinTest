@@ -17,6 +17,7 @@ using EM.Tests.Core;
 using EM.Tests.Core.Configuration;
 using EM.Tests.Core.Db;
 using EM.Tests.Core.Enums;
+using EM.Utilities.Extensions;
 using static EM.Tests.UI.Model.Diablo.Login.SecuredPage;
 using Assert = NUnit.Framework.Assert;
 
@@ -119,6 +120,23 @@ namespace EM.Tests.UI.Misc
             loginPage.EnterUsername(loginId);
             loginPage.EnterPassword(UserPassword);
             loginPage.LoginToDashboard();
+        }
+
+        [Test]
+        [Priority(2)]
+        public void EsppPlanAdminAsRoleShouldBeDisabled_TC46531()
+        {
+            var roles = new[] { LoginRole.StockOptionAdmin, LoginRole.ESPPPlanAdmin, LoginRole.ESPPPlanAdminAS };
+            var expectedRolesInDropdown = new[] { LoginRole.StockOptionAdmin, LoginRole.ESPPPlanAdmin };
+
+            var loginId = GetNextName();
+            var userId = CreateUser(Db, loginId, UserPassword, roles, new[] { EnvironmentManager.Instance.CompanyId });
+            TestTemporaryEntities.QueueDisposal(() => Db.UserManagementRepository.DeleteUser(userId));
+
+            var loginPage = new LoginPage(Driver).Load();
+            var signInPage = loginPage.Login(loginId, UserPassword);
+
+            Assert.That(signInPage.Roles, Is.EquivalentTo(expectedRolesInDropdown.Select(r => r.GetDescription())));
         }
 
         private static int CreateUser(DbSetup db, string loginId, string password, LoginRole[] roleIds, int[] companyIds)
