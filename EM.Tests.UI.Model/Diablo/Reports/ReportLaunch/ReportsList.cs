@@ -47,17 +47,14 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public ReportsList(IWebDriver driver)
             : this(driver, null) { }
 
         public ReportsList(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, gridContainer);
         }
 

@@ -26,18 +26,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status
 
         #endregion
 
-        readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public Section16EventLog(IWebDriver driver)
             : this(driver, null) { }
 
         public Section16EventLog(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
-
             this.Grid = new UiGrid(driver, gridContainer);
         }
 

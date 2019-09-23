@@ -111,17 +111,13 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
 #pragma warning restore 649, 169
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public bool GridDisplayed => gridContainer.IsDisplayed();
         public bool NoRecordsDisplayed => noRecords.IsDisplayed();
         public CheckboxElement Unsuspended => new CheckboxElement(UnsuspendedElement);
 
         public ProcessRsEventsPage(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
-
             Grid = new UiGrid(driver, gridContainer);
             Actions = new ProcessEventsActions(driver);
         }

@@ -37,8 +37,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public LongShares(IWebDriver driver) : this(driver, null)
@@ -46,9 +44,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
         }
 
         public LongShares(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, gridContainer);
         }
 

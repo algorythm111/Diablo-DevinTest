@@ -76,7 +76,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
 
         private string path;
         private int? id;
-        private ILoadableComponent parentPage;
 
         public string SecurityType => securityType.Value();
         public SecurityType SecurityTypeAsEnum => securityType.Value().GetValueFromDescription<SecurityType>();
@@ -146,11 +145,9 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
             : this(driver, null, null) { }
 
         public SecurityDetailSeedCapital(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
-
             if (id.HasValue)
                 this.path = id >= 0 ? $"{PATH_START}/{id}" : PATH_START;
         }

@@ -148,13 +148,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
         #endregion
 
         private int? id;
-        private ILoadableComponent parentPage;
 
         public ParticipantDetailsEmpl(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

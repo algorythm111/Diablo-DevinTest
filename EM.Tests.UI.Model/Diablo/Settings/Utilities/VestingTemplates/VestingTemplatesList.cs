@@ -35,15 +35,12 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.VestingTemplates
 
         public VestingTemplatesListActions Actions { get; }
 
-        private readonly ILoadableComponent parentPage;
-
         public VestingTemplatesList(IWebDriver Driver)
             : this(Driver, null) { }
 
         public VestingTemplatesList(IWebDriver Driver, ILoadableComponent parentPage)
-            : base(Driver, TimeSpan.FromSeconds(30))
+            : base(Driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, gridContainer);
             Actions = new VestingTemplatesListActions(Driver);
         }

@@ -97,12 +97,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.NewParticipant
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public NewParticipantProfile(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
         }
 
 

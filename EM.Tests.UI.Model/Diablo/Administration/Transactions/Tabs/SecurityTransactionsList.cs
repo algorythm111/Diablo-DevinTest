@@ -38,16 +38,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
 
         public UiGrid Grid { get; }
 
-        private readonly ILoadableComponent parentPage;
-
         public SecurityTransactionsList(IWebDriver driver)
             : this(driver, null) { }
 
         public SecurityTransactionsList(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
-
             Grid = new UiGrid(driver, gridContainer);
         }
 

@@ -76,7 +76,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans
 #pragma warning restore 649, 169
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         private readonly int? id;
         private readonly string path;
 
@@ -86,10 +85,9 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans
             : this(Driver, null, null) { }
 
         public EsppPlanDetailElectionSettings(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
             this.path = id >= 0 ? PATH_START + "/" + id : id != null ? PATH_START : null;
 
             Actions = new EsppPlanDetailActions<EsppPlanDetailProfile>(driver);

@@ -37,7 +37,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
         #endregion
 
         private int? id;
-        private ILoadableComponent parentPage;
 
         private string Path() => $"/em/Settings/Securities/Detail" + (id == null ? "" : $"/{id}");
 
@@ -51,10 +50,9 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
         /// <param name="id"></param>
         /// <param name="parentPage"></param>
         public SecurityDetailAuthorizedShares(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
         }
 
         protected override void ExecuteLoad()

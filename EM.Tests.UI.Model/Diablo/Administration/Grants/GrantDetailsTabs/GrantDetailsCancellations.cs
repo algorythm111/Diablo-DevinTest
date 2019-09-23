@@ -71,7 +71,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 
         private string type;
         private string id;
-        private ILoadableComponent parentPage;
 
         public GrantDetailsCancellations(IWebDriver driver)
             : this(driver, null, null, null) { }
@@ -82,7 +81,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         {
             this.type = type;
             this.id = id;
-            this.parentPage = parentPage;
             Actions = new GrantDetailsActions(driver);
         }
 

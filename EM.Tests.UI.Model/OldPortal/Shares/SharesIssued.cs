@@ -16,12 +16,10 @@ namespace EM.Tests.UI.Model.OldPortal
         #endregion
 
         static readonly string FRAGMENT = "/shares";
-        readonly ILoadableComponent parentPage;
 
         public SharesIssued(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

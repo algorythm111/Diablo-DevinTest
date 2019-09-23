@@ -36,8 +36,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.DocumentLibrary
 #pragma warning restore 649
         #endregion
 
-        readonly ILoadableComponent parentPage;
-
         private string PageName => pageName.Value();
 
         public UiGrid Grid { get; }
@@ -45,10 +43,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.DocumentLibrary
         public DocumentLibrary(IWebDriver driver) : this(driver, null) { }
 
         public DocumentLibrary(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(15))
+            : base(driver, TimeSpan.FromSeconds(15), parentPage)
         {
-            this.parentPage = parentPage;
-
             Grid = new UiGrid(driver, gridContainer);
         }
 

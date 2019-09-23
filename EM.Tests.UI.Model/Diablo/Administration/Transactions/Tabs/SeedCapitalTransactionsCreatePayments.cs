@@ -57,8 +57,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
 
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
         public IList<Row> Rows => Grid.GetRows((h, e) => new Row(h, e));
 
@@ -66,9 +64,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
             : this(driver, null) { }
 
         public SeedCapitalTransactionsCreatePayments(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, gridContainer);
         }
 

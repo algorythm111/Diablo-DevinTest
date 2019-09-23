@@ -104,7 +104,6 @@ namespace EM.Tests.UI.Model.Legacy
         #endregion
 
         private int? companyId;
-        private ILoadableComponent parentPage;
 
         public LegacyCompanyDetail(IWebDriver driver)
             : this(driver, null, null)
@@ -112,10 +111,9 @@ namespace EM.Tests.UI.Model.Legacy
 
 
         public LegacyCompanyDetail(IWebDriver driver, int? companyId, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, TimeSpan.FromSeconds(60), parentPage)
         {
             this.companyId = companyId;
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

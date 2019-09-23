@@ -49,8 +49,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
         public SeedCapitalTransactionsListActions Actions;
 
@@ -58,10 +56,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
             : this(driver, null) { }
 
         public SeedCapitalTransactionsList(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
-
             Grid = new UiGrid(driver, gridContainer);
             Actions = new SeedCapitalTransactionsListActions(driver);
         }

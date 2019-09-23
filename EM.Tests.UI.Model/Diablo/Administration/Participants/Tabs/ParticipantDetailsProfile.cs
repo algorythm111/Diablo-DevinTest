@@ -171,16 +171,13 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
         #endregion
 
         private readonly int? id;
-        private readonly ILoadableComponent parentPage;
 
         public ParticipantDetailsActions Actions { get; }
 
         public ParticipantDetailsProfile(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(120))
+            : base(driver, TimeSpan.FromSeconds(120), parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
-
             Actions = new ParticipantDetailsActions(driver);
         }
 

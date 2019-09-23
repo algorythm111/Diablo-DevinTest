@@ -17,7 +17,6 @@ namespace EM.Tests.UI.Model.OldPortal
     {
         static readonly string FRAGMENT = "/grants/grant-details/{id}/o";
         readonly string id;
-        readonly ILoadableComponent parentPage;
 
         #region Elements
 #pragma warning disable 649
@@ -66,10 +65,9 @@ namespace EM.Tests.UI.Model.OldPortal
             : this(driver, null, null) { }
 
         public GrantDetails(IWebDriver driver, string id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

@@ -41,13 +41,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.NotificationCent
 
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         public UiGrid Grid { get; }
 
         public NotificationStatus(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, gridContainer);
         }
 
