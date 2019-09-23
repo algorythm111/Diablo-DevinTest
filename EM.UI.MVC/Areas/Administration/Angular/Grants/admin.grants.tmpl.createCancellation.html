@@ -101,7 +101,8 @@
         <div>
             <div class="card-section">
                 <div class="card-header">
-                    Grant Cancellation Based On Vesting Schedule As Of {{ctrl.cancellation.vestingAsOfdate | date: 'MM/dd/yyyy'}}
+                    <!--Grant Cancellation Based On Vesting Schedule As Of {{ctrl.cancellation.vestingAsOfdate | date: 'MM/dd/yyyy'}}-->
+                    Grant Cancellation For Vesting Schedule As Of {{ctrl.cancellation.vestingAsOfdate | date: 'MM/dd/yyyy'}}
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -111,7 +112,7 @@
                                     VEST DATE
                                 </label>
                             </div>
-                            <div class="col-sm-1">
+                            <div class="col-sm-1 no-padding-right">
                                 <label class="form-label">
                                     VESTED
                                 </label>
@@ -150,7 +151,7 @@
                                     <input class="form-control input-sm" type="text" ng-value="segment.vestDate | date: 'MM/dd/yyyy'" disabled id="vestDate-{{$index}}" />
                                 </div>
                             </div>
-                            <div class="col-sm-1">
+                            <div class="col-sm-1 no-padding-right">
                                 <div class="form form-group">
                                     <input class="form-control input-sm text-right" type="number" ng-value="segment.vested | number:ctrl.grantService.sharePrecision" disabled id="vested-{{$index}}" />
                                 </div>
@@ -193,7 +194,7 @@
                 <div class="card-body">
                     <div class="card-section" ng-repeat="deu in ctrl.cancellation.deuCancellations track by $index">
                         <div class="card-header">
-                            DEU Cancellation Based On Record Date {{deu.recordDate | date:'MM/dd/yyyy'}}
+                            DEU Cancellation For Record Date {{deu.recordDate | date:'MM/dd/yyyy'}}
                         </div>
                         <div class="card-body" ng-if="deu.cashOrStockDeu === 'stock'">
                             <div class="row">
