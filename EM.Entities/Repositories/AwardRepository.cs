@@ -1185,7 +1185,8 @@ namespace EM.Entities.Repositories
                 cancel.TransanctionNumber = entity.CANCTRANSACTIONNUMBER ?? 0;
                 cancel.VestDateAsOfDateForCancelledShares = entity.VESTASOFDATE;
                 cancel.VestDateForCancelledShares = entity.VESTDATE;
-                cancel.DEUsCancelled = entity.DESHARESCANCELLED.Any() ? entity.DESHARESCANCELLED.Sum(a=>a.SHARESCANCELLED):0;
+                cancel.DEUsCancelled = entity.DESHARESCANCELLED.Any(a=>a.SHARESCANCELLED > 0) ? entity.DESHARESCANCELLED.Sum(a=>a.SHARESCANCELLED):0;
+                cancel.DEUsCashCancelled = entity.DESHARESCANCELLED.Any(a=>a.CASHDEUCANCELLED > 0) ? entity.DESHARESCANCELLED.Sum(a=>a.CASHDEUCANCELLED) :0;
                 cancel.CancellationReason = trans.TranslateCancellationReason(entity.CANCELLATIONREASON);
                 cancellations.Add(cancel);
             }

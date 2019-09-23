@@ -101,44 +101,44 @@
         <div>
             <div class="card-section">
                 <div class="card-header">
-                    Grant Cancellation based on Vesting schedule as of - {{ctrl.cancellation.vestingAsOfdate | date: 'MM/dd/yyyy'}}
+                    Grant Cancellation Based On Vesting Schedule As Of {{ctrl.cancellation.vestingAsOfdate | date: 'MM/dd/yyyy'}}
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-sm-12">
                             <div class="col-sm-1 no-padding-left">
                                 <label class="form-label">
-                                    Vest Date
+                                    VEST DATE
                                 </label>
                             </div>
                             <div class="col-sm-1">
                                 <label class="form-label">
-                                    Vested
+                                    VESTED
                                 </label>
                             </div>
                             <div class="col-sm-2">
                                 <label class="form-label">
-                                    Prior Cancelled
+                                    PRIOR CANCELLED
                                 </label>
                             </div>
                             <div class="col-sm-2">
                                 <label class="form-label">
-                                    Unvested
+                                    UNVESTED
                                 </label>
                             </div>
                             <div class="col-sm-2">
                                 <label class="form-label">
-                                    Continue to Vest
+                                    CONTINUE TO VEST
                                 </label>
                             </div>
                             <div class="col-sm-2">
                                 <label class="form-label">
-                                    Cancel/Forfeit
+                                    CANCEL/FORFEIT
                                 </label>
                             </div>
                             <div class="col-sm-2">
                                 <label class="form-label">
-                                    Cancellation Reason
+                                    CANCELLATION REASON
                                 </label>
                             </div>
                         </div>
@@ -193,49 +193,49 @@
                 <div class="card-body">
                     <div class="card-section" ng-repeat="deu in ctrl.cancellation.deuCancellations track by $index">
                         <div class="card-header">
-                            DEU Cancellation based on Record Date - {{deu.recordDate | date:'MM/dd/yyyy'}}
+                            DEU Cancellation Based On Record Date {{deu.recordDate | date:'MM/dd/yyyy'}}
                         </div>
                         <div class="card-body" ng-if="deu.cashOrStockDeu === 'stock'">
                             <div class="row">
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label">
-                                            Vest Date
+                                            VEST DATE
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label">
-                                            Vested
+                                            VESTED
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label">
-                                            Prior Cancelled
+                                            PRIOR CANCELLED
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label">
-                                            Unvested
+                                            UNVESTED
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label">
-                                            Continue to Vest
+                                            CONTINUE TO VEST
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label">
-                                            Cancel/Forfeit
+                                            CANCEL/FORFEIT
                                         </label>
                                     </div>
                                 </div>
@@ -280,42 +280,42 @@
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label">
-                                            Vest Date
+                                            VEST DATE
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label">
-                                            Vested Cash
+                                            VESTED CASH
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label">
-                                            Prior Cancelled Cash
+                                            PRIOR CANCELLED CASH
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label">
-                                            Unvested Cash
+                                            UNVESTED CASH
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label">
-                                            Continue to Vest Cash
+                                            CONTINUE TO VEST CASH
                                         </label>
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label">
-                                            Cancel/Forfeit Cash
+                                            CANCEL/FORFEIT CASH
                                         </label>
                                     </div>
                                 </div>

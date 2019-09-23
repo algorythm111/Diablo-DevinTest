@@ -290,6 +290,7 @@
                 }
                 vm.grant.accountingCreateDate = new Date(vm.grant.accountingCreateDate);
                 vm.grant.grantDate = new Date(vm.grant.grantDate);
+                vm.grant.dividenEquivalentIsStockDeuAvailable = false;
                 if (vm.grant.grantActionStatusChangedByDate) {
                     vm.grant.grantActionStatusChangedByDate = moment(new Date(vm.grant.grantActionStatusChangedByDate)).format('MM/DD/YYYY h:mm a');
                 }
@@ -350,6 +351,12 @@
 
                             vm.awardOptions.divEquivalentConfigs = divOptions;
                         }
+
+                        var stockDeus = vm.grant.dividendEquivalents.filter(function(item) {
+                            return item.payoutType === 'Stock';
+                        });
+
+                        vm.grant.dividenEquivalentIsStockDeuAvailable = stockDeus.length > 0;
                     });
                 } else {
                     vm.awardOptions.divEquivalentConfigs = [];
