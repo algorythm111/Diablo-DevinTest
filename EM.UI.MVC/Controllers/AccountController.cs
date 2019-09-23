@@ -312,6 +312,7 @@ namespace EM.UI.MVC.Controllers
         [HttpGet]
         public async Task<ActionResult> SignInEmProfile(bool noRedirect = false)
         {
+
             log.Debug("Starting POST of login and selecting profile");
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui").ConfigureAwait(false);
@@ -328,7 +329,7 @@ namespace EM.UI.MVC.Controllers
             {
                 return new ContentResult
                 {
-                    Content = $"{HttpContext.Request.Url.GetLeftPart(UriPartial.Authority)}{redirect.Url}&branding=tda-brand"
+                    Content = $"{HttpContext.Request.Url.GetLeftPart(UriPartial.Authority)}{redirect.Url}"
                 };
             }
 
