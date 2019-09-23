@@ -146,5 +146,35 @@ namespace EM.Tests.UI.Reports
                 .DecimalField("Shares");
             Assert.That(shares, Is.EqualTo(-sharesToRepurchase));
         }
+
+        [Test]
+        public void ReportCommonEquivalentsCapitalizationOnlyDetail_TC45316()
+        {
+            var sharesToIssue = 500;
+            var sharesToRepurchase = 35;
+            var issueDate = DateTime.Today.AddMonths(-4);
+            //var repurchaseDate = DateTime.Today.AddMonths(-2);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var securityTransaction = TransactionFactory.CreateSecurityTransaction(equityHolder, FixtureEntityBin.Security.BusinessObject);
+            securityTransaction.SharesIssued = sharesToIssue;
+            securityTransaction.IssueDate = issueDate;
+            securityTransaction.Id = TestTemporaryEntities.CreateSecurityTransactions(securityTransaction);
+
+            //var repurchase = TransactionFactory.CreateRepurchase(securityTransaction.Id, repurchaseDate, sharesToRepurchase, 25);
+            //ApiClient.RepurchaseSecurityTransaction(repurchase);
+
+            var launchPage = ReportsManager.Load(ReportsEnum.CommonEquivalentsCapitalizationOnlyDetail);
+            var report = launchPage.Actions.RunStandard();
+            var rows = report.Data.FindRows("Equityholder ID", equityHolder.EquityHolderCode);
+            var endingOutstanding = rows.Single(r =>
+                    r.StringField("Line Item") == "Ending Outstanding"
+                    && r.StringField("Type") == "Issued Shares")
+                .DecimalField("Shares");
+
+            Assert.That(endingOutstanding, Is.EqualTo(sharesToIssue));
+        }
     }
 }
