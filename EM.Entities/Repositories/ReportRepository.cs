@@ -3934,7 +3934,7 @@ namespace EM.Entities.Repositories
             //    result.Report.Title += " (Compressed)";
 
             //Below 1 line added by Shravan 07-Oct-18 for interactive report 
-            //result.Report.InteractiveData = emsReport.INTERACTIVEDATA;
+            result.Report.InteractiveData = emsReport.INTERACTIVEDATA;
 
             var reportSql = string.Join("",
                 context.EMS_REPORT_SQL.Where(x => x.REPORTCODE == result.Report.ReportCode)
@@ -3972,8 +3972,6 @@ namespace EM.Entities.Repositories
                         }).OrderBy(x => x.ColumnOrder).ToList();
 
             //var namesString = result.ColumnInformation.Select(s => new { s.ColumnAlignmentCode, s.ColumnHeading }).ToList();
-
-            result.Report.InteractiveData = changeHiddenColumn(emsReport.INTERACTIVEDATA, result.ColumnInformation);
             var sqlColumn =
                 result.ColumnInformation.Where(
                         x => x.SortOrder != "0")

@@ -962,9 +962,8 @@ License: https://jqwidgets.com/license/
                             spanElement.css("font-style", "normal");
                             spanElement.css("font-weight", "normal");
                         }
-
+                        
                     }
-
                     if (this.checkboxes) {
                         spanElement = $(itemElement[0].lastChild);
                     }
