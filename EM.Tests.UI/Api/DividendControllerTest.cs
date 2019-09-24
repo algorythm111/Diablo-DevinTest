@@ -62,13 +62,13 @@ namespace EM.Tests.UI.Api
             Assert.That(receivedDeu.FmvForRecordDate, Is.EqualTo(deu.FmvForRecordDate));
             Assert.That(receivedDeu.PaymentAmountPerUnit, Is.EqualTo(deu.PaymentAmountPerUnit));
 
-            var deuIdentifiers = ApiClient.GetDividendEquivalents().Select(s => s.Identifier);
+            var deuIdentifiers = ApiClient.GetDividendsAndDeus().Select(s => s.Identifier);
             Assert.That(deuIdentifiers, Does.Contain(deu.Identifier));
 
             SaveResult deletionResult = ApiClient.DeleteDividendEquivalent(id);
             Assert.True(deletionResult.Successful);
 
-            deuIdentifiers = ApiClient.GetDividendEquivalents().Select(s => s.Identifier);
+            deuIdentifiers = ApiClient.GetDividendsAndDeus().Select(s => s.Identifier);
             Assert.That(deuIdentifiers, Does.Not.Contain(deu.Identifier));
         }
 
@@ -110,7 +110,7 @@ namespace EM.Tests.UI.Api
             Assert.True(creationResult.Successful);
             //Assert.That(creationResult.CreatedIds, Has.Exactly(1).Items);
 
-            var dividends = ApiClient.GetDividends();
+            var dividends = ApiClient.GetDividendsAndDeus();
             Assert.That(dividends.Select(d => d.Identifier), Does.Contain(dividend.Identifier));
             var id = dividends.Single(d => d.Identifier == dividend.Identifier).Id;
 
@@ -122,7 +122,7 @@ namespace EM.Tests.UI.Api
             SaveResult deletionResult = ApiClient.DeleteDividend(id);
             Assert.True(deletionResult.Successful);
 
-            dividends = ApiClient.GetDividends();
+            dividends = ApiClient.GetDividendsAndDeus();
             Assert.That(dividends.Select(d => d.Identifier), Does.Not.Contain(dividend.Identifier));
         }
     }

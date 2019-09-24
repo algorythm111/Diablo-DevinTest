@@ -875,19 +875,6 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             });
         }
 
-        public void Set(int columnIndex, int rowIndex)
-        {
-            // Find row elements
-            var xpath = $".//*[(@role='grid' or @role='presentation') and contains(@class, 'body')]//*[contains(@class, 'ui-grid-row') and position()={rowIndex + 1}]//div[contains(@class, 'checkbox')]";
-            var elem = gridContainer.FindElements(By.XPath(xpath)).First();
-            elem.Click();
-            // find editable sub element
-            var elemen = elem.FindElement(By.XPath(".//input[@type='checkbox']"));
-            elemen.Click();
-            elemen.SendKeys(Keys.Enter);
-        }
-
-
         public IReadOnlyList<string> GetOptions(string columnName, int rowIndex)
         {
             var colIndex = ColumnIndex(columnName);

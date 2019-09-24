@@ -1090,10 +1090,10 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<DEU, DEUDTO>(HttpMethod.Get, path);
         }
 
+        [Obsolete("This method is not supported by the API anymore. Use GetDividendsAndDeus.")]
         public List<DEU> GetDividendEquivalents()
         {
-            string path = $"/EM/api/dividends/dividendequivalents";
-            return MakeApiCall<List<DEU>, List<DEUDTO>>(HttpMethod.Get, path);
+            throw new NotSupportedException("This method is not supported by the API anymore. Use GetDividendsAndDeus.");
         }
 
         public SaveResult CreateDividend(Dividend deu)
@@ -1120,10 +1120,18 @@ namespace EM.Tests.Core.WebApi
             return MakeApiCall<Dividend, DividendDTO>(HttpMethod.Get, path);
         }
 
+        [Obsolete("This method is not supported by the API anymore. Use GetDividendsAndDeus.")]
         public List<Dividend> GetDividends()
         {
-            string path = $"/EM/api/dividends";
-            return MakeApiCall<List<Dividend>, List<DividendDTO>>(HttpMethod.Get, path);
+            throw new NotSupportedException("This method is not supported by the API anymore. Use GetDividendsAndDeus.");
+        }
+
+        public List<DividendAndDeu> GetDividendsAndDeus()
+        {
+            string asOfDate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+            string sortUriParameter = Uri.EscapeDataString(JsonConvert.SerializeObject(new SortDTO { SortColumn = "RecordDate", SortDescending = true }, jsonSerializerSettings));
+            string pathPrefix = $"/EM/api/dividends/dividendsanddeus?asOfDate={asOfDate}&sort={sortUriParameter}&";
+            return GetAllPages<DividendAndDeu, DividendAndDeuDTO>(pathPrefix, null, "pageNum");
         }
 
         #endregion // DividendController
@@ -2303,7 +2311,7 @@ namespace EM.Tests.Core.WebApi
             var dto = MakeRawApiCall<MetaData<OptionExerciseDTO>>(HttpMethod.Get, path);
             return Mapper.Map<OptionExercise>(dto.Data);
         }
-        
+
         public List<RestrictedStockEvent> GetRestrictedAwardEvents(Dictionary<string, List<string>> filters = null)
         {
             var pathPrefix = $"/EM/api/transaction/rsevents?";

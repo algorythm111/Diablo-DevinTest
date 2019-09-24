@@ -17,7 +17,7 @@ namespace EM.Tests.UI.Model.OldPortal.Documents
         #endregion
 
         public ExerciseStatementPage(IWebDriver driver, string currentHandle)
-             : base(driver, TimeSpan.FromSeconds(30))
+             : base(driver, TimeSpan.FromSeconds(30), currentHandle)
         {
         }
         public string NoDataMessage => noDataMessage.Text;
