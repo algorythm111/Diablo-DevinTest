@@ -77,7 +77,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 
         public GrantDetailsCancellations(IWebDriver driver, string type,
             string id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.type = type;
             this.id = id;

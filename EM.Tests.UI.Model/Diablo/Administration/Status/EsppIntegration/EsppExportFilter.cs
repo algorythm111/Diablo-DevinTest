@@ -64,9 +64,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.EsppIntegration
             Grid.Load();
         }
 
-        public FileConfigurationModal Open(int index)
+        public FileConfigurationModal Open(int index = 0)
         {
-            Grid.ClickRow(0);
+            Grid.ClickRow(index);
             return new FileConfigurationModal(driver, false).Load();
         }
 

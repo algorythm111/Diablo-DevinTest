@@ -191,7 +191,7 @@ namespace EM.Tests.UI.Model.Diablo.Login
 
         public SignInProfile SelectProxyCompany(int companyId)
         {
-            var value = proxyCompanies.ToString();
+            var value = companyId.ToString();
             log.Debug($"SelectProxyCompany({value})");
             proxyCompanies.InvokeOnceReady(e => new SelectElement(e).SelectByValue(value), 29);
             return this;

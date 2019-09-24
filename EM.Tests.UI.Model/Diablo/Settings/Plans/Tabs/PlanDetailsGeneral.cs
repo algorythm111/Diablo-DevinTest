@@ -831,7 +831,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         {
             EnterPlanName(planName);
             SelectSecurity(security);
-            EnterEffectiveOn(EffectiveOn);
+            EnterEffectiveOn(effectiveDate);
             EnterExpiresInYears(expiresInYears.ToString());
             EnterPlanNumber(planNumber.ToString());
             return this;

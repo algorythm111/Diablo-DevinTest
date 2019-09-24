@@ -251,7 +251,7 @@ namespace EM.Tests.UI.Model.Diablo
         /// </summary>
         public static string Date(DateTime date, string dateFormat = DATE_FORMAT)
         {
-            return date.ToString(DATE_FORMAT, CultureInfo.InvariantCulture);
+            return date.ToString(dateFormat, CultureInfo.InvariantCulture);
         }
 
         public static DateTime ParseDate(string date)

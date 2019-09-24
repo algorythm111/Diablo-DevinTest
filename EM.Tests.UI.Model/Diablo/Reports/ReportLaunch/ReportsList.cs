@@ -91,7 +91,7 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
             Grid.Load();
         }
 
-        protected IReadOnlyList<IWebElement> GetRowElements(int index) => driver.FindElements(By.CssSelector(".ui-grid-render-container-body .ui-grid-row .ui-grid-cell"));
+        protected IReadOnlyList<IWebElement> GetRowElements() => driver.FindElements(By.CssSelector(".ui-grid-render-container-body .ui-grid-row .ui-grid-cell"));
 
         private void FilterAndClick(string title)
         {
