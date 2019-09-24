@@ -3,6 +3,8 @@ using log4net;
 using NUnit.Framework;
 using System;
 using System.Diagnostics;
+using System.Linq;
+using System.Reflection;
 
 [assembly: LevelOfParallelism(8)]
 
@@ -20,6 +22,8 @@ public class AssemblySetup
         log.Info($"AGENT_JOBNAME     : {Environment.GetEnvironmentVariable("AGENT_JOBNAME")}");
         log.Info($"AGENT_MACHINENAME : {Environment.GetEnvironmentVariable("AGENT_MACHINENAME")}");
         log.Info($"AGENT_NAME        : {Environment.GetEnvironmentVariable("AGENT_NAME")}");
+
+        log.Debug("ASSEMBLIES:" + Environment.NewLine + string.Join(Environment.NewLine, Assembly.GetExecutingAssembly().GetReferencedAssemblies().Select(a => "    " + a.FullName).OrderBy(x => x, StringComparer.OrdinalIgnoreCase)));
 
         stopwatch = Stopwatch.StartNew();
     }
