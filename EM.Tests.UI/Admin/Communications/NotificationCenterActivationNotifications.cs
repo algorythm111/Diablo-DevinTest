@@ -29,7 +29,7 @@ namespace EM.Tests.UI.Admin.Communications
         /// </summary>     
 
         [TestCase(AwardType.ISO)]
-        //[TestCase(AwardType.PSUM)] //Attention: Hidden Performance Cycle for Performance ... Multiplier awards
+        [TestCase(AwardType.PSUM)] //Attention: Hidden Performance Cycle for Performance ... Multiplier awards
         [TestCase(AwardType.RSA)]
         [TestCase(AwardType.CPSUB)] //Performance Cycle is needed
         [TestCase(AwardType.PSSB)] //Performance Cycle is needed
@@ -244,5 +244,25 @@ namespace EM.Tests.UI.Admin.Communications
 
             Assert.That(names.Count, Is.EqualTo(0));
         }
+
+        [Test]
+        [Priority(2)]
+        public void ActivationNotificationListFilterByEmail_TC46577()
+        {
+            //Prepare a new equity holder
+            var equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Prepare an outstanding shares 
+            OutstandingShare(AwardType.ISO, equityHolder.Id);
+            //Go to the UI
+            var activationNotifications = ActivationNotifications.Reload();
+            activationNotifications.ShowListQualifiedParticipants(notificationType, notificationTemplate);
+            ActivationNotifications.Grid.FilterReset(ActivationNotifications.Column.EmailAddress, equityHolder.EmailAddress);
+            var columnValue = activationNotifications.Grid.GetColumn(ActivationNotifications.Column.EmailAddress);
+
+            Assert.That(columnValue.Count, Is.EqualTo(1));
+            Assert.That(columnValue, Is.All.Contain(equityHolder.EmailAddress.Trim()).IgnoreCase);
+        }
+        
     }
 }

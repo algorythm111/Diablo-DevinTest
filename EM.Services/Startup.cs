@@ -218,6 +218,7 @@ namespace EM.Services
             container.Register<ILookupValidationRepository, LookupValidationRepository>(Lifestyle.Scoped);
             container.Register<ITransactionValidationRepository, TransactionValidationRepository>(Lifestyle.Scoped);
             container.Register<IDividendRepository, DividendRepository>(Lifestyle.Scoped);
+            container.Register<IDividendValidationRepository, DividendValidationRepository>(Lifestyle.Scoped);
             container.Register<ISearchRepository, SearchRepository>(Lifestyle.Scoped);
             container.Register<ICommunicationRepository, CommunicationRepository>(Lifestyle.Scoped);
             container.Register<IDocumentRepository, DocumentRepository>(Lifestyle.Scoped);

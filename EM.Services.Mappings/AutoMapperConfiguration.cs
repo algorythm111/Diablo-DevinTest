@@ -199,6 +199,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDividendDTOProfile());
                 config.AddProfile(new ToDividendTransactionDTOProfile());
                 config.AddProfile(new ToDEUDTOProfile());
+                config.AddProfile(new ToDividendAndDeuDTOProfile());
                 config.AddProfile(new ToDEVestingScheduleDetailsDTOProfile());
                 config.AddProfile(new ToDEVestingSegmentDTOProfile());
                 config.AddProfile(new ToCancellationSegmentDTOProfile());
@@ -897,7 +898,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToSharesDepositConfirmedResponseDTOProfile());
                 config.AddProfile(new ToLongSharesDetailPptDtoProfile());
                 config.AddProfile(new ToLotTransactionsPptDto());
-                config.AddProfile(new ToLotSaleReviewResponse());
                 config.AddProfile(new ToCoverDataDTOProfile());
                 config.AddProfile(new ToCoverResponseDTOProfile());
 

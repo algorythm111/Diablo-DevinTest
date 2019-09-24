@@ -16,5 +16,6 @@ namespace EM.DTO.Awards
         public DateTime? VestDateForCancelledShares { get; set; }
         public DateTime? VestDateAsOfDateForCancelledShares { get; set; }
         public decimal DEUsCancelled { get; set; }
+        public decimal DEUsCashCancelled { get; set; }
     }
 }

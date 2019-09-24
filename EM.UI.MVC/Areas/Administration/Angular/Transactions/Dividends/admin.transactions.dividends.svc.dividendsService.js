@@ -4,105 +4,105 @@
     serviceFn.$inject = ["dividendsGateway"];
 
     function serviceFn(dividendsGateway) {
-        var me = this;
-        me.dividendsGateway = dividendsGateway;
-        me.getDividendsListPromise = function() {
-            var promise = me.dividendsGateway.getDividendsListResource();
+        var vm = this;
+        vm.dividendsGateway = dividendsGateway;
+        
+        vm.getDividendAndDeuListPromise = function (pageSize, pageNum, asOfDate, filters, sort, loadAll) {
+            var promise = vm.dividendsGateway.getDividendAndDeuListResource(pageSize, pageNum, asOfDate, filters, sort, loadAll);
             return promise;
         }
 
-        me.getDividendEquivalentsListPromise = function () {
-            var promise = me.dividendsGateway.getDividendEquivalentsListResource();
+        vm.getDividendDetails = function(id) {
+            var promise = vm.dividendsGateway.getDividendDetails(id);
             return promise;
         }
 
-        me.getDividendDetails = function(id) {
-            var promise = me.dividendsGateway.getDividendDetails(id);
+        vm.getDividendEquivalentDetails = function(id) {
+            var promise = vm.dividendsGateway.getDividendEquivalentDetails(id);
             return promise;
         }
 
-        me.getDividendEquivalentDetails = function(id) {
-            var promise = me.dividendsGateway.getDividendEquivalentDetails(id);
+        vm.getDividendPreview = function(dividend) {
+            var promise = vm.dividendsGateway.getDividendPreview(dividend);
             return promise;
         }
 
-        me.getDividendPreview = function(dividend) {
-            var promise = me.dividendsGateway.getDividendPreview(dividend);
+        vm.getDividendEquivalentsPreview = function (dividend) {
+            var promise = vm.dividendsGateway.getDividendEquivalentsPreview(dividend);
             return promise;
         }
 
-        me.getDividendEquivalentsPreview = function (dividend) {
-            var promise = me.dividendsGateway.getDividendEquivalentsPreview(dividend);
+        vm.processDividend = function (dividend) {
+            var promise = vm.dividendsGateway.processDividend(dividend);
             return promise;
         }
 
-        me.processDividend = function (dividend) {
-            var promise = me.dividendsGateway.processDividend(dividend);
+        vm.processDividendEquivalent = function (dividend) {
+            var promise = vm.dividendsGateway.processDividendEquivalent(dividend);
+            return promise;
+        }
+        vm.deleteDividend = function(id) {
+            var promise = vm.dividendsGateway.deleteDividend(id);
             return promise;
         }
 
-        me.processDividendEquivalent = function (dividend) {
-            var promise = me.dividendsGateway.processDividendEquivalent(dividend);
-            return promise;
-        }
-        me.deleteDividend = function(id) {
-            var promise = me.dividendsGateway.deleteDividend(id);
+        vm.deleteDividendEquivalent = function(id) {
+            var promise = vm.dividendsGateway.deleteDividendEquivalent(id);
             return promise;
         }
 
-        me.deleteDividendEquivalent = function(id) {
-            var promise = me.dividendsGateway.deleteDividendEquivalent(id);
+        vm.deleteDivEquivalentTransaction = function(id) {
+            var promise = vm.dividendsGateway.deleteDivEquivalentTransaction(id);
             return promise;
         }
 
-        me.deleteDivEquivalentTransaction = function(id) {
-            var promise = me.dividendsGateway.deleteDivEquivalentTransaction(id);
+        vm.deleteDividendTransaction = function(id) {
+            var promise = vm.dividendsGateway.deleteDividendTransaction(id);
             return promise;
         }
 
-        me.deleteDividendTransaction = function(id) {
-            var promise = me.dividendsGateway.deleteDividendTransaction(id);
+        vm.saveDividend = function(id, dividend) {
+            var promise = vm.dividendsGateway.saveDividend(id, dividend);
             return promise;
         }
 
-        me.saveDividend = function(id, dividend) {
-            var promise = me.dividendsGateway.saveDividend(id, dividend);
-            return promise;
-        }
-
-        me.getSecurityList = function () {
-            var securityListPromise = me.dividendsGateway.getSecurityListPromise();
+        vm.getSecurityList = function () {
+            var securityListPromise = vm.dividendsGateway.getSecurityListPromise();
             return securityListPromise;
         };
 
-        me.getPlanList = function () {
-            var planListPromise = me.dividendsGateway.getPlanListPromise();
+        vm.getPlanList = function () {
+            var planListPromise = vm.dividendsGateway.getPlanListPromise();
             return planListPromise;
         }
 
-        me.getAwardLabels = function() {
-            var labelsPromise = me.dividendsGateway.getAwardLabels();
+        vm.getAwardLabels = function() {
+            var labelsPromise = vm.dividendsGateway.getAwardLabels();
             return labelsPromise;
         }
 
-        me.getMarketPrice = function (asOfDate, stockOptionPlanId, grantType) {
-            var marketPricePromise = me.dividendsGateway.getMarketPrice(asOfDate, stockOptionPlanId, grantType);
+        vm.getMarketPrice = function (asOfDate, stockOptionPlanId, grantType) {
+            var marketPricePromise = vm.dividendsGateway.getMarketPrice(asOfDate, stockOptionPlanId, grantType);
             return marketPricePromise;
         };
-        me.getSecurityMarketPrice = function (asOfDate, securityId) {
-            var marketPricePromise = me.dividendsGateway.getSecurityMarketPrice(asOfDate, securityId);
+        vm.getSecurityMarketPrice = function (asOfDate, securityId) {
+            var marketPricePromise = vm.dividendsGateway.getSecurityMarketPrice(asOfDate, securityId);
             return marketPricePromise;
         };
 
-        me.getDividendEquivalentTransactions = function (pageSize, pageNum) {
-            var promise = me.dividendsGateway.getDividendEquivalentTransactions(pageSize, pageNum);
+        vm.getDividendEquivalentTransactions = function (pageSize, pageNum) {
+            var promise = vm.dividendsGateway.getDividendEquivalentTransactions(pageSize, pageNum);
             return promise;
         }
         
-        me.getDividendTransactions = function (pageSize, pageNum) {
-            var promise = me.dividendsGateway.getDividendTransactions(pageSize, pageNum);
+        vm.getDividendTransactions = function (pageSize, pageNum) {
+            var promise = vm.dividendsGateway.getDividendTransactions(pageSize, pageNum);
             return promise;
         }
-
+        
+        vm.getSchemaPropertyValueByName = function (name, defaultValue) {
+            var promise = vm.dividendsGateway.getSchemaPropertyValueByName(name, defaultValue);
+            return promise;
+        }
     }
 })();

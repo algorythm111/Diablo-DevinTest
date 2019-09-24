@@ -3,6 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Dividends.Validations;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
+using EM.Utilities.Extensions;
+using FluentValidation.Results;
 
 namespace EM.BusinessLogic.Dividends
 {
@@ -10,10 +17,14 @@ namespace EM.BusinessLogic.Dividends
     {
         public decimal? DESequenceNumber { get; set; }
         public string GrantNumber { get; set; }
+        public string DivEquivType { get; set; }
         public decimal? DividendEquivalentUnits { get; set; }
         public decimal Vested { get; set; }
         public decimal Unvested { get; set; }
-        public decimal Cancelled { get; set; }
+        public decimal EarnedCash { get; set; }
+        public decimal UnearnedCash { get; set; }
+        public decimal CancelledShares { get; set; }
+        public decimal CancelledCashPlusInterest { get; set; }
         public DateTime? RecordDate { get; set; }
         public int DeuPecision { get; set; }
         public bool IsScheduleEditable { get; set; }
@@ -22,7 +33,33 @@ namespace EM.BusinessLogic.Dividends
         public List<DateTime> VestingScheduleAsOfDates { get; set; }
 
         public decimal TotalSegmentShares { get; set; }
+        public DateTime? SelectedAsOfDate { get; set; }
+        public decimal? DivEquivId { get; set; }
         public List<DEVestingSegment> DEVestingSegments { get; set; }
+        public bool IsValid { get; set; }
+
+        public ValidationResult Validate(IDividendValidationRepository dividendRepo)
+        {
+            var validator = new DEUVestingScheduleDetailsValidator(dividendRepo);
+            var result = validator.Validate(this);
+            IsValid = result.IsValid;
+            return result;
+        }
+
+        public ISaveResult UpdateDeVestingScheduleSegments(
+            IDividendRepository repo, IDividendValidationRepository validationRepository, DEUVestingScheduleDetails deuVestingScheduleDetails)
+        {
+            var result = deuVestingScheduleDetails.Validate(validationRepository);
+
+            if (result.IsValid)
+            {
+                var saveResult = repo.UpdateDeVestingScheduleSegments(deuVestingScheduleDetails.DivEquivId.ToInt(),
+                    deuVestingScheduleDetails.SelectedAsOfDate.ToDateTime(), deuVestingScheduleDetails.DEVestingSegments);
+                return saveResult;
+            }
+            var errFac = new ResultErrorFactory();
+            return errFac.GetErrorResult(result);
+        }
 
         public DEUVestingScheduleDetails()
         {
