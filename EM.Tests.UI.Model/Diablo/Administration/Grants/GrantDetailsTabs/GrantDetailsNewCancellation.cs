@@ -55,7 +55,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         private IWebElement effectiveDate;
 
         [FindsBy(How = How.Id)]
-        private IWebElement cancelPercentage;
+        private IWebElement enteredCancelPercentage;
 
         [FindsBy(How = How.CssSelector, Using = "[ng-click='ctrl.applyChanges()']")]
         private IWebElement applyChanges;
@@ -100,8 +100,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public DateTime CancellationDate => DiabloHelper.ParseDate(cancellationDate.Value());
         public bool IsCancellationDateInvalid => DiabloHelper.IsInvalid(cancellationDate);
         public DateTime EffectiveDate => DiabloHelper.ParseDate(effectiveDate.Value());
-        public decimal? CancellationPercentage => GetNullableDecimal(cancelPercentage);
-        public bool IsCancellationPercentageInvalid => DiabloHelper.IsInvalid(cancelPercentage);
+        public decimal? CancellationPercentage => GetNullableDecimal(enteredCancelPercentage);
+        public bool IsCancellationPercentageInvalid => DiabloHelper.IsInvalid(enteredCancelPercentage);
         public void EnterCancellationDate(string value)
         {
             cancellationDate.Set(value);
@@ -115,8 +115,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             effectiveDate.SendKeys(Keys.Tab);
             driver.WaitForPendingRequestsAndDigestCycle();
         }
-        public void EnterCancellationPercentage(decimal value) => cancelPercentage.Set(value.ToString());
-        public void EnterCancellationPercentage(string value) => cancelPercentage.Set(value);
+        public void EnterCancellationPercentage(decimal value) => enteredCancelPercentage.Set(value.ToString());
+        public void EnterCancellationPercentage(string value) => enteredCancelPercentage.Set(value);
 
         public void ApplyPercentage()
         {
