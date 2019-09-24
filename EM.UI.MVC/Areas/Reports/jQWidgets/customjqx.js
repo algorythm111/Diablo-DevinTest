@@ -4516,7 +4516,8 @@ var subModuleG = (function (jqxGrid, window) {
                             _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj, true);
                         }
                     });
-                    customState.customJqxState.hiddencolumn = _hidecolumnobj;
+                    if (customState.customJqxState.hiddencolumn.length == 0)
+                        customState.customJqxState.hiddencolumn = _hidecolumnobj;
                 }
             }
             else {
