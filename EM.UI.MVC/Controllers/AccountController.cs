@@ -16,6 +16,7 @@ using EM.UI.MVC.Models.Login;
 using EM.UI.MVC.Models.Session;
 using EM.Utilities.Extensions;
 using log4net;
+using Newtonsoft.Json;
 
 namespace EM.UI.MVC.Controllers
 {
@@ -309,16 +310,29 @@ namespace EM.UI.MVC.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult> SignInEmProfile()
+        public async Task<ActionResult> SignInEmProfile(bool noRedirect = false)
         {
+
             log.Debug("Starting POST of login and selecting profile");
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui").ConfigureAwait(false);
+
+            log.Warn("account/ui data: " + JsonConvert.SerializeObject(ui));
+
             if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
             // figure out where we're going
             var redirectHelper = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var redirectLocation = redirectHelper.DetermineEmRedirect(ui.Data.IsEmployeeOnly, ui.Data.UseLegacyParticipantPortal, Request, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles, ui.Data.HasMultipleCompanies, ui.Data.IsUXFlagSet);
-            log.Debug("profile selection complete ...");
+            log.Warn("profile selection complete ...");
+
+            if (noRedirect && redirectLocation is RedirectResult redirect)
+            {
+                return new ContentResult
+                {
+                    Content = $"{HttpContext.Request.Url.GetLeftPart(UriPartial.Authority)}{redirect.Url}"
+                };
+            }
+
             return redirectLocation;
         }
 
