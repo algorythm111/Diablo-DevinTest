@@ -22,8 +22,13 @@ namespace EM.Tests.UI.Model.Portal
         [FindsBy(How = How.TagName, Using = "app-dashboard")]
         private IWebElement appdashboard;
 
+        [FindsBy(How = How.CssSelector, Using = "#breadcrumbs h5")]
+        private IWebElement breadcrumbs;
+
 #pragma warning restore 649
         #endregion
+
+        public string BreadcrumbsText => breadcrumbs.Value();
 
         public PortalNextDashboard(IWebDriver driver) : this(driver, null) { }
 
@@ -36,7 +41,13 @@ namespace EM.Tests.UI.Model.Portal
         {
             PathEqual(PATH);
             FragmentEqual(FRAGMENT);
-            ElementDisplayed(appdashboard);
+            ElementDisplayed(breadcrumbs);
+
+            if (BreadcrumbsText != "Dashboard")
+            {
+                SetUnableToLoadMessage($"BreadcrumbsText == \"{BreadcrumbsText}\"");
+                return false;
+            }
 
             return true;
         }
