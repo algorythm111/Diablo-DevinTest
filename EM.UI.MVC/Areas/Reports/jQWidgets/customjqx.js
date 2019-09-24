@@ -4509,6 +4509,13 @@ var subModuleG = (function (jqxGrid, window) {
                 // for development
                 //customState = JSON.parse(localStorage.getItem('customSaveState')); // use for development 
                 var customState = JSON.parse(data.Report.InteractiveData); // use for integration 
+                if(data)
+                    $.each(data.ColumnInformation, function (i, el) {
+                        if (el.ShowOnReport === false) {
+                            el.ShowOnReport = true;
+                            _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj, true);
+                        }
+                    });
             }
             else {
 
