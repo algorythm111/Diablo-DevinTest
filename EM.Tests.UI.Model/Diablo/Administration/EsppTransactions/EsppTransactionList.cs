@@ -19,8 +19,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.EsppTransactions
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
         public EsppTransactionListActions Actions { get; }
 
@@ -28,9 +26,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.EsppTransactions
             : this(driver, null) { }
 
         public EsppTransactionList(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.Grid = new UiGrid(driver, uiGridContainer);
             Actions = new EsppTransactionListActions(driver);
         }

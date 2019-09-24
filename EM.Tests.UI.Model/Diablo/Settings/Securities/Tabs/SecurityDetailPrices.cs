@@ -55,7 +55,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
         #endregion
 
         readonly int id;
-        readonly ILoadableComponent parentPage;
         readonly string path;
 
         public UiGrid Grid { get; }
@@ -64,11 +63,9 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
             : this(driver, -1, null) { }
 
         public SecurityDetailPrices(IWebDriver driver, int id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
-
             this.path = id > 0 ? PATH_START + id : null;
 
             this.Grid = new UiGrid(driver, gridContainer);

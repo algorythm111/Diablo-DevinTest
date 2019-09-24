@@ -41,15 +41,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public NewWarrantCompleteDetails(IWebDriver driver) 
             : this(driver, null) { }
 
         public NewWarrantCompleteDetails(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

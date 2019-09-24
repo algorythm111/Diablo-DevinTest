@@ -20,14 +20,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public DividendsAndDeusDetail(IWebDriver driver) : this(driver, null) { }
 
         public DividendsAndDeusDetail(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

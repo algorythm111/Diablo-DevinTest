@@ -25,7 +25,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         public int SharePrecision => int.Parse(sharePrecision.Value());
         public PlanDetailsRounding SetSharePrecision(int value) => EnterValue(sharePrecision, value.ToString());
 
-        private ILoadableComponent parentPage;
         private int? id;
         private string path;
 
@@ -33,9 +32,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
             : this(driver, null, null) { }
 
         public PlanDetailsRounding(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
             if (id.HasValue) this.path = id < 0 ? PATH_START : $"{PATH_START}/{id}";
         }

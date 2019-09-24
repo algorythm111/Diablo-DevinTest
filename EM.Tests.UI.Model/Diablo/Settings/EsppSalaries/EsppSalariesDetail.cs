@@ -35,7 +35,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings
 
         public EsppSalariesDetailActions Actions { get; }
 
-        readonly ILoadableComponent parentPage;
         readonly string path;
         readonly int? id;
 
@@ -43,9 +42,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings
             : this(driver, null, null) { }
 
         public EsppSalariesDetail(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
             this.path = id >= 0 ? PATH_START + "/" + id : id != null ? PATH_START : null;
 

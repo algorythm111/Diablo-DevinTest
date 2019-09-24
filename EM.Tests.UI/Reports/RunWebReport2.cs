@@ -151,7 +151,7 @@ namespace EM.Tests.UI.Reports
         public void ReportCommonEquivalentsCapitalizationOnlyDetail_TC45316()
         {
             var sharesToIssue = 500;
-            var sharesToRepurchase = 35;
+            //var sharesToRepurchase = 35;
             var issueDate = DateTime.Today.AddMonths(-4);
             //var repurchaseDate = DateTime.Today.AddMonths(-2);
 
@@ -175,6 +175,14 @@ namespace EM.Tests.UI.Reports
                 .DecimalField("Shares");
 
             Assert.That(endingOutstanding, Is.EqualTo(sharesToIssue));
+
+            var launchPageSummary = ReportsManager.Load(ReportsEnum.CommonEquivalentsCapitalizationOnly);
+            var reportSummary = launchPageSummary.Actions.RunStandard();
+            var newIssues = reportSummary.Data.FindRow(r => r.StringField(0) == "Common Shares - New Issues from Authorized").DecimalField("Actual Outstanding");
+            var totalWeightedDilutiveShares = reportSummary.Data.FindRow(r => r.StringField(0) == "Total Weighted Dilutive Shares").DecimalField("Actual Outstanding");
+
+            Assert.That(newIssues, Is.EqualTo(sharesToIssue));
+            Assert.That(totalWeightedDilutiveShares, Is.EqualTo(sharesToIssue));
         }
     }
 }

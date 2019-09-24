@@ -31,8 +31,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public EsppSalariesActions Actions { get; }
         //public UiGrid Grid { get; }
 
@@ -40,9 +38,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings
             : this(driver, null) { }
 
         public EsppParticipantPortal(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Actions = new EsppSalariesActions(driver);
         }
 

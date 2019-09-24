@@ -11,7 +11,6 @@ namespace EM.Tests.UI.Model.OldPortal
     public class PortalTransactions : BaseEmPage<PortalTransactions>
     {
         private static readonly string FRAGMENT = "/transactions";
-        private readonly ILoadableComponent parentPage;
 
         #region Elements
 #pragma warning disable 649
@@ -29,9 +28,8 @@ namespace EM.Tests.UI.Model.OldPortal
         #endregion
 
         public PortalTransactions(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

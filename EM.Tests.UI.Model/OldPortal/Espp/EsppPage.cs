@@ -9,7 +9,6 @@ namespace EM.Tests.UI.Model.OldPortal
     public class EsppPage : BaseEmPage<EsppPage>
     {
         const string FRAGMENT = "/espp";
-        readonly ILoadableComponent parentPage;
 
 #pragma warning disable 649
         [FindsBy(How = How.CssSelector, Using = "div.txt-page-title")]
@@ -17,9 +16,8 @@ namespace EM.Tests.UI.Model.OldPortal
 #pragma warning restore 649
 
         public EsppPage(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

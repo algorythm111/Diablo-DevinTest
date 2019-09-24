@@ -72,7 +72,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         private IWebElement ViewportElement => gridContainer.FindElement(By.CssSelector("[ui-grid] [ui-grid-render-container]:not(.left) [ui-grid-viewport]"));
 
         public UiGrid(IWebDriver driver, IWebElement searchContext)
-            : base(driver, searchContext)
+            : base(driver, searchContext, TimeSpan.FromSeconds(60))
         {
             this.gridContainer = searchContext;
         }

@@ -56,12 +56,9 @@ namespace EM.Tests.UI.Model.OldPortal.Documents
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public DocumentsPage(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(15))
+            : base(driver, TimeSpan.FromSeconds(15), parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override void ExecuteLoad()

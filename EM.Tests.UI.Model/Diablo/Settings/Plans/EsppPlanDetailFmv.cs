@@ -27,17 +27,15 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans
         #endregion
 
         private readonly int? id;
-        private readonly ILoadableComponent parentPage;
         private readonly string path;
 
         public EsppPlanDetailFmv(IWebDriver driver)
             : this(driver, null, null) { }
 
         public EsppPlanDetailFmv(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
             this.path = id >= 0 ? PATH_START + "/" + id : id != null ? PATH_START : null;
         }
 

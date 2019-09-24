@@ -37,16 +37,13 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
         #endregion
 
         private int? id;
-        private ILoadableComponent parentPage;
 
         public ParticipantDetailsActions Actions { get; }
 
         public ParticipantDetailsTax(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
-
             Actions = new ParticipantDetailsActions(driver);
         }
 
