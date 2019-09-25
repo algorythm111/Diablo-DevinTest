@@ -462,7 +462,7 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                return this.GetLongSharesRaw(companyId, roleId, null).ToList();
+                return this.GetLongSharesRaw(companyId, roleId, null, null).ToList();
             }
             catch (Exception ex)
             {
@@ -478,7 +478,7 @@ namespace EM.Entities.Repositories
                 {
                     return new List<LongSharesLot>();
                 }
-                return this.GetLongSharesRaw(companyId, roleId, equityHolderId);
+                return this.GetLongSharesRaw(companyId, roleId, equityHolderId, new[] {LotStatus.Active, LotStatus.Created});
             }
             catch (Exception ex)
             {
@@ -495,7 +495,8 @@ namespace EM.Entities.Repositories
                     return null;
                 }
 
-                LongSharesLotDetail longShareDetail = GetLotDetailsRaw(companyId, roleId, equityHolderId, lotId);
+                LongSharesLotDetail longShareDetail = GetLotDetailsRaw(companyId, roleId, equityHolderId, lotId,
+                    new[] {LotStatus.Active, LotStatus.Created});
                 return longShareDetail;
             }
             catch (Exception ex)
@@ -511,7 +512,7 @@ namespace EM.Entities.Repositories
 
             try
             {
-                longSharesLotDetail = this.GetLotDetailsRaw(companyId, roleId, null, lotId);
+                longSharesLotDetail = this.GetLotDetailsRaw(companyId, roleId, null, lotId, null);
             }
             catch (Exception ex)
             {
@@ -773,11 +774,10 @@ namespace EM.Entities.Repositories
             {
                 return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
             }
-            var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+
             var lotSales = dto.lotShareSales
                 .GroupJoin(
-                    this.GetLongSharesRaw(companyId, 2, equityHolderId)
-                        .Where(ls => ls.status == activeLotStatus)
+                    this.GetLongSharesRaw(companyId, 2, equityHolderId, new [] {LotStatus.Active})
                         .ToList(),
                     req => req.lotId,
                     ls => ls.lotid,
@@ -1524,9 +1524,13 @@ namespace EM.Entities.Repositories
             return enabled;
         }
 
-        private List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId)
+        /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
+        /// representing a "if status equals" where clause to apply to the query. Pass <c>null</c> to
+        /// disable filtering by lot status.</param>
+        private List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
+            IEnumerable<LotStatus> statusEqualsFilter)
         {
-            var lotDtos = GetLotDataWithMetaQry(companyId, equityHolderId)
+            var lotDtos = GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter)
                 .Select(x => new LongSharesLot
                 {
                     lotid = (int)x.Lot.LOTID,
@@ -1582,7 +1586,11 @@ namespace EM.Entities.Repositories
             return lotDtos;
         }
 
-        private LongSharesLotDetail GetLotDetailsRaw(int companyId, int roleId, int? equityHolderId, int lotId)
+        /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
+        /// representing a "if status equals" where clause to apply to the query. Pass <c>null</c> to
+        /// disable filtering by lot status.</param>
+        private LongSharesLotDetail GetLotDetailsRaw(int companyId, int roleId, int? equityHolderId, int lotId,
+            IEnumerable<LotStatus> statusEqualsFilter)
         {
             var brokerIdQry = this.context.EMS_PARTICIPANT_ADVISORS.AsNoTracking()
                 .Join(
@@ -1596,7 +1604,7 @@ namespace EM.Entities.Repositories
                     }
                 );
 
-            var lotDetails = this.GetLotDataWithMetaQry(companyId, equityHolderId)
+            var lotDetails = this.GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter)
                 .Where(qry => qry.Lot.LOTID == lotId)
                 .LeftJoin(
                     brokerIdQry,
@@ -1677,7 +1685,11 @@ namespace EM.Entities.Repositories
             return lotDetails;
         }
 
-        private IQueryable<LotWithMeta> GetLotDataWithMetaQry(int companyId, int? equityHolderId)
+        /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
+        /// representing a "if status equals" where clause to apply to the query. Pass <c>null</c> to
+        /// disable filtering by lot status.</param>
+        private IQueryable<LotWithMeta> GetLotDataWithMetaQry(int companyId, int? equityHolderId,
+            IEnumerable<LotStatus> statusEqualsFilter)
         {
             var exercisesAndGrants = this.context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
                 .Include(e => e.BS__EMS_OPTION_GRANT);
@@ -1695,6 +1707,11 @@ namespace EM.Entities.Repositories
                     e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID
                 });
 
+            var statusValues = (statusEqualsFilter ?? Enumerable.Empty<LotStatus>())
+                .Distinct()
+                .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())
+                .ToList();
+
             var lotWithMeta = this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                 .Include(lot => lot.EMS_EQUITYHOLDER)
                 .Include(lot => lot.BS__EMS_SECURITIES)
@@ -1703,52 +1720,57 @@ namespace EM.Entities.Repositories
                     l => l.EXERCISEID,
                     eg => eg.EXERCISEID,
                     (lot, exer) => new
-                    {
-                        lot,
-                        lot.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                        lot.BS__EMS_SECURITIES.SECURITYNAME,
-                        exercise = exer,
-                        grant = exer == null ? null : exer.BS__EMS_OPTION_GRANT
-                    }
+                                   {
+                                       lot,
+                                       lot.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                                       lot.BS__EMS_SECURITIES.SECURITYNAME,
+                                       exercise = exer,
+                                       grant = exer == null ? null : exer.BS__EMS_OPTION_GRANT
+                                   }
                 )
                 .LeftJoin(
                     esppAndPeriods,
                     x => x.lot.EMPLOYEETRANSACTIONID,
                     espp => espp.EMPLOYEETRANSACTIONID,
                     (x, espp) => new
-                    {
-                        x.lot,
-                        x.EQUITYHOLDERCODE,
-                        x.SECURITYNAME,
-                        x.exercise,
-                        x.grant,
-                        op = espp == null ? null : espp.OFFERINGPERIODNUM,
-                        pp = espp == null ? null : espp.PURCHASEPERIODNUM,
-                        offeringPeriodId = espp == null ? (decimal?)null : espp.OFFERINGPERIODID
-                    }
+                                 {
+                                     x.lot,
+                                     x.EQUITYHOLDERCODE,
+                                     x.SECURITYNAME,
+                                     x.exercise,
+                                     x.grant,
+                                     op = espp == null ? null : espp.OFFERINGPERIODNUM,
+                                     pp = espp == null ? null : espp.PURCHASEPERIODNUM,
+                                     offeringPeriodId = espp == null ? (decimal?)null : espp.OFFERINGPERIODID
+                                 }
                 )
                 .LeftJoin(
                     rsEventsAndAwards,
                     x => x.lot.RSTAXABLEEVENTID,
                     r => r.RSTAXABLEEVENTID,
                     (x, r) => new LotWithMeta
-                    {
-                        Lot = x.lot,
-                        EquityHoldeCode = x.EQUITYHOLDERCODE,
-                        SecurityName = x.SECURITYNAME,
-                        GrantType = x.grant != null ? x.grant.OPTIONTYPECODE : r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE : "",
-                        GrantPayMethod = x.exercise != null ? x.exercise.GRANTPRICEPAYMENTMETHOD : "",
-                        TaxPayMethod = x.exercise != null ? x.exercise.TAXPAYMENTMETHOD : r != null && r != null ? r.TAXPAYMENTMETHOD : "",
-                        OfferingPeriodNum = x.op,
-                        PurchasePeriodNum = x.pp,
-                        OfferingPeriodId = x.offeringPeriodId,
-                        GrantNumber = x.grant != null ? x.grant.GRANTNUMBER : "",
-                        GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
-                        AwardNumber = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.AWARDNUMBER : "",
-                        AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null
-                    }
+                              {
+                                  Lot = x.lot,
+                                  EquityHoldeCode = x.EQUITYHOLDERCODE,
+                                  SecurityName = x.SECURITYNAME,
+                                  GrantType = x.grant != null
+                                      ? x.grant.OPTIONTYPECODE
+                                      : r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE : "",
+                                  GrantPayMethod = x.exercise != null ? x.exercise.GRANTPRICEPAYMENTMETHOD : "",
+                                  TaxPayMethod = x.exercise != null
+                                      ? x.exercise.TAXPAYMENTMETHOD
+                                      : r != null && r != null ? r.TAXPAYMENTMETHOD : "",
+                                  OfferingPeriodNum = x.op,
+                                  PurchasePeriodNum = x.pp,
+                                  OfferingPeriodId = x.offeringPeriodId,
+                                  GrantNumber = x.grant != null ? x.grant.GRANTNUMBER : "",
+                                  GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
+                                  AwardNumber = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.AWARDNUMBER : "",
+                                  AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null
+                              }
                 )
-                .Where(x => x.Lot.COMPANYID == companyId && (equityHolderId == null || x.Lot.EQUITYHOLDERID == equityHolderId));
+                .Where(x => x.Lot.COMPANYID == companyId && (equityHolderId == null || x.Lot.EQUITYHOLDERID == equityHolderId) &&
+                            (!statusValues.Any() || statusValues.Contains(x.Lot.STATUS.ToUpper())));
             return lotWithMeta;
         }
 
