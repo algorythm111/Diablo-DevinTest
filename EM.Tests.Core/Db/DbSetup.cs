@@ -92,6 +92,9 @@ namespace EM.Tests.Core.Db
 
         //public SessionScaffolder SessionScaffolder { get; private set; }
 
+        public INotificationRepository NotificationRepository => _container.GetInstance<NotificationRepository>();
+        public ISendgrid Sendgrid => _container.GetInstance<Sendgrid>();
+
         public DbSetup(string connectionString, string defaultSchema)
         {
             _container = RegisterIOC(connectionString, defaultSchema);
@@ -172,6 +175,10 @@ namespace EM.Tests.Core.Db
             container.Register<ICapControlsRepository, CapControlsRepository>(Lifestyle.Singleton);
             container.Register<ISeedCapitalRepository, SeedCapitalRepository>(Lifestyle.Singleton);
             container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Singleton);
+            container.Register<INotificationRepository, NotificationRepository>(Lifestyle.Singleton);
+            container.Register<ISendgrid, Sendgrid>(Lifestyle.Singleton);
+            container.Register<ITokenStoreRepository, TokenStoreRepository>(Lifestyle.Singleton);
+            container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Singleton);
 
             // non-db dependency injection
             //container.Register<IPathProvider>(() => new TestPathProvider(""));

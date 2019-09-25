@@ -30,7 +30,8 @@
                 cpsub: 'CPSUB',
                 pssm: 'PSSM',
                 psum: 'PSUM',
-                cpsum: 'CPSUM'
+                cpsum: 'CPSUM',
+                pnq: 'PNQ'
             }
         };
     };
