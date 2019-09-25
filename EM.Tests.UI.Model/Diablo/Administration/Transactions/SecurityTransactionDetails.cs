@@ -87,7 +87,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 #pragma warning restore 649, 169
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         private readonly string id;
         private readonly string fragment;
 
@@ -97,9 +96,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
                 : this(driver, null, null) { }
 
         public SecurityTransactionDetails(IWebDriver driver, ILoadableComponent parentPage, string id)
-                : base(driver)
+                : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
 
             if (id != null) fragment = FRAGMENT_START + id + FRAGMENT_END;

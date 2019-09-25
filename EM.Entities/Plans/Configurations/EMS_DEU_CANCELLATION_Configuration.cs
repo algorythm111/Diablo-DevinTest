@@ -12,6 +12,12 @@ namespace EM.Entities.Plans.Configurations
             Property(e => e.SHARESCANCELLED)
                 .HasPrecision(38, 0);
 
+            Property(e => e.CASHDEUCANCELLED)
+                .HasPrecision(38, 0);
+
+            Property(e => e.DEUINTERESTCANCELLED)
+                .HasPrecision(38, 0);
+
             Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
 

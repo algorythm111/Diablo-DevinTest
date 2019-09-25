@@ -67,7 +67,7 @@ namespace EM.BusinessLogic.Awards
                         Math.Max(
                             cycleSegment.BankedSharesForCycle - (PerformanceAwardType == PerformanceAwardType.Multiplier
                                 ? 0
-                                : c?.Cancelled ?? 0), 0)
+                                : c?.CancelledShares ?? 0), 0)
                 }).Sum(a => a.ActulSharesEarned);
 
         public decimal NetSharesIssued => Math.Max(ActualSharesEarned - SharesWithheldForTaxes, 0);

@@ -23,17 +23,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status
 
         #endregion
 
-        private ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public ExerciseApprovals(IWebDriver driver)
             : this(driver, null) { }
 
         public ExerciseApprovals(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.Grid = new UiGrid(driver, gridContainer);
         }
 

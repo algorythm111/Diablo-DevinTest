@@ -686,6 +686,7 @@ namespace EM.Entities
             modelBuilder.HasDefaultSchema(DefaultSchema);
 
             // load function conventions
+            modelBuilder.Conventions.Add(new F_WRAP_PAYROLL_SITE_ID_Convention());
             modelBuilder.Conventions.Add(new F_BS__EMS_GRANT_SHARE_BALANCE_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_SHARES_CANCELLED_Convention());
             modelBuilder.Conventions.Add(new F_EMS_RS_SHARE_BALANCE_Convention());
@@ -727,6 +728,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_EMS_TRANSACTION_TAXITEM_COST_Convention());
             modelBuilder.Conventions.Add(new F_EMS_EQH_LOOKUP_ID_Convention());
             modelBuilder.Conventions.Add(new F_EMS_ROUND_VALUE_Convention());
+            modelBuilder.Conventions.Add(new F_EMS_ROUND_Convention());
             modelBuilder.Conventions.Add(new F_EMS_GET_SPLIT_FACTOR_Convention());
             modelBuilder.Conventions.Add(new F_EMS_EQH_DATE_STATUS_CHANGE_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EQH_HIRE_DATE_Convention());

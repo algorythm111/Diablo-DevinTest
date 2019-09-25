@@ -32,18 +32,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
 #pragma warning restore 649
         #endregion
 
-        readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public Warrants(IWebDriver driver)
             : this(driver, null) { }
 
         public Warrants(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
-
             Grid = new UiGrid(driver, gridContainer);
         }
 

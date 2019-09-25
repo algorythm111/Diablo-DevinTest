@@ -111,7 +111,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.DocumentLibrary
 #pragma warning restore 649
         #endregion
 
-        readonly ILoadableComponent parentPage;
         readonly int id;
 
         readonly string fragment;
@@ -121,9 +120,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.DocumentLibrary
         public DocumentDetails(IWebDriver driver) : this(driver, null, -1) { }
 
         public DocumentDetails(IWebDriver driver, ILoadableComponent parentPage, int id)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
 
             if (id >= 0) fragment = FRAGMENT_START + id;

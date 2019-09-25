@@ -28,7 +28,18 @@ namespace EM.Entities.Functions
             // must be called from EF and not here
             throw new NotSupportedException();
         }
-
+        /// <summary>
+        /// Wrapper for  pkg_espp_offeringPeriods.get_PayrollSiteId
+        /// </summary>
+        /// <param name="InCompanyId"></param>
+        /// <param name="InEquityholderId"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PAYROLL_SITE_ID")]
+        public static string F_WRAP_PAYROLL_SITE_ID(decimal InCompanyId, decimal InEquityholderId)
+        {
+            // must be called from EF and not here
+            throw new NotSupportedException();
+        }
         /// <summary>
         /// Wrapper for PKG_EMS_RS_CANCELLATION.f_shares_cancelled
         /// </summary>
@@ -522,6 +533,30 @@ namespace EM.Entities.Functions
         /// <returns></returns>
         [DbFunction("CodeFirstDatabaseSchema", "F_EMS_ROUND_VALUE")]
         public static decimal? F_EMS_ROUND_VALUE(decimal InPlanID, decimal InRoundingPurposeCode, decimal? InNumber, decimal InUseDeuPrecision, decimal InUsePlanSharePrecision)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// rounds the nullable decimal provided according to the rounding type provided and precision provided
+        /// InRoundingType
+        /// ceil - ceiling
+        /// c - ceiling
+        /// up - ceiling
+        /// u - ceiling
+        /// floor - floor
+        /// f - floor
+        /// down - floor
+        /// d - floor
+        /// anything else will do round 5/4
+        /// InPrecision default 0
+        /// </summary>
+        /// <param name="InNumber"></param>
+        /// <param name="InRoundingType"></param>
+        /// <param name="InPrecision"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_ROUND")]
+        public static decimal F_EMS_ROUND(decimal? InNumber, string InRoundingType, int InPrecision)
         {
             throw new NotSupportedException();
         }

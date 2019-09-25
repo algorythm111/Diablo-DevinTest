@@ -44,8 +44,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
 #pragma warning restore 649
         #endregion
 
-        private ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public string ExperienceGroup => experienceGroupId.Value();
@@ -59,9 +57,9 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
 
         public EsppForfeiturePercentageList(IWebDriver driver) : this(driver, null) { }
 
-        public EsppForfeiturePercentageList(IWebDriver driver, ILoadableComponent parentPage) : base(driver)
+        public EsppForfeiturePercentageList(IWebDriver driver, ILoadableComponent parentPage) 
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, gridElement);
         }
 

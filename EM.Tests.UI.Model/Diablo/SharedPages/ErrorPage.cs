@@ -16,9 +16,11 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
 #pragma warning disable 649
 
         [FindsBy(How = How.CssSelector, Using = "body > h2, .FormHdr")]
+        [FindsBy(How = How.CssSelector, Using = ".certent-main-content > .container-fluid > div > h2")]
         private IWebElement headerElement;
 
         [FindsBy(How = How.CssSelector, Using = "body > b, .FormInstr")]
+        [FindsBy(How = How.CssSelector, Using = ".certent-main-content > .container-fluid > div > b")]
         private IWebElement messageElement;
 
 #pragma warning restore 649

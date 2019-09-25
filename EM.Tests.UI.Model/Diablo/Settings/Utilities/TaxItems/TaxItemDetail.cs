@@ -119,7 +119,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems
         public UiGrid Grid { get; }
         public TaxItemDetailsActions Actions { get; }
 
-        readonly ILoadableComponent parentPage;
         readonly int id;
         readonly string fragment;
 
@@ -130,9 +129,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems
             : this(driver, -1, parentPage) { }
 
         public TaxItemDetail(IWebDriver driver, int id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
 
             Grid = new UiGrid(driver, gridContainer);

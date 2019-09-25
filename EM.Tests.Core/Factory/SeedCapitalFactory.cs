@@ -147,5 +147,40 @@ namespace EM.Tests.Core.Factory
                 TotalConversionShares = shares
             };
         }
+
+        public static NewSeedCapitalPayments CreateNewSeedCapitalPaymentsForInterestAccrued(int companyId, DateTime paymentDate, params int[] issuanceIds)
+        {
+            return new NewSeedCapitalPayments()
+            {
+                CompanyId = companyId,
+                PaymentDate = paymentDate,
+                PayCurrentInterestAccrued = true,
+                IssuanceIds = issuanceIds
+            };
+        }
+
+        public static NewSeedCapitalPayments CreateNewSeedCapitalPaymentsForPercentage(int companyId, DateTime paymentDate, decimal percentage, params int[] issuanceIds)
+        {
+            return new NewSeedCapitalPayments()
+            {
+                CompanyId = companyId,
+                PaymentDate = paymentDate,
+                PayPartialInterestAccrued = true,
+                PartialInterestPercentageAmount = percentage,
+                IssuanceIds = issuanceIds
+            };
+        }
+
+        public static NewSeedCapitalPayments CreateNewSeedCapitalPaymentsForFixedAmount(int companyId, DateTime paymentDate, decimal amount, params int[] issuanceIds)
+        {
+            return new NewSeedCapitalPayments()
+            {
+                CompanyId = companyId,
+                PaymentDate = paymentDate,
+                PayPartialInterestAccrued = true,
+                PartialInterestFixedAmount = amount,
+                IssuanceIds = issuanceIds
+            };
+        }
     }
 }

@@ -7,7 +7,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
 {
     public class AccountingTabBar : TabBar
     {
-        public AccountingTabBar(IWebDriver driver) 
+        public AccountingTabBar(IWebDriver driver)
             : base(driver)
         {
         }
@@ -21,6 +21,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
             public const string PerformanceSettings = "Performance Settings";
             public const string ValuationAssumptions = "Valuation Assumptions";
             public const string Modeling = "Modeling";
+            public const string ForfeiturePercentage = "Forfeiture Percentage";
         }
 
         public bool AccountingSetupDisplayed => IsDisplayedByUiSref("AccountingSetup");
@@ -28,6 +29,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public bool CorporateTaxEntitiesDisplayed => IsDisplayedByUiSref("CorporateTaxEntities");
         public bool ExpectedForfeituresDisplayed => IsDisplayedByUiSref("ExpectedForfeitures");
         public bool ValuationAssumptionsDisplayed => IsDisplayedByUiSref("ValuationAssumptions");
+        public bool EsppForfeiturePercentageDisplayed => IsDisplayedByUiSref("EsppForfeiturePercentage");
         public bool PerformanceSettingsDisplayed => IsDisplayedByUiSref("PerformanceSettings");
         public bool ModelingDisplayed => IsDisplayedByUiSref("Modeling");
 
@@ -71,6 +73,18 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         {
             ClickTabByText(Tab.Modeling);
             return new AccountingModeling(driver).Load();
+        }
+
+        public EsppValuationAssumptions OpenEsppValuationAssumptions()
+        {
+            ClickTabByText(Tab.ValuationAssumptions);
+            return new EsppValuationAssumptions(driver).Load();
+        }
+
+        public EsppForfeiturePercentageList OpenEsppForfeiturePercentage()
+        {
+            ClickTabByText(Tab.ForfeiturePercentage);
+            return new EsppForfeiturePercentageList(driver).Load();
         }
     }
 }

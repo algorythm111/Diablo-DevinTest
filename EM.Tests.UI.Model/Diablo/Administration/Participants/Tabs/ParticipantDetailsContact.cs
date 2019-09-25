@@ -89,17 +89,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs
         #endregion
 
         readonly int? id;
-        readonly ILoadableComponent parentPage;
         readonly string path;
 
         public ParticipantDetailsContact(IWebDriver driver) : this(driver, null, null) { }
 
         public ParticipantDetailsContact(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
-
             this.path = id == null ? PATH : PATH + "/" + id;
         }
 

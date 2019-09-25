@@ -236,3 +236,15 @@
     margin-top: 2px;
 
 }
+
+input[type="text"].grants-new-errorinfo {
+    /*stretch grant error to edge of screen*/
+    width: 109.5%;
+}
+
+.grant-col-sm-1-3 {
+    width: 10.833329%;
+}
+.grant-col-sm-1-7 {
+    width: 14.861111833333333333333333333333%;
+}

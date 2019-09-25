@@ -24,16 +24,13 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.ImporterTemplates
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public ImporterTemplatesPage(IWebDriver driver) : this(driver, null) { }
 
         public ImporterTemplatesPage(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(15))
+            : base(driver, TimeSpan.FromSeconds(15), parentPage)
         {
-            this.parentPage = parentPage;
             this.Grid = new UiGrid(driver, gridContainer);
         }
 

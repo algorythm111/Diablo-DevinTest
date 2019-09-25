@@ -21,7 +21,7 @@ namespace EM.BusinessLogic.ESPP
         public ESPPEmployeeTransactionType TransactionType { get; set; }
         public string DisplayName { get; set; }
         public string EquityHolderCode { get; set; }
-
+        public string PayrollSiteId { get; set; }
         public ISaveResult Save(IESPPOfferingPeriodsRepository repo, IESPPValidationRepository validationRepository, int companyId, int userId)
         {
             var validationResult = Validate(validationRepository);

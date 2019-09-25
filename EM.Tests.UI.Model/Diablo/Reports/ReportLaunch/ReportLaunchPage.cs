@@ -156,7 +156,6 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         private readonly string reportCode;
         private readonly string path;
 
@@ -166,10 +165,9 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
             : this(driver, null, null) { }
 
         public ReportLaunchPage(IWebDriver driver, ILoadableComponent parentPage, string reportCode)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.reportCode = reportCode;
-            this.parentPage = parentPage;
             if (reportCode != null)
             {
                 this.path = PATH_START + reportCode;

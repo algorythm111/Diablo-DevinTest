@@ -62,7 +62,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 
         readonly string type;
         readonly string id;
-        readonly ILoadableComponent parentPage;
 
         public UiGrid TaxableEventsGrid { get; }
         public UiGrid SecurityTransactionsGrid { get; }
@@ -83,12 +82,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             : this(driver, type.GetDescription(), id.ToString(), parentPage) { }
 
         public GrantDetailsTransactions(IWebDriver driver, string type, string id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.type = type;
             this.id = id;
-            this.parentPage = parentPage;
-
             TaxableEventsGrid = new UiGrid(driver, taxableEventsGrid);
             SecurityTransactionsGrid = new UiGrid(driver, securityTransactionsGrid);
             DividendEquivalentsGrid = new UiGrid(driver, dividendEquivalentsGrid);

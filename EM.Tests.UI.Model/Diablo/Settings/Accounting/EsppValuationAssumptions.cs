@@ -53,8 +53,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public UiGrid VolatilityRateGrid { get; }
 
         public DateTime VolatilityDate => GetDate(volatilityDate);
@@ -109,10 +107,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
             : this(driver, null) { }
 
         public EsppValuationAssumptions(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
-
             VolatilityRateGrid = new UiGrid(driver, volatilityRateGrid);
         }
 
