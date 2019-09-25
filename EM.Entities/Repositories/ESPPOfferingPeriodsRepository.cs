@@ -1013,10 +1013,10 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-        public ISaveResult ExportAllEnrollments(int offeringPeriodId)
+        public ISaveResult ExportAllEnrollments(int companyId, int offeringPeriodId)
         {
             var result = new ReportResult();
-            var sql = GetSelectSql4Enrollments(offeringPeriodId);
+            var sql = GetSelectSql4Enrollments(companyId,offeringPeriodId);
             var conn = new OracleConnection(context.Database.Connection.ConnectionString);
             if (conn.State != ConnectionState.Open)
             {
@@ -1081,17 +1081,17 @@ namespace EM.Entities.Repositories
 
         private string GetSelectSql4Purchases(int companyId, int purchasePeriodId,int includetemptable)
         {
-            var sql = "select a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t from ( ";
+            var sql = "select a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u from ( ";
             sql += "select 1, 'APPROVED' a, 'PARTICIPANT NAME' b, 'PARTICIPANT ID' c, 'INITIAL ELECTION DATE' d, 'TOTAL CONTRIBUTIONS' e, 'TRANSACTION SHARES' f, 'PURCHASE PRICE' g, 'GRANT DATE' h, 'GRANT DATE FMV' i, 'PURCHASE DATE' j, ";
             sql += "'PURCHASE DATE FMV' k, 'PURCHASE TOTAL' l, 'VALUE AS OF GRANT DATE' m, 'LIMIT RESIDUAL' n, 'FRACTIONAL RESIDUAL' o, 'CARRY FORWARD RESIDUAL' p, 'SETTLEMENT DATE' q, 'MASTER PURCHASE ID' r, 'REASON' s, 'QUALIFIED 423' t ";
-            sql += " ,PAYROLLSITEID u from dual ";
+            sql += " ,'PAYROLLSITEID' u from dual ";
             sql += "union ";
             sql += "select 9, e.approved, nvl('\"'||e.DisplayName||'\"', ' '), nvl(equityholdercode, ' '),nvl(to_char(PurchaseDate,'MM/DD/YYYY'), ' '), nvl(cast(TotalContributionsCollected as varchar2(100)), ' '), ";
             sql += "nvl(cast(TransactionShares as varchar2(100)), ' '),nvl(cast(PurchasePrice as varchar2(100)), ' '),nvl(to_char(GrantDate,'MM/DD/YYYY'), ' '),nvl(cast(GrantDateFairMarketValue as varchar2(100)), ' '), ";
             sql += "nvl(to_char(PurchaseDate,'MM/DD/YYYY'), ' '), nvl(cast(PurchaseDateFmv as varchar2(100)), ' '),nvl(cast(PurchaseTotal as varchar2(100)), ' '),nvl(cast(ValueAsOfGrantDate as varchar2(100)), ' '), ";
             sql += "nvl(cast(LimitResidual as varchar2(100)), ' '),nvl(cast(FractionResidual as varchar2(100)), ' '),nvl(cast(CarryForwardResidual as varchar2(100)), ' '),nvl(to_char(settlementdate,'MM/DD/YYYY'), ' '),  ";
             sql += "nvl(cast(masterpurchaseid as varchar2(100)), ' '),nvl(Reason, ' '),nvl(QUALIFIED423PLAN, ' ') ";
-            sql += " ,nvl(PAYROLLSITEID, ' ')";
+            sql += " ,nvl(PAYROLLSITEID, ' ') ";
             sql += "from ( ";
             sql += "select eqh.equityholdercode, et.employeetransactionid Id, et.employeetransactionid, et.purchaseperiodid, op.offeringperiodid,p.esppplanid PlanId ,et.purchaseid, ";
             sql += "et.transactionshares, et.purchaseprice, et.transactiondate purchasedate, et.transactionamountus PurchaseTotal, p.fmvonpurchdate PurchaseDateFMV, p.settlementdate, p.masterpurchaseid, ";
@@ -1117,7 +1117,7 @@ namespace EM.Entities.Repositories
             sql += "and trr.purchaseid = p.purchaseid) FractionRefund ";
             sql += ",replace( et.description,'<br/>','') reason ";
             sql += ",pkg_espp_dispositions.F_GET_EQH_QUALIFIEDSTATUS(eqh.equityholderid,pp.purchaseperiodid,op.offeringperiodid,op.esppplanid) QUALIFIED423PLAN ";
-            sql += ", pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID";
+            sql += ", pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID ";
             sql += "from espp_employee_transaction et, espp_purchase_period pp, espp_offering_period op, espp_purchase p, ems_equityholder eqh, espp_employee_enrollment ee ";
             sql += "where et.purchaseperiodid = " + purchasePeriodId.ToString() + " and et.transactiontypecode = 'PURCHASE' ";
             sql += "and et.purchaseperiodid = pp.purchaseperiodid and pp.offeringperiodid = op.offeringperiodid ";
@@ -1145,14 +1145,14 @@ namespace EM.Entities.Repositories
             return sql;
         }
         
-        private string GetSelectSql4Enrollments(int offeringPeriodId)
+        private string GetSelectSql4Enrollments(int companyId, int offeringPeriodId)
         {
-            var sql = "select a,b,c,d,e,f,g,h,i,j from ( ";
-            sql += "select 1, 'ENROLLMENT ID' a, 'PARTICIPANT NAME' b, 'PARTICIPANT ID' c, 'ENROLLMENT DATE' d, 'ENROLLMENT ELECTION DATE' e, 'ENROLLMENT PAYROLL ELECTION' f, 'LAST ELECTION DATE' g, 'LAST PAYROLL ELECTION' h, 'ENROLLMENT STATUS' i, 'CONTRIBUTION STATUS' j ";
+            var sql = "select a,b,c,d,e,f,g,h,i,j,k  from ( ";
+            sql += "select 1, 'ENROLLMENT ID' a, 'PARTICIPANT NAME' b, 'PARTICIPANT ID' c, 'ENROLLMENT DATE' d, 'ENROLLMENT ELECTION DATE' e, 'ENROLLMENT PAYROLL ELECTION' f, 'LAST ELECTION DATE' g, 'LAST PAYROLL ELECTION' h, 'ENROLLMENT STATUS' i, 'CONTRIBUTION STATUS' j ,'PAYROLL SITEID' k ";
             sql += "from dual ";
             sql += "union ";
             sql += "select 9, nvl(cast(EnrollmentId as varchar2(100)), ' ') EnrollmentId, nvl('\"'||Displayname||'\"', ' '),nvl(equityholdercode, ' '),nvl(to_char(AsofDate,'MM/DD/YYYY'), ' '),nvl(to_char(EnrollmentElectionDate,'MM/DD/YYYY'), ' '), ";
-            sql += "nvl(EnrollmentPayrollElection, ' '), nvl(to_char(LastElectionDate,'MM/DD/YYYY'), ' '), nvl(LastPayrollElection, ' '), nvl(Status, ' '), nvl(contributionstatus, 'Active') as contributionstatus ";
+            sql += "nvl(EnrollmentPayrollElection, ' '), nvl(to_char(LastElectionDate,'MM/DD/YYYY'), ' '), nvl(LastPayrollElection, ' '), nvl(Status, ' '), nvl(contributionstatus, 'Active') as contributionstatus,nvl(PAYROLLSITEID,' ') as PAYROLLSITEID  ";
             sql += "from (select  en.enrollmentID,f_ems_equityholder_name(eqh.equityholderid, 'H') as Displayname,eqh.equityholdercode, ";
             sql += "en.asofdate , ";
             sql += "case when en.enrollmentstatus = 'Y' and not en.withdrawdate is null then 'Withdrawn' ";
@@ -1173,6 +1173,7 @@ namespace EM.Entities.Repositories
             sql += "where pe.equityholderid = en.equityholderid and pe.enrollmentID = en.enrollmentID and pe.esppplanid = op.esppplanid and pe.asofdate = ";
             sql += "(select max(asofdate) from espp_payroll_election p where p.equityholderid = pe.equityholderid and p.enrollmentID = pe.enrollmentID ";
             sql += "and p.esppplanid = pe.esppplanid) ) as contributionStatus ";
+            sql += " , pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , en.equityholderid) PAYROLLSITEID ";
             sql += "from espp_employee_enrollment en, ";
             sql += "ems_equityholder         eqh, ";
             sql += "espp_offering_period     op ";
@@ -5715,7 +5716,7 @@ namespace EM.Entities.Repositories
             OracleDataAdapter da = new OracleDataAdapter(cmd);
             da.Fill(dataTable);
             StringBuilder sb = new StringBuilder();
-            sb.Append("NAME,PARTICIPANT ID,PLAN,OP NAME,OP BEGIN DATE,OP END DATE,PP NAME,PP BEGIN DATE,PP END DATE,TERMINATION DATE,ENROLLMENT STATUS,ELECTION DATE,AMT OR PCT,ENROLLMENT TYPE,LAST MOD DATE" + Environment.NewLine);
+            sb.Append("NAME,PARTICIPANT ID,PLAN,OP NAME,OP BEGIN DATE,OP END DATE,PP NAME,PP BEGIN DATE,PP END DATE,TERMINATION DATE,ENROLLMENT STATUS,ELECTION DATE,AMT OR PCT,ENROLLMENT TYPE,LAST MOD DATE,PAYROLLSITEID" + Environment.NewLine);
             foreach (DataRow dr in dataTable.Rows)
             {
                 List<string> fields = new List<string>();
@@ -5735,7 +5736,7 @@ namespace EM.Entities.Repositories
             var sql = "select nvl('\"'||NAME||'\"', ' '),nvl(EQUITYHOLDERCODE, ' '),nvl(PLANNAME, ' '),nvl(OPNAME, ' '),nvl(to_char(OPBEGINDATE,'MM/DD/YYYY'), ' '),nvl(to_char(OPENDDATE,'MM/DD/YYYY'), ' '), ";
             sql += "nvl(PPNAME, ' '),nvl(to_char(PPBEGINDATE,'MM/DD/YYYY'), ' '),nvl(to_char(PPENDDATE,'MM/DD/YYYY'), ' '),nvl(to_char(TERMINATIONDATE,'MM/DD/YYYY'), ' '), ";
             sql += "nvl(ENROLLMENTSTATUS, ' '),nvl(to_char(ELECTIONDATE,'MM/DD/YYYY'), ' '),nvl(PAYROLLAMOUNT, ' '),nvl(ENROLLMENTTYPE, ' '),nvl(to_char(LastModDateTime,'MM/DD/YYYY HH24:MI'), ' ') ";
-            sql += "from ( ";
+            sql += ", nvl(PAYROLLSITEID,' ') PAYROLLSITEID from ( ";
             sql += "select f_ems_equityholder_name(ele.equityholderid, 'H') Name,eqh.equityholdercode,p.esppplanname as PLANNAME, ";
             sql += "to_char(op.offeringperiodnum) OPName, trunc(op.offeringbegindate) OPBegindate, trunc(op.offeringenddate) OPEndDate, ";
             sql += "to_char(pp.purchaseperiodnum) PPName, trunc(pp.periodbegindate) PPBeginDate, trunc(pp.periodenddate) PPEndDate,  en.enrollmentid, ";
@@ -5748,7 +5749,7 @@ namespace EM.Entities.Repositories
             sql += "decode(ele.percentordollar, '%', ele.electionamt ||'%',  '$', '$'||ele.electionamt, 'L', ele.electionamt, null) PAYROLLAMOUNT, ";
             sql += "decode(ele.electiontype,'E','Enrollment Period Change', decode(ele.enrollmenttype, 'Initial', 'Enrollment Period Change', ele.enrollmenttype))ENROLLMENTTYPE, ele.lastmoddatetime,op.offeringperiodid ";
             sql += " , pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID";
-            sql += "from espp_offering_period op ";
+            sql += " from espp_offering_period op ";
             sql += "inner join ESPP_PLAN p  on op.esppplanid = p.esppplanid and op.companyid = " + companyId.ToString();
             sql += " inner join espp_employee_enrollment en on en.offeringperiodid = op.offeringperiodid  and en.enrollmentstatus = 'Y' ";
             sql += "inner join espp_payroll_election_history ele on en.enrollmentid = ele.enrollmentid ";
