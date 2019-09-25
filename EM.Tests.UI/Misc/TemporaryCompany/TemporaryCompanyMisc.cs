@@ -101,6 +101,51 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             Assert.That(orderPage.ReleaseForSettlement.Selected, Is.True);
         }
 
+        [TestCase(true, true, AwardPaymentMethod.SellToCover)]
+        [TestCase(true, false, AwardPaymentMethod.SellToCover)]
+        [TestCase(false, true, AwardPaymentMethod.SellToCover)]
+        [TestCase(false, false, AwardPaymentMethod.SellToCover)]
+        [TestCase(true, true, AwardPaymentMethod.WithholdToCover)]
+        [TestCase(true, false, AwardPaymentMethod.CashCheck)]
+        [TestCase(false, true, AwardPaymentMethod.FromAccount)]
+        [TestCase(false, false, AwardPaymentMethod.PayrollWithholding)]
+        public void SaveAsSettledShouldBeDisabledIfReleaseForSettlementRequired(bool requireForSale, bool requireForNonSale, AwardPaymentMethod awardPaymentMethod)
+        {
+            var expectedSaveAsSettledEnabled =
+                awardPaymentMethod == AwardPaymentMethod.SellToCover || awardPaymentMethod == AwardPaymentMethod.SellAll || awardPaymentMethod == AwardPaymentMethod.FromSaleProceeds
+                    ? !requireForSale : !requireForNonSale;
+
+            CompanyBrokers.Load();
+            CompanyBrokers.SaleRequireSOAReleaseForSettlement.SetSelect(requireForSale);
+            CompanyBrokers.NonSaleRequireSOAReleaseForSettlement.SetSelect(requireForNonSale);
+            CompanyActions.SaveAndExit();
+
+            var award = AwardFactory.CreateNQSO(FixtureEntityBin.EquityHolder.Id, FixtureEntityBin.Plan.Id, FixtureEntityBin.VestingTemplateOneMonth.Id, DateTime.Today.AddYears(-1));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(award);
+            exerciseSubmission.ExerciseStatus = ExerciseStatus.Transacted;
+            exerciseSubmission.AwardPaymentMethod = awardPaymentMethod;
+            exerciseSubmission.SalePrice = 50;
+            var exerciseId = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedIds.Single();
+
+            var transactionDetails = new TransactionDetails(Driver, exerciseId, TransactionDetails.TransactionDetailsType.Detail, SecuredPage).Load();
+            Assume.That(transactionDetails.Actions.Load().SaveAsSettledEnabled, Is.EqualTo(expectedSaveAsSettledEnabled),
+                "Bug 46682: \"Save As Settled\" is enabled for an exercise that requires Release for Settlement and has not been released");
+
+            transactionDetails.Actions.Save();
+            Assert.That(transactionDetails.Actions.Load().SaveAsSettledEnabled, Is.EqualTo(expectedSaveAsSettledEnabled));
+
+            var orderPage = TransactionDetailsTabBar.OrderDetails();
+            orderPage.ReleaseForSettlement.Select();
+            orderPage.Actions.Save();
+            Assert.That(orderPage.Actions.Load().SaveAsSettledEnabled, Is.True);
+
+            orderPage.Reload();
+            Assert.That(orderPage.Actions.Load().SaveAsSettledEnabled, Is.True);
+        }
+
         [Test]
         [Priority(1)]
         public void AdditionalTax_TC32082()
