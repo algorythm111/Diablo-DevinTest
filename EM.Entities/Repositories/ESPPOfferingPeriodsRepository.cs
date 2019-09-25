@@ -2414,68 +2414,157 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public ISaveResult SavePurchase(int companyId, int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int userId, int isTrial, DateTime? settlementDate)
+        public ISaveResult SavePurchase(int companyId, int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int userId, int isTrial, DateTime? settlementDate, int[] equityholderIds)
         {
-            if (purchasePrice == null || purchasePrice == 0)
-            {
-                purchasePrice = 0;
-            }
             var result = new SaveResult();
-            var p0 = new OracleParameter("inplanid", planId);
-            var p1 = new OracleParameter();
-            if (purchasePrice == 0)
+            var selectedPurchase = 0;
+            
+            using (var conn = context.Database.Connection)
             {
-                p1 = new OracleParameter("inshareprice", DBNull.Value);
-            }
-            else
-            {
-                p1 = new OracleParameter("inshareprice", purchasePrice);
-            }
-            var p2 = new OracleParameter("inofferingperiodid", offeringPeriodId);
-            var p3 = new OracleParameter("inpurchaseperiodid", purchasePeriodId);
-            var p4 = new OracleParameter("inpurchasedate", purchaseDate);
-            var p5 = new OracleParameter("inlastmoduserid", userId);
-            var p6 = new OracleParameter("inistrial", isTrial);
-            var p7 = new OracleParameter("insettlementDate", settlementDate);
-            var p8 = new OracleParameter("outtrialresults", OracleDbType.Clob);
-            var p9 = new OracleParameter("outpricecnt", OracleDbType.Int32);
-            var p10 = new OracleParameter("outsingleprice", OracleDbType.Int32);
-            var p11 = new OracleParameter("OutResult", OracleDbType.Varchar2, ParameterDirection.Output);
-            p11.Size = 1000;
-
-            var parameters = new object[] { p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11 };
-            var sql = @"begin sp_ems_espp_gen_purchase(inplanid => :inplanid,
-                        inshareprice => :inshareprice,
-                        inofferingperiodid => :inofferingperiodid,
-                        inpurchaseperiodid => :inpurchaseperiodid,
-                        inpurchasedate => :inpurchasedate,
-                        inlastmoduserid => :inlastmoduserid,
-                        inistrial => :inistrial,
-                        inSettlementDate => :inSettlementDate,
-                        outtrialresults => :outtrialresults,
-                        outpricecnt => :outpricecnt,
-                        outsingleprice => :outsingleprice,
-                        OutResult => :OutResult
-                        );
-                    end; ";
-            try
-            {
-                context.Database.Truncate("ESPP_PURCHASE_WT");
-                context.Database.ExecuteSqlCommand(sql, parameters);
-                if (p11.Value.ToString().Length > 0 && p11.Value.ToString() != "null")
+                conn.Open();
+                using (var trans = conn.BeginTransaction())
                 {
-                    result.Messages.Add(p11.Value.ToString());
-                }
-                result.RecordsChanged = p9.Value.ToInt();
-            }
-            catch (Exception ex)
-            {
-                var errResult = new SaveResult();
-                errResult.Errors.Add("There was an error creating a purchase");
-                Log.Error("There was an error creating a purchase", ex);
-                return errResult;
-            }
+                    try
+                    {
+                        using (var cmd = conn.CreateCommand())
+                        {
 
+                            var sql1 = @"declare xx clob; begin dbms_lob.createtemporary(xx, false, 0); :tempclob := xx; end;";
+                            var pp1 = new OracleParameter { ParameterName = "tempclob", OracleDbType = OracleDbType.Clob, Direction = ParameterDirection.Output };
+                            cmd.CommandText = sql1;
+                            cmd.CommandType = CommandType.Text;
+                            cmd.Parameters.Clear();
+                            cmd.Parameters.Add(pp1);
+                            cmd.ExecuteNonQuery();
+                            var tempClob = (OracleClob)pp1.Value;
+
+
+                            if (equityholderIds != null && equityholderIds.Length > 0)
+                            {
+                                selectedPurchase = 1;
+                                // xml stuff
+                                var xmlParameters = equityholderIds.Select(a => new XmlParameter<int> { KeyValue = a }).ToList();
+                                var xmlSerializer = new XmlSerializer(xmlParameters.GetType(), new XmlRootAttribute("table"));
+                                var xmlWriterSettings =
+                                    new XmlWriterSettings
+                                    {
+                                        Encoding = new UnicodeEncoding(!BitConverter.IsLittleEndian, false),
+                                        Indent = false,
+                                        NewLineHandling = NewLineHandling.None,
+                                        OmitXmlDeclaration = true
+                                    };
+
+                                using (var memoryStream = new MemoryStream())
+                                {
+                                    using (var xmlWriter = XmlWriter.Create(memoryStream, xmlWriterSettings))
+                                    {
+                                        xmlSerializer.Serialize(xmlWriter, xmlParameters);
+                                        var byteArray = memoryStream.ToArray();
+                                        tempClob.Write(byteArray, 0, byteArray.Length);
+                                    }
+                                }
+                            }
+                            
+                            if (purchasePrice == null || purchasePrice == 0)
+                            {
+                                purchasePrice = 0;
+                            }
+                            var p0 = new OracleParameter("inplanid", planId);
+                            var p1 = new OracleParameter("inshareprice", OracleDbType.Int32, ParameterDirection.Input);
+                            if (purchasePrice == 0)
+                            {
+                                p1.Value = DBNull.Value;
+                            }
+                            else
+                            {
+                                p1.Value = purchasePrice;
+                            }
+                            var p2 = new OracleParameter("inofferingperiodid", offeringPeriodId);
+                            var p3 = new OracleParameter("inpurchaseperiodid", purchasePeriodId);
+                            var p4 = new OracleParameter("inpurchasedate", purchaseDate);
+                            var p5 = new OracleParameter("inlastmoduserid", userId);
+                            var p6 = new OracleParameter("inistrial", isTrial);
+                            var p7 = new OracleParameter("insettlementdate", settlementDate);
+                            var p8 = new OracleParameter("inselectiveprocess", selectedPurchase);
+                            var p9 = new OracleParameter { ParameterName = "inequityholderids", Value = tempClob, OracleDbType = OracleDbType.Clob };
+                            var p10 = new OracleParameter("outtrialresults", OracleDbType.Clob);
+                            var p11 = new OracleParameter("outpricecnt", OracleDbType.Int32);
+                            var p12 = new OracleParameter("outsingleprice", OracleDbType.Int32);
+                            var p13 = new OracleParameter("OutResult", OracleDbType.Varchar2, ParameterDirection.Output);
+                            p13.Size = 1000;
+
+                            var parameters = new object[] { p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,p12,p13 };
+                            var sql = @"begin sp_ems_espp_gen_purchase(inplanid => :inplanid,
+                                       inshareprice => :inshareprice,
+                                       inofferingperiodid => :inofferingperiodid,
+                                       inpurchaseperiodid => :inpurchaseperiodid,
+                                       inpurchasedate => :inpurchasedate,
+                                       inlastmoduserid => :inlastmoduserid,
+                                       inistrial => :inistrial,
+                                       insettlementdate => :insettlementdate,
+                                       inselectiveprocess => :inselectiveprocess,
+                                       inequityholderids => :inequityholderids,
+                                       outtrialresults => :outtrialresults,
+                                       outpricecnt => :outpricecnt,
+                                       outsingleprice => :outsingleprice,
+                                       outresult => :outresult);
+                                        end; ";
+                            try
+                            {
+                                sql1 = @"truncate table ESPP_PURCHASE_WT";
+                                cmd.CommandText = sql1;
+                                cmd.CommandType = CommandType.Text;
+                                cmd.ExecuteNonQuery();
+
+                                //context.Database.Truncate("ESPP_PURCHASE_WT");
+                                cmd.CommandText = sql;
+                                cmd.CommandType = CommandType.Text;
+                                cmd.Parameters.Clear();
+                                cmd.Parameters.Add(p0);
+                                cmd.Parameters.Add(p1);
+                                cmd.Parameters.Add(p2);
+                                cmd.Parameters.Add(p3);
+                                cmd.Parameters.Add(p4);
+                                cmd.Parameters.Add(p5);
+
+                                cmd.Parameters.Add(p6);
+                                cmd.Parameters.Add(p7);
+                                cmd.Parameters.Add(p8);
+                                cmd.Parameters.Add(p9);
+                                cmd.Parameters.Add(p10);
+
+                                cmd.Parameters.Add(p11);
+                                cmd.Parameters.Add(p12);
+                                cmd.Parameters.Add(p13);
+
+                                cmd.ExecuteNonQuery();
+                                //context.Database.ExecuteSqlCommand(sql, parameters);
+                                if (p13.Value.ToString().Length > 0 && p13.Value.ToString() != "null")
+                                {
+                                    result.Messages.Add(p13.Value.ToString());
+                                }
+                                result.RecordsChanged = p11.Value.ToInt();
+                            }
+                            catch (Exception ex)
+                            {
+                                var errResult = new SaveResult();
+                                errResult.Errors.Add("There was an error creating a purchase");
+                                Log.Error("There was an error creating a purchase", ex);
+                                return errResult;
+                            }
+                            trans.Commit();
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        trans.Rollback();
+                        Log.Error("There was an error creating a purchase", e);
+                        result.AddError("There was an error creating a purchase");
+                        return result;
+                    }
+
+                }
+            }
 
             return result;
         }
@@ -2490,6 +2579,7 @@ namespace EM.Entities.Repositories
             ISaveResult result = new SaveResult();
             var purchases = new List<ESPPPurchase>();
             var count = 0;
+            var inselectiveprocess = 0;
             Tuple<int, List<ESPPPurchase>> tuple;
             using (var ctx = context.Database.Connection)
             {
@@ -2511,15 +2601,17 @@ namespace EM.Entities.Repositories
                 var p5 = new OracleParameter("inlastmoduserid", userId);
                 var p6 = new OracleParameter("inistrial", isTrial);
                 var p7 = new OracleParameter("insettlementDate", settlementDate);
-                var p8 = new OracleParameter("outtrialresults", OracleDbType.Clob);
-                var p9 = new OracleParameter("outpricecnt", OracleDbType.Int32);
-                var p10 = new OracleParameter("outsingleprice", OracleDbType.Int32);
-                var p11 = new OracleParameter("OutResult", OracleDbType.Varchar2, ParameterDirection.Output);
-                p11.Size = 1000;
+                var p8 = new OracleParameter("inselectiveprocess", inselectiveprocess);
+                var p9 = new OracleParameter("inequityholderids", OracleDbType.Clob);
+                var p10 = new OracleParameter("outtrialresults", OracleDbType.Clob);
+                var p11 = new OracleParameter("outpricecnt", OracleDbType.Int32);
+                var p12 = new OracleParameter("outsingleprice", OracleDbType.Int32);
+                var p13 = new OracleParameter("OutResult", OracleDbType.Varchar2, ParameterDirection.Output);
+                p13.Size = 1000;
 
 
 
-                var parameters = new object[] { p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,p11 };
+                var parameters = new object[] { p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,p11,p12,p13 };
                 var sql = @"begin sp_ems_espp_gen_purchase(inplanid => :inplanid,
                         inshareprice => :inshareprice,
                         inofferingperiodid => :inofferingperiodid,
@@ -2528,6 +2620,8 @@ namespace EM.Entities.Repositories
                         inlastmoduserid => :inlastmoduserid,
                         inistrial => :inistrial,
                         insettlementdate => :insettlementDate,
+                        inselectiveprocess => :inselectiveprocess,
+                        inequityholderids => :inequityholderids,
                         outtrialresults => :outtrialresults,
                         outpricecnt => :outpricecnt,
                         outsingleprice => :outsingleprice,
@@ -2542,7 +2636,7 @@ namespace EM.Entities.Repositories
 
                 var sort = ParsePurchasesSortColumn(sortColumn);
                 purchases = GetPurchasesUsingProc(companyId, purchasePeriodId, page, pageSize, sort, sortDescending, 1);
-                string s = ((Oracle.ManagedDataAccess.Types.OracleClob)p8.Value).Value;
+                string s = ((Oracle.ManagedDataAccess.Types.OracleClob)p10.Value).Value;
                 var totalcontribs = context.Database.SqlQuery<decimal?>("SELECT sum(p.netcontrib) FROM EMS_TempPurchasePreview p where  purchaseperiodid = " + purchasePeriodId).FirstOrDefault();
                 var adjcontrib = context.Database.SqlQuery<decimal?>("SELECT sum(p.adjcontrib) FROM EMS_TempPurchasePreview p where  purchaseperiodid = " + purchasePeriodId).FirstOrDefault();
                 var adjshares = context.Database.SqlQuery<decimal?>("SELECT sum(p.adjshares) FROM EMS_TempPurchasePreview p where  purchaseperiodid = " + purchasePeriodId).FirstOrDefault();

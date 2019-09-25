@@ -74,7 +74,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ESPPPurchase> GetPurchasePeriodPurchases(int companyId, int purchasePeriodId, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         List<ESPPPurchase> GetPurchasePeriodMasterPurchases(int companyId);
-        ISaveResult SavePurchase(int companyId, int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int userId, int isTrial, DateTime? settlementDate);
+        ISaveResult SavePurchase(int companyId, int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int userId, int isTrial, DateTime? settlementDate, int[] equityholderIds);
         int GetAvailableShares(int planId, DateTime purchaseDate);
 
         DateTime? GetFiscalCalendarYear(int offeringPeriodId, DateTime purchaseDate);

@@ -2242,16 +2242,18 @@ namespace EM.Services.Controllers
         /// <param name="purchaseDate"></param>
         /// <param name="purchasePrice"></param>
         /// <param name="isTrial"></param>
+        /// <param name="eIds"></param>
+        /// <param name="settlementDate"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage CreatePurchasePeriodPurchases(int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int isTrial, DateTime? settlementDate)
+        public HttpResponseMessage CreatePurchasePeriodPurchases(int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int isTrial, int[] eIds, DateTime? settlementDate)
         {
             try
             {
                 var result = _esppOfferingPeriodsRepository.SavePurchase(SessionVars.CompanyID, planId,
-                    offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, SessionVars.UserID, isTrial, settlementDate);
+                    offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, SessionVars.UserID, isTrial, settlementDate, eIds);
                 if (result.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.OK, result);
