@@ -1,15 +1,16 @@
 ﻿(function() {
     angular.module("admin.transactions").controller("adminTransactionsPreviewDividendController", ctrlFn);
 
-    ctrlFn.$inject = ["dividendsService", "$stateParams", "$state", "uiAlertsService", "$scope", "$localStorage"];
+    ctrlFn.$inject = ["dividendsService", "$stateParams", "$state", "uiAlertsService", "$scope", "$localStorage", "divConstants"];
 
-    function ctrlFn(dividendsService, $stateParams, $state, uiAlertsService, $scope, $localStorage) {
+    function ctrlFn(dividendsService, $stateParams, $state, uiAlertsService, $scope, $localStorage, divConstants) {
 
         uiAlertsService.clearAlerts();
 
         var vm = this;
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
         vm.dividend = {};
+        vm.constants = divConstants;
         vm.loading = true;
         vm.dividendsService = dividendsService;
         if (!$stateParams.dividend) {
@@ -24,8 +25,8 @@
         vm.selectedTransactions = [];
 
 
-        if (vm.dividend && vm.dividend.dividendOrDividendEquivalent === "Dividend") {
-            if (vm.dividend.appliesTo === "Grant") {
+        if (vm.dividend && vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
+            if (vm.dividend.appliesTo === vm.constants.appliesTo.grant) {
                 vm.gridOptions = {
                     columnDefs: [
                         { field: "name", displayName: "Name", enableColumnMenu: false, minWidth: 150 },
@@ -74,7 +75,7 @@
 
         if (vm.dividend) {
             var previewPromise;
-            if (vm.dividend.dividendOrDividendEquivalent === "Dividend") {
+            if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
                 previewPromise = vm.dividendsService.getDividendPreview(vm.dividend);
             } else {
                 previewPromise = vm.dividendsService.getDividendEquivalentsPreview(vm.dividend);
@@ -92,7 +93,7 @@
                     vm.dividend.totalDivDetoBeProcesseed = result.data.length;
                     //get total shares held
                     var totalSharesHeld = _.reduce(result.data, function (a, b) { return a + b.sharesHeld; }, 0);
-                    vm.dividend.totalSharesHeld = vm.dividend.paymentMethod === 'Cash'
+                    vm.dividend.totalSharesHeld = vm.dividend.paymentMethod === vm.constants.paymentMethod.cash || vm.dividend.paymentMethod === vm.constants.paymentMethod.cashPayout
                         ? parseFloat(totalSharesHeld).toFixed(4)
                         : totalSharesHeld;
 
@@ -100,13 +101,8 @@
                     vm.dividend.totalCashValue = parseFloat(totalCashValue).toFixed(2);
 
                     vm.dividend.totalDivDeSharesOrUnits = 0;
-                    if (vm.dividend.dividendOrDividendEquivalent === "Dividend") {
+                    if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
                         vm.dividend.totalDivDeSharesOrUnits = _.reduce(result.data, function (a, b) { return a + b.sharesPaid; }, 0);
-                        //if (vm.dividend.appliesTo === "Grant") {
-                        //    vm.dividend.totalDivDeSharesOrUnits = _.reduce(result.data,
-                        //        function(a, b) { return a + b.unvestedUnits; },
-                        //        0);
-                        //}
                     } else {
                         vm.dividend.totalDivDeSharesOrUnits = _.reduce(result.data, function (a, b) { return a + b.sharesPaid; }, 0);
                     }
@@ -127,7 +123,7 @@
             var processPromise;
             uiAlertsService.clearAlerts();
             uiAlertsService.createSavingAlert();
-            if (vm.dividend.dividendOrDividendEquivalent === "Dividend") {
+            if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
                 processPromise = vm.dividendsService.processDividend(vm.dividend);
             } else {
                 processPromise = vm.dividendsService.processDividendEquivalent(vm.dividend);
