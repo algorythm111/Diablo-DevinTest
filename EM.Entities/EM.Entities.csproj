@@ -330,6 +330,7 @@
     <Compile Include="Functions\F_EMS_EQH_LAST_VAL_LOOKUP_Convention.cs" />
     <Compile Include="Functions\F_EMS_EQH_LOOKUP_ID_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SPLIT_FACTOR_Convention.cs" />
+    <Compile Include="Functions\F_EMS_ROUND_Convention.cs" />
     <Compile Include="Functions\F_EMS_ROUND_VALUE_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_EXERCISABLE_SHARES_Convention.cs" />
     <Compile Include="Functions\F_EMS_RS_DIV_EQ_TOTAL_VESTED_Convention.cs" />
@@ -340,6 +341,7 @@
     <Compile Include="Functions\F_WRAP_EMS_GET_SHARES_VESTED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EQH_QUALIFIEDSTATUS_Convention.cs" />
     <Compile Include="Functions\F_WRAP_GET_TRANSACTION_SHARES.cs" />
+    <Compile Include="Functions\F_WRAP_PAYROLL_SITE_ID_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_EXER_NET_PROCEEDS_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_ESPP_ELECTIONAMT_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_ESPP_ELECTIONDATE_Convention.cs" />
@@ -897,7 +899,10 @@
     <Compile Include="Repositories\SessionInfoRepository.cs" />
     <Compile Include="Repositories\StockLedgerRepository.cs" />
     <Compile Include="Repositories\UserManagementRepository.cs" />
+    <Compile Include="Repositories\Validation\DividendValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ESPPValidationRepository.cs" />
+    <Compile Include="Results\LotSaleReviewResult.cs" />
+    <Compile Include="Results\LotSaleSubmittedResult.cs" />
     <Compile Include="Results\SaveBankingResetResult.cs" />
     <Compile Include="Results\SaveIsoGrantPriceResult.cs" />
     <Compile Include="Results\SaveVolatilityRateResult.cs" />

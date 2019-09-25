@@ -96,8 +96,6 @@ namespace EM.Tests.UI.Model.Diablo
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public IReadOnlyList<string> WidgetNewsMessages => widgetNewsMessages.Select(e => e.Text).ToList().AsReadOnly();
         public IReadOnlyList<string> WidgetAnnouncementMessages => widgetAnnouncementMessages.Select(e => e.Text).ToList().AsReadOnly();
         public IReadOnlyList<string> WidgetAlertsMessages => widgetAlertsMessages.Select(e => e.Text).ToList().AsReadOnly();
@@ -117,9 +115,8 @@ namespace EM.Tests.UI.Model.Diablo
             : this(driver, null) { }
 
         public DashboardPage(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()
@@ -176,7 +173,7 @@ namespace EM.Tests.UI.Model.Diablo
             var currentHandle = driver.CurrentWindowHandle;
             var newHandle = new PopupWindowFinder(driver).Click(widgetAnnouncementAnchor);
             driver.SwitchTo().Window(newHandle);
-            return new NewExperResource(driver, currentHandle, null);
+            return new NewExperResource(driver, null, currentHandle);
         }
 
         public PlanDetailsGeneral OpenPlan(int index)

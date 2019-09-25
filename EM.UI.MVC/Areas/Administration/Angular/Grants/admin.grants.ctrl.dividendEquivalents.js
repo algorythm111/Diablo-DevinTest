@@ -33,7 +33,7 @@
                 field: "unvestedAwardSharesOnRecordDate", displayName: "Unvested Award Shares on Record Date", enableColumnMenu: false, filterCellFiltered: true, enableCellEdit: false, type: "number", cellFilter: formatNumber(), cellClass: 'grid-align-number-right', minWidth: 280
             },
             {
-                field: "cashValue", displayName: "Cash Value", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'number', minWidth: 150
+                field: "cashValue", displayName: "Div/DE Cash", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'number', minWidth: 150
             },
             {
                 field: "fairMarketValue", displayName: "FMV", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: 'number', minWidth: 150

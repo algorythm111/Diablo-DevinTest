@@ -21,10 +21,16 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
             return new SeedCapitalTransactionsCreatePayments(driver).Load();
         }
 
-        public void DeleteSelectedPayments()
+        public ConfirmDialog DeleteSelectedPayments()
         {
             ClickOnAction(ActionOptions.DeleteSelectedPayments);
-            throw new NotImplementedException();
+            return new ConfirmDialog(driver);
+        }
+
+        public SeedCapitalTransactionsPayments DeleteSelectedPaymentsAndConfirm()
+        {
+            DeleteSelectedPayments().Ok();
+            return new SeedCapitalTransactionsPayments(driver).Load();
         }
     }
 }

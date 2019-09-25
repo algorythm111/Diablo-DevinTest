@@ -9,7 +9,6 @@ namespace EM.Tests.UI.Model.OldPortal
     public class ExerciseDetails : BaseEmPage<ExerciseDetails>
     {
         static readonly string FRAGMENT = "/grants/exercise-payment";
-        readonly ILoadableComponent parentPage;
 
         #region Elements
 #pragma warning disable 649
@@ -24,9 +23,8 @@ namespace EM.Tests.UI.Model.OldPortal
             : this(driver, null) { }
 
         public ExerciseDetails(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

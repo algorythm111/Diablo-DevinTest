@@ -44,8 +44,6 @@ namespace EM.Tests.UI.Model.Diablo.Login
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public bool LoginErrorDisplayed => loginError.IsDisplayed();
         public string LoginError => loginError.Value();
 
@@ -60,9 +58,8 @@ namespace EM.Tests.UI.Model.Diablo.Login
         public SignInProfile(IWebDriver driver) : this(driver, null) { }
 
         public SignInProfile(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()
@@ -193,7 +190,7 @@ namespace EM.Tests.UI.Model.Diablo.Login
 
         public SignInProfile SelectProxyCompany(int companyId)
         {
-            var value = proxyCompanies.ToString();
+            var value = companyId.ToString();
             log.Debug($"SelectProxyCompany({value})");
             proxyCompanies.InvokeOnceReady(e => new SelectElement(e).SelectByValue(value), 29);
             return this;

@@ -156,8 +156,11 @@
                                     <div class="col-sm-1 no-padding-right no-padding-left" ng-class="{'col-sm-2': ctrl.baseType() !== 'option'}">
                                         <label class="form-label">SHARES CANCELLED</label>
                                     </div>
-                                    <div class="col-sm-2" ng-if="ctrl.baseType() !== 'option'">
+                                    <div class="col-sm-2" ng-if="ctrl.baseType() !== 'option' && ctrl.grantService.grant.dividenEquivalentIsStockDeuAvailable">
                                         <label class="form-label">DE SHARES CANCELLED</label>
+                                    </div>
+                                    <div class="col-sm-2" ng-if="ctrl.baseType() !== 'option' && !ctrl.grantService.grant.dividenEquivalentIsStockDeuAvailable">
+                                        <label class="form-label">DE CASH CANCELLED</label>
                                     </div>
                                     <div class="col-sm-2">
                                         <label class="form-label">REASON</label>
@@ -202,7 +205,8 @@
                                     </div>
                                     <div class="col-sm-2" ng-if="ctrl.baseType() !== 'option'">
                                         <div class="form form-group">
-                                            <input type="text" class="form-control input-sm text-right" ng-value="cancellation.deUsCancelled | formatNumberLocale:ctrl.precision " disabled />
+                                            <input type="text" class="form-control input-sm text-right" ng-if="ctrl.grantService.grant.dividenEquivalentIsStockDeuAvailable" ng-value="cancellation.deUsCancelled | formatNumberLocale:ctrl.precision " disabled />
+                                            <input type="text" class="form-control input-sm text-right" ng-if="!ctrl.grantService.grant.dividenEquivalentIsStockDeuAvailable" ng-value="cancellation.deUsCashCancelled | formatNumberLocale:ctrl.precision " disabled />
                                         </div>
                                     </div>
                                     <div class="col-sm-2">
@@ -227,10 +231,8 @@
                                     </div>
                                 </div>
                             </div>
-
                         </div>
                     </uib-accordion-group>
-
                 </uib-accordion>
             </div>
         </div>

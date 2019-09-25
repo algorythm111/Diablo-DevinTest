@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
@@ -14,20 +15,7 @@ namespace EM.Tests.RepositoryTests
     public class DividendRepositoryTests : BaseTest
     {
         private readonly int CompanyId = 106371;
-        [Fact]
-        public void GetDividendsListTest()
-        {
-            var dividends = DividendRepository.GetDividendsList(CompanyId);
-            Assert.True(dividends.Count > 0);
-            Assert.True(dividends.Any(x => x.StockOptionPlanId != 0));
-        }
-
-        [Fact]
-        public void GetDividendEquivalentsTest()
-        {
-            var dividends = DividendRepository.GetDividendEquivalentsList(CompanyId);
-            Assert.True(dividends.Count > 1);
-        }
+        
         [Fact]
         public void GetDividendDetailsTest()
         {

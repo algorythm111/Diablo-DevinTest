@@ -140,7 +140,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 
         private string type;
         private string id;
-        private ILoadableComponent parentPage;
 
         public GrantDetailsOverrides(IWebDriver driver)
             : this(driver, null, null, null) { }
@@ -149,12 +148,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             : this(driver, type.GetDescription(), id.ToString(), parentPage) { }
 
         public GrantDetailsOverrides(IWebDriver driver, string type, string id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.type = type;
             this.id = id;
-            this.parentPage = parentPage;
-
             ExpenseGrid = new UiGrid(driver, expenseOverridesGrid);
             FairValuesGrid = new UiGrid(driver, fairValuesOverridesGrid);
             FairAwardValuesGrid = new UiGrid(driver, fairAwardValuesOverridesGrid);

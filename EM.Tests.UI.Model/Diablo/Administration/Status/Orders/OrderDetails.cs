@@ -188,17 +188,15 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.Orders
 
 #pragma warning restore 649
 
-        private ILoadableComponent parentPage;
         private string id;
 
         public OrderDetails(IWebDriver driver)
             : this(driver, null, null) { }
 
         public OrderDetails(IWebDriver driver, string id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
         }
 
         protected override void ExecuteLoad()

@@ -72,7 +72,7 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         private IWebElement ViewportElement => gridContainer.FindElement(By.CssSelector("[ui-grid] [ui-grid-render-container]:not(.left) [ui-grid-viewport]"));
 
         public UiGrid(IWebDriver driver, IWebElement searchContext)
-            : base(driver, searchContext)
+            : base(driver, searchContext, TimeSpan.FromSeconds(60))
         {
             this.gridContainer = searchContext;
         }
@@ -828,6 +828,8 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             {
                 log.Debug($"[UiGrid.Set] Double-clicking on editElement");
                 rowElement.Click();
+                rowElement.Focus();
+                editElement = rowElement.FindElements(By.TagName("a")).FirstOrDefault();
                 editElement.DoubleClick();
             }
             else
@@ -872,19 +874,6 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
                 return true;
             });
         }
-
-        public void Set(int columnIndex, int rowIndex)
-        {
-            // Find row elements
-            var xpath = $".//*[(@role='grid' or @role='presentation') and contains(@class, 'body')]//*[contains(@class, 'ui-grid-row') and position()={rowIndex + 1}]//div[contains(@class, 'checkbox')]";
-            var elem = gridContainer.FindElements(By.XPath(xpath)).First();
-            elem.Click();
-            // find editable sub element
-            var elemen = elem.FindElement(By.XPath(".//input[@type='checkbox']"));
-            elemen.Click();
-            elemen.SendKeys(Keys.Enter);
-        }
-
 
         public IReadOnlyList<string> GetOptions(string columnName, int rowIndex)
         {

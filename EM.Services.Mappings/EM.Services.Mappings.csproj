@@ -489,6 +489,7 @@
     <Compile Include="ToDTO\Dividend\ToDEUDTOProfile.cs" />
     <Compile Include="ToDTO\Dividend\ToDEVestingScheduleDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\Dividend\ToDEVestingSegmentDTOProfile.cs" />
+    <Compile Include="ToDTO\Dividend\ToDividendAndDeuDTOProfile.cs" />
     <Compile Include="ToDTO\Dividend\ToDividendDTOProfile.cs" />
     <Compile Include="ToDTO\Dividend\ToDividendTransactionDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderRelationshipEnumProfile.cs" />
@@ -584,7 +585,6 @@
     <Compile Include="ToDTO\LongShares\ToCoverResponseDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToDepositConfResultDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToLongSharesLotPptDtoProfile.cs" />
-    <Compile Include="ToDTO\LongShares\ToLotSaleReviewResponse.cs" />
     <Compile Include="ToDTO\LongShares\ToLotTransactionsPptDto.cs" />
     <Compile Include="ToDTO\LongShares\ToRSSalesConfirmationResponseDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToRSSalesConfirmationResultDTOProfile.cs" />

@@ -29,7 +29,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         public UiGrid Grid { get; }
         public CustomNotificationsActions Actions { get; }
 
@@ -37,9 +36,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication
             : this(driver, null) { }
 
         public CustomNotifications(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, gridContainer);
             Actions = new CustomNotificationsActions(driver);
         }

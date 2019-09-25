@@ -32,5 +32,6 @@ namespace EM.DTO.ESPP
         public DateTime? SettlementDate { get; set; }
         public int? MasterPurchaseId { get; set; }
         public string Qualified423Plan { get; set; }
-        }
+        public string PayrollSiteId { get; set; }
+    }
 }

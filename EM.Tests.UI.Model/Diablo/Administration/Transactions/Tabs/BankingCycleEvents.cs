@@ -28,15 +28,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
         public UiGrid Grid { get; }
         public BankingCycleEventsActions Actions { get; }
 
-        readonly ILoadableComponent parentPage;
-
         public BankingCycleEvents(IWebDriver driver) : this(driver, null) { }
 
         public BankingCycleEvents(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
-
             Grid = new UiGrid(driver, gridContainer);
             Actions = new BankingCycleEventsActions(driver);
         }

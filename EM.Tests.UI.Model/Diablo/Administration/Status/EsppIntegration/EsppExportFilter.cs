@@ -24,8 +24,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.EsppIntegration
             public const string HolidayProcessing = "FILE IDENTIFIER";
         }
 
-        private ILoadableComponent parentPage;
-
         #region Elements
 #pragma warning disable 649
 
@@ -42,9 +40,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.EsppIntegration
             : this(driver, null) { }
 
         public EsppExportFilter(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, gridContainer);
             Actions = new EsppExportFilterActions(driver);
         }
@@ -67,9 +64,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.EsppIntegration
             Grid.Load();
         }
 
-        public FileConfigurationModal Open(int index)
+        public FileConfigurationModal Open(int index = 0)
         {
-            Grid.ClickRow(0);
+            Grid.ClickRow(index);
             return new FileConfigurationModal(driver, false).Load();
         }
 

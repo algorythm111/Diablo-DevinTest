@@ -43,15 +43,13 @@ namespace EM.Tests.UI.Model.OldPortal
 #pragma warning restore 649
         #endregion
 
-        readonly ILoadableComponent parentPage;
         readonly bool suppressWelcomeModal;
 
         public PortalDashboard(IWebDriver driver) : this(driver, null) { }
 
         public PortalDashboard(IWebDriver driver, ILoadableComponent parentPage, bool suppressWelcomeModal = true)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.suppressWelcomeModal = suppressWelcomeModal;
         }
 

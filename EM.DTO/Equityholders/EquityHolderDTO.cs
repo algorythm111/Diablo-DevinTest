@@ -43,7 +43,7 @@ namespace EM.DTO.Equityholders
         public DateTime AsOfDate { get; set; }
 
         public EquityHolderBrokerDataDTO EquityHolderBrokerData { get; set; }
-
+        public string PayrollSiteId { get; set; }
         public EquityHolderDTO()
         {
             ResidentialAddress = new AddressDTO { AddressType = "Residential"};

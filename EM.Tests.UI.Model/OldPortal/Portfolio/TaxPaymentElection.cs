@@ -16,7 +16,6 @@ namespace EM.Tests.UI.Model.OldPortal.Portfolio
         const string FRAGMENT = "/grants/tax-election/{id}/r/";
 
         readonly string id;
-        readonly ILoadableComponent parentPage;
 
         #region Elements
 #pragma warning disable 649
@@ -46,10 +45,9 @@ namespace EM.Tests.UI.Model.OldPortal.Portfolio
             : this(driver, null, null) { }
 
         public TaxPaymentElection(IWebDriver driver, string id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

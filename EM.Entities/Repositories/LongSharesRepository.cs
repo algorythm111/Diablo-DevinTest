@@ -40,6 +40,10 @@ namespace EM.Entities.Repositories
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
         private readonly IXignite _xignite;
 
+        public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
+        public const string LOT_SALE_INVALID_DTO_ERR = "LotSaleInvalidDtoError";
+        public const string LOT_SALE_SHARES_BALANCE_ERR = "LotSaleSharesBalanceError";
+
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, LongSharesEnumTranslator longSharesEnumTranslator,
             IXignite xignite) : base(databaseContext)
@@ -757,17 +761,17 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public LotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto dto, int companyId, int equityHolderId)
+        public ILotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto dto, int companyId, int equityHolderId)
         {
             // validate request dto
             if (dto == null || dto.lotShareSales == null || !dto.lotShareSales.Any())
             {
-                return new LotSaleReviewResult();
+                return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
             }
 
             if (!this.LongSharesFeatureEnabledForParticipant(companyId))
             {
-                return new LotSaleReviewResult();
+                return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
             }
             var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
             var lotSales = dto.lotShareSales
@@ -780,6 +784,7 @@ namespace EM.Entities.Repositories
                     (req, ls) => new
                     {
                         LotId = req.lotId,
+                        SharesToSell = req.numOfShares,
                         // requested lot belongs to equity holder AND requested shares within available limit
                         IsValidLotRequest = ls != null && ls.Select(l => l.availableshares).FirstOrDefault() >= req.numOfShares,
                         RequestedShares = req.numOfShares,
@@ -789,14 +794,14 @@ namespace EM.Entities.Repositories
 
             if (lotSales.Any(ls => !ls.IsValidLotRequest))
             {
-                return new LotSaleReviewResult();
+                return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
             }
 
             // TODO validate balance in the follow up stories
             bool hasBalance = true;
             if (!hasBalance)
             {
-                return new LotSaleReviewResult();
+                return new LotSaleReviewResult(LOT_SALE_SHARES_BALANCE_ERR);
             }
 
             // get market price and ticker
@@ -809,13 +814,66 @@ namespace EM.Entities.Repositories
 
             return new LotSaleReviewResult
             {
-                AccountHasBalance = true,
-                IsLotSaleRequestValid = true,
                 CompanyTicker = ticker,
                 CurrentMarketPrice = marketPrice,
                 TotalFeesAndCommissions = fees,
-                LotsToReview = lotSales.Select(l => l.Lot).ToList()
+                LotsToReview = lotSales
+                    .Select(l => new LongSharesSaleLot {
+                        availableshares = l.Lot.availableshares,
+                        awardNumber = l.Lot.awardNumber,
+                        costbasis = l.Lot.costbasis,
+                        equityholdercode = l.Lot.equityholdercode,
+                        grantNumber = l.Lot.grantNumber,
+                        grantpricepaymentmethod = l.Lot.grantpricepaymentmethod,
+                        granttype = l.Lot.granttype,
+                        lotdate = l.Lot.lotdate,
+                        lotid = l.Lot.lotid,
+                        name = l.Lot.name,
+                        numberofshares = l.Lot.numberofshares,
+                        offeringPeriodNumber = l.Lot.offeringPeriodNumber,
+                        purchasePeriodNumber = l.Lot.purchasePeriodNumber,
+                        securityname = l.Lot.securityname,
+                        sharessold = l.Lot.sharessold,
+                        sharesSoldOrTransfered = l.Lot.sharesSoldOrTransfered,
+                        sharesToSell = l.SharesToSell,
+                        sourceevent = l.Lot.sourceevent,
+                        sourceid = l.Lot.sourceid,
+                        status = l.Lot.status,
+                        taxpaymentmethod = l.Lot.taxpaymentmethod,
+                        transferInPartner = l.Lot.transferInPartner,
+                        transferOutPartner = l.Lot.transferOutPartner
+                    }).ToList()
             };
+        }
+
+        public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, int companyId, int equityHolderId)
+        {
+            var review = GetLotSaleReviewData(dto, companyId, equityHolderId);
+            if (review == null)
+            {
+                return new LotSaleSubmittedResult();
+            }
+            if (!review.Successful)
+            {
+                var errResult = new LotSaleSubmittedResult();
+                errResult.Errors.AddRange(review.Errors);
+                return errResult;
+            }
+
+            // TODO create Lot Sale record and submit FIX order. Capture orderid and sale date
+            string saleSeqNo = "123-placeholder-567";
+            DateTime saleDate = DateTime.Now;
+
+            var saleResult = new LotSaleSubmittedResult
+            {
+                SaleSequenceNumber = saleSeqNo,
+                CompanyTicker = review.CompanyTicker,
+                CurrentMarketPrice = review.CurrentMarketPrice,
+                LotsToReview = review.LotsToReview,
+                TotalFeesAndCommissions = review.TotalFeesAndCommissions,
+                OrderSubmissionTime = saleDate
+            };
+            return saleResult;
         }
         public string ExportAllLongShares(int companyId, int roleId)
         {
@@ -1046,9 +1104,17 @@ namespace EM.Entities.Repositories
             {
                 return 0;
             }
-            DateTime date = DateTime.Now.Date;
-            var xResp = _xignite.GetPricesForTickerUsingV3(creds.USERNAME, creds.PASSWORD, tickerSymbol, date.AddDays(-1), date);
-            return xResp.HistoricalQuotes.Select(q => q.Close).FirstOrDefault();
+            try
+            {
+                DateTime date = DateTime.Now.Date;
+                var xResp = _xignite.GetPricesForTickerUsingV3(creds.USERNAME, creds.PASSWORD, tickerSymbol, date.AddDays(-1), date);
+                return xResp.HistoricalQuotes.Select(q => q.Close).FirstOrDefault();
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Failed to get xIgnite price for ${tickerSymbol}", ex);
+            }
+            return 0;
         }
 
         /// <summary>

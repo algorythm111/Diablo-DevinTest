@@ -38,15 +38,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication
 #pragma warning restore 649, 169
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public NotificationsDashboard(IWebDriver driver)
             : this(driver, null) { }
 
         public NotificationsDashboard(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override void ExecuteLoad()

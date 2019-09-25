@@ -27,7 +27,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.EsppLookups
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         private readonly int? id;
         private string path;
 
@@ -40,9 +39,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.EsppLookups
             : this(driver, parentPage, null) { }
 
         public EsppLookupDetails(IWebDriver driver, ILoadableComponent parentPage, int? number)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             this.id = number;
             this.path = number == null ? null : number < 0 ? PATH_START : $"{PATH_START}/{number}";
             Actions = new EsppLookupDetailsActions(driver);
