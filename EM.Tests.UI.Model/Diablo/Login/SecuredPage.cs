@@ -160,6 +160,7 @@ namespace EM.Tests.UI.Model.Diablo.Login
                 navBar.Logout();
             }
 
+            this.username = username;
             this.password = password;
             this.role = role;
             this.companyName = company;

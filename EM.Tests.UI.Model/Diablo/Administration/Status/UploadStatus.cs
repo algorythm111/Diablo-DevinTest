@@ -39,8 +39,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status
 #pragma warning restore 649
         #endregion
 
-        readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
         public UploadStatusActions Actions { get; }
 
@@ -48,9 +46,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status
             : this(driver, null) { }
 
         public UploadStatus(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.Grid = new UiGrid(driver, gridContainer);
             this.Actions = new UploadStatusActions(driver);
         }

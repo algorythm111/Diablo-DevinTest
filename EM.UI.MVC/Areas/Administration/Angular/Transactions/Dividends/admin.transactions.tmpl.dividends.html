@@ -1,12 +1,15 @@
 ﻿    <div ui-view="main">
         <list-page name="{{ctrl.pageName}}"
-                   datasourcepromise="ctrl.datasourcepromise"
+                   datapager="ctrl.dataPager"
                    actionlist="ctrl.actionList"
                    columndefs="ctrl.columnDefs"
                    selectedrows="ctrl.selectedRows"
                    spinnerstatus="ctrl.spinnerStatus"
                    refreshafterdelfn="ctrl.reloadAfterDeleteFn(theDirFn)"
                    onclickfunc="ctrl.viewDetail"
-                   enablecheckboxremoved="true">
+                   enablecheckboxremoved="true"
+                   enableserverfiltering ="'true'"
+                   serverfilterpromise="ctrl.serverFilters"
+                   callingdatapager="ctrl.setCallingDataPagerFn(theDirFn)">
         </list-page>
     </div>

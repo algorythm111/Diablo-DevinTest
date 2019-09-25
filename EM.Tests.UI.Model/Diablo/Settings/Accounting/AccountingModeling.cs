@@ -86,14 +86,11 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         #endregion
 
 
-        private readonly ILoadableComponent parentPage;
-
         public AccountingModeling(IWebDriver driver) : this(driver, null) { }
 
-        public AccountingModeling(IWebDriver driver, ILoadableComponent parentPage) :
-            base(driver, TimeSpan.FromSeconds(30))
+        public AccountingModeling(IWebDriver driver, ILoadableComponent parentPage)
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

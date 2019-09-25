@@ -35,17 +35,14 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems
 #pragma warning restore 649
         #endregion
 
-        private ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public TaxItemsList(IWebDriver driver)
             : this(driver, null) { }
 
         public TaxItemsList(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, uiGridContainer);
         }
 

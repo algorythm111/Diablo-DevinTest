@@ -123,9 +123,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         #endregion
 
 
-        private readonly ILoadableComponent parentPage;
-
-
         public NewOptionExercisePage(IWebDriver driver)
             : this(driver, null) { }
 
@@ -135,9 +132,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         /// </summary>
         /// <param name="driver"></param>
         public NewOptionExercisePage(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

@@ -105,6 +105,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "N") return DividendEquivalentType.NA;
             if (code.ToUpper().Trim() == "E") return DividendEquivalentType.EitherCashOrStock;
             if (code.ToUpper().Trim() == "S") return DividendEquivalentType.Stock;
+            if (code.ToUpper().Trim() == "A") return DividendEquivalentType.CashAccrued;
             throw new ArgumentException("Cannot translate " + code + " to a DividendEquivalentType enum");
         }
 
@@ -114,6 +115,7 @@ namespace EM.Entities.Helpers
             if (code == DividendEquivalentType.NA) return "N";
             if (code == DividendEquivalentType.EitherCashOrStock) return "E";
             if (code == DividendEquivalentType.Stock) return "S";
+            if (code == DividendEquivalentType.CashAccrued) return "A";
             throw new ArgumentException("Unsupported value for " + code);
         }
 

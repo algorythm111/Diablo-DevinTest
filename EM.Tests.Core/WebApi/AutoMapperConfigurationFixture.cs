@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Transactions;
@@ -15,6 +16,7 @@ using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Workflow;
 using EM.DTO.Awards;
 using EM.DTO.Communications;
+using EM.DTO.Dividend;
 using EM.DTO.Lookup;
 using EM.DTO.Reports;
 using EM.DTO.Securities;
@@ -22,6 +24,8 @@ using EM.DTO.Transactions;
 using EM.DTO.Users;
 using EM.DTO.Workflow;
 using EM.Entities.Results;
+using EM.Services.Mappings.FromDTO.Awards;
+using EM.Services.Mappings.FromDTO.Dividend;
 using EM.Services.Mappings.FromDTO.Users;
 using EM.Services.Mappings.ToDTO.Users;
 using EM.Utilities.Extensions;
@@ -69,6 +73,7 @@ namespace EM.Tests.Core.WebApi
                     Mapper.AddProfile(new FromPendingExerciseApprovalDTOProfile());
                     Mapper.AddProfile(new FromSeedCapitalPaymentDto());
                     Mapper.AddProfile(new ToNewSeedCapitalPaymentsDtoProfile());
+                    Mapper.AddProfile(new FromDividendAndDeuDTOProfile());
                     IsConfigured = true;
                 }
             }
@@ -287,6 +292,19 @@ namespace EM.Tests.Core.WebApi
             protected override void Configure()
             {
                 Mapper.CreateMap<NewSeedCapitalPayments, NewSeedCapitalPaymentsDto>();
+            }
+        }
+
+        public class FromDividendAndDeuDTOProfile : Profile
+        {
+            protected override void Configure()
+            {
+                Mapper.CreateMap<DividendAndDeuDTO, DividendAndDeu>()
+                    .ForMember(dest => dest.RestrictedStockTypeCode, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapNullableAwardType(x.RestrictedStockTypeCode)))
+                    .ForMember(dest => dest.PaymentMethod, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapDividendEquivalentType(x.PaymentMethod)))
+                    .ForMember(dest => dest.DividendOrDividendEquivalent, src => src.ResolveUsing(x => ReverseDividendEnumMapping.MapDividendOrDividendEquivalent(x.DividendOrDividendEquivalent)))
+                    .ForMember(dest => dest.AppliesTo, src => src.ResolveUsing(x => ReverseDividendEnumMapping.MapDividendAppliesTo(x.AppliesTo)))
+                    .IgnoreAllNonExisting();
             }
         }
     }

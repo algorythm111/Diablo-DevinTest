@@ -36,15 +36,12 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.TaxItems
 #pragma warning restore 649
         #endregion
 
-        readonly ILoadableComponent parentPage;
-
         public TaxItemTransactions(IWebDriver driver)
             : this(driver, null) { }
 
         public TaxItemTransactions(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

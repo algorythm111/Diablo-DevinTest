@@ -6,7 +6,9 @@ namespace EM.BusinessLogic.Awards.Validation
     {
         public DividendEquivalentValidator()
         {
-            
+            RuleFor(x => x.AwardId).NotNull();
+            RuleFor(x => x.PayoutType).NotNull();
+            RuleFor(x => x.PaymentRate).NotNull();
         }
     }
 }

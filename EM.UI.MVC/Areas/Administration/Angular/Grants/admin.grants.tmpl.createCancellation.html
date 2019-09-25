@@ -84,9 +84,9 @@
                 </div>
                 <div class="col-sm-3">
                     <div class="form form-group">
-                        <label class="control-label" for="cancelPercentage">CANCELLATION PERCENTAGE (%)</label>
-                        <input type="number" id="cancelPercentage" class="form-control input-sm" name="cancelPercentage"
-                               min="0" max="100" ng-model="ctrl.cancellationPercentage" element-modifier="inputValModifier" />
+                        <label class="control-label" for="enteredCancelPercentage">CANCELLATION PERCENTAGE (%)</label>
+                        <input type="number" id="enteredCancelPercentage" class="form-control input-sm" name="enteredCancelPercentage"
+                               min="0" max="100" ng-model="ctrl.enteredCancellationPercentage" element-modifier="inputValModifier" />
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -98,182 +98,242 @@
                 <div class="clearfix"></div>
             </div>
         </div>
-        <div>
-            <div class="card-section">
-                <div class="card-header">
-                    Grant Cancellation based on Vesting schedule as of - {{ctrl.cancellation.vestingAsOfdate | date: 'MM/dd/yyyy'}}
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="col-sm-1 no-padding-left">
-                                <label class="form-label">
-                                    Vest Date
-                                </label>
-                            </div>
-                            <div class="col-sm-1">
-                                <label class="form-label">
-                                    Vested
-                                </label>
-                            </div>
-                            <div class="col-sm-2">
-                                <label class="form-label">
-                                    Prior Cancelled
-                                </label>
-                            </div>
-                            <div class="col-sm-2">
-                                <label class="form-label">
-                                    Unvested
-                                </label>
-                            </div>
-                            <div class="col-sm-2">
-                                <label class="form-label">
-                                    Continue to Vest
-                                </label>
-                            </div>
-                            <div class="col-sm-2">
-                                <label class="form-label">
-                                    Cancel/Forfeit
-                                </label>
-                            </div>
-                            <div class="col-sm-2">
-                                <label class="form-label">
-                                    Cancellation Reason
-                                </label>
-                            </div>
+        <div class="card-section">
+            <div class="card-header">
+                Grant Cancellation For Vesting Schedule As Of {{ctrl.cancellation.vestingAsOfdate | date: 'MM/dd/yyyy'}}
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="col-sm-1 grant-col-sm-1-3">
+                            <label class="form-label">
+                                VEST DATE
+                            </label>
+                        </div>
+                        <div class="col-sm-1 grant-col-sm-1-7">
+                            <label class="form-label">
+                                VESTED
+                            </label>
+                        </div>
+                        <div class="col-sm-2 grant-col-sm-1-7">
+                            <label class="form-label">
+                                PRIOR CANCELLED
+                            </label>
+                        </div>
+                        <div class="col-sm-2 grant-col-sm-1-7">
+                            <label class="form-label">
+                                UNVESTED
+                            </label>
+                        </div>
+                        <div class="col-sm-2 grant-col-sm-1-7">
+                            <label class="form-label">
+                                CONTINUE TO VEST
+                            </label>
+                        </div>
+                        <div class="col-sm-2 grant-col-sm-1-7">
+                            <label class="form-label">
+                                CANCEL/FORFEIT
+                            </label>
+                        </div>
+                        <div class="col-sm-2 grant-col-sm-1-7">
+                            <label class="form-label">
+                                CANCELLATION REASON
+                            </label>
                         </div>
                     </div>
-                    <div class="row" ng-repeat="segment in ctrl.cancellation.vestingSegments track by $index">
-                        <div class="col-lg-12">
-                            <div class="col-sm-1 no-padding-right no-padding-left">
-                                <div class="form form-group">
-                                    <input class="form-control input-sm" type="text" ng-value="segment.vestDate | date: 'MM/dd/yyyy'" disabled id="vestDate-{{$index}}" />
-                                </div>
+                </div>
+                <div class="row" ng-repeat="segment in ctrl.cancellation.vestingSegments track by $index">
+                    <div class="col-lg-12">
+                        <div class="col-sm-1 grant-col-sm-1-3">
+                            <div class="form form-group">
+                                <input class="form-control input-sm" type="text" ng-value="segment.vestDate | date: 'MM/dd/yyyy'" disabled id="vestDate-{{$index}}" />
                             </div>
-                            <div class="col-sm-1">
-                                <div class="form form-group">
-                                    <input class="form-control input-sm" type="number" ng-value="segment.vested | number:ctrl.grantService.sharePrecision" disabled id="vested-{{$index}}" />
-                                </div>
+                        </div>
+                        <div class="col-sm-1 grant-col-sm-1-7">
+                            <div class="form form-group">
+                                <input class="form-control input-sm text-right" type="number" ng-value="segment.vested | number:ctrl.grantService.sharePrecision" disabled id="vested-{{$index}}" />
                             </div>
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <input class="form-control input-sm" type="number" ng-value="segment.cancelled | number:ctrl.grantService.sharePrecision" disabled id="cancelled-{{$index}}" />
-                                </div>
+                        </div>
+                        <div class="col-sm-2 grant-col-sm-1-7">
+                            <div class="form form-group">
+                                <input class="form-control input-sm text-right" type="number" ng-value="segment.cancelledShares | number:ctrl.grantService.sharePrecision" disabled id="cancelled-{{$index}}" />
                             </div>
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <input class="form-control input-sm" type="number" ng-value="segment.unvested | number:ctrl.grantService.sharePrecision" disabled id="Unvested-{{$index}}" />
-                                </div>
+                        </div>
+                        <div class="col-sm-2 grant-col-sm-1-7">
+                            <div class="form form-group">
+                                <input class="form-control input-sm text-right" type="number" ng-value="segment.unvested | number:ctrl.grantService.sharePrecision" disabled id="Unvested-{{$index}}" />
                             </div>
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <input class="form-control input-sm" type="text" ng-model="segment.continueToVest" disabled id="continueToVest-{{$index}}" valuetype="shares" format-numbers />
-                                </div>
+                        </div>
+                        <div class="col-sm-2 grant-col-sm-1-7">
+                            <div class="form form-group">
+                                <input class="form-control input-sm text-right" type="text" ng-model="segment.continueToVest" disabled id="continueToVest-{{$index}}" valuetype="shares" format-numbers />
                             </div>
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <input class="form-control input-sm" type="text" ng-model="segment.cancel" ng-disabled="segment.disabled" id="cancel-{{$index}}" required
-                                           ng-change="ctrl.onCancellationChange($index)" min="0" ng-max="segment.unvested" element-modifier="inputValModifier" valuetype="shares" format-numbers/>
-                                </div>
+                        </div>
+                        <div class="col-sm-2 grant-col-sm-1-7">
+                            <div class="form form-group">
+                                <input class="form-control input-sm text-right" type="text" ng-model="segment.cancelShares" ng-disabled="segment.disabled" id="cancelShares-{{$index}}" required
+                                       ng-change="ctrl.onCancellationChange($index)" min="0" ng-max="segment.unvested" element-modifier="inputValModifier" valuetype="shares" format-numbers />
                             </div>
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <select name="accountingMethod" ng-model="segment.cancellationReason" class="form-control input-sm" ng-required="segment.cancel > 0" ng-disabled="segment.disabled || ctrl.baseType() === 'option' || (ctrl.baseType() === 'performanceOption' && ctrl.cancellation.cancellationDate >= segment.vestDate) || ctrl.baseType() === 'award'" element-modifier="inputValModifier"
-                                            id="cancellationReason-{{$index}}" ng-options="item as item disable when item === 'Expiration' for item in ctrl.reasonOptions">
-                                    </select>
-                                </div>
+                        </div>
+                        <div class="col-sm-2 grant-col-sm-1-7">
+                            <div class="form form-group">
+                                <select name="accountingMethod" ng-model="segment.cancellationReason" class="form-control input-sm" ng-required="segment.cancelShares > 0" ng-disabled="segment.disabled || ctrl.baseType() === 'option' || (ctrl.baseType() === 'performanceOption' && ctrl.cancellation.cancellationDate >= segment.vestDate) || ctrl.baseType() === 'award'" element-modifier="inputValModifier"
+                                        id="cancellationReason-{{$index}}" ng-options="item as item disable when item === 'Expiration' for item in ctrl.reasonOptions"></select>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="card-section" ng-if="ctrl.cancellation.deuCancellations.length > 0">
+        </div>
+        <div ng-if="ctrl.cancellation.deuCancellations.length > 0">
+            <div class="card-section">
                 <div class="card-header">
                     Manage DEU Cancellation
                 </div>
-                <div class="card-body">
-                    <div class="card-section" ng-repeat="deu in ctrl.cancellation.deuCancellations track by $index">
-                        <div class="card-header">
-                            DEU Cancellation based on Record Date - {{deu.recordDate | date:'MM/dd/yyyy'}}
+            </div>
+            <div class="card-section" ng-repeat="deu in ctrl.cancellation.deuCancellations track by $index">
+                <div class="card-header">
+                    DEU Cancellation For Record Date {{deu.recordDate | date:'MM/dd/yyyy'}}
+                </div>
+                <div class="card-body" ng-if="deu.cashOrStockDeu === 'stock'">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    VEST DATE
+                                </label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    VESTED
+                                </label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    PRIOR CANCELLED
+                                </label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    UNVESTED
+                                </label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    CONTINUE TO VEST
+                                </label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    CANCEL/FORFEIT
+                                </label>
+                            </div>
                         </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-sm-2">
-                                    <div class="form-group">
-                                        <label class="form-label">
-                                            Vest Date
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-2">
-                                    <div class="form-group">
-                                        <label class="form-label">
-                                            Vested
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-2">
-                                    <div class="form-group">
-                                        <label class="form-label">
-                                            Prior Cancelled
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-2">
-                                    <div class="form-group">
-                                        <label class="form-label">
-                                            Unvested
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-2">
-                                    <div class="form-group">
-                                        <label class="form-label">
-                                            Continue to Vest
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-2">
-                                    <div class="form-group">
-                                        <label class="form-label">
-                                            Cancel/Forfeit
-                                        </label>
-                                    </div>
+                    </div>
+                    <div class="row" ng-repeat="segment in deu.vestingSegments track by $index">
+                        <div class="col-lg-12">
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <input class="form-control input-sm" type="text" ng-value="segment.vestDate | date: 'MM/dd/yyyy'" disabled id="vestDate-{{deu.id + $index}}" />
                                 </div>
                             </div>
-                            <div class="row" ng-repeat="segment in deu.vestingSegments track by $index">
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <input class="form-control input-sm" type="text" ng-value="segment.vestDate | date: 'MM/dd/yyyy'" disabled id="vestDate-{{deu.id + $index}}" />
-                                    </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <input class="form-control input-sm text-right" type="number" ng-value="segment.vested" disabled id="vested-{{deu.id + $index}}" />
                                 </div>
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-value="segment.vested" disabled id="vested-{{deu.id + $index}}" />
-                                    </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <input class="form-control input-sm text-right" type="number" ng-value="segment.cancelledShares" disabled id="cancelledShares-{{deu.id + $index}}" />
                                 </div>
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-value="segment.cancelled" disabled id="cancelled-{{deu.id + $index}}" />
-                                    </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <input class="form-control input-sm text-right" type="number" ng-value="segment.unvested" disabled id="Unvested-{{deu.id + $index}}" />
                                 </div>
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-value="segment.unvested" disabled id="Unvested-{{deu.id + $index}}" />
-                                    </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <input class="form-control input-sm text-right" type="number" ng-model="segment.continueToVest" disabled id="continueToVest-{{deu.id + $index}}" />
                                 </div>
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-model="segment.continueToVest" disabled id="continueToVest-{{deu.id + $index}}" />
-                                    </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <input class="form-control input-sm text-right" type="number" ng-model="segment.cancelShares" ng-disabled="segment.disabled" id="cancelShares-{{deu.id + $index}}" required
+                                           ng-change="ctrl.onDeuCancellationChange(deu.id, $index)" min="0" ng-max="segment.unvested" element-modifier="inputValModifier" />
                                 </div>
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-model="segment.cancel" ng-disabled="segment.disabled" id="cancel-{{deu.id + $index}}" required
-                                               ng-change="ctrl.onDeuCancellationChange(deu.id, $index)" min="0" ng-max="segment.unvested" element-modifier="inputValModifier" />
-                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body" ng-if="deu.cashOrStockDeu === 'cash'">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    VEST DATE
+                                </label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    VESTED CASH
+                                </label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    PRIOR CANCELLED CASH
+                                </label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    UNVESTED CASH
+                                </label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    CONTINUE TO VEST CASH
+                                </label>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label">
+                                    CANCEL/FORFEIT CASH
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" ng-repeat="segment in deu.vestingSegments track by $index">
+                        <div class="col-lg-12">
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <input class="form-control input-sm" type="text" ng-value="segment.vestDate | date: 'MM/dd/yyyy'" disabled id="vestDate-{{deu.id + $index}}" />
                                 </div>
-                                <div class="clearfix"></div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <input class="form-control input-sm text-right" type="number" ng-value="segment.vestedCash | number: 2" disabled id="vestedCash-{{deu.id + $index}}" />
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <input class="form-control input-sm text-right" type="number" ng-value="segment.cancelledCash | number: 2" disabled id="cancelledCash-{{deu.id + $index}}" />
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <input class="form-control input-sm text-right" type="number" ng-value="segment.unvestedCash | number: 2" disabled id="UnvestedCash-{{deu.id + $index}}" />
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <input class="form-control input-sm text-right" type="number" ng-value="segment.continueToVestCash | number: 2" disabled id="continueToVestCash-{{deu.id + $index}}" />
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <input class="form-control input-sm text-right" type="text" ng-model="segment.cancelCash" ng-disabled="segment.disabled" id="cancelCash-{{deu.id + $index}}" required
+                                           ng-change="ctrl.onDeuCancellationChange(deu.id, $index)" min="0" ng-max="segment.unvestedCash" element-modifier="inputValModifier" valuetype="price"
+                                           format-numbers precision="2" ng-pattern="/^[0-9]+(\.[0-9]{1,38})?$/" custom-error="Input must be a number" />
+                                </div>
                             </div>
                         </div>
                     </div>

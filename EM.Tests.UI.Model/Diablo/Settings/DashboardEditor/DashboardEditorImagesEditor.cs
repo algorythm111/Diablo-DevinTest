@@ -45,16 +45,13 @@ namespace EM.Tests.UI.Model.Diablo.Settings.DashboardEditor
 
         #endregion
 
-        private ILoadableComponent parentPage;
-
         public DashboardEditorTabBar TabBar => new DashboardEditorTabBar(driver);
 
         public DashboardEditorImagesEditor(IWebDriver driver) : this(driver, null) { }
 
         public DashboardEditorImagesEditor(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

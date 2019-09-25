@@ -24,16 +24,13 @@ namespace EM.Tests.UI.Model.Diablo.Reports
 
 #pragma warning restore 649
 
-        readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public BatchList(IWebDriver driver) : this(driver, null) { }
 
         public BatchList(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(15))
+            : base(driver, TimeSpan.FromSeconds(15), parentPage)
         {
-            this.parentPage = parentPage;
             this.Grid = new UiGrid(driver, gridContainer);
         }
 

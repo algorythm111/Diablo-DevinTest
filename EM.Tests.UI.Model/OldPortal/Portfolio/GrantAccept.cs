@@ -48,7 +48,6 @@ namespace EM.Tests.UI.Model.OldPortal
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         private readonly string id;
         private readonly string fragment;
 
@@ -57,11 +56,9 @@ namespace EM.Tests.UI.Model.OldPortal
             : this(driver, null, null) { }
 
         public GrantAccept(IWebDriver driver, string id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
-
             if (id != null)
             {
                 this.fragment = FRAGMENT_START + id + FRAGMENT_END;

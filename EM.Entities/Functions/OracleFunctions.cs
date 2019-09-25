@@ -538,6 +538,30 @@ namespace EM.Entities.Functions
         }
 
         /// <summary>
+        /// rounds the nullable decimal provided according to the rounding type provided and precision provided
+        /// InRoundingType
+        /// ceil - ceiling
+        /// c - ceiling
+        /// up - ceiling
+        /// u - ceiling
+        /// floor - floor
+        /// f - floor
+        /// down - floor
+        /// d - floor
+        /// anything else will do round 5/4
+        /// InPrecision default 0
+        /// </summary>
+        /// <param name="InNumber"></param>
+        /// <param name="InRoundingType"></param>
+        /// <param name="InPrecision"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_ROUND")]
+        public static decimal F_EMS_ROUND(decimal? InNumber, string InRoundingType, int InPrecision)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
         /// gets the conversion factor for securities split
         /// </summary>
         /// <returns></returns>

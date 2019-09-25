@@ -256,7 +256,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 #pragma warning restore 649, 169
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         private readonly int id;
         private readonly TransactionDetailsType type;
         private readonly string fragment;
@@ -267,9 +266,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
                 : this(driver, -1, TransactionDetailsType.Unknown, null) { }
 
         public TransactionDetails(IWebDriver driver, int id, TransactionDetailsType type, ILoadableComponent parentPage)
-                : base(driver)
+                : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
             this.type = type;
 

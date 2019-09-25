@@ -65,7 +65,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.LookupTables
         // Number = null for new
         private string LookupTableDetails => $"/LookupTables/Details/{number}";
 
-        private readonly ILoadableComponent parentPage;
         private readonly int? number;
 
         public LookupDetailsActions Actions { get; }
@@ -77,9 +76,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.LookupTables
             : this(driver, parentPage, null) { }
 
         public LookupDetails(IWebDriver driver, ILoadableComponent parentPage, int? number)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             this.number = number;
             Actions = new LookupDetailsActions(driver);
         }

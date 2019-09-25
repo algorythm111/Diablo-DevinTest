@@ -944,6 +944,22 @@ namespace EM.Tests.Core.Db
         }
 
         /// <summary>
+        /// Returns the LotId by the given employeetransaction id
+        /// </summary>
+        /// <param name="Db"></param>
+        /// <param name="employeeTransactionId"></param>
+        /// <returns></returns>
+        public static int LotIdForEsppPurchaseFromDatabase(this DbSetup Db, int employeeTransactionId)
+        {
+            var lotIdDb = (from l in Db.Database.EMS_LONG_SHARES_LOTS
+                join e in Db.Database.ESPP_EMPLOYEE_TRANSACTIONS on l.EMPLOYEETRANSACTIONID equals e.EMPLOYEETRANSACTIONID
+                               where l.EMPLOYEETRANSACTIONID == employeeTransactionId
+                select l.LOTID).FirstOrDefault();
+            int lotId = Convert.ToInt32(lotIdDb);
+            return lotId;
+        }
+
+        /// <summary>
         /// This deletes a sale record to get an ability to delete a lot
         /// </summary>
         /// <param name="Db"></param>

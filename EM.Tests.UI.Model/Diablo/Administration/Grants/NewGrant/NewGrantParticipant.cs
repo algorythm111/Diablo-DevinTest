@@ -46,14 +46,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.NewGrant
 #pragma warning restore 649
         #endregion
 
-        readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public NewGrantParticipant(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, uiGridContainer);
         }
 

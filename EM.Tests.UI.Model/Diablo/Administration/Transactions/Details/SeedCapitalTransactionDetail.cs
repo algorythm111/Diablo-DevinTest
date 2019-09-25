@@ -273,16 +273,13 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         //public SeedCapitalTransactionDetail EnterOwnerGroup(string value) => EnterValue(ownerGroup, value);
 
         private readonly int? id;
-        private readonly ILoadableComponent parentPage;
 
         public SeedCapitalTransactionDetailActions Actions { get; }
 
         public SeedCapitalTransactionDetail(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(120))
+            : base(driver, TimeSpan.FromSeconds(120), parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
-
             Actions = new SeedCapitalTransactionDetailActions(driver);
         }
 
