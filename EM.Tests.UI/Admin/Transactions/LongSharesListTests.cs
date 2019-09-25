@@ -76,7 +76,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var grantNumbers = longShares.Grid.GetColumn(LongShares.Column.SourceId);
 
             Assert.That(grantNumbers.Count, Is.EqualTo(1));
-            Assert.That(grantNumbers, Is.All.Contain(grant.AwardNumber).IgnoreCase);
+            Assert.That(grantNumbers, Is.All.EqualTo(grant.AwardNumber).IgnoreCase);
         }
 
         [Test]
@@ -166,7 +166,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var grantNumbers = longShares.Grid.GetColumn(LongShares.Column.SourceId);
 
             Assert.That(grantNumbers.Count, Is.EqualTo(1));
-            Assert.That(grantNumbers, Is.All.Contain(award.AwardNumber).IgnoreCase);
+            Assert.That(grantNumbers, Is.All.EqualTo(award.AwardNumber).IgnoreCase);
         }
 
         [Test]
@@ -211,7 +211,7 @@ namespace EM.Tests.UI.Admin.Transactions
             var grantNumbers = longShares.Grid.GetColumn(LongShares.Column.SourceId);
 
             Assert.That(grantNumbers.Count, Is.EqualTo(1));
-            Assert.That(grantNumbers, Is.All.Contain(sourceId));
+            Assert.That(grantNumbers, Is.All.EqualTo(sourceId));
         }
 
 
