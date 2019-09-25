@@ -198,7 +198,7 @@ var subModuleG = (function (jqxGrid, window) {
         obj["sorting"] = sorting;
         obj["chkremoveoradd"] = chkremoveoradd;
         obj["isgroup"] = isgroup;
-        obj["isshowcolumn"] = false;
+        obj["isshowcolumn"] = true;
 
         var objgridcellindex = objcolumn.findIndex(function (obj) { return obj.id === name });
         if (objgridcellindex == -1) {
@@ -8620,7 +8620,7 @@ var subModuleJ = (function (jqxGrid, window) {
                     edVal = newObj.fd_drpSymbol + edVal;
                     return customCellRenderer(edVal, columnproperties);
                 } else if (newObj.fd_drpSymbolPosition === 'after') {
-                    edVal = edVal + newObj.fd_drpSymbol;
+                    //edVal = edVal + newObj.fd_drpSymbol;
                     return customCellRenderer(edVal, columnproperties);
                 } else {
                     return customCellRenderer(edVal, columnproperties);
@@ -10559,7 +10559,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 edVal = newObj.fd_drpSymbol + edVal;
                 return edVal;
             } else if (newObj.fd_drpSymbolPosition === 'after') {
-                edVal = edVal + newObj.fd_drpSymbol;
+                //edVal = edVal + newObj.fd_drpSymbol;
                 return edVal;
             } else {
                 return edVal;
