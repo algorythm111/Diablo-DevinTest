@@ -70,7 +70,7 @@
             }
         };
         vm.preApproveSelectedPurchase =function() {
-            $confirm({ text: "Do you want to approve selected Purchase?" },  { size: "sm" })
+            $confirm({ text: "Do you want to approve selected purchase(s)?" },  { size: "sm" })
                 .then(function () {
                     uiAlertsService.clearAlerts();
                     vm.spinner.active = true;
