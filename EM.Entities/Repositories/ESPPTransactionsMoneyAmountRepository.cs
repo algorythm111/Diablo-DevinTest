@@ -41,7 +41,7 @@ namespace EM.Entities.Repositories
             OracleDataAdapter da = new OracleDataAdapter(cmd);
             da.Fill(dataTable);
             StringBuilder sb = new StringBuilder();
-            sb.Append("NAME,PARTICIPANT ID,PLAN,OP ID,OP BEGIN DATE,OP END DATE,PP ID,PP BEGIN DATE,PP END DATE,EVENT DATE,EVENT TYPE,AMOUNT,SHARES,BEGIN OP FMV,BEGIN PP FMV,PURCHASE DATE FMV,PURCHASE PRICE" + Environment.NewLine);
+            sb.Append("NAME,PARTICIPANT ID,PLAN,OP ID,OP BEGIN DATE,OP END DATE,PP ID,PP BEGIN DATE,PP END DATE,EVENT DATE,EVENT TYPE,AMOUNT,SHARES,BEGIN OP FMV,BEGIN PP FMV,PURCHASE DATE FMV,PURCHASE PRICE,PAYROLLSITEID " + Environment.NewLine);
             foreach (DataRow dr in dataTable.Rows)
             {
                 List<string> fields = new List<string>();
@@ -63,7 +63,7 @@ namespace EM.Entities.Repositories
             sql += "nvl(to_char(offeringenddate,'MM/DD/YYYY'), ' '), nvl(cast(purchaseperiodnum as varchar2(100)), ' '), ";
             sql += "nvl(to_char(periodbegindate,'MM/DD/YYYY'), ' '), nvl(to_char(periodenddate,'MM/DD/YYYY'), ' '), nvl(to_char(transactiondate,'MM/DD/YYYY'), ' '), nvl(transactiontype, ' '), ";
             sql += "nvl(cast(transactionamountus as varchar2(100)), ' '), nvl(cast(transactionshares as varchar2(100)), ' '), nvl(cast(opfmv as varchar2(100)), ' '), ";
-            sql += "nvl(cast(ppfmv as varchar2(100)), ' '), nvl(cast(PurchDateFMV as varchar2(100)), ' '), nvl(cast(PurchPrice as varchar2(100)), ' ') from ( ";
+            sql += "nvl(cast(ppfmv as varchar2(100)), ' '), nvl(cast(PurchDateFMV as varchar2(100)), ' '), nvl(cast(PurchPrice as varchar2(100)), ' ')  ,nvl(PAYROLLSITEID,' ')   from ( ";
             sql += "select f_ems_equityholder_name(h.equityholderid, 'H') displayName, h.equityholdercode, e.esppplanname, o.offeringperiodnum, o.offeringbegindate, o.offeringenddate, ";
             sql += "p.purchaseperiodnum, p.periodbegindate, p.periodenddate, t.transactiondate, ";
             sql += "decode(upper(t.TRANSACTIONTYPECODE), ";
@@ -82,7 +82,7 @@ namespace EM.Entities.Repositories
             sql += "t.transactionamountus, t.transactionshares, o.fairmarketvalueatgrantdate opfmv, p.fairmarketvalueatgrantdate ppfmv, ";
             sql += "decode(upper(t.TRANSACTIONTYPECODE), 'PURCHASE', r.fmvonpurchdate, null) PurchDateFMV, decode(upper(t.TRANSACTIONTYPECODE), 'PURCHASE', t.purchaseprice, null) PurchPrice ";
             sql += " , pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , t.equityholderid) PAYROLLSITEID";
-            sql += "from espp_employee_transaction t, espp_offering_period o, espp_purchase_period p, ems_equityholder h, espp_plan e, espp_purchase r ";
+            sql += " from espp_employee_transaction t, espp_offering_period o, espp_purchase_period p, ems_equityholder h, espp_plan e, espp_purchase r ";
             sql += "where t.purchaseperiodid = p.purchaseperiodid and p.offeringperiodid = o.offeringperiodid and o.companyid = " + companyId.ToString();
             sql += " and t.equityholderid = h.equityholderid and o.esppplanid = e.esppplanid and r.purchaseid(+) = t.purchaseid ";
             sql += "and t.transactiontypecode in ('BALCREDIT','EECONTRIB','ERCONTRIB','PURCHASE','TOREFUND','TOREFUNDL','TOREFUNDF','CARDFWD','FRCTNRESID','LIMITRESID')) ";
