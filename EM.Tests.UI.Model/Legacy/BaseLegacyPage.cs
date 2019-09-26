@@ -38,10 +38,10 @@ namespace EM.Tests.UI.Model.Legacy
             : this(driver, null, timeout, parentWindowHandle) { }
 
         protected BaseLegacyPage(IWebDriver driver, TimeSpan timeout, ILoadableComponent parentPage, string parentWindowHandle = null)
-            : base(driver, null, timeout, parentPage, parentWindowHandle) { }
+            : this(driver, null, timeout, parentPage, parentWindowHandle) { }
 
         protected BaseLegacyPage(IWebDriver driver, ISearchContext searchContext, TimeSpan timeout, string parentWindowHandle)
-            : base(driver, searchContext, timeout, null, parentWindowHandle) { }
+            : this(driver, searchContext, timeout, null, parentWindowHandle) { }
 
         protected BaseLegacyPage(IWebDriver driver, ISearchContext searchContext, TimeSpan timeout, ILoadableComponent parentPage = null, string parentWindowHandle = null)
             : base(driver, searchContext, timeout, parentPage, parentWindowHandle)

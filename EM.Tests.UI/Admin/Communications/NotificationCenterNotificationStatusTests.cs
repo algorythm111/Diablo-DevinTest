@@ -4,11 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Notifications.Enums;
 using EM.Tests.Core;
 using EM.Tests.Core.Db;
 using EM.Tests.Core.Factory;
 using EM.Tests.UI.Model.Diablo.Administration.Communication.NotificationCenter;
 using EM.Tests.UI.TestBase;
+using EM.Utilities.Extensions;
 using NUnit.Framework;
 
 
@@ -42,8 +44,8 @@ namespace EM.Tests.UI.Admin.Communications
             NotificationStatus.Grid.FilterReset(NotificationStatus.Column.FirstName, equityHolder.FirstName);
             var columnValue = notificationStatus.Grid.GetColumn(NotificationStatus.Column.FirstName);
 
-            Assert.That(columnValue.Count, Is.EqualTo(1));
-            Assert.That(columnValue, Is.All.Contain(equityHolder.FirstName.Trim()).IgnoreCase);
+            Assert.That(columnValue.Count, Is.GreaterThan(0));
+            Assert.That(columnValue, Is.All.EqualTo(equityHolder.FirstName.Trim()).IgnoreCase);
         }
 
         [Test]
@@ -65,7 +67,7 @@ namespace EM.Tests.UI.Admin.Communications
             var columnValue = notificationStatus.Grid.GetColumn(NotificationStatus.Column.LastName);
 
             Assert.That(columnValue.Count, Is.EqualTo(1));
-            Assert.That(columnValue, Is.All.Contain(equityHolder.LastName.Trim()).IgnoreCase);
+            Assert.That(columnValue, Is.All.EqualTo(equityHolder.LastName.Trim()).IgnoreCase);
         }
 
         [Test]
@@ -84,11 +86,36 @@ namespace EM.Tests.UI.Admin.Communications
             //Go to the UI
             var notificationStatus = NotificationStatus.Reload();
             NotificationStatus.Grid.FilterReset(NotificationStatus.Column.EmailAddress, equityHolder.EmailAddress);
-            //TO DO Ask Elena if we can run a job here to get update notification_queue table sooner
+
             var columnValue = notificationStatus.Grid.GetColumn(NotificationStatus.Column.EmailAddress);
 
             Assert.That(columnValue.Count, Is.EqualTo(1));
-            Assert.That(columnValue, Is.All.Contain(equityHolder.EmailAddress.Trim()).IgnoreCase);
+            Assert.That(columnValue, Is.All.EqualTo(equityHolder.EmailAddress.Trim()).IgnoreCase);
+        }
+
+        [Test]
+        [Priority(2)]
+        public void NotificationStatusListFilterByStatus_TC46579()
+        {
+            //Prepare a new equity holder
+            var equityHolder = EquityHolderFactory.CreateOnboardingEquityHolder(CompanyId);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+            //Prepare an outstanding shares 
+            OutstandingShare(AwardType.ISO, equityHolder.Id);
+
+            //Db.UpdateWorkflowQueue();
+            Db.NotificationRepository.QueueItemsForProcessing();
+
+            var EmailStatus = NotificationQueueState.Queued;
+
+            //Go to the UI
+            var notificationStatus = NotificationStatus.Reload();
+            NotificationStatus.Grid.FilterReset(NotificationStatus.Column.EmailStatus, EmailStatus.GetDescription());
+
+            var columnValue = notificationStatus.Grid.GetColumnOfEnums<NotificationQueueState>(NotificationStatus.Column.EmailStatus);
+
+            Assert.That(columnValue.Count, Is.GreaterThan(0));
+            Assert.That(columnValue, Is.All.EqualTo(EmailStatus));
         }
     }
 }

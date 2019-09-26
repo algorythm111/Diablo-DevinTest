@@ -3,50 +3,51 @@
 
     ctrlFn.$inject = ["grantService", "grantValidationService", "$uibModal", "uiAlertsService", "$scope", "$localStorage", "$state"];
     function ctrlFn(grantService, grantValidationService, $uibModal, uiAlertsService, $scope, $localStorage, $state) {
-        var me = this;
-        me.grantService = grantService;
-        me.baseType = function () {
-            if (['ISO', 'NQSO', 'SSAR', 'CSAR', 'PNQ'].indexOf(me.grantService.grant.awardType) >= 0) {
+        var vm = this;
+        vm.grantService = grantService;
+        vm.baseType = function () {
+            if (['ISO', 'NQSO', 'SSAR', 'CSAR', 'PNQ'].indexOf(vm.grantService.grant.awardType) >= 0) {
                 return 'option';
-            } else if (['RSA', 'RSP', 'RSU', 'CRSU'].indexOf(me.grantService.grant.awardType) >= 0) {
+            } else if (['RSA', 'RSP', 'RSU', 'CRSU'].indexOf(vm.grantService.grant.awardType) >= 0) {
                 return 'award';
-            } else if (['PSSB', 'PSUB', 'CPSUB', 'PSSM', 'PSUM', 'CPSUM'].indexOf(me.grantService.grant.awardType) >= 0) {
+            } else if (['PSSB', 'PSUB', 'CPSUB', 'PSSM', 'PSUM', 'CPSUM'].indexOf(vm.grantService.grant.awardType) >= 0) {
                 return 'performance';
             } else {
                 return 'unknown';
             }
         };
         // grid variables
-        me.grantOptions = {};
+        vm.grantOptions = {};
 
-        me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-        me.precision = $localStorage.userProfileLocal.deuPrecision;
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        vm.precision = $localStorage.userProfileLocal.deuPrecision;
+        vm.deuCashPrecision = 2;
 
         // accordion contorls
-        me.infoSection = { open: true };
-        me.detailSection = { open: true };
+        vm.infoSection = { open: true };
+        vm.detailSection = { open: true };
 
-        me.toggleAllText = "Collapse All";
+        vm.toggleAllText = "Collapse All";
 
-        me.toggleAll = function () {
-            if (me.toggleAllText === "Collapse All") {
-                me.infoSection.open = me.detailSection.open = false;
-                me.toggleAllText = "Expand All";
+        vm.toggleAll = function () {
+            if (vm.toggleAllText === "Collapse All") {
+                vm.infoSection.open = vm.detailSection.open = false;
+                vm.toggleAllText = "Expand All";
             } else {
-                me.infoSection.open = me.detailSection.open = true;
-                me.toggleAllText = "Collapse All";
+                vm.infoSection.open = vm.detailSection.open = true;
+                vm.toggleAllText = "Collapse All";
             }
         };
 
-        me.deleteCancellation = function(index) {
-            me.grantService.grant.cancellations.splice(index, 1);
+        vm.deleteCancellation = function(index) {
+            vm.grantService.grant.cancellations.splice(index, 1);
         };
 
 
         var openCancellationInput = function() {
             uiAlertsService.clearAlerts();
 
-            if (['unknown'].indexOf(me.baseType()) > -1) {
+            if (['unknown'].indexOf(vm.baseType()) > -1) {
                 var modalInstance = $uibModal.open({
                     templateUrl:
                         "/em/Areas/Administration/Angular/Grants/admin.grants.tmpl.createGrantCancellation.html",
@@ -56,15 +57,15 @@
                     resolve: {
                         cancellationInfo: function () {
                             return {
-                                id: me.grantService.grant.id,
-                                baseType: me.baseType()
+                                id: vm.grantService.grant.id,
+                                baseType: vm.baseType()
                             };
                         }
                     }
                 });
 
                 modalInstance.result.then(function (cancellation) {
-                    me.grantService.isInitialized.initialized = false;
+                    vm.grantService.isInitialized.initialized = false;
                     var alert = {
                         type: "info",
                         message: "Cancelling grant..."
@@ -72,23 +73,23 @@
                     uiAlertsService.addNewAlert(alert);
 
                     var cancelPromise = {};
-                    if (['ISO', 'NQSO', 'SSAR', 'CSAR'].indexOf(me.grantService.grant.awardType) >= 0) {
+                    if (['ISO', 'NQSO', 'SSAR', 'CSAR'].indexOf(vm.grantService.grant.awardType) >= 0) {
                         cancelPromise =
-                            me.grantService.cancelOptions(grantService.grant.id, cancellation.cancellationDate);
-                    } else if (['RSU', 'RSA', 'RSP', 'CRSU'].indexOf(me.grantService.grant.awardType) >= 0) {
-                        cancelPromise = me.grantService.cancelRestrictedAwards(me.grantService.grant.id,
+                            vm.grantService.cancelOptions(grantService.grant.id, cancellation.cancellationDate);
+                    } else if (['RSU', 'RSA', 'RSP', 'CRSU'].indexOf(vm.grantService.grant.awardType) >= 0) {
+                        cancelPromise = vm.grantService.cancelRestrictedAwards(vm.grantService.grant.id,
                             cancellation.sharesCancelled,
                             cancellation.cancellationDate);
 
-                    } else if (['PSUM', 'PSUB', 'PSSB', 'PSSM', 'CPSUB', 'CPSUM'].indexOf(me.grantService.grant
+                    } else if (['PSUM', 'PSUB', 'PSSB', 'PSSM', 'CPSUB', 'CPSUM'].indexOf(vm.grantService.grant
                         .awardType) >=
                         0) {
-                        cancelPromise = me.grantService.cancelPerformanceAwards(me.grantService.grant.id,
+                        cancelPromise = vm.grantService.cancelPerformanceAwards(vm.grantService.grant.id,
                             cancellation.sharesCancelled,
                             cancellation.cancellationDate);
-                    } else if (['PNQ'].indexOf(me.grantService.grant.awardType) >= 0) {
+                    } else if (['PNQ'].indexOf(vm.grantService.grant.awardType) >= 0) {
                         cancelPromise =
-                            me.grantService.cancelPerformanceOptions(me.grantService.grant.id,
+                            vm.grantService.cancelPerformanceOptions(vm.grantService.grant.id,
                                 cancellation.cancellationDate);
                     }
 
@@ -111,7 +112,7 @@
                     cancelPromise.catch(function (err) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
-                        me.grantService.isInitialized.initialized = true;
+                        vm.grantService.isInitialized.initialized = true;
                     });
                 });
             } else {
@@ -119,17 +120,17 @@
             }
         };
 
-        me.createNewCancellation = function () {
-            if (me.baseType() === 'option' && me.grantService.grant.awardType === 'ISO') {
-                me.grantService.isInitialized.initialized = false;
-                var isValidPromise = me.grantService.validateIso422d(me.grantService.grant.id);
+        vm.createNewCancellation = function () {
+            if (vm.baseType() === 'option' && vm.grantService.grant.awardType === 'ISO') {
+                vm.grantService.isInitialized.initialized = false;
+                var isValidPromise = vm.grantService.validateIso422d(vm.grantService.grant.id);
                 isValidPromise.then(function (result) {
                     uiAlertsService.clearAlerts();
                     if (result) {
                         if (result.value) {
-                            me.showWarningForIso422NonCompliance();
+                            vm.showWarningForIso422NonCompliance();
                         } else {
-                            me.grantService.isInitialized.initialized = true;
+                            vm.grantService.isInitialized.initialized = true;
                             openCancellationInput();
                         }
                     }
@@ -139,15 +140,15 @@
                     uiAlertsService.createErrorAlert(err);
                 });
                 isValidPromise.finally(function() {
-                    me.grantService.isInitialized.initialized = true;
+                    vm.grantService.isInitialized.initialized = true;
                 });
             } else {
                 openCancellationInput();
             }
         };
 
-        me.showWarningForIso422NonCompliance = function () {
-            if (me.baseType() === 'option' && me.grantService.grant.awardType === 'ISO') {
+        vm.showWarningForIso422NonCompliance = function () {
+            if (vm.baseType() === 'option' && vm.grantService.grant.awardType === 'ISO') {
                 $uibModal.open({
                     templateUrl:
                         '/em/Areas/Administration/Angular/Grants/admin.grants.modal.warningForIso422Cancellation.html',
@@ -159,12 +160,12 @@
         };
 
         var initializeCancellationDetails = function () {
-            if (!angular.isUndefined(me.grantService.grant.cancellations) && me.grantService.grant.cancellations.length > 0) {
-                if (me.baseType() === 'award') {
-                    me.grantService.grant.cancellations.forEach(function(item) {
+            if (!angular.isUndefined(vm.grantService.grant.cancellations) && vm.grantService.grant.cancellations.length > 0) {
+                if (vm.baseType() === 'award') {
+                    vm.grantService.grant.cancellations.forEach(function(item) {
                         var segments = [];
 
-                        me.grantService.grant.vestingSchedules.forEach(function(schedule) {
+                        vm.grantService.grant.vestingSchedules.forEach(function(schedule) {
                             schedule.vestingSegments.forEach(function(segment) {
                                 segments.push(segment);
                             });
@@ -174,11 +175,11 @@
                             }).length >
                             0;
                     });
-                } else if (me.baseType() === 'performance' || (me.baseType() === 'option' && me.grantService.grant.awardType === 'PNQ')) {
+                } else if (vm.baseType() === 'performance' || (vm.baseType() === 'option' && vm.grantService.grant.awardType === 'PNQ')) {
                     var cycles;
-                    if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(me.grantService.grant.awardType) >= 0) {
+                    if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(vm.grantService.grant.awardType) >= 0) {
                         cycles = [];
-                        me.grantService.grant.performanceCycleSegments.forEach(function(cycle) {
+                        vm.grantService.grant.performanceCycleSegments.forEach(function(cycle) {
                             var segments = cycle.performanceMetricSegments.filter(function(seg) {
                                 return seg.processedDate && seg.processedDate !== null && seg.metricCancelledShares && seg.metricCancelledShares > 0;
                             });
@@ -195,7 +196,7 @@
                             }
                         });
 
-                        me.grantService.grant.cancellations.forEach(function (item) {
+                        vm.grantService.grant.cancellations.forEach(function (item) {
                             item.isEventTrue = false;
                             cycles.forEach(function(cycle) {
                                 if (!item.isEventTrue) {
@@ -207,9 +208,9 @@
                             });
                         });
                     } else {
-                        me.grantService.grant.cancellations.forEach(function (item) {
+                        vm.grantService.grant.cancellations.forEach(function (item) {
                             cycles = [];
-                            me.grantService.grant.performanceCycleSegments.filter(function (cycle) {
+                            vm.grantService.grant.performanceCycleSegments.filter(function (cycle) {
                                 cycles.push({
                                     vestDate: cycle.vestDate,
                                     processed: cycle.performanceMetricSegments.filter(function (seg) {
