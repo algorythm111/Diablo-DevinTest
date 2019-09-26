@@ -345,8 +345,9 @@
                         // 3. The exercise requires Release for Settlement but is not yet released
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled
                             || vm.transactionSvc.exercise.transaction.sharesExercised === 0
-                            || vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfSale && isSaleExercise()
-                            || vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfNonSale && !isSaleExercise();
+                            || !vm.transactionSvc.exercise.transaction.releaseForSettlement
+                            && (vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfSale && isSaleExercise()
+                            || vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfNonSale && !isSaleExercise());
                     }
                     if (action.displayName === 'SAVE AS TRANSACTED') {
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.transacted;
