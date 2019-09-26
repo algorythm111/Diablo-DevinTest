@@ -235,8 +235,8 @@
             return me.gateway.getEquityHolderForPurchases(purchasePeriodId);
         }
 
-        me.createOrUpdatePurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, settlementDate) {
-            return me.gateway.createOrUpdatePurchases(planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, settlementDate);
+        me.createOrUpdatePurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, eIds,settlementDate) {
+            return me.gateway.createOrUpdatePurchases(planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, eIds,settlementDate);
         }
         me.PreviewPurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial,settlementDate, pageSize, pageNum) {
             return me.gateway.PreviewPurchases(planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial,settlementDate, pageSize, pageNum);

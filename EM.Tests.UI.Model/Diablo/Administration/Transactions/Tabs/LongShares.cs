@@ -22,7 +22,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
             public static readonly string Name = "NAME";
             public static readonly string Status = "STATUS";
             public static readonly string SourceId = "SOURCE ID";
-
+            public static readonly string SharesHeld = "SHARES HELD";
         }
 
         #region Elements

@@ -758,7 +758,7 @@ namespace EM.Tests.UI.Admin.Grants
             if (withDeu)
                 Assert.That(cancellationsPage.Items.Select(x => x.DeSharesCancelled), Is.EqualTo(new[] { expectedDeuSharesToCancel3, expectedDeuSharesToCancel3, expectedDeuSharesToCancel3 }));
             else
-                Assert.That(cancellationsPage.Items.Select(x => x.DeSharesCancelled), Is.All.Zero);
+                Assert.That(cancellationsPage.Items.Select(x => x.DeSharesCancelledDisplayed), Is.All.False);
             cancellationsPage.Items.Last().DeleteCancellation();
             cancellationsPage.Items.Last().DeleteCancellation();
             cancellationsPage.Items.Last().DeleteCancellation();
@@ -894,7 +894,9 @@ namespace EM.Tests.UI.Admin.Grants
                 Assert.That(cancellationsPage.Items, Has.One.Items);
                 Assert.That(cancellationsPage.Items.Single().CancellationDateAsDateTime, Is.EqualTo(cancellationDate));
                 Assert.That(cancellationsPage.Items.Single().SharesCancelled, Is.EqualTo(sharesToCancel));
-                Assert.That(cancellationsPage.Items.Single().DeSharesCancelled, Is.EqualTo(deSharesToCancel));
+                Assert.That(cancellationsPage.Items.Single().DeSharesCancelledDisplayed, Is.EqualTo(withDeu));
+                if (withDeu)
+                    Assert.That(cancellationsPage.Items.Single().DeSharesCancelled, Is.EqualTo(deSharesToCancel));
             }
         }
 

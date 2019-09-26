@@ -322,9 +322,9 @@
                     </div>
                     <div class="col-sm-2" ng-if="ctrl.visibility.interestRate">
                         <div class="form-group">
-                            <label class="form-label" for="interestRate">INTEREST RATE (Enter 3.5% as 3.5)</label>
+                            <label class="form-label" for="interestRate">INTEREST RATE (%)</label>
                             <input type="number" class="form-control input-sm" id="interestRate" ng-model="ctrl.dividend.interestRate" placeholder="Enter 3.5% as 3.5"
-                                   required="required" element-modifier="inputValModifier" min="0" max="999999999" ng-blur="ctrl.changeToFixedDecimal($event, 4)" />
+                                   required="required" element-modifier="inputValModifier" min="0" max="999999999" ng-blur="ctrl.changeOnFocusForInterestRate($event, 4)" />
                         </div>
                     </div>
                     <div class="col-sm-2" ng-if="ctrl.visibility.frequency ">
