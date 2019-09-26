@@ -324,6 +324,14 @@
             return savePromise;
         }
 
+        function isSaleExercise() {
+            return vm.transactionSvc.exercise && vm.transactionSvc.exercise.transaction &&
+                    (['Sell to Cover', 'Sell All', 'Cashless', 'From Sale Proceeds']
+                    .indexOf(vm.transactionSvc.exercise.transaction.grantPaymentMethod) >= 0
+                    || ['Sell to Cover', 'Sell All', 'Cashless', 'From Sale Proceeds', '']
+                    .indexOf(vm.transactionSvc.exercise.transaction.taxPayment) >= 0);
+        }
+
         function updateActionMenu() {
             if (vm.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent') {
                 vm.actionList.forEach(function (action) {
@@ -331,7 +339,14 @@
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled;
                     }
                     if (action.displayName === 'SAVE AS SETTLED') {
-                        action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled || vm.transactionSvc.exercise.transaction.sharesExercised === 0;
+                        // There are three reasons "Save As Settled" may need to be disabled:
+                        // 1. The exercise is already settled
+                        // 2. The number of shares exercised is zero
+                        // 3. The exercise requires Release for Settlement but is not yet released
+                        action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled
+                            || vm.transactionSvc.exercise.transaction.sharesExercised === 0
+                            || vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfSale && isSaleExercise()
+                            || vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfNonSale && !isSaleExercise();
                     }
                     if (action.displayName === 'SAVE AS TRANSACTED') {
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.transacted;
@@ -343,47 +358,17 @@
             }
         };
 
-        $scope.$watch(function () {
-            return vm.transactionSvc.exercise.transaction;
-        }, function () {
+        // Two events when we need to change the enabled/disabled state of action menu items:
+        // 1. initializeExercise() has initialized transactionSvc.exercise.transaction with the data received from an API request
+        //    (This happens after the page is loaded or after the transaction is saved)
+        // 2. User has entered the number of shares exercised (potentially changing it to or from zero) 
+        $scope.$watchGroup([
+            function () { return vm.transactionSvc.exercise.transaction; },
+            function () { return vm.transactionSvc.exercise.transaction && vm.transactionSvc.exercise.transaction.sharesExercised; }
+        ], function () {
             if (!vm.transactionSvc.exercise.transaction) return;
             if (!vm.transactionSvc.exercise.transaction.exerciseStatus) return;
             updateActionMenu();
-            var transactedDisabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.transacted;
-            if (transactedDisabled) {
-                vm.actionList.forEach(function (action) {
-                    if (action.displayName === 'SAVE AS SETTLED') {
-                        if (vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfSale &&
-                        (['Sell to Cover', 'Sell All', 'Cashless', 'From Sale Proceeds'].indexOf(vm.transactionSvc
-                                .exercise.transaction.grantPaymentMethod) >=
-                            0 ||
-                            ['Sell to Cover', 'Sell All', 'Cashless', 'From Sale Proceeds', ''].indexOf(vm
-                                .transactionSvc
-                                .exercise.transaction.taxPayment) >=
-                            0)) {
-                            action.disabled = !vm.transactionSvc.exercise.transaction.releaseForSettlement;
-                        }
-                        if (vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfNonSale &&
-                        (['Sell to Cover', 'Sell All', 'Cashless', 'From Sale Proceeds'].indexOf(vm.transactionSvc
-                                .exercise.transaction.grantPaymentMethod) <
-                            0 &&
-                            ['Sell to Cover', 'Sell All', 'Cashless', 'From Sale Proceeds', ''].indexOf(vm
-                                .transactionSvc
-                                .exercise.transaction.taxPayment) <
-                            0)) {
-                            action.disabled = !vm.transactionSvc.exercise.transaction.releaseForSettlement;
-                        }
-                    }
-                });
-            }
-        });
-
-        $scope.$watch(function () {
-            return vm.transactionSvc.exercise.transaction && vm.transactionSvc.exercise.transaction.sharesExercised;
-        }, function () {
-            if (vm.transactionSvc.exercise.transaction) {
-                updateActionMenu();
-            }
         });
     }
 })();
