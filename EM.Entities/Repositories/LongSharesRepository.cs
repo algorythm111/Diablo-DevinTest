@@ -1808,10 +1808,11 @@ namespace EM.Entities.Repositories
                 });
 
             // TODO add sale lot status and status filter !!!!
+            var filter = GetLotSaleFilter();
             string saleType = LotEventType.LSSale.ToString();
             var sales = this.context.EMS_LONG_SHARES_SALE_LOT.AsNoTracking()
                 //.Include(sl => sl.EMS_LONG_SHARES_SALE)
-                .Where(sl => lotIds.Contains(sl.LOTID ?? 0))
+                .Where(sl => lotIds.Contains(sl.LOTID ?? 0) && filter.Contains(sl.EMS_LONG_SHARES_SALE.STATUS))
                 .Select(sl => new
                 {
                     sl.LOTID,
@@ -1915,10 +1916,21 @@ namespace EM.Entities.Repositories
             return response;
         }
 
+        private IEnumerable<string> GetLotSaleFilter()
+        {
+            return new[]
+            {
+                _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Complete),
+                _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Filled),
+                _lsEnumTranslator.TranslateSaleStatus(SaleStatus.PartialFilled),
+                _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending),
+                _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Sold),
+            };
+        }
+
         private IEnumerable<LotTransactionDetails> GetLotTransactionDetailsRaw(int lotId, int equityHolderId)
         {
-            // TODO add status to Sale LOT!!!!
-
+            var filter = GetLotSaleFilter();
             return this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                 .Where(lot => lot.EQUITYHOLDERID == equityHolderId && lot.LOTID == lotId)
                 .Join(
@@ -1927,7 +1939,8 @@ namespace EM.Entities.Repositories
                     sl => sl.LOTID,
                     (lot, sl) => sl)
                 .Join(
-                    context.EMS_LONG_SHARES_SALE.AsNoTracking(),
+                    context.EMS_LONG_SHARES_SALE.AsNoTracking()
+                        .Where(sale => filter.Contains(sale.STATUS)),
                     sl => sl.SALEID,
                     s => s.SALEID,
                     (sl, s) => new LotTransactionDetails
