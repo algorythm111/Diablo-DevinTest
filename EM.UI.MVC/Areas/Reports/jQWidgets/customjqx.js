@@ -4516,8 +4516,27 @@ var subModuleG = (function (jqxGrid, window) {
                             _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj, true);
                         }
                     });
-                    if (customState.customJqxState.hiddencolumn.length == 0)
+                    if (customState.customJqxState.hiddencolumn.length == 0) {
                         customState.customJqxState.hiddencolumn = _hidecolumnobj;
+                    }
+                    else
+                    {
+                        var flag = true;
+                        for (var j = 0; j < customState.customJqxState.hiddencolumn.length; j++) {
+                            var hiddenIndex = _hidecolumnobj.findIndex(function (obj) {
+                                return obj.id === customState.customJqxState.hiddencolumn[j].id;
+                            });
+                            if (hiddenIndex !== -1) {
+                                _hidecolumnobj = customState.customJqxState.hiddencolumn;
+                                flag = false;
+                                break;
+                            }
+                        }
+                        if (flag) {
+                            customState.customJqxState.hiddencolumn = customState.customJqxState.hiddencolumn.concat(_hidecolumnobj);
+                            _hidecolumnobj = customState.customJqxState.hiddencolumn;
+                        }
+                    }
                 }
             }
             else {
@@ -8428,7 +8447,6 @@ var subModuleJ = (function (jqxGrid, window) {
             return value;
         }
     }
-
     var _getaggregateType = function (col, aggr_index) {
         var customState = CustomJQX.getCustomSaveStateObj();
         var aggArr = customState.customJqxState.aggregation;
