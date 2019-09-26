@@ -881,14 +881,14 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 
             // Enter a number of shares with 4 digits after the decimal point and try to save
             modal.Segments[1].EnterShares(1.1234m);
-            modal.Segments[2].EnterShares(modal.Total - modal.Segments[0].SharesAsDecimal - modal.Segments[1].SharesAsDecimal - modal.Segments[3].SharesAsDecimal);
+            modal.Segments[2].EnterShares(modal.ShareTotal - modal.Segments[0].SharesAsDecimal - modal.Segments[1].SharesAsDecimal - modal.Segments[3].SharesAsDecimal);
             var alert = modal.SaveExpectingError();
             Assert.That(alert.MessageText, Is.EqualTo("The shares field with seg#2 has the wrong precision. The maximum precision allowed here is 3."));
             alert.Close();
 
             // Enter a number of shares with 3 digits after the decimal point and save
             modal.Segments[1].EnterShares(1.123m);
-            modal.Segments[2].EnterShares(modal.Total - modal.Segments[0].SharesAsDecimal - modal.Segments[1].SharesAsDecimal - modal.Segments[3].SharesAsDecimal);
+            modal.Segments[2].EnterShares(modal.ShareTotal - modal.Segments[0].SharesAsDecimal - modal.Segments[1].SharesAsDecimal - modal.Segments[3].SharesAsDecimal);
             modal.Save();
         }
     }
