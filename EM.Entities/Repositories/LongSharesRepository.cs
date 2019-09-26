@@ -54,6 +54,13 @@ namespace EM.Entities.Repositories
             _xignite = xignite;
         }
 
+        /// <summary>
+        /// Gets a collection of one or more lot status enumeration values that can be used as a default filter for
+        /// displaying lots in the participant portal whose status equals one of the values in the collection.
+        /// </summary>
+        /// <remarks>Acts and should be used as an "inclusive or" filter i.e. "where Status = 'Active' or Status = 'Pending'"</remarks>
+        private static IEnumerable<LotStatus> DefaultParticipantLotStatusFilter { get; } = new[] {LotStatus.Active, LotStatus.Pending};
+
         #region public methods
         public SharesDepositConfirmedResponse SharesDepositConfirmed(int userId, SharesDepositConfirmed bo)
         {
@@ -478,7 +485,7 @@ namespace EM.Entities.Repositories
                 {
                     return new List<LongSharesLot>();
                 }
-                return this.GetLongSharesRaw(companyId, roleId, equityHolderId, new[] {LotStatus.Active, LotStatus.Pending});
+                return this.GetLongSharesRaw(companyId, roleId, equityHolderId, DefaultParticipantLotStatusFilter);
             }
             catch (Exception ex)
             {
@@ -496,7 +503,7 @@ namespace EM.Entities.Repositories
                 }
 
                 LongSharesLotDetail longShareDetail = GetLotDetailsRaw(companyId, roleId, equityHolderId, lotId,
-                    new[] {LotStatus.Active, LotStatus.Pending});
+                    DefaultParticipantLotStatusFilter);
                 return longShareDetail;
             }
             catch (Exception ex)
