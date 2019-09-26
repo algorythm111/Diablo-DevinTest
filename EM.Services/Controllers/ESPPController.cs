@@ -1795,7 +1795,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage ExportAllEnrollments(int offeringPeriodId)
         {
             var runReport =
-                _esppOfferingPeriodsRepository.ExportAllEnrollments(offeringPeriodId) as ReportResult;
+                _esppOfferingPeriodsRepository.ExportAllEnrollments(SessionVars.CompanyID, offeringPeriodId) as ReportResult;
             var dtoReport = Mapper.Map<DTO.Reports.ReportResultDTO>(runReport);
 
             var result = new HttpResponseMessage(HttpStatusCode.OK);
