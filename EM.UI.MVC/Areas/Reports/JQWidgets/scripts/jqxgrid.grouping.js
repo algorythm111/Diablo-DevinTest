@@ -274,8 +274,19 @@ License: https://jqwidgets.com/license/
                                         }
                                     }
                                 }
-                                if (item.totalsrow)
-                                    item.label = '<span class ="aggLabel" >' + group.group + ' Group</span>';
+                                if (item.totalsrow) {
+                                    var value = group.group;
+                                    var col = self.groups[group.level];
+                                    if ($.jqx.dataFormat.isDate(value)) {
+                                        value = subModuleJ.setFormattedAggrData('ctrls', col, value, 'date');
+                                    } else if ($.jqx.dataFormat.isNumber(value)) {
+                                        value = subModuleJ.setFormattedAggrData('ctrls', col, value, 'number');
+                                    } else {
+                                        value = subModuleJ.setFormattedAggrData('ctrls', col, value, 'number');
+                                    }
+                                    item.label = '<span class ="aggLabel" >' + value + ' Group Total</span>';
+                                }
+                                    
 
                             }
 
