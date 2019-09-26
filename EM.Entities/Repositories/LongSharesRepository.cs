@@ -846,7 +846,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, int companyId, int equityHolderId)
+        public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, int companyId, int equityHolderId, int userId)
         {
             var review = GetLotSaleReviewData(dto, companyId, equityHolderId);
             if (review == null)
@@ -861,20 +861,64 @@ namespace EM.Entities.Repositories
             }
 
             // TODO create Lot Sale record and submit FIX order. Capture orderid and sale date
-            string saleSeqNo = "123-placeholder-567";
+            // create lot sale record and attach ls sale lots
             DateTime saleDate = DateTime.Now;
+            var saleRecord = new EMS_LONG_SHARES_SALE
+            {
+                ORDERDATE = saleDate,
+                ORDERID = null,
+                FULFILLDATE = null,
+                LOTALLOCATION = null,
+
+                // TODO capture limit price in dto
+                SALEPRICE = null,
+                STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Created),
+                LASTMODUSERID = userId,
+                LASTMODDATETIME = saleDate
+            };
+            var saleId = AddSale(saleRecord);
+            foreach (LongSharesSaleLot ls in review.LotsToReview)
+            {
+                var saleLot = new EMS_LONG_SHARES_SALE_LOT
+                {
+                    LOTID = ls.lotid,
+                    LASTMODDATETIME = saleDate,
+                    LASTMODUSERID = userId,
+                    SHARES = ls.sharesToSell,
+                    SALEID = saleId
+                };
+                context.EMS_LONG_SHARES_SALE_LOT.Add(saleLot);
+            }
+            context.SaveChanges();
+
+            // create and submit fix order
+            (decimal? orderId, IEnumerable<string> errors) = CreateFixOrderForLotSale(saleRecord);
+            if (errors.Any())
+            {
+                saleRecord.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Cancelled);
+                context.SaveChanges();
+                var errResult = new LotSaleSubmittedResult();
+                errResult.Errors.AddRange(errors);
+                return errResult;
+            }
+            // update sale record with fix
+            saleRecord.ORDERID = orderId;
+            saleRecord.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending);
+            context.SaveChanges();
 
             var saleResult = new LotSaleSubmittedResult
             {
-                SaleSequenceNumber = saleSeqNo,
+                SaleSequenceNumber = saleId.ToString(),
                 CompanyTicker = review.CompanyTicker,
                 CurrentMarketPrice = review.CurrentMarketPrice,
                 LotsToReview = review.LotsToReview,
                 TotalFeesAndCommissions = review.TotalFeesAndCommissions,
                 OrderSubmissionTime = saleDate
             };
+            saleResult.CreatedIds.Add(saleId);
             return saleResult;
         }
+
         public string ExportAllLongShares(int companyId, int roleId)
         {
             var lotDtos = GetLongShares(companyId, roleId);
@@ -2470,6 +2514,13 @@ namespace EM.Entities.Repositories
                 coverData.ResultDetail.Add((int)ConfirmationError.UNKNOWN);
             }
             return coverData;
+        }
+
+        private (decimal? orderId, IEnumerable<string> errors) CreateFixOrderForLotSale(EMS_LONG_SHARES_SALE saleRecord)
+        {
+            // TODO implement FIX order creation and submission
+
+            return (null, Enumerable.Empty<string>());
         }
         #endregion
 

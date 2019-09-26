@@ -133,7 +133,12 @@ namespace EM.Services.Controllers
         public HttpResponseMessage SubmitLotSale(LotSaleRequestDto dto)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            ILotSaleSubmittedResult result = _longSharesRepository.SubmitLotSale(dto, companyId, SessionVars.ProxyEquityHolderID);
+            int userID = SessionVars.UserID;
+            ILotSaleSubmittedResult result = _longSharesRepository.SubmitLotSale(
+                dto,
+                companyId,
+                SessionVars.ProxyEquityHolderID,
+                userID);
             return Request.CreateResponse(result);
         }
     }
