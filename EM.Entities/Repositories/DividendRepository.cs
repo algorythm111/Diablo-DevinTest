@@ -683,29 +683,19 @@ namespace EM.Entities.Repositories
 
             deuVestingScheduleDetails.Unvested = deuVestingScheduleDetails.Unvested > 0 ? deuVestingScheduleDetails.Unvested : 0;
 
-            //total cash + interest where vest date <= asofdate
+            //total cash + interest where vest date <= asofdate (we do not back out cancellations)
             deuVestingScheduleDetails.EarnedCash =
                 context.Database
                     .SqlQuery<decimal>(
                         "SELECT PKG_EMS_DEU.F_EMS_DEU_VESTEDCASH_PER_SCHED(:divequivalentsid, sysdate) FROM DUAL",
-                        parameters).FirstOrDefault()
-                - context.Database
-                    .SqlQuery<decimal>(
-                        "SELECT PKG_EMS_DEU.F_EMS_DEU_CASH_CANCELLED(:divequivalentsid,sysdate,'T') FROM DUAL", parameters)
-                    .FirstOrDefault();
+                        parameters).FirstOrDefault();
 
-            //total cash + interest where vest date > asofdate
+            //total cash + interest where vest date > asofdate (we do not back out cancellations)
             deuVestingScheduleDetails.UnearnedCash =
                 context.Database
                     .SqlQuery<decimal>(
                         "SELECT PKG_EMS_DEU.F_EMS_DEU_UNVSTEDCASH_PER_SCHD(:divequivalentsid, sysdate) FROM DUAL",
-                        parameters).FirstOrDefault()
-                - context.Database
-                    .SqlQuery<decimal>(
-                        "SELECT PKG_EMS_DEU.F_EMS_DEU_CASH_CANCELLED(:divequivalentsid,sysdate,'T') FROM DUAL", parameters)
-                    .FirstOrDefault();
-
-            deuVestingScheduleDetails.UnearnedCash = deuVestingScheduleDetails.UnearnedCash > 0 ? deuVestingScheduleDetails.UnearnedCash : 0;
+                        parameters).FirstOrDefault();
 
             deuVestingScheduleDetails.CancelledShares = context.Database
                 .SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_CANCELLED(:divequivalentsid, sysdate) FROM DUAL",
