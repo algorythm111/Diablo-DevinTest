@@ -26,17 +26,4 @@ namespace EM.BusinessLogic.LongShares
         /// in the associated account.</value>
         public List<AccountSecurity> Securities { get; set; }
     }
-
-    // TODO Rename as appropriate
-    public class AccountSecurity
-    {
-        // TODO Probably good candidate for an enumeration, existing or new
-        public string AssetType { get; set; }
-        public decimal CurrentValue { get; set; }
-        public string Cusip { get; set; }
-        public string Description { get; set; }
-        public int Quantity { get; set; }
-        public string Symbol { get; set; }
-        public decimal UnitPrice { get; set; }
-    }
 }

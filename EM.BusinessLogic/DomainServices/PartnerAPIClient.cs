@@ -37,7 +37,7 @@ namespace EM.BusinessLogic.DomainServices
         }
 
         /// <summary>
-        /// Gets the balance and position information for the specified account.
+        /// Gets balance and position information for the specified account.
         /// </summary>
         /// <param name="accountNumber">The participant's account number to retrieve balance and positions for.</param>
         /// <param name="tickerSymbol">The company's ticker symbol.</param>
@@ -81,7 +81,6 @@ namespace EM.BusinessLogic.DomainServices
         {
             await RequestToken();
             var sharesDepositUrl = GetPartnerDictionaryKeyValue("LS_SharesDepositUrl");
-
             string url = string.Format("{0}{1}", _baseUrl, sharesDepositUrl);
             using (HttpRequestMessage msg = new HttpRequestMessage(HttpMethod.Post, url))
             {
