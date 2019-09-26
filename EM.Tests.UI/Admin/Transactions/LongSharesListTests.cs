@@ -29,26 +29,21 @@ namespace EM.Tests.UI.Admin.Transactions
         private Security security;
         private ESPPPlan plan;
 
-        [SetUp]
-        public void SetUp()
-        {
-            Db.AddFeatureRecord(CompanyId, TestData.Feature.LongShares);
-        }
-
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
+            LongShares.Load();
+
             security = SecurityFactory.CreateSecurity(CompanyId, SecurityType.CommonStock);
             security.Id = FixtureTemporaryEntities.CreateSecurity(security);
 
             plan = EsppFactory.CreateEsppPlan(security.Id);
             plan.Id = EsppFixtureTemporaryEntities.CreateEsppPlan(plan);
-
             EquityTransactionsList.Load().Grid.FilterReset();
         }
 
         [Test]
-        [Priority(2)]
+        [Priority(1)]
         public void OptionExerciseSettledInLongSharesList_TC46390()
         {
             var awardDate = DateTime.Today.AddMonths(-5);
@@ -70,7 +65,6 @@ namespace EM.Tests.UI.Admin.Transactions
             var lotId = Db.LotIdForOptionsFromDatabase(exerciseSubmission.Id);
             TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteLongSharesLot(lotId));
 
-            EquityTransactionsList.Load();
             var longShares = LongShares.Reload();
             longShares.Grid.FilterReset(LongShares.Column.SourceId, grant.AwardNumber);
             var grantNumbers = longShares.Grid.GetColumn(LongShares.Column.SourceId);
@@ -80,7 +74,7 @@ namespace EM.Tests.UI.Admin.Transactions
         }
 
         [Test]
-        [Priority(2)]
+        [Priority(1)]
         public void OptionExerciseModeledInLongSharesList_TC46390()
         {
             var awardDate = DateTime.Today.AddMonths(-5);
@@ -99,9 +93,8 @@ namespace EM.Tests.UI.Admin.Transactions
             exerciseSubmission.ExerciseStatus = ExerciseStatus.Modeled;
             exerciseSubmission.Id = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedIds.Single();
 
-            //No lots are being created, when an exercise is in Transacted status
+            //No lots are being created, when an exercise is in Modeled status
 
-            EquityTransactionsList.Load();
             var longShares = LongShares.Reload();
             longShares.Grid.FilterReset(LongShares.Column.SourceId, grant.AwardNumber);
             var grantNumbers = longShares.Grid.GetColumn(LongShares.Column.SourceId);
@@ -110,7 +103,7 @@ namespace EM.Tests.UI.Admin.Transactions
         }
 
         [Test]
-        [Priority(2)]
+        [Priority(1)]
         public void OptionExerciseTransactedInLongSharesList_TC46390()
         {
             var awardDate = DateTime.Today.AddMonths(-5);
@@ -131,7 +124,6 @@ namespace EM.Tests.UI.Admin.Transactions
 
             //No lots are being created, when an exercise is in Transacted status
 
-            EquityTransactionsList.Load();
             var longShares = LongShares.Reload();
             longShares.Grid.FilterReset(LongShares.Column.SourceId, grant.AwardNumber);
             var grantNumbers = longShares.Grid.GetColumn(LongShares.Column.SourceId);
@@ -140,7 +132,7 @@ namespace EM.Tests.UI.Admin.Transactions
         }
 
         [Test]
-        [Priority(2)]
+        [Priority(1)]
         public void RsAwardInLongSharesList_TC46391()
         {
             //Prepare a new equity holder
@@ -160,7 +152,6 @@ namespace EM.Tests.UI.Admin.Transactions
             var allLotsByRsTaxableEventIds = Db.AllLotIdsForRsAwardsFromDatabase(allRsTaxableEventIds);
             TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteAllLongShareLots(allLotsByRsTaxableEventIds));
 
-            EquityTransactionsList.Load();
             var longShares = LongShares.Reload();
             longShares.Grid.FilterReset(LongShares.Column.SourceId, award.AwardNumber);
             var grantNumbers = longShares.Grid.GetColumn(LongShares.Column.SourceId);
@@ -170,7 +161,7 @@ namespace EM.Tests.UI.Admin.Transactions
         }
 
         [Test]
-        [Priority(2)]
+        [Priority(1)]
         public void EsppPurchaseInLongSharesList_TC46392()
         {
             //Prepare a new equity holder
@@ -196,7 +187,7 @@ namespace EM.Tests.UI.Admin.Transactions
             contribution.Id = EsppTestTemporaryEntities.CreateContribution(offeringPeriod.Id, purchasePeriod.Id, contribution);
 
             var purchase = EsppTestTemporaryEntities.CreatePurchase(plan.Id, offeringPeriod.Id, purchasePeriod.Id, purchasePeriod.EndDate.Value, 10, false).Single();
-            
+
             //Prepare the info for the lot deletion
             var lotId = Db.LotIdForEsppPurchaseFromDatabase(purchase.Id);
             EsppTestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteLongSharesLot(lotId));
@@ -205,7 +196,6 @@ namespace EM.Tests.UI.Admin.Transactions
             //Find the "SourceId" field value
             var sourceId = "OP" + offeringPeriod.OfferingPeriodNumber + "PP" + purchasePeriod.PurchasePeriodNum.ToString();
 
-            EquityTransactionsList.Load();
             var longShares = LongShares.Reload();
             longShares.Grid.FilterReset(LongShares.Column.SourceId, sourceId);
             var grantNumbers = longShares.Grid.GetColumn(LongShares.Column.SourceId);
@@ -237,7 +227,6 @@ namespace EM.Tests.UI.Admin.Transactions
             var lotId = Db.LotIdForOptionsFromDatabase(exerciseSubmission.Id);
             TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteLongSharesLot(lotId));
 
-            EquityTransactionsList.Load();
             var longShares = LongShares.Reload();
             longShares.Grid.FilterReset(LongShares.Column.Name, equityHolder.DisplayName);
             var displayName = longShares.Grid.GetColumn(LongShares.Column.Name);
@@ -268,7 +257,6 @@ namespace EM.Tests.UI.Admin.Transactions
             var lotId = Db.LotIdForOptionsFromDatabase(exerciseSubmission.Id);
             TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteLongSharesLot(lotId));
 
-            EquityTransactionsList.Load();
             var longShares = LongShares.Reload();
             longShares.Grid.FilterReset(LongShares.Column.ParticipantId, equityHolder.EquityHolderCode);
             var participantId = longShares.Grid.GetColumn(LongShares.Column.ParticipantId);
@@ -300,7 +288,6 @@ namespace EM.Tests.UI.Admin.Transactions
             var lotId = Db.LotIdForOptionsFromDatabase(exerciseSubmission.Id);
             TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteLongSharesLot(lotId));
 
-            EquityTransactionsList.Load();
             var longShares = LongShares.Reload();
             longShares.Grid.FilterReset(LongShares.Column.Status, "Created");
 
@@ -334,7 +321,6 @@ namespace EM.Tests.UI.Admin.Transactions
             var lotId = Db.LotIdForOptionsFromDatabase(exerciseSubmission.Id);
             TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteLongSharesLot(lotId));
 
-            EquityTransactionsList.Load();
             var longShares = LongShares.Reload();
             longShares.Grid.FilterReset(LongShares.Column.SourceId, grant.GrantNumberWithPrefixAndSuffix);
             var participantId = longShares.Grid.GetColumn(LongShares.Column.ParticipantId);
@@ -368,7 +354,6 @@ namespace EM.Tests.UI.Admin.Transactions
             var lotId = Db.LotIdForOptionsFromDatabase(exerciseSubmission.Id);
             TestTemporaryEntities.QueueDisposal(() => ApiClient.DeleteLongSharesLot(lotId));
 
-            EquityTransactionsList.Load();
             var longShares = LongShares.Reload();
             longShares.Grid.FilterReset(LongShares.Column.SharesHeld, sharesExercised);
 
