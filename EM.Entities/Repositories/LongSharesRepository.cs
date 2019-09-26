@@ -478,7 +478,7 @@ namespace EM.Entities.Repositories
                 {
                     return new List<LongSharesLot>();
                 }
-                return this.GetLongSharesRaw(companyId, roleId, equityHolderId, new[] {LotStatus.Active, LotStatus.Created});
+                return this.GetLongSharesRaw(companyId, roleId, equityHolderId, new[] {LotStatus.Active, LotStatus.Pending});
             }
             catch (Exception ex)
             {
@@ -496,7 +496,7 @@ namespace EM.Entities.Repositories
                 }
 
                 LongSharesLotDetail longShareDetail = GetLotDetailsRaw(companyId, roleId, equityHolderId, lotId,
-                    new[] {LotStatus.Active, LotStatus.Created});
+                    new[] {LotStatus.Active, LotStatus.Pending});
                 return longShareDetail;
             }
             catch (Exception ex)
