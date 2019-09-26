@@ -1525,7 +1525,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
-        /// representing a "if status equals" where clause to apply to the query. Pass <c>null</c> to
+        /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
         private List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter)
@@ -1587,7 +1587,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
-        /// representing a "if status equals" where clause to apply to the query. Pass <c>null</c> to
+        /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
         private LongSharesLotDetail GetLotDetailsRaw(int companyId, int roleId, int? equityHolderId, int lotId,
             IEnumerable<LotStatus> statusEqualsFilter)
@@ -1686,7 +1686,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
-        /// representing a "if status equals" where clause to apply to the query. Pass <c>null</c> to
+        /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
         private IQueryable<LotWithMeta> GetLotDataWithMetaQry(int companyId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter)
