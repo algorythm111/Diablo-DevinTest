@@ -290,9 +290,15 @@
             },
             function () {
                 if (vm.grantService.isInitialized.initialized) {
-                    vm.loadVestingScheduleDetail(0);
-                    vm.selectedScheduleIndex = 0;
-                    watchInitialize();
+                    if (typeof vm.grantService.schedule.vestingSchedules !== 'undefined') {
+                        vm.selectedScheduleIndex = vm.grantService.schedule.vestingSchedules.length - 1;
+                        vm.loadVestingScheduleDetail(vm.selectedScheduleIndex);
+                        watchInitialize();
+                    } else {
+                        vm.selectedScheduleIndex = 0;
+                        vm.loadVestingScheduleDetail(vm.selectedScheduleIndex);
+                        watchInitialize();
+                    }
                 }
             });
 

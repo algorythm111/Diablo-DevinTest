@@ -19,8 +19,12 @@
         vm.loadingPrice = false;
         vm.valSvc = validationService;
 
-        vm.changeToFixedDecimal = function ($event, decimal) {
+        vm.changeOnFocusForInterestRate = function ($event, decimal) {
             $event.currentTarget.value = parseFloat($event.currentTarget.value).toFixed(decimal);
+            if ($event.currentTarget.value === parseFloat(0).toFixed(decimal)) {
+                vm.dividend.frequency = vm.constants.frequencies.id = '1';
+                vm.dividend.accrualDays = vm.constants.accrualDays[1];//365
+            }
         };
 
         //
