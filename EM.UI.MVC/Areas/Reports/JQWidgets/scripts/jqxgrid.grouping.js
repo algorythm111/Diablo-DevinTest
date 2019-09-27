@@ -1848,10 +1848,10 @@ License: https://jqwidgets.com/license/
                 if (column.cellsformat) {
                     if ($.jqx.dataFormat) {
                         if ($.jqx.dataFormat.isDate(renderrow.group)) {
-                            value = $.jqx.dataFormat.formatdate(renderrow.group, column.cellsformat, this.gridlocalization);
+                            value = subModuleJ.setFormattedAggrData('ctrls', column.datafield, renderrow.group, 'date');
                         }
                         else {
-                            value = renderrow.group;
+                            value = subModuleJ.setFormattedAggrData('ctrls', column.datafield, renderrow.group, 'number');
                         }
                     }
                 }
