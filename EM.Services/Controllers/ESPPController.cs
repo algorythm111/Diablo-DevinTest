@@ -60,7 +60,7 @@ namespace EM.Services.Controllers
         private readonly IESPPNotificationPreferenceRepository _esppNotificationPreferenceRepository;
         private readonly ICommunicationRepository _communicationRepository;
         private readonly IWorkflowRepository _workflowRepository;
-        
+
         /// <summary>
         /// Default ctor
         /// </summary>
@@ -1014,7 +1014,7 @@ namespace EM.Services.Controllers
             var offeringPeriod = _esppOfferingPeriodsRepository.GetEsppOfferingPeriod(SessionVars.CompanyID, offeringPeriodNumber);
             var dto = Mapper.Map<ESPPOfferingPeriodDTO>(offeringPeriod);
             return Request.CreateResponseMessage(dto);
-        }        
+        }
 
         /// <summary>
         /// Create a new offering period
@@ -1896,7 +1896,7 @@ namespace EM.Services.Controllers
         {
             ISaveResult result;
             try
-            {                
+            {
                 result = _esppOfferingPeriodsRepository.setGrantDateMVForEnrollments(offeringPeriodId);
             }
             catch (Exception ex)
@@ -1996,7 +1996,7 @@ namespace EM.Services.Controllers
             }
             return Request.CreateResponse(HttpStatusCode.BadRequest, result);
         }
-        
+
         /// <summary>
         /// delete mid-cycle election by enrollmentId and date
         /// </summary>
@@ -2023,7 +2023,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             return CreateResponseFromResult(result);
-        }        
+        }
 
         /// <summary>
         /// Gets the reserve shares associated with a plan
@@ -2248,7 +2248,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage CreatePurchasePeriodPurchases(int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int isTrial, int[] eIds, DateTime? settlementDate)
+        public HttpResponseMessage CreatePurchasePeriodPurchases(int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int isTrial, DateTime? settlementDate, int[] eIds)
         {
             try
             {
@@ -2321,7 +2321,7 @@ namespace EM.Services.Controllers
             return response;
         }
 
-          
+
         /// <summary>
         /// Get the shares available
         /// </summary>
@@ -2756,7 +2756,7 @@ namespace EM.Services.Controllers
         }
 
 
-     
+
 
         #region ESPP Notifications
 
@@ -2901,13 +2901,13 @@ namespace EM.Services.Controllers
 
             var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ??
                                    new SortDTO { SortColumn = "LASTMODDATETIME", SortDescending = true };
-            
+
             // validate paging inputs
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
             if (page < 1) page = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
 
-            var tuple = _workflowRepository.GetWorkflowEmailHistory(SessionVars.CompanyID, pageSize, page, 
+            var tuple = _workflowRepository.GetWorkflowEmailHistory(SessionVars.CompanyID, pageSize, page,
                 deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
 
             var count = tuple.Item1;
