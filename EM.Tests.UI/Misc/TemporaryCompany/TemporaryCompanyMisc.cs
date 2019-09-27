@@ -535,17 +535,22 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var divDate = awardDate.AddMonths(1);
             var terminationDate = awardDate.AddMonths(2);
             var dividendName = GetNextName();
-
-            // Change the DEU precision setting
-            CompanyGeneral.Load();
-            CompanyGeneral.EnterDeuPrecision(6);
-            CompanyActions.SaveAndExit();
+            var precision = 6;
 
             // Create a plan
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
+            plan.SharePrecision = precision;
             foreach (var deConfiguration in plan.DividendEquivalentConfigurations)
                 deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Log out in order to update the share precision in userProfileLocal
+            LoginPage.Load();
+
+            // Change the DEU precision setting
+            CompanyGeneral.Load();
+            CompanyGeneral.EnterDeuPrecision(precision);
+            CompanyActions.SaveAndExit();
 
             // Create a vesting template
             var vestingTemplateOneYear = VestingTemplateFactory.CreateSingleSegment(BusinessLogic.Common.Enums.CommonDateType.Years, 1, VestFrequency.OnceAtEnd);
