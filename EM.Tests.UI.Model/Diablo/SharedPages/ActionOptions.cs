@@ -96,7 +96,8 @@
         internal static readonly string ProcessSecurityTransfer = "PROCESS SECURITY TRANSFER";
         internal static readonly string Cancel = "CANCEL";
         internal static readonly string PreviewPurchase = "PREVIEW PURCHASE";
-        internal static readonly string ApproveProcessPurchase = "APPROVE/PROCESS PURCHASE";
+        internal static readonly string ApproveEntirePurchase = "APPROVE ENTIRE PURCHASE";
+        internal static readonly string ApproveSelectedPurchase = "APPROVE SELECTED PURCHASE";
         internal static readonly string DeleteEntirePurchase = "DELETE ENTIRE PURCHASE";
         internal static readonly string NewSalary = "NEW SALARY";
         internal static readonly string ExportNow = "EXPORT NOW";

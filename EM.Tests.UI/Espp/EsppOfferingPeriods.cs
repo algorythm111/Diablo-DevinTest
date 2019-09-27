@@ -189,7 +189,7 @@ namespace EM.Tests.UI.Espp
 
             purchasePeriodPurchases.Load();
             purchasePeriodPurchases.Actions.PreviewPurchase().Preview(date, date, 100);
-            purchasePeriodPurchases.Actions.ApproveProcessPurchase();
+            purchasePeriodPurchases.Actions.ApproveEntirePurchase();
 
             purchasePeriodProfile.Load();
             Assert.That(purchasePeriodProfile.BeginDateReadOnly, Is.True);
@@ -836,7 +836,7 @@ namespace EM.Tests.UI.Espp
             var purchasePeriodPurchases = new OfferingPeriodsPurchasePeriodPurchases(Driver, offeringPeriod1.Id, purchasePeriod.Id, SecuredPage);
             purchasePeriodPurchases.Load();
             purchasePeriodPurchases.Actions.PreviewPurchase().Preview(purchasePeriod.EndDate.Value, purchasePeriod.EndDate.Value, 100);
-            purchasePeriodPurchases.Actions.ApproveProcessPurchase();
+            purchasePeriodPurchases.Actions.ApproveEntirePurchase();
 
             // The purchase must be deleted before the contributions used in it
             EsppTestTemporaryEntities.QueueDisposal(() => EsppTestTemporaryEntities.ApiClient.DeleteEntirePurchase(purchasePeriod.Id).CheckSuccess());
@@ -921,7 +921,7 @@ namespace EM.Tests.UI.Espp
             var purchasePeriodPurchases = new OfferingPeriodsPurchasePeriodPurchases(Driver, offeringPeriod1.Id, purchasePeriod.Id, SecuredPage);
             purchasePeriodPurchases.Load();
             purchasePeriodPurchases.Actions.PreviewPurchase().Preview(purchasePeriod.EndDate.Value, purchasePeriod.EndDate.Value, 100);
-            purchasePeriodPurchases.Actions.ApproveProcessPurchase();
+            purchasePeriodPurchases.Actions.ApproveEntirePurchase();
 
             // Now the second offering period must have two enrolled participants: 
             // the first one rolled from the first offering period and the second one added manually
@@ -1136,7 +1136,7 @@ namespace EM.Tests.UI.Espp
             var purchasePeriodPurchases = new OfferingPeriodsPurchasePeriodPurchases(Driver, offeringPeriod1.Id, purchasePeriod.Id, SecuredPage);
             purchasePeriodPurchases.Load();
             purchasePeriodPurchases.Actions.PreviewPurchase().Preview(purchasePeriod.EndDate.Value, purchasePeriod.EndDate.Value, 100);
-            purchasePeriodPurchases.Actions.ApproveProcessPurchase();
+            purchasePeriodPurchases.Actions.ApproveEntirePurchase();
 
             // The purchase must be deleted before the contributions used in it
             EsppTestTemporaryEntities.QueueDisposal(() => EsppTestTemporaryEntities.ApiClient.DeleteEntirePurchase(purchasePeriod.Id).CheckSuccess());
