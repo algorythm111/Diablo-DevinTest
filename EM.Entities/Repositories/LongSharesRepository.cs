@@ -683,8 +683,8 @@ namespace EM.Entities.Repositories
                 .Join(context.EMS_FIX_ORDERS,
                       so => so.order.FIXORDERID,
                       fix => fix.FIXORDERID,
-                      (so, fix) => new { so, fulFillDate = fix.TRANSACTIONDATETIME })
-                .Join(context.BS__EMS_STOCK_OPTION_EXERCISES,
+                      (so, fix) => new { so, fulFillDate = fix.TRANSACTIONDATETIME, salePrice = fix.PRICE })
+                .LeftJoin(context.BS__EMS_STOCK_OPTION_EXERCISES,
                       saleOrder => saleOrder.so.order.EXERCISEID,
                       exercise => exercise.EXERCISEID,
                       (saleOrder, exercise) => new { saleOrder, exercise})
@@ -706,9 +706,14 @@ namespace EM.Entities.Repositories
                     // Check if status = 'FILLED', 
                     if (transactionTranslator.TranslateOrderStatus(orderStatus, true) == OrderStatus.Filled)
                     {
-                        // Update sale status = 'Sold' and FulFillDate = fixOrder TransactionDateTime
+                        // Update sale status = 'Sold' and FulFillDate = fixOrder TransactionDateTime and the actual TRADEPRICE
                         pendingSale.saleOrder.so.sale.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Sold);
                         pendingSale.saleOrder.so.sale.FULFILLDATE = pendingSale.saleOrder.fulFillDate;
+                        pendingSale.saleOrder.so.sale.SALEPRICE = pendingSale.saleOrder.salePrice;
+                        if (pendingSale.exercise != null)
+                        {
+                            pendingSale.saleOrder.so.sale.SALEPRICE = pendingSale.exercise.TRADEPRICE;
+                        }
 
                         // Check if Same Day Sale
                         if (pendingSale.saleOrder.so.order.SHAREELECTION == awardTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll))
@@ -724,8 +729,11 @@ namespace EM.Entities.Repositories
                         // Update sale status = 'Cancelled'
                         pendingSale.saleOrder.so.sale.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Cancelled);
 
-                        // Update exercise status = 'C' for 'Cancelled'
+                        /* Maybe, no need to update exercise status to 'Cancelled', the NyFixEngine handles this already 
+                         * See SP_EMS_FIX_ORDER_STATUS_UPDATE line 280
+                        // Update exercise status = 'C' for 'Cancelled'                       
                         pendingSale.exercise.STATUS = exerciseTranslator.TranslateExerciseStatus(ExerciseStatus.Cancelled);
+                        */
 
                         // Check if Same Day Sale
                         if (pendingSale.saleOrder.so.order.SHAREELECTION == awardTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll))
@@ -2305,6 +2313,7 @@ namespace EM.Entities.Repositories
                               exerciseDate = ex.EXERCISEDATE,
                               sharesExercised = ex.SHARESEXERCISED,
                               marketPrice = ex.MARKETPRICE,
+                              tradePrice = ex.TRADEPRICE,
                               lastModUserId = ex.LASTMODUSERID,
                               status = ex.STATUS,
                               sharesSwapTotal = ex.SHARESSWAPTOTAL,
@@ -2357,7 +2366,7 @@ namespace EM.Entities.Repositories
                             ORDERID = exerciseData.orderId,
                             FULFILLDATE = null,
                             LOTALLOCATION = null,
-                            SALEPRICE = exerciseData.exop.marketPrice,
+                            SALEPRICE = exerciseData.exop.tradePrice,
                             STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending),
                             LASTMODUSERID = exerciseData.exop.lastModUserId
                         });
