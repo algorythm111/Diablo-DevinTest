@@ -1,19 +1,23 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Threading.Tasks;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Transactions.Enums;
-using EM.Entities.Features;
+using EM.DTO.LongShares;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.LongShares;
@@ -21,14 +25,8 @@ using EM.Entities.PartnerIntegration;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Oracle.ManagedDataAccess.Client;
 using Newtonsoft.Json;
-using System.Threading.Tasks;
-using System.Data.Entity;
-using EM.DTO.LongShares;
-using EM.BusinessLogic.xiGlobalHistoricalV3;
-using EM.BusinessLogic.Interfaces;
-using System.Text;
+using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
 {
@@ -804,15 +802,15 @@ namespace EM.Entities.Repositories
                 return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
             }
 
-            // TODO validate balance in the follow up stories
-            bool hasBalance = true;
+            string ticker = GetTickerSymbol(companyId);
+            var hasBalance = CheckAccountSharesBalance(companyId, equityHolderId, ticker, lotSales.Sum(ls => ls.RequestedShares));
+
             if (!hasBalance)
             {
                 return new LotSaleReviewResult(LOT_SALE_SHARES_BALANCE_ERR);
             }
 
             // get market price and ticker
-            string ticker = this.GetTickerSymbol(companyId);
             double marketPrice = GetCurrentMarketPrice(ticker);
 
             // calculate fees
@@ -882,6 +880,7 @@ namespace EM.Entities.Repositories
             };
             return saleResult;
         }
+
         public string ExportAllLongShares(int companyId, int roleId)
         {
             var lotDtos = GetLongShares(companyId, roleId);
@@ -1077,6 +1076,38 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region private methods
+
+        /// <summary>
+        /// Determines if an equity holder's account has enough shares available to cover a sale request of the
+        /// specified amount of requested shares.
+        /// </summary>
+        /// <param name="companyId">The ID of the company to which the equity holder belongs.</param>
+        /// <param name="equityHolderId">The ID of the equity holder/participant.</param>
+        /// <param name="tickerSymbol"></param>
+        /// <param name="totalRequestedShares">The total number of shares that the participant wants to sell.</param>
+        /// <returns><c>true</c> if the account has enough shares to cover the sale request; otherwise <c>false</c>.</returns>
+        private bool CheckAccountSharesBalance(int companyId, int equityHolderId, string tickerSymbol,
+            decimal totalRequestedShares)
+        {
+            var brokerId          = GetBrokerId(companyId);
+            var accountNumber     = GetAccountNumber(brokerId, equityHolderId);
+            var partnerId         = Convert.ToInt32(GetPartner(companyId).PARTNERID);
+            var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
+            var client            = new PartnerAPIClient(partnerDictionary, partnerId, companyId);
+
+            BalanceAndPositions response = null;
+
+            try {
+                response = client.GetAccountBalanceAndPositionsAsync(accountNumber, tickerSymbol).Result;
+            } catch (HttpRequestException exception) {
+                // TODO retry based on status code?
+                Log.Error("An error occurred attempting to check account balance and positions", exception);
+            }
+
+            return response != null && response.Securities.Any() &&
+                   response.Securities.Sum(s => s.Quantity) >= totalRequestedShares;
+        }
+
         private decimal GetSharesOutstanding(int lotId, decimal lotNumberOfShares)
         {
             decimal sharesOutstanding = lotNumberOfShares;
