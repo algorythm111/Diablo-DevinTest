@@ -1280,7 +1280,7 @@ namespace EM.Entities.Repositories
 
                 if (lsEventLog.EVENTTYPE == _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit))
                 {
-                    lsEventLog.NUMBEROFSHARES = lot.NUMBEROFSHARES.Value;
+                    lsEventLog.NUMBEROFSHARES = (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise)) ? lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED : lot.NUMBEROFSHARES.Value;
                     lsEventLog.COSTBASIS = lot.COSTBASIS.Value;
                     lsEventLog.TAXFUNDAMOUNT = GetTaxFundingAmount(lot);
                     lsEventLog.EXERCISEFUNDAMOUNT = GetExerciseFundingAmount(lot);
