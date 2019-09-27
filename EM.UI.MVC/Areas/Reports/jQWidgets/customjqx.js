@@ -4684,7 +4684,7 @@ var subModuleG = (function (jqxGrid, window) {
                 var tempGroup = {} //{id: "runtimediv0", title: "optiontype", position: 0, sorting: "asc", chkremoveoradd: "Add"}
                 tempGroup.title = el.SqlColumnName.toLowerCase();
                 tempGroup.chkremoveoradd = 'Add';
-                tempGroup.isshowcolumn = false;
+                tempGroup.isshowcolumn = true;
                 if (el.ControlBreakLevel > 0) {
                     tempGroup.isgroup = true;
                     if (el.ShowOnReport === true)
@@ -5449,7 +5449,6 @@ var subModuleJ = (function (jqxGrid, window) {
 
 
     var sourcefontfamily = [
-        "Auto",
         "Arial",
         "Calibri",
         "Comic Sans MS",
@@ -5463,7 +5462,7 @@ var subModuleJ = (function (jqxGrid, window) {
     ];
 
     var sourcefontsize = [
-        "Auto", "12", "14", "16", "18", "20", "22", "24",
+        "12", "14", "16", "18", "20", "22", "24",
     ];
 
     var formatData = {
@@ -6958,7 +6957,7 @@ var subModuleJ = (function (jqxGrid, window) {
         "fontfamily": "Calibri",
         "fontsize": '12',
         "color": '#000000',
-        "backgroundcolor": '',
+        "backgroundcolor": 'White/Gray',
         "fontweight": 'normal',
         "fontstyle": 'normal',
         "textdecorationline": '',
@@ -6985,6 +6984,7 @@ var subModuleJ = (function (jqxGrid, window) {
         "applyToSrc": ''
     };
     var _currentFontSetting = Object.assign({}, _defaultFontSetting);        
+    var _currentDefaultFontSetting = Object.assign({}, _defaultFontSetting);        
     
     var _currentFormatDataSetting = {
         "elName": '',
@@ -7163,7 +7163,7 @@ var subModuleJ = (function (jqxGrid, window) {
     var _formatStyle = function (srcId, ctrls, param1) {
 
         var targetRow;
-        var tCont = "<div style='text-shadow: none; position: relative; padding-bottom: 2px; margin-top: 8px;'>Auto</div>";
+        var tCont = "<div style='text-shadow: none; position: relative; padding-bottom: 2px; margin-top: 8px;'>White/Gray</div>";
         var _customState = CustomJQX.getCustomSaveStateObj();
         if (srcId == 'ff_generalRows') {
             targetRow = _headercontrol[0].id;
@@ -7185,7 +7185,7 @@ var subModuleJ = (function (jqxGrid, window) {
         else if (srcId == 'ff_gridHeader') {
             var storedArr = _customState.customJqxState.headformat;
             var h = storedArr.find(function (newobj) { return newobj.elName === CustomJQX.columnheadercell; });
-
+            _currentDefaultFontSetting = Object.assign({}, _defaultHeaderFontSetting);
             if (h === null || h === undefined) {
                 _currentFontSetting = Object.assign({}, _defaultHeaderFontSetting);
             }
@@ -7205,6 +7205,7 @@ var subModuleJ = (function (jqxGrid, window) {
         }
         else if (srcId == 'ff_gridClumns') {
             var storedArr = _customState.customJqxState.format;
+            _currentDefaultFontSetting = Object.assign({}, _defaultFontSetting);
             var h = storedArr.find(function (newobj) { return newobj.elName === CustomJQX.columnheadercell; });
             if (h === null || h === undefined) {
                 _currentFontSetting = Object.assign({}, _defaultFontSetting);
@@ -7244,6 +7245,7 @@ var subModuleJ = (function (jqxGrid, window) {
         }
         else if (srcId == 'ff_aggregateformat') {
             _srcId = srcId
+            _currentDefaultFontSetting = Object.assign({}, _defaultAggFontSetting);
             if (param1 == '' || param1 == undefined) {
                 _currentFontSetting = Object.assign({}, _defaultAggFontSetting);
             }
@@ -7292,7 +7294,7 @@ var subModuleJ = (function (jqxGrid, window) {
             "font-family": _currentFontSetting['fontfamily'],
             "font-size": _currentFontSetting['fontsize'],
             "color": _currentFontSetting['color'],
-            "background-color": _currentFontSetting['backgroundcolor'],
+            "background-color": _currentFontSetting['backgroundcolor'] == "White/Gray" ? "white" : _currentFontSetting['backgroundcolor'],
             "font-weight": _currentFontSetting['fontweight'],
             "font-style": _currentFontSetting['fontstyle'],
             "text-decoration-line": _currentFontSetting['textdecorationline']
@@ -7368,8 +7370,8 @@ var subModuleJ = (function (jqxGrid, window) {
             } else {
                 ctrls.ff_fontColor.jqxColorPicker('setColor', _defaultFontSetting['color']);
             }
-            if (_currentFontSetting['backgroundcolor'] !== '') {
-                ctrls.ff_backColor.jqxColorPicker('setColor', _currentFontSetting['backgroundcolor'])
+            if (_currentFontSetting['backgroundcolor'] !== "White/Gray") {
+                ctrls.ff_backColor.jqxColorPicker('setColor', _currentFontSetting['backgroundcolor']);
             } else {
                 ctrls.ff_drpBackBtn.jqxDropDownButton('setContent', tCont);
             }
@@ -8369,16 +8371,16 @@ var subModuleJ = (function (jqxGrid, window) {
                     return value;
                     break;
                 case "MMMM dd, YYYY":
-                    return moment(value).format("MMMM DD, YYYY");
+                    return $.jqx.dataFormat.formatdate(value, "MMMM dd, yyyy");
                     break;
                 case "MMM dd, yyyy":
-                    return moment(value).format("MMM DD, YYYY");
+                    return $.jqx.dataFormat.formatdate(value, "MMM dd, yyyy");
                     break;
                 case "MM/dd/yyyy":
-                    return moment(value).format("MM/DD/YYYY");
+                    return $.jqx.dataFormat.formatdate(value, "MM/dd/yyyy");
                     break;
                 case "m/dd/yy":
-                    return moment(value).format("M/DD/YY");
+                    return $.jqx.dataFormat.formatdate(value, "M/dd/yy");
                     break;
                 case "generalNumber":
                     value = commonFunctions.setGeneralNumber(value);
@@ -8401,7 +8403,7 @@ var subModuleJ = (function (jqxGrid, window) {
                     return value;
                     break;
                 case "dateUnformated":
-                    return moment(value).format('MM/DD/YYYY');
+                    return $.jqx.dataFormat.formatdate(value, "MM/dd/yyyy");
                     break;
                 case "numberUnformatted":
                     if (coltype == 'weightedavg') {
@@ -8411,8 +8413,8 @@ var subModuleJ = (function (jqxGrid, window) {
                     break;
                 case "dateCustom":
                     var tDate = fv.fd_txtCustomCode;
-                    var tResultDate = _setMomentDateFormat(tDate);
-                    return moment(value).format(tResultDate);
+                    var tResultDate = _setCustomDateFormat(tDate);
+                    return $.jqx.dataFormat.formatdate(value, tResultDate);
                     break;
                 case "stringCustom":
                     value = commonFunctions.setCustomString(fv, value);
@@ -8427,7 +8429,7 @@ var subModuleJ = (function (jqxGrid, window) {
             if (coltype == 'date') {
                 var validDate = Date.parse(value);
                 if (validDate) {
-                    value = moment(value).format("MM/DD/YYYY");
+                    value = $.jqx.dataFormat.formatdate(value, "MM/dd/yyyy");
                 } else {
                     value = '';
                 }
@@ -11011,7 +11013,7 @@ var subModuleJ = (function (jqxGrid, window) {
             } else {
                 setFont = 'color:#' + tempFormat_table.style['color'];
             }
-            if (tempFormat_table.style['backgroundcolor'] == '') {
+            if (tempFormat_table.style['backgroundcolor'] == 'White/Gray') {
                 setBack = '';
             } else {
                 setBack = 'background-color:#' + tempFormat_table.style['backgroundcolor'];
@@ -11112,17 +11114,17 @@ var subModuleJ = (function (jqxGrid, window) {
 
     function _getTextElementByColor(color, fontorback, ctrls) {
         var tContent, setfontColor, setbackColor;
-        if (color == 'transparent' || color == "") {
+        if (color == 'transparent' || color == "" || color == "White/Gray") {
            if (fontorback == 'f') {
-               tContent = "<div style='text-shadow: none; position: relative; background:" + _defaultFontSetting['color'] + "; padding-bottom: 2px; margin-top: 8px;'>" + _defaultFontSetting['color'] + "</div>";
-               _currentFontSetting['color'] = _defaultFontSetting['color'];
-               ctrls.ff_previewbox.css("color", _defaultFontSetting['color']);
+               tContent = "<div style='text-shadow: none; position: relative; background:" + _currentDefaultFontSetting['color'] + "; padding-bottom: 2px; margin-top: 8px;'>" + _currentDefaultFontSetting['color'] + "</div>";
+               _currentFontSetting['color'] = _currentDefaultFontSetting['color'];
+               ctrls.ff_previewbox.css("color", _currentDefaultFontSetting['color']);
                ctrls.ff_drpFontBtn.jqxDropDownButton('setContent', tContent);
             }
             else if (fontorback == 'b') {
-               tContent = "<div style='text-shadow: none; position: relative; padding-bottom: 2px; margin-top: 8px;'>AUTO</div>";
-               _currentFontSetting['backgroundcolor'] = _defaultFontSetting['backgroundcolor'];
-               ctrls.ff_previewbox.css("background-color", _defaultFontSetting['backgroundcolor']);
+               tContent = "<div style='text-shadow: none; position: relative; padding-bottom: 2px; margin-top: 8px;'>" + _currentDefaultFontSetting['backgroundcolor']+"</div>";
+               _currentFontSetting['backgroundcolor'] = _currentDefaultFontSetting['backgroundcolor'];
+               ctrls.ff_previewbox.css("background-color", _currentDefaultFontSetting['backgroundcolor'] == _defaultFontSetting['backgroundcolor'] ? "white" : _currentDefaultFontSetting['backgroundcolor']);
                ctrls.ff_drpBackBtn.jqxDropDownButton('setContent', tContent);
             }
             return;
@@ -11683,7 +11685,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
     var createfontformatpopup = function () {
         var _appendHTML = '';
-        _appendHTML = '<div style="display: none;" id="jqxstylepopup"><div id="divstylepopup"><div> <!--img width="14" height="14" src="./styles/images/help.png" alt="" /--> Font and Fill</div><div class="sty_popbox"><div id="div3"><div class="sty_font_size" id="div4"><div class="sty_font_label"><div>Font:</div><div><div id="jqxfontdropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontName" value="Auto" /></div></div></div><div class="sty_font_ctrl"><div>Size:</div><div><div id="jqxsizedropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontSize" value="Auto" /></div></div></div></div><div class="sty_font_size" id="div1"><div class="sty_colorpicker"><div>Font Color:</div><div><div id="fontdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxfontcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontColor" value="Auto" /></div></div></div><div class="sty_colorpicker side_r"><div>Background Color:</div><div><div id="backcdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxbackgroundcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoBackColor" value="Auto" /></div></div></div></div><div class="sty_font_size"><div class="sty_bold_box"><div> <input type="button" class="btnSquare" id="btnBold" value="B" /> <input type="button" class="btnSquare" id="btnItalic" value="I" /> <input type="button" class="btnSquare" id="btnunderline" value="U" /></div></div><div class="sty_applyto"><div><div class="sty_col" id="jqxrbntable"> Apply to Table</div><div class="sty_col" id="jqxrbncolumn"> Apply to Column</div></div></div></div><div class="sty_font_size"><div class="sty_preview_box"><div><div id="divpreviewtext">Preview</div></div></div></div><div class="sty_font_size"><div style="float:right; margin-top:10px; margin-bottom:10px;"><div> <input type="button" id="btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="btncancelstyle" value="Cancel" /></div></div></div></div></div></div></div>';
+        _appendHTML = '<div style="display: none;" id="jqxstylepopup"><div id="divstylepopup"><div> <!--img width="14" height="14" src="./styles/images/help.png" alt="" /--> Font and Fill</div><div class="sty_popbox"><div id="div3"><div class="sty_font_size" id="div4"><div class="sty_font_label"><div>Font:</div><div><div id="jqxfontdropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontName" value="Default" /></div></div></div><div class="sty_font_ctrl"><div>Size:</div><div><div id="jqxsizedropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontSize" value="Default" /></div></div></div></div><div class="sty_font_size" id="div1"><div class="sty_colorpicker"><div>Font Color:</div><div><div id="fontdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxfontcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontColor" value="Default" /></div></div></div><div class="sty_colorpicker side_r"><div>Background Color:</div><div><div id="backcdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxbackgroundcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoBackColor" value="Default" /></div></div></div></div><div class="sty_font_size"><div class="sty_bold_box"><div> <input type="button" class="btnSquare" id="btnBold" value="B" /> <input type="button" class="btnSquare" id="btnItalic" value="I" /> <input type="button" class="btnSquare" id="btnunderline" value="U" /></div></div><div class="sty_applyto"><div><div class="sty_col" id="jqxrbntable"> Apply to Table</div><div class="sty_col" id="jqxrbncolumn"> Apply to Column</div></div></div></div><div class="sty_font_size"><div class="sty_preview_box"><div><div id="divpreviewtext">Preview</div></div></div></div><div class="sty_font_size"><div style="float:right; margin-top:10px; margin-bottom:10px;"><div> <input type="button" id="btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="btncancelstyle" value="Cancel" /></div></div></div></div></div></div></div>';
         $('body').append(_appendHTML);
     }
 
