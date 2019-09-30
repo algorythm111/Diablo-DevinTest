@@ -1730,7 +1730,7 @@ namespace EM.Entities.Repositories
             var exercisesAndGrants = this.context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
                 .Include(e => e.BS__EMS_OPTION_GRANT)
                 // Don't display same day sale lots
-                .Where(e => !sellAllValue.ToUpper().Equals(e.SHAREELECTION));
+                .Where(e => !sellAllValue.Equals(e.SHAREELECTION));
 
             var rsEventsAndAwards = this.context.EMS_RS_TAXABLE_EVENTS.AsNoTracking()
                 .Include(rte => rte.EMS_RS_AWARD);
@@ -1793,15 +1793,11 @@ namespace EM.Entities.Repositories
                                   SecurityName = x.SECURITYNAME,
                                   GrantType = x.grant != null
                                       ? x.grant.OPTIONTYPECODE
-                                      : r != null && r.EMS_RS_AWARD != null
-                                          ? r.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE
-                                          : "",
+                                      : r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE : "",
                                   GrantPayMethod = x.exercise != null ? x.exercise.GRANTPRICEPAYMENTMETHOD : "",
                                   TaxPayMethod = x.exercise != null
                                       ? x.exercise.TAXPAYMENTMETHOD
-                                      : r != null && r != null
-                                          ? r.TAXPAYMENTMETHOD
-                                          : "",
+                                      : r != null && r != null ? r.TAXPAYMENTMETHOD : "",
                                   OfferingPeriodNum = x.op,
                                   PurchasePeriodNum = x.pp,
                                   OfferingPeriodId = x.offeringPeriodId,
