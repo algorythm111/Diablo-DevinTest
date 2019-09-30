@@ -183,12 +183,12 @@
             </div>
             <div class="col-sm-3" ng-hide="!ctrl.showCashColumn">
                 <div class="form-group">
-                    <input type="number" id="cashDeu-{{::$index}}" name="cashDeu-{{::$index}}" class="form-control input-sm text-right" ng-model="segment.cashDeu" step="0.01" element-modifier="inputValModifier" required ng-readonly="!segment.isShareEditable" input-number-precision-validation precision="{{ctrl.cashPrecision}}" />
+                    <input type="text" id="cashDeu-{{::$index}}" name="cashDeu-{{::$index}}" class="form-control input-sm text-right" ng-model="segment.cashDeu" step="0.01" element-modifier="inputValModifier" required ng-readonly="!segment.isShareEditable" />
                 </div>
             </div>
             <div class="col-sm-3 text-right" ng-hide="!ctrl.showCashColumn">
                 <div class="form-group">
-                    <input type="number" id="cashDeuInterest-{{::$index}}" name="cashDeuInterest-{{::$index}}" class="form-control input-sm text-right" ng-model="segment.cashDeuInterest" step="0.01" element-modifier="inputValModifier" readonly="" input-number-precision-validation precision="{{ctrl.cashPrecision}}" />
+                    <input type="text" id="cashDeuInterest-{{::$index}}" name="cashDeuInterest-{{::$index}}" class="form-control input-sm text-right" ng-model="segment.cashDeuInterest" step="0.01" element-modifier="inputValModifier" readonly="" />
                 </div>
             </div>
             <div ng-class="{'col-sm-3': !ctrl.showCashColumn, 'col-sm-2': ctrl.showCashColumn}">
