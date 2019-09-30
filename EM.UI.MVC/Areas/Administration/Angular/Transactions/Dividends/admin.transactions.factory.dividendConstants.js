@@ -9,6 +9,10 @@
                 dividend: 'Dividend',
                 dividendEquivalent: 'DividendEquivalent'
             },
+            appliesTo: {
+                grant: 'Grant',
+                security: 'Security'
+            },
             paymentMethod: {
                 stock: 'Stock',
                 cashAccrued: 'Cash Accrued',

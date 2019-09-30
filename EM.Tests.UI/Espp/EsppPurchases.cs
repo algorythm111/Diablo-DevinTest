@@ -141,7 +141,7 @@ namespace EM.Tests.UI.Espp
             Assert.That(new Alert(Driver).MessageText,
                 Is.EqualTo("Preview of the purchase has been completed successfully. Purchase date is in the future, cannot approve/process purchase."));
             purchasePeriodPurchases.Grid.SelectAll();
-            Assert.That(purchasePeriodPurchases.Actions.Load().ApproveProcessPurchaseEnabled, Is.False);
+            Assert.That(purchasePeriodPurchases.Actions.Load().ApproveEntirePurchaseEnabled, Is.False);
         }
 
         [Test]
@@ -200,7 +200,7 @@ namespace EM.Tests.UI.Espp
             //Assert.That(row1[OfferingPeriodsPurchasePeriodPurchases.Column.Approved], Is.EqualTo("No"));
             //Assert.That(decimal.Parse(row1[OfferingPeriodsPurchasePeriodPurchases.Column.TotalContributions]), Is.EqualTo(amount + recediual));
 
-            purchases.Actions.ApproveProcessPurchase();
+            purchases.Actions.ApproveEntirePurchase();
             EsppTestTemporaryEntities.QueueDisposal(c => c.DeleteEntirePurchase(purchasePeriods[1].Id));
             Assert.That(purchases.Grid.Count, Is.EqualTo(1));
             row0 = purchases.Grid.GetRow(0);

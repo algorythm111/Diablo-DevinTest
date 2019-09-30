@@ -303,11 +303,23 @@
                 if (!vm.grant.dividendEquivalentType) {
                     vm.grant.dividendEquivalentType = 'N/A';
                 }
+                if (vm.grant.dividendEquivalentType === 'Cash Payout') {
+                    vm.grant.dividendEquivalentType = 'Cash';
+                }
 
                 if (['CPSU', 'CPSUM', 'CPSUB', 'CRSU', 'PSU', 'PSUM', 'PSUB', 'RSU'].indexOf(vm.grant.awardType) >= 0) {
                     var promise = grantGateway.getDividendEquivalentOptions(vm.grant.planId);
                     promise.then(function(divConfig) {
                         var awardType;
+
+                        if (divConfig.data.length > 0) {
+                            divConfig.data.forEach(function(item) {
+                                if (item.hasOwnProperty('dividendEquivalentType') && !angular.isUndefined(item['dividendEquivalentType']) && item['dividendEquivalentType'] === 'Cash Payout') {
+                                    item['dividendEquivalentType'] = 'Cash';
+                                }
+                            });
+                        }
+
                         if (vm.grant.awardType === 'CPSUM' || vm.grant.awardType === 'CPSUB') {
                             awardType = 'CPSU';
                         } else if (vm.grant.awardType === 'PSUM' || vm.grant.awardType === 'PSUB') {
@@ -1108,7 +1120,7 @@
         };
 
         vm.updateDEUVestingScheduleDetails = function (deVestingScheduleDetails) {
-            var putPromise = grantGateway.updateDEUVestingSegments(deVestingScheduleDetails);
+            var putPromise = grantGateway.updateDEUVestingScheduleDetails(deVestingScheduleDetails);
             return putPromise;
         }
 

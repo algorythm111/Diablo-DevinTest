@@ -13,13 +13,13 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         }
 
         public bool PreviewPurchaseDisplayed => IsDisplayedByText(ActionOptions.PreviewPurchase);
-        public bool ApproveProcessPurchaseDisplayed => IsDisplayedByText(ActionOptions.ApproveProcessPurchase);
+        public bool ApproveEntirePurchaseDisplayed => IsDisplayedByText(ActionOptions.ApproveEntirePurchase);
         public bool DeleteSelectedDisplayed => IsDisplayedByText(ActionOptions.DeleteSelected);
         public bool DeleteEntirePurchaseDisplayed => IsDisplayedByText(ActionOptions.DeleteEntirePurchase);
         public bool ExportSelectedDisplayed => IsDisplayedByText(ActionOptions.ExportSelected);
         public bool RevealParticipantIdDisplayed => IsDisplayedByText(ActionOptions.RevealParticipantId);
 
-        public bool ApproveProcessPurchaseEnabled => IsEnabled(ActionOptions.ApproveProcessPurchase);
+        public bool ApproveEntirePurchaseEnabled => IsEnabled(ActionOptions.ApproveEntirePurchase);
 
         public NewPurchaseModal PreviewPurchase()
         {
@@ -27,9 +27,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
             return new NewPurchaseModal(driver).Load();
         }
 
-        public OfferingPeriodsPurchasePeriodPurchases ApproveProcessPurchase()
+        public OfferingPeriodsPurchasePeriodPurchases ApproveEntirePurchase()
         {
-            ClickOnAction(ActionOptions.ApproveProcessPurchase);
+            ClickOnAction(ActionOptions.ApproveEntirePurchase);
             new Alert(driver).ExpectingSuccess().Load();
             return new OfferingPeriodsPurchasePeriodPurchases(driver).Load();
         }

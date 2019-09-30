@@ -134,8 +134,8 @@
                     item.disabled = deuDisabled[item.vestDate.toLocaleDateString()];
                     if (item.disabled) {
                         if ((!cancel && !apply) || (cancel && !apply) || (!cancel && apply)) {
-                            item.vested = item.shares;
-                            item.vestedCash = item.cashDeu;
+                            item.vested = availableShares;
+                            item.vestedCash = availableCash;
                         }
                         item.cancelShares = 0;
                         item.cancelCash = 0;
@@ -366,7 +366,9 @@
                 exercised = exercised|| 0;
                 vm.cancellation.vestingSegments.forEach(function (item) {
                     item.vestDate = new Date(item.vestDate);
-                    var available = item.shares - item.cancelled;
+                    var shares = item.shares || 0;
+                    var cancelled = item.cancelled || 0;
+                    var available = shares - cancelled;
                     item.exercised = available <= exercised ? available : exercised;
                     exercised = exercised - item.exercised;
                 });
