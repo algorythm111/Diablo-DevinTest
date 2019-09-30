@@ -598,6 +598,8 @@ namespace EM.Services.Controllers
                     reportFormat = 4;
                 else if (reportType.ToLower() == "tsv" || reportType.ToLower() == "txt")
                     reportFormat = 5;
+                else if (reportType.ToLower() == "ccsv")
+                    reportFormat = 6; 
 
                 var reportFile = _reportRepository.DownloadFile(SessionVars.CompanyID, batchJob.Id, reportFormat);
                 dto = Mapper.Map<ReportPoolingResultDTO>(reportFile);
