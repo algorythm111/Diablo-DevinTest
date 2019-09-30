@@ -16,6 +16,7 @@ namespace EM.DTO.Reports
         public List<ReportAudienceDTO> Audiences { get; set; }
         public List<ReportFrequencyDTO> Frequencies { get; set; }
         public string CsvFileName { get; set; }
+        public string CcsvFileName { get; set; }
         public string StoredProcedureName { get; set; }
         public string TempTable { get; set; }
         public bool CompanySpecific { get; set; }
@@ -27,6 +28,7 @@ namespace EM.DTO.Reports
         public bool RequiresFairValueCaching { get; set; } 
         public bool RequiresExpenseCaching { get; set; }
         public bool EnableCsvFlag { get; set; }
+        public bool EnableCcsvFlag { get; set; }
         public bool EnableTxtFlag { get; set; }
         public bool IsFavorite { get; set; }
         public bool IsBirtReport { get; set; }
@@ -39,6 +41,7 @@ namespace EM.DTO.Reports
         public int Role { get; set; }
 
         public bool IsCsv { get; set; }
+        public bool IsCcsv { get; set; }
         public bool IsPdf { get; set; }
         public bool IsSummary { get; set; }
         public string PdfFileName { get; set; }

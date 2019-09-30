@@ -806,6 +806,7 @@
 
             var filterObj = getCleanFilters();
             filterObj.includeCSV = me.handsFree.includeCSV;
+            filterObj.includeCCSV = me.handsFree.includeCCSV;
             filterObj.includeHTML = me.handsFree.includeHTML;
             filterObj.includeXLSX = me.handsFree.includeXLSX;
             filterObj.includeTXT = me.handsFree.includeTXT;

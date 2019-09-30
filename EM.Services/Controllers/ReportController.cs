@@ -486,14 +486,14 @@ namespace EM.Services.Controllers
             var dtoReport = Mapper.Map<ReportResultDTO>(runReport);
 
             var result = new HttpResponseMessage(HttpStatusCode.OK);
-            if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("txt"))
+            if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("csv") ||reportResponseFormat.Equals("txt"))
             {
                 result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
                 result.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
                 result.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
                 {
                     FileName =
-                        reportResponseFormat.Equals("csv") ? dtoReport.Report.CsvFileName : dtoReport.Report.TxtFileName
+                        reportResponseFormat.Equals("csv") ? dtoReport.Report.CsvFileName : (reportResponseFormat.Equals("ccsv") ? dtoReport.Report.CcsvFileName : dtoReport.Report.TxtFileName)
                 };
                 return result;
             }
@@ -535,27 +535,32 @@ namespace EM.Services.Controllers
 
             var batchJob = _reportRepository.GetBatchReportJobByBatchId(SessionVars.CompanyID, filter.BatchId);
             var dto = new ReportPoolingResultDTO();
+            var done = false;
             dto.RunTime = starttime;
 
             switch (batchJob.JobStatusCode)
             {
                 case "P":
-                    dto.JobStatus = "Preparing...";
+                    dto.JobStatus = "Preparing print request...";
                     break;
                 case "R":
                 case "R0":
                 case "R1":
                 case "R2":
                 case "R3":
-                    dto.JobStatus = "Running...";
+                    dto.JobStatus = "Building report data...";
                     break;
                 case "C":
                     dto.JobStatus = "Completed without errors";
                     break;
                 case "C0":
+                    dto.JobStatus = "Sending to print queue...";
+                    break;
                 case "C1":
+                    dto.JobStatus = "Creating main report...";
+                    break;
                 case "C2":
-                    dto.JobStatus = "Completed and waiting to process...";
+                    dto.JobStatus = "Creating additional report...";
                     break;
                 case "F":
                 case "F0":
@@ -563,14 +568,17 @@ namespace EM.Services.Controllers
                 case "F2":
                 case "F3":
                     dto.JobStatus = "Failed to process.";
+                    done = true;
                     break;
                 case "CE":
                     dto.JobStatus = "Completed with errors.";
+                    done = true;
                     break;
                 case "N1":
                 case "N2":
                 case "N3":
-                    dto.JobStatus = "This report has no data.";
+                    dto.JobStatus = "Report returned no data.";
+                    done = true;
                     break;
                 default:
                     dto.JobStatus = "Loading...";
@@ -595,6 +603,10 @@ namespace EM.Services.Controllers
                 dto = Mapper.Map<ReportPoolingResultDTO>(reportFile);
                 dto.IsJobCompleted = true;
 
+            } 
+            else if (done)
+            {
+                dto.IsJobCompleted = true;
             }
             else
                 dto.IsJobCompleted = false;
