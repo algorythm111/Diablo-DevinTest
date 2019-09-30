@@ -110,7 +110,7 @@
                             <input type="text" readonly ng-value="ctrl.dividend.totalSharesHeld  | formatNumberLocale:ctrl.precision" class="form-control input-sm text-right" id="totalSharesOrrUnitHeldStock" />
                         </div>
                     </div>
-                    <div class="col-sm-3" ng-if="ctrl.dividend.paymentMethod === ctrl.constants.paymentMethod.cash || ctrl.constants.paymentMethod.cashPayout">
+                    <div class="col-sm-3" ng-if="ctrl.dividend.paymentMethod === ctrl.constants.paymentMethod.cash || ctrl.dividend.paymentMethod === ctrl.constants.paymentMethod.cashPayout">
                         <div class="form-group">
                             <label class="form-label" for="totalSharesOrrUnitHeldCash">TOTAL SHARES/UNITS HELD</label>
                             <input type="text" readonly ng-model="ctrl.dividend.totalSharesHeld" class="form-control input-sm text-right" id="totalSharesOrrUnitHeldCash" />
