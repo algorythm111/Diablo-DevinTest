@@ -338,12 +338,14 @@ namespace EM.Entities.Repositories
                         ReportName = x.EMS_REPORT.REPORTNAME,
                         ReportProcessingOrder = (int)x.REPORTPROCESSINGORDER,
                         CreateCSV = x.CREATECSVFLAG == "Y",
+                        CreateCCSV = x.CREATECCSVFLAG == "Y",
                         CreatePDF = x.CREATEPDFFLAG == "Y",
                         CreateHTML = x.HTMLFILENAME == "Y",
                         CreateTSV = x.TSVFILENAME == "Y",
                         CreateXLSX = x.XLSXFILENAME == "Y",
                         PDFFileName = x.PDFFILENAME,
                         CSVFileName = x.CSVFILENAME,
+                        CCSVFileName = x.CCSVFILENAME,
                         XLSXFileName = x.XLSXFILENAME,
                         HTMLFileName = x.HTMLFILENAME,
                         TSVFileName = x.TSVFILENAME,
@@ -454,6 +456,7 @@ namespace EM.Entities.Repositories
                 ReportName = x.EMS_REPORT.REPORTNAME,
                 ReportProcessingOrder = (int)x.REPORTPROCESSINGORDER,
                 CreateCSV = x.CREATECSVFLAG == "Y",
+                CreateCCSV = x.CREATECCSVFLAG == "Y",
                 CreatePDF = x.CREATEPDFFLAG == "Y",
                 CreateHTML = x.CREATEHTMLFLAG == "Y",
                 CreateXLSX = x.CREATEXLSXFLAG == "Y",
@@ -628,11 +631,13 @@ namespace EM.Entities.Repositories
             }
 
             entity.CREATECSVFLAG = bre.CreateCSV ? "Y" : "N";
+            entity.CREATECCSVFLAG = bre.CreateCCSV ? "Y" : "N";
             entity.CREATEPDFFLAG = bre.CreatePDF ? "Y" : "N";
             entity.CREATEHTMLFLAG = bre.CreateHTML ? "Y" : "N";
             entity.CREATEXLSXFLAG = bre.CreateXLSX ? "Y" : "N";
             entity.CREATETSVFLAG = bre.CreateTSV ? "Y" : "N";
             entity.CSVFILENAME = string.IsNullOrEmpty(bre.CSVFileName) ? entity.REPORTCODE + ".csv" : bre.CSVFileName;
+            entity.CCSVFILENAME = string.IsNullOrEmpty(bre.CCSVFileName) ? entity.REPORTCODE + "Custom.csv" : bre.CCSVFileName;
             entity.PDFFILENAME = string.IsNullOrEmpty(bre.PDFFileName) ? entity.REPORTCODE + ".pdf" : bre.PDFFileName;
             entity.HTMLFILENAME = string.IsNullOrEmpty(bre.HTMLFileName) ? entity.REPORTCODE + ".html" : bre.HTMLFileName;
             entity.XLSXFILENAME = string.IsNullOrEmpty(bre.XLSXFileName) ? entity.REPORTCODE + ".xlsx" : bre.XLSXFileName;
@@ -706,6 +711,7 @@ namespace EM.Entities.Repositories
             entity.REPORTCODE = batchEntry.ReportCode;
             entity.REPORTPROCESSINGORDER = batchEntry.ReportProcessingOrder;
             entity.CREATECSVFLAG = batchEntry.CreateCSV ? "Y" : "N";
+            entity.CREATECCSVFLAG = batchEntry.CreateCCSV ? "Y" : "N";
             entity.CREATEPDFFLAG = batchEntry.CreatePDF ? "Y" : "N";
 
             //Below 3 lines added by Shravan 7-Dec-18
@@ -716,6 +722,7 @@ namespace EM.Entities.Repositories
             entity.SUMMARYONLYFLAG = batchEntry.SummaryOnly ? "Y" : "N";
             entity.PDFFILENAME = batchEntry.PDFFileName;
             entity.CSVFILENAME = batchEntry.CSVFileName;
+            entity.CCSVFILENAME = batchEntry.CCSVFileName;
 
             //Below 3 lines added by Shravan 7-Dec-18
             entity.HTMLFILENAME = batchEntry.HTMLFileName;
@@ -813,10 +820,12 @@ namespace EM.Entities.Repositories
                         SortOrder = j.JOBSTATUS.StartsWith("R") ? 0 : 1,
                         PdfFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "pdffilename").Max(x => x.PARAMVALUE),
                         CsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "csvfilename").Max(x => x.PARAMVALUE),
+                        CcsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "ccsvfilename").Max(x => x.PARAMVALUE),
                         HtmlFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "htmlfilename").Max(x => x.PARAMVALUE),
                         XlsxFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "xlsxfilename").Max(x => x.PARAMVALUE),
                         TsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "tsvfilename").Max(x => x.PARAMVALUE),
                         IncludeCsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECSVFLAG),
+                        IncludeCcsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECCSVFLAG),
                         IncludePdf = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEPDFFLAG),
                         IncludeHtml = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEHTMLFLAG),
                         IncludeXlsx = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEXLSXFLAG),
@@ -855,10 +864,12 @@ namespace EM.Entities.Repositories
                 SortOrder = j.JOBSTATUS.StartsWith("R") ? 0 : 1,
                 PdfFileName = "",
                 CsvFileName = "",
+                CcsvFileName = "",
                 HtmlFileName = "",
                 XlsxFileName = "",
                 TsvFileName = "",
                 IncludeCsv = "N",
+                IncludeCcsv = "N",
                 IncludePdf = "N",
                 IncludeHtml = "N",
                 IncludeXlsx = "N",
@@ -970,6 +981,7 @@ namespace EM.Entities.Repositories
                 batchEntry.JobStatusDescr = e.JobStatusDescr;
                 batchEntry.SortOrder = e.SortOrder;
                 batchEntry.IncludeCsv = e.IncludeCsv == "Y";
+                batchEntry.IncludeCcsv = e.IncludeCcsv == "Y";
                 batchEntry.IncludePdf = e.IncludePdf == "Y";
                 batchEntry.IncludeHTML = e.IncludeHtml == "Y";
                 batchEntry.IncludeTSV = e.IncludeTsv == "Y";
@@ -1002,6 +1014,11 @@ namespace EM.Entities.Repositories
                                     "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV','name') FROM DUAL",
                                     parameters)
                                 .FirstOrDefault();
+                        batchEntry.CcsvFileName =
+                            context.Database.SqlQuery<string>(
+                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV','name') FROM DUAL",
+                                    parameters)
+                                .FirstOrDefault();
                         txtFileName =
                             context.Database.SqlQuery<string>(
                                     "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'TSV','name') FROM DUAL",
@@ -1018,10 +1035,12 @@ namespace EM.Entities.Repositories
                                     parameters)
                                 .FirstOrDefault();
 
-                        fileStart = batchEntry.PdfFileName + batchEntry.CsvFileName + txtFileName + xlsxFileName + htmlFileName;
+                        fileStart = batchEntry.PdfFileName + batchEntry.CsvFileName + batchEntry.CcsvFileName + txtFileName + xlsxFileName + htmlFileName;
 
-                        fileStart = fileStart.Substring(0, fileStart.IndexOf("."));
-
+                        if (fileStart != "")
+                        {
+                            fileStart = fileStart.Substring(0, fileStart.IndexOf("."));
+                        }
 
                         //if (batchEntry.PdfFileName != null && (batchEntry.PdfFileName.Trim() != ""))
                         //{
@@ -1045,6 +1064,9 @@ namespace EM.Entities.Repositories
 
                                 if (batchEntry.CsvFileName != null && file.Contains(batchEntry.CsvFileName.ToUpper()))
                                     batchEntry.CSVExists = true;
+
+                                if (batchEntry.CcsvFileName != null && file.Contains(batchEntry.CcsvFileName.ToUpper()))
+                                    batchEntry.CCSVExists = true;
 
                                 if (htmlFileName != null && file.Contains(htmlFileName.ToUpper()))
                                     batchEntry.HTMLExists = true;
@@ -1610,6 +1632,15 @@ namespace EM.Entities.Repositories
                             parameters)
                         .FirstOrDefault();
             }
+            else if (fileType == 6)
+            {
+                //Added by Arpana 
+                document.FileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+            }
             else  //DEFAULT is HTML
             {
                 document.FileName =
@@ -1660,7 +1691,9 @@ namespace EM.Entities.Repositories
                   TsvFileName =
                         x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "tsvfilename").Select(jp => jp.PARAMVALUE),
                   CsvFileName =
-                        x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "csvfilename").Select(jp => jp.PARAMVALUE)
+                        x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "csvfilename").Select(jp => jp.PARAMVALUE),
+                  CcsvFileName =
+                      x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "ccsvfilename").Select(jp => jp.PARAMVALUE)
               }).FirstOrDefault();
 
             var ftpInfo = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => new
@@ -1694,6 +1727,9 @@ namespace EM.Entities.Repositories
                 case 5:
                     fileName = batchReport.TsvFileName.First();
                     break;
+                case 6:
+                    fileName = batchReport.CcsvFileName.First();
+                    break;
             }
 
             string outMsg = "";
@@ -1716,6 +1752,11 @@ namespace EM.Entities.Repositories
                              "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV','name') FROM DUAL",
                              parameters)
                          .FirstOrDefault();
+                var CcsvFileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
                 var HtmlFileName =
                     context.Database.SqlQuery<string>(
                             "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'HTML','name') FROM DUAL",
@@ -1788,6 +1829,13 @@ namespace EM.Entities.Repositories
                             File.Delete(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName);
                         }
                     }
+                    else if (fileType == 6)
+                    {
+                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName))
+                        {
+                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName);
+                        }
+                    }
                     else
                     {
                         outMsg = "Unable to delete file.";
@@ -1797,7 +1845,8 @@ namespace EM.Entities.Repositories
                         && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName)
                         && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName)
                         && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName))
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName)
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName))
                     {
                         //if all files don't exist then set the status to D
 
@@ -2245,6 +2294,7 @@ namespace EM.Entities.Repositories
                 ESPPDefaultReportType = company.ESPPDEFAULTREPORTTYPE,
 
                 //Added By Shravan 20-Dec-18
+                CcsvEnabled = company.HIDEINTERACTIVE == "N" && reportCode.StartsWith("USER") && report.INTERACTIVEDATA != null,
                 XlsxEnabled = company.HIDEINTERACTIVE == "N",
                 PdfEnabled = company.HIDEINTERACTIVE == "N"
             };
@@ -2309,6 +2359,7 @@ namespace EM.Entities.Repositories
                         if (rptInformation.CsvEnabled) dictionary.Add("csv", "Excel File (CSV)");
                     }
                 }
+                if (rptInformation.CcsvEnabled) dictionary.Add("ccsv", "Custom CSV File (CSV)");
                 if (rptInformation.TxtEnabled) dictionary.Add("txt", "Tab Delimited (TXT)");
 
                 //Added By Shravan 20-Dec-18
@@ -3468,6 +3519,7 @@ namespace EM.Entities.Repositories
             {
                 result.Report.IsHtml = filterReportType.ReportFilterItems.Any(t => t.Id == "html");
                 result.Report.IsCsv = filterReportType.ReportFilterItems.Any(t => t.Id == "csv");
+                result.Report.IsCcsv = filterReportType.ReportFilterItems.Any(t => t.Id == "ccsv");
                 result.Report.IsXlsx = filterReportType.ReportFilterItems.Any(t => t.Id == "xlsx");
                 result.Report.IsTsv = filterReportType.ReportFilterItems.Any(t => t.Id == "txt");
                 result.Report.IsPdf = filterReportType.ReportFilterItems.Any(t => t.Id == "pdf");
@@ -3477,6 +3529,7 @@ namespace EM.Entities.Repositories
 
             result.Report.PdfFileName = $"{result.Report.ReportCode}.pdf";
             result.Report.CsvFileName = $"{result.Report.ReportCode}.csv";
+            result.Report.CcsvFileName = $"{result.Report.ReportCode}Custom.csv";
 
             result.Report.HtmlFileName = $"{result.Report.ReportCode}.html";
             result.Report.XlsxFileName = $"{result.Report.ReportCode}.xlsx";
@@ -3629,6 +3682,7 @@ namespace EM.Entities.Repositories
                 result.Report.ReportType = "standard";
                 result.Report.StoredProcedureName = emsReport.STOREDPROCNAME;
                 result.Report.CsvFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.csv";
+                result.Report.CcsvFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}Custom.csv";
                 result.Report.TxtFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.txt";
                 result.Report.SuppressAutomaticPageBreaks = emsReport.SUPPRESSAUTOMATICPAGEBREAKS == "Y";
                 result.Report.ReportParametersOnCsv =
@@ -3915,6 +3969,7 @@ namespace EM.Entities.Repositories
             result.Report.ReportType = "standard";
             result.Report.StoredProcedureName = emsReport.STOREDPROCNAME;
             result.Report.CsvFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.csv";
+            result.Report.CcsvFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}Custom.csv";
             result.Report.TxtFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.txt";
             result.Report.SuppressAutomaticPageBreaks = emsReport.SUPPRESSAUTOMATICPAGEBREAKS == "Y";
             result.Report.ReportParametersOnCsv =
@@ -4293,6 +4348,7 @@ namespace EM.Entities.Repositories
             };
             result.Report.DeployContext = DeploymentContext.EASI;
             result.Report.IsCsv = filterGraph.IncludeCSV;
+            result.Report.IsCcsv = filterGraph.IncludeCCSV;
             result.Report.IsHtml = filterGraph.IncludeHTML;
             result.Report.IsXlsx = filterGraph.IncludeXLSX;
             result.Report.IsTsv = filterGraph.IncludeTXT; 
@@ -4300,6 +4356,7 @@ namespace EM.Entities.Repositories
             result.Report.IsPdf = true;
             result.Report.PdfFileName = $"{result.Report.ReportCode}.pdf";
             result.Report.CsvFileName = $"{result.Report.ReportCode}.csv";
+            result.Report.CcsvFileName = $"{result.Report.ReportCode}Custom.csv";
             result.Report.HtmlFileName = $"{result.Report.ReportCode}.html";
             result.Report.XlsxFileName = $"{result.Report.ReportCode}.xlsx";
             result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";

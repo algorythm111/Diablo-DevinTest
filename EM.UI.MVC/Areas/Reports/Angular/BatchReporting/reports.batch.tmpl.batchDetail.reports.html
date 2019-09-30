@@ -38,41 +38,8 @@
                                                 <label class="control-label" for="summaryOnly"> SUMMARY ONLY </label>
                                             </div>
                                         </div>
-                                        <div class="form form-group">
-                                            <div class="checkbox checkbox-primary">
-                                                <input type="checkbox" id="createPDF"
-                                                       ng-model="ctrl.selectedReport.createPDF" />
-                                                <label class="control-label" for="createPDF"> CREATE PDF </label>
-                                            </div>
-                                        </div>
-                                        <div class="form form-group">
-                                            <div class="checkbox checkbox-primary">
-                                                <input type="checkbox" id="createCSV"
-                                                       ng-model="ctrl.selectedReport.createCSV" />
-                                                <label class="control-label" for="createCSV"> CREATE CSV </label>
-                                            </div>
-                                        </div>
-                                        <div class="form form-group">
-                                            <div class="checkbox checkbox-primary">
-                                                <input type="checkbox" id="createXLSX"
-                                                       ng-model="ctrl.selectedReport.createXLSX" />
-                                                <label class="control-label" for="createXLSX"> CREATE XLSX </label>
-                                            </div>
-                                        </div> 
-                                        <div class="form form-group">
-                                            <div class="checkbox checkbox-primary">
-                                                <input type="checkbox" id="createHTML"
-                                                       ng-model="ctrl.selectedReport.createHTML" />
-                                                <label class="control-label" for="createHTML"> CREATE HTML </label>
-                                            </div>
-                                        </div>
-                                        <div class="form form-group">
-                                            <div class="checkbox checkbox-primary">
-                                                <input type="checkbox" id="createTXT"
-                                                       ng-model="ctrl.selectedReport.createTSV" />
-                                                <label class="control-label" for="createTXT"> CREATE TXT </label>
-                                            </div>
-                                        </div>
+
+                                       
                                     </div>
                                     <div class="col-sm-4">
                                         <div class="form form-group">
@@ -110,43 +77,113 @@
                                     </div>
                                 </div>
                                 <div class="row row-spacer">
-                                    <div class="col-sm-6">
+                                    <div class="col-sm-12">
+                                        <h5> Create Report Types(s)</h5>
+                                    </div>
+                                </div>
+                                <div class="row">
+
+                                    <div class="col-sm-2">
                                         <div class="form form-group">
-                                            <label class="control-label" for="pdfFileName">PDF FILE NAME</label>
-                                            <input type="text" class="form-control input-sm" name="pdfFileName" id="pdfFileName" element-modifier="inputValModifier"
-                                                   ng-model="ctrl.selectedReport.pdfFileName" />
+                                            <div class="checkbox checkbox-primary">
+                                                <input type="checkbox" id="createPDF"
+                                                       ng-model="ctrl.selectedReport.createPDF" />
+                                                <label class="control-label" for="createPDF"> PDF </label>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col-sm-6">
+
+                                    <div class="col-sm-2">
                                         <div class="form form-group">
-                                            <label class="control-label" for="csvFileName">CSV FILE NAME</label>
-                                            <input type="text" class="form-control input-sm" name="csvFileName" id="csvFileName" element-modifier="inputValModifier"
-                                                   ng-model="ctrl.selectedReport.csvFileName" />
+                                            <div class="checkbox checkbox-primary">
+                                                <input type="checkbox" id="createCSV"
+                                                       ng-model="ctrl.selectedReport.createCSV" />
+                                                <label class="control-label" for="createCSV"> CSV </label>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col-sm-6">
+                                    <div class="col-sm-2">
                                         <div class="form form-group">
-                                            <label class="control-label" for="xlsxFileName">XLSX FILE NAME</label>
-                                            <input type="text" class="form-control input-sm" name="xlsxFileName" id="xlsxFileName" element-modifier="inputValModifier"
-                                                   ng-model="ctrl.selectedReport.xlsxFileName" />
+                                            <div class="checkbox checkbox-primary">
+                                                <input type="checkbox" id="createCCSV"
+                                                       ng-model="ctrl.selectedReport.createCCSV" />
+                                                <label class="control-label" for="createCCSV"> CUSTOM CSV </label>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col-sm-6">
+                                    <div class="col-sm-2">
                                         <div class="form form-group">
-                                            <label class="control-label" for="htmlFileName">HTML FILE NAME</label>
-                                            <input type="text" class="form-control input-sm" name="htmlFileName" id="htmlFileName" element-modifier="inputValModifier"
-                                                   ng-model="ctrl.selectedReport.htmlFileName" />
+                                            <div class="checkbox checkbox-primary">
+                                                <input type="checkbox" id="createXLSX"
+                                                       ng-model="ctrl.selectedReport.createXLSX" />
+                                                <label class="control-label" for="createXLSX"> XLSX </label>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col-sm-6">
+                                    <div class="col-sm-2">
                                         <div class="form form-group">
-                                            <label class="control-label" for="txtFileName">TXT FILE NAME</label>
-                                            <input type="text" class="form-control input-sm" name="txtFileName" id="txtFileName" element-modifier="inputValModifier"
-                                                   ng-model="ctrl.selectedReport.tsvFileName" />
+                                            <div class="checkbox checkbox-primary">
+                                                <input type="checkbox" id="createHTML"
+                                                       ng-model="ctrl.selectedReport.createHTML" />
+                                                <label class="control-label" for="createHTML"> HTML </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <div class="checkbox checkbox-primary">
+                                                <input type="checkbox" id="createTXT"
+                                                       ng-model="ctrl.selectedReport.createTSV" />
+                                                <label class="control-label" for="createTXT"> TXT </label>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                                    <div class="row row-spacer">
+                                        <div class="col-sm-6">
+                                            <div class="form form-group">
+                                                <label class="control-label" for="pdfFileName">PDF FILE NAME</label>
+                                                <input type="text" class="form-control input-sm" name="pdfFileName" id="pdfFileName" element-modifier="inputValModifier"
+                                                       ng-model="ctrl.selectedReport.pdfFileName" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="form form-group">
+                                                <label class="control-label" for="csvFileName">CSV FILE NAME</label>
+                                                <input type="text" class="form-control input-sm" name="csvFileName" id="csvFileName" element-modifier="inputValModifier"
+                                                       ng-model="ctrl.selectedReport.csvFileName" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="form form-group">
+                                                <label class="control-label" for="csvFileName">Custom CSV FILE NAME</label>
+                                                <input type="text" class="form-control input-sm" name="ccsvFileName" id="ccsvFileName" element-modifier="inputValModifier"
+                                                       ng-model="ctrl.selectedReport.ccsvFileName" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="form form-group">
+                                                <label class="control-label" for="xlsxFileName">XLSX FILE NAME</label>
+                                                <input type="text" class="form-control input-sm" name="xlsxFileName" id="xlsxFileName" element-modifier="inputValModifier"
+                                                       ng-model="ctrl.selectedReport.xlsxFileName" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="form form-group">
+                                                <label class="control-label" for="htmlFileName">HTML FILE NAME</label>
+                                                <input type="text" class="form-control input-sm" name="htmlFileName" id="htmlFileName" element-modifier="inputValModifier"
+                                                       ng-model="ctrl.selectedReport.htmlFileName" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="form form-group">
+                                                <label class="control-label" for="txtFileName">TXT FILE NAME</label>
+                                                <input type="text" class="form-control input-sm" name="txtFileName" id="txtFileName" element-modifier="inputValModifier"
+                                                       ng-model="ctrl.selectedReport.tsvFileName" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             <div class="reportEntryReportFilters">
                                 <div class="row row-spacer">
                                     <div class="col-sm-4">

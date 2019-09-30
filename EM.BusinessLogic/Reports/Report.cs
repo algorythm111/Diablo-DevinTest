@@ -68,6 +68,7 @@ namespace EM.BusinessLogic.Reports
         }
 
         public bool IsCsv { get; set; }
+        public bool IsCcsv { get; set; }
         public bool IsPdf { get; set; }
 
         public bool IsHtml { get; set; }
@@ -76,6 +77,7 @@ namespace EM.BusinessLogic.Reports
 
         public bool IsSummary { get; set; }
         public string CsvFileName { get; set; }
+        public string CcsvFileName { get; set; }
         public string PdfFileName { get; set; }
         public string TxtFileName { get; set; }
         //Below 3 properties (HtmlFileName,XlsxFileName,TsvFileName) added by Shravan 7-Dec-18
