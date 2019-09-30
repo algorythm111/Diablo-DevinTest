@@ -33,6 +33,7 @@ namespace EM.Entities.Repositories
     public class LongSharesRepository : SessionInfoRepository, ILongSharesRepository
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly AwardEnumTranslator _awardEnumTranslator;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
@@ -46,6 +47,7 @@ namespace EM.Entities.Repositories
             IPartnerIntegrationRepository partnerIntegrationRepository, LongSharesEnumTranslator longSharesEnumTranslator,
             IXignite xignite) : base(databaseContext)
         {
+            _awardEnumTranslator = new AwardEnumTranslator();
             _brokerRepository = brokerRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
@@ -1729,8 +1731,12 @@ namespace EM.Entities.Repositories
         private IQueryable<LotWithMeta> GetLotDataWithMetaQry(int companyId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter)
         {
+            var sellAllValue = _awardEnumTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
+
             var exercisesAndGrants = this.context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
-                .Include(e => e.BS__EMS_OPTION_GRANT);
+                .Include(e => e.BS__EMS_OPTION_GRANT)
+                // Don't display same day sale lots
+                .Where(e => !sellAllValue.ToUpper().Equals(e.SHAREELECTION));
 
             var rsEventsAndAwards = this.context.EMS_RS_TAXABLE_EVENTS.AsNoTracking()
                 .Include(rte => rte.EMS_RS_AWARD);
@@ -1753,7 +1759,7 @@ namespace EM.Entities.Repositories
             var lotWithMeta = this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                 .Include(lot => lot.EMS_EQUITYHOLDER)
                 .Include(lot => lot.BS__EMS_SECURITIES)
-                .LeftJoin(
+                .Join(
                     exercisesAndGrants,
                     l => l.EXERCISEID,
                     eg => eg.EXERCISEID,
@@ -1793,11 +1799,15 @@ namespace EM.Entities.Repositories
                                   SecurityName = x.SECURITYNAME,
                                   GrantType = x.grant != null
                                       ? x.grant.OPTIONTYPECODE
-                                      : r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE : "",
+                                      : r != null && r.EMS_RS_AWARD != null
+                                          ? r.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE
+                                          : "",
                                   GrantPayMethod = x.exercise != null ? x.exercise.GRANTPRICEPAYMENTMETHOD : "",
                                   TaxPayMethod = x.exercise != null
                                       ? x.exercise.TAXPAYMENTMETHOD
-                                      : r != null && r != null ? r.TAXPAYMENTMETHOD : "",
+                                      : r != null && r != null
+                                          ? r.TAXPAYMENTMETHOD
+                                          : "",
                                   OfferingPeriodNum = x.op,
                                   PurchasePeriodNum = x.pp,
                                   OfferingPeriodId = x.offeringPeriodId,
