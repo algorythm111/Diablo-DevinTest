@@ -579,6 +579,7 @@
             me.lastTimeUpdate;
             me.waitingTime;
             me.keepAliveUrl;
+            me.isKeepAlive;
 
             //deleteReport
             me.deleteReportUrl;
@@ -806,6 +807,7 @@
                         .catch(
                             function () {
                                 me.clearAlerts();
+                                me.isKeepAlive = false;
                                 alert.type = "danger";
                                 alert.message = "Session timeout";
                                 me.addAlert(alert);
@@ -924,6 +926,7 @@
                         me.lastTimeUpdate = new Date();
                         me.waitingTime = 15 * 60000;
                         me.keepAliveUrl = '/EM/api/reports/KeepAlive';
+                        me.isKeepAlive = true;
                         
                         //deleteReport
                         me.deleteReportUrl = '/EM/api/reports/DeleteReport/';
@@ -971,23 +974,32 @@
 
                 },
                 saveReport: function (createNew) {
-                    window.scrollTo(0, 0);
-                    alert.type = "info";
-                    alert.message = "Saving...";
-                    me.addAlert(alert);
+                    if (me.isKeepAlive) {
+                        window.scrollTo(0, 0);
+                        alert.type = "info";
+                        alert.message = "Saving...";
+                        me.addAlert(alert);
 
-                    me.reportTitle = document.getElementById("reportTitle").value;
-                    me.reportSubcategory = document.getElementById("reportSubcategory").value;
+                        me.reportTitle = document.getElementById("reportTitle").value;
+                        me.reportSubcategory = document.getElementById("reportSubcategory").value;
 
-                    if (me.reportTitle == null || me.reportTitle == "") {
+                        if (me.reportTitle == null || me.reportTitle == "") {
+                            me.clearAlerts();
+                            alert.type = "danger";
+                            alert.message = "Please enter a report title";
+                            me.addAlert(alert);
+                            return false;
+                        }
+                        saveReportToDB(createNew);
+                        me.saveCount = me.saveCount + 1;
+                    }
+                    else {
                         me.clearAlerts();
                         alert.type = "danger";
-                        alert.message = "Please enter a report title";
+                        alert.message = "Session timeout";
                         me.addAlert(alert);
-                        return false;
                     }
-                    saveReportToDB(createNew);
-                    me.saveCount = me.saveCount + 1;
+                    
                 },
                 init: function () {
                     me.reportData = rptDefination;
