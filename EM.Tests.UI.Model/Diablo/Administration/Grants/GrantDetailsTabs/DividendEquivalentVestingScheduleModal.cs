@@ -46,7 +46,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         private IWebElement asOfDate;
 
         [FindsBy(How = How.Id)]
-        private IWebElement total;
+        private IWebElement sharetotal;
 
         [FindsBy(How = How.CssSelector, Using = ".row[ng-repeat^='segment in ctrl.deuVestingScheduleDetails.deVestingSegments']")]
         private IList<IWebElement> segments;
@@ -66,7 +66,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         public decimal Cancelled => decimal.Parse(cancelled.Value(), NumberStyles.AllowThousands);
         public string AsOfDate => asOfDate.Value();
         public void SelectAsOfDate(DateTime value) => asOfDate.Set(DiabloHelper.Date(value));
-        public decimal Total => GetDecimal(total);
+        public decimal ShareTotal => GetDecimal(sharetotal);
 
         private DividendEquivalentVestingMethod VestingMethod => deVestMethod.Value().GetValueFromDescription<DividendEquivalentVestingMethod>();
 

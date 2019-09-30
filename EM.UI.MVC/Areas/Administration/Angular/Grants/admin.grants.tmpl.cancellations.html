@@ -206,7 +206,7 @@
                                     <div class="col-sm-2" ng-if="ctrl.baseType() !== 'option'">
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm text-right" ng-if="ctrl.grantService.grant.dividenEquivalentIsStockDeuAvailable" ng-value="cancellation.deUsCancelled | formatNumberLocale:ctrl.precision " disabled />
-                                            <input type="text" class="form-control input-sm text-right" ng-if="!ctrl.grantService.grant.dividenEquivalentIsStockDeuAvailable" ng-value="cancellation.deUsCashCancelled | formatNumberLocale:ctrl.precision " disabled />
+                                            <input type="text" class="form-control input-sm text-right" ng-if="!ctrl.grantService.grant.dividenEquivalentIsStockDeuAvailable" ng-value="cancellation.deUsCashCancelled | formatNumberLocale:ctrl.deuCashPrecision " disabled />
                                         </div>
                                     </div>
                                     <div class="col-sm-2">

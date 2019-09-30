@@ -128,6 +128,7 @@ namespace EM.Tests.UI.TestBase
         public ProcessEventsActions ProcessEventsActions { get; private set; }
 
         public LongShares LongShares { get; private set; }
+        public LongSharesActions LongSharesActions { get; private set; }
 
         // Status
         public StatusTabBar StatusTabBar { get; private set; }
@@ -401,6 +402,7 @@ namespace EM.Tests.UI.TestBase
 
                 ProcessEventsActions = new ProcessEventsActions(Driver);
                 LongShares = new LongShares(Driver, SecuredPage);
+                LongSharesActions = new LongSharesActions(Driver);
 
                 // Status
                 StatusTabBar = new StatusTabBar(Driver);

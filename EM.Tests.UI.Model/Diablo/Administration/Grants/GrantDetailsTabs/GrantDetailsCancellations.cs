@@ -238,6 +238,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             public decimal SharesCancelled => decimal.Parse(sharesCancelled.Value());
 
             public decimal DeSharesCancelled => decimal.Parse(deUsCancelled.Value());
+            public bool DeSharesCancelledDisplayed => deUsCancelled.IsDisplayed();
 
             public string EffectiveDate => effectiveDate.Value();
             public DateTime EffectiveDateAsDateTime => DiabloHelper.ParseDate(EffectiveDate);

@@ -1001,10 +1001,10 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-        public ISaveResult ExportAllEnrollments(int offeringPeriodId)
+        public ISaveResult ExportAllEnrollments(int companyId, int offeringPeriodId)
         {
             var result = new ReportResult();
-            var sql = GetSelectSql4Enrollments(offeringPeriodId);
+            var sql = GetSelectSql4Enrollments(companyId,offeringPeriodId);
             var conn = new OracleConnection(context.Database.Connection.ConnectionString);
             if (conn.State != ConnectionState.Open)
             {
@@ -1069,17 +1069,17 @@ namespace EM.Entities.Repositories
 
         private string GetSelectSql4Purchases(int companyId, int purchasePeriodId,int includetemptable)
         {
-            var sql = "select a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t from ( ";
+            var sql = "select a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u from ( ";
             sql += "select 1, 'APPROVED' a, 'PARTICIPANT NAME' b, 'PARTICIPANT ID' c, 'INITIAL ELECTION DATE' d, 'TOTAL CONTRIBUTIONS' e, 'TRANSACTION SHARES' f, 'PURCHASE PRICE' g, 'GRANT DATE' h, 'GRANT DATE FMV' i, 'PURCHASE DATE' j, ";
             sql += "'PURCHASE DATE FMV' k, 'PURCHASE TOTAL' l, 'VALUE AS OF GRANT DATE' m, 'LIMIT RESIDUAL' n, 'FRACTIONAL RESIDUAL' o, 'CARRY FORWARD RESIDUAL' p, 'SETTLEMENT DATE' q, 'MASTER PURCHASE ID' r, 'REASON' s, 'QUALIFIED 423' t ";
-            sql += " ,PAYROLLSITEID u from dual ";
+            sql += " ,'PAYROLLSITEID' u from dual ";
             sql += "union ";
             sql += "select 9, e.approved, nvl('\"'||e.DisplayName||'\"', ' '), nvl(equityholdercode, ' '),nvl(to_char(PurchaseDate,'MM/DD/YYYY'), ' '), nvl(cast(TotalContributionsCollected as varchar2(100)), ' '), ";
             sql += "nvl(cast(TransactionShares as varchar2(100)), ' '),nvl(cast(PurchasePrice as varchar2(100)), ' '),nvl(to_char(GrantDate,'MM/DD/YYYY'), ' '),nvl(cast(GrantDateFairMarketValue as varchar2(100)), ' '), ";
             sql += "nvl(to_char(PurchaseDate,'MM/DD/YYYY'), ' '), nvl(cast(PurchaseDateFmv as varchar2(100)), ' '),nvl(cast(PurchaseTotal as varchar2(100)), ' '),nvl(cast(ValueAsOfGrantDate as varchar2(100)), ' '), ";
             sql += "nvl(cast(LimitResidual as varchar2(100)), ' '),nvl(cast(FractionResidual as varchar2(100)), ' '),nvl(cast(CarryForwardResidual as varchar2(100)), ' '),nvl(to_char(settlementdate,'MM/DD/YYYY'), ' '),  ";
             sql += "nvl(cast(masterpurchaseid as varchar2(100)), ' '),nvl(Reason, ' '),nvl(QUALIFIED423PLAN, ' ') ";
-            sql += " ,nvl(PAYROLLSITEID, ' ')";
+            sql += " ,nvl(PAYROLLSITEID, ' ') ";
             sql += "from ( ";
             sql += "select eqh.equityholdercode, et.employeetransactionid Id, et.employeetransactionid, et.purchaseperiodid, op.offeringperiodid,p.esppplanid PlanId ,et.purchaseid, ";
             sql += "et.transactionshares, et.purchaseprice, et.transactiondate purchasedate, et.transactionamountus PurchaseTotal, p.fmvonpurchdate PurchaseDateFMV, p.settlementdate, p.masterpurchaseid, ";
@@ -1105,7 +1105,7 @@ namespace EM.Entities.Repositories
             sql += "and trr.purchaseid = p.purchaseid) FractionRefund ";
             sql += ",replace( et.description,'<br/>','') reason ";
             sql += ",pkg_espp_dispositions.F_GET_EQH_QUALIFIEDSTATUS(eqh.equityholderid,pp.purchaseperiodid,op.offeringperiodid,op.esppplanid) QUALIFIED423PLAN ";
-            sql += ", pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID";
+            sql += ", pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID ";
             sql += "from espp_employee_transaction et, espp_purchase_period pp, espp_offering_period op, espp_purchase p, ems_equityholder eqh, espp_employee_enrollment ee ";
             sql += "where et.purchaseperiodid = " + purchasePeriodId.ToString() + " and et.transactiontypecode = 'PURCHASE' ";
             sql += "and et.purchaseperiodid = pp.purchaseperiodid and pp.offeringperiodid = op.offeringperiodid ";
@@ -1133,14 +1133,14 @@ namespace EM.Entities.Repositories
             return sql;
         }
         
-        private string GetSelectSql4Enrollments(int offeringPeriodId)
+        private string GetSelectSql4Enrollments(int companyId, int offeringPeriodId)
         {
-            var sql = "select a,b,c,d,e,f,g,h,i,j from ( ";
-            sql += "select 1, 'ENROLLMENT ID' a, 'PARTICIPANT NAME' b, 'PARTICIPANT ID' c, 'ENROLLMENT DATE' d, 'ENROLLMENT ELECTION DATE' e, 'ENROLLMENT PAYROLL ELECTION' f, 'LAST ELECTION DATE' g, 'LAST PAYROLL ELECTION' h, 'ENROLLMENT STATUS' i, 'CONTRIBUTION STATUS' j ";
+            var sql = "select a,b,c,d,e,f,g,h,i,j,k  from ( ";
+            sql += "select 1, 'ENROLLMENT ID' a, 'PARTICIPANT NAME' b, 'PARTICIPANT ID' c, 'ENROLLMENT DATE' d, 'ENROLLMENT ELECTION DATE' e, 'ENROLLMENT PAYROLL ELECTION' f, 'LAST ELECTION DATE' g, 'LAST PAYROLL ELECTION' h, 'ENROLLMENT STATUS' i, 'CONTRIBUTION STATUS' j ,'PAYROLL SITEID' k ";
             sql += "from dual ";
             sql += "union ";
             sql += "select 9, nvl(cast(EnrollmentId as varchar2(100)), ' ') EnrollmentId, nvl('\"'||Displayname||'\"', ' '),nvl(equityholdercode, ' '),nvl(to_char(AsofDate,'MM/DD/YYYY'), ' '),nvl(to_char(EnrollmentElectionDate,'MM/DD/YYYY'), ' '), ";
-            sql += "nvl(EnrollmentPayrollElection, ' '), nvl(to_char(LastElectionDate,'MM/DD/YYYY'), ' '), nvl(LastPayrollElection, ' '), nvl(Status, ' '), nvl(contributionstatus, 'Active') as contributionstatus ";
+            sql += "nvl(EnrollmentPayrollElection, ' '), nvl(to_char(LastElectionDate,'MM/DD/YYYY'), ' '), nvl(LastPayrollElection, ' '), nvl(Status, ' '), nvl(contributionstatus, 'Active') as contributionstatus,nvl(PAYROLLSITEID,' ') as PAYROLLSITEID  ";
             sql += "from (select  en.enrollmentID,f_ems_equityholder_name(eqh.equityholderid, 'H') as Displayname,eqh.equityholdercode, ";
             sql += "en.asofdate , ";
             sql += "case when en.enrollmentstatus = 'Y' and not en.withdrawdate is null then 'Withdrawn' ";
@@ -1161,6 +1161,7 @@ namespace EM.Entities.Repositories
             sql += "where pe.equityholderid = en.equityholderid and pe.enrollmentID = en.enrollmentID and pe.esppplanid = op.esppplanid and pe.asofdate = ";
             sql += "(select max(asofdate) from espp_payroll_election p where p.equityholderid = pe.equityholderid and p.enrollmentID = pe.enrollmentID ";
             sql += "and p.esppplanid = pe.esppplanid) ) as contributionStatus ";
+            sql += " , pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , en.equityholderid) PAYROLLSITEID ";
             sql += "from espp_employee_enrollment en, ";
             sql += "ems_equityholder         eqh, ";
             sql += "espp_offering_period     op ";
@@ -2402,68 +2403,157 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public ISaveResult SavePurchase(int companyId, int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int userId, int isTrial, DateTime? settlementDate)
+        public ISaveResult SavePurchase(int companyId, int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int userId, int isTrial, DateTime? settlementDate, int[] equityholderIds)
         {
-            if (purchasePrice == null || purchasePrice == 0)
-            {
-                purchasePrice = 0;
-            }
             var result = new SaveResult();
-            var p0 = new OracleParameter("inplanid", planId);
-            var p1 = new OracleParameter();
-            if (purchasePrice == 0)
+            var selectedPurchase = 0;
+            
+            using (var conn = context.Database.Connection)
             {
-                p1 = new OracleParameter("inshareprice", DBNull.Value);
-            }
-            else
-            {
-                p1 = new OracleParameter("inshareprice", purchasePrice);
-            }
-            var p2 = new OracleParameter("inofferingperiodid", offeringPeriodId);
-            var p3 = new OracleParameter("inpurchaseperiodid", purchasePeriodId);
-            var p4 = new OracleParameter("inpurchasedate", purchaseDate);
-            var p5 = new OracleParameter("inlastmoduserid", userId);
-            var p6 = new OracleParameter("inistrial", isTrial);
-            var p7 = new OracleParameter("insettlementDate", settlementDate);
-            var p8 = new OracleParameter("outtrialresults", OracleDbType.Clob);
-            var p9 = new OracleParameter("outpricecnt", OracleDbType.Int32);
-            var p10 = new OracleParameter("outsingleprice", OracleDbType.Int32);
-            var p11 = new OracleParameter("OutResult", OracleDbType.Varchar2, ParameterDirection.Output);
-            p11.Size = 1000;
-
-            var parameters = new object[] { p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11 };
-            var sql = @"begin sp_ems_espp_gen_purchase(inplanid => :inplanid,
-                        inshareprice => :inshareprice,
-                        inofferingperiodid => :inofferingperiodid,
-                        inpurchaseperiodid => :inpurchaseperiodid,
-                        inpurchasedate => :inpurchasedate,
-                        inlastmoduserid => :inlastmoduserid,
-                        inistrial => :inistrial,
-                        inSettlementDate => :inSettlementDate,
-                        outtrialresults => :outtrialresults,
-                        outpricecnt => :outpricecnt,
-                        outsingleprice => :outsingleprice,
-                        OutResult => :OutResult
-                        );
-                    end; ";
-            try
-            {
-                context.Database.Truncate("ESPP_PURCHASE_WT");
-                context.Database.ExecuteSqlCommand(sql, parameters);
-                if (p11.Value.ToString().Length > 0 && p11.Value.ToString() != "null")
+                conn.Open();
+                using (var trans = conn.BeginTransaction())
                 {
-                    result.Messages.Add(p11.Value.ToString());
-                }
-                result.RecordsChanged = p9.Value.ToInt();
-            }
-            catch (Exception ex)
-            {
-                var errResult = new SaveResult();
-                errResult.Errors.Add("There was an error creating a purchase");
-                Log.Error("There was an error creating a purchase", ex);
-                return errResult;
-            }
+                    try
+                    {
+                        using (var cmd = conn.CreateCommand())
+                        {
 
+                            var sql1 = @"declare xx clob; begin dbms_lob.createtemporary(xx, false, 0); :tempclob := xx; end;";
+                            var pp1 = new OracleParameter { ParameterName = "tempclob", OracleDbType = OracleDbType.Clob, Direction = ParameterDirection.Output };
+                            cmd.CommandText = sql1;
+                            cmd.CommandType = CommandType.Text;
+                            cmd.Parameters.Clear();
+                            cmd.Parameters.Add(pp1);
+                            cmd.ExecuteNonQuery();
+                            var tempClob = (OracleClob)pp1.Value;
+
+
+                            if (equityholderIds != null && equityholderIds.Length > 0)
+                            {
+                                selectedPurchase = 1;
+                                // xml stuff
+                                var xmlParameters = equityholderIds.Select(a => new XmlParameter<int> { KeyValue = a }).ToList();
+                                var xmlSerializer = new XmlSerializer(xmlParameters.GetType(), new XmlRootAttribute("table"));
+                                var xmlWriterSettings =
+                                    new XmlWriterSettings
+                                    {
+                                        Encoding = new UnicodeEncoding(!BitConverter.IsLittleEndian, false),
+                                        Indent = false,
+                                        NewLineHandling = NewLineHandling.None,
+                                        OmitXmlDeclaration = true
+                                    };
+
+                                using (var memoryStream = new MemoryStream())
+                                {
+                                    using (var xmlWriter = XmlWriter.Create(memoryStream, xmlWriterSettings))
+                                    {
+                                        xmlSerializer.Serialize(xmlWriter, xmlParameters);
+                                        var byteArray = memoryStream.ToArray();
+                                        tempClob.Write(byteArray, 0, byteArray.Length);
+                                    }
+                                }
+                            }
+                            
+                            if (purchasePrice == null || purchasePrice == 0)
+                            {
+                                purchasePrice = 0;
+                            }
+                            var p0 = new OracleParameter("inplanid", planId);
+                            var p1 = new OracleParameter("inshareprice", OracleDbType.Int32, ParameterDirection.Input);
+                            if (purchasePrice == 0)
+                            {
+                                p1.Value = DBNull.Value;
+                            }
+                            else
+                            {
+                                p1.Value = purchasePrice;
+                            }
+                            var p2 = new OracleParameter("inofferingperiodid", offeringPeriodId);
+                            var p3 = new OracleParameter("inpurchaseperiodid", purchasePeriodId);
+                            var p4 = new OracleParameter("inpurchasedate", purchaseDate);
+                            var p5 = new OracleParameter("inlastmoduserid", userId);
+                            var p6 = new OracleParameter("inistrial", isTrial);
+                            var p7 = new OracleParameter("insettlementdate", settlementDate);
+                            var p8 = new OracleParameter("inselectiveprocess", selectedPurchase);
+                            var p9 = new OracleParameter { ParameterName = "inequityholderids", Value = tempClob, OracleDbType = OracleDbType.Clob };
+                            var p10 = new OracleParameter("outtrialresults", OracleDbType.Clob);
+                            var p11 = new OracleParameter("outpricecnt", OracleDbType.Int32);
+                            var p12 = new OracleParameter("outsingleprice", OracleDbType.Int32);
+                            var p13 = new OracleParameter("OutResult", OracleDbType.Varchar2, ParameterDirection.Output);
+                            p13.Size = 1000;
+
+                            var parameters = new object[] { p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,p12,p13 };
+                            var sql = @"begin sp_ems_espp_gen_purchase(inplanid => :inplanid,
+                                       inshareprice => :inshareprice,
+                                       inofferingperiodid => :inofferingperiodid,
+                                       inpurchaseperiodid => :inpurchaseperiodid,
+                                       inpurchasedate => :inpurchasedate,
+                                       inlastmoduserid => :inlastmoduserid,
+                                       inistrial => :inistrial,
+                                       insettlementdate => :insettlementdate,
+                                       inselectiveprocess => :inselectiveprocess,
+                                       inequityholderids => :inequityholderids,
+                                       outtrialresults => :outtrialresults,
+                                       outpricecnt => :outpricecnt,
+                                       outsingleprice => :outsingleprice,
+                                       outresult => :outresult);
+                                        end; ";
+                            try
+                            {
+                                sql1 = @"truncate table ESPP_PURCHASE_WT";
+                                cmd.CommandText = sql1;
+                                cmd.CommandType = CommandType.Text;
+                                cmd.ExecuteNonQuery();
+
+                                //context.Database.Truncate("ESPP_PURCHASE_WT");
+                                cmd.CommandText = sql;
+                                cmd.CommandType = CommandType.Text;
+                                cmd.Parameters.Clear();
+                                cmd.Parameters.Add(p0);
+                                cmd.Parameters.Add(p1);
+                                cmd.Parameters.Add(p2);
+                                cmd.Parameters.Add(p3);
+                                cmd.Parameters.Add(p4);
+                                cmd.Parameters.Add(p5);
+
+                                cmd.Parameters.Add(p6);
+                                cmd.Parameters.Add(p7);
+                                cmd.Parameters.Add(p8);
+                                cmd.Parameters.Add(p9);
+                                cmd.Parameters.Add(p10);
+
+                                cmd.Parameters.Add(p11);
+                                cmd.Parameters.Add(p12);
+                                cmd.Parameters.Add(p13);
+
+                                cmd.ExecuteNonQuery();
+                                //context.Database.ExecuteSqlCommand(sql, parameters);
+                                if (p13.Value.ToString().Length > 0 && p13.Value.ToString() != "null")
+                                {
+                                    result.Messages.Add(p13.Value.ToString());
+                                }
+                                result.RecordsChanged = p11.Value.ToInt();
+                            }
+                            catch (Exception ex)
+                            {
+                                var errResult = new SaveResult();
+                                errResult.Errors.Add("There was an error creating a purchase");
+                                Log.Error("There was an error creating a purchase", ex);
+                                return errResult;
+                            }
+                            trans.Commit();
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        trans.Rollback();
+                        Log.Error("There was an error creating a purchase", e);
+                        result.AddError("There was an error creating a purchase");
+                        return result;
+                    }
+
+                }
+            }
 
             return result;
         }
@@ -2478,6 +2568,7 @@ namespace EM.Entities.Repositories
             ISaveResult result = new SaveResult();
             var purchases = new List<ESPPPurchase>();
             var count = 0;
+            var inselectiveprocess = 0;
             Tuple<int, List<ESPPPurchase>> tuple;
             using (var ctx = context.Database.Connection)
             {
@@ -2499,15 +2590,17 @@ namespace EM.Entities.Repositories
                 var p5 = new OracleParameter("inlastmoduserid", userId);
                 var p6 = new OracleParameter("inistrial", isTrial);
                 var p7 = new OracleParameter("insettlementDate", settlementDate);
-                var p8 = new OracleParameter("outtrialresults", OracleDbType.Clob);
-                var p9 = new OracleParameter("outpricecnt", OracleDbType.Int32);
-                var p10 = new OracleParameter("outsingleprice", OracleDbType.Int32);
-                var p11 = new OracleParameter("OutResult", OracleDbType.Varchar2, ParameterDirection.Output);
-                p11.Size = 1000;
+                var p8 = new OracleParameter("inselectiveprocess", inselectiveprocess);
+                var p9 = new OracleParameter("inequityholderids", OracleDbType.Clob);
+                var p10 = new OracleParameter("outtrialresults", OracleDbType.Clob);
+                var p11 = new OracleParameter("outpricecnt", OracleDbType.Int32);
+                var p12 = new OracleParameter("outsingleprice", OracleDbType.Int32);
+                var p13 = new OracleParameter("OutResult", OracleDbType.Varchar2, ParameterDirection.Output);
+                p13.Size = 1000;
 
 
 
-                var parameters = new object[] { p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,p11 };
+                var parameters = new object[] { p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,p11,p12,p13 };
                 var sql = @"begin sp_ems_espp_gen_purchase(inplanid => :inplanid,
                         inshareprice => :inshareprice,
                         inofferingperiodid => :inofferingperiodid,
@@ -2516,6 +2609,8 @@ namespace EM.Entities.Repositories
                         inlastmoduserid => :inlastmoduserid,
                         inistrial => :inistrial,
                         insettlementdate => :insettlementDate,
+                        inselectiveprocess => :inselectiveprocess,
+                        inequityholderids => :inequityholderids,
                         outtrialresults => :outtrialresults,
                         outpricecnt => :outpricecnt,
                         outsingleprice => :outsingleprice,
@@ -2530,7 +2625,7 @@ namespace EM.Entities.Repositories
 
                 var sort = ParsePurchasesSortColumn(sortColumn);
                 purchases = GetPurchasesUsingProc(companyId, purchasePeriodId, page, pageSize, sort, sortDescending, 1);
-                string s = ((Oracle.ManagedDataAccess.Types.OracleClob)p8.Value).Value;
+                string s = ((Oracle.ManagedDataAccess.Types.OracleClob)p10.Value).Value;
                 var totalcontribs = context.Database.SqlQuery<decimal?>("SELECT sum(p.netcontrib) FROM EMS_TempPurchasePreview p where  purchaseperiodid = " + purchasePeriodId).FirstOrDefault();
                 var adjcontrib = context.Database.SqlQuery<decimal?>("SELECT sum(p.adjcontrib) FROM EMS_TempPurchasePreview p where  purchaseperiodid = " + purchasePeriodId).FirstOrDefault();
                 var adjshares = context.Database.SqlQuery<decimal?>("SELECT sum(p.adjshares) FROM EMS_TempPurchasePreview p where  purchaseperiodid = " + purchasePeriodId).FirstOrDefault();
@@ -5609,7 +5704,7 @@ namespace EM.Entities.Repositories
             OracleDataAdapter da = new OracleDataAdapter(cmd);
             da.Fill(dataTable);
             StringBuilder sb = new StringBuilder();
-            sb.Append("NAME,PARTICIPANT ID,PLAN,OP NAME,OP BEGIN DATE,OP END DATE,PP NAME,PP BEGIN DATE,PP END DATE,TERMINATION DATE,ENROLLMENT STATUS,ELECTION DATE,AMT OR PCT,ENROLLMENT TYPE,LAST MOD DATE" + Environment.NewLine);
+            sb.Append("NAME,PARTICIPANT ID,PLAN,OP NAME,OP BEGIN DATE,OP END DATE,PP NAME,PP BEGIN DATE,PP END DATE,TERMINATION DATE,ENROLLMENT STATUS,ELECTION DATE,AMT OR PCT,ENROLLMENT TYPE,LAST MOD DATE,PAYROLLSITEID" + Environment.NewLine);
             foreach (DataRow dr in dataTable.Rows)
             {
                 List<string> fields = new List<string>();
@@ -5629,7 +5724,7 @@ namespace EM.Entities.Repositories
             var sql = "select nvl('\"'||NAME||'\"', ' '),nvl(EQUITYHOLDERCODE, ' '),nvl(PLANNAME, ' '),nvl(OPNAME, ' '),nvl(to_char(OPBEGINDATE,'MM/DD/YYYY'), ' '),nvl(to_char(OPENDDATE,'MM/DD/YYYY'), ' '), ";
             sql += "nvl(PPNAME, ' '),nvl(to_char(PPBEGINDATE,'MM/DD/YYYY'), ' '),nvl(to_char(PPENDDATE,'MM/DD/YYYY'), ' '),nvl(to_char(TERMINATIONDATE,'MM/DD/YYYY'), ' '), ";
             sql += "nvl(ENROLLMENTSTATUS, ' '),nvl(to_char(ELECTIONDATE,'MM/DD/YYYY'), ' '),nvl(PAYROLLAMOUNT, ' '),nvl(ENROLLMENTTYPE, ' '),nvl(to_char(LastModDateTime,'MM/DD/YYYY HH24:MI'), ' ') ";
-            sql += "from ( ";
+            sql += ", nvl(PAYROLLSITEID,' ') PAYROLLSITEID from ( ";
             sql += "select f_ems_equityholder_name(ele.equityholderid, 'H') Name,eqh.equityholdercode,p.esppplanname as PLANNAME, ";
             sql += "to_char(op.offeringperiodnum) OPName, trunc(op.offeringbegindate) OPBegindate, trunc(op.offeringenddate) OPEndDate, ";
             sql += "to_char(pp.purchaseperiodnum) PPName, trunc(pp.periodbegindate) PPBeginDate, trunc(pp.periodenddate) PPEndDate,  en.enrollmentid, ";
@@ -5642,7 +5737,7 @@ namespace EM.Entities.Repositories
             sql += "decode(ele.percentordollar, '%', ele.electionamt ||'%',  '$', '$'||ele.electionamt, 'L', ele.electionamt, null) PAYROLLAMOUNT, ";
             sql += "decode(ele.electiontype,'E','Enrollment Period Change', decode(ele.enrollmenttype, 'Initial', 'Enrollment Period Change', ele.enrollmenttype))ENROLLMENTTYPE, ele.lastmoddatetime,op.offeringperiodid ";
             sql += " , pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , eqh.equityholderid) PAYROLLSITEID";
-            sql += "from espp_offering_period op ";
+            sql += " from espp_offering_period op ";
             sql += "inner join ESPP_PLAN p  on op.esppplanid = p.esppplanid and op.companyid = " + companyId.ToString();
             sql += " inner join espp_employee_enrollment en on en.offeringperiodid = op.offeringperiodid  and en.enrollmentstatus = 'Y' ";
             sql += "inner join espp_payroll_election_history ele on en.enrollmentid = ele.enrollmentid ";
