@@ -757,4 +757,44 @@ body.tda {
 
   //endregion
 
+
+  //region Support Modal
+
+  .help-modal {
+    background-color: $tda-background;
+    height: auto !important;
+    &__logo {
+      max-width: 300px;
+      margin-top: 25px;
+      img {
+        width: 100%;
+      }
+    }
+    &__heading {
+      font-size: 32px;
+      display: block;
+      margin-top: 15px;
+    }
+    &__contacts {
+      a {
+        @include link;
+        font-size: 22px !important;
+      }
+      &-phone, &-email {
+        display: block;
+        margin-top: 40px;
+        font-size: 22px !important;
+      }
+    }
+    &__additional {
+      display: block;
+      margin-top: 40px;
+      p {
+        margin: 0;
+      }
+    }
+  }
+
+  //endregion
+
 }
