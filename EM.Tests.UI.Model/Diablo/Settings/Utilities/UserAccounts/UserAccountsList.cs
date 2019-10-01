@@ -42,7 +42,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.UserAccounts
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         public UserAccountsListActions Actions { get; }
 
         public UiGrid Grid { get; }
@@ -51,10 +50,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.UserAccounts
             : this(driver, null) { }
 
         public UserAccountsList(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, Timeout)
+            : base(driver, Timeout, parentPage)
         {
-            this.parentPage = parentPage;
-
             Grid = new UiGrid(driver, gridContainer);
             Grid.FilterTimeout = Timeout;
             Actions = new UserAccountsListActions(driver);

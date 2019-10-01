@@ -45,15 +45,12 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
 
         public UiGrid Grid { get; }
 
-        readonly ILoadableComponent parentPage;
-
         public CorporateTaxEntities(IWebDriver driver)
             : this(driver, null) { }
 
         public CorporateTaxEntities(IWebDriver driver, ILoadableComponent parentPage) :
-            base(driver)
+            base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, gridContainer);
         }
 

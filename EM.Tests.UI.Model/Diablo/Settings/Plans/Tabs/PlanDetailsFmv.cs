@@ -16,7 +16,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
     {
         private const string PATH = "/em/Settings/Plan/Detail";
         private const string FRAGMENT = "/FMV";
-        private readonly ILoadableComponent parentPage;
         private readonly int? planId;
 
         #region Elements
@@ -63,9 +62,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         public PlanDetailsFmv(IWebDriver driver) : this(driver, null, null) { }
 
         public PlanDetailsFmv(IWebDriver driver, int? planId, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.planId = planId;
             Actions = new PlanDetailsActions(driver);
         }

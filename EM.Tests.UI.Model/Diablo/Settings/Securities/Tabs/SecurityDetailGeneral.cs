@@ -115,7 +115,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
         #endregion
 
         private readonly int id;
-        private readonly ILoadableComponent parentPage;
         private readonly string path;
 
         public SecurityDetailGeneral(IWebDriver driver)
@@ -130,11 +129,9 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
             : this(driver, -1, parentPage) { }
 
         public SecurityDetailGeneral(IWebDriver driver, int id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
-
             this.path = (id < 0) ? PATH_START : PATH_START + "/" + id;
         }
 

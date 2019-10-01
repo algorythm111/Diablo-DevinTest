@@ -14,6 +14,8 @@ namespace EM.Entities.Plans
         public DateTime CANCELLATIONDATE { get; set; }
 
         public decimal SHARESCANCELLED { get; set; }
+        public decimal CASHDEUCANCELLED { get; set; }
+        public decimal DEUINTERESTCANCELLED { get; set; }
 
         public DateTime? LASTMODDATETIME { get; set; }
 

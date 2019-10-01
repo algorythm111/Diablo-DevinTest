@@ -16,6 +16,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.NotificationCent
             public static readonly string Name = "NAME";
             public static readonly string JobTitle = "JOB TITLE";
             public static readonly string EmailAddress = "EMAIL ADDRESS";
+            public static readonly string Dob = "DOB";
+            //EQUITYHOLDERCODE field should be changed to PARTICIPANT ID in the future
+            public static readonly string EquityHolderCode = "EQUITYHOLDERCODE";
+            public static readonly string Address1 = "ADDRESS LINE 1";
+            public static readonly string ZipCode = "ZIP CODE";
         }
 
         #region Elements
@@ -42,7 +47,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.NotificationCent
 
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         public UiGrid Grid { get; }
 
         public ActivationNotifications(IWebDriver driver)
@@ -51,9 +55,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Communication.NotificationCent
         }
 
         public ActivationNotifications(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, gridContainer);
         }
 

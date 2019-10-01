@@ -290,6 +290,7 @@
                 }
                 vm.grant.accountingCreateDate = new Date(vm.grant.accountingCreateDate);
                 vm.grant.grantDate = new Date(vm.grant.grantDate);
+                vm.grant.dividenEquivalentIsStockDeuAvailable = false;
                 if (vm.grant.grantActionStatusChangedByDate) {
                     vm.grant.grantActionStatusChangedByDate = moment(new Date(vm.grant.grantActionStatusChangedByDate)).format('MM/DD/YYYY h:mm a');
                 }
@@ -302,11 +303,23 @@
                 if (!vm.grant.dividendEquivalentType) {
                     vm.grant.dividendEquivalentType = 'N/A';
                 }
+                if (vm.grant.dividendEquivalentType === 'Cash Payout') {
+                    vm.grant.dividendEquivalentType = 'Cash';
+                }
 
                 if (['CPSU', 'CPSUM', 'CPSUB', 'CRSU', 'PSU', 'PSUM', 'PSUB', 'RSU'].indexOf(vm.grant.awardType) >= 0) {
                     var promise = grantGateway.getDividendEquivalentOptions(vm.grant.planId);
                     promise.then(function(divConfig) {
                         var awardType;
+
+                        if (divConfig.data.length > 0) {
+                            divConfig.data.forEach(function(item) {
+                                if (item.hasOwnProperty('dividendEquivalentType') && !angular.isUndefined(item['dividendEquivalentType']) && item['dividendEquivalentType'] === 'Cash Payout') {
+                                    item['dividendEquivalentType'] = 'Cash';
+                                }
+                            });
+                        }
+
                         if (vm.grant.awardType === 'CPSUM' || vm.grant.awardType === 'CPSUB') {
                             awardType = 'CPSU';
                         } else if (vm.grant.awardType === 'PSUM' || vm.grant.awardType === 'PSUB') {
@@ -350,6 +363,12 @@
 
                             vm.awardOptions.divEquivalentConfigs = divOptions;
                         }
+
+                        var stockDeus = vm.grant.dividendEquivalents.filter(function(item) {
+                            return item.payoutType === 'Stock';
+                        });
+
+                        vm.grant.dividenEquivalentIsStockDeuAvailable = stockDeus.length > 0;
                     });
                 } else {
                     vm.awardOptions.divEquivalentConfigs = [];
@@ -1100,8 +1119,8 @@
             return getPromise;
         };
 
-        vm.updateDEVestingSegments = function (divEquivId, asOfDate, deVestingSegments) {
-            var putPromise = grantGateway.updateDEVestingSegments(divEquivId, asOfDate, deVestingSegments);
+        vm.updateDEUVestingScheduleDetails = function (deVestingScheduleDetails) {
+            var putPromise = grantGateway.updateDEUVestingScheduleDetails(deVestingScheduleDetails);
             return putPromise;
         }
 

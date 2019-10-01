@@ -91,6 +91,7 @@
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data.Linq" />
+    <Reference Include="System.Net.Http" />
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
     <Reference Include="System.Web.Extensions" />
@@ -329,6 +330,7 @@
     <Compile Include="Functions\F_EMS_EQH_LAST_VAL_LOOKUP_Convention.cs" />
     <Compile Include="Functions\F_EMS_EQH_LOOKUP_ID_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SPLIT_FACTOR_Convention.cs" />
+    <Compile Include="Functions\F_EMS_ROUND_Convention.cs" />
     <Compile Include="Functions\F_EMS_ROUND_VALUE_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_EXERCISABLE_SHARES_Convention.cs" />
     <Compile Include="Functions\F_EMS_RS_DIV_EQ_TOTAL_VESTED_Convention.cs" />
@@ -896,6 +898,7 @@
     <Compile Include="Repositories\SessionInfoRepository.cs" />
     <Compile Include="Repositories\StockLedgerRepository.cs" />
     <Compile Include="Repositories\UserManagementRepository.cs" />
+    <Compile Include="Repositories\Validation\DividendValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ESPPValidationRepository.cs" />
     <Compile Include="Results\LotSaleReviewResult.cs" />
     <Compile Include="Results\LotSaleSubmittedResult.cs" />

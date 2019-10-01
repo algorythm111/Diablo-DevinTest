@@ -59,6 +59,13 @@ namespace EM.Entities.Accounting.Configurations
             
                 Property(e => e.TRANCHEID)
                 .HasPrecision(38, 0);
+
+
+                Property(e => e.CASHDEU)
+                .HasPrecision(38, 0);
+
+                Property(e => e.CASHDEUINTEREST)
+                    .HasPrecision(38, 0);
         }
 
 

@@ -13,6 +13,8 @@ namespace EM.UI.MVC
             // if your modelstate is invalid, you will get a HTTP 400.
             filters.Add(new ValidateModelFilter());
 
+            // Adds Cors header to the response.
+            filters.Add( new CorsFilter() );
             // log (but not handle) unhandled exceptions
             filters.Add(new ExceptionLoggingFilter());
         }

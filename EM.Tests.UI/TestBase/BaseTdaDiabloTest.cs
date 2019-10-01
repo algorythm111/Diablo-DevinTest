@@ -35,17 +35,19 @@ namespace EM.Tests.UI.TestBase
         public void OutstandingShare(AwardType awardType, int equityHolderId)
         {
             var awardDate = DateTime.Today.AddDays(-10);
+            var vestingScheduleId = 121095;
 
             //Prepare the Plan
             var tempPlan = FixtureEntityBin.Plan.BusinessObject;
             ////Prepare the Vesting Schedule
-            var tempVestingSchedule = VestingTemplateFactory.CreateYears(33, 33, 34);
-            tempVestingSchedule.Id = TestTemporaryEntities.CreateVestingTemplate(tempVestingSchedule);
+            //// Do NOT use temp vesting schedule for now, because of the issue, where you cannot delete a vesting schedule with PSUM award
+            //var tempVestingSchedule = VestingTemplateFactory.CreateYears(33, 33, 34);
+            //tempVestingSchedule.Id = TestTemporaryEntities.CreateVestingTemplate(tempVestingSchedule);
             //Prepare Performance Cycle
             var tempPerformanceCycle = PerformanceCycleFactory.CreatePerformanceCycleOneMonth(tempPlan, GetNextName());
             tempPerformanceCycle.Id = TestTemporaryEntities.CreatePerformanceCycleParameter(tempPerformanceCycle);
             //Prepare an award
-            var award = AwardFactory.CreateAward(awardType, equityHolderId, tempPlan.Id, tempVestingSchedule.Id, tempPerformanceCycle.Id, awardDate);
+            var award = AwardFactory.CreateAward(awardType, equityHolderId, tempPlan.Id, vestingScheduleId, tempPerformanceCycle.Id, awardDate);
             award.AwardNumber = GetNextName();
             TestTemporaryEntities.CreateAndGetAward(award, true); //1) Creates an award 2) Changes it's name 3) Activates the award
         }

@@ -160,15 +160,11 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
 
         public string VolatilityStatisticalPercentage => volatilityStatisticalPercentage.Value();
 
-        private readonly ILoadableComponent parentPage;
-
         public ValuationAssumptions(IWebDriver driver) : this(driver, null) { }
 
         public ValuationAssumptions(IWebDriver driver, ILoadableComponent parentPage) :
-            base(driver)
+            base(driver, parentPage)
         {
-            this.parentPage = parentPage;
-
             VolatilityRateGrid = new UiGrid(driver, volatilityRateGrid);
             PeerGroupProfileGrid = new UiGrid(driver, peerGroupProfileGrid);
             ExpectedTermGrid = new UiGrid(driver, expectedTermGrid);
@@ -494,7 +490,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public StatisticalVolatilityCalculationDialog OpenVolatilityCalculation()
         {
             volatilityOpenCalculationButton.Click();
-            StatisticalVolatilityCalculationDialog dialog = new StatisticalVolatilityCalculationDialog(driver, this);
+            StatisticalVolatilityCalculationDialog dialog = new StatisticalVolatilityCalculationDialog(driver);
             return dialog.Load();
         }
 

@@ -19,9 +19,9 @@
         me.generatePreviewActivationResults = function(inFromOpId, inActivateOpId, inRollFwdType, inInclude, inWithdraw) {
             var resource = gatewaySvc.createResourceWithParams("/em/api/espp/offeringperiods/activationresults",
                 {
-                    inFromOpId: inFromOpId, inActivateOpId: inActivateOpId, inRollFwdType: inRollFwdType, 
+                    inFromOpId: inFromOpId, inActivateOpId: inActivateOpId, inRollFwdType: inRollFwdType,
                     inInclude: inInclude, inWithdraw: inWithdraw, pageSize: null, pageNum: null
-                       
+
                 });
             return resource.query().$promise;
         }
@@ -37,16 +37,16 @@
         }
 
 
-       me.saveActivationResults = function (inFromOpId, inActivateOpId, inRollFwdType, inInclude, inWithdraw) {
+        me.saveActivationResults = function (inFromOpId, inActivateOpId, inRollFwdType, inInclude, inWithdraw) {
             var resource = gatewaySvc
                 .createResourceWithParams("/em/api/espp/offeringperiods/activate",
-                  {
-                    inFromOpId: inFromOpId, inActivateOpId: inActivateOpId, inRollFwdType: inRollFwdType, 
-                    inInclude: inInclude, inWithdraw: inWithdraw
+                    {
+                        inFromOpId: inFromOpId, inActivateOpId: inActivateOpId, inRollFwdType: inRollFwdType,
+                        inInclude: inInclude, inWithdraw: inWithdraw
 
-                });
+                    });
             return resource.set().$promise;
-       }
+        }
 
         me.deleteActivation = function (offeringPeriodId) {
             var resource = gatewaySvc
@@ -113,7 +113,7 @@
         me.createEnrollmentPeriod = function(offeringPeriodId, model) {
             var resource = gatewaySvc
                 .createResourceWithParams("/em/api/espp/offeringperiods/:offeringPeriodId/enrollmentperiods",
-                { offeringPeriodId: offeringPeriodId });
+                    { offeringPeriodId: offeringPeriodId });
             return resource.set(model).$promise;
         }
 
@@ -137,14 +137,14 @@
         me.getEligibilityList = function (offeringPeriodId, pageSize, pageNum, filters, sort) {
             var resource = gatewaySvc
                 .createResourceWithParams("/em/api/espp/offeringperiods/:offeringPeriodId/esppeligibility",
-                { offeringPeriodId: offeringPeriodId, pageNum: pageNum, pageSize: pageSize, filters: filters, sort: sort });
+                    { offeringPeriodId: offeringPeriodId, pageNum: pageNum, pageSize: pageSize, filters: filters, sort: sort });
             return resource.query().$promise;
         }
 
         me.getEligiblity = function(eligibilityId) {
             var resource = gatewaySvc
                 .createResourceWithParams("/em/api/espp/offeringperiods/esppeligibility/:eligibilityId",
-                { eligibilityId: eligibilityId });
+                    { eligibilityId: eligibilityId });
             return resource.query().$promise;
         }
         me.getEligibilityOptions = function () {
@@ -179,14 +179,14 @@
             filters["searchEquityholder"] = [searchTerm];
             var participantResource = gatewaySvc
                 .createResourceWithParams('/EM/api/equityholders',
-                {
-                    
-                    page: 1,
-                    pageSize: 10,
-                    asOfDate: new Date(),
-                    filters: JSON.stringify(filters)
+                    {
 
-                });
+                        page: 1,
+                        pageSize: 10,
+                        asOfDate: new Date(),
+                        filters: JSON.stringify(filters)
+
+                    });
             var defer = $q.defer();
             var promise = participantResource.query().$promise;
             promise.then(function (resp) {
@@ -264,13 +264,13 @@
         me.getEnrollments = function (offeringPeriodId, pageSize, pageNum, filters, sort, enrollmentId) {
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/enrollments',
-                { offeringPeriodId: offeringPeriodId, pageNum: pageNum, pageSize: pageSize, filters: filters, sort: sort, enrollmentId: enrollmentId });
+                    { offeringPeriodId: offeringPeriodId, pageNum: pageNum, pageSize: pageSize, filters: filters, sort: sort, enrollmentId: enrollmentId });
             return resource.query().$promise;
         }
         me.getEnrollmentHistory = function (offeringPeriodId, pageSize, pageNum, filters, sort, enrollmentId) {
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/enrollments/:enrollmentId/history',
-                { offeringPeriodId: offeringPeriodId, enrollmentId: enrollmentId, pageNum: pageNum, pageSize: pageSize, filters: filters, sort: sort });
+                    { offeringPeriodId: offeringPeriodId, enrollmentId: enrollmentId, pageNum: pageNum, pageSize: pageSize, filters: filters, sort: sort });
             return resource.query().$promise;
         }
         me.getEnrollmentslist = function (offeringPeriodId, pageSize, pageNum, filters, sort, enrollmentId) {
@@ -282,20 +282,20 @@
         me.createEnrollment = function(offeringPeriodId, model) {
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/enrollments',
-                { offeringPeriodId: offeringPeriodId });
+                    { offeringPeriodId: offeringPeriodId });
             return resource.set(model).$promise;
         }
 
         me.checkForOverlappingOPs = function (offeringPeriodId, enrollmentPeriodId, equityHolderId) {
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/enrollments',
-                { offeringPeriodId: offeringPeriodId, enrollmentPeriodId: enrollmentPeriodId, equityHolderId: equityHolderId });
+                    { offeringPeriodId: offeringPeriodId, enrollmentPeriodId: enrollmentPeriodId, equityHolderId: equityHolderId });
             return resource.query().$promise;
         }
 
         me.deleteEnrollment = function (offeringPeriodId,enrollmentId) {
             var resource = gatewaySvc.createResourceWithParams("/em/api/espp/offeringperiods/:offeringPeriodId/enrollments",
-                    {offeringPeriodId: offeringPeriodId, enrollmentId: enrollmentId });
+                {offeringPeriodId: offeringPeriodId, enrollmentId: enrollmentId });
             return resource.delete().$promise;
         }
 
@@ -307,21 +307,21 @@
         me.ExportAllEnrollments = function (offeringPeriodId, responseAsByteArray) {
             var resource = gatewaySvc
                 .createResourceWithParams("/em/api/espp/offeringperiods/:offeringPeriodId/exportallenrollments",
-                { offeringPeriodId: offeringPeriodId }, null, false, responseAsByteArray);
+                    { offeringPeriodId: offeringPeriodId }, null, false, responseAsByteArray);
             return resource.set(offeringPeriodId).$promise;
         }
 
         me.ExportAllPurchases = function (purchasePeriodId, includetemptable, responseAsByteArray) {
             var resource = gatewaySvc
                 .createResourceWithParams("/em/api/espp/offeringperiods/exportallpurchases/:purchasePeriodId",
-                { purchasePeriodId: purchasePeriodId, includetemptable: includetemptable }, null, false, responseAsByteArray);
+                    { purchasePeriodId: purchasePeriodId, includetemptable: includetemptable }, null, false, responseAsByteArray);
             return resource.set(purchasePeriodId).$promise;
         }
 
         me.createMidCycleElection = function (offeringPeriodId, enrollmentId, model, type, isDateChanged) {
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/enrollments/:enrollmentId/midcycleelection',
-                { offeringPeriodId: offeringPeriodId, enrollmentId: enrollmentId, type: type, isDateChanged: isDateChanged });
+                    { offeringPeriodId: offeringPeriodId, enrollmentId: enrollmentId, type: type, isDateChanged: isDateChanged });
             return resource.set(model).$promise;
         }
 
@@ -348,7 +348,7 @@
         me.deleteMidCycleElection = function (offeringPeriodId, enrollmentId, electionDate, electionType) {
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/enrollments/:enrollmentId/midcycleelection',
-                { offeringPeriodId: offeringPeriodId, enrollmentId: enrollmentId, electionDate: electionDate, electionType: electionType });
+                    { offeringPeriodId: offeringPeriodId, enrollmentId: enrollmentId, electionDate: electionDate, electionType: electionType });
             return resource.delete().$promise;
         }
 
@@ -367,7 +367,7 @@
         me.deleteAllContributions = function (purchasePeriodId) {
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/espp/offeringperiods/purchaseperiods/:purchasePeriodId/allcontributions',
-                { purchasePeriodId: purchasePeriodId });
+                    { purchasePeriodId: purchasePeriodId });
             return resource.delete().$promise;
         }
 
@@ -376,7 +376,7 @@
                 { offeringPeriodId: offeringPeriodId, purchasePeriodId: purchasePeriodId });
             return resource.set(model).$promise;
         }
- 
+
         me.getPurchases = function(offeringPeriodId, purchasePeriodId, includetemptable, pageSize, pageNum, filters, sort) {
             var resource = gatewaySvc.createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/purchaseperiods/:purchasePeriodId/purchases',
                 { offeringPeriodId: offeringPeriodId, purchasePeriodId: purchasePeriodId, includetemptable: includetemptable, pageNum: pageNum, pageSize: pageSize, filters: filters, sort: sort });
@@ -396,20 +396,20 @@
         };
 
         me.getEquityHolderForPurchases = function (purchasePeriodId) {
-            
+
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/equityholder/purchaseperiods/:purchasePeriodId/esppparticipantsforpurchases', { purchasePeriodId: purchasePeriodId });
             return resource.query().$promise;
         }
 
-        me.createOrUpdatePurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, settlementDate) {
+        me.createOrUpdatePurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, eIds, settlementDate) {
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/purchaseperiods/:purchasePeriodId/purchases',
                     {
                         planId: planId, offeringPeriodId: offeringPeriodId, purchasePeriodId: purchasePeriodId, purchaseDate: purchaseDate,
                         purchasePrice: purchasePrice, isTrial: isTrial, settlementDate: settlementDate
                     });
-            return resource.set().$promise;
+            return resource.set(eIds).$promise;
         }
 
         me.PreviewPurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice,isTrial, settlementDate, pageSize, pageNum) {
@@ -425,13 +425,13 @@
         me.deletePurchase = function(offeringPeriodId, purchasePeriodId, transactionId) {
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/purchaseperiods/:purchasePeriodId/purchases/:transactionId',
-                { offeringPeriodId: offeringPeriodId, purchasePeriodId: purchasePeriodId, transactionId: transactionId });
+                    { offeringPeriodId: offeringPeriodId, purchasePeriodId: purchasePeriodId, transactionId: transactionId });
             return resource.delete().$promise;
         }
         me.deleteEntirePurchase = function ( purchasePeriodId) {
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/espp/offeringperiods/purchaseperiods/:purchasePeriodId/purchases/entirepurchase',
-                { purchasePeriodId: purchasePeriodId });
+                    { purchasePeriodId: purchasePeriodId });
             return resource.delete().$promise;
         }
 

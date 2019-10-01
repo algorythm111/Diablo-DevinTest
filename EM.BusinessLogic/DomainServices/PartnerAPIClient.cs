@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Threading;
 using Newtonsoft.Json;
 using EM.BusinessLogic.LongShares;
 
@@ -14,8 +14,10 @@ namespace EM.BusinessLogic.DomainServices
 {
     public class PartnerAPIClient
     {
+        private const string BalanceAndPositionsApiUrlKey = "LS_BalanceAndPositions";
         private const string KeyExpiresIn = "expires_in";
-        private readonly static HttpClient httpClient = new HttpClient();
+
+        private static readonly HttpClient httpClient = new HttpClient();
         private Dictionary<string, string> _partnerDictionary { get; set; }
         private string _baseUrl { get; set; }
         private string _token { get; set; }
@@ -32,6 +34,47 @@ namespace EM.BusinessLogic.DomainServices
             _baseUrl = GetPartnerDictionaryKeyValue("LS_BaseURL");
             var retryCount = 0;
             _apiMaxRetryCount = (int.TryParse(GetPartnerDictionaryKeyValue("LS_APIMaxRetry"), out retryCount)) ? retryCount : 3;
+        }
+
+        /// <summary>
+        /// Gets balance and position information for the specified account.
+        /// </summary>
+        /// <param name="accountNumber">The participant's account number to retrieve balance and positions for.</param>
+        /// <param name="tickerSymbol">The company's ticker symbol.</param>
+        /// <param name="token">Optional <see cref="CancellationToken"/> value used to cancel the asynchronous operation.</param>
+        /// <exception cref="ArgumentException"><paramref name="accountNumber"/> is a <c>null</c> or empty <see cref="string"/>
+        /// -or- <paramref name="tickerSymbol"/> is a <c>null</c> or empty <see cref="string"/>.</exception>
+        /// <exception cref="HttpRequestException">The HTTP response was unsuccessful.</exception>
+        /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+        public async Task<BalanceAndPositions> GetAccountBalanceAndPositionsAsync(string accountNumber,
+            string tickerSymbol, CancellationToken token = default(CancellationToken))
+        {
+            if (string.IsNullOrWhiteSpace(accountNumber)) {
+                throw new ArgumentException("Account number is requried", nameof(accountNumber));
+            }
+
+            if (string.IsNullOrWhiteSpace(tickerSymbol)) {
+                throw new ArgumentException("Ticker symbol is requried", nameof(tickerSymbol));
+            }
+
+            await RequestToken().ConfigureAwait(false);
+
+            var uriBuilder = new UriBuilder(_baseUrl)
+                             {
+                                 Path = string.Format(GetPartnerDictionaryKeyValue(BalanceAndPositionsApiUrlKey), accountNumber),
+                                 Query = $"tickerSymbol={tickerSymbol}"
+                             };
+
+            using (var request = new HttpRequestMessage(HttpMethod.Get, uriBuilder.ToString())) {
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+                request.Headers.Accept.Clear();
+                request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                using (var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token)) {
+                    response.EnsureSuccessStatusCode();
+                    return await ReadResponseStreamAsync<BalanceAndPositions>(response);
+                }
+            }
         }
 
         public async Task<T> SendDepositRequestAsync<T>(string jsonRequest)
@@ -116,6 +159,25 @@ namespace EM.BusinessLogic.DomainServices
                 keyValue = _partnerDictionary[keyName];
             }
             return keyValue;
+        }
+
+        /// <summary>
+        /// Reads the specified response message's content as a stream and returns the deserialized result.
+        /// </summary>
+        /// <typeparam name="TResult">The type of object contained in the response content.</typeparam>
+        /// <param name="response">An <see cref="HttpResponseMessage"/> instance containing the content
+        /// to read and deserialize.</param>
+        /// <returns>The deserialized <typeparamref name="TResult"/> object.</returns>
+        private static async Task<TResult> ReadResponseStreamAsync<TResult>(HttpResponseMessage response)
+        {
+            using (var stream = await response.Content.ReadAsStreamAsync()) {
+                using (var reader = new StreamReader(stream)) {
+                    using (var jsonReader = new JsonTextReader(reader)) {
+                        var serializer = new JsonSerializer();
+                        return serializer.Deserialize<TResult>(jsonReader);
+                    }
+                }
+            }
         }
 
         private async Task RequestToken()

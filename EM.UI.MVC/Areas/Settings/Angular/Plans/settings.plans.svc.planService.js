@@ -277,6 +277,13 @@
             var promise = me.getPlanDEUConfigs(me.planId);
             promise.then(function (result) {
                 me.planDEUConfigs = result.data;
+
+                me.planDEUConfigs.forEach(function(item) {
+                    if (item.hasOwnProperty('dividendEquivalentType') && !angular.isUndefined(item['dividendEquivalentType']) && item['dividendEquivalentType'] === 'Cash Payout') {
+                        item['dividendEquivalentType'] = 'Cash';
+                    }
+                });
+
                 if (result.data && me.planDetail.linkedAwardTypes) {
                     me.planDetail.linkedAwardTypes.push('DEU');
                 }

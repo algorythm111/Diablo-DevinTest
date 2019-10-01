@@ -68,16 +68,14 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
 
         #endregion
 
-        private ILoadableComponent parentPage;
         private int? id;
 
         public PlanDetailsTermination(IWebDriver driver)
             : this(driver, null, null) { }
 
         public PlanDetailsTermination(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
         }
 

@@ -224,7 +224,7 @@ namespace EM.Tests.UI.Reports
 
             // Run UI test
             BatchQueue.Reload();
-            BatchQueue.Grid.FilterReset(BatchQueue.Column.JobNumber, job.JobBRSID);
+            BatchQueue.Grid.FilterReset(BatchQueue.Column.JobNumber, job.JobId.ToString());
             Assert.That(BatchQueue.Grid.Count, Is.EqualTo(1));
         }
     }

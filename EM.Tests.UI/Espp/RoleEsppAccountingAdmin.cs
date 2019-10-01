@@ -22,7 +22,7 @@ namespace EM.Tests.UI.Espp
 
         [Test]
         [Category(TestCategory.Bvt)]
-        public void RoleEsppAccountingAdminNavigationBar()
+        public void RoleEsppAccountingAdminNavigationBar_TC46539()
         {
             DashboardPage.Load();
             Assert.True(NavBar.DashboardDisplayed, "DashboardDisplayed");
@@ -69,6 +69,21 @@ namespace EM.Tests.UI.Espp
             Assert.True(AccountingTabBar.CorporateTaxEntitiesDisplayed, "CorporateTaxEntitiesDisplayed");
             Assert.True(AccountingTabBar.ValuationAssumptionsDisplayed, "ValuationAssumptionsDisplayed");
             Assert.True(AccountingTabBar.EsppForfeiturePercentageDisplayed, "EsppForfeiturePercentageDisplayed");
+        }
+
+        [Test]
+        public void RoleEsppAccountingAdminPages_TC46539()
+        {
+            DashboardPage.Load();
+            NavBar.RunReports();
+            NavBar.BatchReporting();
+            NavBar.CompanyEspp();
+            NavBar.EsppPlans();
+            NavBar.Accounting();
+            AccountingTabBar.OpenAccountingSetup();
+            AccountingTabBar.OpenCorporateTaxEntitiesTab();
+            AccountingTabBar.OpenEsppValuationAssumptions();
+            AccountingTabBar.OpenEsppForfeiturePercentage();
         }
     }
 }

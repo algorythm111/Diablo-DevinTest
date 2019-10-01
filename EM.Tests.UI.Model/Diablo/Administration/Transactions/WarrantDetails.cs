@@ -40,7 +40,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 
         #endregion
 
-        readonly ILoadableComponent parentPage;
         readonly int? id;
 
         readonly string fragment;
@@ -53,9 +52,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
         }
 
         public WarrantDetails(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
 
             if (id != null) fragment = FRAGMENT_START + id + FRAGMENT_END;

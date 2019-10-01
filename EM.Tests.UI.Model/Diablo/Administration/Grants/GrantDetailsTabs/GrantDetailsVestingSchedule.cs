@@ -19,7 +19,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
         private const string PATH = "/em/Administration/Grants/Detail/{type}/{id}";
         private const string PATH_REGEXP = "/em/Administration/Grants/Detail/[A-Z]{3,5}/[\\d]+";
         private const string FRAGMENT = "/VestingSchedules";
-        private ILoadableComponent parentPage;
         private string type;
         private string id;
 
@@ -49,11 +48,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             : this(driver, null, null, null) { }
 
         public GrantDetailsVestingSchedule(IWebDriver driver, string type, string id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.type = type;
             this.id = id;
-            this.parentPage = parentPage;
             this.MaintenanceActions = new VestingScheduleMaintenanceActions(driver);
             this.Actions = new GrantDetailsActions(driver);
         }

@@ -13,13 +13,22 @@
         vm.deuVestingScheduleDetails = {};
         vm.selectedAsOfDate = null;
         vm.totalShares = 0;
+        vm.totalCashDeu = 0;  //cash accrued type only
+        vm.totalCashDeuInterest = 0;  //cash accrued type only
+        vm.totalCashPlusInterest = 0;  //cash accrued type only
+        vm.totalCashDeuEarned = 0;
+        vm.totalCashDeuUnEarned = 0;
+        vm.totalCancelledCashPlusInterest = 0;
 
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
+        vm.cashPrecision = 2;
+
 
         initVestingScheduleData();
 
         function initVestingScheduleData() {
             vm.isLoadingModal = true;
+            vm.showCashColumn = false;
             var getPromise = grantService.getDEUVestingScheduleDetails(divEquivId);
             getPromise.then(function (result) {
 
@@ -31,7 +40,28 @@
                 vm.deuVestingScheduleDetails.deVestingSegments.forEach(function (deVestingSegment) {
                     deVestingSegment.vestDate = new Date(deVestingSegment.vestDate);                    
                     vm.totalShares += deVestingSegment.shares;
+                    vm.totalCashDeu += deVestingSegment.cashDeu;
+                    vm.totalCashDeuInterest += deVestingSegment.cashDeuInterest;
+                    vm.totalCashPlusInterest += deVestingSegment.cashDeu + deVestingSegment.cashDeuInterest;
                 });
+
+                vm.totalCashDeu = (parseFloat(vm.totalCashDeu)).toFixed(vm.cashPrecision);
+                vm.totalCashDeuInterest = (parseFloat(vm.totalCashDeuInterest)).toFixed(vm.cashPrecision);
+                vm.totalCashPlusInterest = (parseFloat(vm.totalCashPlusInterest)).toFixed(vm.cashPrecision);
+                vm.totalCashDeuEarned = (parseFloat(vm.deuVestingScheduleDetails.earnedCash)).toFixed(vm.cashPrecision);
+                vm.totalCashDeuUnEarned = (parseFloat(vm.deuVestingScheduleDetails.unearnedCash)).toFixed(vm.cashPrecision);
+                vm.totalCancelledCashPlusInterest =
+                    (parseFloat(vm.deuVestingScheduleDetails.cancelledCashPlusInterest)).toFixed(vm.cashPrecision);
+                vm.deuVestingScheduleDetails.deVestingSegments.forEach(function (deVestingSegment) {
+                    // conform to 2 decimals in each segment now that totals are all summed and formatted
+                    deVestingSegment.cashDeu = (parseFloat(deVestingSegment.cashDeu)).toFixed(vm.cashPrecision);
+                    deVestingSegment.cashDeuInterest = (parseFloat(deVestingSegment.cashDeuInterest)).toFixed(vm.cashPrecision);
+                });
+                
+                if (vm.deuVestingScheduleDetails.divEquivType === "A") {
+                    vm.showCashColumn = true;
+                    vm.deuVestingScheduleDetails.isScheduleEditable = false;
+                }
             });
             getPromise.catch(function (err) {
 
@@ -118,13 +148,16 @@
                 return;
             }
 
+            // we do not allow to save changes for cash accrued due to interest calculation
+
             vm.isLoadingModal = true;
 
             modalAlertService.clearAlerts();
             modalAlertService.createSavingAlert();
-            var convertedDate = angular.copy(new Date(vm.selectedAsOfDate));
+            vm.deuVestingScheduleDetails.selectedAsOfDate = angular.copy(new Date(vm.selectedAsOfDate));
+            vm.deuVestingScheduleDetails.divEquivId = divEquivId;
             var putPromise = grantService
-                .updateDEVestingSegments(divEquivId, convertedDate, vm.deuVestingScheduleDetails.deVestingSegments);
+                .updateDEUVestingScheduleDetails(vm.deuVestingScheduleDetails);
             putPromise.then(function(result) {
                 if (result.successful) {
                     $uibModalInstance.close();

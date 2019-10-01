@@ -32,16 +32,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 
         public UiGrid Grid { get; }
 
-        readonly ILoadableComponent parentPage;
-
         public NewSecurityTransactionOwner(IWebDriver driver)
             : this(driver, null) { }
 
         public NewSecurityTransactionOwner(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
-
             this.Grid = new UiGrid(driver, gridContainer);
         }
 

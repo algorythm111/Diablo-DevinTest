@@ -396,6 +396,12 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
             return new CompanyGeneral(driver).Load();
         }
 
+        public CompanyGeneralEspp OpenCompanyEspp()
+        {
+            company.Click();
+            return new CompanyGeneralEspp(driver).Load();
+        }
+
         public SecuritiesList OpenSecurities()
         {
             securities.Click();
@@ -615,6 +621,11 @@ namespace EM.Tests.UI.Model.Diablo.SharedPages
         public CompanyGeneral Company()
         {
             return ExpandSettings().OpenCompany();
+        }
+
+        public CompanyGeneralEspp CompanyEspp()
+        {
+            return ExpandSettings().OpenCompanyEspp();
         }
 
         public SecuritiesList Securities()

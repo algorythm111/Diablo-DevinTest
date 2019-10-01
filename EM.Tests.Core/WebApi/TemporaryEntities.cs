@@ -323,7 +323,7 @@ namespace EM.Tests.Core.WebApi
         public int CreateDividend(Dividend dividend)
         {
             apiClient.CreateDividend(dividend).CheckSuccess();
-            var id = ApiClient.GetDividends().Single(d => d.Identifier == dividend.Identifier).Id;
+            var id = ApiClient.GetDividendsAndDeus().Single(d => d.Identifier == dividend.Identifier).Id;
             QueueDisposal(() => apiClient.DeleteDividend(id));
             return id;
         }
@@ -417,12 +417,12 @@ namespace EM.Tests.Core.WebApi
 
         public void QueueDividendEquivalentDeletion(string identifier)
         {
-            QueueDisposal(() => ApiClient.DeleteDividendEquivalent(ApiClient.GetDividendEquivalents().Single(deu => deu.Identifier == identifier).Id));
+            QueueDisposal(() => ApiClient.DeleteDividendEquivalent(ApiClient.GetDividendsAndDeus().Single(deu => deu.Identifier == identifier).Id));
         }
 
         public void QueueDividendDeletion(string identifier)
         {
-            QueueDisposal(() => ApiClient.DeleteDividend(ApiClient.GetDividends().Single(div => div.Identifier == identifier).Id));
+            QueueDisposal(() => ApiClient.DeleteDividend(ApiClient.GetDividendsAndDeus().Single(div => div.Identifier == identifier).Id));
         }
 
         public void Dispose()

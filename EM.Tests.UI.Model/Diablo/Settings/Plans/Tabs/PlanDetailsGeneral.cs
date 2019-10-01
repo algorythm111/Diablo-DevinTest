@@ -200,7 +200,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         }
 
         private readonly string id;
-        private readonly ILoadableComponent parentPage;
         private readonly string path;
         private bool expectingUrlId;
 
@@ -225,11 +224,9 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         /// <param name="id"></param>
         /// <param name="parentPage"></param>
         public PlanDetailsGeneral(IWebDriver driver, string id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
-
             Actions = new PlanDetailsActions(driver);
             TabBar = new PlanDetailsTabBar(driver);
 
@@ -834,7 +831,7 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
         {
             EnterPlanName(planName);
             SelectSecurity(security);
-            EnterEffectiveOn(EffectiveOn);
+            EnterEffectiveOn(effectiveDate);
             EnterExpiresInYears(expiresInYears.ToString());
             EnterPlanNumber(planNumber.ToString());
             return this;
