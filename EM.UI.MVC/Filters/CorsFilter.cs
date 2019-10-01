@@ -1,6 +1,8 @@
 ﻿
+using System;
 using System.Configuration;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Web.Mvc;
 using Oracle.ManagedDataAccess.Client;
 
@@ -16,9 +18,10 @@ namespace EM.UI.MVC.Filters
             {
                 if (filterContext.HttpContext.Request.UrlReferrer != null)
                 {
+                    var referHost = filterContext.HttpContext.Request.UrlReferrer.Host;
                     var referUri = filterContext.HttpContext.Request.UrlReferrer.AbsoluteUri.ToLower().TrimEnd('/');
                     var allowedHostsList = allowedHosts.Split(';');
-                    if (allowedHostsList.Any(x => x == referUri))
+                    if (allowedHostsList.Any(p => IsMatchHosts(referHost, p)))
                     {
                         filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Origin", referUri);
                         filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Headers", "*");
@@ -37,30 +40,42 @@ namespace EM.UI.MVC.Filters
                 var connectionString = ConfigurationManager.ConnectionStrings["OracleContext"]?.ConnectionString;
                 if (connectionString != null)
                 {
-                    const string sql = "SELECT VALUE FROM EMS_SCHEMA_PROPERTY WHERE NAME = 'CORS_ALLOWED_HOSTS'";
+                    var schemaName = Environment.MachineName.ToUpper();
+                    const string sql = @"
+                        SELECT
+                          NVL(v.VALUE, n.DEFAULTVALUE) VALUE
+                        FROM ems_schema_property_mast_name n
+                        LEFT JOIN ems_schema_property_mast_value v
+                             ON n.SCHEMAPROPERTYNAMEID = v.SCHEMAPROPERTYNAMEID
+                             AND upper(v.SCHEMANAME) = :schemaname
+                        WHERE n.NAME = 'CORS_ALLOWED_HOSTS'
+                    ";
                     using (var con = new OracleConnection(connectionString))
                     {
                         con.Open();
-                        try
+                        using (var cmd = new OracleCommand(sql, con))
                         {
-                            using (var dbCmd = new OracleCommand(sql, con))
+                            var parameter = cmd.CreateParameter();
+                            parameter.ParameterName = "schemaname";
+                            parameter.Value = schemaName;
+                            cmd.Parameters.Add(parameter);
+                            var res = cmd.ExecuteScalar();
+                            if (res != null)
                             {
-                                var res = dbCmd.ExecuteScalar();
-                                if (res != null)
-                                {
-                                    allowedHostsFromDb = res.ToString();
-                                }
+                                allowedHostsFromDb = res.ToString();
                             }
-                        }
-                        finally
-                        {
-                            con.Close();
                         }
                     }
                 }
             }
 
             return allowedHostsFromDb;
+        }
+
+        private static bool IsMatchHosts(string host, string pattern)
+        {
+            var regExp = new Regex(pattern, RegexOptions.IgnoreCase);
+            return regExp.IsMatch(host);
         }
     }
 }
