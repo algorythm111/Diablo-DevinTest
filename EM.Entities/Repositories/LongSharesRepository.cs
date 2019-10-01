@@ -1725,12 +1725,10 @@ namespace EM.Entities.Repositories
         private IQueryable<LotWithMeta> GetLotDataWithMetaQry(int companyId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter)
         {
-            var sellAllValue = _awardEnumTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
+            var sellAllMethodValue = _awardEnumTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
 
             var exercisesAndGrants = this.context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
-                .Include(e => e.BS__EMS_OPTION_GRANT)
-                // Don't display same day sale lots
-                .Where(e => !sellAllValue.Equals(e.SHAREELECTION));
+                .Include(e => e.BS__EMS_OPTION_GRANT);
 
             var rsEventsAndAwards = this.context.EMS_RS_TAXABLE_EVENTS.AsNoTracking()
                 .Include(rte => rte.EMS_RS_AWARD);
@@ -1753,7 +1751,7 @@ namespace EM.Entities.Repositories
             var lotWithMeta = this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                 .Include(lot => lot.EMS_EQUITYHOLDER)
                 .Include(lot => lot.BS__EMS_SECURITIES)
-                .Join(
+                .LeftJoin(
                     exercisesAndGrants,
                     l => l.EXERCISEID,
                     eg => eg.EXERCISEID,
@@ -1804,10 +1802,12 @@ namespace EM.Entities.Repositories
                                   GrantNumber = x.grant != null ? x.grant.GRANTNUMBER : "",
                                   GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
                                   AwardNumber = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.AWARDNUMBER : "",
-                                  AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null
+                                  AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null,
+                                  ShareElectionMethod = x.exercise.SHAREELECTION
                               }
                 )
                 .Where(x => x.Lot.COMPANYID == companyId && (equityHolderId == null || x.Lot.EQUITYHOLDERID == equityHolderId) &&
+                            (x.ShareElectionMethod == null || !x.ShareElectionMethod.Equals(sellAllMethodValue)) &&
                             (!statusValues.Any() || statusValues.Contains(x.Lot.STATUS.ToUpper())));
             return lotWithMeta;
         }
@@ -2549,6 +2549,7 @@ namespace EM.Entities.Repositories
             public string EquityHoldeCode { get; set; }
             public string SecurityName { get; set; }
             public decimal? AwardId { get; set; }
+            public string ShareElectionMethod { get; set; }
         }
 
         private class XIgnieCredentials
