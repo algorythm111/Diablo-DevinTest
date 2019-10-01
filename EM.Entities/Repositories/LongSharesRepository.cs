@@ -39,6 +39,7 @@ namespace EM.Entities.Repositories
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
         private readonly IXignite _xignite;
+        private readonly IFIXService _fixService;
 
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
         public const string LOT_SALE_INVALID_DTO_ERR = "LotSaleInvalidDtoError";
@@ -46,12 +47,13 @@ namespace EM.Entities.Repositories
 
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, LongSharesEnumTranslator longSharesEnumTranslator,
-            IXignite xignite) : base(databaseContext)
+            IXignite xignite, IFIXService fixService) : base(databaseContext)
         {
             _brokerRepository = brokerRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
             _xignite = xignite;
+            _fixService = fixService;
         }
 
         #region public methods
