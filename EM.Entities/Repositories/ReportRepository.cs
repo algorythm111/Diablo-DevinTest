@@ -2240,6 +2240,17 @@ namespace EM.Entities.Repositories
             }
             else return null;
         }
+        public bool IsDeletedReport(int companyId, int roleId, int userId, string reportCode)
+        {
+            if (HasAccess(companyId, roleId, userId, reportCode))
+            {
+                var report = context.EMS_REPORTS.First(x => x.REPORTCODE == reportCode);
+                if (report != null)
+                    if (report.ISDELETED == "Y")
+                        return true;
+            }
+            return false;
+        }
 
         public Dictionary<string, string> LoadFiltersFromSQL(string sql, int companyId, string reportCode = "")
         {

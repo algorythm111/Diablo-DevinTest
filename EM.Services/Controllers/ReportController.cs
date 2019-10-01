@@ -161,6 +161,10 @@ namespace EM.Services.Controllers
             else
             {
                 var errorController = new ErrorController();
+                if (_reportRepository.IsDeletedReport(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID, reportCode))
+                {
+                    return Request.CreateResponse("DELETED");
+                }
 
                 return errorController.Handle404();
 
