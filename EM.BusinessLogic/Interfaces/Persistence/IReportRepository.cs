@@ -51,6 +51,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<Report> GetRecentReports(int companyId, int roleId, int userId);
         ReportFilterGraph GetFilters(int companyId, string reportCode, int roleId, int userId);
         FormReportFilter GetFormReportFilters(int companyId, int roleId, string reportCode);
+        bool IsDeletedReport(int companyId, int roleId, int userId, string reportCode);
 
         List<ReportFilterItem> SearchFilterItems(int companyId, string filter, string value);
         Dictionary<string, string> LoadFilterItemsFromSQLWithSearch(string filterName, int companyId, string searchValue);

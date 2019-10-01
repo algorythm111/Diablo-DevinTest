@@ -155,6 +155,10 @@
 
             $q.all([promise1, promise2, promise3, promise4])
                 .then(function (results) {
+                    if (results[1][0] == "D") {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert("Report Deleted");
+                    }
                     me.isInitialized.initialized = true;
                     preCheckDefaults();
                     return true;
