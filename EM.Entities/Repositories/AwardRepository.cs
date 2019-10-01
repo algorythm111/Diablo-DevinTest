@@ -8058,13 +8058,22 @@ namespace EM.Entities.Repositories
                 into grp
                                             select new {GRANTID = grp.Key, CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE)};
 
+            var vestingSchedSegments = from vss in context.BS__EMS_VESTING_SCHED_SEGMENTS
+                                            group vss by new {vss.VESTINGSCHEDULEID}
+                                            into grp
+                                            select new
+                                            {
+                                                grp.Key.VESTINGSCHEDULEID,
+                                                ASOFDATE = grp.Max(a => a.ASOFDATE)
+                                            };
+
             var bankingCycleForOptions = from grant in context.BS__EMS_OPTION_GRANTS
                                          join banking in context.EMS_RS_AWARD_BANKING on grant.GRANTID equals banking.GRANTID
                                          join equityholder in context.EMS_EQUITYHOLDERS on grant.EQUITYHOLDERID equals
                                              equityholder.EQUITYHOLDERID
                                          join maxBankingEvent in maxBankingEventForOptions on banking.GRANTID equals maxBankingEvent.GRANTID
-                                         join segments in context.BS__EMS_VESTING_SCHED_SEGMENTS on grant.VESTINGSCHEDULEID equals segments
-                                             .VESTINGSCHEDULEID
+                                         join segments in context.BS__EMS_VESTING_SCHED_SEGMENTS on grant.VESTINGSCHEDULEID equals segments.VESTINGSCHEDULEID
+                                         join vss in vestingSchedSegments on new {segments.VESTINGSCHEDULEID, segments.ASOFDATE} equals new {vss.VESTINGSCHEDULEID, vss.ASOFDATE}
                                          where grant.COMPANYID == companyId
                                                && banking.DATEPROCESSED != null
                                                && grant.OPTIONTYPECODE.Equals("PNQ")
