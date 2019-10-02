@@ -136,6 +136,7 @@ namespace EM.Services.Controllers
             int userID = SessionVars.UserID;
             ILotSaleSubmittedResult result = _longSharesRepository.SubmitLotSale(
                 dto,
+                SessionVars.SUID,
                 companyId,
                 SessionVars.ProxyEquityHolderID,
                 userID);

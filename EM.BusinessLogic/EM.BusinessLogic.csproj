@@ -256,6 +256,9 @@
     <Compile Include="DomainServices\PartnerAPIClient.cs" />
     <Compile Include="DomainServices\Sendgrid.cs" />
     <Compile Include="DomainServices\SendgridSandbox.cs" />
+    <Compile Include="Enums\FIXEngineReturnCode.cs" />
+    <Compile Include="Enums\FixTransactionType.cs" />
+    <Compile Include="Enums\OrderCancelReasonCode.cs" />
     <Compile Include="Equityholders\EquityHolderAccount.cs" />
     <Compile Include="Equityholders\ParticipantAdvisor.cs" />
     <Compile Include="Equityholders\EquityHolderDataRaw.cs" />

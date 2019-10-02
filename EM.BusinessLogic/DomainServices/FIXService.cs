@@ -1,8 +1,11 @@
-﻿using EM.BusinessLogic.FIXServiceReference;
+﻿using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.FIXServiceReference;
 using EM.BusinessLogic.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.ServiceModel;
+using System.ServiceModel.Channels;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -17,47 +20,57 @@ namespace EM.BusinessLogic.DomainServices
         {
         }
 
-        public (int fixOrderId, string errorMessage) CreateFIXOrder(string SUID,
-            int brokerID,
+        public (int fixOrderId, string errorMessage) CreateFIXOrder(
+            string SUID,
+            decimal brokerID,
             string accountNumber,
             string tickerSymbol,
-            int shareQuantity,
+            decimal shareQuantity,
             decimal sharePrice,
             DateTime expirationDate,
+            FixOrderType orderType,
+            FixTimeInForce timeInForce,
+            FixTransactionType transactionType,
             string transactionID)
         {
-            var orderClient = new OrdersSoapClient();
-
-            FixOrderType orderType = FixOrderType.Market;
-            FixTimeInForce timeInForce = FixTimeInForce.Day;
-
-
-            FixSide side = FixSide.Sell;
-            string transactionType = "L";
-
             int fixOrderId = -1;
             string errorMessage = string.Empty;
-
             try
             {
+                var address = "https://engtdacldev.certent.com/sys/EASIFIX/Orders.asmx";
+                Binding binding = new BasicHttpsBinding();
+                EndpointAddress endpoint = new EndpointAddress(address);
+
+                var orderClient = new OrdersSoapClient(binding, endpoint);
                 var createOrderResult = orderClient.CreateOrder(SUID,
                     orderType,
-                    side,
+                    FixSide.Sell,
                     timeInForce,
-                    transactionType,
+                    transactionType.ToString(),
                     transactionID,
-                    brokerID,
+                    (int)brokerID,
                     accountNumber,
                     tickerSymbol,
-                    shareQuantity,
+                    (int)shareQuantity,
                     sharePrice,
                     expirationDate,
                     ref fixOrderId,
                     ref errorMessage);
+
+                FIXEngineReturnCode returnCode = (FIXEngineReturnCode)createOrderResult;
+
+                if (fixOrderId < 1 ||
+                    (returnCode != FIXEngineReturnCode.Success &&
+                    returnCode != FIXEngineReturnCode.ExchangeClosedOrderQueued))
+                {
+                    fixOrderId = -1;
+                    errorMessage = returnCode.ToString();
+                }
             }
             catch (Exception ex)
             {
-
+                Log.Error("Failed to submit FIX order", ex);
+                errorMessage = ex.Message;
             }
             return (fixOrderId, errorMessage);
         }
