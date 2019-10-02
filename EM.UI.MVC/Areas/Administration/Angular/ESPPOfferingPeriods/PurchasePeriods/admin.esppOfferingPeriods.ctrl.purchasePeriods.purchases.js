@@ -44,7 +44,7 @@
             { field: "masterPurchaseId", displayName: "MASTER PURCHASE ID", visible: true, headerCellClass: "grid-align-number-right-header", cellClass: "grid-align-right" },
             { field: "reason", displayName: "REASON", visible: true }
             , { field: "qualified423Plan", displayName: "QUALIFIED 423", visible: true, cellClass: "grid-align-center" }
-            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: true }
+            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
         ];
 
         vm.showParticipantId = function () {
