@@ -411,6 +411,8 @@
                                     blob = new Blob([xhr.response], { type: 'application/pdf' });
                                 else if (reportformat == "csv")
                                     blob = new Blob([xhr.response], { type: 'c' });
+                                else if (reportformat == "ccsv")
+                                    blob = new Blob([xhr.response], { type: 'c' });
                                 else if (reportformat == "tsv" || reportformat == "txt")
                                     blob = new Blob([xhr.response], { type: 'text/plain' });
                                 else if (reportformat == "xlsx")
