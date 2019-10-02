@@ -1803,8 +1803,8 @@ namespace EM.Entities.Repositories
                                   GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
                                   AwardNumber = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.AWARDNUMBER : "",
                                   AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null,
-                                  ShareElectionMethod = x.exercise.SHAREELECTION
-                              }
+                                  ShareElectionMethod = x.exercise.SHAREELECTION ?? r.SHAREELECTION ?? null
+                    }
                 )
                 .Where(x => x.Lot.COMPANYID == companyId && (equityHolderId == null || x.Lot.EQUITYHOLDERID == equityHolderId) &&
                             (x.ShareElectionMethod == null || !x.ShareElectionMethod.Equals(sellAllMethodValue)) &&
