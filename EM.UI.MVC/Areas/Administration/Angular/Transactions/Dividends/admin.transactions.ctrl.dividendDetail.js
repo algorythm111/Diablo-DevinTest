@@ -190,6 +190,10 @@
             var dividend = result;
             dividend.recordDate = new Date(dividend.recordDate);
             dividend.paymentDate = new Date(dividend.paymentDate);
+            //if dividend and was translated to Cash Payout, show as Cash
+            if (dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && dividend.paymentMethod === vm.constants.paymentMethod.cashPayout) {
+                dividend.paymentMethod = vm.constants.paymentMethod.cash;
+            }
             if (angular.isDefined(dividend.paymentAmountPerUnit)) {
                 dividend.paymentAmountPerUnit = parseFloat(dividend.paymentAmountPerUnit);//.toFixed(2);
             }
