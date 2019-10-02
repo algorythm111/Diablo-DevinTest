@@ -169,8 +169,8 @@
                                     result.totalPayment.toFixed(2);
                             }
 
-                            if (vm.cashAccruedSchema === false && result.paymentMethod === vm.constants.paymentMethod.cashPayout
-                                || result.dividendOrDividendEquivalent === vm.constants.type.dividend && result.paymentMethod === vm.constants.paymentMethod.cashPayout) {
+                            if ((vm.cashAccruedSchema === false && result.paymentMethod === vm.constants.paymentMethod.cashPayout)
+                                || (result.dividendOrDividendEquivalent === vm.constants.type.dividend && result.paymentMethod === vm.constants.paymentMethod.cashPayout)) {
                                 result.paymentMethod = vm.constants.paymentMethod.cash;  // if schema disabled, use old payment method "Cash", also for dividend
                             }
 
