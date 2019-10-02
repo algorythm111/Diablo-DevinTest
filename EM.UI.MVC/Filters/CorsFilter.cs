@@ -40,25 +40,12 @@ namespace EM.UI.MVC.Filters
                 var connectionString = ConfigurationManager.ConnectionStrings["OracleContext"]?.ConnectionString;
                 if (connectionString != null)
                 {
-                    var schemaName = Environment.MachineName.ToUpper();
-                    const string sql = @"
-                        SELECT
-                          NVL(v.VALUE, n.DEFAULTVALUE) VALUE
-                        FROM ems_schema_property_mast_name n
-                        LEFT JOIN ems_schema_property_mast_value v
-                             ON n.SCHEMAPROPERTYNAMEID = v.SCHEMAPROPERTYNAMEID
-                             AND upper(v.SCHEMANAME) = :schemaname
-                        WHERE n.NAME = 'CORS_ALLOWED_HOSTS'
-                    ";
+                    var sql = "SELECT VALUE FROM EMS_SCHEMA_PROPERTY WHERE NAME = 'CORS_ALLOWED_HOSTS'";
                     using (var con = new OracleConnection(connectionString))
                     {
                         con.Open();
                         using (var cmd = new OracleCommand(sql, con))
                         {
-                            var parameter = cmd.CreateParameter();
-                            parameter.ParameterName = "schemaname";
-                            parameter.Value = schemaName;
-                            cmd.Parameters.Add(parameter);
                             var res = cmd.ExecuteScalar();
                             if (res != null)
                             {
