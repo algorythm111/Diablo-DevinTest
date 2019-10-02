@@ -152,7 +152,7 @@
         }
 
         me.getCompanyAndIssuerSubject = function() {
-            return (me.companyName && me.userId) ? `?subject=[${me.companyName}, IS${me.userId}]` : '';
+            return (me.companyName && me.userId) ? '?subject=['+ me.companyName + ', IS$' + me.userId + ']' : '';
         }
     }
 })();
