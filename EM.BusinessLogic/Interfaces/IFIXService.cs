@@ -11,6 +11,7 @@ namespace EM.BusinessLogic.Interfaces
     public interface IFIXService
     {
         (int fixOrderId, string errorMessage) CreateFIXOrder(
+            string webserviceHost,
             string SUID,
             decimal brokerID,
             string accountNumber,

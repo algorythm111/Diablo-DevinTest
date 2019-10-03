@@ -776,7 +776,7 @@ namespace EM.Entities.Repositories
             return GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, brokerId, accountNumber);
         }
 
-        public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId, int userId)
+        public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId, int userId, string webserviceHost)
         {
             string ticker = GetTickerSymbol(companyId);
             int brokerId = GetBrokerId(companyId);
@@ -829,6 +829,7 @@ namespace EM.Entities.Repositories
             decimal securityId = review.LotsToReview.Select(ls => ls.securityid.GetValueOrDefault()).FirstOrDefault();
             decimal totalSharesToSell = review.LotsToReview.Sum(ls => ls.sharesToSell);
             (decimal? orderId, IEnumerable<string> errors) = CreateFixOrderForLotSale(
+                webserviceHost,
                 saleRecord.SALEID.ToString(),
                 securityId,
                 totalSharesToSell,
@@ -2639,6 +2640,7 @@ namespace EM.Entities.Repositories
         }
 
         private (decimal? orderId, IEnumerable<string> errors) CreateFixOrderForLotSale(
+            string webserviceHost,
             string lsSaleId,
             decimal securityId,
             decimal numberOfShares,
@@ -2656,6 +2658,11 @@ namespace EM.Entities.Repositories
         {
             // validate order
             bool hasError = false;
+            if (string.IsNullOrEmpty(webserviceHost))
+            {
+                hasError = true;
+                Log.Error("Failed to submit FIX order. Invalid webserviceHost");
+            }
             if (string.IsNullOrEmpty(lsSaleId))
             {
                 hasError = true;
@@ -2772,6 +2779,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
 
             (int fixOrderId, string errorMessage) = _fixService.CreateFIXOrder(
+                webserviceHost,
                 suid,
                 brokerId,
                 accountNumber,
