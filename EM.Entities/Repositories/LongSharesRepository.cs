@@ -36,6 +36,7 @@ namespace EM.Entities.Repositories
     public class LongSharesRepository : SessionInfoRepository, ILongSharesRepository
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly AwardEnumTranslator _awardEnumTranslator;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
@@ -52,6 +53,7 @@ namespace EM.Entities.Repositories
             IPartnerIntegrationRepository partnerIntegrationRepository, LongSharesEnumTranslator longSharesEnumTranslator,
             IXignite xignite, IFIXService fixService) : base(databaseContext)
         {
+            _awardEnumTranslator = new AwardEnumTranslator();
             _brokerRepository = brokerRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
@@ -1719,6 +1721,8 @@ namespace EM.Entities.Repositories
         private IQueryable<LotWithMeta> GetLotDataWithMetaQry(int companyId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter)
         {
+            var sellAllMethodValue = _awardEnumTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
+
             var exercisesAndGrants = this.context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
                 .Include(e => e.BS__EMS_OPTION_GRANT);
 
@@ -1794,10 +1798,12 @@ namespace EM.Entities.Repositories
                                   GrantNumber = x.grant != null ? x.grant.GRANTNUMBER : "",
                                   GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
                                   AwardNumber = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.AWARDNUMBER : "",
-                                  AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null
-                              }
+                                  AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null,
+                                  ShareElectionMethod = x.exercise.SHAREELECTION ?? r.SHAREELECTION ?? null
+                    }
                 )
                 .Where(x => x.Lot.COMPANYID == companyId && (equityHolderId == null || x.Lot.EQUITYHOLDERID == equityHolderId) &&
+                            (x.ShareElectionMethod == null || !x.ShareElectionMethod.Equals(sellAllMethodValue)) &&
                             (!statusValues.Any() || statusValues.Contains(x.Lot.STATUS.ToUpper())));
             return lotWithMeta;
         }
@@ -2824,6 +2830,7 @@ namespace EM.Entities.Repositories
             public string EquityHoldeCode { get; set; }
             public string SecurityName { get; set; }
             public decimal? AwardId { get; set; }
+            public string ShareElectionMethod { get; set; }
         }
 
         private class XIgnieCredentials
