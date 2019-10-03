@@ -796,7 +796,6 @@ namespace EM.Entities.Repositories
                 return errResult;
             }
 
-            // TODO create Lot Sale record and submit FIX order. Capture orderid and sale date
             // create lot sale record and attach ls sale lots
             DateTime saleDate = DateTime.Now;
             var saleRecord = new EMS_LONG_SHARES_SALE
@@ -805,8 +804,6 @@ namespace EM.Entities.Repositories
                 ORDERID = null,
                 FULFILLDATE = null,
                 LOTALLOCATION = null,
-
-                // TODO capture limit price in dto
                 SALEPRICE = null,
                 STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Created),
                 LASTMODUSERID = userId,
@@ -846,6 +843,8 @@ namespace EM.Entities.Repositories
                 companyId,
                 equityHolderId,
                 userId);
+            saleRecord.ORDERID = orderId;
+
             if (errors.Any())
             {
                 saleRecord.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Cancelled);
@@ -854,8 +853,6 @@ namespace EM.Entities.Repositories
                 errResult.Errors.AddRange(errors);
                 return errResult;
             }
-            // update sale record with fix
-            saleRecord.ORDERID = orderId;
             saleRecord.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending);
             context.SaveChanges();
 
@@ -2720,7 +2717,7 @@ namespace EM.Entities.Repositories
 
             // get order sequence number
             var companyIdParam = new OracleParameter(
-                "", OracleDbType.Int32, ParameterDirection.Input);
+                ":companyId", OracleDbType.Int32, ParameterDirection.Input);
             companyIdParam.Value = companyId;
             var userIdParam = new OracleParameter(
                 ":userId", OracleDbType.Int32, ParameterDirection.Input);
@@ -2748,6 +2745,7 @@ namespace EM.Entities.Repositories
                 fixTime = FixTimeInForce.GoodTillCancel;
                 // TODO add GTC order expiration calculations.
                 // Function requires LEFT OUTER JOIN to work with ESPP and RS Awards
+                // single sale may contain different lots with different sources
                 //var grantId = -1;
                 //var orderExpirationDate = context.Database.SqlQuery<DateTime>(
                 //    "SELECT pkg_ems_fix_support.F_GTCExpirationDate(:COMPANYID, :BROKERID, :GRANTID) FROM DUAL",
@@ -2762,7 +2760,7 @@ namespace EM.Entities.Repositories
                 ORDEREXPIRATIONDATE = orderExpirationDate,
                 ORDSEQUENCENO = orderSeqNo,
                 // Hardcoded Values
-                ORDERTYPEID = 1,     // FIX
+                ORDERTYPEID = 1,        // FIX
                 TRANSACTIONTYPECODE = "LongSharesSale",
                 CANCELREJECTED = "N",
                 // order metadata
@@ -2795,12 +2793,12 @@ namespace EM.Entities.Repositories
                 orderExpirationDate,
                 fixOrder,
                 fixTime,
-                FixTransactionType.X,       // ONLY E, R and X are allowed atm!
+                FixTransactionType.X,       // ONLY E, R and X are allowed in the db!
                 lsSaleId);
 
             if (!string.IsNullOrEmpty(errorMessage) || fixOrderId < 1)
             {
-                // cancel order
+                // cancel the order
                 newOrder.STATUS = "X";
                 newOrder.CANCELLATIONREASONID = (int)OrderCancelReasonCode.SystemError;
                 newOrder.STATUSMESSAGE = "System Error";
