@@ -882,14 +882,16 @@
 
                 // check if any pre-existing grants had invalid election of "withhold to Cover" for the taxable event
                 var foundInvalid = false;
-                grant.awardProcessingDefaults.forEach(function(item) {
-                    if (item.electionMethod === "Withhold to Cover" && item.taxPaymentMethod === undefined) {
-                        var message =
-                            "Tax Event '" + item.taxEvent + "' had a previously invalid selection. Please choose a valid selection and try your save again.";
-                        uiAlertsService.addNewAlert({ type: "danger", message: message });
-                        foundInvalid = true;
-                    }
-                });
+                if (grant.awardProcessingDefaults) {
+                    grant.awardProcessingDefaults.forEach(function (item) {
+                        if (item.electionMethod === "Withhold to Cover" && item.taxPaymentMethod === undefined) {
+                            var message =
+                                "Tax Event '" + item.taxEvent + "' had a previously invalid selection. Please choose a valid selection and try your save again.";
+                            uiAlertsService.addNewAlert({ type: "danger", message: message });
+                            foundInvalid = true;
+                        }
+                    });
+                }
                 if (foundInvalid) {
                     me.grantService.isInitialized.initialized = true;
                     return;
