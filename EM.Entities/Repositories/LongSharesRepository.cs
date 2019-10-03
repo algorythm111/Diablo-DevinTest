@@ -2590,7 +2590,6 @@ namespace EM.Entities.Repositories
                 equityHolderId,
                 ticker,
                 lotSales.Sum(ls => ls.RequestedShares));
-            //hasBalance = true;
             if (!hasBalance)
             {
                 return new LotSaleReviewResult(LOT_SALE_SHARES_BALANCE_ERR);
