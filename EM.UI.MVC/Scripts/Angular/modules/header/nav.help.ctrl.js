@@ -1,9 +1,9 @@
 ﻿(function() {
     angular.module('nav').controller('helpController', ctrlFn);
 
-    ctrlFn.$inject = ["$uibModal", "$uibModalInstance", "netSuiteURL", "$timeout", "gatewaySvc", "$q", "$window", "profileState"];
+    ctrlFn.$inject = ["$uibModal", "$uibModalInstance", "netSuiteURL", "$timeout", "gatewaySvc", "$q", "$window", "profileState", "brandingService"];
 
-    function ctrlFn($uibModal, $uibModalInstance, netSuiteUrl, $timeout, gatewaySvc, $q, $window, profileState) {
+    function ctrlFn($uibModal, $uibModalInstance, netSuiteUrl, $timeout, gatewaySvc, $q, $window, profileState, brandingSvc) {
         var me = this;
         me.chatEnabled = false;
         me.spinnerActive = false;
@@ -23,6 +23,7 @@
         me.errorMessage = "";
         me.profileState = profileState;
         me.showContactUs = false;
+        me.isTdaBrand = brandingSvc.isTdaBrand();
 
         if (userProfile && userProfile["showChat"]) {
             me.chatEnabled = true;
@@ -38,6 +39,14 @@
 
         if (userProfile && userProfile["userName"]) {
             me.customerName = userProfile["userName"];
+        }
+
+        if(userProfile && userProfile["companyName"]) {
+            me.companyName = userProfile["companyName"];
+        }
+
+        if(userProfile && userProfile["userId"]) {
+            me.userId = userProfile["userId"];
         }
 
         me.caseNumberModal = function () {
@@ -67,7 +76,8 @@
                         message = "";
                     }
                     break;
-            }            if (!message) {
+            }
+            if (!message) {
                 me.close();
 
                 // This feature will be added in for a another sprint
@@ -139,6 +149,10 @@
         me.holidayHoursAction = function() {
             $uibModalInstance.dismiss();
             $window.open(window.location.protocol + "//" + window.location.hostname + "/em/help/Content/D_Resources/Support/support.htm", '_blank');
+        }
+
+        me.getCompanyAndIssuerSubject = function() {
+            return (me.companyName && me.userId) ? '?subject=['+ me.companyName + ', IS$' + me.userId + ']' : '';
         }
     }
 })();
