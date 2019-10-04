@@ -3934,7 +3934,7 @@ namespace EM.Entities.Repositories
             //    result.Report.Title += " (Compressed)";
 
             //Below 1 line added by Shravan 07-Oct-18 for interactive report 
-            //result.Report.InteractiveData = emsReport.INTERACTIVEDATA;
+            result.Report.InteractiveData = emsReport.INTERACTIVEDATA;
 
             var reportSql = string.Join("",
                 context.EMS_REPORT_SQL.Where(x => x.REPORTCODE == result.Report.ReportCode)
@@ -3972,8 +3972,6 @@ namespace EM.Entities.Repositories
                         }).OrderBy(x => x.ColumnOrder).ToList();
 
             //var namesString = result.ColumnInformation.Select(s => new { s.ColumnAlignmentCode, s.ColumnHeading }).ToList();
-
-            result.Report.InteractiveData = changeHiddenColumn(emsReport.INTERACTIVEDATA, result.ColumnInformation);
             var sqlColumn =
                 result.ColumnInformation.Where(
                         x => x.SortOrder != "0")
@@ -4163,31 +4161,6 @@ namespace EM.Entities.Repositories
             // context.Dispose();
 
             return result;
-        }
-
-        private string changeHiddenColumn(string iNTERACTIVEDATA, List<ReportColumnInformation> result)
-        {
-            if (iNTERACTIVEDATA != null)
-            {
-                var interecriveData = JsonConvert.DeserializeObject<dynamic>(iNTERACTIVEDATA);
-                var columnreorder = interecriveData.customJqxState.columnreorder;
-                List<IDictionary<string, string>> hiddencolumn = interecriveData.customJqxState.hiddencolumn.ToObject<List<IDictionary<string, string>>>();
-                foreach (var columnInf in result)
-                    if (!columnInf.ShowOnReport)
-                    {
-                        columnInf.ShowOnReport = true;
-                        foreach (var column in columnreorder)
-                            if (column.elName == columnInf.ColumnHeading.ToLower() && column.isHidden == false)
-                            {
-                                column.isHidden = true;
-                                hiddencolumn.Add(new Dictionary<string, string>() { { "id", column.elName.ToObject<string>() }, { "title", columnInf.ColumnHeading }, { "isshowcolumn", "false" }, { "isStyling", "true" } });
-                            }
-                    }
-                var jhiddencolumn = JsonConvert.SerializeObject(hiddencolumn);
-                interecriveData.customJqxState.hiddencolumn = JsonConvert.DeserializeObject<dynamic>(jhiddencolumn);
-                return JsonConvert.SerializeObject(interecriveData);
-            }
-            return iNTERACTIVEDATA;
         }
 
         /// <summary>
