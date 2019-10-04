@@ -15,6 +15,7 @@ namespace EM.BusinessLogic.LongShares
         public string equityholdercode { get; set; }
         public string name { get; set; }
         public string securityname { get; set; }
+        public decimal? securityid { get; set; }
         public decimal sharessold { get; set; }
         public string status { get; set; }
         public string sourceevent { get; set; }
