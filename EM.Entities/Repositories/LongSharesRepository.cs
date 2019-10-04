@@ -2743,14 +2743,17 @@ namespace EM.Entities.Repositories
             if (orderType == SaleOrderType.GTC)
             {
                 fixTime = FixTimeInForce.GoodTillCancel;
-                // TODO add GTC order expiration calculations.
-                // Function requires LEFT OUTER JOIN to work with ESPP and RS Awards
-                // single sale may contain different lots with different sources
-                //var grantId = -1;
-                //var orderExpirationDate = context.Database.SqlQuery<DateTime>(
-                //    "SELECT pkg_ems_fix_support.F_GTCExpirationDate(:COMPANYID, :BROKERID, :GRANTID) FROM DUAL",
-                //    companyId, brokerId, grantId)
-                //    .FirstOrDefault();
+                var gtcExpSrc = context.EMS_COMPANY_BROKERS.AsNoTracking()
+                    .Where(cb => cb.COMPANYID == companyId && cb.BROKERID == brokerId)
+                    .Select(cb => new { cb.GTCMONTHSUNTILEXPIRE, cb.GTCDAYSUNTILEXPIRE })
+                    .FirstOrDefault();
+
+                if (gtcExpSrc != null)
+                {
+                    orderExpirationDate = orderExpirationDate
+                        .AddMonths((int)gtcExpSrc.GTCMONTHSUNTILEXPIRE)
+                        .AddDays((int)gtcExpSrc.GTCDAYSUNTILEXPIRE);
+                }
             }
 
             var newOrder = new EMS_ORDER

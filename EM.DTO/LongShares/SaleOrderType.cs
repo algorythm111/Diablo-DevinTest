@@ -8,9 +8,9 @@ namespace EM.DTO.LongShares
 {
     public enum SaleOrderType
     {
-        NA = 0,
-        MKT = 1,
-        DAY = 2,
-        GTC = 3
+        NA,
+        DAY,
+        GTC,
+        MKT,
     }
 }
