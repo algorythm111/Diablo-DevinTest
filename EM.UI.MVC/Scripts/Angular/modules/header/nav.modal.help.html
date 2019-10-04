@@ -1,6 +1,6 @@
 ﻿<treasure-overlay-spinner active="ctrl.spinnerActive">
     <div class="modal-body help-modal">
-        <div ng-if="!ctrl.isTdaBrand">
+        <div ng-if="!ctrl.isTdaBrand()">
             <div class="help-header-box">
                 <h1>Certent Support</h1>
                 <h3><span>Experience When You Need It</span></h3>
@@ -45,7 +45,7 @@
                 </h2>
             </div>
         </div>
-        <div ng-if="ctrl.isTdaBrand">
+        <div ng-if="ctrl.isTdaBrand()">
             <div class="help-modal__logo">
                 <img src="/EM/Content/assets/tda/logo-black.svg">
             </div>
@@ -64,7 +64,7 @@
         </div>
     </div>
     <div class="modal-footer help-modal">
-        <button class="btn btn-default" ng-if="!ctrl.isTdaBrand" type="button" ng-click="ctrl.back()" ng-hide="!ctrl.showContactUs">
+        <button class="btn btn-default" ng-if="!ctrl.isTdaBrand()" type="button" ng-click="ctrl.back()" ng-hide="!ctrl.showContactUs">
             Back
         </button>
         <button class="btn btn-primary" type="button" ng-click="ctrl.close()">

@@ -1,9 +1,9 @@
 ﻿(function() {
     angular.module('nav').controller('helpController', ctrlFn);
 
-    ctrlFn.$inject = ["$uibModal", "$uibModalInstance", "netSuiteURL", "$timeout", "gatewaySvc", "$q", "$window", "profileState", "brandingService"];
+    ctrlFn.$inject = ["$uibModal", "$uibModalInstance", "netSuiteURL", "$timeout", "gatewaySvc", "$q", "$window", "profileState"];
 
-    function ctrlFn($uibModal, $uibModalInstance, netSuiteUrl, $timeout, gatewaySvc, $q, $window, profileState, brandingService) {
+    function ctrlFn($uibModal, $uibModalInstance, netSuiteUrl, $timeout, gatewaySvc, $q, $window, profileState) {
         var me = this;
         me.chatEnabled = false;
         me.spinnerActive = false;
@@ -23,7 +23,6 @@
         me.errorMessage = "";
         me.profileState = profileState;
         me.showContactUs = false;
-        me.isTdaBrand = brandingService.isTdaBrand();
 
         if (userProfile && userProfile["showChat"]) {
             me.chatEnabled = true;
@@ -47,6 +46,11 @@
 
         if(userProfile && userProfile["userId"]) {
             me.userId = userProfile["userId"];
+        }
+
+
+        me.isTdaBrand = function () {
+            return $window.document.body.classList.contains('tda');
         }
 
         me.caseNumberModal = function () {
