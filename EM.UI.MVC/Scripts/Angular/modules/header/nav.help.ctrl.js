@@ -3,7 +3,7 @@
 
     ctrlFn.$inject = ["$uibModal", "$uibModalInstance", "netSuiteURL", "$timeout", "gatewaySvc", "$q", "$window", "profileState", "brandingService"];
 
-    function ctrlFn($uibModal, $uibModalInstance, netSuiteUrl, $timeout, gatewaySvc, $q, $window, profileState, brandingSvc) {
+    function ctrlFn($uibModal, $uibModalInstance, netSuiteUrl, $timeout, gatewaySvc, $q, $window, profileState, brandingService) {
         var me = this;
         me.chatEnabled = false;
         me.spinnerActive = false;
@@ -23,7 +23,7 @@
         me.errorMessage = "";
         me.profileState = profileState;
         me.showContactUs = false;
-        me.isTdaBrand = brandingSvc.isTdaBrand();
+        me.isTdaBrand = brandingService.isTdaBrand();
 
         if (userProfile && userProfile["showChat"]) {
             me.chatEnabled = true;
