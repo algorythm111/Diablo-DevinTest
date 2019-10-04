@@ -11,6 +11,7 @@ using SimpleInjector.Extensions.LifetimeScoping;
 using System;
 using System.Configuration;
 using EM.Services.Providers;
+using EM.Entities.Helpers;
 
 namespace EM.Tests
 {
@@ -78,12 +79,19 @@ namespace EM.Tests
 
         public IESPPTransactionsMoneyAmountRepository EsppTransactionsMoneyAmountRepository =>
             _container.GetInstance<IESPPTransactionsMoneyAmountRepository>();
+        public INotificationRepository NotificationRepository => _container.GetInstance<INotificationRepository>();
+        public ISendgrid Sendgrid => _container.GetInstance<ISendgrid>();
+        public ITokenStoreRepository TokenStoreRepository => _container.GetInstance<ITokenStoreRepository>();
+        public IPartnerIntegrationRepository PartnerIntegrationRepository => _container.GetInstance<IPartnerIntegrationRepository>();
+        public IFeatureRepository FeatureRepository => _container.GetInstance<IFeatureRepository>();
 
 
         public IUserManagementRepository UserManagementRepository => _container.GetInstance<UserManagementRepository>();
         public ICapControlsRepository CapControlsRepository => _container.GetInstance<CapControlsRepository>();
         public ISeedCapitalRepository SeedCapitalRepository => _container.GetInstance<SeedCapitalRepository>();
         public ISessionProvider SessionProvider => _container.GetInstance<ISessionProvider>();
+
+        public ILongSharesRepository LongSharesRepository => _container.GetInstance<ILongSharesRepository>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -168,6 +176,13 @@ namespace EM.Tests
             container.Register<IUserManagementRepository, UserManagementRepository>(Lifestyle.Scoped);
             container.Register<ICapControlsRepository, CapControlsRepository>(Lifestyle.Scoped);
             container.Register<ISeedCapitalRepository, SeedCapitalRepository>(Lifestyle.Scoped);
+            container.Register<INotificationRepository, NotificationRepository>(Lifestyle.Scoped);
+            container.Register<ISendgrid, Sendgrid>(Lifestyle.Scoped);
+            container.Register<ITokenStoreRepository, TokenStoreRepository>(Lifestyle.Scoped);
+            container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
+            container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
+            container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
+            container.Register<LongSharesEnumTranslator, LongSharesEnumTranslator>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));

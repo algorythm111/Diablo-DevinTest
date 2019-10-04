@@ -48,7 +48,7 @@ namespace EM.Tests.UI.Espp
 
             purchasePeriodPurchases.Load();
             purchasePeriodPurchases.Actions.Load();
-            Assert.That(purchasePeriodPurchases.Actions.ApproveProcessPurchaseDisplayed, Is.False);
+            Assert.That(purchasePeriodPurchases.Actions.ApproveEntirePurchaseDisplayed, Is.False);
             Assert.That(purchasePeriodPurchases.Actions.DeleteEntirePurchaseDisplayed, Is.False);
             Assert.That(purchasePeriodPurchases.Actions.DeleteSelectedDisplayed, Is.False);
             Assert.That(purchasePeriodPurchases.Actions.ExportSelectedDisplayed, Is.True);
@@ -56,7 +56,7 @@ namespace EM.Tests.UI.Espp
 
             purchasePeriodPurchases.Actions.PreviewPurchase().EnterPurchasePrice(10).Preview();
             purchasePeriodPurchases.Actions.Load();
-            Assert.That(purchasePeriodPurchases.Actions.ApproveProcessPurchaseDisplayed, Is.False);
+            Assert.That(purchasePeriodPurchases.Actions.ApproveEntirePurchaseDisplayed, Is.False);
             Assert.That(purchasePeriodPurchases.Actions.DeleteEntirePurchaseDisplayed, Is.False);
             Assert.That(purchasePeriodPurchases.Actions.DeleteSelectedDisplayed, Is.False);
             Assert.That(purchasePeriodPurchases.Actions.ExportSelectedDisplayed, Is.True);

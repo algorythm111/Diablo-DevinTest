@@ -18,7 +18,7 @@
         vm.formatShareNumber = function () {
             return 'formatNumberLocale:' + vm.sharePrecision;
         }
-
+        vm.responseAsByteArray = true;
         vm.rsEvent = {};
         vm.rsEventId = 0;
         
@@ -232,7 +232,7 @@
                 switch (vm.exercise.transaction.exerciseStatus) {
                     case "Elected":
                         vm.exercise.transaction.lockField = true;
-                        vm.exercise.transaction.lockSalePrice = true;
+                        vm.exercise.transaction.lockSalePrice = false;
                         vm.exercise.transaction.lockTaxItems = false;
                         break;
                     case "Cancelled":
@@ -592,6 +592,35 @@
         vm.getSeedCapOptions = function () {
             var seedCapOptionsPromise = vm.transactionsGateway.getSeedCapOptions();
             return seedCapOptionsPromise;
+        }
+
+        vm.getLongSharesList = function () {
+            var longSharesListPromise = vm.transactionsGateway.getLongSharesListPromise();
+            return longSharesListPromise;
+        };
+
+        vm.getLongSharesLotDetails = function (id) {
+            var longsharesResource = vm.transactionsGateway.getLongSharesLotDetails(id);
+            return longsharesResource;
+        };
+
+        vm.getLongSharesTransactions = function (id) {
+            var longsharesResource = vm.transactionsGateway.getLongSharesTransactions(id);
+            return longsharesResource;
+        };
+
+        vm.deleteLots = function (lotId) {
+            var deletePromise = transactionsGatewaySvc.deleteLots(lotId);
+            return deletePromise;
+        };
+
+        vm.createSharesDepositRequest = function (lotIds) {
+            var sharesDepositPromise = transactionsGatewaySvc.createSharesDepositRequest(lotIds);
+            return sharesDepositPromise;
+        };
+
+        vm.ExportAllLongShares = function () {
+            return transactionsGatewaySvc.ExportAllLongShares(vm.responseAsByteArray);
         }
     }
 })();

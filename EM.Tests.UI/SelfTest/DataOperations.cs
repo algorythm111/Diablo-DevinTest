@@ -260,6 +260,7 @@ namespace EM.Tests.UI.SelfTest
                 LoginRole.DashboardEditor,
                 LoginRole.DeveloperOperations,
                 LoginRole.EmTestDrive,
+                LoginRole.ESPPAccountingAdmin,
                 LoginRole.ESPPAccountingAnonymous,
                 LoginRole.ESPPPlanAdmin,
                 LoginRole.ESPPReportsOnly,
@@ -720,6 +721,37 @@ namespace EM.Tests.UI.SelfTest
                 var path = Path.Combine(EnvironmentManager.Instance.CurrentDirectory, fileName);
                 File.WriteAllText(path, saml, Encoding.UTF8);
             }
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
+        public void TestSqlRequestLatency()
+        {
+            var warmup1 = Db.Database.Database.SqlQuery<DateTime>("select sysdate from dual").Single();
+            var warmup2 = Db.Database.EMS_APP_DEPLOYMENTS.Single(x => x.KEYNAME == "CONTEXT").KEYVALUE;
+
+            var watch = Stopwatch.StartNew();
+            var str1 = Db.Database.EMS_APP_DEPLOYMENTS.Single(x => x.KEYNAME == "CONTEXT").KEYVALUE;
+            TestContext.WriteLine(watch.ElapsedMilliseconds);
+
+            watch = Stopwatch.StartNew();
+            var str2 = Db.Database.Database.SqlQuery<string>("select keyvalue from EMS_APP_DEPLOYMENT where keyname = 'CONTEXT'").Single();
+            TestContext.WriteLine(watch.ElapsedMilliseconds);
+
+            watch = Stopwatch.StartNew();
+            for (int i = 0; i < 10; ++i)
+            {
+                using (var conn = new OracleConnection(Db.Database.Database.Connection.ConnectionString))
+                {
+                    conn.Open();
+                    using (var cmd =
+                        new OracleCommand("select keyvalue from EMS_APP_DEPLOYMENT where keyname = 'CONTEXT'", conn))
+                    {
+                        var str = cmd.ExecuteScalar();
+                    }
+                }
+            }
+            TestContext.WriteLine(watch.ElapsedMilliseconds);
         }
 
         [Test]

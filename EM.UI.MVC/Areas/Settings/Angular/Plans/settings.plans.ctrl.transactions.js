@@ -133,7 +133,25 @@
 		        if (paymentMethod === "Loan") { return true; }
 		        if (paymentMethod === "Sell to Cover") { return false; }
 		        if (paymentMethod === "Withhold to Cover") { return false; }
-		    }
+            }
+
+            if (taxEvent === "RSU/ DSU -  Retirement Eligibility Date") {
+                if (paymentMethod === "Cash/Check") { return true; }
+                if (paymentMethod === "From Account") { return true; }
+                if (paymentMethod === "Payroll Withholding") { return true; }
+                if (paymentMethod === "Loan") { return true; }
+                if (paymentMethod === "Sell to Cover") { return true; }
+                if (paymentMethod === "Withhold to Cover") { return false; }
+            }
+
+            if (taxEvent === "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date") {
+                if (paymentMethod === "Cash/Check") { return true; }
+                if (paymentMethod === "From Account") { return true; }
+                if (paymentMethod === "Payroll Withholding") { return true; }
+                if (paymentMethod === "Loan") { return true; }
+                if (paymentMethod === "Sell to Cover") { return true; }
+                if (paymentMethod === "Withhold to Cover") { return false; }
+            }
 
 		    return true;
 		}

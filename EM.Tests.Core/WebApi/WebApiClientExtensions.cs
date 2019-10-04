@@ -144,6 +144,12 @@ namespace EM.Tests.Core.WebApi
             return apiClient.DeleteExpectedPerformanceFactor(expectedPerformanceFactor.Id);
         }
 
+        public static SaveResult DeleteExpectedPerformanceFactorsForPlan(this WebApiClient apiClient, int planId)
+        {
+            var expectedPerformanceFactor = apiClient.GetExpectedVestPerformanceFactors().Single(x => x.Plan == planId);
+            return apiClient.DeleteExpectedPerformanceFactor(expectedPerformanceFactor.Id);
+        }
+
         public static SaveResult DeleteForfeiturePercentage(this WebApiClient apiClient, string ExperienceGroup,
             decimal ForfeitureExperiencePercentage, AwardType? awardType)
         {
@@ -258,6 +264,14 @@ namespace EM.Tests.Core.WebApi
         {
             var filters = new Dictionary<string, List<string>>() { { "grantId", new List<string> { id.ToString() } } };
             return apiClient.GetRestrictedAwardEvents(filters);
+        }
+
+        public static void DeleteAllLongShareLots(this WebApiClient apiClient, IEnumerable<int> longShareLotIds)
+        {
+            foreach (var id in longShareLotIds)
+            {
+                apiClient.DeleteLongSharesLot(id);
+            }
         }
     }
 }

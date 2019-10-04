@@ -27,17 +27,13 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
 #pragma warning restore 649
         #endregion
 
-        readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public OfferingPeriodsList(IWebDriver driver) : this(driver, null) { }
 
         public OfferingPeriodsList(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(10))
+            : base(driver, TimeSpan.FromSeconds(10), parentPage)
         {
-            this.parentPage = parentPage;
-
             Grid = new UiGrid(driver, gridContainer);
         }
 

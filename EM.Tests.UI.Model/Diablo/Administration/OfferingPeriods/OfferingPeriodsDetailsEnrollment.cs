@@ -30,7 +30,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
 #pragma warning restore 649
         #endregion
 
-        readonly ILoadableComponent parentPage;
         readonly string path;
         readonly int? id;
 
@@ -41,9 +40,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
             : this(driver, null, null) { }
 
         public OfferingPeriodsDetailsEnrollment(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
             this.path = id == null ? PATH : PATH + id;
 

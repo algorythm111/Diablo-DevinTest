@@ -5,6 +5,7 @@ using System;
 using System.Collections.Specialized;
 using System.Text.RegularExpressions;
 using System.Web;
+using OpenQA.Selenium.Support.UI;
 
 namespace EM.Tests.UI.Model.Legacy
 {
@@ -36,8 +37,14 @@ namespace EM.Tests.UI.Model.Legacy
         protected BaseLegacyPage(IWebDriver driver, TimeSpan timeout, string parentWindowHandle)
             : this(driver, null, timeout, parentWindowHandle) { }
 
+        protected BaseLegacyPage(IWebDriver driver, TimeSpan timeout, ILoadableComponent parentPage, string parentWindowHandle = null)
+            : this(driver, null, timeout, parentPage, parentWindowHandle) { }
+
         protected BaseLegacyPage(IWebDriver driver, ISearchContext searchContext, TimeSpan timeout, string parentWindowHandle)
-            : base(driver, searchContext, timeout, parentWindowHandle)
+            : this(driver, searchContext, timeout, null, parentWindowHandle) { }
+
+        protected BaseLegacyPage(IWebDriver driver, ISearchContext searchContext, TimeSpan timeout, ILoadableComponent parentPage = null, string parentWindowHandle = null)
+            : base(driver, searchContext, timeout, parentPage, parentWindowHandle)
         {
             NavBar = new LegacyNavBar(driver);
         }

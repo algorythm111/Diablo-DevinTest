@@ -55,7 +55,7 @@ namespace EM.BusinessLogic.Awards
                     {
                         if (combinedCancellations.Count == 1)
                         {
-                            combinedCancellations[0].Cancelled = Cancellations.Sum(c => c.SharesCancelled);
+                            combinedCancellations[0].CancelledShares = Cancellations.Sum(c => c.SharesCancelled);
                         }
                         else
                         {
@@ -84,7 +84,7 @@ namespace EM.BusinessLogic.Awards
                                         .Sum(c => c.SharesCancelled);
                                 }
 
-                                combinedCancellations[i].Cancelled = cancelled;
+                                combinedCancellations[i].CancelledShares = cancelled;
                             }
                         }
                     }

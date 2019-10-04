@@ -333,6 +333,12 @@ namespace EM.Tests.Core
             public const string NorthEast = "NorthEast";
         }
 
+        public static class Feature
+        {
+            public const string OnBoarding = "OnBoarding";
+            public const string LongShares = "LongShares";
+        }
+
         // ==============================================================================================================================
 
         [Obsolete]

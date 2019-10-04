@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Interfaces.Results;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -45,6 +46,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         GrantPackageResponse GetGrantPackageResponseForOption(int companydId, int grantId);
         GrantPackageResponse GetGrantPackageResponseForRs(int companydId, int awardId);
+
+        ActivationNoticeOptions GetActivationNoticeOptions();
+
+        List<ActivationNoticeRecipients> GetActivationNoticeRecipients(int companyId, int roleId, int typeTemplateId);
 
     }
 }

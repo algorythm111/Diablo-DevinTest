@@ -83,12 +83,9 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Participants.NewParticipant
 
         #endregion
 
-        private ILoadableComponent parentPage;
-
         public NewParticipantEmployment(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

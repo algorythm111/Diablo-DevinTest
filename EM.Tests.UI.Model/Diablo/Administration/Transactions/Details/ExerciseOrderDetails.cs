@@ -37,7 +37,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         private readonly int id;
         private readonly string fragment;
         public TransactionDetailsActions<ExerciseOrderDetails> Actions { get; }
@@ -48,9 +47,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         }
 
         public ExerciseOrderDetails(IWebDriver driver, int id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
 
             if (id > 0)

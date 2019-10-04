@@ -80,6 +80,10 @@ namespace EM.Tests.Core.Db
         public IESPPTransactionsMoneyAmountRepository EsppTransactionsMoneyAmountRepository =>
             _container.GetInstance<IESPPTransactionsMoneyAmountRepository>();
 
+        public ITokenStoreRepository TokenStoreRepository => _container.GetInstance<ITokenStoreRepository>();
+        public IPartnerIntegrationRepository PartnerIntegrationRepository => _container.GetInstance<IPartnerIntegrationRepository>();
+        public IFeatureRepository FeatureRepository => _container.GetInstance<IFeatureRepository>();
+        public ILongSharesRepository LongSharesRepository => _container.GetInstance<ILongSharesRepository>();
 
         public IUserManagementRepository UserManagementRepository => _container.GetInstance<UserManagementRepository>();
         public ICapControlsRepository CapControlsRepository => _container.GetInstance<CapControlsRepository>();
@@ -87,6 +91,9 @@ namespace EM.Tests.Core.Db
         //public ISessionProvider SessionProvider => _container.GetInstance<ISessionProvider>();
 
         //public SessionScaffolder SessionScaffolder { get; private set; }
+
+        public INotificationRepository NotificationRepository => _container.GetInstance<NotificationRepository>();
+        public ISendgrid Sendgrid => _container.GetInstance<Sendgrid>();
 
         public DbSetup(string connectionString, string defaultSchema)
         {
@@ -167,6 +174,11 @@ namespace EM.Tests.Core.Db
             container.Register<IUserManagementRepository, UserManagementRepository>(Lifestyle.Singleton);
             container.Register<ICapControlsRepository, CapControlsRepository>(Lifestyle.Singleton);
             container.Register<ISeedCapitalRepository, SeedCapitalRepository>(Lifestyle.Singleton);
+            container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Singleton);
+            container.Register<INotificationRepository, NotificationRepository>(Lifestyle.Singleton);
+            container.Register<ISendgrid, Sendgrid>(Lifestyle.Singleton);
+            container.Register<ITokenStoreRepository, TokenStoreRepository>(Lifestyle.Singleton);
+            container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Singleton);
 
             // non-db dependency injection
             //container.Register<IPathProvider>(() => new TestPathProvider(""));

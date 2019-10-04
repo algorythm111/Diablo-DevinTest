@@ -1,0 +1,34 @@
+﻿<div class="card card-default" ng-form="activationNotificationForm">
+    <treasure-overlay-spinner active="ctrl.grantService.isLoadingDetails">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label" for="notificationType">Notification Type</label>
+                        <select class="form-control input-sm" id="notificationType" name="notificationType" element-modifier="inputValModifier" required ng-change="ctrl.resettingFields('type')"
+                                ng-model="ctrl.notificationType" ng-options="item as item.label for item in ctrl.notificationTypes track by item.id"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label" for="notificationTemplate">Notification Template</label>
+                        <select class="form-control input-sm" id="notificationTemplate" name="notificationTemplate" element-modifier="inputValModifier" ng-change="ctrl.resettingFields('template')"
+                                ng-model="ctrl.notificationTemplate" ng-options="item as item.label for item in ctrl.notificationTemplates track by item.id"></select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div ng-if="ctrl.isDataLoaded" class="card-body">
+            <list-page name="{{ctrl.pageName}}"
+                       datasourcepromise="ctrl.datasourcePromise"
+                       datatransformer="ctrl.dataTransformer"
+                       actionlist="ctrl.actionList"
+                       columndefs="ctrl.columnDefs"
+                       preventRowClick="ctrl.preventRowClick"
+                       selectedrows="ctrl.selectedRows">
+            </list-page>
+        </div>
+    </treasure-overlay-spinner>
+</div>

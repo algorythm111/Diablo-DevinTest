@@ -67,19 +67,16 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 
         readonly string type;
         readonly string id;
-        readonly ILoadableComponent parentPage;
         readonly string path;
 
         public GrantDetailsPerformance(IWebDriver driver)
             : this(driver, null, null, null) { }
 
         public GrantDetailsPerformance(IWebDriver driver, string type, string id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
             this.type = type;
             this.id = id;
-            this.parentPage = parentPage;
-
             if (id != null && type != null)
             {
                 path = $"{PATH_START}{type}/{id}";

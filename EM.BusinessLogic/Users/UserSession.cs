@@ -21,6 +21,7 @@ namespace EM.BusinessLogic.Users
     {
         private readonly IUserRepository _userRepository;
         private readonly ILegacyRepository _legacyRepository;
+        private const string BEARER_TOKEN = "BEARER_TOKEN";
 
         public string LoginId { get; set; }
         public string SUID { get; private set; }
@@ -359,7 +360,7 @@ namespace EM.BusinessLogic.Users
             return AssignCompanyResult.NoAccess;
         }
 
-        public bool AssignProxyEquityHolder(int proxyEquityHolderId)
+        public bool AssignProxyEquityHolder(int proxyEquityHolderId, string bearerToken)
         {
             //_userRepository.LogoutOtherSessions(SUID, LoginId);
             _legacyRepository.RemoveSessionVar(SUID, "PROXY_EQUITYHOLDERID");
@@ -367,6 +368,7 @@ namespace EM.BusinessLogic.Users
             _legacyRepository.RemoveSessionVar(SUID, "PROXY_EQUITYHOLDER_MIDDLENAME");
             _legacyRepository.RemoveSessionVar(SUID, "PROXY_EQUITYHOLDER_LASTNAME");
             _legacyRepository.RemoveSessionVar(SUID, "PROXY_EQUITYHOLDER_USERID");
+            _legacyRepository.RemoveSessionVar(SUID, BEARER_TOKEN);
             if (!AllowedToProxyEquityHolder(Role.Id)) return false;
             var availableProxies = _userRepository.GetAvailableProxyEquityHolderIds(ProxyCompany.Id);
             if (availableProxies.Contains(proxyEquityHolderId))
@@ -377,6 +379,7 @@ namespace EM.BusinessLogic.Users
                 _legacyRepository.RegisterSessionVar(SUID, "PROXY_EQUITYHOLDER_MIDDLENAME", proxyEquityholder.MiddleName);
                 _legacyRepository.RegisterSessionVar(SUID, "PROXY_EQUITYHOLDER_LASTNAME", proxyEquityholder.LastName);
                 _legacyRepository.RegisterSessionVar(SUID, "PROXY_EQUITYHOLDER_USERID", proxyEquityholder.UserId.ToString(CultureInfo.InvariantCulture));
+                _legacyRepository.RegisterSessionVar(SUID, BEARER_TOKEN, bearerToken);
 
                 return true;
             }
@@ -448,7 +451,7 @@ namespace EM.BusinessLogic.Users
         /// Helper method to register a user for the participant portal. Only works if they have ONLY the employee role and ONE company.
         /// </summary>
         /// <returns></returns>
-        public string AssignParticipantCompanyRole()
+        public string AssignParticipantCompanyRole(string bearerToken)
         {
             //_userRepository.LogoutOtherSessions(SUID, LoginId);
             var success = AssignRole((int)RoleEnum.Employee);
@@ -460,6 +463,7 @@ namespace EM.BusinessLogic.Users
                 {
                     _legacyRepository.RegisterSessionVar(SUID, "PROXY_COMPANYID", companyId.ToString(CultureInfo.InvariantCulture));
                     _legacyRepository.RegisterSessionVar(SUID, "PROXY_EQUITYHOLDER_USERID", UserId.ToString(CultureInfo.InvariantCulture));
+                    _legacyRepository.RegisterSessionVar(SUID, BEARER_TOKEN, bearerToken);
                 }
                 return companyAssignmentResult.GetDescription();
             }

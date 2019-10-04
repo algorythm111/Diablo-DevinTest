@@ -34,7 +34,8 @@
             { field: "lastElectionDate", displayName: "LAST ELECTION DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
             { field: "lastPayrollElection", displayName: "LAST PAYROLL ELECTION", visible: true, cellClass: "grid-align-center" },
             { field: "status", displayName: "ENROLLMENT STATUS", visible: true, filter: { type: 'select' } },
-            { field: "contributionStatus", displayName: "CONTRIBUTION STATUS", visible: true, filter: {type: 'select'}}
+            { field: "contributionStatus", displayName: "CONTRIBUTION STATUS", visible: true, filter: { type: 'select' } }
+            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
 
         ];
         vm.setRefreshAfterDelFn = function (directiveFn) {

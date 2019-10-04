@@ -40,6 +40,20 @@
             me.customerName = userProfile["userName"];
         }
 
+        if(userProfile && userProfile["companyName"]) {
+            me.companyName = userProfile["companyName"];
+        }
+
+        if(userProfile && userProfile["userId"]) {
+            me.userId = userProfile["userId"];
+        }
+
+
+        me.isTdaBrand = function () {
+            return false;		
+            // return $window.document.body.classList.contains('tda');
+        }
+
         me.caseNumberModal = function () {
             GetAvailableAgents(me.authKey, me.AvailabilityCallBack, me.serviceID, me.queueID);
         }
@@ -67,7 +81,8 @@
                         message = "";
                     }
                     break;
-            }            if (!message) {
+            }
+            if (!message) {
                 me.close();
 
                 // This feature will be added in for a another sprint
@@ -139,6 +154,10 @@
         me.holidayHoursAction = function() {
             $uibModalInstance.dismiss();
             $window.open(window.location.protocol + "//" + window.location.hostname + "/em/help/Content/D_Resources/Support/support.htm", '_blank');
+        }
+
+        me.getCompanyAndIssuerSubject = function() {
+            return (me.companyName && me.userId) ? '?subject=['+ me.companyName + ', IS$' + me.userId + ']' : '';
         }
     }
 })();

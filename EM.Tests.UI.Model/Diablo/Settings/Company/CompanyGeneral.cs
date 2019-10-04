@@ -132,16 +132,14 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Company
 #pragma warning restore 649
         #endregion
 
-        private ILoadableComponent parentPage;
         public CompanyActions Actions { get; }
 
         public CompanyGeneral(IWebDriver driver)
             : this(driver, null) { }
 
         public CompanyGeneral(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Actions = new CompanyActions(driver);
         }
 

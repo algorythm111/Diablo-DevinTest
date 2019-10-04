@@ -1187,6 +1187,12 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
+            if (TempPasswordExpired(user.USERID))
+            {
+                result.Errors.Add(PasswordResetResult.TemporaryPasswordExpired);
+                return result;
+            }
+
             var currentPassword = GetPassword(loginId);
             if (currentPassword != oldPassword)
             {
@@ -1225,6 +1231,15 @@ namespace EM.Entities.Repositories
 
             context.SaveChanges();
             return result;
+        }
+
+        private bool TempPasswordExpired(decimal userId)
+        {
+            var userEntity = context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId);
+            if (userEntity == null) return true;
+            return userEntity.PASSWORDMUSTCHANGE == "Y" && !userEntity.PASSWORDMODIFIEDDATE.HasValue &&
+                   userEntity.LASTMODDATETIME.HasValue &&
+                   userEntity.LASTMODDATETIME.Value < DateTime.Now.AddDays(-1);
         }
 
         public bool PasswordMustChange(string loginId)
@@ -1355,7 +1370,8 @@ namespace EM.Entities.Repositories
                     {
                         Id = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.COMPANYID,
                         Name = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.COMPANYNAME,
-                        ClientCompanyId = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.CLIENTCOMPANYID
+                        ClientCompanyId = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.CLIENTCOMPANYID,
+                        TickerSymbol = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.TICKERSYMBOL
                     })
                     .ToList();
             var trackedIds = new List<decimal>();
@@ -1364,7 +1380,13 @@ namespace EM.Entities.Repositories
                 //TODO - use automapper
                 if (!trackedIds.Contains(kvp.Id) && !string.IsNullOrWhiteSpace(kvp.Name))
                 {
-                    companies.Add(new Company() { Id = kvp.Id.ToInt(), CompanyName = kvp.Name, ClientCompanyId = kvp.ClientCompanyId });
+                    companies.Add(new Company()
+                    {
+                        Id = kvp.Id.ToInt(),
+                        CompanyName = kvp.Name,
+                        ClientCompanyId = kvp.ClientCompanyId,
+                        FixSettings = new FixSettings() { FixTickerSymbol = kvp.TickerSymbol }
+                    });
                 }
                 trackedIds.Add(kvp.Id);
             }

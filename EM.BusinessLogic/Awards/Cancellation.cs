@@ -15,8 +15,8 @@ namespace EM.BusinessLogic.Awards
 
         public List<DeuCancellation> DeuCancellations { get; set; }
 
-        public decimal TotalUnitsAlreadyCancelled => VestingSegments.Sum(a => a.Cancelled);
-        public decimal TotalUnitsCancelled => VestingSegments.Sum(a => a.Cancel);
+        public decimal TotalUnitsAlreadyCancelled => VestingSegments.Sum(a => a.CancelledShares);
+        public decimal TotalUnitsCancelled => VestingSegments.Sum(a => a.CancelShares);
         public decimal TotalDeusCancelled => DeuCancellations.Sum(a => a.TotalDeusCancelled);
 
         public decimal TotalSharesIssued => VestingSegments.Sum(a => a.Shares);

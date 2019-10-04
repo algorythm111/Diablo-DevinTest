@@ -16,13 +16,18 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         }
 
         public bool SaveDisplayed => IsDisplayedByText(ActionOptions.Save);
+        public bool SaveEnabled => IsEnabled(ActionOptions.Save);
         public bool SaveAndExitDisplayed => IsDisplayedByText(ActionOptions.SaveANDExit);
+        public bool SaveAndExitEnabled => IsEnabled(ActionOptions.SaveANDExit);
         public bool ExitWithoutSavingDisplayed => IsDisplayedByText(ActionOptions.ExitWithoutSaving);
         public bool ViewParticipantRecordDisplayed => IsDisplayedByText(ActionOptions.ViewParticipantRecord);
         public bool ViewGrantRecordDisplayed => IsDisplayedByText(ActionOptions.ViewGrantRecord);
         public bool RecalculateAndSaveDisplayed => IsDisplayedByText(ActionOptions.RecalculateAndSave);
+        public bool RecalculateAndSaveEnabled => IsEnabled(ActionOptions.RecalculateAndSave);
         public bool SaveAsTransactedDisplayed => IsDisplayedByText(ActionOptions.SaveAsTransacted);
+        public bool SaveAsTransactedEnabled => IsEnabled(ActionOptions.SaveAsTransacted);
         public bool SaveAsSettledDisplayed => IsDisplayedByText(ActionOptions.SaveAsSettled);
+        public bool SaveAsSettledEnabled => IsEnabled(ActionOptions.SaveAsSettled);
 
         public T Save()
         {
@@ -91,6 +96,13 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
         public Alert SaveAsSettledExpectingError()
         {
             ClickOnAction(ActionOptions.SaveAsSettled);
+            Alert.WaitSpinning(driver);
+            return new Alert(driver).ExpectingError().Load();
+        }
+
+        public Alert SaveExpectingError()
+        {
+            ClickOnAction(ActionOptions.Save);
             Alert.WaitSpinning(driver);
             return new Alert(driver).ExpectingError().Load();
         }
