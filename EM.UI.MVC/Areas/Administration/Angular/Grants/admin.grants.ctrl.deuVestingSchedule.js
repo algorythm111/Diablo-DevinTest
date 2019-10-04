@@ -47,6 +47,8 @@
                 
                 vm.totalCashDeuEarned = vm.deuVestingScheduleDetails.earnedCash;
                 vm.totalCashDeuUnEarned = vm.deuVestingScheduleDetails.unearnedCash;
+                vm.totalCancelledCashPlusInterest =
+                    vm.deuVestingScheduleDetails.cancelledCashPlusInterest;
 
                 if (vm.deuVestingScheduleDetails.divEquivType === "A") {
                     vm.showCashColumn = true;
