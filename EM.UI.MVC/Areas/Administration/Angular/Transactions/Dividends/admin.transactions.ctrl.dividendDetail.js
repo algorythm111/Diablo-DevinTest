@@ -1,9 +1,9 @@
 ﻿(function() {
     angular.module("admin.transactions").controller("adminTransactionsDividendDetailsController", ctrlFn);
 
-    ctrlFn.$inject = ["dividendsService", "$stateParams", "transactionSvc", "uiAlertsService", "$state", "$scope", "$confirm", "$q", "$localStorage"];
+    ctrlFn.$inject = ["dividendsService", "$stateParams", "transactionSvc", "uiAlertsService", "$state", "$scope", "$confirm", "$q", "$localStorage", "divConstants"];
 
-    function ctrlFn(dividendsService, $stateParams, transactionSvc, uiAlertsService, $state, $scope, $confirm, $q, $localStorage) {
+    function ctrlFn(dividendsService, $stateParams, transactionSvc, uiAlertsService, $state, $scope, $confirm, $q, $localStorage, divConstants) {
         uiAlertsService.clearAlerts();
         //this controller is for deu detail
         var vm = this;
@@ -19,6 +19,7 @@
         vm.save = function () {
             vm.persistDividend(false);
         }
+        vm.constants = divConstants;
 
         // this function should no longer be used
         vm.persistDividend = function (shouldExit) {
