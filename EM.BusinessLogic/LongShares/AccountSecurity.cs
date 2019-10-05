@@ -12,7 +12,7 @@
         public decimal CurrentValue { get; set; }
         public string  Cusip        { get; set; }
         public string  Description  { get; set; }
-        public int     Quantity     { get; set; }
+        public decimal Quantity     { get; set; }
         public string  Symbol       { get; set; }
         public decimal UnitPrice    { get; set; }
     }

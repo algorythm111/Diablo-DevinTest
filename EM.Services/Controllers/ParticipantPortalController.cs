@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.DTO.LongShares;
 using EM.Entities.Results;
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Web.Http;
@@ -133,7 +134,15 @@ namespace EM.Services.Controllers
         public HttpResponseMessage SubmitLotSale(LotSaleRequestDto dto)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            ILotSaleSubmittedResult result = _longSharesRepository.SubmitLotSale(dto, companyId, SessionVars.ProxyEquityHolderID);
+            int userID = SessionVars.UserID;
+            var host = Request.GetOwinContext().Request.Uri.GetLeftPart(UriPartial.Authority);
+            ILotSaleSubmittedResult result = _longSharesRepository.SubmitLotSale(
+                dto,
+                SessionVars.SUID,
+                companyId,
+                SessionVars.ProxyEquityHolderID,
+                userID,
+                host);
             return Request.CreateResponse(result);
         }
 

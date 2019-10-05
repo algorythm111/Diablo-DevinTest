@@ -50,7 +50,8 @@
 
 
         me.isTdaBrand = function () {
-            return $window.document.body.classList.contains('tda');
+            return false;		
+            // return $window.document.body.classList.contains('tda');
         }
 
         me.caseNumberModal = function () {
