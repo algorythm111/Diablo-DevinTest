@@ -1011,7 +1011,7 @@ namespace EM.Entities.Repositories
         {
             var ticker = GetTickerSymbol(companyId);
             var brokerId = GetBrokerId(companyId);
-            var accountNumber = GetAccountNumber(brokerId, equityHolderId);
+            var accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
             var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
             var client = new PartnerAPIClient(partnerDictionary, partnerId, companyId);
