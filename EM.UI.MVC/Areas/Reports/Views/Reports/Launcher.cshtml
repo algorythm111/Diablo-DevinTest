@@ -397,10 +397,12 @@
                                     blob = new Blob([xhr.response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 
                                 let a = document.createElement("a");
-                                a.style = "display: none";
-                                document.body.appendChild(a);
+                               // a.style = "display: none";
+                                a.innerHTML = "Download";
+                              //  document.body.appendChild(a);
                                 let url = window.URL.createObjectURL(blob);
                                 a.href = url;
+                                
                                 a.download = filename;
                                 a.click();
                                 window.URL.revokeObjectURL(url);
@@ -409,26 +411,29 @@
                                     "Writing file to disk ": new Date().toLocaleString()
                                 });
 
-                                var timelog = "<h2>Your file is downloaded. </h2>  Intentionally prevented this window from auto closing. <br/> <h3> RUNTIME LOG </h3><br/>";
-                                for (var k = 0; k < runTime.length; k++) {
+                                var timelog = "<h2>Your file is ready. </h2>  If the download doesn't start automatically, click the link below. <br/>";
+                                //for (var k = 0; k < runTime.length; k++) {
 
-                                    var obj = runTime[k];
-                                    for (var key in obj) {
-                                        if (obj.hasOwnProperty(key)) {
-                                            var val = obj[key];
-                                            timelog += key + " : " + val + " <br/>";
-                                        }
-                                    }
-                                }
+                                //    var obj = runTime[k];
+                                //    for (var key in obj) {
+                                //        if (obj.hasOwnProperty(key)) {
+                                //            var val = obj[key];
+                                //            timelog += key + " : " + val + " <br/>";
+                                //        }
+                                //    }
+                                //}
 
                                 var div = w.document.createElement("div");
                                 div.innerHTML = timelog;
+                                div.style = "padding-left: 20px";
+                                div.appendChild(a);
+                                
                                 var doc = w.document;
                                 doc.body.innerHTML = "";
                                 doc.body.outerHTML = "";
                                 doc.body.appendChild(div);
-
-                                console.log(runTime);
+                            //    doc.body.appendChild(a);
+                               // console.log(runTime);
                                 //window.close();
                             }
                             else {

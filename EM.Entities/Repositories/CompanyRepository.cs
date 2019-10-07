@@ -386,7 +386,8 @@ namespace EM.Entities.Repositories
                         FixS_AllowElectionSDSFixOrdersWhenExchClosed = x.ALLOWSDSFIXELECTEDMKTCLOSED,
                         PPC_ParticipantPortalMessage = context.EMS_PARTICIPANT_HOME_PAGE_MSGS.Where(pm => pm.COMPANYID == x.COMPANYID).Max(pm => pm.MESSAGE),
                         DS_ActivityStartDate = (DateTime?)x.EMS_COMPANY_EXTENDED.PPT_ACTIVITYSTARTDATE ?? null,
-                        HideInteractive = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE
+                        HideInteractive = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
+                        HideInteractiveV1 = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1
                     }).ToList();
 
                 var companies = new List<Company>();

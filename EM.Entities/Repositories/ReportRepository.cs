@@ -1562,7 +1562,7 @@ namespace EM.Entities.Repositories
             var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
 
 #if DEBUG
-            fileName = "C:\\Temp\\LocalBRSOutput\\";
+      //      fileName = "C:\\Temp\\LocalBRSOutput\\";
 #endif
 
             if (fileType == 1)
