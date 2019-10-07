@@ -257,6 +257,7 @@ namespace EM.Services
             container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
             container.Register<LongSharesEnumTranslator>(Lifestyle.Scoped);
+            container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
