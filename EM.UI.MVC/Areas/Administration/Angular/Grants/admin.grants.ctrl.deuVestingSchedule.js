@@ -21,7 +21,7 @@
         vm.totalCancelledCashPlusInterest = 0;
 
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
-        vm.cashPrecision = 2;  //matches field from create new cash deu
+        vm.cashPrecision = 2;
 
 
         initVestingScheduleData();
@@ -38,23 +38,18 @@
                 }
                 vm.selectedAsOfDate = vm.deuVestingScheduleDetails.vestingScheduleAsOfDates[0];
                 vm.deuVestingScheduleDetails.deVestingSegments.forEach(function (deVestingSegment) {
-                    deVestingSegment.vestDate = new Date(deVestingSegment.vestDate);                    
+                    deVestingSegment.vestDate = new Date(deVestingSegment.vestDate);
                     vm.totalShares += deVestingSegment.shares;
-                    deVestingSegment.cashDeu = parseFloat(deVestingSegment.cashDeu.toFixed(vm.cashPrecision));
-                    deVestingSegment.cashDeuInterest = parseFloat(deVestingSegment.cashDeuInterest.toFixed(vm.cashPrecision));
                     vm.totalCashDeu += deVestingSegment.cashDeu;
                     vm.totalCashDeuInterest += deVestingSegment.cashDeuInterest;
                     vm.totalCashPlusInterest += deVestingSegment.cashDeu + deVestingSegment.cashDeuInterest;
                 });
-
-                vm.totalCashDeu = parseFloat(vm.totalCashDeu.toFixed(vm.cashPrecision));
-                vm.totalCashDeuInterest = parseFloat(vm.totalCashDeuInterest.toFixed(vm.cashPrecision));
-                vm.totalCashPlusInterest = parseFloat(vm.totalCashPlusInterest.toFixed(vm.cashPrecision));
-                vm.totalCashDeuEarned = parseFloat(vm.deuVestingScheduleDetails.earnedCash.toFixed(vm.cashPrecision));
-                vm.totalCashDeuUnEarned = parseFloat(vm.deuVestingScheduleDetails.unearnedCash.toFixed(vm.cashPrecision));
-                vm.totalCancelledCashPlusInterest =
-                    parseFloat(vm.deuVestingScheduleDetails.cancelledCashPlusInterest.toFixed(vm.cashPrecision));
                 
+                vm.totalCashDeuEarned = vm.deuVestingScheduleDetails.earnedCash;
+                vm.totalCashDeuUnEarned = vm.deuVestingScheduleDetails.unearnedCash;
+                vm.totalCancelledCashPlusInterest =
+                    vm.deuVestingScheduleDetails.cancelledCashPlusInterest;
+
                 if (vm.deuVestingScheduleDetails.divEquivType === "A") {
                     vm.showCashColumn = true;
                     vm.deuVestingScheduleDetails.isScheduleEditable = false;

@@ -252,9 +252,13 @@
     <Compile Include="Dividends\Validations\DEUVestingScheduleDetailsValidator.cs" />
     <Compile Include="Dividends\Validations\DEVestingSegmentValidator.cs" />
     <Compile Include="DomainServices\FileTransfer.cs" />
+    <Compile Include="DomainServices\FIXService.cs" />
     <Compile Include="DomainServices\PartnerAPIClient.cs" />
     <Compile Include="DomainServices\Sendgrid.cs" />
     <Compile Include="DomainServices\SendgridSandbox.cs" />
+    <Compile Include="Enums\FIXEngineReturnCode.cs" />
+    <Compile Include="Enums\FixTransactionType.cs" />
+    <Compile Include="Enums\OrderCancelReasonCode.cs" />
     <Compile Include="Equityholders\EquityHolderAccount.cs" />
     <Compile Include="Equityholders\ParticipantAdvisor.cs" />
     <Compile Include="Equityholders\EquityHolderDataRaw.cs" />
@@ -432,6 +436,7 @@
     <Compile Include="Integrations\IssuerIntegrationTransferStatusError.cs" />
     <Compile Include="Integrations\Validation\IssuerIntegrationTransferStatusValidator.cs" />
     <Compile Include="Interfaces\ICustomCodes.cs" />
+    <Compile Include="Interfaces\IFIXService.cs" />
     <Compile Include="Interfaces\ISendgrid.cs" />
     <Compile Include="Interfaces\Persistence\IAuditTableRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISeedCapitalPaymentsRepository.cs" />
@@ -624,6 +629,11 @@
     <Compile Include="Securities\Validation\SeedCapitalConversionValidator.cs" />
     <Compile Include="Securities\Validation\SeedCapitalValidator.cs" />
     <Compile Include="Securities\Validation\InterestRateValidator.cs" />
+    <Compile Include="Service References\FIXServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
     <Compile Include="Services\SeedCapitalCalculatorService.cs" />
     <Compile Include="TokenStore\Token.cs" />
     <Compile Include="TokenStore\Enums\TokenValidity.cs" />
@@ -1052,6 +1062,31 @@
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
+    <None Include="Service References\FIXServiceReference\EM.BusinessLogic.FIXServiceReference.CancelOrderResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\FIXServiceReference\EM.BusinessLogic.FIXServiceReference.CancelReplaceOrderResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\FIXServiceReference\EM.BusinessLogic.FIXServiceReference.CreateOrderResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\FIXServiceReference\EM.BusinessLogic.FIXServiceReference.GetReturnCodeDescriptionResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\FIXServiceReference\EM.BusinessLogic.FIXServiceReference.InitializeSessionNewPasswordResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\FIXServiceReference\EM.BusinessLogic.FIXServiceReference.InitializeSessionResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\FIXServiceReference\EM.BusinessLogic.FIXServiceReference.IsBrokerConnectionAliveResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\FIXServiceReference\EM.BusinessLogic.FIXServiceReference.KillSessionResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\FIXServiceReference\Orders.wsdl" />
     <None Include="Web References\com.netsuite.webservices\accounting.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -1286,13 +1321,21 @@
     <Content Include="Libs\Syncfusion.HtmlConverter.Base.dll" />
     <Content Include="Libs\Syncfusion.OfficeChart.Base.dll" />
     <Content Include="Libs\Syncfusion.Pdf.Base.dll" />
+    <None Include="Service References\FIXServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Service References\FIXServiceReference\configuration.svcinfo" />
+    <None Include="Service References\FIXServiceReference\configuration91.svcinfo" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Libs\ComponentSpace.SAML2.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <WCFMetadataStorage Include="Service References\FIXServiceReference\" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

@@ -81,7 +81,7 @@
             { field: 'purchasePeriodBeginFmv', displayName: 'BEGIN PP FMV', visible: false, cellFilter: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
             { field: 'purchaseDateFmv', displayName: 'PURCHASE DATE FMV', visible: false, cellFilter: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
             { field: 'purchasePrice', displayName: 'PURCHASE PRICE', visible: false, cellFilter: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' }
-            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: true }
+            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
         ];
 
 
