@@ -414,47 +414,48 @@
         //      must show old link
         //    - If reports aren't enabled in Batch then it can't run in new Standard
         $scope.$watch(function() {
-            return me.reportService.report;
-        }, function (newVal) {
-            if (typeof (newVal.isInteractive) != "undefined") {
-                me.actionList.forEach(function(action) {
-                    if (action.displayName === "RUN INTERACTIVE CLASSIC") {
-                        //if not an Actuate (BIRT) report or is a new interactive report then disable Actuate Interactive
-                        action.disabled = !newVal.isBirtReport || newVal.isInteractive;
-                        //if BIRT is disabled and report is new interactive, then hide Birt
-                        if (!action.hide && action.disabled && newVal.isInteractive)
-                            action.hide = true;
-                        // old code has the following code instead
-                        // action.disabled = newVal.isCustomBirt && !newVal.isInteractive; 
-                    } else if (action.displayName === "RUN STANDARD") {
-                        //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
-                        //If it is a BIRT report and not new Interactive then disable New Standard reports
-                        action.disabled = newVal.isCustomBirt && !newVal.isInteractive;
-                        //If New Standard is currently visible but the report is not batchable or new interactive then hide New Standard
-                        if (!action.hide && !newVal.isReportBatchable && !newVal.isInteractive)
-                            action.hide = true;
-                    } else if (action.displayName === "RUN STANDARD CLASSIC") {
-                        //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
-                        //Disable Standard Classic if it is a BIRT report 
-                        action.disabled = newVal.isCustomBirt; 
-                        //if Standard Classic is currently hidden, but the report is not interactive then show
-                        if (action.hide && !newVal.isInteractive)
-                            action.hide = false;
-                        action.displayName = (me.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
-                    } else if (action.displayName === "RUN INTERACTIVE") {
-                        //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
-                        //action.disabled = newVal.isCustomBirt;
-                        action.disabled = newVal.isCustomBirt && !newVal.isInteractive; //!newVal.isReportBatchable;
-                        //if (!me.hideInteractive && me.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
-                        //    action.hide = true;  
+                return me.reportService.report;
+            },
+            function(newVal) {
+                if (typeof (newVal.isInteractive) != "undefined") {
+                    me.actionList.forEach(function(action) {
+                        if (action.displayName === "RUN INTERACTIVE CLASSIC") {
+                            //if not an Actuate (BIRT) report or is a new interactive report then disable Actuate Interactive
+                            action.disabled = !newVal.isBirtReport || newVal.isInteractive;
+                            //if BIRT is disabled and report is new interactive, then hide Birt
+                            if (!action.hide && action.disabled && newVal.isInteractive)
+                                action.hide = true;
+                            // old code has the following code instead
+                            // action.disabled = newVal.isCustomBirt && !newVal.isInteractive; 
+                        } else if (action.displayName === "RUN STANDARD") {
+                            //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                            //If it is a BIRT report and not new Interactive then disable New Standard reports
+                            action.disabled = newVal.isCustomBirt && !newVal.isInteractive;
+                            //If New Standard is currently visible but the report is not batchable or new interactive then hide New Standard
+                            if (!action.hide && !newVal.isReportBatchable && !newVal.isInteractive)
+                                action.hide = true;
+                        } else if (action.displayName === "RUN STANDARD CLASSIC") {
+                            //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                            //Disable Standard Classic if it is a BIRT report 
+                            action.disabled = newVal.isCustomBirt;
+                            //if Standard Classic is currently hidden, but the report is not interactive then show
+                            if (action.hide && !newVal.isInteractive)
+                                action.hide = false;
+                            action.displayName = (me.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
+                        } else if (action.displayName === "RUN INTERACTIVE") {
+                            //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                            //action.disabled = newVal.isCustomBirt;
+                            action.disabled = newVal.isCustomBirt && !newVal.isInteractive; //!newVal.isReportBatchable;
+                            //if (!me.hideInteractive && me.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
+                            //    action.hide = true;  
 
-                    } else {
-                        // action.displayName === "RUN HANDS-FREE"
-                        action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;
-                    }
-                })
-            }
-        })
+                        } else {
+                            // action.displayName === "RUN HANDS-FREE"
+                            action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;
+                        }
+                    });
+                }
+            });
 
 
     }
