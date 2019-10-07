@@ -9401,7 +9401,7 @@ var subModuleJ = (function (jqxGrid, window) {
         //  $('#jqxagtableheader' + id).jqxRadioButton({ groupName: "table" + id, width: 70, height: 25 });
         //    $('#jqxagtablefooter' + id).jqxRadioButton({ groupName: "table" + id, width: 70, height: 25, checked: true });
         // create jqxCheckBox.
-        $('#jqxagchkgroup' + id).jqxCheckBox({ checked: false, width: 120, height: 25, checked: true });
+        $('#jqxagchkgroup' + id).jqxCheckBox({ checked: false, width: 120, height: 25 });
         $('#jqxaggroupdropdown' + id).jqxDropDownList({
             selectedIndex: 0, source: _agsortdirection, displayMember: "Title", valueMember: "Id", height: 32, width: 98
             //selectedIndex: 0, source: _aggrouplevel, displayMember: "Title", valueMember: "Id", height: 32, width: 98
@@ -9476,11 +9476,11 @@ var subModuleJ = (function (jqxGrid, window) {
 
 
         $('#jqxagfunctiondropdown' + id).on('select', function (event) {
-            var args = event.args;
+            //var args = event.args;
             var item = $('#jqxagfunctiondropdown' + id).jqxDropDownList('getSelectedItem').value;
             $("#jqxaginputlabel" + id).val(item);
-            var t = item + '(' + CustomJQX.columnheadercell + ')';
-            $('#divagtotalsum' + id).html(t);
+            //var t = item + '(' + CustomJQX.columnheadercell + ')';
+            //$('#divagtotalsum' + id).html(t);
             if (item == 'quartile') {
                 $('#divquartile' + id).show();
                 $('#jqxagquartiledropdown' + id).jqxDropDownList({ disabled: false });
@@ -9498,21 +9498,21 @@ var subModuleJ = (function (jqxGrid, window) {
 
         });
 
-        $('#jqxagquartiledropdown' + id).on('select', function (event) {
-            var funcName = $('#jqxagfunctiondropdown' + id).jqxDropDownList('getSelectedItem').value;
-            var q = $('#jqxagquartiledropdown' + id).jqxDropDownList('getSelectedItem').value;
-            var t = funcName + '(' + CustomJQX.columnheadercell + ',' + q + ')';
-            $('#divagtotalsum' + id).html(t);
+        //$('#jqxagquartiledropdown' + id).on('select', function (event) {
+        //    var funcName = $('#jqxagfunctiondropdown' + id).jqxDropDownList('getSelectedItem').value;
+        //    var q = $('#jqxagquartiledropdown' + id).jqxDropDownList('getSelectedItem').value;
+        //    var t = funcName + '(' + CustomJQX.columnheadercell + ',' + q + ')';
+        //    $('#divagtotalsum' + id).html(t);
 
-        });
+        //});
 
-        $('#jqxagwavgdropdown' + id).on('select', function (event) {
-            var funcName = $('#jqxagfunctiondropdown' + id).jqxDropDownList('getSelectedItem').value;
-            var q = $('#jqxagwavgdropdown' + id).jqxDropDownList('getSelectedItem').value;
-            var t = funcName + '(' + CustomJQX.columnheadercell + ',' + q + ')';
-            $('#divagtotalsum' + id).html(t);
+        //$('#jqxagwavgdropdown' + id).on('select', function (event) {
+        //    var funcName = $('#jqxagfunctiondropdown' + id).jqxDropDownList('getSelectedItem').value;
+        //    var q = $('#jqxagwavgdropdown' + id).jqxDropDownList('getSelectedItem').value;
+        //    var t = funcName + '(' + CustomJQX.columnheadercell + ',' + q + ')';
+        //    $('#divagtotalsum' + id).html(t);
 
-        });
+        //});
 
         //$('#jqxagsortdropdown' + id).on('select', function (event) {
         //    var args = event.args;
