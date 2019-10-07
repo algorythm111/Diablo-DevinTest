@@ -334,7 +334,7 @@
                 hide: me.hideInteractive
             },
             {
-                displayName: "RUN INTERACTIVE",
+                displayName: "CUSTOMIZE REPORT",
                 action: me.runInteractive,
                 disabled: true,
                 hide: me.hideInteractive
@@ -346,7 +346,7 @@
                 hide: !me.hideInteractive || me.hideVersion1
             },
             {
-                displayName: "RUN INTERACTIVE CLASSIC",
+                displayName: "RUN INTERACTIVE",
                 action: me.runInteractiveV1,
                 disabled: true,
                 hide: me.hideVersion1
@@ -489,7 +489,7 @@
         }, function (newVal) {
             if (typeof (newVal.isInteractive) != "undefined") {
                 me.actionList.forEach(function(action) {
-                    if (action.displayName === "RUN INTERACTIVE CLASSIC") {
+                    if (action.displayName === "RUN INTERACTIVE") {
                         action.disabled = !newVal.isBirtReport || newVal.isInteractive;
                       //  if (newVal.isBirtReport && !newVal.isInteractive && newVal.reportCode.startsWith("USER"))
                         //    action.hide = false;
@@ -501,20 +501,24 @@
                         //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
                         //action.disabled = newVal.isCustomBirt;
                         action.disabled = newVal.isCustomBirt && !newVal.isInteractive;
-                      //  action.hide = !(newVal.isInteractive && me.hideInteractive);
+                        if (!action.hide && !newVal.isReportBatchable && !newVal.isInteractive)
+                            action.hide = true;
+                        //  action.hide = !(newVal.isInteractive && me.hideInteractive);
                     } else if (action.displayName === "RUN STANDARD CLASSIC") {
                         //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
                         action.disabled = newVal.isCustomBirt; // && newVal.isInteractive;
                        // action.hide = newVal.isInteractive && me.hideInteractive;
+                        if (!newVal.isReportBatchable && !newVal.isInteractive)
+                            action.hide = false;
                         action.displayName = (me.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
-                    } else if (action.displayName === "RUN INTERACTIVE") {
+                    } else if (action.displayName === "CUSTOMIZE REPORT") {
                         //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
                         //action.disabled = newVal.isCustomBirt;
                         action.disabled = newVal.isCustomBirt && !newVal.isInteractive; //!newVal.isReportBatchable;
                         //if (!me.hideInteractive && me.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
                         //    action.hide = true;                        
                     } else if (action.displayName === "DELETE REPORT") {
-                        var isDeleted = me.reportService.reportCode.slice(0, 4) == "USER"
+                        var isDeleted = me.reportService.reportCode.slice(0, 4) == "USER";
                         action.hide = !isDeleted;
                         action.disabled = !isDeleted;
 

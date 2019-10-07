@@ -2,12 +2,14 @@
 
     angular.module("reports").service("reportSvc", svcFn);
 
-    svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location","$window", "profileState", "tokenSvc", "reportPopupSvc"];
-    function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, $window, profileState, tokenSvc, reportPopupSvc) {
+    svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location","$window", "profileState", "$localStorage", "tokenSvc", "reportPopupSvc"];
+    function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, $window, profileState, $localStorage, tokenSvc, reportPopupSvc) {
         var windowOnload = window.onload || function () { };
         window.onload = function () { windowOnload(); };
         var me = this;
         me.gateway = reportGatewaySvc;
+
+        var profileStorage = $localStorage["userProfileLocal"];
 
         var protocol = $location.protocol();
         var host = $location.host();
@@ -29,6 +31,9 @@
         var standardv1LaunchUrl = protocol + "://" + host + "/em/Reports/LauncherV1";
         var saveInteractivev1Url = protocol + "://" + host + "/em/api/Reports/interactivev1";
 
+        me.hideInteractive = profileStorage["hideInteractive"] === "Y";
+        me.hideVersion1 = profileStorage["hideInteractiveV1"] === "Y";
+        
         me.isInitialized = { initialized: false };
         me.selectedCriteria = { id: "", value: "" };
         me.options = { frequencies: [], audiences: [], types: [], subcategories: [], fiscalPeriods: [] };
@@ -440,9 +445,9 @@
         me.runStandardReport = function () {
             debugger
             var runTime = [];
-            runTime.push({
-                "Click event triggered : ": new Date().toLocaleString()
-            });
+            //runTime.push({
+            //    "Click event triggered : ": new Date().toLocaleString()
+            //});
 
             var filterObj = getCleanFilters();
 
@@ -452,15 +457,15 @@
 
             var report = me.gateway.runReport("standard", filterObj, false);
 
-            runTime.push({
-                "Request submitted to server (Request to start db que): ": new Date().toLocaleString()
-            });
+            //runTime.push({
+            //    "Request submitted to server (Request to start db que): ": new Date().toLocaleString()
+            //});
 
             report.then(function (result) {
 
-                runTime.push({
-                    "Received Response from server : ": new Date().toLocaleString()
-                });
+                //runTime.push({
+                //    "Received Response from server : ": new Date().toLocaleString()
+                //});
 
                 var script = "listenReport('" + standardReportURL + "/" + result.createdIds[0] + "/" + me.reportFormat + "','" + me.reportFormat + "','" + JSON.stringify(runTime) + "');";
                 reportPopupSvc.popUpPrint("", standardLaunchUrl, me.report.name, [script]);
