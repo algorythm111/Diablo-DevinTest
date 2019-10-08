@@ -153,19 +153,22 @@
 
             if (promise === "undefined" || me.reportService.reportFormat === "html") return;
 
+            if (promise !== "undefined")
+            {
             promise.then(function (response) {
-                // detected octet-stream means I'm receiving a csv.
-                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
-                    var headers = response.headers;
-                    var fileName = headers["content-disposition"].split("=").splice(-1)[0];
-                    var contentType = headers["content-type"];
+                    // detected octet-stream means I'm receiving a csv.
+                    if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
+                        var headers = response.headers;
+                        var fileName = headers["content-disposition"].split("=").splice(-1)[0];
+                        var contentType = headers["content-type"];
 
-                    me.downloadFileSvc.downloadFile(response.data, fileName, contentType);
+                        me.downloadFileSvc.downloadFile(response.data, fileName, contentType);
 
-                    me.reportService.isInitialized.initialized = true;
-                    return;
-                }
-            });
+                        me.reportService.isInitialized.initialized = true;
+                        return;
+                    }
+                });
+            }
         };
 
         me.runStandardV1 = function (withOutKeepAlive) {

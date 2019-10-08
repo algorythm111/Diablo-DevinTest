@@ -345,7 +345,7 @@
                 window.resizeTo(600, 700);
                 xhr.responseType = "arraybuffer";
             }
-
+            
             xhr.onreadystatechange = function () {
 
                 lFlag = true;
@@ -427,7 +427,7 @@
                                 
                                 a.download = filename;
                                 a.click();
-                                window.URL.revokeObjectURL(url);
+                               // window.URL.revokeObjectURL(url);
 
                                 runTime.push({
                                     "Writing file to disk ": new Date().toLocaleString()
