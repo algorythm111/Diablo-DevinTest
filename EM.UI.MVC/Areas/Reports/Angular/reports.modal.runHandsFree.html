@@ -12,7 +12,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-12">
+            <div class="col-sm-12" ng-if="!ctrl.reportService.hideInteractive && ctrl.reportService.report.isInteractive">
                 <div class="form form-group">
                     <div class="checkbox checkbox-primary">
                         <input type="checkbox" id="includeCCSV" ng-model="ctrl.reportService.handsFree.includeCCSV">
@@ -20,7 +20,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-12">
+            <div class="col-sm-12" ng-if="!ctrl.reportService.hideInteractive">
                 <div class="form form-group">
                     <div class="checkbox checkbox-primary">
                         <input type="checkbox" id="includeHTML" ng-model="ctrl.reportService.handsFree.includeHTML">
@@ -28,7 +28,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-12">
+            <div class="col-sm-12" ng-if="!ctrl.reportService.hideInteractive">
                 <div class="form form-group">
                     <div class="checkbox checkbox-primary">
                         <input type="checkbox" id="includeXLSX" ng-model="ctrl.reportService.handsFree.includeXLSX">
@@ -36,7 +36,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-12">
+            <div class="col-sm-12" ng-if="!ctrl.reportService.hideInteractive">
                 <div class="form form-group">
                     <div class="checkbox checkbox-primary">
                         <input type="checkbox" id="includeTXT" ng-model="ctrl.reportService.handsFree.includeTXT">

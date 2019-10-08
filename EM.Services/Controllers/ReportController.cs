@@ -541,85 +541,92 @@ namespace EM.Services.Controllers
             var dto = new ReportPoolingResultDTO();
             var done = false;
             dto.RunTime = starttime;
-
-            switch (batchJob.JobStatusCode)
+            if (batchJob != null)
             {
-                case "P":
-                    dto.JobStatus = "Preparing print request...";
-                    break;
-                case "R":
-                case "R0":
-                case "R1":
-                case "R2":
-                case "R3":
-                    dto.JobStatus = "Building report data...";
-                    break;
-                case "C":
-                    dto.JobStatus = "Completed without errors";
-                    break;
-                case "C0":
-                    dto.JobStatus = "Sending to print queue...";
-                    break;
-                case "C1":
-                    dto.JobStatus = "Creating main report...";
-                    break;
-                case "C2":
-                    dto.JobStatus = "Creating additional report...";
-                    break;
-                case "F":
-                case "F0":
-                case "F1":
-                case "F2":
-                case "F3":
-                    dto.JobStatus = "Failed to process.";
-                    done = true;
-                    break;
-                case "CE":
-                    dto.JobStatus = "Completed with errors.";
-                    done = true;
-                    break;
-                case "N1":
-                case "N2":
-                case "N3":
-                    dto.JobStatus = "Report returned no data.";
-                    done = true;
-                    break;
-                default:
-                    dto.JobStatus = "Loading...";
-                    break;
+                switch (batchJob.JobStatusCode)
+                {
+                    case "P":
+                        dto.JobStatus = "Preparing print request...";
+                        break;
+                    case "R":
+                    case "R0":
+                    case "R1":
+                    case "R2":
+                    case "R3":
+                        dto.JobStatus = "Building report data...";
+                        break;
+                    case "C":
+                        dto.JobStatus = "Completed without errors";
+                        break;
+                    case "C0":
+                        dto.JobStatus = "Sending to print queue...";
+                        break;
+                    case "C1":
+                        dto.JobStatus = "Creating main report...";
+                        break;
+                    case "C2":
+                        dto.JobStatus = "Creating additional report...";
+                        break;
+                    case "F":
+                    case "F0":
+                    case "F1":
+                    case "F2":
+                    case "F3":
+                        dto.JobStatus = "Failed to process.";
+                        done = true;
+                        break;
+                    case "CE":
+                        dto.JobStatus = "Completed with errors.";
+                        done = true;
+                        break;
+                    case "N1":
+                    case "N2":
+                    case "N3":
+                        dto.JobStatus = "Report returned no data.";
+                        done = true;
+                        break;
+                    default:
+                        dto.JobStatus = "Loading...";
+                        break;
+                }
+                if (batchJob.JobStatusCode == "C" || batchJob.JobStatusCode == "CE") //Completed job
+                {
+                    int reportFormat = 0;
+
+                    if (reportType.ToLower() == "pdf")
+                        reportFormat = 1;
+                    else if (reportType.ToLower() == "csv")
+                        reportFormat = 2;
+                    else if (reportType.ToLower() == "html")
+                        reportFormat = 3;
+                    else if (reportType.ToLower() == "xlsx")
+                        reportFormat = 4;
+                    else if (reportType.ToLower() == "tsv" || reportType.ToLower() == "txt")
+                        reportFormat = 5;
+                    else if (reportType.ToLower() == "ccsv")
+                        reportFormat = 6;
+
+                    var reportFile = _reportRepository.DownloadFile(SessionVars.CompanyID, batchJob.Id, reportFormat);
+                    dto = Mapper.Map<ReportPoolingResultDTO>(reportFile);
+                    dto.IsJobCompleted = true;
+
+                }
+                else if (done)
+                {
+                    dto.IsJobCompleted = true;
+                }
+                else
+                    dto.IsJobCompleted = false;
+            } else
+            {
+                dto.JobStatus = "Failed to process.";
+                done = true;
             }
-            if (batchJob.JobStatusCode == "C" || batchJob.JobStatusCode == "CE") //Completed job
-            {
-                int reportFormat = 0;
-
-                if (reportType.ToLower() == "pdf")
-                    reportFormat = 1;
-                else if (reportType.ToLower() == "csv")
-                    reportFormat = 2;
-                else if (reportType.ToLower() == "html")
-                    reportFormat = 3;
-                else if (reportType.ToLower() == "xlsx")
-                    reportFormat = 4;
-                else if (reportType.ToLower() == "tsv" || reportType.ToLower() == "txt")
-                    reportFormat = 5;
-                else if (reportType.ToLower() == "ccsv")
-                    reportFormat = 6; 
-
-                var reportFile = _reportRepository.DownloadFile(SessionVars.CompanyID, batchJob.Id, reportFormat);
-                dto = Mapper.Map<ReportPoolingResultDTO>(reportFile);
-                dto.IsJobCompleted = true;
-
-            } 
-            else if (done)
-            {
-                dto.IsJobCompleted = true;
-            }
-            else
-                dto.IsJobCompleted = false;
 
             dto.RunTime = DateTime.Now;
             var response = Request.CreateResponse(dto);
             return response;
+            
         }
 
 
