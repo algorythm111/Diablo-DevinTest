@@ -5172,8 +5172,10 @@ namespace EM.Entities.Repositories
                 eqh.TransferAgentAccountNumber = entity.TransferAgentAcctNbr ?? "";
                 eqh.Comments = entity.Comments ?? "";
                 eqh.UserId = entity.UserId.HasValue ? entity.UserId.Value.ToInt() : 0;
-                eqh.CompanyId = entity.CompanyId.ToInt();
                 eqh.AsOfDate = comparisonDate;
+                eqh.ValidBrokerageAccount = !string.IsNullOrWhiteSpace(GetEquityHolderAccountNumber(entity.Id.ToInt(),
+                    entity.CompanyId.ToInt()));
+
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", eqh.Id).FirstOrDefault();
                 //eqh.TaxID = taxid;
 
@@ -6183,6 +6185,9 @@ namespace EM.Entities.Repositories
                 eqh.UserId = entity.UserId.HasValue ? entity.UserId.Value.ToInt() : 0;
                 eqh.CompanyId = entity.CompanyId.ToInt();
                 eqh.AsOfDate = comparisonDate;
+                eqh.ValidBrokerageAccount = !string.IsNullOrWhiteSpace(GetEquityHolderAccountNumber(entity.Id.ToInt(),
+                    entity.CompanyId.ToInt()));
+
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", eqh.Id).FirstOrDefault();
                 eqh.TaxID = "XXXX";
 
@@ -7229,6 +7234,20 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        private string GetEquityHolderAccountNumber(int equityHolderId, int companyId)
+        {
+            const string sql = "select f_decrypt(pa.accountnumber)" +
+                               "  from ems_equityholder eh" +
+                               "  join ems_participant_advisor pa on eh.equityholderid = pa.equityholderid" +
+                               " where eh.equityholderid = :EQUITYHOLDERID and eh.companyid = :COMPANYID";
+            var parameters = new object[]
+                             {
+                                 new OracleParameter("EQUITYHOLDERID", equityHolderId),
+                                 new OracleParameter("COMPANYID", companyId)
+                             };
+            return context.Database.SqlQuery<string>(sql, parameters).FirstOrDefault();
         }
 
         public int? GetEquityHolderByAccountNumber(string accountNumber, int brokerId)

@@ -105,9 +105,10 @@
             { field: 'equityHolderCompanyInfo.isOver10PercentOwner', displayName: 'OVER 10% OWNER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
             { field: 'equityHolderCompanyInfo.isDirector', displayName: 'DIRECTOR', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
             { field: 'equityHolderCompanyInfo.suspendAwardVestUponTerm', displayName: 'SUSPEND VESTING ON TERM', visible: false, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, filter: { type: 'select' } },
-            { field: 'equityHolderCompanyInfo.ownershipPercent', displayName: 'OWNERSHIP PERCENT', type: 'number', visible: false }
-
-            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
+            { field: 'equityHolderCompanyInfo.ownershipPercent', displayName: 'OWNERSHIP PERCENT', type: 'number', visible: false },
+            { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
+            { field: 'validBrokerageAccount', displayName: 'VALID BROKERAGE ACCT', visible: false, cellFilter: 'friendlyBoolFilter', name: 'hasValidBrokerageAccount', filterCellFiltered: true, filter: { type: 'select' }
+            }
         ];
 
         var defer = $q.defer();
