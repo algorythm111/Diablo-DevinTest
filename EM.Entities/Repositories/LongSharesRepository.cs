@@ -27,6 +27,7 @@ using EM.Entities.LongShares;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using Hangfire;
 using LinqKit;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
@@ -602,74 +603,77 @@ namespace EM.Entities.Repositories
             {
                 // Get Lot Sale Information
                 var sales = context.EMS_LONG_SHARES_SALE_LOT
+                    .Include(sl => sl.EMS_LONG_SHARES_SALE.EMS_ORDER.EMS_FIX_ORDER)
                     .Where(s => s.LOTID == lotId
                              && (s.EMS_LONG_SHARES_SALE.STATUS == soldSaleStatus
                              ||  s.EMS_LONG_SHARES_SALE.STATUS == filledSaleStatus))
                     .ToList();
-                if (sales != null)
+
+                foreach (var sale in sales)
                 {
-                    foreach (var sale in sales)
+                    try
                     {
-                        try
+                        var orderId = sale.EMS_LONG_SHARES_SALE.EMS_ORDER?.FIXORDERID ?? 0;
+                        var updLot = new UpdateLot();
+                        updLot.LotId = sale.LOTID.ToInt();
+                        updLot.OrderId = orderId.ToInt();
+                        updLot.Shares = sale.SHARES.ToInt();
+                        updateLotRequests.Add(updLot);
+
+                        // Get the lot information
+                        var lot = context.EMS_LONG_SHARES_LOTS.Where(l => l.LOTID == sale.LOTID).FirstOrDefault();
+
+                        // Create an entry in the ems_long_shares_event_log with status 'Requested'
+                        var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
                         {
-                            var updLot = new UpdateLot();
-                            updLot.LotId = sale.LOTID.ToInt();
-                            updLot.OrderId = sale.EMS_LONG_SHARES_SALE.EMS_ORDER.FIXORDERID.ToInt();
-                            updLot.Shares = sale.SHARES.ToInt();
-                            updateLotRequests.Add(updLot);
-
-                            // Get the lot information
-                            var lot = context.EMS_LONG_SHARES_LOTS.Where(l => l.LOTID == sale.LOTID).FirstOrDefault();
-
-                            // Create an entry in the ems_long_shares_event_log with status 'Requested'
-                            var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
-                            {
-                                EVENTTYPE = _lsEnumTranslator.TranslateLotEventType(LotEventType.UpdateLot),
-                                EVENTSTATUS = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested),
-                                NUMBEROFSHARES = sale.SHARES.Value,
-                                ORDERID = sale.EMS_LONG_SHARES_SALE.EMS_ORDER.FIXORDERID.ToInt(),
-                                TRANSFERDATETIME = null,
-                                LASTMODUSERID = 0
-                            };
-                            CreateLongSharesEventLog(lot, lsEventLog);
-                            context.SaveChanges();
-
-                        }
-                        catch (Exception ex)
-                        {
-                            //catch and log exception
-                            Log.Error(string.Format("Failed to create updateLots request for lotid - {0}", sale.LOTID), ex);
-                        }
+                            EVENTTYPE = _lsEnumTranslator.TranslateLotEventType(LotEventType.UpdateLot),
+                            EVENTSTATUS = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested),
+                            NUMBEROFSHARES = sale.SHARES.Value,
+                            ORDERID = sale.EMS_LONG_SHARES_SALE.EMS_ORDER.FIXORDERID.ToInt(),
+                            TRANSFERDATETIME = null,
+                            LASTMODUSERID = 0
+                        };
+                        CreateLongSharesEventLog(lot, lsEventLog);
+                        context.SaveChanges();
+                    }
+                    catch (Exception ex)
+                    {
+                        //catch and log exception
+                        Log.Error(string.Format("Failed to create updateLots request for lotid - {0}", sale.LOTID), ex);
                     }
                 }
             }
 
-            // Check if there are updateLotRequests records to be sent 
-            if (updateLotRequests.Count > 0)
+            if (!updateLotRequests.Any())
             {
-                try
-                {
-                    // Get Partner Info
-                    var partner = GetPartner(companyId);
-                    if (partner != null)
-                    {
-                        // Get the ParnerDictionary records for Long Shares
-                        var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.PARTNERID.ToInt());
-                        if (partnerDictionary != null)
-                        {
-                            // Create an instance of the PatnerAPIClient
-                            var partnerApiClient = new PartnerAPIClient(partnerDictionary, partner.PARTNERID.ToInt(), partner.COMPANYID.ToInt());
-                            SendUpdateLotRequests(partnerApiClient, updateLotRequests);
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    result = false;
+                return result;
+            }
 
-                    //catch and log exception
-                    Log.Error("Failed to send updateLots request - ", ex);
+            // Check if there are updateLotRequests records to be sent
+            try
+            {
+                // Get Partner Info
+                var partner = GetPartner(companyId);
+                if (partner == null)
+                {
+                    return result;
                 }
+
+                // Get the ParnerDictionary records for Long Shares
+                var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.PARTNERID.ToInt());
+                if (partnerDictionary != null)
+                {
+                    // Create an instance of the PatnerAPIClient
+                    var partnerApiClient = new PartnerAPIClient(partnerDictionary, partner.PARTNERID.ToInt(), partner.COMPANYID.ToInt());
+                    SendUpdateLotRequests(partnerApiClient, updateLotRequests);
+                }
+            }
+            catch (Exception ex)
+            {
+                result = false;
+
+                //catch and log exception
+                Log.Error("Failed to send updateLots request - ", ex);
             }
 
             return result;
@@ -2280,7 +2284,8 @@ namespace EM.Entities.Repositories
             {
                 int saleId = saleLot.saleId.ToInt();
 
-                // Check if all sale update lot is complete 
+                // check if all lot sales have been sent to TDA before completing the sale
+                // e.g. all sale lots for saleid have corresponding sale event record
                 if (AreAllSaleUpdateLotsComplete(saleId))
                 {
                     // Get the Sale record
