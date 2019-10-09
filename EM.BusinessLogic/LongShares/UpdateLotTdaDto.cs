@@ -1,6 +1,6 @@
 ﻿namespace EM.BusinessLogic.LongShares
 {
-    public class UpdateLot
+    public class UpdateLotTdaDto
     {
         public int LotId { get; set; }
         public int OrderId { get; set; }
