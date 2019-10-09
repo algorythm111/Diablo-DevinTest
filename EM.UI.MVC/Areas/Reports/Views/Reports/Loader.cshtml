@@ -570,6 +570,7 @@
             me.saveInteractiveUrl;
             me.computedColumnUrl;
             me.deleteComputedColumnUrl;
+            me.isFirstSave;
             //construct this
             me.reportUserCode;
             me.reportUserCode;
@@ -601,7 +602,6 @@
 
                 CustomJQX.setDefaultState()
                 CustomJQX.getCustomSaveStateObj().defaultJqxState = {};
-
                 var customInteractiveReport = {
                     reportTitle: me.reportTitle,
                     userCode: me.reportUserCode,
@@ -611,6 +611,9 @@
                     interactiveJSON: JSON.stringify(CustomJQX.getCustomSaveStateObj()),
                     IsCreateNew: createNew
                 };
+                if (!me.isFirstSave && me.isStandard ) {
+                    customInteractiveReport.reportCode = me.reportUserCode;
+                }
 
                 var promise = new Promise(function (resolve, reject) {
                     var request = new XMLHttpRequest();
@@ -632,6 +635,8 @@
                         alert.type = "success";
                         alert.message = "Custom report saved successfully";
                         me.addAlert(alert);
+                        me.isFirstSave = false;
+                        document.getElementById('btnSaveAs').style.display = 'initial';
                         //setTimeout(function () {
                           //  me.clearAlerts();
                         //}, 5000);
@@ -916,6 +921,7 @@
                         me.roleId = inObj.Report.Role;
                         me.isStandard = inObj.Report.StandardReport;
                         me.interactiveDataId = inObj.InteractiveJSONdataId;
+                        me.isFirstSave = true;
                         // computed
                         me.hashinputvar = me.companyId + me.userId + me.reportTitle + '\'' + String(Math.random());
                         me.hashnumber = Math.abs(hashvalue(me.hashinputvar)) + Math.round(Math.random() * 1000);
@@ -942,9 +948,9 @@
                         var controls = document.getElementById("soaControls");
                         if (!(me.roleId == 22 || me.roleId == 23 || me.roleId == 201))
                             controls.style.display = "none";
-                        //if (me.isStandard) {
-                        //    document.getElementById('btnSaveAs').style.display = "none";
-                        //}
+                        if (me.isStandard) {
+                            document.getElementById('btnSaveAs').style.display = "none";
+                        }
                         if (me.reportCode.slice(0, 4) != "USER") {
                             document.getElementById('btnDelete').style.display = "none";
                         }
