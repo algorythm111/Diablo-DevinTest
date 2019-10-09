@@ -706,9 +706,7 @@ namespace EM.Entities.Repositories
             // Loop thru all the pending sale records then check if the FixOrderStatus (BrokerStatus) = 'FILLED'
             foreach (var pendingSale in pendingSales)
             {
-                // Get Sale ID
                 var saleId = pendingSale.SALEID.ToInt();
-
                 try
                 {
                     // Get Order Status
@@ -722,7 +720,7 @@ namespace EM.Entities.Repositories
                         pendingSale.FULFILLDATE = pendingSale.EMS_ORDER.EMS_FIX_ORDER.TRANSACTIONDATETIME;
                         pendingSale.SALEPRICE = pendingSale.EMS_ORDER.EMS_FIX_ORDER.PRICE;
 
-                        // Check if Same Day Sale
+                        // Long share sale
                         if (pendingSale.EMS_ORDER.TRANSACTIONTYPECODE == EMS_ORDER_TRX_LONGSHARES)
                         {
                             int companyId = pendingSale.EMS_ORDER.COMPANYID.ToInt();
@@ -731,6 +729,7 @@ namespace EM.Entities.Repositories
                                 .ToList();
                             BackgroundJob.Enqueue<ILongSharesRepository>(r => r.UpdateLots(companyId, lotIds));
                         }
+                        // Same day sale
                         else if (pendingSale.EMS_ORDER.SHAREELECTION == awardTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll))
                         {
                             // Update Sale Lot Status to 'Created'
