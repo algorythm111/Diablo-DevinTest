@@ -1015,9 +1015,14 @@ namespace EM.Entities.Repositories
             var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
             var client = new PartnerAPIClient(partnerDictionary, partnerId, companyId);
-            var totalCost = GetTotalFeesForExercise(companyId, exerciseId);
-            var hasCashBalance = false;
+            var totalCost = GetTotalFeesForExercise(companyId, exerciseId, equityHolderId);
 
+            if (totalCost == null)
+            {
+                return false;
+            }
+
+            var hasCashBalance = false;
             BalanceAndPositions response = null;
 
             try
@@ -2845,14 +2850,17 @@ namespace EM.Entities.Repositories
             return (newOrder.ORDERID, Enumerable.Empty<string>());
         }
 
-        private decimal GetTotalFeesForExercise(int companyId, int exerciseId)
+        private decimal? GetTotalFeesForExercise(int companyId, int exerciseId, int equityHolderId)
         {
-            decimal totalCost = 0;
+            decimal? totalCost = null;
 
             try
             {
                 var exercise = _transactionRepository.GetExercise(companyId, exerciseId);
-                totalCost = exercise.TotalTaxesDue + exercise.TransactionFees + exercise.FeesAndCommissions;
+                if (exercise?.EquityHolderId == equityHolderId)
+                {
+                    totalCost = exercise.TotalTaxesDue + exercise.TransactionFees + exercise.FeesAndCommissions;
+                }
             }
             catch (Exception ex)
             {
