@@ -7238,15 +7238,21 @@ namespace EM.Entities.Repositories
 
         private string GetEquityHolderAccountNumber(int equityHolderId, int companyId)
         {
+            var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
+            var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
+            if (!brokerId.HasValue) {
+                return null;
+            }
+
             const string sql = "select f_decrypt(pa.accountnumber)" +
-                               "  from ems_equityholder eh" +
-                               "  join ems_participant_advisor pa on eh.equityholderid = pa.equityholderid" +
-                               " where eh.equityholderid = :EQUITYHOLDERID and eh.companyid = :COMPANYID";
+                               "  from ems_participant_advisor pa" +
+                               " where pa.equityholderid = :EQUITYHOLDERID and pa.brokerid = :BROKERID";
             var parameters = new object[]
                              {
                                  new OracleParameter("EQUITYHOLDERID", equityHolderId),
-                                 new OracleParameter("COMPANYID", companyId)
+                                 new OracleParameter("BROKERID", brokerId.Value)
                              };
+
             return context.Database.SqlQuery<string>(sql, parameters).FirstOrDefault();
         }
 

@@ -106,10 +106,21 @@
             { field: 'equityHolderCompanyInfo.isDirector', displayName: 'DIRECTOR', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
             { field: 'equityHolderCompanyInfo.suspendAwardVestUponTerm', displayName: 'SUSPEND VESTING ON TERM', visible: false, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, filter: { type: 'select' } },
             { field: 'equityHolderCompanyInfo.ownershipPercent', displayName: 'OWNERSHIP PERCENT', type: 'number', visible: false },
-            { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
-            { field: 'validBrokerageAccount', displayName: 'VALID BROKERAGE ACCT', visible: false, cellFilter: 'friendlyBoolFilter', name: 'hasValidBrokerageAccount', filterCellFiltered: true, filter: { type: 'select' }
-            }
+            { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
         ];
+
+        if (me.localStorage && me.localStorage.enableLongShares) {
+            me.columnDefs.push(
+                {
+                    cellFilter: 'friendlyBoolFilter',
+                    displayName: 'VALID BROKERAGE ACCT',
+                    field: 'validBrokerageAccount',
+                    filter: { type: 'select' },
+                    filterCellFiltered: true,
+                    name: 'hasValidBrokerageAccount',
+                    visible: false
+                });
+        }
 
         var defer = $q.defer();
         var pptOptionsPromise = me.pptGateway.getOptions();
