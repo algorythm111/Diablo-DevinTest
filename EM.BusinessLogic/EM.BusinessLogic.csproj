@@ -539,7 +539,7 @@
     <Compile Include="LongShares\Transaction.cs" />
     <Compile Include="LongShares\SharesDepositConfirmed.cs" />
     <Compile Include="LongShares\Lot.cs" />
-    <Compile Include="LongShares\UpdateLot.cs" />
+    <Compile Include="LongShares\UpdateLotTdaDto.cs" />
     <Compile Include="LongShares\UpdateLotResult.cs" />
     <Compile Include="LongShares\UpdateLotsRequests.cs" />
     <Compile Include="LongShares\UpdateLotsResponse.cs" />
