@@ -650,7 +650,6 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            // Check if there are updateLotRequests records to be sent
             try
             {
                 // Get Partner Info
@@ -659,29 +658,27 @@ namespace EM.Entities.Repositories
                 {
                     return result;
                 }
-
-                // Get the ParnerDictionary records for Long Shares
                 var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.PARTNERID.ToInt());
-                if (partnerDictionary != null)
+                if (partnerDictionary == null)
                 {
-                    // Map order to sold lots on partner side (tda)
-                    var partnerApiClient = new PartnerAPIClient(partnerDictionary, partner.PARTNERID.ToInt(), partner.COMPANYID.ToInt());
-                    SendUpdateLotRequestsAndLogResponse(partnerApiClient, updateLotRequests);
-
-                    // Complete sales
-                    List<decimal> saleIds = updateLotRequests.Select(ul => ul.SaleId).Distinct().ToList();
-                    UpdateSaleStatus(saleIds);
-                    context.SaveChanges();
+                    return result;
                 }
+
+                // Map order to sold lots on partner side (tda)
+                var partnerApiClient = new PartnerAPIClient(partnerDictionary, partner.PARTNERID.ToInt(), partner.COMPANYID.ToInt());
+                SendUpdateLotRequestsAndLogResponse(partnerApiClient, updateLotRequests);
+                
+                // Complete sales
+                List<decimal> saleIds = updateLotRequests.Select(ul => ul.SaleId).Distinct().ToList();
+                UpdateSaleStatus(saleIds);
+                context.SaveChanges();
             }
             catch (Exception ex)
             {
                 result = false;
-
                 //catch and log exception
                 Log.Error("Failed to send updateLots request - ", ex);
             }
-
             return result;
         }
 
@@ -737,8 +734,8 @@ namespace EM.Entities.Repositories
                         }
                     }
                     else if (transactionTranslator.TranslateOrderStatus(orderStatus, true) == OrderStatus.Cancelled
-                         || transactionTranslator.TranslateOrderStatus(orderStatus, true) == OrderStatus.ErroredOut
-                         || transactionTranslator.TranslateOrderStatus(orderStatus, true) == OrderStatus.Busted)
+                        || transactionTranslator.TranslateOrderStatus(orderStatus, true) == OrderStatus.ErroredOut
+                        || transactionTranslator.TranslateOrderStatus(orderStatus, true) == OrderStatus.Busted)
                     {
                         // Update sale status = 'Cancelled'
                         pendingSale.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Cancelled);
