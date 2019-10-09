@@ -755,7 +755,7 @@ namespace EM.Entities.Repositories
             string featureCode = featureTranslator.TranslateFeatureCode(FeatureCode.LongShares);
             bool isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureCode, companyId).Enabled;
 
-            if (isFeatureEnabledResult == true)
+            if (!isFeatureEnabledResult)
             {
                 return new SaveResult()
                 {
