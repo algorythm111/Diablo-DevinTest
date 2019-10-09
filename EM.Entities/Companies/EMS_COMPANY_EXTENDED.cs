@@ -497,6 +497,9 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_PRT_SHOWLONGSHARES { get; set; }
 
+        [StringLength(1)]
+        public string PPT_PRT_SHOWWARRANTS { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
