@@ -30,5 +30,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto lotSalesRequest, string suid, int companyId, int equityHolderId, int userId, string webserviceHost);
         string ExportAllLongShares(int companyId, int roleId);
         CoverResponse GetCoverResponse(int userId, string depositIds);
+        bool HasCashBalance(int companyId, int equityHolderId, int exerciseId);
     }
 }

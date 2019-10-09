@@ -41,6 +41,7 @@ namespace EM.Entities.Repositories
         private readonly IBrokerRepository _brokerRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly ITransactionRepository _transactionRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
         private readonly IXignite _xignite;
         private readonly IFIXService _fixService;
@@ -52,7 +53,8 @@ namespace EM.Entities.Repositories
         public const string LOT_SALE_FIX_ERROR = "LotSaleFixError";
 
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
-            IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository, 
+            IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
+            ITransactionRepository transactionRepository,
             LongSharesEnumTranslator longSharesEnumTranslator,
             IXignite xignite, IFIXService fixService) : base(databaseContext)
         {
@@ -60,6 +62,7 @@ namespace EM.Entities.Repositories
             _brokerRepository = brokerRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _featureRepository = featureRepository;
+            _transactionRepository = transactionRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
             _xignite = xignite;
             _fixService = fixService;
@@ -1018,6 +1021,37 @@ namespace EM.Entities.Repositories
                 }
             }
             return coverResponse;
+        }
+
+        public bool HasCashBalance(int companyId, int equityHolderId, int exerciseId)
+        {
+            var ticker = GetTickerSymbol(companyId);
+            var brokerId = GetBrokerId(companyId);
+            var accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
+            var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
+            var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
+            var client = new PartnerAPIClient(partnerDictionary, partnerId, companyId);
+            var totalCost = GetTotalFeesForExercise(companyId, exerciseId, equityHolderId);
+
+            if (totalCost == null)
+            {
+                return false;
+            }
+
+            var hasCashBalance = false;
+            BalanceAndPositions response = null;
+
+            try
+            {
+                response = client.GetAccountBalanceAndPositionsAsync(accountNumber, ticker).Result;
+                hasCashBalance = response != null && response.CashBalance > 0 && response.CashBalance >= totalCost;
+            }
+            catch (HttpRequestException exception)
+            {
+                Log.Error("An error occurred attempting to check account cash balance and positions", exception);
+            }
+
+            return hasCashBalance;
         }
         #endregion
 
@@ -2774,6 +2808,25 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
             
             return (newOrder.ORDERID, Enumerable.Empty<string>());
+        }
+
+        private decimal? GetTotalFeesForExercise(int companyId, int exerciseId, int equityHolderId)
+        {
+            decimal? totalCost = null;
+
+            try
+            {
+                var exercise = _transactionRepository.GetExercise(companyId, exerciseId);
+                if (exercise?.EquityHolderId == equityHolderId)
+                {
+                    totalCost = exercise.TotalTaxesDue + exercise.TransactionFees + exercise.FeesAndCommissions;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error("An error occurred when getting the exercise record.", ex);
+            }
+            return totalCost;
         }
         #endregion
 
