@@ -40,6 +40,7 @@ namespace EM.Entities.Repositories
         private readonly AwardEnumTranslator _awardEnumTranslator;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
+        private readonly IFeatureRepository _featureRepository;
         private readonly ITransactionRepository _transactionRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
         private readonly IXignite _xignite;
@@ -52,7 +53,7 @@ namespace EM.Entities.Repositories
         public const string LOT_SALE_FIX_ERROR = "LotSaleFixError";
 
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
-            IPartnerIntegrationRepository partnerIntegrationRepository,
+            IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
             ITransactionRepository transactionRepository,
             LongSharesEnumTranslator longSharesEnumTranslator,
             IXignite xignite, IFIXService fixService) : base(databaseContext)
@@ -60,6 +61,7 @@ namespace EM.Entities.Repositories
             _awardEnumTranslator = new AwardEnumTranslator();
             _brokerRepository = brokerRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
+            _featureRepository = featureRepository;
             _transactionRepository = transactionRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
             _xignite = xignite;
@@ -762,7 +764,11 @@ namespace EM.Entities.Repositories
 
         public ISaveResult CreateLot(int companyId, int equityHolderId, CreateLotRequest request)
         {
-            if (!this.LongSharesFeatureEnabledForParticipant(companyId))
+            var featureTranslator = new FeatureCodeEnumTranslator();
+            string featureCode = featureTranslator.TranslateFeatureCode(FeatureCode.LongShares);
+            bool isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureCode, companyId).Enabled;
+
+            if (!isFeatureEnabledResult)
             {
                 return new SaveResult()
                 {
