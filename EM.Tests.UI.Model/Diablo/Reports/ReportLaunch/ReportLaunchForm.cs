@@ -29,17 +29,15 @@ namespace EM.Tests.UI.Model.Diablo.Reports.ReportLaunch
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         private readonly string formCode;
 
         public ReportLaunchForm(IWebDriver driver)
             : this(driver, null, null) { }
 
         public ReportLaunchForm(IWebDriver driver, ILoadableComponent parentPage, string formCode)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.formCode = formCode;
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

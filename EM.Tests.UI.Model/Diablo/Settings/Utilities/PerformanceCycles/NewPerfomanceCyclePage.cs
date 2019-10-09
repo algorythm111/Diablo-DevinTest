@@ -61,14 +61,11 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.PerformanceCycles
 #pragma warning restore 649
         #endregion
 
-        ILoadableComponent parentPage;
-
         public NewPerformanceCycle(IWebDriver driver) : this(driver, null) { }
 
         public NewPerformanceCycle(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

@@ -320,5 +320,70 @@ namespace EM.Tests.UI.Settings.Accounting
             var alert = PerformanceSettings.AddNewExpectedVestFactorExpectingError();
             Assert.That(alert.MessageText, Is.EqualTo("Duplicate EVF found."));
         }
+
+        [Test]
+        public void EPSPerformanceFactorInCommonEquivalentsDetailReport()
+        {
+            var plan1 = PlanFactory.CreateStockIncentivePlan(CompanyId, FixtureEntityBin.Security.Id, GetNextName());
+            plan1.Id = TestTemporaryEntities.CreatePlan(plan1);
+
+            var plan2 = PlanFactory.CreateStockIncentivePlan(CompanyId, FixtureEntityBin.Security.Id, GetNextName());
+            plan2.Id = TestTemporaryEntities.CreatePlan(plan2);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var award1 = AwardFactory.CreatePSUM(equityHolder.Id, plan1.Id, FixtureEntityBin.VestingTemplateOneMonth.Id);
+            award1.AwardNumber = GetNextName();
+            award1 = TestTemporaryEntities.CreateAndGetAward(award1, true);
+
+            var award2 = AwardFactory.CreatePSUM(equityHolder.Id, plan2.Id, FixtureEntityBin.VestingTemplateOneMonth.Id);
+            award2.AwardNumber = GetNextName();
+            award2 = TestTemporaryEntities.CreateAndGetAward(award2, true);
+
+            var grantDate = award1.GrantDate;
+            var asOfDate = DateTime.Today;
+            string performanceFactor1 = "222";
+            string performanceFactor2 = "333";
+
+            PerformanceSettings.Reload().ExpandAll();
+            PerformanceSettings.EnterEpfAwardType(AwardType.PSU);
+            PerformanceSettings.EnterEpfGrantDate(grantDate);
+            PerformanceSettings.EnterEpfAsOfDate(asOfDate);
+            PerformanceSettings.EnterEpfAwardNumber("");
+            PerformanceSettings.EnterEpfPerformanceFactor(performanceFactor1);
+            PerformanceSettings.EnterEpfPlan(plan1.PlanName);
+            PerformanceSettings.EnterEpfGrantPackageCode("");
+            PerformanceSettings.AddNewEpsPerformanceFactor();
+
+            PerformanceSettings.EnterEpfAwardType(AwardType.PSU);
+            PerformanceSettings.EnterEpfGrantDate(grantDate);
+            PerformanceSettings.EnterEpfAsOfDate(asOfDate);
+            PerformanceSettings.EnterEpfAwardNumber("");
+            PerformanceSettings.EnterEpfPerformanceFactor(performanceFactor2);
+            PerformanceSettings.EnterEpfPlan(plan2.PlanName);
+            PerformanceSettings.EnterEpfGrantPackageCode("");
+            PerformanceSettings.AddNewEpsPerformanceFactor();
+
+            TestTemporaryEntities.QueueDisposal(c => c.DeleteExpectedPerformanceFactorsForPlan(plan1.Id));
+            TestTemporaryEntities.QueueDisposal(c => c.DeleteExpectedPerformanceFactorsForPlan(plan2.Id));
+
+            var reportLaunchPage = ReportsManager.Load(ReportsEnum.CommonEquivalentsDetailRSandPerfRS);
+            reportLaunchPage.SelectPeriod("Exact Dates");
+            reportLaunchPage.AddParticipantToFilter(equityHolder.LastName);
+            reportLaunchPage.SelectReportType(ReportResponseFormat.Csv);
+            var reportFile = ReportLaunchActions.RunStandardExpectingDownload();
+            var reportData = DiabloHelper.CsvToDataTable(reportFile);
+            var reportRow1 = reportData.FindRow("AWARDNUMBER", award1.AwardNumber);
+            var reportRow2 = reportData.FindRow("AWARDNUMBER", award2.AwardNumber);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(reportRow1.StringField("EPF"), Is.EqualTo(performanceFactor1));
+                Assert.That(reportRow2.StringField("EPF"), Is.EqualTo(performanceFactor2));
+                Assert.That(reportRow1.StringField("STOCKOPTIONPLANNAME"), Is.EqualTo(plan1.PlanName));
+                Assert.That(reportRow2.StringField("STOCKOPTIONPLANNAME"), Is.EqualTo(plan2.PlanName));
+            });
+        }
     }
 }

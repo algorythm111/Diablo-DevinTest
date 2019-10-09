@@ -1,0 +1,96 @@
+using EM.BusinessLogic.Notifications.Enums;
+using EM.BusinessLogic.TokenStore.Enums;
+using EM.Utilities.Extensions;
+using System;
+using System.Linq;
+using EM.BusinessLogic.Notifications;
+using Xunit;
+using System.Collections.Generic;
+using EM.Entities.Notifications;
+
+namespace EM.Tests.RepositoryTests
+{
+    public class NotificationRepositoryTests : BaseTest
+    {
+        //[Fact]
+        //public void GetEmailTemplateByNotificationTypeCodeReturnsTemplate()
+        //{
+        //    var template = NotificationRepository.GetEmailTemplateByNotificationType(NotificationTypeCode.OnBoarding);
+        //    Assert.NotNull(template);
+        //}
+
+        //[Fact]
+        //public void GetEmailTemplateByTemplateCodeReturnsTemplate()
+        //{
+        //    var template = NotificationRepository.GetEmailTemplateByTemplateCode(NotificationTemplateType.OnBoardingInitial);
+        //    Assert.NotNull(template);
+        //}
+
+        //[Fact]
+        //public void RenderEmailTemplateRendersTemplate()
+        //{
+        //    //arrange
+        //    var template = new EmailTemplate()
+        //    {
+        //        SubjectTemplate = "Welcome to certent, [[name]]",
+        //        BodyTemplate = "Hello, welcome to certent [[name]]. Your [[company]] has chosen us for their needs!"
+        //    };
+
+        //    Dictionary<string, string> replacementDictionary = new Dictionary<string,string>()
+        //    {
+        //        {"name","steven" },
+        //        {"company", "xyz corp" }
+        //    };
+
+        //    //act
+        //    var RenderedEmail = NotificationRepository.RenderEmailTemplate(template, replacementDictionary);
+
+        //    //assert
+        //    Assert.Contains("steven", RenderedEmail.Subject);
+        //    Assert.DoesNotContain("[[name]]", RenderedEmail.Subject);
+        //    Assert.Contains("xyz corp", RenderedEmail.Body);
+        //    Assert.DoesNotContain("[[company]]", RenderedEmail.Body);
+        //}
+
+        [Fact]
+        public void GetCertentTrackingIdForOutboundEmailReturnsDictionary()
+        {
+            //Act
+            Dictionary<string, string> certentIdentifierDictionary = NotificationRepository.GetCertentTrackingIdForOutboundEmail(1);
+
+            //Assert
+            Assert.Contains("certentNotificationId", certentIdentifierDictionary.Keys);
+        }
+
+        [Fact]
+        public void ProcessNotificationQueueItemAsyncTest()
+        {
+            NotificationRepository.ProcessNotificationQueueItemAsync(1);
+        }
+
+        [Fact]
+        public void AttemptNotificationTokenTest()
+        {
+            var invalid = new NotificationToken()
+            {
+                EquityHolderId = 3425905,
+                NotificationGroupCode = (NotificationGroupCode)12,
+                TokenValue = "  "
+            };
+            var validationResult = invalid.Validate();
+            Assert.False(invalid.IsValid);
+
+            var notificationToken = new NotificationToken()
+            {
+                EquityHolderId = 3425905,
+                NotificationGroupCode = NotificationGroupCode.OnBoarding,
+                TokenValue = "6edc7f9730b22f72250ad6376aed8219221f20eb959e7b4c26f2e569f1bf9618"
+            };
+            validationResult = notificationToken.Validate();
+            Assert.True(notificationToken.IsValid);
+            var result = NotificationRepository.AttemptNotificationToken(notificationToken);
+            Assert.NotNull(result);
+            Assert.True(result.Successful);
+        }
+    }
+}

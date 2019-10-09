@@ -1,0 +1,206 @@
+﻿<div class="container-fluid title-bar-container">
+    <div class="row title-bar static-first-row">
+        <div class="col-sm-3">
+            <h1>
+                <a href="" class="disabled-gray" ui-sref="Transactions.LongShares">Transactions</a>
+                <i class="fa fa-angle-right disabled-gray"></i>
+                <span>Long Shares Details</span>
+            </h1>
+        </div>
+
+        <!-- actions -->
+        <div class="col-sm-2 pull-right">
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+
+    <div class="row static-second-row-tall">
+        <!-- alerts -->
+        <div class="col-sm-6 col-sm-offset-3">
+            <form-alert class="borderless"></form-alert>
+        </div>
+    </div>
+</div><!-- End title bar -->
+
+<div class="container static-tabless-header-view-container" ng-form="longSharesDetailForm">
+    <treasure-overlay-spinner active="!ctrl.transactionSvc.isInitialized.initialized">
+        <div class="row">
+            <div class="col-sm-12">
+                <div ng-form="detailsForm">
+
+                    <div class="row">
+                        <div class="bottom-buffer col-sm-1 pull-right">
+                            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <uib-accordion close-others="false">
+
+                                <!-- Long Shares Lot Detail-->
+                                <uib-accordion-group class="card card-default" is-open="ctrl.longSharesLotDetail.open">
+
+                                    <uib-accordion-heading>
+                                        <span class="card-heading  no-border no-border">Lot Detail</span>
+                                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.longSharesLotDetail.open, 'glyphicon-chevron-right': !ctrl.longSharesLotDetail.open}"></i>
+                                    </uib-accordion-heading>
+
+                                    <div class="card-body">
+
+                                        <div class="row">
+
+                                            <!-- Participant Name -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="participantName" class="form-label">NAME</label>
+                                                <input type="text" name="participantName" id="participantName" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.name" />
+                                            </div>
+
+
+                                            <!-- Participant Id -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="participantId" class="form-label">PARTICIPANT ID</label>
+                                                <input type="text" name="participantId" id="participantId" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.equityholdercode" />
+                                            </div>
+
+                                            <!-- TDA Account Number -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="tdaAccountNumber" class="form-label">TDA ACCOUNT</label>
+                                                <input type="text" name="tdaAccountNumber" id="tdaAccountNumber" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.tdaaccount" />
+                                            </div>
+
+                                            <!-- Status -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="lsStatus" class="form-label">STATUS</label>
+                                                <input type="text" name="lsStatus" id="lsStatus" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.status" />
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+
+                                            <!-- Lot ID -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="lotId" class="form-label">LOT ID</label>
+                                                <input type="text" name="lotId" id="lotId" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.lotid" />
+                                            </div>
+
+                                            <!-- Original Shares -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="originalShares" class="form-label">ORIGINAL SHARES</label>
+                                                <input type="text" name="originalShares" id="originalShares" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.originalshares" />
+                                            </div>
+
+                                            <!-- Available Shares -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="availableShares" class="form-label">AVAILABLE SHARES</label>
+                                                <input type="text" name="availableShares" id="availableShares" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.availableshares" />
+                                            </div>
+
+                                            <!-- Shares Sold -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="sharesSold" class="form-label">SHARES SOLD</label>
+                                                <input type="text" name="sharesSold" id="sharesSold" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.sharessold" />
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+
+                                            <!-- Issue Date -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="issueDate" class="form-label">ISSUE DATE</label>
+                                                <input type="text" name="issueDate" id="issueDate" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.lotdate" />
+                                            </div>
+
+                                            <!-- Cost Basis -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="costBasis" class="form-label">COST BASIS</label>
+                                                <input type="text" name="costBasis" id="costBasis" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.costbasis" />
+                                            </div>
+
+                                            <!-- Underlying Security -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="securityName" class="form-label">UNDERLYING SECURITY</label>
+                                                <input type="text" name="securityName" id="securityName" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.securityname" />
+                                            </div>
+
+                                            <!-- Lot Status -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="lotStatus" class="form-label">LOT STATUS</label>
+                                                <input type="text" name="lotStatus" id="lotStatus" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.lotstatus" />
+                                            </div>
+
+                                        </div>
+
+                                        <div class="row">
+
+                                            <!-- Source Event -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="sourceEvent" class="form-label">SOURCE EVENT</label>
+                                                <input type="text" name="sourceEvent" id="sourceEvent" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.sourceevent" />
+                                            </div>
+
+                                            <!-- Source Id -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="sourceId" class="form-label">SOURCE ID</label>
+                                                <input type="text" name="sourceId" id="sourceId" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.sourceid" />
+                                            </div>
+
+                                            <!-- Sales Restriction Type -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="saleRestrictType" class="form-label">SALES RESTRICTION TYPE</label>
+                                                <select class="form-control input-sm" ng-model="ctrl.longsharesdetail.salerestrictiontype" id="newTaxItemId" required
+                                                        ng-options="item as item.name for item in ctrl.saleRestrictTypeList"
+                                                        element-modifier="inputValModifier" focus-On="focusTextInputAfterAdd" readonly></select>
+                                            </div>
+
+                                            <!-- Sales Restriction Date -->
+                                            <div class="form-group col-sm-3">
+                                                <label for="saleRestrictDate" class="form-label">SALES RESTRICTION DATE</label>
+                                                <input type="text" name="saleRestrictDate" id="saleRestrictDate" class="form-control input-sm" readonly
+                                                       ng-value="ctrl.longsharesdetail.salerestrictiondate" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </uib-accordion-group>
+
+                                <!-- Transactions -->
+                                <uib-accordion-group class="card card-default" is-open="ctrl.transactionsDetail.open">
+                                        <uib-accordion-heading>
+                                            <span class="card-heading  no-border no-border">Transactions</span>
+                                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.transactionsDetail.open, 'glyphicon-chevron-right': !ctrl.transactionsDetail.open}"></i>
+                                        </uib-accordion-heading>
+                                        <div ng-if="ctrl.isLongSharesTransactionsLoaded" class="card-body">
+                                            <list-page name=""
+                                                       datasourcepromise="ctrl.txnDatasourcePromise"
+                                                       actionlist="ctrl.txnActionList"
+                                                       columndefs="ctrl.txnColumnDefs"
+                                                       datatransformer="ctrl.dataTransformer"
+                                                       preventrowclick="true"
+                                                       selectedrows="ctrl.txnSelectedRows">
+                                            </list-page>
+                                        </div>
+
+                                    </uib-accordion-group>
+                            </uib-accordion>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+
+

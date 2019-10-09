@@ -11,39 +11,37 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using OpenQA.Selenium.Support.UI;
 
 namespace EM.Tests.UI.Model.Components
 {
     public abstract class BaseEmPage<T> : BasePage<T>
         where T : BaseEmPage<T>
     {
-        private static readonly TimeSpan LoadTimeout = TimeSpan.FromSeconds(60);
+        private static readonly TimeSpan DefaultLoadTimeout = TimeSpan.FromSeconds(60);
         protected virtual string UrlIdRegexPattern => @"(?<=/)(\d|\d{5,})(?=([/#].*)?$)";
         private Lazy<Regex> UrlIdRegex => new Lazy<Regex>(() => new Regex(UrlIdRegexPattern, RegexOptions.Compiled));
 
         public NavBar NavBar { get; }
         public TitleBar TitleBar { get; }
 
-        protected BaseEmPage(IWebDriver driver)
-            : this(driver, null, LoadTimeout, null) { }
+        protected BaseEmPage(IWebDriver driver, TimeSpan timeout, ILoadableComponent parentPage = null, string parentWindowHandle = null)
+            : this(driver, null, timeout, parentPage, parentWindowHandle) { }
 
-        protected BaseEmPage(IWebDriver driver, ISearchContext searchContext)
-            : this(driver, searchContext, LoadTimeout, null) { }
+        protected BaseEmPage(IWebDriver driver, ILoadableComponent parentPage = null, string parentWindowHandle = null)
+            : this(driver, null, DefaultLoadTimeout, parentPage, parentWindowHandle) { }
 
         protected BaseEmPage(IWebDriver driver, string parentWindowHandle)
-            : this(driver, null, LoadTimeout, parentWindowHandle) { }
-
-        protected BaseEmPage(IWebDriver driver, TimeSpan timeout)
-            : this(driver, null, timeout, null) { }
-
-        protected BaseEmPage(IWebDriver driver, ISearchContext searchContext, TimeSpan timeout)
-            : this(driver, searchContext, timeout, null) { }
+            : this(driver, null, DefaultLoadTimeout, null, parentWindowHandle) { }
 
         protected BaseEmPage(IWebDriver driver, TimeSpan timeout, string parentWindowHandle)
-            : this(driver, null, timeout, parentWindowHandle) { }
+            : this(driver, null, timeout, null, parentWindowHandle) { }
 
         protected BaseEmPage(IWebDriver driver, ISearchContext searchContext, TimeSpan timeout, string parentWindowHandle)
-            : base(driver, searchContext, timeout, parentWindowHandle)
+            : this(driver, searchContext, timeout, null, parentWindowHandle) { }
+
+        protected BaseEmPage(IWebDriver driver, ISearchContext searchContext, TimeSpan timeout, ILoadableComponent parentPage = null, string parentWindowHandle = null)
+            : base(driver, searchContext, timeout, parentPage, parentWindowHandle)
         {
             NavBar = new NavBar(driver);
             TitleBar = new TitleBar(driver);
@@ -99,9 +97,9 @@ namespace EM.Tests.UI.Model.Components
             return value == "" ? (DateTime?)null : DiabloHelper.ParseDate(value);
         }
 
-        protected T EnterDate(IWebElement element, DateTime value)
+        protected T EnterDate(IWebElement element, DateTime? value)
         {
-            return EnterValue(element, DiabloHelper.Date(value));
+            return EnterValue(element, value == null ? "" : DiabloHelper.Date(value.Value));
         }
 
         protected bool GetCheckBoxSelected(IWebElement element)

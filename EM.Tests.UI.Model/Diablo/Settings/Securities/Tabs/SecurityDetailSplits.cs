@@ -31,7 +31,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
 
         private string path;
         private int? id;
-        private ILoadableComponent parentPage;
 
         public SecurityDetailSplits(IWebDriver driver)
             : this(driver, null, null) { }
@@ -40,11 +39,9 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
         /// Settings > Securities > Security Detail > Splits tab
         /// </summary>
         public SecurityDetailSplits(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
-
             if (id.HasValue) this.path = id >= 0 ? $"{PATH_START}/{id}" : PATH_START;
         }
 

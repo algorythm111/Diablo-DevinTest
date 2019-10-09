@@ -18,6 +18,7 @@ using EM.Tests.Core;
 using EM.Tests.Core.Enums;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
+using EM.Tests.UI.Model.Diablo.Administration.Participants.Tabs;
 using Assert = NUnit.Framework.Assert;
 
 namespace EM.Tests.UI.Espp
@@ -188,7 +189,7 @@ namespace EM.Tests.UI.Espp
 
             purchasePeriodPurchases.Load();
             purchasePeriodPurchases.Actions.PreviewPurchase().Preview(date, date, 100);
-            purchasePeriodPurchases.Actions.ApproveProcessPurchase();
+            purchasePeriodPurchases.Actions.ApproveEntirePurchase();
 
             purchasePeriodProfile.Load();
             Assert.That(purchasePeriodProfile.BeginDateReadOnly, Is.True);
@@ -835,7 +836,7 @@ namespace EM.Tests.UI.Espp
             var purchasePeriodPurchases = new OfferingPeriodsPurchasePeriodPurchases(Driver, offeringPeriod1.Id, purchasePeriod.Id, SecuredPage);
             purchasePeriodPurchases.Load();
             purchasePeriodPurchases.Actions.PreviewPurchase().Preview(purchasePeriod.EndDate.Value, purchasePeriod.EndDate.Value, 100);
-            purchasePeriodPurchases.Actions.ApproveProcessPurchase();
+            purchasePeriodPurchases.Actions.ApproveEntirePurchase();
 
             // The purchase must be deleted before the contributions used in it
             EsppTestTemporaryEntities.QueueDisposal(() => EsppTestTemporaryEntities.ApiClient.DeleteEntirePurchase(purchasePeriod.Id).CheckSuccess());
@@ -920,7 +921,7 @@ namespace EM.Tests.UI.Espp
             var purchasePeriodPurchases = new OfferingPeriodsPurchasePeriodPurchases(Driver, offeringPeriod1.Id, purchasePeriod.Id, SecuredPage);
             purchasePeriodPurchases.Load();
             purchasePeriodPurchases.Actions.PreviewPurchase().Preview(purchasePeriod.EndDate.Value, purchasePeriod.EndDate.Value, 100);
-            purchasePeriodPurchases.Actions.ApproveProcessPurchase();
+            purchasePeriodPurchases.Actions.ApproveEntirePurchase();
 
             // Now the second offering period must have two enrolled participants: 
             // the first one rolled from the first offering period and the second one added manually
@@ -1092,7 +1093,7 @@ namespace EM.Tests.UI.Espp
         }
 
         [Test]
-        public void OfferingPeriodBeginDateCanBeOnPurchasePeriodEndDate()
+        public void OfferingPeriodBeginDateCanBeOnPurchasePeriodEndDate_TC44770()
         {
             var plan = EsppFactory.CreateEsppPlan(FixtureEntityBin.Security.BusinessObject.Id);
             plan.Id = EsppTestTemporaryEntities.CreateEsppPlan(plan);
@@ -1135,7 +1136,7 @@ namespace EM.Tests.UI.Espp
             var purchasePeriodPurchases = new OfferingPeriodsPurchasePeriodPurchases(Driver, offeringPeriod1.Id, purchasePeriod.Id, SecuredPage);
             purchasePeriodPurchases.Load();
             purchasePeriodPurchases.Actions.PreviewPurchase().Preview(purchasePeriod.EndDate.Value, purchasePeriod.EndDate.Value, 100);
-            purchasePeriodPurchases.Actions.ApproveProcessPurchase();
+            purchasePeriodPurchases.Actions.ApproveEntirePurchase();
 
             // The purchase must be deleted before the contributions used in it
             EsppTestTemporaryEntities.QueueDisposal(() => EsppTestTemporaryEntities.ApiClient.DeleteEntirePurchase(purchasePeriod.Id).CheckSuccess());
@@ -1144,6 +1145,54 @@ namespace EM.Tests.UI.Espp
             var enrollmentsPage = new OfferingPeriodsDetailsEnrollment(Driver, offeringPeriod2.Id, SecuredPage).Load();
             Assert.That(enrollmentsPage.Grid.GetColumn(OfferingPeriodsDetailsEnrollment.Column.ParticipantId),
                 Is.EquivalentTo(new[] { equityHolder.EquityHolderCode }));
+        }
+
+        [Test]
+        public void SaveResidualHandlingForTerminatedParticipant_TC45254()
+        {
+            var terminationDate = DateTime.Today.AddDays(1);
+
+            var offeringPeriod = EsppFactory.CreateOfferingPeriod(FixtureEntityBin.EsppPlan.BusinessObject, GetNextName());
+            offeringPeriod.BeginDate = DateTime.Today.AddMonths(-3);
+            offeringPeriod.EndDate = DateTime.Today.AddMonths(1);
+            offeringPeriod.PurchasePeriodDuration = 1;
+            offeringPeriod.OfferingPeriodDuration = 4;
+            offeringPeriod.Id = EsppTestTemporaryEntities.CreateOfferingPeriod(offeringPeriod);
+
+            var enrollmentPeriod = EsppFactory.CreateEnrollmentPeriod(offeringPeriod, GetNextName());
+            enrollmentPeriod.BeginDate = offeringPeriod.BeginDate.Value;
+            enrollmentPeriod.EndDate = enrollmentPeriod.BeginDate.AddMonths(1);
+            enrollmentPeriod.Id = EsppTestTemporaryEntities.CreateEnrollmentPeriod(offeringPeriod.Id, enrollmentPeriod);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId, GetNextName());
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var enrollment = EsppFactory.CreateEnrollment(offeringPeriod, enrollmentPeriod.Id, equityHolder);
+            enrollment.AsOfDate = offeringPeriod.BeginDate.Value;
+            enrollment.Id = EsppTestTemporaryEntities.CreateEnrollment(offeringPeriod.Id, enrollment);
+
+            var participantDetailsPage = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
+            participantDetailsPage.Reload().Terminate(terminationDate, TermReason.Involuntary);
+
+            var enrollmentPage = new EnrollmentProfile(Driver, offeringPeriod.Id, enrollment.Id, SecuredPage).Load();
+            Assert.That(enrollmentPage.Rows, Has.One.Matches<EnrollmentProfile.Row>(r =>
+                r.ElectionDate == terminationDate && r.ElectionType == EnrollmentElectionType.Withdraw));
+
+            enrollmentPage.SelectFractionalResidualHandling(ESPPPlanPostPurchaseResidualHandling.CarryForward);
+            enrollmentPage.SelectLimitResidualHandling(ESPPPlanPostPurchaseResidualHandling.Refund);
+            enrollmentPage.SaveResidualHandling();
+
+            enrollmentPage.Reload();
+            Assert.That(enrollmentPage.FractionalResidualHandling, Is.EqualTo(ESPPPlanPostPurchaseResidualHandling.CarryForward));
+            Assert.That(enrollmentPage.LimitResidualHandling, Is.EqualTo(ESPPPlanPostPurchaseResidualHandling.Refund));
+
+            enrollmentPage.SelectFractionalResidualHandling(ESPPPlanPostPurchaseResidualHandling.Refund);
+            enrollmentPage.SelectLimitResidualHandling(ESPPPlanPostPurchaseResidualHandling.CarryForward);
+            enrollmentPage.SaveResidualHandling();
+
+            enrollmentPage.Reload();
+            Assert.That(enrollmentPage.FractionalResidualHandling, Is.EqualTo(ESPPPlanPostPurchaseResidualHandling.Refund));
+            Assert.That(enrollmentPage.LimitResidualHandling, Is.EqualTo(ESPPPlanPostPurchaseResidualHandling.CarryForward));
         }
     }
 }

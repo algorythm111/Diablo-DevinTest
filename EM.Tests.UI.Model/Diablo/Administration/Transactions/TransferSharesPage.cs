@@ -51,15 +51,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 
         public decimal TotalShares => decimal.Parse(sharesRunningTotal.Value());
 
-        private readonly ILoadableComponent parentPage;
-
         public TransferSharesPage(IWebDriver driver)
             : this(driver, null) { }
 
         public TransferSharesPage(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, gridContainer);
             Actions = new TransferSharesPageActions(driver);
         }

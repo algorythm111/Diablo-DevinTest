@@ -11,7 +11,6 @@ namespace EM.Tests.UI.Model.OldPortal
     public class ExerciseWizardStep1 : BaseEmPage<ExerciseWizardStep1>
     {
         private const string PATH = "/sys/participant/option_exercise_process_newppt.aspx";
-        private readonly ILoadableComponent parentPage;
 
         #region Elements
 #pragma warning disable 649
@@ -35,9 +34,8 @@ namespace EM.Tests.UI.Model.OldPortal
         #endregion
 
         public ExerciseWizardStep1(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

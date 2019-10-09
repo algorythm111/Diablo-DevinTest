@@ -31,13 +31,7 @@ namespace EM.Entities.Repositories
             : base(databaseContext)
         {
         }
-
-        public int GetEsppAdminServicesRoleIdByName()
-        {
-            var role = context.BS__EMS_ROLES.FirstOrDefault(a => a.ROLENAME == "ESPP Plan Admin AS");
-            return (int) (role?.ROLEID ?? 0);
-        }
-
+        
         public List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
         {
             var runLogs =
@@ -377,33 +371,41 @@ namespace EM.Entities.Repositories
 
         public List<ImportError> GetUploadErrorLogs(int companyId, int importLogId)
         {
-            var entities = context.IMP_ERRORLOG.Where(x => x.RUNLOGID == importLogId).Select(x => new
-            {
-                x.ERRORLOGID,
-                x.KEYVALUE,
-                x.ROWNO,
-                x.FIELDNAME,
-                x.FIELDVALUE,
-                x.ERRORTYPE,
-                x.ERRMSG,
-                x.ERRCODE
-            }).OrderBy(x=>x.ROWNO);
+            var qEntities = context.IMP_ERRORLOG
+                .Where(x => x.RUNLOGID == importLogId)
+                .Select(x => new
+                {
+                    x.ERRORLOGID,
+                    x.KEYVALUE,
+                    x.ROWNO,
+                    x.FIELDNAME,
+                    x.FIELDVALUE,
+                    x.ERRORTYPE,
+                    x.ERRMSG,
+                    x.ERRCODE
+                })
+                .OrderBy(x => x.ROWNO);
 
-            var errs = new List<ImportError>();
             var translator = new WorkflowEnumTranslator();
-            foreach (var entity in entities.ToList())
+            var errs = new List<ImportError>();
+
+            foreach (var entity in qEntities)
             {
-                var err = new ImportError();
-                err.Id = entity.ERRORLOGID.ToInt();
-                err.ClientKeyValue = entity.KEYVALUE;
-                err.FileRowNumber = entity.ROWNO.ToInt();
-                err.FieldName = entity.FIELDNAME;
-                err.FieldValue = entity.FIELDVALUE;
-                err.ImportErrorType = translator.TranslateImportErrorType(entity.ERRORTYPE);
-                err.BasicErrorMessage = entity.ERRMSG ?? "";
-                err.ErrorCode = entity.ERRCODE.ToInt();
+                var err = new ImportError()
+                {
+                    Id = entity.ERRORLOGID.ToInt(),
+                    ClientKeyValue = entity.KEYVALUE,
+                    FileRowNumber = entity.ROWNO.ToInt(),
+                    FieldName = entity.FIELDNAME,
+                    FieldValue = entity.FIELDVALUE,
+                    ImportErrorType = translator.TranslateImportErrorType(entity.ERRORTYPE),
+                    BasicErrorMessage = entity.ERRMSG ?? "",
+                    ErrorCode = entity.ERRCODE.ToInt()
+                };
+
                 errs.Add(err);
             }
+
             return errs;
         }
 

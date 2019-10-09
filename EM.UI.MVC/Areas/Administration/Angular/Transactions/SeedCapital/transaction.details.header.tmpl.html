@@ -2,7 +2,7 @@
   <div class="row title-bar">
     <div class="col-sm-10">
       <h1>
-        <a class="disabled-gray" href="/EM/Administration/Transactions/Index#/Transactions/SeedCapital">Seed Capital Transactions</a>
+        <a class="disabled-gray" href="{{header.getSeedCapitalTransactionsListUrl()}}">Seed Capital Transactions</a>
         <i class="fa fa-angle-right disabled-gray"></i>
         <span class="ng-cloak">Transaction Details</span>
       </h1>
@@ -26,7 +26,7 @@
         <li role="presentation">
           <a role="tab" ui-sref="Details.Profile({ id: header.issuanceId })" ui-sref-active="tab-title-active">PROFILE</a>
         </li>
-        <li role="presentation">
+        <li ng-if="header.isPaymentsTabVisible()" role="presentation">
           <a role="tab" ui-sref="Details.Payments({ id: header.issuanceId })" ui-sref-active="tab-title-active">PAYMENTS</a>
         </li>
       </ul>
@@ -39,7 +39,9 @@
 <div class="container">
   <div class="row">
     <div class="col-md-12">
-      <div ui-view></div>
+      <treasure-overlay-spinner active="header.isLoadingData">
+        <div ui-view></div>
+      </treasure-overlay-spinner>
     </div>
   </div>
 </div>

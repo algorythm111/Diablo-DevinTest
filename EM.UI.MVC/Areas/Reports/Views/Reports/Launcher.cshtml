@@ -1,4 +1,5 @@
 ﻿@using System.Configuration
+@using EM.UI.MVC.Helpers
 @{
     Layout = null;
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
@@ -10,8 +11,8 @@
     <meta charset="utf-8" />
     <title></title>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="icon" type="image/ico" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
-    <link rel="icon" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
+    <link rel="icon" type="image/ico" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
     <style type="text/css">
         .report-table {
             font-size: 10px;
@@ -153,141 +154,361 @@
     </style>
 </head>
 <body>
+    <div>
+        <img src="~/Areas/Reports/jQWidgets/styles/Spinner-1s-82px.svg" />
+        <div id="processmsg">
+            Loading...
+        </div>
+    </div>
+
     <script type="text/javascript">
-    function linkReport(reportCodeLinked, value, valueId, rowIndex) {
-        var protocol = location.protocol;
-        var host = location.host;
-        var reportURL = protocol + "//" + host + "/em/Reports/Standard";
-        var standardLaunchUrl = protocol + "//" + host + "/em/Reports/Launcher";
+        var listnerUrl = "";
+        var reportformat = "html";
+        var runTime = [];
+        function linkReport(reportCodeLinked, value, valueId, rowIndex) {
+            var protocol = location.protocol;
+            var host = location.host;
+            var reportURL = protocol + "//" + host + "/em/Reports/Standard";
+            var standardLaunchUrl = protocol + "//" + host + "/em/Reports/Launcher";
 
-        var xhr = new XMLHttpRequest();
-        var url = reportURL;
+            var xhr = new XMLHttpRequest();
+            var url = reportURL;
 
-        var reportName = "";
-        var bodyTag = document.getElementsByTagName("body")[0];
+            var reportName = "";
+            var bodyTag = document.getElementsByTagName("body")[0];
 
-        xhr.open("POST", url, true);
-        xhr.setRequestHeader("Content-type", "application/json");
-        xhr.onreadystatechange = function () {
-            if (xhr.readyState === 4 && xhr.status === 200) {
-                var htmlStr = xhr.responseText;
-                var target = "child" + rowIndex;
-                var w = window.open(standardLaunchUrl,
-					target,
-					"top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no");
-                var ie = navigator.userAgent.indexOf("Trident") >= 0;
+            xhr.open("POST", url, true);
+            xhr.setRequestHeader("Content-type", "application/json");
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    var htmlStr = xhr.responseText;
+                    var target = "child" + rowIndex;
+                    var w = window.open(standardLaunchUrl,
+                        target,
+                        "top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no");
+                    var ie = navigator.userAgent.indexOf("Trident") >= 0;
 
-                // elements to load
-                var div = w.document.createElement("div");
+                    // elements to load
+                    var div = w.document.createElement("div");
 
-                div.innerHTML = htmlStr;
+                    div.innerHTML = htmlStr;
 
-                if (ie) {
-                    w.onload = new function () {
+                    if (ie) {
+                        w.onload = new function () {
+                            var doc = w.document;
+                            doc.title = reportName;
+                            // It keeps checking if doc state is ready and then appendChild.
+                            // Sometimes doc.body is null for some reason, so using timeInterval to solve the problem for now.
+                            var tid = setInterval(function () {
+                                if (doc.readyState !== 'complete') return;
+                                doc.body.appendChild(div);
+                                clearInterval(tid);
+                            }, 1000);
+                        }
+                    }
+                    else {
+                        w.onload = function () {
+                            var doc = w.document;
+                            doc.title = reportName;
+                            doc.body.appendChild(div);
+                        };
+                    }
+                    w.focus();
+                }
+                bodyTag.style.cursor = "auto";
+            };
+
+            // setting the values for the new report
+            var newFilterObj = initFilterObj();
+            newFilterObj.reportCode = reportCodeLinked;
+            var filter = {};
+            if (reportCodeLinked === "AWARD_DETAIL") {
+                reportName = "Award Detail";
+                var newFilter = initFilter();
+                newFilter.filterCode = "AwardNumber";
+                newFilter.filterName = "Grant Number:";
+                newFilter.filterType = "SearchAndAdd";
+                newFilter.sortOrder = 100003;
+                newFilter.id = 19;
+
+                var reportFilterItem = initReportFilterItem();
+                reportFilterItem.id = valueId;
+                reportFilterItem.value = value;
+
+                var selectedFilterItem = initReportFilterItem();
+                selectedFilterItem.id = valueId;
+                selectedFilterItem.value = value;
+
+                newFilter.reportFilterItems.push(reportFilterItem);
+                newFilter.selectedFilterItems.push(selectedFilterItem);
+                newFilterObj.filters.push(newFilter);
+
+                for (var i = 0, m = filterObj.filters.length; i < m; i++) {
+                    filter = filterObj.filters[i];
+
+                    if (filter.filterCode === "AcctStandard") {
+                        newFilterObj.filters.push(filter);
+                    } else if (filter.filterCode === "AwardType") {
+                        newFilterObj.filters.push(filter);
+                    } else if (filter.filterCode === "MonthQuarter") {
+                        newFilterObj.filters.push(filter);
+                    } else if (filter.filterCode === "ReportDateRange") {
+                        newFilterObj.filters.push(filter);
+                    } else if (filter.filterCode === "ReportType") {
+                        newFilterObj.filters.push(filter);
+                    }
+                }
+            }
+            console.log(newFilterObj);
+            var data = JSON.stringify(newFilterObj); // filterObj is passed from reports.svc.reportService.js
+            bodyTag.style.cursor = "wait";
+
+            xhr.send(data);
+        }
+
+        function initFilterObj() {
+            return {
+                isSummary: false,
+                isBirtReport: false,
+                isCustomBirt: false,
+                userLegacyReport: false,
+                includeCSV: false,
+                emailOnComplete: false,
+                reportCode: "",
+                filters: []
+            }
+        }
+
+        function initFilter() {
+            return {
+                id: 0,
+                filterType: "",
+                filterCode: "",
+                filterName: "",
+                sortOrder: 0,
+                isRange: false,
+                reportFilterItems: [],
+                selectedFilterItems: []
+            }
+        }
+
+        function initReportFilterItem() {
+            return {
+                id: 0,
+                value: 0,
+                isSelected: false
+            }
+        }
+
+        function listenReport(url, reportFormat, strRunTime) {
+            debugger
+            var lFlag = true;
+            reportformat = reportFormat;
+
+            if (runTime == undefined || runTime.length == 0) {
+                runTime = JSON.parse(strRunTime);
+            }
+
+            if (!lFlag) return;
+
+            lFlag = false;
+
+            var xhr = new XMLHttpRequest();
+
+            var reportName = "";
+            var bodyTag = document.getElementsByTagName("body")[0];
+
+            xhr.open("POST", url, true);
+
+
+            if (reportFormat != "html") {
+                window.resizeTo(600, 700);
+                xhr.responseType = "arraybuffer";
+            }
+
+            xhr.onreadystatechange = function () {
+
+                lFlag = true;
+                if (xhr.readyState === 4 && xhr.status === 200) {
+
+                    runTime.push({
+                        "Pooling response received : ": new Date().toLocaleString()
+                    });
+
+                    debugger
+                    var w = window;
+                    var htmlStr = "Loading...";
+                    try {
+                        var response = JSON.parse(xhr.responseText);
+                        if (response != undefined)
+                            htmlStr = response.JobStatus;
+
+                        htmlStr = (htmlStr == null || htmlStr == "") ? "Loading..." : htmlStr;
+
+                        var tm = {};
+                        tm[htmlStr] = new Date().toLocaleString()
+                        runTime.push(tm);
+
+                        listenReport(url, reportformat);
+                        var div = w.document.getElementById("processmsg");
+                        div.innerHTML =  htmlStr;
+
+                    } catch (e) {
+
+                        if (reportformat == "html") {
+
+                            var tm = {};
+                            tm["Rendering Report : "] = new Date().toLocaleString()
+                            runTime.push(tm);
+
+                            htmlStr = xhr.responseText;
+                            var div = w.document.createElement("div");
+                            div.innerHTML = htmlStr;
+
+                            var doc = w.document;
+                            doc.body.innerHTML = "";
+                            doc.body.appendChild(div);
+
+                            var tm = {};
+                            tm["Report rendered : "] = new Date().toLocaleString()
+                            runTime.push(tm);
+
+                            console.log(runTime);
+                        }
+                        else {
+                            debugger
+                            if (xhr.getResponseHeader("content-disposition") != undefined && xhr.getResponseHeader("content-disposition") != null) {
+
+                                runTime.push({
+                                    "Reading content data from header": new Date().toLocaleString()
+                                });
+
+                                var filename = xhr.getResponseHeader("content-disposition").split('filename=')[1];
+
+                                var blob;
+
+                                if (reportformat == "pdf")
+                                    blob = new Blob([xhr.response], { type: 'application/pdf' });
+                                else if (reportformat == "csv")
+                                    blob = new Blob([xhr.response], { type: 'c' });
+                                else if (reportformat == "tsv" || reportformat == "txt")
+                                    blob = new Blob([xhr.response], { type: 'text/plain' });
+                                else if (reportformat == "xlsx")
+                                    blob = new Blob([xhr.response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+                                let a = document.createElement("a");
+                                a.style = "display: none";
+                                document.body.appendChild(a);
+                                let url = window.URL.createObjectURL(blob);
+                                a.href = url;
+                                a.download = filename;
+                                a.click();
+                                window.URL.revokeObjectURL(url);
+
+                                runTime.push({
+                                    "Writing file to disk ": new Date().toLocaleString()
+                                });
+
+                                var timelog = "<h2>Your file is downloaded. </h2>  Intentionally prevented this window from auto closing. <br/> <h3> RUNTIME LOG </h3><br/>";
+                                for (var k = 0; k < runTime.length; k++) {
+
+                                    var obj = runTime[k];
+                                    for (var key in obj) {
+                                        if (obj.hasOwnProperty(key)) {
+                                            var val = obj[key];
+                                            timelog += key + " : " + val + " <br/>";
+                                        }
+                                    }
+                                }
+
+                                var div = w.document.createElement("div");
+                                div.innerHTML = timelog;
+                                var doc = w.document;
+                                doc.body.innerHTML = "";
+                                doc.body.outerHTML = "";
+                                doc.body.appendChild(div);
+
+                                console.log(runTime);
+                                //window.close();
+                            }
+                            else {
+                                var enc = new TextDecoder("utf-8");
+                                var resl = JSON.parse(enc.decode(xhr.response));
+                                var w = window;
+                                var resStr = resl.JobStatus;
+
+                                resStr = (resStr == null || resStr == "") ? "Loading..." : resStr;
+                                var div = w.document.getElementById("processmsg");
+                                div.innerHTML = resStr;
+                                debugger
+                                var tm = {};
+                                tm[resStr] = new Date().toLocaleString()
+                                runTime.push(tm);
+
+                                if (resStr != null &&
+                                    resStr.toLowerCase() != "This report has no data." &&
+                                    resStr.toLowerCase() != "Failed to process." &&
+                                    resStr.toLowerCase() != "Completed with errors." &&
+                                    resStr.toLowerCase() != "This report has no data.") {
+                                    listenReport(url, reportformat);
+                                }
+                                console.log(runTime);
+                            }
+
+
+                        }
+                    }
+
+                    // var target = "child" + rowIndex;
+
+                    var ie = navigator.userAgent.indexOf("Trident") >= 0;
+
+                    if (ie) {
+
                         var doc = w.document;
                         doc.title = reportName;
                         // It keeps checking if doc state is ready and then appendChild.
                         // Sometimes doc.body is null for some reason, so using timeInterval to solve the problem for now.
                         var tid = setInterval(function () {
                             if (doc.readyState !== 'complete') return;
+                            doc.body.innerHTML = "";
                             doc.body.appendChild(div);
                             clearInterval(tid);
                         }, 1000);
                     }
-                }
-                else {
-                    w.onload = function () {
+                    else {
                         var doc = w.document;
                         doc.title = reportName;
-                        doc.body.appendChild(div);
-                    };
+                        //doc.body.innerHTML = "";
+                        //doc.body.appendChild(div);
+                    }
+                    w.focus();
                 }
-                w.focus();
-            }
-            bodyTag.style.cursor = "auto";
-        };
+                bodyTag.style.cursor = "auto";
 
-        // setting the values for the new report
-        var newFilterObj = initFilterObj();
-        newFilterObj.reportCode = reportCodeLinked;
-        var filter = {};
-        if (reportCodeLinked === "AWARD_DETAIL") {
-            reportName = "Award Detail";
-            var newFilter = initFilter();
-            newFilter.filterCode = "AwardNumber";
-            newFilter.filterName = "Grant Number:";
-            newFilter.filterType = "SearchAndAdd";
-            newFilter.sortOrder = 100003;
-            newFilter.id = 19;
+            };
+            xhr.send();
+            runTime.push({
+                "Pooling request submitted : ": new Date().toLocaleString()
+            });
 
-            var reportFilterItem = initReportFilterItem();
-            reportFilterItem.id = valueId;
-            reportFilterItem.value = value;
-
-            var selectedFilterItem = initReportFilterItem();
-            selectedFilterItem.id = valueId;
-            selectedFilterItem.value = value;
-
-            newFilter.reportFilterItems.push(reportFilterItem);
-            newFilter.selectedFilterItems.push(selectedFilterItem);
-            newFilterObj.filters.push(newFilter);
-
-            for (var i = 0, m = filterObj.filters.length; i < m; i++) {
-                filter = filterObj.filters[i];
-
-                if (filter.filterCode === "AcctStandard") {
-                    newFilterObj.filters.push(filter);
-                } else if (filter.filterCode === "AwardType") {
-                    newFilterObj.filters.push(filter);
-                }else if (filter.filterCode === "MonthQuarter") {
-                    newFilterObj.filters.push(filter);
-                }else if (filter.filterCode === "ReportDateRange") {
-                    newFilterObj.filters.push(filter);
-                }else if (filter.filterCode === "ReportType") {
-                    newFilterObj.filters.push(filter);
-                }
-            }
         }
-        console.log(newFilterObj);
-        var data = JSON.stringify(newFilterObj); // filterObj is passed from reports.svc.reportService.js
-        bodyTag.style.cursor = "wait";
 
-        xhr.send(data);
-    }
-
-    function initFilterObj() {
-        return{
-            isSummary: false,
-            isBirtReport: false,
-            isCustomBirt: false,
-            userLegacyReport: false,
-            includeCSV: false,
-            emailOnComplete: false,
-            reportCode: "",
-            filters: []
+        function formatDate(date) {
+            date = new Date(date);
+            var hours = date.getHours();
+            var minutes = date.getMinutes();
+            var seconds = date.getSeconds();
+            var miliseconds = date.getMilliseconds();
+            var ampm = hours >= 12 ? 'pm' : 'am';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            var strTime = hours + ':' + minutes + ':' + seconds + ' ' + ampm;
+            return date.getMonth() + 1 + "/" + date.getDate() + "/" + date.getFullYear() + " " + strTime;
         }
-    }
 
-    function initFilter() {
-        return{
-            id: 0,
-            filterType: "",
-            filterCode: "",
-            filterName: "",
-            sortOrder: 0,
-            isRange: false,
-            reportFilterItems: [],
-            selectedFilterItems: []
-        }
-    }
 
-    function initReportFilterItem() {
-        return {
-            id: 0,
-            value: 0,
-            isSelected: false
-        }
-    }
     </script>
 </body>
 </html>

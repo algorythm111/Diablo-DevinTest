@@ -35,15 +35,18 @@ namespace EM.Services.Controllers
         private readonly ITransactionRepository _transactionRepository;
         private readonly ITransactionValidationRepository _transValRepository;
         private readonly IEventRepository _eventRepository;
+        private readonly ILongSharesRepository _longsharesRepository;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
-        public TransactionController(ITransactionRepository transactionRepository, ITransactionValidationRepository transValRepository, IEventRepository eventRepository)
+        public TransactionController(ITransactionRepository transactionRepository, ITransactionValidationRepository transValRepository,
+            IEventRepository eventRepository, ILongSharesRepository longSharesRepository)
         {
             _transactionRepository = transactionRepository;
             _transValRepository = transValRepository;
             _eventRepository = eventRepository;
+            _longsharesRepository = longSharesRepository;
         }
 
         #region Exercise
@@ -1071,5 +1074,118 @@ namespace EM.Services.Controllers
         }
 
         #endregion Warrants
+
+        #region Long Shares
+        /// <summary>
+        /// Gets all the Long Shares in company
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("longshares")]
+        [ResponseType(typeof(MetaData<List<LongSharesLotDTO>>))]
+        public HttpResponseMessage GetLongShares()
+        {
+            var longshares = _longsharesRepository.GetLongShares(SessionVars.CompanyID, SessionVars.RoleID);
+            var dtos = Mapper.Map<List<LongSharesLotDTO>>(longshares);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Gets the specified Long Shares Lot Details
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("longshares/{id:int}")]
+        [ResponseType(typeof(LongSharesLotDetailDTO))]
+        public HttpResponseMessage GetLongSharesLotDetail(int id)
+        {
+            var bos = _longsharesRepository.GetLongSharesLotDetail(SessionVars.CompanyID, SessionVars.RoleID, id);
+            var dto = Mapper.Map<LongSharesLotDetailDTO>(bos);
+            return Request.CreateResponse(dto);
+        }
+
+        /// <summary>
+        /// Gets the list of long shares transactions 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("longsharestransactions")]
+        [ResponseType(typeof(MetaData<List<LongSharesTransactionDTO>>))]
+        public HttpResponseMessage GetLongSharesTransactions(int id)
+        {
+            var bos = _transactionRepository.GetLongSharesTransactions(id);
+            var dto = Mapper.Map< List<LongSharesTransactionDTO>>(bos);
+            return Request.CreateResponseMessage(dto);
+
+        }
+
+        /// <summary>
+        /// Deletes the specified LongShares (lot)
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("longshares/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteLot(int id)
+        {
+            var result = _longsharesRepository.DeleteLot(SessionVars.CompanyID, id);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Request Shares Deposit
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("longshares/sharesdeposit")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateSharesDepositRequest([FromBody] List<int> lotIds)
+        {
+            var result = _longsharesRepository.CreateSharesDepositRequest(SessionVars.CompanyID, lotIds);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Export All Long Shares Transactions
+        /// </summary>
+        /// <param></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("longshares/exportalllongshares")]
+        [ResponseType(typeof(HttpResponseMessage))]
+        [SkipReadOnlyCheck]
+        public HttpResponseMessage ExportAllPartTransactions()
+        {
+            var stringData = _longsharesRepository.ExportAllLongShares(SessionVars.CompanyID, SessionVars.RoleID);
+            var result = new HttpResponseMessage(HttpStatusCode.OK);
+            result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(stringData));
+            result.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+            result.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment")
+            {
+                FileName = "download.csv"
+            };
+            return result;
+        }
+        #endregion Long Shares
     }
 }

@@ -23,8 +23,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ESPPPurchasePeriod> GetPurchasePeriods(int companyId, int offeringPeriodId);
         ESPPPurchasePeriod GetPurchasePeriod(int companyId, int offeringPeriodId, int purchasePeriodId);
         ISaveResult SavePurchasePeriod(int companyId, int offeringPeriod, ESPPPurchasePeriod purchasePeriod);
-        ISaveResult ExportAllEnrollments(int offeringPeriodId);
-        ISaveResult ExportAllPurchases(int companyId, int purchasePeriodId);
+        ISaveResult ExportAllEnrollments(int companyId, int offeringPeriodId);
+        ISaveResult ExportAllPurchases(int companyId, int purchasePeriodId,int includetemptable);
         ISaveResult ExportAllEnrollmentList(int companyId);
 
         List<ESPPEnrollmentPeriod> GetEnrollmentPeriods(int companyId, int offeringPeriodId);
@@ -74,7 +74,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ESPPPurchase> GetPurchasePeriodPurchases(int companyId, int purchasePeriodId, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         List<ESPPPurchase> GetPurchasePeriodMasterPurchases(int companyId);
-        ISaveResult SavePurchase(int companyId, int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int userId, int isTrial, DateTime? settlementDate);
+        ISaveResult SavePurchase(int companyId, int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int userId, int isTrial, DateTime? settlementDate, int[] equityholderIds);
         int GetAvailableShares(int planId, DateTime purchaseDate);
 
         DateTime? GetFiscalCalendarYear(int offeringPeriodId, DateTime purchaseDate);

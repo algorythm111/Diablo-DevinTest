@@ -2174,6 +2174,12 @@ namespace EM.Entities.Repositories
                 oracleParams.First(x => x.ParameterName == "INTAXABLECOMP").Value = exer.TaxableGain;
             }
 
+            // When updating exercise details only if exercise date has been changes should it check blackout periods 
+            var entry = context.BS__EMS_STOCK_OPTION_EXERCISES.FirstOrDefault(x => x.EXERCISEID == exer.Id);
+            if (entry != null && entry.EXERCISEDATE.Equals(exer.ExerciseDate) && exerTranslator.TranslateExerciseStatus(entry.STATUS).Equals(exer.ExerciseStatus)) 
+            {
+                oracleParams.First(x => x.ParameterName == "IN_ACTION_VALIDATE_BLACKOUT").Value = "N";
+            }
 
             return oracleParams;
         }
@@ -3520,6 +3526,7 @@ namespace EM.Entities.Repositories
 
         #region Seed Capital
 
+        [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public SeedCapitalSecurityTransaction GetSeedCapitalSecurityTransaction(int companyId, int seedCapitalSecurityTransactionId)
         {
             var predicate = PredicateBuilder.True<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
@@ -3529,6 +3536,7 @@ namespace EM.Entities.Repositories
             return issuance.FirstOrDefault();
         }
 
+        [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public List<SeedCapitalSecurityTransaction> GetSeedCapitalSecurityTransactions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "ISSUEDATE", bool sortDescending = false)
         {
             var sort = "ISSUEDATE";
@@ -3538,6 +3546,7 @@ namespace EM.Entities.Repositories
             return issuances;
         }
 
+        [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public List<SeedCapitalSecurityTransactionWithOptions> GetSeedCapitalSecurityTransactionsWithOptions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "ISSUEDATE", bool sortDescending = false)
         {
             var sort = "ISSUEDATE";
@@ -3546,6 +3555,7 @@ namespace EM.Entities.Repositories
             return QuerySeedCapitalSecurityIssuancesWithOptions(companyId, pageSize, page, predicate, sort, sortDescending);
         }
 
+        [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public List<SeedCapitalSecurityTransactionWithOptions> GetSeedCapitalSecurityTransactionsWithOptionsByGrantPackageCode(int companyId,
             int pageSize,
             int page,
@@ -3561,16 +3571,19 @@ namespace EM.Entities.Repositories
             return QuerySeedCapitalSecurityIssuancesWithOptions(companyId, pageSize, page, predicate, sort, sortDescending);
         }
 
+        [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public ISaveResult CreateSeedCapitalSecurityIssuance(int companyId, int userId, int roleId, SeedCapitalSecurityTransaction seedCapitalSecurityTransaction)
         {
             return PersistSeedCapitalSecurityIssuance(companyId, userId, roleId, seedCapitalSecurityTransaction);
         }
 
+        [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public ISaveResult UpdateSeedCapitalSecurityIssuance(int companyId, int userId, int roleId, SeedCapitalSecurityTransaction seedCapitalSecurityTransaction)
         {
             return PersistSeedCapitalSecurityIssuance(companyId, userId, roleId, seedCapitalSecurityTransaction);
         }
 
+        [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public int GetSeedCapitalSecurityTransactionsCount(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
@@ -3579,6 +3592,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
+        [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public ISaveResult ActivatePendingSeedCapitalIssuance(int Id, int companyId, int userId, int roleId)
         {
             var result = new SaveResult();
@@ -4093,6 +4107,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public ISaveResult DeleteSeedCapitalSecurityTransaction(int companyID, int id, int userID)
         {
             var result = new SaveResult();
@@ -4181,5 +4196,27 @@ namespace EM.Entities.Repositories
         }
 
         #endregion Seed Capital
+
+        [Obsolete]
+        public List<LongSharesTransaction> GetLongSharesTransactions(int lotId)
+        {
+            var result =
+                context.EMS_LONG_SHARES_TRANSACTIONS.Where(a => a.LOTID == lotId)
+                       .Select(a =>
+                                   new LongSharesTransaction
+                                   {
+                                      transactionid     = a.TRANSACTIONID,
+                                      transactiondate   = a.TRANSACTIONDATE,
+                                      lotid             = a.LOTID,
+                                      fixorderid        = a.FIXORDERID,
+                                      transactiontype   = a.TRANSACTIONTYPE,
+                                      transactionshares = a.TRANSACTIONSHARES,
+                                      marketprice       = a.MARKETPRICE,
+                                      status            = a.STATUS
+                            }).OrderBy(a => a.transactiondate).ToList();
+
+
+            return !result.Any() ? new List<LongSharesTransaction>() : result;
+        }
     }
 }

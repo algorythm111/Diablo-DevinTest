@@ -39,14 +39,6 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
     public class TemporaryCompanyMisc : BaseDiabloTempCompanyTest
     {
         private Security security;
-        private VestingTemplate vestingTemplateOneMonth;
-
-        [OneTimeSetUp]
-        public void OneTimeSetUp()
-        {
-            vestingTemplateOneMonth = VestingTemplateFactory.CreateOneMonth("One Month");
-            vestingTemplateOneMonth.Id = FixtureTemporaryEntities.CreateVestingTemplate(vestingTemplateOneMonth);
-        }
 
         [SetUp]
         public void SetUp()
@@ -68,7 +60,7 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create a grant
-            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, vestingTemplateOneMonth.Id, DateTime.Today.AddYears(-1));
+            var award = AwardFactory.CreateNQSO(equityHolder.Id, plan.Id, FixtureEntityBin.VestingTemplateOneMonth.Id, DateTime.Today.AddYears(-1));
             award.AwardNumber = GetNextName();
             award = ApiClient.CreateAndGetAward(award, true);
 
@@ -107,6 +99,51 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             orderPage.Actions.Save();
             orderPage = TransactionDetailsTabBar.OrderDetails();
             Assert.That(orderPage.ReleaseForSettlement.Selected, Is.True);
+        }
+
+        [TestCase(true, true, AwardPaymentMethod.SellToCover)]
+        [TestCase(true, false, AwardPaymentMethod.SellToCover)]
+        [TestCase(false, true, AwardPaymentMethod.SellToCover)]
+        [TestCase(false, false, AwardPaymentMethod.SellToCover)]
+        [TestCase(true, true, AwardPaymentMethod.WithholdToCover)]
+        [TestCase(true, false, AwardPaymentMethod.CashCheck)]
+        [TestCase(false, true, AwardPaymentMethod.FromAccount)]
+        [TestCase(false, false, AwardPaymentMethod.PayrollWithholding)]
+        public void SaveAsSettledShouldBeDisabledIfReleaseForSettlementRequired(bool requireForSale, bool requireForNonSale, AwardPaymentMethod awardPaymentMethod)
+        {
+            var expectedSaveAsSettledEnabled =
+                awardPaymentMethod == AwardPaymentMethod.SellToCover || awardPaymentMethod == AwardPaymentMethod.SellAll || awardPaymentMethod == AwardPaymentMethod.FromSaleProceeds
+                    ? !requireForSale : !requireForNonSale;
+
+            CompanyBrokers.Load();
+            CompanyBrokers.SaleRequireSOAReleaseForSettlement.SetSelect(requireForSale);
+            CompanyBrokers.NonSaleRequireSOAReleaseForSettlement.SetSelect(requireForNonSale);
+            CompanyActions.SaveAndExit();
+
+            var award = AwardFactory.CreateNQSO(FixtureEntityBin.EquityHolder.Id, FixtureEntityBin.Plan.Id, FixtureEntityBin.VestingTemplateOneMonth.Id, DateTime.Today.AddYears(-1));
+            award.AwardNumber = GetNextName();
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(award);
+            exerciseSubmission.ExerciseStatus = ExerciseStatus.Transacted;
+            exerciseSubmission.AwardPaymentMethod = awardPaymentMethod;
+            exerciseSubmission.SalePrice = 50;
+            var exerciseId = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedIds.Single();
+
+            var transactionDetails = new TransactionDetails(Driver, exerciseId, TransactionDetails.TransactionDetailsType.Detail, SecuredPage).Load();
+            Assume.That(transactionDetails.Actions.Load().SaveAsSettledEnabled, Is.EqualTo(expectedSaveAsSettledEnabled),
+                "Bug 46682: \"Save As Settled\" is enabled for an exercise that requires Release for Settlement and has not been released");
+
+            transactionDetails.Actions.Save();
+            Assert.That(transactionDetails.Actions.Load().SaveAsSettledEnabled, Is.EqualTo(expectedSaveAsSettledEnabled));
+
+            var orderPage = TransactionDetailsTabBar.OrderDetails();
+            orderPage.ReleaseForSettlement.Select();
+            orderPage.Actions.Save();
+            Assert.That(orderPage.Actions.Load().SaveAsSettledEnabled, Is.True);
+
+            orderPage.Reload();
+            Assert.That(orderPage.Actions.Load().SaveAsSettledEnabled, Is.True);
         }
 
         [Test]
@@ -343,7 +380,6 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                 deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
-
             // Change the DEU precision setting
             CompanyGeneral.Load();
             CompanyGeneral.EnterDeuPrecision(6);
@@ -470,15 +506,15 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
                 var awardTransactionsPage = new GrantDetailsTransactions(Driver, awardType, award.Id, SecuredPage).Load();
                 if (payment == DividendEquivalentType.Stock)
                 {
-                    var taxableEventRow = awardTransactionsPage.TaxableEventsGrid.GetData().Rows[0];
-                    Assert.That(taxableEventRow.DecimalField("DE Shares Taxed"), Is.EqualTo(actualDeShares / 4).Within(0.001), "DE Shares Taxed / Bug 38808: Fractional dividend equivalents get rounded when processing Vest with Release");
+                    var taxableEventRow = awardTransactionsPage.TaxableEventsGridRows.First();
+                    Assert.That(taxableEventRow.DeSharesTaxed, Is.EqualTo(actualDeShares / 4).Within(0.001), "DE Shares Taxed / Bug 38808: Fractional dividend equivalents get rounded when processing Vest with Release");
                 }
 
-                var dividendRow = awardTransactionsPage.DividendEquivalentsGrid.GetData().Rows[0];
-                Assert.That(dividendRow.DecimalField("Unvested Award Shares on Record Date"), Is.EqualTo(sharesGranted).Within(0.001), "Unvested Award Shares on Record Date");
+                var dividendRow = awardTransactionsPage.DividendEquivalentsGridRows.Single();
+                Assert.That(dividendRow.UnvestedAwardSharesOnRecordDate, Is.EqualTo(sharesGranted).Within(0.001), "Unvested Award Shares on Record Date");
                 if (payment == DividendEquivalentType.Stock)
                 {
-                    Assert.That(dividendRow.DecimalField("Shares Awarded"), Is.EqualTo(expectedDeShares).Within(0.001), "Shares Awarded");
+                    Assert.That(dividendRow.SharesAwarded, Is.EqualTo(expectedDeShares).Within(0.001), "Shares Awarded");
                 }
 
                 // Open the transaction details
@@ -499,17 +535,22 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var divDate = awardDate.AddMonths(1);
             var terminationDate = awardDate.AddMonths(2);
             var dividendName = GetNextName();
-
-            // Change the DEU precision setting
-            CompanyGeneral.Load();
-            CompanyGeneral.EnterDeuPrecision(6);
-            CompanyActions.SaveAndExit();
+            var precision = 6;
 
             // Create a plan
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id);
+            plan.SharePrecision = precision;
             foreach (var deConfiguration in plan.DividendEquivalentConfigurations)
                 deConfiguration.DividendEquivalentType = DividendEquivalentType.EitherCashOrStock;
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Log out in order to update the share precision in userProfileLocal
+            LoginPage.Load();
+
+            // Change the DEU precision setting
+            CompanyGeneral.Load();
+            CompanyGeneral.EnterDeuPrecision(precision);
+            CompanyActions.SaveAndExit();
 
             // Create a vesting template
             var vestingTemplateOneYear = VestingTemplateFactory.CreateSingleSegment(BusinessLogic.Common.Enums.CommonDateType.Years, 1, VestFrequency.OnceAtEnd);
@@ -547,9 +588,9 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 
             // Open the Transactions tab in the award details
             var awardTransactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
-            var dividendRow = awardTransactionsPage.DividendEquivalentsGrid.GetData().Rows[0];
-            Assert.That(dividendRow.DecimalField("Shares Awarded"), Is.EqualTo(expectedDeShares).Within(1e-6));
-            Assert.That(dividendRow.DecimalField("DE Shares Cancelled"), Is.EqualTo(expectedDeShares).Within(1e-6));
+            var dividendRow = awardTransactionsPage.DividendEquivalentsGridRows.Single();
+            Assert.That(dividendRow.SharesAwarded, Is.EqualTo(expectedDeShares).Within(1e-6));
+            Assert.That(dividendRow.DeSharesCancelled, Is.EqualTo(expectedDeShares).Within(1e-6));
 
             // Open the Cancellations tab in the award details
             var awardCancellationsPage = new GrantDetailsCancellations(Driver, award.AwardType, award.Id, SecuredPage).Load();
@@ -666,15 +707,15 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
             if (payment == DividendEquivalentType.Stock)
             {
-                Assume.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfDecimals("DE Shares Taxed").Sum(), Is.EqualTo(actualDeShares),
+                Assume.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.DeSharesTaxed).Sum(), Is.EqualTo(actualDeShares),
                     "DE Shares Taxed / Bug 44519: Issues with multi-tranche fractional DEU distribution");
             }
 
-            var dividendRow = awardTransactionsPage.DividendEquivalentsGrid.GetData().Rows[0];
+            var dividendRow = awardTransactionsPage.DividendEquivalentsGridRows.Single();
             ////Assert.That(dividendRow.DecimalField("Unvested Award Shares on Record Date"), Is.EqualTo(sharesGranted).Within(0.001), "Unvested Award Shares on Record Date");
             if (payment == DividendEquivalentType.Stock)
             {
-                Assert.That(dividendRow.DecimalField("Shares Awarded"), Is.EqualTo(expectedDeShares).Within(0.001), "Shares Awarded");
+                Assert.That(dividendRow.SharesAwarded, Is.EqualTo(expectedDeShares).Within(0.001), "Shares Awarded");
             }
 
             // Open the DE schedule
@@ -725,6 +766,9 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             plan.SharePrecision = 8;
             plan.AddAllAllowedPaymentAndShareElectionMethods();
             plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            // Need to re-login for userProfileLocal to update
+            LoginPage.Load();
 
             // Create a participant
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
@@ -811,9 +855,9 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
             var awardType = AwardType.RSU;
 
             // Set the DEU precision to 3
-            var company = ApiClient.GetCompany(CompanyId);
-            company.DeuPrecision = 3;
-            ApiClient.UpdateCompany(company).CheckSuccess();
+            CompanyGeneral.Load();
+            CompanyGeneral.EnterDeuPrecision(3);
+            CompanyActions.SaveAndExit();
 
             // Create a plan with DEUs enabled
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, FixtureEntityBin.Security.Id);
@@ -842,14 +886,14 @@ namespace EM.Tests.UI.Misc.TemporaryCompany
 
             // Enter a number of shares with 4 digits after the decimal point and try to save
             modal.Segments[1].EnterShares(1.1234m);
-            modal.Segments[2].EnterShares(modal.Total - modal.Segments[0].SharesAsDecimal - modal.Segments[1].SharesAsDecimal - modal.Segments[3].SharesAsDecimal);
+            modal.Segments[2].EnterShares(modal.ShareTotal - modal.Segments[0].SharesAsDecimal - modal.Segments[1].SharesAsDecimal - modal.Segments[3].SharesAsDecimal);
             var alert = modal.SaveExpectingError();
             Assert.That(alert.MessageText, Is.EqualTo("The shares field with seg#2 has the wrong precision. The maximum precision allowed here is 3."));
             alert.Close();
 
             // Enter a number of shares with 3 digits after the decimal point and save
             modal.Segments[1].EnterShares(1.123m);
-            modal.Segments[2].EnterShares(modal.Total - modal.Segments[0].SharesAsDecimal - modal.Segments[1].SharesAsDecimal - modal.Segments[3].SharesAsDecimal);
+            modal.Segments[2].EnterShares(modal.ShareTotal - modal.Segments[0].SharesAsDecimal - modal.Segments[1].SharesAsDecimal - modal.Segments[3].SharesAsDecimal);
             modal.Save();
         }
     }

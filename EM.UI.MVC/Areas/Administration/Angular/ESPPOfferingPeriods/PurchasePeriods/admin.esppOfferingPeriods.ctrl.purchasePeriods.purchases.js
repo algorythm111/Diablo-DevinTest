@@ -44,13 +44,43 @@
             { field: "masterPurchaseId", displayName: "MASTER PURCHASE ID", visible: true, headerCellClass: "grid-align-number-right-header", cellClass: "grid-align-right" },
             { field: "reason", displayName: "REASON", visible: true }
             , { field: "qualified423Plan", displayName: "QUALIFIED 423", visible: true, cellClass: "grid-align-center" }
+            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
         ];
 
         vm.showParticipantId = function () {
             vm.selectedRows.forEach(function (item) {
                 item.equityholderCode = item.equityholderCodeActual;
             });
-        }
+        };
+
+        vm.isLongSharesEnabled = function () {
+            return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
+                $localStorage.userProfileLocal.enableLongShares;
+        };
+
+        vm.preApprovePurchase = function () {
+            if (vm.isLongSharesEnabled()) {
+                $confirm({ text: "Share lots will be created.  Lots must be pushed to broker for allocation to participants’ accounts." },
+                    { size: "sm" })
+                    .then(function () {
+                        approvePurchase(null);
+                    });
+            } else {
+                approvePurchase(null);
+            }
+        };
+        vm.preApproveSelectedPurchase =function() {
+            $confirm({ text: "Do you want to approve selected purchase(s)?" },  { size: "sm" })
+                .then(function () {
+                    uiAlertsService.clearAlerts();
+                    vm.spinner.active = true;
+
+                    var alert = { type: 'info', message: 'Approving ' + vm.selectedRows.length + ' Purchases...' };
+                    uiAlertsService.addNewAlert(alert);
+                    var equityholderIds = _.pluck(vm.selectedRows, 'equityholderId');
+                    approvePurchase(equityholderIds);
+                });
+        };
 
         vm.actionList = [
             {
@@ -59,8 +89,14 @@
                 safeForReadOnly: true
             },
             {
-                displayName: "APPROVE/PROCESS PURCHASE",
-                action: approvePurchase,
+                displayName: "APPROVE ENTIRE PURCHASE",
+                action: vm.preApprovePurchase,
+                disabled: true,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "APPROVE SELECTED PURCHASE",
+                action: vm.preApproveSelectedPurchase,
                 disabled: true,
                 safeForReadOnly: false
             },
@@ -83,7 +119,7 @@
             },
             {
                 displayName: "EXPORT ALL",
-                action: exportAll,
+                action: exportAll
             }
         ];
         vm.spinner.active = true;
@@ -121,18 +157,22 @@
         }
         if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.approvePurchase && (vm.readOnlyUser == false)) {
             vm.actionList.forEach(function (action) {
-                if (action.displayName === "APPROVE/PROCESS PURCHASE") {
+                if (action.displayName === "APPROVE ENTIRE PURCHASE" || action.displayName === "APPROVE SELECTED PURCHASE") {
                     action.disabled = false;
                 }
             });
         }
-        vm.save = function() {
+        vm.save = function () {
 
-        }
+        };
 
         //export All Purchases
         function exportAll() {
-            var promise = adminEsppOfferingPeriodsService.ExportAllPurchases(vm.offeringPeriodsSvc.selectedPurchasePeriodId);
+            var includetemptable = 0;
+            if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.previewPurchase != null) {
+                includetemptable = 1;
+            }
+            var promise = adminEsppOfferingPeriodsService.ExportAllPurchases(vm.offeringPeriodsSvc.selectedPurchasePeriodId, includetemptable);
             promise.then(function (response) {
                 // detected octet-stream means I'm receiving a csv.
                 if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
@@ -203,7 +243,7 @@
             }
         }
 
-        function approvePurchase() {
+        function approvePurchase(equityholderIds) {
             uiAlertsService.clearAlerts();
             vm.purchase = vm.offeringPeriodsSvc.previewPurchase;
             var promise = vm.offeringPeriodsSvc.createOrUpdatePurchases(vm.offeringPeriodsSvc.offeringPeriod.plan.planId,
@@ -211,7 +251,7 @@
                 vm.offeringPeriodsSvc.selectedPurchasePeriodId,
                 vm.offeringPeriodsSvc.purchaseDate,
                 vm.offeringPeriodsSvc.purchasePrice,
-                0,
+                0, equityholderIds,
                 vm.offeringPeriodsSvc.settlementDate);
             uiAlertsService.createSavingAlert();
             promise.then(function (result) {
@@ -428,6 +468,15 @@
                 } else if (action.displayName === "REVEAL PARTICIPANT ID") {
                     action.disabled = vm.selectedRows.length === 0;
                 }
+            });
+            var val = _.filter(newVal, function (item) { return item.approved == "No"; });
+
+            vm.actionList.forEach(function (action) {
+                if (action.displayName === "APPROVE SELECTED PURCHASE") {
+                    if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.approvePurchase && (vm.readOnlyUser == false)) {
+                        action.disabled = val.length === 0;
+                    }
+                } 
             });
         });
     }

@@ -1,9 +1,11 @@
 ﻿@using System.Configuration
 @using System.Web.Optimization
+@using EM.UI.MVC.Helpers
 @{
     Layout = null;
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
-    var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ? ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "prod";
+    var isBamlEnv = companyName.ToLower() == "baml";
+    var isTdaEnv = BrandingHelper.IsTdaBrand(companyName.ToLower());
 }
 
 <!DOCTYPE html>
@@ -11,20 +13,29 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
-    @if (companyName.ToLower() == "baml")
+    @if (isBamlEnv)
     {
         <meta http-equiv="X-UA-Compatible" content="IE=9; IE=10; IE=11; IE=edge">
     }
     <meta charset="utf-8" />
     <title>@ViewBag.Title</title>
-    <link rel="icon" href="@Url.Content("~/Content/assets/" + companyName.ToLower() + "/favicon.ico")" />
-    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+    @if (isTdaEnv)
+    {
+        <link rel="stylesheet" type="text/css" href="https://media.tdameritrade.com/media/css/tdasans_remote.css">
+    }
+    else
+    {
+        <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+    }
+
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
+
     @Styles.Render("~/Content/primaryCss")
     @RenderSection("AddStyles", required: false)
 
     @RenderSection("AddHeadScripts", required: false)
 </head>
-<body class="@(companyName.ToLower()) @(colorScheme.ToLower())">
+<body class="@(BrandingHelper.GetBrandClass(companyName.ToLower()))">
     @RenderBody()
     @RenderSection("AddScripts", required: false)
 </body>

@@ -1,6 +1,6 @@
 ﻿(function () {
     angular.module("admin.participants")
-    .controller("adminParticipantListController", ctrlFn);
+        .controller("adminParticipantListController", ctrlFn);
 
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["participantSvc", "$uibModal", "$scope", "$q", "participantGatewaySvc", "gatewaySvc", "$window", "$sessionStorage", "deleteService", "uiAlertsService", "uiGridConstants", "$localStorage", "listpageSvc"];
@@ -27,7 +27,7 @@
             readonlyMenus.indexOf("ADMINISTRATION.GRANTS.GRANTLIST") > -1) {
             me.readonlyMenu = true;
         }
-        
+
         me.hideAction = false;
         //Hide the menus for ESPP PLan Admin role
         if (me.localStorage.roleId === 23) {
@@ -41,7 +41,7 @@
 
         //check to see if we should show or hide participant id for espp roles
         me.eqhCodeVisible = me.listpageSvc.EqhCodeVisible();
-        
+
         me.spinner = {
             active: true
         };
@@ -96,7 +96,7 @@
             { field: 'equityHolderCompanyInfo.branch', displayName: 'BRANCH', visible: false, filter: { type: 'select' } },
             { field: 'equityHolderCompanyInfo.section', displayName: 'SECTION', visible: false, filter: { type: 'select' } },
             { field: 'equityHolderCompanyInfo.subsidiary', displayName: 'SUBSIDIARY', visible: false, filter: { type: 'select' } },
-            { field: 'equityHolderCompanyInfo.taxEntityCode', displayName: 'TAX ENTITY CODE', visible: false },
+            { field: 'equityHolderCompanyInfo.taxEntityID', displayName: 'TAX ENTITY CODE', visible: false },
             { field: 'equityHolderCompanyInfo.experienceGroup', displayName: 'EXPERIENCE GROUP', visible: false, filter: { type: 'select' } },
             { field: 'equityHolderCompanyInfo.terminationType', displayName: 'TERMINATION TYPE', visible: false, filter: { type: 'select' } },
             { field: 'equityHolderCompanyInfo.isBlackoutInsider', displayName: 'BLACKOUT INSIDER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
@@ -107,11 +107,12 @@
             { field: 'equityHolderCompanyInfo.suspendAwardVestUponTerm', displayName: 'SUSPEND VESTING ON TERM', visible: false, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, filter: { type: 'select' } },
             { field: 'equityHolderCompanyInfo.ownershipPercent', displayName: 'OWNERSHIP PERCENT', type: 'number', visible: false }
 
+            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
         ];
 
         var defer = $q.defer();
         var pptOptionsPromise = me.pptGateway.getOptions();
-        pptOptionsPromise.then(function(result) {
+        pptOptionsPromise.then(function (result) {
             var filterOptionsObj = [];
             filterOptionsObj.push({ id: 'equityHolderInfo.securityHolderCategory', value: mashValues(result.securityHolderCategories) });
             filterOptionsObj.push({ id: 'equityHolderInfo.compensationSource', value: mashValues(result.compensationSources) });
@@ -119,7 +120,7 @@
             filterOptionsObj.push({ id: 'equityHolderInfo.expatriateTaxStatus', value: mashValues(result.expatriateTaxStatuses) });
             filterOptionsObj.push({ id: 'equityHolderInfo.homeCountry', value: mashValues(result.homeCountries) });
             filterOptionsObj.push({ id: 'equityHolderInfo.hostCountry', value: mashValues(result.hostCountries) });
-            filterOptionsObj.push({ id: 'equityHolderCompanyInfo.relationship', value: ['Employee','Non-Employee'] });
+            filterOptionsObj.push({ id: 'equityHolderCompanyInfo.relationship', value: ['Employee', 'Non-Employee'] });
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.status', value: ['Active', 'Terminated'] });
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.title', value: mashValues(result.titles) });
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.department', value: mashValues(result.departments) });
@@ -137,14 +138,15 @@
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isDirector', value: ['Yes', 'No'] });
             filterOptionsObj.push({ id: 'equityHolderInfo.citizenship', value: mashValues(result.citizenship) });
 
+            me.taxEntities = result.taxEntities;
             defer.resolve(filterOptionsObj);
-        });        
+        });
         me.serverFilters = defer.promise;
 
         function mashValues(pptOption) {
             var retItems = [];
             var items = me.gatewaySvc.propToArray(pptOption);
-            items.forEach(function(item) {
+            items.forEach(function (item) {
                 retItems.push(item.value);
             });
             return retItems;
@@ -157,7 +159,7 @@
         }
 
         // pop up a modal for bulk edit
-        me.bulkEdit = function() {
+        me.bulkEdit = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: '/em/Areas/Administration/Angular/Participants/admin.part.modal.bulkEdit.html',
                 controller: 'adminParticipantBulkEditController',
@@ -218,7 +220,7 @@
             me.reloadAfterDelete = directiveFn;
         }
 
-        me.newGrant = function() {
+        me.newGrant = function () {
             storeSelectedIds();
             window.location.href = "/em/Administration/Grants/Detail#/Grantees";
         }
@@ -232,22 +234,27 @@
             storeSelectedIds();
             window.location.href = "/em/Administration/Grants/Index";
         }
-        
+
         // transforms the list page data after it has been received by the list page directive
-        me.dataTransformer = function(origData) {
+        me.dataTransformer = function (origData) {
             var newData = [];
-            origData.forEach(function(item) {
+            origData.forEach(function (item) {
+                if (me.taxEntities) {
+                    // Assigned the display name based on the ID 
+                    item.equityHolderCompanyInfo.taxEntityID =  me.taxEntities[item.equityHolderCompanyInfo.taxEntityID];
+                }
+
                 // modify data here
                 newData.push(item);
 
                 // grab a pointer to the list page data in case we need it for later to show all participant ids
                 me.listPageData.push(item);
             });
-            
+
             return newData;
         }
 
-        me.showParticipantId = function() {
+        me.showParticipantId = function () {
             $scope.selectedParticipants.forEach(function (item) {
                 item.equityHolderCode = item.equityHolderCodeActual;
             });
@@ -304,8 +311,8 @@
             },
             {
                 displayName: "Reveal All Participant IDs",
-                    action: me.showAllParticipantIds,
-                    hide: me.eqhCodeVisible
+                action: me.showAllParticipantIds,
+                hide: me.eqhCodeVisible
             }
         ];
 
@@ -313,7 +320,7 @@
         me.detailRelativeUrl = '/em/Administration/Participants/Detail/';
 
         me.asOfDate = new Date();
-        
+
         // Data load
         //var dataPromise = me.participantService.getParticipantList(pageSize, pageNum, me.asOfDate);
         //me.datasourcePromise = dataPromise;
@@ -345,7 +352,7 @@
 
         $scope.$watch('selectedParticipants',
             function () {
-                me.actionList.forEach(function(action) {
+                me.actionList.forEach(function (action) {
                     if (action.displayName === "BULK EDIT") {
                         action.disabled = $scope.selectedParticipants.length === 0;
                     } else if (action.displayName === "REVEAL PARTICIPANT ID") {

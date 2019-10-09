@@ -7,12 +7,13 @@ using EM.Tests.Core;
 using EM.Tests.Core.Configuration;
 using EM.Tests.Core.Factory;
 using EM.Tests.Core.WebApi;
-using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.TestBase;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Plans.Enums;
 
 namespace EM.Tests.UI.Api
 {
@@ -220,6 +221,47 @@ namespace EM.Tests.UI.Api
             Assert.That(exercise.TaxItems, Has.One.Items);
             Assert.That(exercise.TaxItems.Single().TaxItemName, Is.EqualTo(taxName));
             Assert.That(exercise.TaxItems.Single().Rate, Is.EqualTo(rate));
+        }
+
+        [Test]
+        public void Api_TransactionController_ReloadTaxesForExercise()
+        {
+            var rate1 = 8;
+            var rate2 = 12;
+
+            var taxItem = TaxItemFactory.CreateTaxItem(TestData.Country.UnitedStates, TestData.State.Utah, GetNextName());
+            taxItem.ApplyTo = TaxAddressApplication.Residence;
+            taxItem.Precision = 0;
+            taxItem.RoundingRule = RoundingRule.Standard54;
+            taxItem.AddRate(DateTime.Today.AddYears(-10), rate1);
+            taxItem.Id = TestTemporaryEntities.CreateTaxItemAndSaveTransactions(taxItem);
+
+            var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
+            equityHolder.WithAddress(AddressType.Residential, TestData.Country.UnitedStates, TestData.State.Utah);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
+
+            var nqso = AwardFactory.CreateNQSO(equityHolder.Id, TestData.PlanId.OptionPlan, TestData.VestingTemplateId.Cliff, DateTime.Today.AddYears(-1));
+            nqso.GrantPrice = 3;
+            nqso.AwardNumber = GetNextName();
+            nqso = TestTemporaryEntities.CreateAndGetAward(nqso, true);
+
+            var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(nqso);
+            var transactionId = ApiClient.SubmitNewExercise(exerciseSubmission).CheckSuccess().CreatedId();
+
+            var exercise1 = ApiClient.GetExercise(transactionId);
+            var tax1 = exercise1.TaxItems.Single(t => t.TaxItemName == taxItem.Name);
+            Assert.That(tax1.Rate, Is.EqualTo(rate1));
+            Assert.That(tax1.Cost, Is.EqualTo(Math.Round(rate1 * exercise1.OrdinaryIncome / 100m)));
+
+            taxItem.AddRate(DateTime.Today.AddYears(-5), rate2);
+            ApiClient.SaveTaxItem(taxItem);
+
+            ApiClient.ReloadTaxesForExercise(transactionId);
+
+            var exercise2 = ApiClient.GetExercise(transactionId);
+            var tax2 = exercise2.TaxItems.Single(t => t.TaxItemName == taxItem.Name);
+            Assert.That(tax2.Rate, Is.EqualTo(rate2));
+            Assert.That(tax2.Cost, Is.EqualTo(Math.Round(rate2 * exercise2.OrdinaryIncome / 100m)));
         }
 
         [Test]

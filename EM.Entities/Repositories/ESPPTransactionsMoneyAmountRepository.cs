@@ -14,6 +14,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Results;
 using Oracle.ManagedDataAccess.Client;
 using System.Data;
+using EM.Entities.Functions;
 
 namespace EM.Entities.Repositories
 {
@@ -40,7 +41,7 @@ namespace EM.Entities.Repositories
             OracleDataAdapter da = new OracleDataAdapter(cmd);
             da.Fill(dataTable);
             StringBuilder sb = new StringBuilder();
-            sb.Append("NAME,PARTICIPANT ID,PLAN,OP ID,OP BEGIN DATE,OP END DATE,PP ID,PP BEGIN DATE,PP END DATE,EVENT DATE,EVENT TYPE,AMOUNT,SHARES,BEGIN OP FMV,BEGIN PP FMV,PURCHASE DATE FMV,PURCHASE PRICE" + Environment.NewLine);
+            sb.Append("NAME,PARTICIPANT ID,PLAN,OP ID,OP BEGIN DATE,OP END DATE,PP ID,PP BEGIN DATE,PP END DATE,EVENT DATE,EVENT TYPE,AMOUNT,SHARES,BEGIN OP FMV,BEGIN PP FMV,PURCHASE DATE FMV,PURCHASE PRICE,PAYROLLSITEID " + Environment.NewLine);
             foreach (DataRow dr in dataTable.Rows)
             {
                 List<string> fields = new List<string>();
@@ -62,7 +63,7 @@ namespace EM.Entities.Repositories
             sql += "nvl(to_char(offeringenddate,'MM/DD/YYYY'), ' '), nvl(cast(purchaseperiodnum as varchar2(100)), ' '), ";
             sql += "nvl(to_char(periodbegindate,'MM/DD/YYYY'), ' '), nvl(to_char(periodenddate,'MM/DD/YYYY'), ' '), nvl(to_char(transactiondate,'MM/DD/YYYY'), ' '), nvl(transactiontype, ' '), ";
             sql += "nvl(cast(transactionamountus as varchar2(100)), ' '), nvl(cast(transactionshares as varchar2(100)), ' '), nvl(cast(opfmv as varchar2(100)), ' '), ";
-            sql += "nvl(cast(ppfmv as varchar2(100)), ' '), nvl(cast(PurchDateFMV as varchar2(100)), ' '), nvl(cast(PurchPrice as varchar2(100)), ' ') from ( ";
+            sql += "nvl(cast(ppfmv as varchar2(100)), ' '), nvl(cast(PurchDateFMV as varchar2(100)), ' '), nvl(cast(PurchPrice as varchar2(100)), ' ')  ,nvl(PAYROLLSITEID,' ')   from ( ";
             sql += "select f_ems_equityholder_name(h.equityholderid, 'H') displayName, h.equityholdercode, e.esppplanname, o.offeringperiodnum, o.offeringbegindate, o.offeringenddate, ";
             sql += "p.purchaseperiodnum, p.periodbegindate, p.periodenddate, t.transactiondate, ";
             sql += "decode(upper(t.TRANSACTIONTYPECODE), ";
@@ -80,7 +81,8 @@ namespace EM.Entities.Repositories
             sql += "             '-??-(' || upper(t.TRANSACTIONTYPECODE) || ')') TRANSACTIONTYPE, ";
             sql += "t.transactionamountus, t.transactionshares, o.fairmarketvalueatgrantdate opfmv, p.fairmarketvalueatgrantdate ppfmv, ";
             sql += "decode(upper(t.TRANSACTIONTYPECODE), 'PURCHASE', r.fmvonpurchdate, null) PurchDateFMV, decode(upper(t.TRANSACTIONTYPECODE), 'PURCHASE', t.purchaseprice, null) PurchPrice ";
-            sql += "from espp_employee_transaction t, espp_offering_period o, espp_purchase_period p, ems_equityholder h, espp_plan e, espp_purchase r ";
+            sql += " , pkg_espp_offeringperiods.get_payrollSiteid(" + companyId.ToString() + " , t.equityholderid) PAYROLLSITEID";
+            sql += " from espp_employee_transaction t, espp_offering_period o, espp_purchase_period p, ems_equityholder h, espp_plan e, espp_purchase r ";
             sql += "where t.purchaseperiodid = p.purchaseperiodid and p.offeringperiodid = o.offeringperiodid and o.companyid = " + companyId.ToString();
             sql += " and t.equityholderid = h.equityholderid and o.esppplanid = e.esppplanid and r.purchaseid(+) = t.purchaseid ";
             sql += "and t.transactiontypecode in ('BALCREDIT','EECONTRIB','ERCONTRIB','PURCHASE','TOREFUND','TOREFUNDL','TOREFUNDF','CARDFWD','FRCTNRESID','LIMITRESID')) ";
@@ -117,8 +119,8 @@ namespace EM.Entities.Repositories
             }
 
             var count = context.ESPP_EMPLOYEE_TRANSACTIONS.AsExpandable().Where(predicate).Count();
-                return count;
-            
+            return count;
+
         }
 
         public List<ESPPTransactionsMoneyAmount> GetTransactionsAmounts(int companyId, int pageSize, int page,
@@ -142,7 +144,7 @@ namespace EM.Entities.Repositories
                 translator.TranslatESPPEmployeeTransactionType(ESPPEmployeeTransactionType.ShareLimitResidual)
             };
 
-            predicate = predicate.And(x => x.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId 
+            predicate = predicate.And(x => x.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId
                                            && typeCodes.Contains(x.TRANSACTIONTYPECODE));
 
             if (filters != null)
@@ -177,12 +179,13 @@ namespace EM.Entities.Repositories
                 PurchDtFmv =
                     x.TRANSACTIONTYPECODE == "PURCHASE"
                         ? x.ESPP_PURCHASE.FMVONPURCHDATE
-                        : null, 
+                        : null,
                 PurchPrice =
                     x.TRANSACTIONTYPECODE == "PURCHASE"
                         ? x.PURCHASEPRICE
-                        : null 
-            }).Sort(GetSortforEvents(sortColumn), sortDescending); 
+                        : null
+                ,PayrollSiteId = OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID)
+            }).Sort(GetSortforEvents(sortColumn), sortDescending);
 
             var materialized = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
 
@@ -212,6 +215,7 @@ namespace EM.Entities.Repositories
                 trans.PurchaseDateFmv = entity.PurchDtFmv;
                 trans.PurchasePrice = entity.PurchPrice;
 
+                trans.PayrollSiteId = entity.PayrollSiteId;
                 events.Add(trans);
             }
 
@@ -237,6 +241,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "purchasePeriodBeginFmv") return "PPBeginFMV";
             if (sortCol == "purchaseDateFmv") return "PurchDtFmv";
             if (sortCol == "purchasePrice") return "PurchPrice";
+            if (sortCol == "payrollSiteId") return "PayrollSiteId";
             return "LastName";
         }
 
@@ -270,6 +275,11 @@ namespace EM.Entities.Repositories
                     predicate = predicate.And(x => x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem.ToLower()));
                 }
 
+                if (filters.ContainsKey("payrollSiteId"))
+                {
+                    var searchItem = filters["payrollSiteId"].FirstOrDefault();
+                    predicate = predicate.And(x => OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID).Contains(searchItem));
+                }
                 if (filters.ContainsKey("planName"))
                 {
                     var searchItem = filters["planName"].FirstOrDefault();

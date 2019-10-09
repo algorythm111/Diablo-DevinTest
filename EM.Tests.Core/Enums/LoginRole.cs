@@ -26,6 +26,9 @@ namespace EM.Tests.Core.Enums
         [Description("Customer Service Rep")]
         CustomerServiceRep = 230,
 
+        [Description("Dashboard Editor")]
+        DashboardEditor = 30765,
+
         [Description("Developer Operations")]
         DeveloperOperations = 30722,
 
@@ -40,6 +43,9 @@ namespace EM.Tests.Core.Enums
 
         [Description("ESPP Reports Only")]
         ESPPReportsOnly = 550792,
+
+        [Description("ESPP Accounting Admin")]
+        ESPPAccountingAdmin = 550794,
 
         [Description("ESPP Accounting Anonymous")]
         ESPPAccountingAnonymous = 550793,

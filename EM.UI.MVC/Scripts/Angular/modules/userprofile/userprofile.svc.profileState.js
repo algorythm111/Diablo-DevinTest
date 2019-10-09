@@ -43,6 +43,7 @@
         me.netsuiteInternalId = "";
         me.channelPartnerId = 0;
         me.hideInteractive = 'N';
+        me.enableLongShares = 'N';
         me.enablePendo = true;
         me.enableSeedCapital = false;
         me.enableTotango = false;
@@ -169,6 +170,7 @@
                     }
                     $localStorage.companyDateFormat = result.company.dateFormat;
                     me.hideInteractive = result.company.hideInteractive;
+                    me.enableLongShares = result.company.enableLongShares;
 
                     saveToCache();
                     me.initializing = false;
@@ -222,6 +224,7 @@
             me.netsuiteInternalId = me.storage["netsuiteInternalId"];
             me.channelPartnerId = me.storage["channelPartnerId"];
             me.hideInteractive = me.storage["hideInteractive"];
+            me.enableLongShares = me.storage["enableLongShares"];            
             me.enablePendo = me.storage["enablePendo"];
             me.enableSeedCapital = me.storage["enableSeedCapital"];
             me.enableTotango = me.storage["enableTotango"];
@@ -271,6 +274,7 @@
             me.storage["netsuiteInternalId"] = me.netsuiteInternalId;
             me.storage["channelPartnerId"] = me.channelPartnerId;
             me.storage["hideInteractive"] = me.hideInteractive; 
+            me.storage["enableLongShares"] = me.enableLongShares;             
             me.storage["enablePendo"] = me.enablePendo;
             me.storage["enableSeedCapital"] = me.enableSeedCapital;
             me.storage["enableTotango"] = me.enableTotango;

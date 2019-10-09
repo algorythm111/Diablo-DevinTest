@@ -65,6 +65,10 @@ namespace EM.Entities.Equityholders.Configurations
             Property(e => e.NICKNAME)
                 .IsUnicode(false);
 
+            Property(e => e.PROHIBITESPPLONGSHARES).IsUnicode(false);
+            Property(e => e.PROHIBITOPTIONLONGSHARES).IsUnicode(false);
+            Property(e => e.PROHIBITRSLONGSHARES).IsUnicode(false);
+
             HasMany(e => e.BS__EMS_OPTION_GRANT)
                 .WithOptional(e => e.EMS_EQUITYHOLDER)
                 .WillCascadeOnDelete();

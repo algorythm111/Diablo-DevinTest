@@ -606,9 +606,9 @@ namespace EM.Tests.UI.Admin.Grants
             var expectedSharesPurchased = awardType == AwardType.RSA ? sharesToCancel.Sum() : 0;
 
             var transactionPage = GrantDetailsTabBar.OpenTransactions();
-            var securityTransactionRows = transactionPage.SecurityTransactionsGrid.GetData().AsEnumerable();
-            var sharesIssued = securityTransactionRows.Where(r => r.EnumField<IssueType>("Type") == IssueType.RestrictedStock && r.EnumField<IssueStatus>("Status") == IssueStatus.Active).Select(r => r.DecimalField("Shares Issued"));
-            var sharesPurchased = securityTransactionRows.Where(r => r.EnumField<IssueType>("Type") == IssueType.Purchase && r.EnumField<IssueStatus>("Status") == IssueStatus.Active).Select(r => r.DecimalField("Shares Issued"));
+            var securityTransactionRows = transactionPage.SecurityTransactionsGridRows;
+            var sharesIssued = securityTransactionRows.Where(r => r.Type == IssueType.RestrictedStock && r.Status == IssueStatus.Active).Select(r => r.SharesIssued);
+            var sharesPurchased = securityTransactionRows.Where(r => r.Type == IssueType.Purchase && r.Status == IssueStatus.Active).Select(r => r.SharesIssued);
             Assert.That(sharesIssued, Is.EqualTo(new[] { expectedSharesIssued }));
             Assert.That(sharesPurchased.Sum(), Is.EqualTo(expectedSharesPurchased));
         }
@@ -758,7 +758,7 @@ namespace EM.Tests.UI.Admin.Grants
             if (withDeu)
                 Assert.That(cancellationsPage.Items.Select(x => x.DeSharesCancelled), Is.EqualTo(new[] { expectedDeuSharesToCancel3, expectedDeuSharesToCancel3, expectedDeuSharesToCancel3 }));
             else
-                Assert.That(cancellationsPage.Items.Select(x => x.DeSharesCancelled), Is.All.Zero);
+                Assert.That(cancellationsPage.Items.Select(x => x.DeSharesCancelledDisplayed), Is.All.False);
             cancellationsPage.Items.Last().DeleteCancellation();
             cancellationsPage.Items.Last().DeleteCancellation();
             cancellationsPage.Items.Last().DeleteCancellation();
@@ -894,7 +894,9 @@ namespace EM.Tests.UI.Admin.Grants
                 Assert.That(cancellationsPage.Items, Has.One.Items);
                 Assert.That(cancellationsPage.Items.Single().CancellationDateAsDateTime, Is.EqualTo(cancellationDate));
                 Assert.That(cancellationsPage.Items.Single().SharesCancelled, Is.EqualTo(sharesToCancel));
-                Assert.That(cancellationsPage.Items.Single().DeSharesCancelled, Is.EqualTo(deSharesToCancel));
+                Assert.That(cancellationsPage.Items.Single().DeSharesCancelledDisplayed, Is.EqualTo(withDeu));
+                if (withDeu)
+                    Assert.That(cancellationsPage.Items.Single().DeSharesCancelled, Is.EqualTo(deSharesToCancel));
             }
         }
 
@@ -1573,13 +1575,13 @@ namespace EM.Tests.UI.Admin.Grants
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.VestWithRelease);
 
             var transactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("Award Shares Taxed"), Is.EqualTo(
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.AwardSharesTaxed), Is.EqualTo(
                 new[] { sharesPerTranche, expectedSharesReleasedPerTranche, expectedSharesReleasedPerTranche, expectedSharesReleasedPerTranche }));
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("DE Shares Taxed"), Is.EqualTo(
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.DeSharesTaxed), Is.EqualTo(
                 new[] { deuSharesPerTranche, expectedDeuSharesReleasedPerTranche, expectedDeuSharesReleasedPerTranche, expectedDeuSharesReleasedPerTranche }));
-            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals("Shares Awarded"), Is.EqualTo(
+            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals(GrantDetailsTransactions.DividendEquivalentsGridColumn.SharesAwarded), Is.EqualTo(
                 new[] { deuSharesPerTranche * 4 }));
-            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals("DE Shares Cancelled"), Is.EqualTo(
+            Assert.That(transactionsPage.DividendEquivalentsGrid.GetColumnOfDecimals(GrantDetailsTransactions.DividendEquivalentsGridColumn.DeSharesCancelled), Is.EqualTo(
                 new[] { expectedDeuSharesCancelled }));
 
             var profilePage = new GrantDetailsProfile(Driver, AwardType.RSU, award.Id, SecuredPage).Load();

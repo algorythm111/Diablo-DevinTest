@@ -104,8 +104,74 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             return View(dto);
         }
 
+        //Mehtod added by Shravan 22-Oct-18 for pooling standard report from FTP
+        [Route("standard/{batchID}/{reportFormat}")]
+        public ActionResult StandardReport(int batchID, string reportFormat)
+        {
+            var dto = new ReportPoolingResultDTO();
+            _apiPath = HttpContext.GetAPIPath();
+            _bearerToken = HttpContext.GetBearerToken();
+            HttpStatusCode status = new HttpStatusCode();
+            try
+            {
+                var api = new API(_apiPath, _bearerToken);
+                var resource = "reports/batch/RunPoolReport";
+
+                Log.Debug("Querying WebApi for resource reports/standard  pooling ftp");
+
+                ReportPoolingtFilterDTO filter = new ReportPoolingtFilterDTO();
+                filter.BatchId = batchID;
+                filter.ReportType = reportFormat;
+                dto = api.SharpPost<ReportPoolingResultDTO>(resource, JsonConvert.SerializeObject(filter));
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error getting the dto " + ex);
+            }
+
+            if (dto.DocumentData != null)
+            {
+                Response.ContentType = "text/html";
+                Response.AddHeader("Content-Disposition", new System.Net.Mime.ContentDisposition { Inline = true, FileName = dto.FileName }.ToString());
+                return File(dto.DocumentData, "text/html");
+            }
+            else
+            {
+                return Json(dto);
+            }
+        }
+
         [Route("standard")]
         public ActionResult StandardReport(ReportFilterGraphDTO filterGraph)
+        {
+            var dto = new ReportResultDTO();
+            _apiPath = HttpContext.GetAPIPath();
+            _bearerToken = HttpContext.GetBearerToken();
+
+            try
+            {
+                var api = new API(_apiPath, _bearerToken);
+                var resource = "reports/standard";
+
+                Log.Debug("Querying WebApi for resource reports/standard");
+                dto = api.SharpPost<ReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error getting the dto " + ex);
+            }
+            if (dto != null)
+            {
+                dto.DataSetFromJSON = !string.IsNullOrEmpty(dto.ReportData) ? JsonConvert.DeserializeObject<DataSet>(dto.ReportData) : new DataSet();
+            }
+
+            return VbReports.Contains(filterGraph.ReportCode.ToUpper()) ?
+                View($"{dto.Report.ReportCode}", dto)
+                : View(dto);
+        }
+
+        [Route("standardv1")]
+        public ActionResult StandardReportV1(ReportFilterGraphDTO filterGraph)
         {
             var dto = new ReportResultDTO();
             _apiPath = HttpContext.GetAPIPath();
@@ -114,9 +180,9 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             try
             {
                 var api = new API(_apiPath, _bearerToken);
-                var resource = "reports/standard";
+                var resource = "reports/standardv1";
                 
-                Log.Debug("Querying WebApi for resource reports/standard");
+                Log.Debug("Querying WebApi for resource reports/standardv1");
                 dto = api.SharpPost<ReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
             }
             catch (Exception ex)
@@ -132,8 +198,39 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
                     : View(dto);
         }
 
+        //Method added by Shravan 19-Sep-18
         [Route("interactive")]
-        public ActionResult InteractiveReport(ReportFilterGraphDTO filterGraph)
+        public JsonResult InteractiveReport(ReportFilterGraphDTO filterGraph)
+        {
+            var dto = new InteractiveReportResultDTO();
+            _apiPath = HttpContext.GetAPIPath();
+            _bearerToken = HttpContext.GetBearerToken();
+
+            try
+            {
+                var api = new API(_apiPath, _bearerToken);
+                var resource = "reports/interactive";
+
+                Log.Debug("Querying WebApi for resource reports/interactive");
+                dto = api.SharpPost<InteractiveReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
+
+                var request = new List<KeyValuePair<string, string>>
+                {
+                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                    new KeyValuePair<string, string>("ReportCode", null)
+                };
+                api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error getting the dto " + ex);
+            }
+            return Json(dto);
+        }
+
+        [Route("interactivev1")]
+        public ActionResult InteractiveReportV1(ReportFilterGraphDTO filterGraph)
         {
             var dto = new ReportResultDTO();
             _apiPath = HttpContext.GetAPIPath();
@@ -142,7 +239,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             try
             {
                 var api = new API(_apiPath, _bearerToken);
-                var resource = "reports/interactive";
+                var resource = "reports/interactivev1";
 
                 Log.Debug("Querying WebApi for resource reports/interactive");
                 dto = api.SharpPost<ReportResultDTO>(resource, JsonConvert.SerializeObject(filterGraph));
@@ -164,6 +261,30 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
         [Route("loader")]
         public ActionResult Loader()
+        {
+
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+
+            var urlReferrer = HttpContext?.Request.UrlReferrer?.ToString();
+            var lastIndexOf = urlReferrer != null && urlReferrer.ToLower().Contains("/em/reports/launchreport/")
+                ? urlReferrer.LastIndexOf("/", StringComparison.OrdinalIgnoreCase) + 1
+                : -1;
+
+            var reportCode = lastIndexOf > 0 ? urlReferrer?.Substring(lastIndexOf) : null;
+
+            var request = new List<KeyValuePair<string, string>>
+            {
+                new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                new KeyValuePair<string, string>("ReportCode", reportCode)
+            };
+            api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            ViewBag.ActuateJSApiURL = System.Configuration.ConfigurationManager.AppSettings["ActuateJSApiURL"];
+            return View();
+        }
+
+        [Route("loaderV1")]
+        public ActionResult LoaderV1()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
 
@@ -187,6 +308,28 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
         [Route("launcher")]
         public ActionResult Launcher()
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+
+            var urlReferrer = HttpContext?.Request.UrlReferrer?.ToString();
+            var lastIndexOf = urlReferrer != null && urlReferrer.ToLower().Contains("/em/reports/launchreport/")
+                ? urlReferrer.LastIndexOf("/", StringComparison.OrdinalIgnoreCase) + 1
+                : -1;
+
+            var reportCode = lastIndexOf > 0 ? urlReferrer?.Substring(lastIndexOf) : null;
+
+            var request = new List<KeyValuePair<string, string>>
+            {
+                new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                new KeyValuePair<string, string>("ReportCode", reportCode)
+            };
+            api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            return View();
+        }
+
+        [Route("launcherV1")]
+        public ActionResult LauncherV1()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
 

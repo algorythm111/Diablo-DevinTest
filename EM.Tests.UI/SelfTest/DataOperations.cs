@@ -121,12 +121,13 @@ namespace EM.Tests.UI.SelfTest
             return marketPrices;
         }
 
-        [Test]
-        public void CreateUser()
+        [TestCase("AUTOM8")]
+        [TestCase("ATEST14")]
+        [TestCase("READONLY")]
+        [TestCase("SREADONLY")]
+        public void CreateUser(string loginId)
         {
-            string loginId = EnvironmentManager.Instance.MultipleRolesRW.Name.ToUpper();
-
-            if (!Db.Database.BS__EMS_USERS.Any(x => x.LOGINID == loginId))
+            if (!Db.Database.BS__EMS_USERS.Any(x => x.LOGINID.ToUpper() == loginId))
             {
                 var userId = Db.UserManagementRepository.CreateUser(new User
                 {
@@ -150,19 +151,37 @@ namespace EM.Tests.UI.SelfTest
             var SecurityAdmin = EnvironmentManager.Instance.SecurityAdmin;
 
             ChangePasswordAndEnable(multipleRolesRW.Name, multipleRolesRW.Password);
-            ChangePasswordAndEnable(multipleRolesRO.Name, multipleRolesRO.Password);
-            ChangePasswordAndEnable(StockOptionAdminRO.Name, StockOptionAdminRO.Password);
-            ChangePasswordAndEnable(SecurityAdmin.Name, SecurityAdmin.Password);
+            if (multipleRolesRO != null)
+                ChangePasswordAndEnable(multipleRolesRO.Name, multipleRolesRO.Password);
+            if (StockOptionAdminRO != null)
+                ChangePasswordAndEnable(StockOptionAdminRO.Name, StockOptionAdminRO.Password);
+            if (SecurityAdmin != null)
+                ChangePasswordAndEnable(SecurityAdmin.Name, SecurityAdmin.Password);
         }
 
-        [TestCase(111)]
-        [TestCase(561)]
-        [TestCase(562)]
-        [TestCase(563)]
-        public void AddCompanyRoleUser(int roleId)
+        [TestCase("ATEST14", LoginRole.SecurityAdmin)]
+        [TestCase("SREADONLY", LoginRole.StockOptionAdmin)]
+        [TestCase("READONLY", LoginRole.AccountingAnonymous)]
+        [TestCase("READONLY", LoginRole.AccountingSetup)]
+        [TestCase("READONLY", LoginRole.BatchReportingOnly)]
+        [TestCase("READONLY", LoginRole.Broker)]
+        [TestCase("READONLY", LoginRole.CustomerServiceRep)]
+        [TestCase("READONLY", LoginRole.ESPPPlanAdmin)]
+        [TestCase("READONLY", LoginRole.HrAdmin)]
+        [TestCase("READONLY", LoginRole.HrWithExercises)]
+        [TestCase("READONLY", LoginRole.ImplementationAdmin)]
+        [TestCase("READONLY", LoginRole.Modeling)]
+        [TestCase("READONLY", LoginRole.ReportsOnly)]
+        [TestCase("READONLY", LoginRole.Section16Admin)]
+        [TestCase("READONLY", LoginRole.SoaPptRo)]
+        [TestCase("READONLY", LoginRole.SoaTransactionsRo)]
+        [TestCase("READONLY", LoginRole.StockOptionAdmin)]
+        public void AddCompanyRoleUser(string loginId, LoginRole loginRole)
         {
+            int roleId = (int)loginRole;
+
             var userId = Db.Database.BS__EMS_USERS.Single(
-                x => x.LOGINID == EnvironmentManager.Instance.MultipleRolesRW.Name.ToUpper()
+                x => x.LOGINID.ToUpper() == loginId.ToUpper()
             ).USERID;
 
             if (!Db.Database.BS__EMS_COMPANY_ROLES.Any(cr => cr.COMPANYID == CompanyId && cr.ROLEID == roleId))
@@ -238,8 +257,10 @@ namespace EM.Tests.UI.SelfTest
                 LoginRole.AccountingSetup,
                 LoginRole.BatchReportingOnly,
                 LoginRole.CustomerServiceRep,
+                LoginRole.DashboardEditor,
                 LoginRole.DeveloperOperations,
                 LoginRole.EmTestDrive,
+                LoginRole.ESPPAccountingAdmin,
                 LoginRole.ESPPAccountingAnonymous,
                 LoginRole.ESPPPlanAdmin,
                 LoginRole.ESPPReportsOnly,
@@ -372,6 +393,14 @@ namespace EM.Tests.UI.SelfTest
             var userId = Db.Database.BS__EMS_USERS.Single(u => u.LOGINID == loginId).USERID;
             var roleId = (int)Db.Database.BS__EMS_ROLES.Single(r => r.ROLENAME == roleName).ROLEID;
             Db.AddCompanyRoleUser(CompanyId, roleId, userId);
+        }
+
+        [Test]
+        public void SetBamlPartnerApiUrls()
+        {
+            var apiUrl = new Uri(new Uri(EnvironmentManager.Instance.BaseUrl), "em/api/").ToString();
+            Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "PARTNER_API_BAML_BASEURL", apiUrl);
+            Db.SetSchemaProperty(EnvironmentManager.Instance.TestingEnvironment.DefaultSchema, "PARTNER_API_BAML_USERMGMT_BASEURL", apiUrl);
         }
 
         [Test]
@@ -692,6 +721,37 @@ namespace EM.Tests.UI.SelfTest
                 var path = Path.Combine(EnvironmentManager.Instance.CurrentDirectory, fileName);
                 File.WriteAllText(path, saml, Encoding.UTF8);
             }
+        }
+
+        [Test]
+        [Category(TestCategory.SelfTest)]
+        public void TestSqlRequestLatency()
+        {
+            var warmup1 = Db.Database.Database.SqlQuery<DateTime>("select sysdate from dual").Single();
+            var warmup2 = Db.Database.EMS_APP_DEPLOYMENTS.Single(x => x.KEYNAME == "CONTEXT").KEYVALUE;
+
+            var watch = Stopwatch.StartNew();
+            var str1 = Db.Database.EMS_APP_DEPLOYMENTS.Single(x => x.KEYNAME == "CONTEXT").KEYVALUE;
+            TestContext.WriteLine(watch.ElapsedMilliseconds);
+
+            watch = Stopwatch.StartNew();
+            var str2 = Db.Database.Database.SqlQuery<string>("select keyvalue from EMS_APP_DEPLOYMENT where keyname = 'CONTEXT'").Single();
+            TestContext.WriteLine(watch.ElapsedMilliseconds);
+
+            watch = Stopwatch.StartNew();
+            for (int i = 0; i < 10; ++i)
+            {
+                using (var conn = new OracleConnection(Db.Database.Database.Connection.ConnectionString))
+                {
+                    conn.Open();
+                    using (var cmd =
+                        new OracleCommand("select keyvalue from EMS_APP_DEPLOYMENT where keyname = 'CONTEXT'", conn))
+                    {
+                        var str = cmd.ExecuteScalar();
+                    }
+                }
+            }
+            TestContext.WriteLine(watch.ElapsedMilliseconds);
         }
 
         [Test]

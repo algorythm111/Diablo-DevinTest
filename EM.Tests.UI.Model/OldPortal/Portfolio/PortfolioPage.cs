@@ -64,12 +64,9 @@ namespace EM.Tests.UI.Model.OldPortal
 #pragma warning restore 649, 169
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public PortfolioPage(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override void ExecuteLoad()

@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Awards
     {
         public int SegmentNumber { get; set; }
         public VestFrequency VestFrequency { get; set; }
-        public int PeriodicUnits { get; set; }
+        public decimal PeriodicUnits { get; set; }
         public CommonDateType PeriodicUnitType { get; set; }
         public decimal VestingPercent { get; set; }
 

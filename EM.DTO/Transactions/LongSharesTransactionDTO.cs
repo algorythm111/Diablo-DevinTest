@@ -1,0 +1,20 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.DTO.Transactions
+{
+    public class LongSharesTransactionDTO
+    {
+        public decimal transactionid { get; set; }
+        public DateTime? transactiondate { get; set; }
+        public decimal? lotid { get; set; }
+        public decimal? fixorderid { get; set; }
+        public string transactiontype { get; set; }
+        public decimal? transactionshares { get; set; }
+        public decimal? marketprice { get; set; }
+        public string status { get; set; }
+    }
+}

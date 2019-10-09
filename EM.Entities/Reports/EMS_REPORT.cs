@@ -113,6 +113,9 @@ namespace EM.Entities.Reports
 
         //public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
+        //Below 1 property added by Shravan 07-Oct-2018 for getting interactive report json data 
+        public string INTERACTIVEDATA { get; set; }
+
         public virtual ICollection<EMS_REPORT_DISPLAY_PARM_GROUP> EMS_REPORT_DISPLAY_PARM_GROUP { get; set; }
 
         public virtual ICollection<EMS_REPORT_PARAMETER> EMS_REPORT_PARAMETER { get; set; }

@@ -27,6 +27,7 @@ namespace EM.Tests.UI.Model.Components
         private readonly IClock clock;
         private readonly TimeSpan timeout;
         private string parentWindowHandle;
+        protected readonly ILoadableComponent parentPage;
 
         private TimeSpan sleepInterval = TimeSpan.FromMilliseconds(500); // TimeSpan.FromMilliseconds(200);
 
@@ -42,7 +43,10 @@ namespace EM.Tests.UI.Model.Components
         protected BasePage(IWebDriver driver, ISearchContext searchContext, TimeSpan timeout, string parentWindowHandle)
             : this(driver, searchContext, timeout, parentWindowHandle, new SystemClock()) { }
 
-        protected BasePage(IWebDriver driver, ISearchContext searchContext, TimeSpan timeout, string parentWindowHandle, IClock clock)
+        protected BasePage(IWebDriver driver, ISearchContext searchContext, TimeSpan timeout, string parentWindowHandle, IClock clock = null)
+            : this(driver, searchContext, timeout, null, parentWindowHandle, clock) { }
+
+        protected BasePage(IWebDriver driver, ISearchContext searchContext, TimeSpan timeout, ILoadableComponent parentPage = null, string parentWindowHandle = null, IClock clock = null)
         {
             log = LogManager.GetLogger(GetType());
 
@@ -53,9 +57,10 @@ namespace EM.Tests.UI.Model.Components
 
             this.searchContext = searchContext ?? driver;
             this.driver = driver;
-            this.clock = clock;
+            this.clock = clock ?? new SystemClock();
             this.timeout = timeout;
             this.parentWindowHandle = parentWindowHandle;
+            this.parentPage = parentPage;
 
 #pragma warning disable CS0618 // Type or member is obsolete
             PageFactory.InitElements(this.searchContext, (T)this);

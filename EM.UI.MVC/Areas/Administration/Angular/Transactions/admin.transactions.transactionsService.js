@@ -18,7 +18,7 @@
         vm.formatShareNumber = function () {
             return 'formatNumberLocale:' + vm.sharePrecision;
         }
-
+        vm.responseAsByteArray = true;
         vm.rsEvent = {};
         vm.rsEventId = 0;
         
@@ -232,7 +232,7 @@
                 switch (vm.exercise.transaction.exerciseStatus) {
                     case "Elected":
                         vm.exercise.transaction.lockField = true;
-                        vm.exercise.transaction.lockSalePrice = true;
+                        vm.exercise.transaction.lockSalePrice = false;
                         vm.exercise.transaction.lockTaxItems = false;
                         break;
                     case "Cancelled":
@@ -350,16 +350,22 @@
                 vm.exercise.equityholder.equityHolderCompanyInfo
                     .statusAsOf = null;
             }
-
+            vm.exercise.transaction.originalExerciseDate = vm.exercise.transaction.exerciseDate;
             vm.exercise.grant.grantDate = new Date(vm.exercise.grant.grantDate);
             vm.exercise.transaction.dateTraded = new Date(vm.exercise.transaction.dateTraded);
             vm.exercise.transaction.exerciseDate = new Date(vm.exercise.transaction.exerciseDate);
-            vm.exercise.transaction.originalExerciseDate = vm.exercise.transaction.exerciseDate;
             vm.exercise.transaction.approvalDate = new Date(vm.exercise.transaction.approvalDate);
             vm.exercise.transaction.electedDate = new Date(vm.exercise.transaction.electedDate);
-            vm.exercise.transaction.settlementDate = new Date(vm.exercise.transaction.settlementDate);
-            vm.exercise.transaction.electionDate83b = new Date(vm.exercise.transaction.electionDate83b);
-            vm.exercise.transaction.taxPaymentDate = new Date(vm.exercise.transaction.taxPaymentDate);
+            
+            if (vm.exercise.transaction.settlementDate) {
+                vm.exercise.transaction.settlementDate = new Date(vm.exercise.transaction.settlementDate);
+            }
+            if (vm.exercise.transaction.electionDate83b) {
+                vm.exercise.transaction.electionDate83b = new Date(vm.exercise.transaction.electionDate83b);
+            }
+            if (vm.exercise.transaction.taxPaymentDate) {
+                vm.exercise.transaction.taxPaymentDate = new Date(vm.exercise.transaction.taxPaymentDate);
+            }
         }
 
         function setupDataEvent() {
@@ -586,6 +592,35 @@
         vm.getSeedCapOptions = function () {
             var seedCapOptionsPromise = vm.transactionsGateway.getSeedCapOptions();
             return seedCapOptionsPromise;
+        }
+
+        vm.getLongSharesList = function () {
+            var longSharesListPromise = vm.transactionsGateway.getLongSharesListPromise();
+            return longSharesListPromise;
+        };
+
+        vm.getLongSharesLotDetails = function (id) {
+            var longsharesResource = vm.transactionsGateway.getLongSharesLotDetails(id);
+            return longsharesResource;
+        };
+
+        vm.getLongSharesTransactions = function (id) {
+            var longsharesResource = vm.transactionsGateway.getLongSharesTransactions(id);
+            return longsharesResource;
+        };
+
+        vm.deleteLots = function (lotId) {
+            var deletePromise = transactionsGatewaySvc.deleteLots(lotId);
+            return deletePromise;
+        };
+
+        vm.createSharesDepositRequest = function (lotIds) {
+            var sharesDepositPromise = transactionsGatewaySvc.createSharesDepositRequest(lotIds);
+            return sharesDepositPromise;
+        };
+
+        vm.ExportAllLongShares = function () {
+            return transactionsGatewaySvc.ExportAllLongShares(vm.responseAsByteArray);
         }
     }
 })();

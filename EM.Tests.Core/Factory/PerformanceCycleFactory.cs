@@ -72,6 +72,42 @@ namespace EM.Tests.Core.Factory
             return cycleParameter;
         }
 
+        public static PerformanceCycleParameter CreatePerformanceCycleSingleMetricMultipleSegments(int planId, string planName, int duration, string unit, int numSegments, string name = null)
+        {
+            name = name ?? StaticRandom.GetString();
+
+            var metricSegment = new PerformanceMetricSegment()
+            {
+                MetricNumber = 1,
+                MetricName = "Metric",
+                PercentOfCycleSegmentShares = 100,
+                MinimumPerformanceFactor = 0,
+                MaximumPerformanceFactor = 999
+            };
+
+            var performanceCycleSegments = Enumerable.Range(1, numSegments).Select(i =>
+                new PerformanceCycleSegment
+                {
+                    CycleNumber = i,
+                    Time = duration,
+                    Unit = unit,
+                    PercentSharesGranted = 100.0 / numSegments,
+                    PerformanceMetricSegments = new List<PerformanceMetricSegment>()
+                    {
+                        metricSegment
+                    }
+                }
+            );
+
+            var cycleParameter = new PerformanceCycleParameter();
+            cycleParameter.CycleScheduleName = name;
+            cycleParameter.StockOptionPlans.Add(planId, planName);
+            cycleParameter.UseGrantDateForCycleStartFlag = "Y";
+            cycleParameter.PerformanceAwardType = PerformanceAwardType.Banking;
+            cycleParameter.PerformanceCycleSegments.AddRange(performanceCycleSegments);
+            return cycleParameter;
+        }
+
         public static PerformanceCycleParameter CreatePerformanceCycleOneMonth(int planId, string planName, string name = null)
         {
             return CreatePerformanceCycleSingleMetricSingleSegment(planId, planName, 1, "Month(s)", name);

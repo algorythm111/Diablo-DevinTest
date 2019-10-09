@@ -16,12 +16,16 @@
         me.shouldExitAfterOperation = false;
         uiAlertsService.clearAlerts();
         angular.autoValidate.errorMessages.default.pattern = 'Please use the following pattern ##-###.';
+        //setting currentcontext as below,  otherwise "SETTINGS.ACCOUNTING" context is always getting set.
+        currentContext.set("SETTINGS.COMPANY");
 
         if ($localStorage["userProfileLocal"] == null) {
             $localStorage["userProfileLocal"] = {};
         }
         me.localStorage = $localStorage["userProfileLocal"];
         me.accessibleMenus = me.localStorage["accessibleMenus"];
+
+        me.EnableLongShares = me.localStorage.enableLongShares === true;
 
         me.closeAlert = function (index) {
             uiAlertsService.closeAlert(index);

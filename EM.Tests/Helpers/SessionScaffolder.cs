@@ -40,10 +40,10 @@ namespace EM.Tests.Helpers
         public SessionScaffolder()
         {
             _oracleContext = new OracleContext();
-            _companyRepo = new CompanyRepository(_oracleContext, new BrokerRepository(_oracleContext), new SchemaPropertiesRepository(_oracleContext));
+            _companyRepo = new CompanyRepository(_oracleContext, new BrokerRepository(_oracleContext), new SchemaPropertiesRepository(_oracleContext), new FeatureRepository(_oracleContext));
             _legacyRepo = new LegacyRepository(_oracleContext);
             _pathProvider = new TestPathProvider("");
-            _userRepo = new UserRepository(_oracleContext, _companyRepo, new EquityHolderRepository(_oracleContext, new EquityHolderValidationRepository(_oracleContext)), _legacyRepo, new WorkflowRepository(_oracleContext));
+            _userRepo = new UserRepository(_oracleContext, _companyRepo, new EquityHolderRepository(_oracleContext, new EquityHolderValidationRepository(_oracleContext), new BrokerRepository(_oracleContext)), _legacyRepo, new WorkflowRepository(_oracleContext));
         }
 
         public string Setup(int roleId, int companyId)

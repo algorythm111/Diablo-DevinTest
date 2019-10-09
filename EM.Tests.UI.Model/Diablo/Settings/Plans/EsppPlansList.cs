@@ -24,8 +24,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans
         private IWebElement gridElement;
 #pragma warning restore 649
 
-        private readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
         public EsppPlansListActions Actions { get; }
 
@@ -33,9 +31,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans
             : this(driver, null) { }
 
         public EsppPlansList(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             this.Grid = new UiGrid(driver, gridElement);
             Actions = new EsppPlansListActions(driver);
         }

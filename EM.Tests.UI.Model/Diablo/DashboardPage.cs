@@ -8,6 +8,7 @@ using OpenQA.Selenium.Support.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.BusinessLogic.Home.Enums;
 
 namespace EM.Tests.UI.Model.Diablo
 {
@@ -95,8 +96,6 @@ namespace EM.Tests.UI.Model.Diablo
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public IReadOnlyList<string> WidgetNewsMessages => widgetNewsMessages.Select(e => e.Text).ToList().AsReadOnly();
         public IReadOnlyList<string> WidgetAnnouncementMessages => widgetAnnouncementMessages.Select(e => e.Text).ToList().AsReadOnly();
         public IReadOnlyList<string> WidgetAlertsMessages => widgetAlertsMessages.Select(e => e.Text).ToList().AsReadOnly();
@@ -104,13 +103,20 @@ namespace EM.Tests.UI.Model.Diablo
 
         public IReadOnlyList<MilestoneMessage> MilestoneMessages => widgetMilestoreRecords.Select(e => new MilestoneMessage(driver, e)).ToList().AsReadOnly();
 
+        public IReadOnlyList<string> WidgetMessages(WidgetEnum widget) =>
+            widget == WidgetEnum.Alt ? WidgetAlertsMessages :
+            widget == WidgetEnum.Amt ? WidgetAnnouncementMessages :
+            //widget == WidgetEnum.Lgy ? WidgetWelcomeMessages :
+            widget == WidgetEnum.Mile ? WidgetMilestonesMessages :
+            widget == WidgetEnum.Nws ? WidgetNewsMessages :
+            null;
+
         public DashboardPage(IWebDriver driver)
             : this(driver, null) { }
 
         public DashboardPage(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()
@@ -160,12 +166,14 @@ namespace EM.Tests.UI.Model.Diablo
 
         public bool AnnouncementsBoxLoaded => widgetAnnouncementImg.IsImageLoaded();
 
+        public string AnnouncementsImageSource => widgetAnnouncementImg.GetAttribute("src");
+
         public NewExperResource OpenExperienceResource()
         {
             var currentHandle = driver.CurrentWindowHandle;
             var newHandle = new PopupWindowFinder(driver).Click(widgetAnnouncementAnchor);
             driver.SwitchTo().Window(newHandle);
-            return new NewExperResource(driver, currentHandle, null);
+            return new NewExperResource(driver, null, currentHandle);
         }
 
         public PlanDetailsGeneral OpenPlan(int index)

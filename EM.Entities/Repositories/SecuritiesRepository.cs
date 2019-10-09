@@ -1214,6 +1214,33 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public SecurityPriorDateFmv GetPriorDateFMV(string tickerSymbol)
+        {
+            SecurityPriorDateFmv securityPriorDatePrices = null;
+
+            BS__EMS_SECURITY_MARKET_PRICE entity = context.BS__EMS_COMPANIES
+                .Join(context.BS__EMS_SECURITY_MARKET_PRICES,
+                company => company.EMS_COMPANY_EXTENDED.PPTPORTALMARKETPRICESECURITYID,
+                prices => prices.SECURITYID,
+                (company, prices) => new { company, prices })
+                .Where(x => x.company.TICKERSYMBOL.ToUpper() == tickerSymbol.ToUpper())
+                .OrderByDescending(x => x.prices.PRICEDATE).FirstOrDefault().prices;
+
+
+            if (entity != null)
+            {
+                securityPriorDatePrices = new SecurityPriorDateFmv()
+                {
+                    LowPrice = entity.LOWPRICE,
+                    HighPrice = entity.HIGHPRICE,
+                    ClosePrice = entity.CLOSEPRICE
+                };
+            }
+
+            return securityPriorDatePrices;
+        }
+
+
         private bool ShouldUpdateStockSplit(BS__EMS_SECURITY_SPLIT oldSplit, StockSplit split)
         {
             var translator = new PlanEnumTranslator();

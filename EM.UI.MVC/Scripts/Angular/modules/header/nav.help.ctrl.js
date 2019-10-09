@@ -1,9 +1,9 @@
 ﻿(function() {
     angular.module('nav').controller('helpController', ctrlFn);
 
-    ctrlFn.$inject = ["$uibModal", "$uibModalInstance", "netSuiteURL", "$timeout", "gatewaySvc", "$q"];
+    ctrlFn.$inject = ["$uibModal", "$uibModalInstance", "netSuiteURL", "$timeout", "gatewaySvc", "$q", "$window", "profileState"];
 
-    function ctrlFn($uibModal, $uibModalInstance, netSuiteUrl, $timeout, gatewaySvc, $q) {
+    function ctrlFn($uibModal, $uibModalInstance, netSuiteUrl, $timeout, gatewaySvc, $q, $window, profileState) {
         var me = this;
         me.chatEnabled = false;
         me.spinnerActive = false;
@@ -21,6 +21,8 @@
         me.customerLogo = window.location.protocol + "//" + window.location.hostname + "/em/Content/assets/certent/trans-background.png";
         me.customerStylesheet = "";
         me.errorMessage = "";
+        me.profileState = profileState;
+        me.showContactUs = false;
 
         if (userProfile && userProfile["showChat"]) {
             me.chatEnabled = true;
@@ -38,11 +40,29 @@
             me.customerName = userProfile["userName"];
         }
 
+        if(userProfile && userProfile["companyName"]) {
+            me.companyName = userProfile["companyName"];
+        }
+
+        if(userProfile && userProfile["userId"]) {
+            me.userId = userProfile["userId"];
+        }
+
+
+        me.isTdaBrand = function () {
+            return false;		
+            // return $window.document.body.classList.contains('tda');
+        }
+
         me.caseNumberModal = function () {
             GetAvailableAgents(me.authKey, me.AvailabilityCallBack, me.serviceID, me.queueID);
         }
 
-        me.ok = function () {
+        me.back = function () {
+            me.showContactUs = false;
+        }
+
+        me.close = function () {
             $uibModalInstance.dismiss();
         }
 
@@ -61,7 +81,10 @@
                         message = "";
                     }
                     break;
-            }            if (!message) {
+            }
+            if (!message) {
+                me.close();
+
                 // This feature will be added in for a another sprint
                 var modalInstance = $uibModal.open({
                     templateUrl: '/em/scripts/Angular/modules/header/nav.modal.netsuiteCase.html',
@@ -109,5 +132,32 @@
             ContivioAddAdditionalFields("OverrideCrmScreenPOP", "Screen Pop", "input", me.chatScreenPop, false);
             ContivioStartChat(me.serviceID, me.queueID, me.iframeID);
         } 
+
+        me.helpAction = function() {
+            $uibModalInstance.dismiss();
+            window.currentContext.go(me.profileState.storage.roleId);
+        }
+
+        me.caseAction = function () {
+            $uibModalInstance.dismiss();
+            $window.open(me.helpURL, '_blank');
+        }
+
+        me.chatAction = function () {
+            me.caseNumberModal();
+        }
+
+        me.contactAction = function () {
+            me.showContactUs = true;
+        }
+
+        me.holidayHoursAction = function() {
+            $uibModalInstance.dismiss();
+            $window.open(window.location.protocol + "//" + window.location.hostname + "/em/help/Content/D_Resources/Support/support.htm", '_blank');
+        }
+
+        me.getCompanyAndIssuerSubject = function() {
+            return (me.companyName && me.userId) ? '?subject=['+ me.companyName + ', IS$' + me.userId + ']' : '';
+        }
     }
 })();

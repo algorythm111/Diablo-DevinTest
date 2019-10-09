@@ -15,12 +15,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Details
             : base(driver)
         {
         }
-        public SeedCapitalTransactionDetail Save()
+        public Alert Save()
         {
+            Alert.CloseAll(driver);
             ClickOnAction(ActionOptions.Save);
             Alert.WaitSpinning(driver);
             driver.WaitForDiabloSpinner();
-            return new SeedCapitalTransactionDetail(driver);
+            new SeedCapitalTransactionDetail(driver).Load();
+            return new Alert(driver).ExpectingSuccess().Load();
         }
 
         public SeedCapitalTransactionsList SaveAndExit()

@@ -96,7 +96,8 @@
         internal static readonly string ProcessSecurityTransfer = "PROCESS SECURITY TRANSFER";
         internal static readonly string Cancel = "CANCEL";
         internal static readonly string PreviewPurchase = "PREVIEW PURCHASE";
-        internal static readonly string ApproveProcessPurchase = "APPROVE/PROCESS PURCHASE";
+        internal static readonly string ApproveEntirePurchase = "APPROVE ENTIRE PURCHASE";
+        internal static readonly string ApproveSelectedPurchase = "APPROVE SELECTED PURCHASE";
         internal static readonly string DeleteEntirePurchase = "DELETE ENTIRE PURCHASE";
         internal static readonly string NewSalary = "NEW SALARY";
         internal static readonly string ExportNow = "EXPORT NOW";
@@ -111,5 +112,9 @@
         internal static readonly string ConvertToStock = "CONVERT TO STOCK";
         internal static readonly string ReverseConversion = "REVERSE CONVERSION";
         internal static readonly string ProcessCancellations = "PROCESS CANCELLATIONS";
+        internal static readonly string NewMessage = "NEW MESSAGE";
+        internal static readonly string Payments = "PAYMENTS";
+        internal static readonly string ProcessCashRepayments = "PROCESS CASH REPAYMENTS";
+        internal static readonly string DeleteSelectedPayments = "DELETE SELECTED PAYMENTS";
     }
 }

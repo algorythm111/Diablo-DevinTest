@@ -1,0 +1,15 @@
+﻿using EM.BusinessLogic.PartnerIntegration;
+using System.Collections.Generic;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
+{
+    public interface IPartnerIntegrationRepository
+    {
+        Partner GetPartnerByUserId(int userId);
+        Dictionary<string, string> GetPartnerDictionary(int partnerId);
+        int? GetPartnerIdByUserId(int userId);
+        bool HasPartnerRelationShip(int companyId, int partnerId);
+        bool TryGetNotificationPartnerId(int typetemplateid, out int? partnerId);
+        bool ValidatePartnership(int userId, int companyId, out IList<string> errorMessages);
+    }
+}

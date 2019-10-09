@@ -9,6 +9,7 @@
         public bool ProxyCompanyRequired { get; set; }
         public bool StandardRole { get; set; }
         public bool ProxyEquityHolderRequired { get; set; }
+        public bool Active { get; set; }
 
     }
 }

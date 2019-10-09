@@ -405,26 +405,24 @@ namespace EM.Tests.UI.Admin.Grants
         {
             int numSharesGranted = 96;
             DateTime awardDate = DateTime.Today.AddYears(-6);
-            DateTime terminationDate = DateTime.Today.AddDays(3);
+            DateTime terminationDate = DateTime.Today.AddDays(-3);
             bool isOption = awardType == AwardType.ISO || awardType == AwardType.NQSO || awardType == AwardType.SSAR || awardType == AwardType.CSAR || awardType == AwardType.PNQ;
             bool isPerformance = awardType == AwardType.PSSM || awardType == AwardType.CPSUM || awardType == AwardType.PSUM;
             int vestingTemplateId = awardType == AwardType.PNQ ? TestData.VestingTemplateId.OneMonth : TestData.VestingTemplateId.FourYear25;
-            //string expectedStatusAfterTermination = isOption ? "Active" : "Cancelled";
 
             // Create a temporary participant
             var equityHolder = EquityHolderFactory.CreateEquityHolder(CompanyId);
-            var equityHolderId = FixtureTemporaryEntities.CreateEquityHolder(equityHolder);
-            var participantDetailsPage = ParticipantsList.Load().FilterById(equityHolder.EquityHolderCode).OpenFirst(ParticipantsList.Column.ParticipantId, equityHolder.EquityHolderCode);
+            equityHolder.Id = TestTemporaryEntities.CreateEquityHolder(equityHolder);
 
             // Create a temporary plan with default termination configuration (forfeit in 0 months for every grant type)
             var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, TestData.SecurityId.OptionShares, GetNextName());
-            var planId = FixtureTemporaryEntities.CreatePlan(plan);
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
 
             // Create an award
-            var award = AwardFactory.CreateAward(awardType, equityHolderId, planId, vestingTemplateId, null, awardDate);
+            var award = AwardFactory.CreateAward(awardType, equityHolder.Id, plan.Id, vestingTemplateId, null, awardDate);
             award.AwardNumber = GetNextName();
             award.SetSharesGranted(numSharesGranted);
-            award = FixtureTemporaryEntities.CreateAndGetAward(award, true);
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
 
             // Exercise or release shares
             GrantsList.Load();
@@ -471,17 +469,17 @@ namespace EM.Tests.UI.Admin.Grants
             }
 
             // Terminate the participant
-            participantDetailsPage = new ParticipantDetailsProfile(Driver, equityHolderId, SecuredPage);
+            var participantDetailsPage = new ParticipantDetailsProfile(Driver, equityHolder.Id, SecuredPage);
             participantDetailsPage.Reload().Terminate(terminationDate, TermReason.Involuntary);
 
-            // Open the Details page for the created grant
+            // Open the Details page for the grant
             var grantDetailsPage = new GrantDetailsProfile(Driver, awardType, award.Id, SecuredPage);
             grantDetailsPage.Load();
+            Assert.That(grantDetailsPage.GrantStatusAsEnum, Is.EqualTo(GrantStatus.Inactive));
+            Assume.That(grantDetailsPage.CancelledSharesAsDecimal, Is.Zero,
+                "Bug 45932: Exercised shares get cancelled on termination");
 
-            // Check if the grant is cancelled
-            //Assert.AreEqual(expectedStatusAfterTermination, grantDetailsPage.GrantStatus);
-
-            // Open the Cancellations page for the created grant
+            // Open the Cancellations page for the grant
             GrantDetailsCancellations cancellationsPage = GrantDetailsTabBar.OpenCancellations();
 
             // Check if the list of cancellation is empty
@@ -992,7 +990,7 @@ namespace EM.Tests.UI.Admin.Grants
         [TestCase(AwardType.PSUB)]
         [TestCase(AwardType.PSUM)]
         [TestCase(AwardType.PNQ)]
-        public void DontAllowToDeleteCancellationDueToPerformance(AwardType awardType)
+        public void DontAllowToDeleteCancellationDueToPerformance_TC45323(AwardType awardType)
         {
             int numSharesGranted = 250;
             DateTime awardDate = DateTime.Today.AddMonths(-2);

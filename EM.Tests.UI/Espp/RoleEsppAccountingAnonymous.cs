@@ -36,14 +36,14 @@ namespace EM.Tests.UI.Espp
             Assert.True(NavBar.BatchReportingDisplayed, "BatchReportingDisplayed");
 
             NavBar.ExpandSettings();
-            Assert.False(NavBar.CompanyDisplayed, "CompanyDisplayed");
+            Assert.True(NavBar.CompanyDisplayed, "CompanyDisplayed"); // Accessible to this role since 19.3 (WI 44941)
             Assert.False(NavBar.SecuritiesDisplayed, "SecuritiesDisplayed");
             Assert.False(NavBar.PlansDisplayed, "PlansDisplayed");
             Assert.True(NavBar.AccountingDisplayed, "AccountingDisplayed");
             Assert.False(NavBar.UtilitiesDisplayed, "UtilitiesDisplayed");
             Assert.True(NavBar.EsppPlansDisplayed, "EsppPlansDisplayed");
-            Assert.True(NavBar.EsppForfeiturePercentageDisplayed, "EsppForfeiturePercentageDisplayed");
-            Assert.True(NavBar.EsppVolatilityRateDisplayed, "EsppVolatilityRateDisplayed");
+            //Assert.True(NavBar.EsppForfeiturePercentageDisplayed, "EsppForfeiturePercentageDisplayed");
+            //Assert.True(NavBar.EsppVolatilityRateDisplayed, "EsppVolatilityRateDisplayed");
 
             NavBar.ExpandHelp();
             Assert.True(NavBar.HelpDisplayed, "HelpDisplayed");
@@ -74,6 +74,7 @@ namespace EM.Tests.UI.Espp
             Assert.True(AccountingTabBar.ValuationAssumptionsDisplayed, "ValuationAssumptionsDisplayed");
             //Assert.True(AccountingTabBar.PerformanceSettingsDisplayed, "PerformanceSettingsDisplayed");
             //Assert.True(AccountingTabBar.ModelingDisplayed, "ModelingDisplayed");
+            Assert.True(AccountingTabBar.EsppForfeiturePercentageDisplayed, "EsppForfeiturePercentageDisplayed");
         }
 
         [TestCase("/em/Administration/Status/Index")]
@@ -89,7 +90,7 @@ namespace EM.Tests.UI.Espp
         [TestCase("/em/Settings/Utilities/Index")]
         [TestCase("/em/Settings/Securities/Index")]
         [TestCase("/em/Settings/Securities/Detail/67503")] // Option Shares
-        [TestCase("/em/Settings/Company/Index")]
+        //[TestCase("/em/Settings/Company/Index")] // Since 19.3, ESPP Accounting Anonymous does have access to the company settings. See WI 44941.
         [TestCase("/em/Settings/Plan/Index")]
         [TestCase("/em/Settings/Plan/Detail/74993#/Profile")] // Option Plan
         public void RoleEsppAccountingAnonymousShouldShowUnauthorized(string p)

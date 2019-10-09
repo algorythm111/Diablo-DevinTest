@@ -37,17 +37,14 @@ namespace EM.Tests.UI.Model.Diablo.Reports
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public BatchQueue(IWebDriver driver)
             : this(driver, null) { }
 
         public BatchQueue(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, gridContainer);
         }
 

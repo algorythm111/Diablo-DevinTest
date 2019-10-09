@@ -199,8 +199,8 @@
             return me.gateway.ExportAllEnrollments(offeringPeriodId, me.responseAsByteArray);
         }
 
-        me.ExportAllPurchases = function (purchasePeriodId) {
-            return me.gateway.ExportAllPurchases(purchasePeriodId, me.responseAsByteArray);
+        me.ExportAllPurchases = function (purchasePeriodId, includetemptable) {
+            return me.gateway.ExportAllPurchases(purchasePeriodId, includetemptable, me.responseAsByteArray);
         }
 
         me.getContributions = function (offeringPeriodId, purchasePeriodId, pageSize, pageNum, filters, sort) {
@@ -235,8 +235,8 @@
             return me.gateway.getEquityHolderForPurchases(purchasePeriodId);
         }
 
-        me.createOrUpdatePurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, settlementDate) {
-            return me.gateway.createOrUpdatePurchases(planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, settlementDate);
+        me.createOrUpdatePurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, eIds,settlementDate) {
+            return me.gateway.createOrUpdatePurchases(planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial, eIds,settlementDate);
         }
         me.PreviewPurchases = function (planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial,settlementDate, pageSize, pageNum) {
             return me.gateway.PreviewPurchases(planId, offeringPeriodId, purchasePeriodId, purchaseDate, purchasePrice, isTrial,settlementDate, pageSize, pageNum);

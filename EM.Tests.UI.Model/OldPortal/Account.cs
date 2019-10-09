@@ -12,7 +12,6 @@ namespace EM.Tests.UI.Model.OldPortal
     public class Account : BaseEmPage<Account>
     {
         static readonly string FRAGMENT = "/account";
-        readonly ILoadableComponent parentPage;
 
 #pragma warning disable 649
         [FindsBy(How = How.CssSelector, Using = "div.txt-page-title")]
@@ -20,9 +19,8 @@ namespace EM.Tests.UI.Model.OldPortal
 #pragma warning restore 649
 
         public Account(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

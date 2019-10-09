@@ -18,6 +18,8 @@
         vm.IsCapTableAnalyticsCompany = $localStorage["userProfileLocal"].isCapTableAnalyticsCompany;
         // only show seed capital tab if enabled in schema properties and have convertible debt or safe securities setup in settings
         vm.HasSeedCapital = false;
+        vm.EnableLongShares = vm.localStorage.enableLongShares === true;
+
         var promises = {
             seedCapOptions: vm.transactionSvc.getSeedCapOptions()
     };

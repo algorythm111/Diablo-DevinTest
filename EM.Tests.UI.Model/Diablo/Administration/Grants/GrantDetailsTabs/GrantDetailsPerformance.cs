@@ -67,19 +67,16 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 
         readonly string type;
         readonly string id;
-        readonly ILoadableComponent parentPage;
         readonly string path;
 
         public GrantDetailsPerformance(IWebDriver driver)
             : this(driver, null, null, null) { }
 
         public GrantDetailsPerformance(IWebDriver driver, string type, string id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
             this.type = type;
             this.id = id;
-            this.parentPage = parentPage;
-
             if (id != null && type != null)
             {
                 path = $"{PATH_START}{type}/{id}";
@@ -174,36 +171,21 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 
         public class PerformanceCycleSegmentRow : UiGridRow
         {
-            [GridField("Cycle Number")]
-            public decimal? CycleNumber { get; set; }
-            [GridField("Cycle Begin Date")]
-            public DateTime? CycleBeginDate { get; set; }
-            [GridField("Cycle End Date")]
-            public DateTime? CycleEndDate { get; set; }
-            [GridField("Vesting Date")]
-            public DateTime? VestingDate { get; set; }
-            [GridField("Cycle Length")]
-            public string CycleLength { get; set; }
-            [GridField("% of Granted Shares")]
-            public decimal? PercentOfGrantedShares { get; set; }
-            [GridField("Cycle Target Shares")]
-            public decimal? CycleTargetShares { get; set; }
-            [GridField("Cycle Shares Cancelled")]
-            public decimal? CycleSharesCancelled { get; set; }
-            [GridField("Cycle Incremental Shares")]
-            public decimal? CycleIncrementalShares { get; set; }
-            [GridField("Banked Shares For Cycle")]
-            public decimal? BankedSharesForCycle { get; set; }
-            [GridField("Cycle Target DEUs")]
-            public decimal? CycleTargetDeus { get; set; }
-            [GridField("Cycle DEUs Cancelled")]
-            public decimal? CycleDeusCancelled { get; set; }
-            [GridField("Cycle Incremental DEUs")]
-            public decimal? CycleIncrementalDeus { get; set; }
-            [GridField("Banked DEUs for Cycle")]
-            public decimal? BankedDeusForCycle { get; set; }
-            [GridField("Accounting Effective Date")]
-            public DateTime? AccountingEffectiveDate { get; set; }
+            public decimal? CycleNumber => Cell("Cycle Number").AsDecimal;
+            public DateTime? CycleBeginDate => Cell("Cycle Begin Date").AsDate;
+            public DateTime? CycleEndDate => Cell("Cycle End Date").AsDate;
+            public DateTime? VestingDate => Cell("Vesting Date").AsDate;
+            public string CycleLength => Cell("Cycle Length").AsString;
+            public decimal? PercentOfGrantedShares => Cell("% of Granted Shares").AsDecimal;
+            public decimal? CycleTargetShares => Cell("Cycle Target Shares").AsDecimal;
+            public decimal? CycleSharesCancelled => Cell("Cycle Shares Cancelled").AsDecimal;
+            public decimal? CycleIncrementalShares => Cell("Cycle Incremental Shares").AsDecimal;
+            public decimal? BankedSharesForCycle => Cell("Banked Shares For Cycle").AsDecimal;
+            public decimal? CycleTargetDeus => Cell("Cycle Target DEUs").AsDecimal;
+            public decimal? CycleDeusCancelled => Cell("Cycle DEUs Cancelled").AsDecimal;
+            public decimal? CycleIncrementalDeus => Cell("Cycle Incremental DEUs").AsDecimal;
+            public decimal? BankedDeusForCycle => Cell("Banked DEUs for Cycle").AsDecimal;
+            public DateTime? AccountingEffectiveDate => Cell("Accounting Effective Date").AsDate;
 
             public PerformanceCycleSegmentRow(IEnumerable<string> headers, IWebElement element)
                 : base(headers, element)
@@ -224,34 +206,20 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 
         public class PerformanceMetricSegmentRow : UiGridRow
         {
-            [GridField("Cycle Number")]
-            public decimal? CycleNumber { get; set; }
-            [GridField("Metric Number")]
-            public decimal? MetricNumber { get; set; }
-            [GridField("Metric Name")]
-            public string MetricName { get; set; }
-            [GridField("% of Cycles Segment Shares")]
-            public decimal? PercentOfCyclesSegmentShares { get; set; }
-            [GridField("Min. Perf. Factor")]
-            public decimal? MinPerfFactor { get; set; }
-            [GridField("Max. Perf. Factor")]
-            public decimal? MaxPerfFactor { get; set; }
-            [GridField("Metric Target Shares")]
-            public decimal? MetricTargetShares { get; set; }
-            [GridField("Metric Cancelled Shares")]
-            public decimal? MetricCancelledShares { get; set; }
-            [GridField("Metric Incremental Shares")]
-            public decimal? MetricIncrementalShares { get; set; }
-            [GridField("Actual Perf. Factor")]
-            public decimal? ActualPerfFactor { get; set; }
-            [GridField("Metric Target DEUs")]
-            public decimal? MetricTargetDeus { get; set; }
-            [GridField("Metric Cancelled DEUs")]
-            public decimal? MetricCancelledDeus { get; set; }
-            [GridField("Metric Incremental DEUs")]
-            public decimal? MetricIncrementalDeus { get; set; }
-            [GridField("Date Processed (blank = not processed)")]
-            public DateTime? DateProcessed { get; set; }
+            public decimal? CycleNumber => Cell("Cycle Number").AsDecimal;
+            public decimal? MetricNumber => Cell("Metric Number").AsDecimal;
+            public string MetricName => Cell("Metric Name").AsString;
+            public decimal? PercentOfCyclesSegmentShares => Cell("% of Cycles Segment Shares").AsDecimal;
+            public decimal? MinPerfFactor => Cell("Min. Perf. Factor").AsDecimal;
+            public decimal? MaxPerfFactor => Cell("Max. Perf. Factor").AsDecimal;
+            public decimal? MetricTargetShares => Cell("Metric Target Shares").AsDecimal;
+            public decimal? MetricCancelledShares => Cell("Metric Cancelled Shares").AsDecimal;
+            public decimal? MetricIncrementalShares => Cell("Metric Incremental Shares").AsDecimal;
+            public decimal? ActualPerfFactor => Cell("Actual Perf. Factor").AsDecimal;
+            public decimal? MetricTargetDeus => Cell("Metric Target DEUs").AsDecimal;
+            public decimal? MetricCancelledDeus => Cell("Metric Cancelled DEUs").AsDecimal;
+            public decimal? MetricIncrementalDeus => Cell("Metric Incremental DEUs").AsDecimal;
+            public DateTime? DateProcessed => Cell("Date Processed (blank = not processed)").AsDate;
 
             public PerformanceMetricSegmentRow(IEnumerable<string> headers, IWebElement element)
                 : base(headers, element)

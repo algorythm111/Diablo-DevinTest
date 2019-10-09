@@ -24,8 +24,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
         public GrantsListActions Actions { get; }
 
@@ -33,9 +31,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             : this(driver, null) { }
 
         public GrantsList(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.Grid = new UiGrid(driver, uiGridContainer);
             Actions = new GrantsListActions(driver);
         }
@@ -222,6 +219,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants
             public const string SpecialInstructions = "SPECIAL INSTRUCTIONS";
             public const string PerformanceType = "PERFORMANCE TYPE";
             public const string ExpenseStartType = "EXPENSE START TYPE";
+            public const string FilingDate83b = "83B FILING DATE";
         }
     }
 }

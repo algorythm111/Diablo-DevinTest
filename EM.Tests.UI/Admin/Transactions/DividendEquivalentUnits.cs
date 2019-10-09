@@ -343,7 +343,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Find the DEU on the event transactions page and make sure its vesting has been accelerated
             var awardTransactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
-            var unvestedShares = awardTransactionsPage.DividendEquivalentsGrid.GetData().Rows[0].DecimalField("Unvested Award Shares on Record Date");
+            var unvestedShares = awardTransactionsPage.DividendEquivalentsGridRows.Single().UnvestedAwardSharesOnRecordDate;
             Assert.That(unvestedShares, Is.EqualTo(expectedUnvestedShares));
             var vestingScheduleModal = awardTransactionsPage.OpenDividendEquivalentVestingSchedule(0);
             Assert.That(vestingScheduleModal.Segments.Select(s => s.SharesReadOnly), Is.EqualTo(new[] { true, false }));
@@ -600,7 +600,7 @@ namespace EM.Tests.UI.Admin.Transactions
             {
                 modifyVestingScheduleModal.Save();
             }
-            catch(LoadableComponentException)
+            catch (LoadableComponentException)
             {
                 Assert.Inconclusive("Bug 38535: UX - DEU Tranche shares and Error While Saving");
             }

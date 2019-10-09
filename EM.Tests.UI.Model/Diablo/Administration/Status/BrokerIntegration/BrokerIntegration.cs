@@ -25,8 +25,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.BrokerIntegration
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
         public BrokerIntegrationActions Actions { get; }
 
@@ -34,9 +32,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.BrokerIntegration
             : this(driver, null) { }
 
         public BrokerIntegrationList(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.Grid = new UiGrid(driver, gridContainer);
             this.Actions = new BrokerIntegrationActions(driver);
         }

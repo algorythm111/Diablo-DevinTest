@@ -24,17 +24,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Status.Orders
 #pragma warning restore 649
         #endregion
 
-        readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public Orders(IWebDriver driver)
             : this(driver, null) { }
 
         public Orders(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             this.Grid = new UiGrid(driver, gridContainer);
         }
 

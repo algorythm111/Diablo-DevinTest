@@ -30,17 +30,14 @@ namespace EM.Tests.UI.Model.Legacy
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public LegacyCompanyList(IWebDriver driver)
             : this(driver, null)
         { }
 
 
         public LegacyCompanyList(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(5))
+            : base(driver, TimeSpan.FromSeconds(5), parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

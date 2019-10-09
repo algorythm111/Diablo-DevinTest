@@ -28,6 +28,7 @@ namespace EM.Tests.Core.Configuration
 
         public string BaseUrl => GetTestParameter("BaseUrl") ?? TestingEnvironment.BaseUrl;
         public string BaseApiUrl => GetTestParameter("BaseApiUrl") ?? BaseUrl;
+        public string AppServerUrl => string.IsNullOrEmpty(TestingEnvironment.AppServerUrl) ? BaseUrl : TestingEnvironment.AppServerUrl;
 
         public TestingEnvironmentUser MultipleRolesRW => TestingEnvironment.Users[TestingEnvironmentUserId.MultipleRolesRW];
         public TestingEnvironmentUser MultipleRolesRO => TestingEnvironment.Users[TestingEnvironmentUserId.MultipleRolesRO];

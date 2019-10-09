@@ -10,5 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         CompanyBrokerSettings GetCompanyBrokerSettings(int companyBrokerId, int? companyId, bool? forceLoad);
         List<CompanyBrokerSettings> GetAvailableBrokerSettings(int companyId);
         Advisor GetAdvisorById(int advisorId);
+        BrokerRelation GetBrokerRelation(int companyId);
     }
 }

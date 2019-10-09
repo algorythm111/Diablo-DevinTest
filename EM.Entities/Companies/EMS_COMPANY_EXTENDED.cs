@@ -421,6 +421,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string HIDEINTERACTIVE { get; set; }
+
+        [StringLength(1)]
+        public string HIDEINTERACTIVEV1 { get; set; }
         // convertible debt
         [StringLength(1)]
         public string PPT_PC_CD_ID { get; set; }
@@ -490,6 +493,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_SF_CONVERSIONDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PRT_SHOWLONGSHARES { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

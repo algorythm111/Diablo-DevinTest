@@ -74,7 +74,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans
         #endregion
 
         private readonly int? id;
-        private readonly ILoadableComponent parentPage;
         private readonly string path;
 
         public EsppPlanDetailActions<EsppPlanDetailProfile> Actions { get; }
@@ -83,10 +82,9 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans
             : this(driver, null, null) { }
 
         public EsppPlanDetailProfile(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
             this.path = id >= 0 ? PATH_START + "/" + id : id != null ? PATH_START : null;
 
             Actions = new EsppPlanDetailActions<EsppPlanDetailProfile>(driver);

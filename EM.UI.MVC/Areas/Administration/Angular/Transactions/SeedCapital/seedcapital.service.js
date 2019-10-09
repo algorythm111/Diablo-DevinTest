@@ -1,52 +1,63 @@
 ﻿(function () {
     "use strict";
 
-    function SeedCapitalService($resource, seedCapitalGateway) {
-        var svc = this;
+    var constants = {
+        defaults: {
+            issuance: null,
+            issuanceId: 0,
+            options: null,
+            payments: []
+        }
+    };
 
-        svc.isGridLoading = { active: true };
-        svc.isInitialized = { initialized: false };
-        svc.transaction = {};
-        svc.validationContext = {};
-        svc.gateway = seedCapitalGateway;
-        svc.transactionType = "";
-
-        svc.getSeedCapitalTransactions = function(pageSize, pageNumber, asOfDate, filters, sort) {
-            return svc.gateway.getSeedCapitalTransactionsPromise(pageSize, pageNumber, asOfDate, filters, sort);
-        };
-
-        svc.getSeedCapitalTransactionsAndOptions = function(pageSize, pageNumber, asOfDate, filters, sort) {
-            return svc.gateway.getSeedCapitalTransactionsAndOptionsPromise(pageSize,
-                pageNumber,
-                asOfDate,
-                filters,
-                sort);
-        };
-
-        svc.getSeedCapTransaction = function(transactionId) {
-            return svc.gateway.getSeedCapTransaction(transactionId);
-        };
-
-        svc.getSeedCapConversion = function(issuanceId) {
-            return svc.gateway.getSeedCapConversion(issuanceId);
-        };
-
-        svc.saveSeedCapTransaction = function(transaction, issuanceId) {
-            return svc.gateway.saveSeedCapTransaction(transaction, issuanceId);
-        };
-
-        svc.getSeedCapOptions = function() {
-            return svc.gateway.getSeedCapOptions();
-        };
-
-        svc.activateSeedCapital = function(issuanceId) {
-            return svc.gateway.activateSeedCapital(issuanceId);
-        };
-
-        svc.deleteIssuance = function(issuanceId) {
-            return svc.gateway.deleteIssuance(issuanceId);
-        };
+    function SeedCapitalService(seedCapitalGateway) {
+        this.gateway = seedCapitalGateway;
+        /** Will contain issuance details model data */
+        this.issuance = constants.defaults.issuance;
+        /** Will contain various seed capital options data */
+        this.options = constants.defaults.options;
+        /** payments contains the raw resource data from the API */
+        this.payments = constants.defaults.payments;
+        /** paymentsListData is the static version of {@link payments} used to display in the list page */
+        this.paymentsListData = constants.defaults.payments;
+        this.validationContext = {};
     }
+
+    SeedCapitalService.prototype.activateIssuance = function(issuanceId) {
+        return this.gateway.activateIssuancePromise(issuanceId);
+    };
+
+    SeedCapitalService.prototype.createPayments = function(payments) {
+        return this.gateway.createPaymentsPromise(payments);
+    };
+
+    SeedCapitalService.prototype.deleteIssuance = function(issuanceId) {
+        return this.gateway.deleteIssuancePromise(issuanceId);
+    };
+
+    SeedCapitalService.prototype.deletePayments = function(paymentIds) {
+        return this.gateway.deletePaymentsPromise(paymentIds);
+    };
+
+    SeedCapitalService.prototype.getIssuanceDetails = function(id) {
+        return this.gateway.getIssuanceDetailsPromise(id);
+    };
+
+    SeedCapitalService.prototype.getIssuanceOptions = function() {
+        return this.gateway.getIssuanceOptionsPromise();
+    };
+
+    SeedCapitalService.prototype.getPayments = function(pageSize, page, filters, sort) {
+        return this.gateway.getPaymentsPromise(pageSize, page, filters, sort);
+    };
+
+    SeedCapitalService.prototype.getTransactions = function(pageSize, pageNumber, filters, sort) {
+        return this.getTransactionsResource(pageSize, pageNumber, filters, sort).query().$promise;
+    };
+
+    SeedCapitalService.prototype.getTransactionsResource = function(pageSize, pageNumber, filters, sort) {
+        return this.gateway.getTransactionsResource(pageSize, pageNumber, filters, sort);
+    };
 
     SeedCapitalService.prototype.objectConvertToArray = function(object) {
         var result = [], property;
@@ -71,6 +82,10 @@
         return this.gateway.reverseConvertedIssuancePromise(issuanceId);
     };
 
-    SeedCapitalService.$inject = ["$resource", "seedCapitalGateway"];
+    SeedCapitalService.prototype.saveSeedCapitalIssuance = function(issuance) {
+        return this.gateway.saveSeedCapitalIssuancePromise(issuance);
+    };
+
+    SeedCapitalService.$inject = ["seedCapitalGateway"];
     angular.module("admin.transactions.seedcapital").service("seedCapitalService", SeedCapitalService);
 })();

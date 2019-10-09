@@ -6,19 +6,20 @@
     controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$scope", "validationService", "$localStorage", "$state", "roleEnum"];
 
     function controllerFn(accountingSvc, uiAlertsService, $scope, validationService, $localStorage, $state, roleEnum) {
-
+        var vm = this;
         if ($localStorage.userProfileLocal.roleId === roleEnum.Modeling) {
             $state.go("Modeling");
             return;
         }
 
-        // if current role is ESPP Plan Admin, disable some fields in accounting setup page
+        // if current role is ESPP, disable some fields in accounting setup page
         if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||
-            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin_AS) {
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS || 
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             vm.esppRole = true;
         }
 
-        var vm = this;
+        
         vm.setup = {};
         accountingSvc.isInitialized.initialized = false;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;

@@ -35,16 +35,14 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.PerformanceCycles
 #pragma warning restore 649
         #endregion
 
-        protected ILoadableComponent parentPage;
         protected int? number;
 
         public PerformanceCyclesDetails(IWebDriver driver)
             : this(driver, null, null) { }
 
         public PerformanceCyclesDetails(IWebDriver driver, ILoadableComponent parentPage, int? number)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             this.number = number;
         }
 

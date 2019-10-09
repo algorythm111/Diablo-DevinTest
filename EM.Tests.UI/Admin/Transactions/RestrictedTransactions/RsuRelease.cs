@@ -130,13 +130,13 @@ namespace EM.Tests.UI.Admin.Transactions
                 "Bug 43123: Incorrect number of vested and released shares in the award profile after deferred release");
 
             var transactionsPage = awardProfilePage.TabBar.OpenTransactions();
-            var taxableEvents = transactionsPage.TaxableEventsGrid.GetData();
-            Assert.That(taxableEvents.Rows.Count, Is.EqualTo(2));
-            Assert.That(taxableEvents.Rows[0].EnumField<TaxEventType>("Event Type"), Is.EqualTo(TaxEventType.VestWithDeferral));
-            Assert.That(taxableEvents.Rows[0].DecimalField("Award Shares Taxed"), Is.EqualTo(award.SharesGranted));
-            Assert.That(taxableEvents.Rows[0].EnumField<TaxEventType>("Event Type"), Is.EqualTo(TaxEventType.DeferredRelease));
-            Assert.That(taxableEvents.Rows[0].DecimalField("Award Shares Taxed"), Is.EqualTo(award.SharesGranted));
-            Assert.That(transactionsPage.SecurityTransactionsGrid.GetColumnOfDecimals("Shares Issued"), Is.EqualTo(new[] { award.SharesGranted }));
+            var taxableEvents = transactionsPage.TaxableEventsGridRows;
+            Assert.That(taxableEvents.Count, Is.EqualTo(2));
+            Assert.That(taxableEvents.First().EventType, Is.EqualTo(TaxEventType.VestWithDeferral));
+            Assert.That(taxableEvents.First().AwardSharesTaxed, Is.EqualTo(award.SharesGranted));
+            Assert.That(taxableEvents.First().EventType, Is.EqualTo(TaxEventType.DeferredRelease));
+            Assert.That(taxableEvents.First().AwardSharesTaxed, Is.EqualTo(award.SharesGranted));
+            Assert.That(transactionsPage.SecurityTransactionsGrid.GetColumnOfDecimals(GrantDetailsTransactions.SecurityTransactionsGridColumn.SharesIssued), Is.EqualTo(new[] { award.SharesGranted }));
         }
 
         [Test]
@@ -347,7 +347,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open the award transaction page
             var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
-            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
+            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>(GrantDetailsTransactions.TaxableEventsGridColumn.EventType), Is.EquivalentTo(new[]
             {
                 TaxEventType.VestWithDeferral, TaxEventType.VestWithDeferral, TaxEventType.VestWithDeferral, TaxEventType.VestWithDeferral,
                 TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease
@@ -360,7 +360,7 @@ namespace EM.Tests.UI.Admin.Transactions
             awardTransactionsPage.TaxableEventsGrid.SelectRow(awardTransactionsPage.TaxableEventsGrid.Count - 1);
             awardTransactionsPage.DeleteTaxableEventsAndConfirm();
 
-            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(new[]
+            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>(GrantDetailsTransactions.TaxableEventsGridColumn.EventType), Is.EquivalentTo(new[]
             {
                 TaxEventType.VestWithDeferral, TaxEventType.VestWithDeferral, TaxEventType.VestWithDeferral, TaxEventType.VestWithDeferral,
                 TaxEventType.DeferredRelease, TaxEventType.DeferredRelease, TaxEventType.DeferredRelease
@@ -386,7 +386,7 @@ namespace EM.Tests.UI.Admin.Transactions
 
             // Open the award transaction page
             var awardTransactionsPage = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
-            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(
+            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>(GrantDetailsTransactions.TaxableEventsGridColumn.EventType), Is.EquivalentTo(
                 new[] { TaxEventType.VestWithDeferral, TaxEventType.DeferredRelease }));
             Assert.That(awardTransactionsPage.SecurityTransactionsGrid.Count, Is.EqualTo(1), "SecurityTransactionsGrid.Count");
 
@@ -394,7 +394,7 @@ namespace EM.Tests.UI.Admin.Transactions
             awardTransactionsPage.TaxableEventsGrid.SelectRow(0);
             awardTransactionsPage.DeleteTaxableEventsAndConfirm();
 
-            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>("Event Type"), Is.EquivalentTo(
+            Assert.That(awardTransactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>(GrantDetailsTransactions.TaxableEventsGridColumn.EventType), Is.EquivalentTo(
                 new[] { TaxEventType.DeferredRelease }));
             Assert.That(awardTransactionsPage.SecurityTransactionsGrid.Count, Is.EqualTo(0), "SecurityTransactionsGrid.Count");
         }
@@ -420,7 +420,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // There should be a single security transaction for the number of shares granted (since there are no taxes yet)
             var awardTransactionsTab = new GrantDetailsTransactions(Driver, AwardType.RSU, award.Id, SecuredPage).Load();
             Assert.That(awardTransactionsTab.SecurityTransactionsGrid.Count, Is.EqualTo(1));
-            Assert.That(awardTransactionsTab.SecurityTransactionsGrid.GetColumnOfDecimals("Shares Issued").Single(), Is.EqualTo(award.SharesGranted));
+            Assert.That(awardTransactionsTab.SecurityTransactionsGrid.GetColumnOfDecimals(GrantDetailsTransactions.SecurityTransactionsGridColumn.SharesIssued).Single(), Is.EqualTo(award.SharesGranted));
 
             // Add a tax item and check that the number of shares issued has decreased
             transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.FullRSTax);
@@ -431,7 +431,7 @@ namespace EM.Tests.UI.Admin.Transactions
             // There should still be a single security transaction (for a smaller number of shares), no repurchases
             awardTransactionsTab.Load();
             Assert.That(awardTransactionsTab.SecurityTransactionsGrid.Count, Is.EqualTo(1));
-            Assert.That(awardTransactionsTab.SecurityTransactionsGrid.GetColumnOfDecimals("Shares Issued").Single(), Is.EqualTo(sharesIssuedAfterTaxes));
+            Assert.That(awardTransactionsTab.SecurityTransactionsGrid.GetColumnOfDecimals(GrantDetailsTransactions.SecurityTransactionsGridColumn.SharesIssued).Single(), Is.EqualTo(sharesIssuedAfterTaxes));
         }
 
         [Test]
@@ -472,8 +472,8 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open the award profile and verify the share amounts
             var transactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
             Assert.That(transactionsPage.TaxableEventsGrid.Count, Is.EqualTo(2));
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumn("Event Type"), Has.All.EqualTo(RsEventTypes.VestWithDeferral.GetDescription()));
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("Award Shares Taxed"), Is.EquivalentTo(new[] { tranche1, tranche2 }));
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfEnums<TaxEventType>(GrantDetailsTransactions.TaxableEventsGridColumn.EventType), Has.All.EqualTo(TaxEventType.VestWithDeferral));
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.AwardSharesTaxed), Is.EquivalentTo(new[] { tranche1, tranche2 }));
 
             // Complete a release event
             ProcessRsEventsPage.Load().Process(award.AwardNumber, RsEventTypes.DeferredRelease);
@@ -481,9 +481,9 @@ namespace EM.Tests.UI.Admin.Transactions
             // Open the award profile again and verify the share amounts in release transactions
             transactionsPage = new GrantDetailsTransactions(Driver, award.AwardType, award.Id, SecuredPage).Load();
             Assert.That(transactionsPage.TaxableEventsGrid.Count, Is.EqualTo(4));
-            transactionsPage.TaxableEventsGrid.FilterBy("Event Type", RsEventTypes.DeferredRelease.GetDescription());
+            transactionsPage.TaxableEventsGrid.FilterBy(GrantDetailsTransactions.TaxableEventsGridColumn.EventType, RsEventTypes.DeferredRelease.GetDescription());
             Assert.That(transactionsPage.TaxableEventsGrid.Count, Is.EqualTo(2));
-            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals("Award Shares Taxed"), Is.EquivalentTo(new[] { tranche1, tranche2 }));
+            Assert.That(transactionsPage.TaxableEventsGrid.GetColumnOfDecimals(GrantDetailsTransactions.TaxableEventsGridColumn.AwardSharesTaxed), Is.EquivalentTo(new[] { tranche1, tranche2 }));
         }
     }
 }

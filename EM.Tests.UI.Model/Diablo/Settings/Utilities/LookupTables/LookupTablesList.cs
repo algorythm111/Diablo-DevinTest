@@ -31,16 +31,13 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.LookupTables
 #pragma warning restore 649
         #endregion
 
-        ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public LookupTablesList(IWebDriver driver) : this(driver, null) { }
 
         public LookupTablesList(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, uiGridContainer);
         }
 
