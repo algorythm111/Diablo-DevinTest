@@ -83,13 +83,12 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="ISeedCapitalCalculatorService.CalculateDiscountedPricePerShare"/>
-        /// <remarks>If <paramref name="discount"/> is passed as whole percentage - for example 5.55 for 5.55% instead of
-        /// .0555 - this method adjusts accordingly. In other words, passing 5.55 or .0555 as the <paramref name="discount"/>
-        /// will produce the same exact result.</remarks>
+        /// <remarks>It is assumed that the value of <paramref name="discount"/> is passed as whole percentage -
+        /// for example 5.55 for 5.55% instead of .0555 or 0.5 for 0.5% instead of 0.005.</remarks>
         public decimal CalculateDiscountedPricePerShare(decimal price, decimal discount)
         {
-            var discountAsDecimal = discount > 1 ? discount / 100 : discount;
-            return price - discountAsDecimal * price;
+            var discountedPrice = price - (discount / 100) * price;
+            return discountedPrice;
         }
 
         /// <inheritdoc cref="ISeedCapitalCalculatorService.CalculateInterestAccruedAndConversionAmount"/>
@@ -190,11 +189,11 @@ namespace EM.BusinessLogic.Services
         public void CalculateIssuanceConversionShares(SeedCapitalIssuance issuance)
         {
             // new issuance created without conversionPrice, need to use from seedCap if still 0
-            var conversionPrice            = issuance.ConversionPrice ?? 0m;
+            var conversionPrice            = issuance.ConversionPrice ??  0m;
             var seedCapitalConversionPrice = issuance.SeedCapitalSecurity.ConversionPrice;
 
             // if transaction discount is null or 0, check seedCap for value. might still be null or 0
-            var     discount = issuance.DiscountPercentage ?? 0m;
+            var     discount = issuance.DiscountPercentage ?? issuance.SeedCapitalSecurity.DiscountPercentage ?? 0m;
             decimal price;
 
             if (conversionPrice == 0 && seedCapitalConversionPrice > 0) {
