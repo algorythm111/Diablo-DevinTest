@@ -171,6 +171,10 @@ namespace EM.NCalc.Domain
             {
                 Result.Append("(IF(ISNUMBER(VALUE(");
             }
+            else if (function.Identifier.Name == "find")
+            {
+                Result.Append("IFERROR(FIND(");
+            }
             else
             {
                 Result.Append("(");
@@ -194,6 +198,10 @@ namespace EM.NCalc.Domain
             if (function.Identifier.Name == "ABS")
             {
                 Result.Append("))," + function.Expressions[0].ToString() + ", 0)) ");
+            }
+            else if (function.Identifier.Name == "find")
+            {
+                Result.Append("),0) ");
             }
             else
             {
