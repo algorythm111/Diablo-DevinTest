@@ -1,0 +1,30 @@
+﻿@{
+    ViewBag.Title = "Audit Logs";
+    Layout = "~/Areas/Reports/Views/Shared/_ReportLayout.cshtml";
+}
+
+<div id="reports.audit">
+    <div ng-controller="auditLogsCtrl as ctrl">
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-4 pull-left">
+                    <h1>
+                        <span class="disabled-gray">Audit Logs</span>
+                    </h1>
+                </div>
+            </div>
+
+            <div class="row static-third-row">
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+
+            <div class="row static-second-row">
+                <div class="col-sm-12">
+                    <div id="audit-Container">
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>

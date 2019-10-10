@@ -165,5 +165,19 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponseMessage(companies);
             return response;
         }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("hierarchy")]
+        [ResponseType(typeof(Dictionary<int, string>))]
+        public HttpResponseMessage GetHierarchy()
+        {
+            //@todo Need to add function to get the audit hierarchy structure or just have hard coded json in ui
+            var response = Request.CreateResponseMessage("Test");
+            return response;
+        }
     }
 }
