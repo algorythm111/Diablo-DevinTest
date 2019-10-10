@@ -830,6 +830,7 @@ namespace EM.Entities.Repositories
 
             var issuance = new SeedCapitalIssuance
                            {
+                               AdditionalConversionCost = entity.ADDITIONALCONVERSIONCOST,
                                CompanyId = Convert.ToInt32(entity.COMPANYID),
                                Conversion = entity.EMS_SEEDCAPITAL_CONVERSIONS.Any()
                                    ? Map(entity.EMS_SEEDCAPITAL_CONVERSIONS.First())
@@ -911,7 +912,6 @@ namespace EM.Entities.Repositories
             }
 
             issuance.ActivatedDate = entity.ACTIVATEDDATE;
-            issuance.AdditionalConversionCost = entity.ADDITIONALCONVERSIONCOST;
             issuance.BoardApprovalDate = entity.BOARDAPPROVALDATE;
             issuance.CertificateNumber = entity.CERTIFICATENUMBER;
             issuance.ConversionDate = entity.CONVERSIONDATE?.Date;
