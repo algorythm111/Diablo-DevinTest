@@ -145,5 +145,21 @@ namespace EM.Services.Controllers
                 host);
             return Request.CreateResponse(result);
         }
+
+        /// <summary>
+        /// check if equityholder has enough cash balance for the exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpGet]
+        [Route("hasCashBalance/{exerciseId}")]
+        [ResponseType(typeof(bool))]
+        public HttpResponseMessage HasCashBalance(int exerciseId)
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            bool hasCashBalance = _longSharesRepository.HasCashBalance(companyId, SessionVars.ProxyEquityHolderID, exerciseId);
+            return Request.CreateResponse(hasCashBalance);
+        }
+
     }
 }

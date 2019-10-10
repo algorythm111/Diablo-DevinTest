@@ -12,15 +12,17 @@ namespace EM.BusinessLogic.Companies
         public bool ShowAllCanceledGrants { get; set; }
         public bool ShowAllRepricedGrants { get; set; }
         public bool ShowLongShares { get; set; }
+        public bool ShowWarrants { get; set; }
 
         public PortfolioPageSettings()
         { }
 
-        public PortfolioPageSettings(bool showCancelledGrants, bool showRepricedGrants, bool showLongShares)
+        public PortfolioPageSettings(bool showCancelledGrants, bool showRepricedGrants, bool showLongShares, bool showWarrants)
         {
             ShowAllCanceledGrants = showCancelledGrants;
             ShowAllRepricedGrants = showRepricedGrants;
             ShowLongShares = showLongShares;
+            ShowWarrants = showWarrants;
         }
 
     }
