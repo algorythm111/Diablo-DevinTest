@@ -36,6 +36,7 @@ namespace EM.DTO.Reports
         public bool IsInteractive { get; set; }
         public string PrintLayout { get; set; }
         public bool IsReportBatchable { get; set; }
+        public bool IsCustomizable { get; set; }
 
         public int UserId { get; set; }
         public int Role { get; set; }
