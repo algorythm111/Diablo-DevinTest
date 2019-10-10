@@ -70,15 +70,9 @@ namespace EM.BusinessLogic.Services
         /// <inheritdoc cref="ISeedCapitalCalculatorService.CalculateConversionShares"/>
         public decimal CalculateConversionShares(decimal price, decimal dollarsToConvert, decimal additionalConversionCost)
         {
-            var temp = dollarsToConvert - additionalConversionCost;
             // not accounting for available shares, may add this in future
-            var original = temp / price;
-
             var adjustedDollarsToConvert = dollarsToConvert - additionalConversionCost;
-
             var newValue = adjustedDollarsToConvert > 0 ? adjustedDollarsToConvert / price : 0m;
-            System.Diagnostics.Debug.Assert(newValue == original);
-
             return newValue;
         }
 
