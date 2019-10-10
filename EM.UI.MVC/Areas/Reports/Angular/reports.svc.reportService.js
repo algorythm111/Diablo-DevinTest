@@ -219,6 +219,19 @@
                 cellTemplate:
                     "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-title-ellipsis report-text-down-5'>{{row.entity.title}}</div>"
             },
+            {
+                field: "isCustomizable",
+                displayName: "CUSTOMIZABLE",
+                width: 150,
+                visible: true,
+                cellFilter: "friendlyBoolFilter",
+                filterCellFiltered: true,
+                filter: {
+                    term: "1",
+                    type: uiGridConstants.filter.SELECT,
+                    selectOptions: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }]
+                }
+            },
             { field: "displayFrequency", displayName: "FREQUENCY", visible: true, minWidth: 75, filter: { type: "select" } },
             { field: "displayAudience", displayName: "AUDIENCE", visible: true, minWidth: 75, filter: { type: "select" } },
             {

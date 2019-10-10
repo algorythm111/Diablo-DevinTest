@@ -2742,6 +2742,7 @@ namespace EM.Entities.Repositories
                 report.IsCustomBirt = entity.IsCustomBirt == "Y";
                 report.IsInteractive = entity.IsInteractive;
                 report.IsReportBatchable = isReportBatchable;
+                report.IsCustomizable = !((entity.IsCustomBirt == "Y") && !entity.IsInteractive);
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
                     string[] awards = entity.AwardTypes.Split(',');
