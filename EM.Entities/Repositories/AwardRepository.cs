@@ -617,14 +617,14 @@ namespace EM.Entities.Repositories
                 var awardEnumTranslator = new AwardEnumTranslator();
 
                 //vesting segment
-                cancellation.VestingSegments.Where(a => a.Cancel > 0).OrderBy(a => a.VestDate).ToList().ForEach(c =>
+                cancellation.VestingSegments.Where(a => a.CancelShares > 0).OrderBy(a => a.VestDate).ToList().ForEach(c =>
                 {
                     var key = context.Database.SqlQuery<int>("select seq_ems_option_cancellations.nextval from dual").First();
                     var cancelEntity = new EMS_OPTION_CANCELLATION();
                     cancelEntity.TRANSACTIONID = key;
                     cancelEntity.GRANTID = awardId;
                     cancelEntity.TRANSACTIONDATE = cancellation.CancellationDate.Date;
-                    cancelEntity.SHARESTRANSACTED = c.Cancel;
+                    cancelEntity.SHARESTRANSACTED = c.CancelShares;
                     cancelEntity.TRANSACTIONCODE = cancellation.CancellationDate >= c.VestDate ? "EXP" : awardEnumTranslator.TranslateCancellationReason(c.CancellationReason ?? CancellationReason.Termination);
                     cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
                     cancelEntity.CLIENTSEQUENCENO = null;
@@ -884,14 +884,14 @@ namespace EM.Entities.Repositories
 
                 //vesting segment
                 var awardEnumTranslator = new AwardEnumTranslator();
-                cancellation.VestingSegments.Where(a=>a.Cancel > 0).OrderBy(a => a.VestDate).ToList().ForEach(c =>
+                cancellation.VestingSegments.Where(a=>a.CancelShares > 0).OrderBy(a => a.VestDate).ToList().ForEach(c =>
                 {
                     var key = context.Database.SqlQuery<int>("select seq_ems_rs_award_cancellation.nextval from dual").First();
                     var cancelEntity = new EMS_RS_AWARD_CANCELLATION();
                     cancelEntity.RSCANCELLATIONID = key;
                     cancelEntity.RSAWARDID = awardId;
                     cancelEntity.CANCELLATIONDATE = cancellation.CancellationDate.Date;
-                    cancelEntity.SHARESCANCELLED = c.Cancel;
+                    cancelEntity.SHARESCANCELLED = c.CancelShares;
                     cancelEntity.DESHARESCANCELLED = 0;
                     var cancellationReason =
                         awardEnumTranslator.TranslateCancellationReason(
@@ -914,25 +914,29 @@ namespace EM.Entities.Repositories
 
                 });
 
-
+                // 
                 cancellation.DeuCancellations.ForEach(deu =>
                 {
-                    deu.VestingSegments.Join(trackCancellationIds, s => new {A= s.VestDate}, t => new {A = t.Key}, (s, t) => new {s, t})
-                        .Where(s => s.s.Cancel > 0).ToList().ForEach(
+                    var deulist = deu.VestingSegments.Join(trackCancellationIds, segs => new { A = segs.VestDate }, trackIds => new { A = trackIds.Key }, (seglist, trackIds) => new { seglist, trackIds })
+                        .Where(s => s.seglist.CancelShares > 0 || s.seglist.CancelCash > 0).ToList();
+
+                    deulist.ForEach(
                             segment =>
                             {
                                 var key = context.Database.SqlQuery<int>("select seq_ems_deu_cancellation.nextval from dual").First();
                                 var deuCancellation = new EMS_DEU_CANCELLATION();
                                 deuCancellation.DEUCANCELLATIONID = key;
                                 deuCancellation.CANCELLATIONDATE = cancellation.CancellationDate.Date;
-                                deuCancellation.SHARESCANCELLED = segment.s.Cancel;
+                                deuCancellation.SHARESCANCELLED = segment.seglist.CancelShares; // only for stock, set cashdeucancelled 0
+                                deuCancellation.CASHDEUCANCELLED = segment.seglist.CancelCash; // only for cash accrued, set sharescancelled 0
+                                deuCancellation.DEUINTERESTCANCELLED = segment.seglist.CancelCashInterest; // only for cash accrued
                                 deuCancellation.LASTMODDATETIME = DateTime.Now;
                                 deuCancellation.LASTMODUSERID = userId;
                                 deuCancellation.DIVEQUIVALENTSID = deu.Id;
-                                deuCancellation.CANCELLATIONREASON = trackCancellationReasons[segment.s.VestDate];
-                                deuCancellation.VESTDATE = segment.s.VestDate.Date;
+                                deuCancellation.CANCELLATIONREASON = trackCancellationReasons[segment.seglist.VestDate];
+                                deuCancellation.VESTDATE = segment.seglist.VestDate.Date;
                                 deuCancellation.VESTASOFDATE = cancellation.VestingAsOfdate.Date;
-                                deuCancellation.RSCANCELLATIONID = segment.t.Value;
+                                deuCancellation.RSCANCELLATIONID = segment.trackIds.Value;
                                 context.EMS_DEU_CANCELLATIONS.Add(deuCancellation);
                             });
                 });
@@ -1181,7 +1185,8 @@ namespace EM.Entities.Repositories
                 cancel.TransanctionNumber = entity.CANCTRANSACTIONNUMBER ?? 0;
                 cancel.VestDateAsOfDateForCancelledShares = entity.VESTASOFDATE;
                 cancel.VestDateForCancelledShares = entity.VESTDATE;
-                cancel.DEUsCancelled = entity.DESHARESCANCELLED.Any() ? entity.DESHARESCANCELLED.Sum(a=>a.SHARESCANCELLED):0;
+                cancel.DEUsCancelled = entity.DESHARESCANCELLED.Any(a=>a.SHARESCANCELLED > 0) ? entity.DESHARESCANCELLED.Sum(a=>a.SHARESCANCELLED):0;
+                cancel.DEUsCashCancelled = entity.DESHARESCANCELLED.Any(a=>a.CASHDEUCANCELLED > 0 || a.DEUINTERESTCANCELLED > 0) ? entity.DESHARESCANCELLED.Sum(a=> a.CASHDEUCANCELLED  + a.DEUINTERESTCANCELLED) : 0;
                 cancel.CancellationReason = trans.TranslateCancellationReason(entity.CANCELLATIONREASON);
                 cancellations.Add(cancel);
             }
@@ -5824,7 +5829,7 @@ namespace EM.Entities.Repositories
                             {
                                 processedSegments.ForEach(processedSegment =>
                                 {
-                                    var cancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == processedSegment.CycleEndDate)?.Cancelled ?? 0;
+                                    var cancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == processedSegment.CycleEndDate)?.CancelledShares ?? 0;
                                     processedSegment.BankedSharesForCycle = Math.Max(processedSegment.CycleTargetShares + processedSegment.CycleIncrementalShares - cancelled, 0);
                                 });
                             }
@@ -7256,13 +7261,30 @@ namespace EM.Entities.Repositories
 
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error modifying Vesting Schedule.", ex);
+                    result.Errors.Add("Error modifying Vesting Schedule.");
+                    trans.Rollback();
+                }
 
+                try
+                {
                     var deus = context.EMS_DIV_EQUIVALENTS.Where(a => a.RSAWARDID == vestingSchedule.AwardId);
                     if (deus.Any())
                     {
                         MakeDEUScheduleChanges(vestingSchedule.AwardId, vestingSchedule.VestingStart.Date, userId, "U");
                     }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Grant Vesting schedule modified successfully. Error modifying DEU Vesting schedule", ex);
+                    result.Errors.Add("Grant Vesting schedule modified successfully. Error modifying DEU Vesting schedule");
+                }
 
+                try
+                {
                     if (vestingSchedule.GrantType == VestGrantType.PerformanceRestrictedAwards)
                     {
                         ModifyBankingCycles(vestingSchedule.AwardId, userId);
@@ -7270,9 +7292,8 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error modifying Vesting Schedule.", ex);
-                    result.Errors.Add("Error modifying Vesting Schedule.");
-                    trans.Rollback();
+                    Log.Error("Grant and Deu Vesting schedule modified successfully. Error modifying the banking cycles", ex);
+                    result.Errors.Add("Grant and Deu Vesting schedule modified successfully. Error modifying the banking cycles");
                 }
             }
             return result;
@@ -8037,13 +8058,22 @@ namespace EM.Entities.Repositories
                 into grp
                                             select new {GRANTID = grp.Key, CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE)};
 
+            var vestingSchedSegments = from vss in context.BS__EMS_VESTING_SCHED_SEGMENTS
+                                            group vss by new {vss.VESTINGSCHEDULEID}
+                                            into grp
+                                            select new
+                                            {
+                                                grp.Key.VESTINGSCHEDULEID,
+                                                ASOFDATE = grp.Max(a => a.ASOFDATE)
+                                            };
+
             var bankingCycleForOptions = from grant in context.BS__EMS_OPTION_GRANTS
                                          join banking in context.EMS_RS_AWARD_BANKING on grant.GRANTID equals banking.GRANTID
                                          join equityholder in context.EMS_EQUITYHOLDERS on grant.EQUITYHOLDERID equals
                                              equityholder.EQUITYHOLDERID
                                          join maxBankingEvent in maxBankingEventForOptions on banking.GRANTID equals maxBankingEvent.GRANTID
-                                         join segments in context.BS__EMS_VESTING_SCHED_SEGMENTS on grant.VESTINGSCHEDULEID equals segments
-                                             .VESTINGSCHEDULEID
+                                         join segments in context.BS__EMS_VESTING_SCHED_SEGMENTS on grant.VESTINGSCHEDULEID equals segments.VESTINGSCHEDULEID
+                                         join vss in vestingSchedSegments on new {segments.VESTINGSCHEDULEID, segments.ASOFDATE} equals new {vss.VESTINGSCHEDULEID, vss.ASOFDATE}
                                          where grant.COMPANYID == companyId
                                                && banking.DATEPROCESSED != null
                                                && grant.OPTIONTYPECODE.Equals("PNQ")
@@ -8430,6 +8460,53 @@ namespace EM.Entities.Repositories
             return result;
         }
         #endregion reset pnq vesting events
+
+        #region get equityholder options, grants 
+        public List<EquityHolderOption> GetEquityHolderOptions(int equityHolderId)
+        {
+            var badExerCodes = new[] { "M", "P", "C" };
+
+            var asOfDate = DateTime.Now;
+            var entities = context.BS__EMS_OPTION_GRANTS.Where(g => g.EQUITYHOLDERID == equityHolderId).Select(x => new EquityHolderOption()
+            {
+                GrantNumber = x.GRANTNUMBER,
+                GrantDate = x.GRANTDATE,
+                Type = x.OPTIONTYPECODE,
+                GrantDateFMV = x.MARKETPRICEATAWARD, 
+                Price = x.GRANTPRICE,
+                SharesGranted = x.SHARESGRANTED,
+                SharesVested =  OracleFunctions.F_EMS_GET_SHARES_VESTED(x.GRANTID, "O", asOfDate, "Y", "N", "Y"),
+                SharesUnvested = (x.SHARESGRANTED - OracleFunctions.F_EMS_GET_SHARES_VESTED(x.GRANTID, "O", asOfDate, "Y", "N", "Y")), 
+                SharesExercised = 
+                        x.BS__EMS_STOCK_OPTION_EXERCISE.Where(y => !badExerCodes.Contains(y.STATUS) && y.TRANSCODE == "EXER" && y.EXERCISEDATE <= asOfDate).Sum(y => y.SHARESEXERCISED),
+                SharesExercisable = OracleFunctions.F_WRAP_MAX_SHARES_FOR_EXERCISE(x.GRANTID, asOfDate),
+                SharesCancelled = OracleFunctions.F_WRAP_OPTION_SHARES_CANCELLED(x.GRANTID, asOfDate, "ALL"),
+                SharesOutStanding = OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) 
+            });
+
+            return entities.ToList();
+        }
+
+        public List<EquityHolderRSGrant> GetEquityHolderRSGrants(int equityHolderId)
+        {
+            var badExerCodes = new[] { "M", "P", "C" };
+            var asOfDate = DateTime.Now;
+
+            var entities = context.EMS_RS_AWARDS.Where(g => g.EQUITYHOLDERID == equityHolderId).Select(x => new EquityHolderRSGrant()
+            {
+                AwardNumber = x.AWARDNUMBER,
+                AwardDate = x.AWARDDATE,
+                Type = x.RESTRICTEDSTOCKTYPECODE,
+                AwardDateFMV = x.MARKETPRICEATAWARD,
+                SharesAwarded = x.SHARESORUNITSISSUED,
+                SharesVested = OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
+                SharesCancelled = (decimal?)OracleFunctions.F_WRAP_RS_SHARES_CANCELLED(x.RSAWARDID, x.VESTINGSTOPDATE ?? asOfDate, "ALL"), 
+                SharesUnvested = x.SHARESORUNITSISSUED - (OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate)) - (decimal?)OracleFunctions.F_WRAP_RS_SHARES_CANCELLED(x.RSAWARDID, x.VESTINGSTOPDATE ?? asOfDate, "ALL"),
+            });
+
+            return entities.ToList();
+        }
+        #endregion
     }
 }
 

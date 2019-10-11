@@ -56,7 +56,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
         public UiGrid Grid { get; }
 
         private readonly int id;
-        private readonly ILoadableComponent parentPage;
         private readonly string path;
 
         public SecurityDetailBlackoutPeriods(IWebDriver driver)
@@ -69,10 +68,9 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Securities.Tabs
         /// <param name="id"></param>
         /// <param name="parentPage"></param>
         public SecurityDetailBlackoutPeriods(IWebDriver driver, int id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.id = id;
-            this.parentPage = parentPage;
             this.path = id > 0 ? PATH_START + id : null;
 
             Actions = new SecurityDetailBlackoutPeriodsActions(driver);

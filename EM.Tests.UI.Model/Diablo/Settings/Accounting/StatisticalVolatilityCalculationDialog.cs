@@ -10,8 +10,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
 {
     public class StatisticalVolatilityCalculationDialog : Modal<StatisticalVolatilityCalculationDialog>
     {
-        private readonly ILoadableComponent parentPage;
-
         #region Elements
 #pragma warning disable 649
 
@@ -63,10 +61,9 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
         public string DateRangeFrom => dateRangeFrom.Value();
         public string DateRangeTo => dateRangeTo.Value();
 
-        public StatisticalVolatilityCalculationDialog(IWebDriver driver, ILoadableComponent parentPage) : 
+        public StatisticalVolatilityCalculationDialog(IWebDriver driver) : 
             base(driver, 15)
         {
-            this.parentPage = parentPage;
         }
 
         public StatisticalVolatilityCalculationDialog SetYearsBeforeAsOfDate(string value)

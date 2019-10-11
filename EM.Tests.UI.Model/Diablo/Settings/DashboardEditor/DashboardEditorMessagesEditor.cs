@@ -26,8 +26,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.DashboardEditor
 #pragma warning restore 649, 169
         #endregion
 
-        private ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
         public DashboardEditorMessagesEditorActions Actions { get; }
         public IList<Row> Rows => Grid.GetRows((h, e) => new Row(h, e));
@@ -36,9 +34,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.DashboardEditor
         public DashboardEditorMessagesEditor(IWebDriver driver) : this(driver, null) { }
 
         public DashboardEditorMessagesEditor(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, uiGridContainer);
             Actions = new DashboardEditorMessagesEditorActions(driver);
         }

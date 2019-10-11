@@ -1,0 +1,68 @@
+﻿
+using System;
+using System.Configuration;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Web.Mvc;
+using Oracle.ManagedDataAccess.Client;
+
+namespace EM.UI.MVC.Filters
+{
+    public class CorsFilter: ActionFilterAttribute
+    {
+        private static string allowedHostsFromDb;
+        public override void OnActionExecuted(ActionExecutedContext filterContext)
+        {
+            var allowedHosts = GetAllowedHostsFromDb() ?? ConfigurationManager.AppSettings.Get("CORS_ALLOWED_HOSTS");
+            if (!string.IsNullOrEmpty(allowedHosts))
+            {
+                if (filterContext.HttpContext.Request.UrlReferrer != null)
+                {
+                    var referHost = filterContext.HttpContext.Request.UrlReferrer.Host;
+                    var referUri = filterContext.HttpContext.Request.UrlReferrer.AbsoluteUri.ToLower().TrimEnd('/');
+                    var allowedHostsList = allowedHosts.Split(';');
+                    if (allowedHostsList.Any(p => IsMatchHosts(referHost, p)))
+                    {
+                        filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Origin", referUri);
+                        filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Headers", "*");
+                        filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Method", "*");
+                        filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Credentials", "true");
+                    }
+                }
+            }
+            base.OnActionExecuted(filterContext);
+        }
+
+        private static string GetAllowedHostsFromDb()
+        {
+            if (allowedHostsFromDb == null)
+            {
+                var connectionString = ConfigurationManager.ConnectionStrings["OracleContext"]?.ConnectionString;
+                if (connectionString != null)
+                {
+                    var sql = "SELECT VALUE FROM EMS_SCHEMA_PROPERTY WHERE NAME = 'CORS_ALLOWED_HOSTS'";
+                    using (var con = new OracleConnection(connectionString))
+                    {
+                        con.Open();
+                        using (var cmd = new OracleCommand(sql, con))
+                        {
+                            var res = cmd.ExecuteScalar();
+                            if (res != null)
+                            {
+                                allowedHostsFromDb = res.ToString();
+                            }
+                        }
+                    }
+                }
+            }
+
+            return allowedHostsFromDb;
+        }
+
+        private static bool IsMatchHosts(string host, string pattern)
+        {
+            var regExp = new Regex(pattern, RegexOptions.IgnoreCase);
+            return regExp.IsMatch(host);
+        }
+    }
+}

@@ -61,7 +61,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
 
         private string path;
         private string fragment;
-        private ILoadableComponent parentPage;
 
         public UiGrid Grid { get; }
         public EnrollmentProfileMidCycleElectionsActions MidCycleElectionActions { get; }
@@ -73,10 +72,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         }
 
         public EnrollmentProfile(IWebDriver driver, int? offeringPeriodId, int? enrollmentId, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
-
             if (offeringPeriodId.HasValue) path = PATH_START + offeringPeriodId;
             if (enrollmentId.HasValue) fragment = FRAGMENT_START + enrollmentId + FRAGMENT_END;
 

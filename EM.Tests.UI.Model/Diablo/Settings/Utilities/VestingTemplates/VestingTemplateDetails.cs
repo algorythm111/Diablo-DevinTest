@@ -42,7 +42,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.VestingTemplates
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         private readonly string id;
         private readonly string fragment;
 
@@ -52,9 +51,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Utilities.VestingTemplates
             : this(driver, null, null) { }
 
         public VestingTemplateDetails(IWebDriver driver, ILoadableComponent parentPage, string id)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
 
             fragment = (id == null) ? FRAGMENT : FRAGMENT + id;

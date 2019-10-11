@@ -46,14 +46,11 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions
 #pragma warning restore 649
         #endregion
 
-        readonly ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
 
         public NewSeedCapitalIssuanceParticipant(IWebDriver driver, ILoadableComponent parentPage = null)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, uiGridContainer);
         }
 

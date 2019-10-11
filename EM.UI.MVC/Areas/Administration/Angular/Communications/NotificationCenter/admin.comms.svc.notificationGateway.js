@@ -60,6 +60,50 @@
             var postPromise = apiResource.set(preferenceDTO).$promise;
             return postPromise;
         }
+
+        me.getActivationNoticeOptions = function () {
+            var apiResource = gatewaySvc.createResource('/em/api/communication/notificationcenter/activationnoticeoptions');
+            var getPromise = apiResource.query().$promise;
+            return getPromise;
+        }
+
+        me.getIsFeatureEnabled = function (featureCode) {
+            var apiResource = gatewaySvc.createResourceWithParams(
+                '/em/api/featureflags/isfeatureenabled', { featureCode: featureCode }, false);
+            var getPromise = apiResource.query().$promise;
+            return getPromise;
+        }
+
+        me.getNotificationLog = function () {
+            var apiResource = gatewaySvc.createResource('/em/api/communication/notificationcenter/notificationstatus');
+            var getPromise = apiResource.query().$promise;
+            return getPromise;
+        } 
+
+        me.getActivationNoticeRecipients = function (typeTemplateId) {
+            var apiResource = gatewaySvc.createResourceWithParams(
+                '/em/api/communication/notificationcenter/activationnoticerecipients', {typeTemplateId: typeTemplateId}, false);
+            var getPromise = apiResource.query().$promise;
+            return getPromise;
+        }
+
+        me.queueNotifications = function (typeTemplateId, equityHolderIds) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/notifications/queuenotifications', { typeTemplateId: typeTemplateId });
+            return apiResource.set(angular.toJson(equityHolderIds)).$promise;
+        }
+
+        me.getNotificationConfiguration = function () {
+            var apiResource = gatewaySvc.createResource('/em/api/communication/notificationcenter/notificationconfiguration');
+            var getPromise = apiResource.query().$promise;
+            return getPromise;
+        }
+
+        me.updatenotificationConfiguration = function (notificationConfigurationDTO) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/notificationconfiguration');
+            var putPromise = apiResource.update(notificationConfigurationDTO).$promise;
+            return putPromise;
+        }
+
     }
 
 })();

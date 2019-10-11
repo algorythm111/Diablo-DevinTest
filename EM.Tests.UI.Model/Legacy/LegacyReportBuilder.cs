@@ -31,17 +31,14 @@ namespace EM.Tests.UI.Model.Legacy
 #pragma warning restore 649
         #endregion
 
-        private readonly ILoadableComponent parentPage;
-
         public LegacyReportBuilder(IWebDriver driver)
             : this(driver, null)
         { }
 
 
         public LegacyReportBuilder(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

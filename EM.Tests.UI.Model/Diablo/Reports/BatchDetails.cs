@@ -73,16 +73,14 @@ namespace EM.Tests.UI.Model.Diablo.Reports
 
         public UiGrid Grid { get; }
 
-        readonly ILoadableComponent parentPage;
         readonly int id;
 
         public BatchDetails(IWebDriver driver)
             : this(driver, -1, null) { }
 
         public BatchDetails(IWebDriver driver, int id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
 
             Grid = new UiGrid(driver, gridContainer);

@@ -42,6 +42,7 @@ using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Brokers;
@@ -66,12 +67,14 @@ namespace EM.Entities.Repositories
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IBrokerRepository _brokerRepository;
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
+        private readonly IFeatureRepository _featureRepository;
 
-        public CompanyRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository, ISchemaPropertiesRepository schemaPropertiesRepository)
+        public CompanyRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository, ISchemaPropertiesRepository schemaPropertiesRepository, IFeatureRepository featureRepository)
             : base(databaseContext)
         {
             _brokerRepository = brokerRepository;
             _schemaPropertiesRepository = schemaPropertiesRepository;
+            _featureRepository = featureRepository;
         }
 
         public Company GetCompanyById(int companyId)
@@ -135,7 +138,8 @@ namespace EM.Entities.Repositories
                     State = entity.State
                 },
                 HideInteractive = entity.HideInteractive,
-                EnablePGV = entity.EnablePGV.Equals("y", StringComparison.InvariantCultureIgnoreCase)
+                EnablePGV = entity.EnablePGV.Equals("y", StringComparison.InvariantCultureIgnoreCase),
+                EnableLongShares = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled
             };
         }
 
@@ -273,7 +277,8 @@ namespace EM.Entities.Repositories
                     PortfolioPageSettings = new PortfolioPageSettings()
                     {
                         ShowAllCanceledGrants = string.Equals(raw.PPT_PRT_SHOWCANCELEDGRANTS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        ShowAllRepricedGrants = string.Equals(raw.PPT_PRT_SHOWREPRICEDGRANTS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase)
+                        ShowAllRepricedGrants = string.Equals(raw.PPT_PRT_SHOWREPRICEDGRANTS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        ShowLongShares = string.Equals(raw.PPT_PRT_SHOWLONGSHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase)
                     },
                     StatementsSettings = new StatementsSettings()
                     {
@@ -381,6 +386,7 @@ namespace EM.Entities.Repositories
                         FixS_AllowElectionSDSFixOrdersWhenExchClosed = x.ALLOWSDSFIXELECTEDMKTCLOSED,
                         PPC_ParticipantPortalMessage = context.EMS_PARTICIPANT_HOME_PAGE_MSGS.Where(pm => pm.COMPANYID == x.COMPANYID).Max(pm => pm.MESSAGE),
                         DS_ActivityStartDate = (DateTime?)x.EMS_COMPANY_EXTENDED.PPT_ACTIVITYSTARTDATE ?? null,
+                        HideInteractive = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE
                     }).ToList();
 
                 var companies = new List<Company>();
@@ -429,7 +435,8 @@ namespace EM.Entities.Repositories
                         // BAML Broker ID = 107051, FIDELITY Broker ID = 153064
                         IsBamlOrFidelity = companyBrokerInterface != null && (companyBrokerInterface.BROKERID == 107051 || companyBrokerInterface.BROKERID == 153064),
                         FixExerciseSettings = CreateFixExerciseSettings(entity),
-                        ParticipantPortalConfiguration = CreateNewParticipantPortalConfiguration(entity)
+                        ParticipantPortalConfiguration = CreateNewParticipantPortalConfiguration(entity),
+                        EnableLongShares = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, entity.Id.ToInt()).Enabled
                     };
 
                     companies.Add(c);
@@ -1695,6 +1702,7 @@ namespace EM.Entities.Repositories
             var pp = company.ParticipantPortalConfiguration.PortfolioPageSettings;
             entity.PPT_PRT_SHOWCANCELEDGRANTS = pp.ShowAllCanceledGrants ? "Y" : "N";
             entity.PPT_PRT_SHOWREPRICEDGRANTS = pp.ShowAllRepricedGrants ? "Y" : "N";
+            entity.PPT_PRT_SHOWLONGSHARES = pp.ShowLongShares ? "Y" : "N";
 
             // Portfolio Columns Settings
             // stock option
@@ -1979,7 +1987,8 @@ namespace EM.Entities.Repositories
             {
                 // Portfolio Page Settings
                 ShowAllCanceledGrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWCANCELEDGRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
-                ShowAllRepricedGrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWREPRICEDGRANTS, "Y", StringComparison.InvariantCultureIgnoreCase)
+                ShowAllRepricedGrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWREPRICEDGRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ShowLongShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWLONGSHARES, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
         /// <summary>

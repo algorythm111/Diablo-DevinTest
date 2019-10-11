@@ -13,6 +13,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
         private const string BankingCycleEventsTab = "Banking Cycle Events";
         private const string pnqVestingEventsTab = "PNQ Vesting Events";
         private const string CapControls = "Cap Table Analytics";
+        private const string longShares = "Long Shares";
 
         /// <summary>
         /// Tab bar on Securities Details page
@@ -28,6 +29,7 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
         public bool WarrantsDisplayed => IsDisplayedByUiSref("Transactions.Warrants.List");
         public bool DividendsDisplayed => IsDisplayedByUiSref("Transactions.Dividends");
         public bool BankingCycleEventsDisplayed => IsDisplayedByUiSref("Transactions.BankingCycleEvents");
+        public bool LongSharesDisplayed => IsDisplayedByUiSref("Transactions.LongShares");
 
 
         public EquityTransactionsList OpenEquityTransactions()
@@ -64,6 +66,12 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Transactions.Tabs
         {
             ClickTabByText(pnqVestingEventsTab);
             return new PnqVestingEvents(driver).Load();
+        }
+
+        public LongShares OpenLongShares()
+        {
+            ClickTabByText(longShares);
+            return new LongShares(driver).Load();
         }
     }
 }

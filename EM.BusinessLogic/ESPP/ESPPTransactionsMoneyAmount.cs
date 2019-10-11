@@ -29,5 +29,6 @@ namespace EM.BusinessLogic.ESPP
         public decimal? PurchaseDateFmv { get; set; }
         public decimal? PurchasePrice { get; set; }
         public  ESPPEmployeeTransactionType EventTypeDesc { get; set; }
+        public string PayrollSiteId { get; set; }
     }
 }

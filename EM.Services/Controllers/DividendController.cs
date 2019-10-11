@@ -6,12 +6,17 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
 using EM.BusinessLogic.Dividends;
+using EM.BusinessLogic.Dividends.Validations;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.DTO;
 using EM.DTO.Awards;
+using EM.DTO.Common;
 using EM.DTO.Dividend;
 using EM.Services.Helpers;
+using Newtonsoft.Json;
 
 namespace EM.Services.Controllers
 {
@@ -22,41 +27,44 @@ namespace EM.Services.Controllers
     public class DividendController : BaseController
     {
         private readonly IDividendRepository _dividendRepository;
+        private readonly IDividendValidationRepository _dividendValidationRepository;
         /// <summary>
         /// Default constructor
         /// </summary>
         /// <param name="dividendRepository"></param>
-        public DividendController(IDividendRepository dividendRepository)
+        public DividendController(IDividendRepository dividendRepository, IDividendValidationRepository validationRepo)
         {
             _dividendRepository = dividendRepository;
+            _dividendValidationRepository = validationRepo;
         }
 
         /// <summary>
-        /// Gets a list of the dividends.
+        /// Gets a list of dividends and dividend equivalents.
         /// </summary>
+        /// <param name="pageSize"></param>
+        /// <param name="pageNum"></param>
+        /// <param name="asOfDate"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <param name="loadAll"></param>
         /// <returns></returns>
         [HttpGet]
-        [Route("")]
-        [ResponseType(typeof(MetaData<List<DividendDTO>>))]
-        public HttpResponseMessage GetDividends()
+        [Route("dividendsanddeus")]
+        [ResponseType(typeof(MetaData<>))]
+        public HttpResponseMessage GetDividendsAndDeus(int pageSize, int pageNum, DateTime? asOfDate,
+            [FromUri] string filters = "",
+            [FromUri] string sort = null, [FromUri] bool loadAll = false)
         {
-            var dividends = _dividendRepository.GetDividendsList(SessionVars.CompanyID);
-            var dtos = Mapper.Map<List<DividendDTO>>(dividends);
-            var response = Request.CreateResponseMessage(dtos);
-            return response;
-        }
-        /// <summary>
-        /// Gets a list of the dividend equivalents.
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("dividendequivalents")]
-        [ResponseType(typeof(MetaData<List<DEUDTO>>))]
-        public HttpResponseMessage GetDividendEquivalents()
-        {
-            var dividends = _dividendRepository.GetDividendEquivalentsList(SessionVars.CompanyID);
-            var dtos = Mapper.Map<List<DEUDTO>>(dividends);
-            var response = Request.CreateResponseMessage(dtos);
+            var dataAsOfDate = asOfDate ?? DateTime.Now.Date;
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+            var recordCount = _dividendRepository.GetDividendAndDeuCount(SessionVars.CompanyID, deserializedFilters);
+            var dividendsAndDeus = _dividendRepository.GetDividendAndDeus(SessionVars.CompanyID, pageSize, pageNum,
+                deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
+
+            var dtos = Mapper.Map<List<DividendAndDeuDTO>>(dividendsAndDeus);
+            var response = Request.CreateResponseMessage(dtos, recordCount);
             return response;
         }
 
@@ -324,16 +332,15 @@ namespace EM.Services.Controllers
         /// <param name="DEVestingSegmentDTO"></param>
         /// <returns></returns>
         [HttpPut]
-        [Route("{id}/devestingsegments")]
-        [ResponseType(typeof(List<DEVestingSegmentDTO>))]
-        public HttpResponseMessage UpdateDEVestingSegments(int id, DateTime asOfDate, [FromBody]List<DEVestingSegmentDTO> DEVestingSegmentDTOs)
+        [Route("{id}/deuvestingscheduledetails")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateDEUVestingScheduleDetails(int id, DateTime asOfDate, [FromBody]DEUVestingScheduleDetailsDTO deuVestingScheduleDetailsDTO)
         {
-            var deVestingSegments = Mapper.Map<List<DEVestingSegment>>(DEVestingSegmentDTOs);
-            // should add validation logic to validator and move the validation from repo to here
-            var result = _dividendRepository.UpdateDEVestingSegments(id, asOfDate, deVestingSegments);
+            var deuVestingScheduleDetails = Mapper.Map<DEUVestingScheduleDetails>(deuVestingScheduleDetailsDTO);
+            
+            var result = deuVestingScheduleDetails.UpdateDeVestingScheduleSegments(_dividendRepository, _dividendValidationRepository, deuVestingScheduleDetails);
             var response = ProcessResponse(result);
             return response;
-
         }
 
         private HttpResponseMessage ProcessResponse(ISaveResult result)

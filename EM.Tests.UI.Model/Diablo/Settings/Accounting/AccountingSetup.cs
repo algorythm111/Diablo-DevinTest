@@ -13,7 +13,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
     {
         private const string PATH = "/em/Settings/Accounting/Index";
         private const string FRAGMENT = "/AccountingSetup";
-        private readonly ILoadableComponent parentPage;
 
         #region Elements
 #pragma warning disable 649
@@ -76,9 +75,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Accounting
             : this(driver, null) { }
 
         public AccountingSetup(IWebDriver driver, ILoadableComponent parentPage) :
-            base(driver)
+            base(driver, parentPage)
         {
-            this.parentPage = parentPage;
         }
 
         protected override void ExecuteLoad()

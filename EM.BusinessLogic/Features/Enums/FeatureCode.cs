@@ -1,0 +1,9 @@
+﻿namespace EM.BusinessLogic.Features.Enums
+{
+    public enum FeatureCode
+    {
+        None,
+        LongShares,
+        Onboarding
+    }
+}

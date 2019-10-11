@@ -43,12 +43,9 @@ namespace EM.Tests.UI.Model.Diablo.Help
 #pragma warning restore 649
         #endregion
 
-        readonly ILoadableComponent parentPage;
-
-        public NewExperResource(IWebDriver driver, string parentHandle, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(10), parentHandle)
+        public NewExperResource(IWebDriver driver, ILoadableComponent parentPage, string parentHandle)
+            : base(driver, TimeSpan.FromSeconds(10), parentPage, parentHandle)
         {
-            this.parentPage = parentPage;
         }
 
         protected override bool EvaluateLoadedStatus()

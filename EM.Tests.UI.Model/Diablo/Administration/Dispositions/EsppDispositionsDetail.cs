@@ -80,16 +80,14 @@ namespace EM.Tests.UI.Model.Diablo.Administration.EsppDispositions
 
         public EsppDispositionsDetailActions Actions { get; }
 
-        private readonly ILoadableComponent parentPage;
         private readonly string path;
         private readonly int? id;
 
         public EsppDispositionsDetail(IWebDriver driver) : this(driver, null, null) { }
 
         public EsppDispositionsDetail(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
             this.path = id >= 0 ? PATH_START + "/" + id : id != null ? PATH_START : null;
             Actions = new EsppDispositionsDetailActions(driver);

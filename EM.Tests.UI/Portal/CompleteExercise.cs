@@ -695,6 +695,41 @@ namespace EM.Tests.UI.Portal
             Assert.That(transactionPage.ExerciseStatusAsEnum, Is.EqualTo(ExerciseStatus.Elected));
         }
 
+        [Test]
+        [Priority(2)]
+        public void DontAllowToSettleExerciseDuringBlackoutPeriod()
+        {
+            var security = SecurityFactory.CreateSecurity(CompanyId);
+            security.SecurityName = GetNextName();
+            security.Id = TestTemporaryEntities.CreateSecurity(security);
+
+            var plan = PlanFactory.CreateStockIncentivePlan(CompanyId, security.Id, GetNextName());
+            plan.Id = TestTemporaryEntities.CreatePlan(plan);
+
+            var award = AwardFactory.CreateNQSO(FixtureEntityBin.EquityHolder.Id, plan.Id, TestData.VestingTemplateId.FourYear25, DateTime.Today.AddMonths(-30));
+            award.AwardNumber = GetNextName();
+            award.GrantPrice = 1;
+            award = TestTemporaryEntities.CreateAndGetAward(award, true);
+
+            var exerciseSubmission = TransactionFactory.CreateExerciseSubmission(award);
+            exerciseSubmission.ExerciseDate = DateTime.Today;
+            exerciseSubmission.SharesToExercise = 1;
+            exerciseSubmission.ExerciseStatus = ExerciseStatus.Transacted;
+            ApiClient.SubmitNewExercise(exerciseSubmission);
+
+            var blackoutPeriodsPage = new SecurityDetailBlackoutPeriods(Driver, security.Id, SecuredPage).Load();
+            var blackoutPeriodModal = blackoutPeriodsPage.Actions.AddBlackoutPeriod();
+            blackoutPeriodModal.EnterPeriodName(GetNextName());
+            blackoutPeriodModal.EnterBeginDate(DateTime.Today.AddMonths(-1));
+            blackoutPeriodModal.EnterEndDate(DateTime.Today.AddMonths(1));
+            blackoutPeriodModal.AllEquityHolders.Select();
+            blackoutPeriodModal.SaveAndClose();
+
+            var transactionPage = EquityTransactionsList.Load().OpenTransaction(award.AwardNumber, TransactionType.OptionExercise);
+            var errorAlert = transactionPage.Actions.SaveAsSettledExpectingError();
+            Assert.That(errorAlert.MessageText, Is.EqualTo("The company is currently in a Blackout period that does not allow the exercise election selected."));
+        }
+
         [TestCase(44893, AwardType.NQSO, AwardPaymentMethod.SellAll, TaxPaymentMethod.SellAll)]
         [TestCase(44894, AwardType.ISO, AwardPaymentMethod.SellAll, TaxPaymentMethod.SellAll)]
         [TestCase(44895, AwardType.NQSO, AwardPaymentMethod.SellToCover, TaxPaymentMethod.CashCheck)]

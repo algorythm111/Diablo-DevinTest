@@ -1,41 +1,104 @@
-﻿@model EM.UI.MVC.Models.UnexpectedErrorViewModel
+﻿@using System.Configuration
+@using System.Web.Optimization
+@using EM.UI.MVC.Helpers
+
+@model EM.UI.MVC.Models.UnexpectedErrorViewModel
 
 @{
     ViewBag.Title = "Unexpected Error";
-    Layout = "~/Views/Shared/_LegacyLayoutStaticMenu.cshtml";
+    Layout = null;
+    var environment = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ENV"]) ? ConfigurationManager.AppSettings["ENV"] : "";
+    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+    var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
+        "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
+    var isBamlEnv = companyName.ToLower() == "baml";
+    var isTdaEnv = BrandingHelper.IsTdaBrand(companyName.ToLower());
 }
+<!DOCTYPE html>
 
-<h2>Unexpected Error</h2>
-<b>An unexpected error has occurred. Press the Back button on your browser to continue.</b>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    @if (isBamlEnv)
+    {
+        <meta http-equiv="X-UA-Compatible" content="IE=9; IE=10; IE=11; IE=edge">
+    }
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title</title>
+    @if (isTdaEnv)
+    {
+        <link rel="stylesheet" type="text/css" href="https://media.tdameritrade.com/media/css/tdasans_remote.css">
+    }
+    else
+    {
+        <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+    }
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
+    @Html.Partial("_AntiClickjacking")
+    @Styles.Render("~/Content/primaryCss")
+</head>
+<body class="@(BrandingHelper.GetBrandClass(companyName.ToLower()))">
+    <nav class="navbar navbar-default @colorScheme">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <div class="float-left">
+                    <a class="navbar-brand header-branding-logo" href="">
+                        @if (isTdaEnv)
+                        {
+                            <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo-black.svg" />
+                        }
+                        else
+                        {
+                            <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" />
+                        }
+                    </a>
+                </div>
+                @if (colorScheme.ToLower().Contains("non-prod"))
+                {
+                    <div class="nav-env-label float-left"><span>@environment.ToUpper()</span></div>
+                }
+            </div>
+        </div>
+    </nav>
+    <div class="certent-main-content">
+        <div class="container-fluid">
+            <div class="col-md-12">
+                <h2>@ViewBag.Title</h2>
+                <b>An unexpected error has occurred. Press the Back button on your browser to continue.</b>
 
-@if (Model != null && Model.DebugEnabled)
-{
-    <p>
-        <form class="form-horizontal">
-            <div class="form-group">
-                @Html.LabelFor(x => x.Action, new { @class = "col-sm-1" })
-                <div class="col-sm-10">
-                    @Html.DisplayTextFor(x => x.Action)
-                </div>
+                @if (Model != null && Model.DebugEnabled)
+                {
+                    <p>
+                        <form class="form-horizontal">
+                            <div class="form-group">
+                                @Html.LabelFor(x => x.Action, new { @class = "col-sm-1" })
+                                <div class="col-sm-10">
+                                    @Html.DisplayTextFor(x => x.Action)
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(x => x.Controller, new { @class = "col-sm-1" })
+                                <div class="col-sm-10">
+                                    @Html.DisplayTextFor(x => x.Controller)
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(x => x.Message, new { @class = "col-sm-1" })
+                                <div class="col-sm-10">
+                                    @Html.DisplayTextFor(x => x.Message)
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(x => x.StackTrace, new { @class = "col-sm-1" })
+                                <div class="col-sm-10">
+                                    @Html.DisplayTextFor(x => x.StackTrace)
+                                </div>
+                            </div>
+                        </form>
+                    </p>
+                }
             </div>
-            <div class="form-group">
-                @Html.LabelFor(x => x.Controller, new { @class = "col-sm-1" })
-                <div class="col-sm-10">
-                    @Html.DisplayTextFor(x => x.Controller)
-                </div>
-            </div>
-            <div class="form-group">
-                @Html.LabelFor(x => x.Message, new { @class = "col-sm-1" })
-                <div class="col-sm-10">
-                    @Html.DisplayTextFor(x => x.Message)
-                </div>
-            </div>
-            <div class="form-group">
-                @Html.LabelFor(x => x.StackTrace, new { @class = "col-sm-1" })
-                <div class="col-sm-10">
-                    @Html.DisplayTextFor(x => x.StackTrace)
-                </div>
-            </div>
-        </form>
-    </p>
-}
+        </div>
+    </div>
+</body>
+</html>

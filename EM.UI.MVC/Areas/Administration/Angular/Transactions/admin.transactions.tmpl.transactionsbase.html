@@ -25,6 +25,9 @@
                             <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.TRANSACTIONLIST') > -1">
                                 <a role="tab" ui-sref="Transactions.EquityTransactions" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Equity Transactions</a>
                             </li>
+                            <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.LONGSHARESLIST') > -1 && headerCtrl.EnableLongShares === true">
+                                <a role="tab" ui-sref="Transactions.LongShares" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Long Shares</a>
+                            </li>
                             <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.SECURITYTRANSACTIONS') > -1">
                                 <a role="tab" ui-sref="Transactions.SecurityTransactions" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Security Transactions</a>
                             </li>

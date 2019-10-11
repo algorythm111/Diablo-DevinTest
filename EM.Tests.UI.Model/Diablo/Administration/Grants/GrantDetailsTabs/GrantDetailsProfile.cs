@@ -291,7 +291,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
 
         private readonly string type;
         private readonly string id;
-        private readonly ILoadableComponent parentPage;
         private readonly string path;
 
         public bool Opted83bEnabled => opted83b.IsEnabled();
@@ -307,12 +306,10 @@ namespace EM.Tests.UI.Model.Diablo.Administration.Grants.GrantDetailsTabs
             : this(driver, type.GetDescription(), id.ToString(), parentPage) { }
 
         public GrantDetailsProfile(IWebDriver driver, string type, string id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
             this.type = type;
             this.id = id;
-            this.parentPage = parentPage;
-
             Actions = new GrantDetailsActions(driver);
             TabBar = new GrantDetailsTabBar(driver);
 

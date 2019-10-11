@@ -42,11 +42,11 @@ namespace EM.BusinessLogic.Awards.Validation
 
         private bool DeuCancellationWithCorrespondingGrantCancellationOK(Cancellation cancellation)
         {
-            var cancellations = cancellation.VestingSegments.Where(a => a.Cancel == 0 && !a.Disabled);
+            var cancellations = cancellation.VestingSegments.Where(a => a.CancelShares == 0 && !a.Disabled);
             var deuCancellations = cancellation.DeuCancellations
-                .SelectMany(a => a.VestingSegments.Select(seg => new {seg.VestDate, seg.Cancel, seg.Disabled})).Where(a=>!a.Disabled)
+                .SelectMany(a => a.VestingSegments.Select(seg => new {seg.VestDate, seg.CancelShares, seg.Disabled})).Where(a=>!a.Disabled)
                 .GroupBy(grp => grp.VestDate)
-                .Select(grp => new {VestDate = grp.Key, Cancel = grp.Sum(deu => deu.Cancel)});
+                .Select(grp => new {VestDate = grp.Key, Cancel = grp.Sum(deu => deu.CancelShares)});
             var count = deuCancellations.Join(cancellations, d => d.VestDate, c => c.VestDate, (d, c) => new {d}).Count(a => a.d.Cancel > 0);
             return count == 0;
         }

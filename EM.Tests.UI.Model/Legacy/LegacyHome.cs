@@ -1,4 +1,5 @@
-﻿using EM.Tests.UI.Model.Components;
+﻿using System;
+using EM.Tests.UI.Model.Components;
 using EM.Tests.UI.Model.Misc;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.PageObjects;
@@ -24,16 +25,13 @@ namespace EM.Tests.UI.Model.Legacy
 
         public LegacyNavBar NavBar { get; }
 
-        private readonly ILoadableComponent parentPage;
-
         public LegacyHome(IWebDriver driver)
             : this(driver, null)
         { }
 
         public LegacyHome(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, TimeSpan.FromSeconds(60), parentPage)
         {
-            this.parentPage = parentPage;
             NavBar = new LegacyNavBar(driver);
         }
 

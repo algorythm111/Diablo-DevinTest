@@ -1,0 +1,29 @@
+﻿<div class="card card-default" >
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-6">
+                <p> Turn on/off each notification type</p><br />
+                <p>Each notification type may have multiple templates with multiple schedules attached to them</p>
+            </div>
+            <div class="col-sm-2">
+                <!-- actions -->
+                <button class="btn btn-primary comms-notification-save-btn" ng-click="ctrl.saveAutomatedNotificationConfiguration()">SAVE</button>
+
+            </div>
+
+            <div class="col-sm-12">
+                <hr />
+            </div>
+        </div>
+
+        <!-- Preferences -->
+        <div class="row">
+            <div class="col-sm-6" ng-repeat="option in ctrl.notificationService.notificationConfigurationObj.preferences track by $index">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="preference-{{::$index}}" name="preference-{{::$index}}" ng-model="option.value" />
+                    <label for="preference-{{::$index}}"><strong>{{::option.label}}</strong><br /><br />{{::option.description}}</label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

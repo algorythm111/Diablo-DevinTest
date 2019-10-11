@@ -35,17 +35,14 @@ namespace EM.Tests.UI.Model.Diablo.Settings.EsppLookups
 #pragma warning restore 649, 169
         #endregion
 
-        private ILoadableComponent parentPage;
-
         public UiGrid Grid { get; }
         public EsppLookupsActions Actions { get; }
 
         public EsppLookups(IWebDriver driver) : this(driver, null) { }
 
         public EsppLookups(IWebDriver driver, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             Grid = new UiGrid(driver, uiGridContainer);
             Actions = new EsppLookupsActions(driver);
         }

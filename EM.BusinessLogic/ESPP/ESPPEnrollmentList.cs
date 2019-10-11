@@ -25,5 +25,6 @@ namespace EM.BusinessLogic.ESPP
         public DateTime? LastModDateTime { get; set; }
         public int OfferingPeriodID { get; set; }
         public int EnrollmentId { get; set; }
+        public string PayrollSiteId { get; set; }
     }
 }

@@ -74,17 +74,14 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
 #pragma warning restore 649, 169
         #endregion
 
-        private readonly ILoadableComponent parentPage;
         private readonly string path;
 
         public PlanDetailsAccounting(IWebDriver driver)
             : this(driver, null, null) { }
 
         public PlanDetailsAccounting(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
-
             path = (id == null) ? PATH : PATH + "/" + id;
         }
 

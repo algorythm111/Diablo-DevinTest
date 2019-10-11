@@ -43,7 +43,6 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
 #pragma warning restore 649
         #endregion
 
-        readonly ILoadableComponent parentPage;
         readonly int? id;
         readonly string path;
 
@@ -59,9 +58,8 @@ namespace EM.Tests.UI.Model.Diablo.Settings.Plans.Tabs
             : this(driver, null, parentPage) { }
 
         public PlanDetailsDividendEquivalents(IWebDriver driver, int? id, ILoadableComponent parentPage)
-            : base(driver, TimeSpan.FromSeconds(30))
+            : base(driver, TimeSpan.FromSeconds(30), parentPage)
         {
-            this.parentPage = parentPage;
             this.id = id;
             this.path = id == null ? PATH : PATH + "/" + id;
         }

@@ -32,7 +32,6 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
         public UiGrid Grid { get; }
         public OfferingPeriodsPurchasePeriodContributionsActions Actions { get; }
 
-        private readonly ILoadableComponent parentPage;
         private readonly int? offeringPeriodId;
         private readonly int? purchasePeriodId;
         private readonly string path;
@@ -42,9 +41,8 @@ namespace EM.Tests.UI.Model.Diablo.Administration.OfferingPeriods
             : this(driver, null, null, null) { }
 
         public OfferingPeriodsPurchasePeriodContributions(IWebDriver driver, int? offeringPeriodIdId, int? purchasePeriodId, ILoadableComponent parentPage)
-            : base(driver)
+            : base(driver, parentPage)
         {
-            this.parentPage = parentPage;
             this.offeringPeriodId = offeringPeriodIdId;
             this.purchasePeriodId = purchasePeriodId;
 
