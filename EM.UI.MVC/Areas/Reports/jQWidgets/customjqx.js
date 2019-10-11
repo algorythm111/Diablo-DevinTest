@@ -9757,7 +9757,7 @@ var subModuleJ = (function (jqxGrid, window) {
         //     $("#grid").jqxGrid('sortby', CustomJQX.columnheadercell, null);
         // }      
 
-        ctrls.grid.jqxGrid('setstatusaggregates', _getGroupAggStatus());
+        //ctrls.grid.jqxGrid('setstatusaggregates', _getGroupAggStatus());
         ctrls.grid.jqxGrid('refreshdata');
         ctrls.grid.jqxGrid('renderaggregates'); //commented 
         setTableHeaderAggr();
@@ -9821,7 +9821,7 @@ var subModuleJ = (function (jqxGrid, window) {
             });
             $("#grid").jqxGrid('endupdate');
         }
-
+        
         CustomJQX.getNewColumnHeight();
     }
 
@@ -9855,9 +9855,20 @@ var subModuleJ = (function (jqxGrid, window) {
         else {
             $('#grid').jqxGrid({ 'showstatusbar': false });
         }
-
+        setWidthGroupTotal();
     }
-
+    var setWidthGroupTotal = function () {
+        var width = getWidthGroupTotal()
+        $('.aggLabel').each(function () {
+            this.style.width = width;
+            this.parentElement.parentElement.style.width = width;
+        });
+    }
+    var getWidthGroupTotal = function () {
+        return parseInt($('#columntablegrid')[0].children[2].style.width) +
+            parseInt($('#columntablegrid')[0].children[1].style.width) +
+            parseInt($('#columntablegrid')[0].children[0].style.width) + 'px';
+    }
     var _calcAggr = function (ctrls, elem, col) {
         var _reportcolumns = CustomJQX.getreportColumns();
         var columnType = '';
@@ -11492,6 +11503,7 @@ var subModuleJ = (function (jqxGrid, window) {
         removeDNR: removeDNR,
         toggleTempDNR: toggleTempDNR,
         setTableHeaderAggr: setTableHeaderAggr,
+        setWidthGroupTotal: setWidthGroupTotal,
         applyAggregation: _applyAggregation,
         calcColWidth: calcColWidth,
         showhideLoader: showhideLoader,
@@ -12146,7 +12158,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             subModuleG.setLoadState(_UIControls, data);
             $("#grid").jqxGrid({ autorowheight: true, autoheight: true });
             $("#grid").jqxGrid('hideloadelement');
-            $('.modalbox').hide();
+            $('.modalbox').hide();  
+            subModuleJ.setWidthGroupTotal();
             console.log("Customization time-" + new Date().toLocaleString());
         }, 10)
 

@@ -255,7 +255,6 @@ License: https://jqwidgets.com/license/
                 localization: null,
                 rtl: false,
                 menuitemsarray: [],
-                aggstatus: {},
                 events:
                     [
                 /*0*/'initialized',
@@ -4757,10 +4756,6 @@ License: https://jqwidgets.com/license/
             this.render();
         },
 
-        setstatusaggregates: function (status) {
-            this.aggstatus = status;
-        },
-
         _updatevscrollbarmax: function () {
             if (this._pageviews && this._pageviews.length > 0) {
                 var virtualheight = this._pageviews[0].height;
@@ -6974,6 +6969,7 @@ License: https://jqwidgets.com/license/
                 }
                 else {
                     self._rendervisualrows();
+                    subModuleJ.setWidthGroupTotal();
                 }
 
                 if (self.virtualmode && self.showaggregates && self._updateaggregates) {
@@ -8202,7 +8198,7 @@ License: https://jqwidgets.com/license/
         },
 
         _rendervisualcell: function (rendercellfunc, cellclass, selected, hasdetails, showdetails, hasgroups, groupslength, tablerow, renderrow, rendercolumn, renderedrows, scrolling) {
-    
+
             var cell = null;
             var column = this.columns.records[rendercolumn];
             if (column.hidden || column.adaptivehidden) {
@@ -8331,10 +8327,10 @@ License: https://jqwidgets.com/license/
                 if (hasgroups || this.rowdetails) {
                     if (this._hiddencolumns) {
                         var $tablecell = $(tablecell);
-                      //  console.log(this.columns.records[rendercolumn])
+                        //  console.log(this.columns.records[rendercolumn])
                         var cellwidth = this.columns.records[rendercolumn].width;
                         if (parseInt(tablecell.style.width) != cellwidth) {
-                       //     console.log(parseInt(tablecell.style.width))
+                            //     console.log(parseInt(tablecell.style.width))
                             $tablecell.width(cellwidth);
                         }
                     }
@@ -10516,6 +10512,7 @@ License: https://jqwidgets.com/license/
             me._updatescrollbarsafterrowsprerender();
             if (hasgroups) {
                 me._renderrows(me.virtualsizeinfo);
+                subModuleJ.setWidthGroupTotal();
             }
         },
 
@@ -11684,10 +11681,7 @@ License: https://jqwidgets.com/license/
                     column.sortable = false;
                     column.editable = false;
                     column.resizable = false;
-                    column.draggable = false;                    
-                    if ((me.aggstatus.onGrpHeaderMax > 0 || me.aggstatus.onGrpFooterMax > 0) && index == 0) {
-                        column.width = 160;
-                    }
+                    column.draggable = false; 
                 });
             }
 

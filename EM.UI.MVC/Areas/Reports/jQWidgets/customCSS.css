@@ -639,6 +639,8 @@ body {
 .aggLabel {
     position: absolute;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .deleteSG {
     top: 30px;
