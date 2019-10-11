@@ -518,7 +518,8 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            if (!federationMap.MapFieldType.HasValue || string.IsNullOrWhiteSpace(federationMap.FieldValue))
+            //if (!federationMap.MapFieldType.HasValue || string.IsNullOrWhiteSpace(federationMap.FieldValue))
+            if ((federationMap.MapFieldType == SSOFederationMapFieldType.Unknown) || string.IsNullOrWhiteSpace(federationMap.FieldValue))
             {
                 Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Field Type and Field Value must be specified.");
                 result.AddError("Unable to update Federation Map. Field Type and Field Value must be specified.");
@@ -596,7 +597,7 @@ namespace EM.Entities.Repositories
             {
                 entity.COMPANYID = federationMap.CompanyId;
             }
-            entity.IDTYPE = translator.TranslateSsoFederationMapFieldType(federationMap.MapFieldType.Value);
+            entity.IDTYPE = translator.TranslateSsoFederationMapFieldType(federationMap.MapFieldType);
             entity.TABLENAME = federationMap.TableName;
             entity.FIELDNAME = federationMap.FieldName;
             entity.FIELDVALUE = federationMap.FieldValue;
@@ -660,8 +661,10 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            if ((federationMap.MapFieldType.HasValue || federationMap.FieldValue != null) &&
-                (!federationMap.MapFieldType.HasValue || federationMap.FieldValue == null))
+            //if ((federationMap.MapFieldType.HasValue || federationMap.FieldValue != null) &&
+            //    (!federationMap.MapFieldType.HasValue || federationMap.FieldValue == null))
+            if (((federationMap.MapFieldType != SSOFederationMapFieldType.Unknown) || federationMap.FieldValue != null) &&
+                ((federationMap.MapFieldType == SSOFederationMapFieldType.Unknown) || federationMap.FieldValue == null))
             {
                 Log.Error($"Unable to update Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. Field Type or Field Value are missing. Must specify both or neither.");
                 result.AddError("Unable to update Federation Map. Field Type or Field Value are missing. Must specify both or neither.");
@@ -684,10 +687,10 @@ namespace EM.Entities.Repositories
                 existingEntity.COMPANYID = federationMap.CompanyId;
             }
 
-            if (federationMap.MapFieldType.HasValue &&
-                federationMap.FieldValue != null)
+            //if (federationMap.MapFieldType.HasValue && federationMap.FieldValue != null)
+            if ((federationMap.MapFieldType != SSOFederationMapFieldType.Unknown) && federationMap.FieldValue != null)
             {
-                existingEntity.IDTYPE = translator.TranslateSsoFederationMapFieldType(federationMap.MapFieldType.Value);
+                existingEntity.IDTYPE = translator.TranslateSsoFederationMapFieldType(federationMap.MapFieldType);
                 existingEntity.TABLENAME = federationMap.TableName;
                 existingEntity.FIELDNAME = federationMap.FieldName;
                 existingEntity.FIELDVALUE = federationMap.FieldValue;
