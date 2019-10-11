@@ -165,10 +165,10 @@ namespace EM.NCalc.Domain
 
         public override void Visit(Function function)
         {
-            Result.Append(function.Identifier.Name);
-
+         
             if (function.Identifier.Name == "ABS")
             {
+                Result.Append(function.Identifier.Name);
                 Result.Append("(IF(ISNUMBER(VALUE(");
             }
             else if (function.Identifier.Name == "find")
@@ -177,6 +177,7 @@ namespace EM.NCalc.Domain
             }
             else
             {
+                Result.Append(function.Identifier.Name);
                 Result.Append("(");
             }
 
