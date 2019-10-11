@@ -2812,21 +2812,22 @@ namespace EM.Entities.Repositories
 
         private decimal? GetTotalFeesForExercise(int companyId, int exerciseId, int equityHolderId)
         {
-            decimal? totalCost = null;
-
             try
             {
                 var exercise = _transactionRepository.GetExercise(companyId, exerciseId);
                 if (exercise?.EquityHolderId == equityHolderId)
                 {
-                    totalCost = exercise.TotalTaxesDue + exercise.TransactionFees + exercise.FeesAndCommissions;
+                    // TotalExerciseCost is computed as TotalGrantPrice + TotalTaxesDue (See EM.BusinessLogic\Transactions\OptionExercise.cs)
+                    // TotalGrantPrice is the same as the ExerciseCost
+                    // The formula in the User Story 46742 is Total Cost = Exercise Cost + Taxes;
+                    return exercise.TotalExerciseCost;  
                 }
             }
             catch (Exception ex)
             {
                 Log.Error("An error occurred when getting the exercise record.", ex);
             }
-            return totalCost;
+            return null;
         }
         #endregion
 
