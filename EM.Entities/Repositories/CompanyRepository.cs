@@ -109,6 +109,7 @@ namespace EM.Entities.Repositories
                 ShowChat = c.SHOWCHAT,
                 publiclyTraded = c.PUBLICLYTRADED,
                 HideInteractive = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
+                HideInteractiveV1 = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1,
                 EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG
             }).FirstOrDefault();
 
@@ -138,6 +139,7 @@ namespace EM.Entities.Repositories
                     State = entity.State
                 },
                 HideInteractive = entity.HideInteractive,
+                HideInteractiveV1 = entity.HideInteractiveV1,
                 EnablePGV = entity.EnablePGV.Equals("y", StringComparison.InvariantCultureIgnoreCase),
                 EnableLongShares = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled
             };

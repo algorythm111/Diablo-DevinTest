@@ -151,13 +151,29 @@
         .report-table-header {
             font-size: 12px;
         }
+
+        .spinnercontainer {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            text-align: center;
+        }
+
+        .vertical-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
     </style>
 </head>
 <body>
-    <div>
-        <img src="~/Areas/Reports/jQWidgets/styles/Spinner-1s-82px.svg" />
-        <div id="processmsg">
-            Loading...
+    <div class="spinnercontainer">
+        <div class="vertical-center">
+            <img src="~/Areas/Reports/jQWidgets/styles/Spinner-1s-82px.svg" />
+            <div id="processmsg">
+                Loading...
+            </div>
         </div>
     </div>
 
@@ -273,6 +289,10 @@
                 isCustomBirt: false,
                 userLegacyReport: false,
                 includeCSV: false,
+                includeCCSV: false,
+                includeXLSX: false,
+                includeHTML: false,
+                includeTXT: false,
                 emailOnComplete: false,
                 reportCode: "",
                 filters: []
@@ -351,7 +371,7 @@
 
                         listenReport(url, reportformat);
                         var div = w.document.getElementById("processmsg");
-                        div.innerHTML =  htmlStr;
+                        div.innerHTML = htmlStr;
 
                     } catch (e) {
 
@@ -390,6 +410,8 @@
                                 if (reportformat == "pdf")
                                     blob = new Blob([xhr.response], { type: 'application/pdf' });
                                 else if (reportformat == "csv")
+                                    blob = new Blob([xhr.response], { type: 'c' });
+                                else if (reportformat == "ccsv")
                                     blob = new Blob([xhr.response], { type: 'c' });
                                 else if (reportformat == "tsv" || reportformat == "txt")
                                     blob = new Blob([xhr.response], { type: 'text/plain' });
