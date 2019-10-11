@@ -1461,7 +1461,7 @@ namespace EM.NCalc.Domain
 
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = "IF(IFERROR(FIND(" + GetNativeExcelFormula(function.Expressions[0]) + "),0),TRUE,FALSE)";
+                        ExcelNativeFormulaResult = "IF(IFERROR(FIND(" + GetNativeExcelFormula(function.Expressions[0]) + "," + GetNativeExcelFormula(function.Expressions[1]) + " ),0),TRUE,FALSE)";
                     }
                     else
                     {
@@ -1542,7 +1542,7 @@ namespace EM.NCalc.Domain
 
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = "IF(IFERROR(FIND(" + GetNativeExcelFormula(function.Expressions[0]) + "),0),TRUE,FALSE)";
+                        ExcelNativeFormulaResult = "IF(IFERROR(FIND(" + GetNativeExcelFormula(function.Expressions[1]) + "," + GetNativeExcelFormula(function.Expressions[0]) + " ),0),TRUE,FALSE)";
                     }
                     else
                     {
