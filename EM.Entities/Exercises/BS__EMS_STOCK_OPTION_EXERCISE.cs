@@ -281,6 +281,8 @@ namespace EM.Entities.Exercises
         [StringLength(1)]
         public string RECALCULATEWITHENDOFDAYFMV { get; set; }
 
+        public decimal? PARTIALFILLFIRSTEXERCISEID { get; set; }
+
         public virtual BS__EMS_OPTION_GRANT BS__EMS_OPTION_GRANT { get; set; }
 
         public virtual ICollection<BS__EMS_SAR_EXERCISE> BS__EMS_SAR_EXERCISE { get; set; }

@@ -122,5 +122,11 @@ namespace EM.Tests.RepositoryTests
             // Assert
             Assert.Equal(expected, actual);
         }
+
+        [Fact]
+        public void CheckOrderAndUpdateSaleStatusTest()
+        {
+            LongSharesRepository.CheckOrderAndUpdateSaleStatus();
+        }
     }
 }

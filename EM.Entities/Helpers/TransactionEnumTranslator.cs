@@ -127,15 +127,28 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a OrderStatus enum");
         }
 
-        public string TranslateOrderStatus(OrderStatus code)
+        public string TranslateOrderStatus(OrderStatus code, bool useOracleCode = false)
         {
-            if (code == OrderStatus.Pending) return "Pending";
-            if (code == OrderStatus.Cancelled) return "Cancelled";
-            if (code == OrderStatus.ErroredOut) return "Errored Out";
-            if (code == OrderStatus.Filled) return "Filled";
-            if (code == OrderStatus.PartialFill) return "Partial Fill";
-            if (code == OrderStatus.Busted) return "Busted";
-            if (code == OrderStatus.PendingCancellation) return "Pending Cancellation";
+            if (useOracleCode)
+            {
+                if (code == OrderStatus.Pending) return "P";
+                if (code == OrderStatus.Cancelled) return "C";
+                if (code == OrderStatus.ErroredOut) return "X";
+                if (code == OrderStatus.Filled) return "F";
+                if (code == OrderStatus.PartialFill) return "I";
+                if (code == OrderStatus.Busted) return "B";
+                if (code == OrderStatus.PendingCancellation) return "Q";
+            }
+            else
+            {
+                if (code == OrderStatus.Pending) return "Pending";
+                if (code == OrderStatus.Cancelled) return "Cancelled";
+                if (code == OrderStatus.ErroredOut) return "Errored Out";
+                if (code == OrderStatus.Filled) return "Filled";
+                if (code == OrderStatus.PartialFill) return "Partial Fill";
+                if (code == OrderStatus.Busted) return "Busted";
+                if (code == OrderStatus.PendingCancellation) return "Pending Cancellation";
+            }
             throw new ArgumentException("Unsupported value for " + code);
         }
 
