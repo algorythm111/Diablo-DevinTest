@@ -183,11 +183,12 @@ namespace EM.BusinessLogic.Services
         public void CalculateIssuanceConversionShares(SeedCapitalIssuance issuance)
         {
             // new issuance created without conversionPrice, need to use from seedCap if still 0
-            var conversionPrice            = issuance.ConversionPrice ??  0m;
+            var conversionPrice            = issuance.ConversionPrice ?? 0m;
             var seedCapitalConversionPrice = issuance.SeedCapitalSecurity.ConversionPrice;
 
             // if transaction discount is null or 0, check seedCap for value. might still be null or 0
-            var     discount = issuance.DiscountPercentage ?? issuance.SeedCapitalSecurity.DiscountPercentage ?? 0m;
+            var discount = issuance.DiscountPercentage ?? issuance.SeedCapitalSecurity.DiscountPercentage ?? 0m;
+
             decimal price;
 
             if (conversionPrice == 0 && seedCapitalConversionPrice > 0) {
