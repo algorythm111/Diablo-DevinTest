@@ -830,16 +830,19 @@ namespace EM.Entities.Repositories
 
             var issuance = new SeedCapitalIssuance
                            {
+                               AdditionalConversionCost = entity.ADDITIONALCONVERSIONCOST,
                                CompanyId = Convert.ToInt32(entity.COMPANYID),
                                Conversion = entity.EMS_SEEDCAPITAL_CONVERSIONS.Any()
                                    ? Map(entity.EMS_SEEDCAPITAL_CONVERSIONS.First())
                                    : null,
+                               ConversionPrice = entity.CONVERSIONPRICE,
                                ConversionSecurityId = Convert.ToInt32(entity.CONVERSIONSECURITYID),
                                ConversionSecurityName = entity.BS__EMS_SECURITIES?.SECURITYNAME,
                                ConvertedSecurityTransactionId = entity.CONVERSIONREFERENCEID.HasValue
                                    ? (int?)Convert.ToInt32(entity.CONVERSIONREFERENCEID.Value)
                                    : null,
                                DateIssued = entity.ISSUEDATE,
+                               DiscountPercentage = entity.DISCOUNTPERCENTAGE,
                                EquityHolder = await MapAsync(entity.EMS_EQUITYHOLDER, token),
                                EquityHolderId = Convert.ToInt32(entity.EQUITYHOLDERID),
                                FractionalSharePayoutMethod = entity.EmsSeedCapital.FractionalSharePayoutMethod
@@ -909,14 +912,11 @@ namespace EM.Entities.Repositories
             }
 
             issuance.ActivatedDate = entity.ACTIVATEDDATE;
-            issuance.AdditionalConversionCost = entity.ADDITIONALCONVERSIONCOST;
             issuance.BoardApprovalDate = entity.BOARDAPPROVALDATE;
             issuance.CertificateNumber = entity.CERTIFICATENUMBER;
             issuance.ConversionDate = entity.CONVERSIONDATE?.Date;
-            issuance.ConversionPrice = entity.CONVERSIONPRICE;
             issuance.DebtMaturityDate = entity.DEBTMATURITYDATE;
             issuance.DeletedDate = entity.DELETEDDATE;
-            issuance.DiscountPercentage = entity.DISCOUNTPERCENTAGE;
             issuance.ErrorInfo = entity.ERRORINFO;
             issuance.GrantActionAcceptByDate = entity.GRANTACTIONACCEPTBYDATE;
             issuance.GrantActionChangedByLoginId = entity.GRANTACTIONCHANGEUSERID.HasValue
