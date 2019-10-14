@@ -5759,7 +5759,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 format: 'Custom',
                 value: 'dateCustom',
                 code: '',
-                dispHTML: '<ul class="staticgridnote"><li><h3>Code Examples</h3></li><li><div>Format</div><div>Code</div><div>Result</div></li><li><div>Day, date, year</div><div>MMM d, yy</div><div>FEB 5, 18</div></li></ul>',
+                dispHTML: '<ul class="staticgridnote"><li><h3>Code Examples</h3></li><li><div>Format</div><div>Code</div><div>Result</div></li><li><div>Day, date, year</div><div>MMM d, yy</div><div>FEB 5, 18</div></li><li><div>Time</div><div style="text-transform:lowercase">hh:mm:ss tt</div><div>12:01:00 AM</div></li></ul>',
                 formElements: [
                     {
                         "name": "fd_txtCustomCode",
@@ -8931,6 +8931,7 @@ var subModuleJ = (function (jqxGrid, window) {
     var _setMomentDateFormat = function (format) {
         format = format.replace(/m/g, 'M');
         // format = format.replace(/d/g, 'D');
+        format = format.replace(/tt/ig, 'A');
         var result = format.replace(/y/g, 'Y');
         return result;
     }
@@ -9065,7 +9066,7 @@ var subModuleJ = (function (jqxGrid, window) {
     }
 
     var _customDateValidator = function (dt, val) {
-        dateRegx = /[^mdy,\/ ]/i;
+        dateRegx = /[^mdyhmst:,\/ ]/i;
         var isSplChar = dateRegx.test(val);
         if (!isSplChar) {
             return true;
