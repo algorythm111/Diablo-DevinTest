@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Awards
         public decimal DEUCycleIncrementalShares { get; set; }
         public decimal DEUBankedSharesForCycle { get; set; }
         public string Unit { get; set; }
-        public int Time { get; set; }
+        public decimal Time { get; set; }
         public DateTime? AccountingEffectiveDate { get; set; }
         public List<PerformanceMetricSegment> PerformanceMetricSegments { get; set; }
 

@@ -1781,6 +1781,16 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_SF_CONVERSIONSECURITY = pc.SFConversionSecurity ? "Y" : "N";
             entity.PPT_PC_SF_CONVERTED = pc.SFConverted ? "Y" : "N";
             entity.PPT_PC_SF_CONVERSIONDATE = pc.SFConversionDate ? "Y" : "N";
+            // performance options
+            entity.PPT_PC_POGRANTNUM = pc.POGrantNumber ? "Y" : "N";
+            entity.PPT_PC_POACTION = pc.POAction ? "Y" : "N";
+            entity.PPT_PC_POGRANTTYPE = pc.POGrantType ? "Y" : "N";
+            entity.PPT_PC_POGRANTDATE = pc.POGrantDate ? "Y" : "N";
+            entity.PPT_PC_POSHARESGRANTED = pc.POSharesGranted ? "Y" : "N";
+            entity.PPT_PC_POUNVESTEDOUTSTANDING = pc.POUnvestedOutstanding ? "Y" : "N";
+            entity.PPT_PC_POEXCERCISED = pc.POExcercised ? "Y" : "N";
+            entity.PPT_PC_POEXCERCISABLE = pc.POExcercisable ? "Y" : "N";
+            entity.PPT_PC_POGRANTPRICE = pc.POGrantPrice ? "Y" : "N";
 
             if (EntityAddedOrHasChanges(entity))
             {
@@ -1978,7 +1988,17 @@ namespace EM.Entities.Repositories
                 SFEstimatedConversionShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_ESTCONVERSIONSHRS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFConversionSecurity = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERSIONSECURITY, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFConverted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERTED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                SFConversionDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERSIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase)
+                SFConversionDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERSIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                // Performance Options
+                POGrantNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTNUM, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POGrantType = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTTYPE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POGrantDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POSharesGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POSHARESGRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POUnvestedOutstanding = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POUNVESTEDOUTSTANDING, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POExcercised = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POEXCERCISED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POExcercisable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POEXCERCISABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POGrantPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTPRICE, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
 

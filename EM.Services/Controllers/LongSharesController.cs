@@ -77,7 +77,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("lot/{accountNumber}")]
+        [Route("lot")]
         [ResponseType(typeof(LotDetailsDTO))]
         public HttpResponseMessage LotsDetail(string accountNumber)
         {
