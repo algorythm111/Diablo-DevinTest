@@ -371,6 +371,7 @@ namespace EM.Entities.Repositories
         private async Task<EquityHolderCompanyInfo> GetEquityHolderCompanyInfoAsync(int companyId, int equityHolderId,
             DateTime comparisonDate, CancellationToken token)
         {
+            const string defaultRelationshipCode = "E";
             const string defaultStatusCode = "A";
 
             if (token.IsCancellationRequested) {
@@ -389,7 +390,7 @@ namespace EM.Entities.Repositories
 
             return new EquityHolderCompanyInfo
                    {
-                       Relationship = _equityHolderTranslator.TranslateEquityHolderRelationship(entity?.Relationship ?? string.Empty),
+                       Relationship = _equityHolderTranslator.TranslateEquityHolderRelationship(entity?.Relationship ?? defaultRelationshipCode),
                        Status = _equityHolderTranslator.TranslateEquityHolderStatus(entity?.StatusCode ?? defaultStatusCode),
                        TerminationDate = entity?.TerminationDate,
                        TerminationDateAsOf = comparisonDate
