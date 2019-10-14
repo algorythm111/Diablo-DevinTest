@@ -41,7 +41,7 @@ namespace EM.Services.Mappings.FromDTO.Users
         /// <returns></returns>
         public static SSOFederationMapFieldType MapSsoFederationMapFieldType(string input)
         {
-            if (string.IsNullOrEmpty(input))
+            if (string.IsNullOrWhiteSpace(input))
             {
                 return SSOFederationMapFieldType.Unknown;
             }
