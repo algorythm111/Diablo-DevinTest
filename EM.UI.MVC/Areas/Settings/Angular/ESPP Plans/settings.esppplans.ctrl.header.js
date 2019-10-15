@@ -6,34 +6,34 @@
     function ctrlFn(esppPlansService, uiAlertsService, $scope, $state, $localStorage) {
 
 
-        var me = this;
-        me.esppPlansService = esppPlansService;
+        var vm = this;
+        vm.esppPlansService = esppPlansService;
         var pathArray = window.location.pathname.split('/');
         var planId = pathArray.pop();
         uiAlertsService.clearAlerts();
-        me.localStorage = $localStorage["userProfileLocal"];
-        me.accessibleMenus = me.localStorage["accessibleMenus"];
+        vm.localStorage = $localStorage["userProfileLocal"];
+        vm.accessibleMenus = vm.localStorage["accessibleMenus"];
 
-        me.isNewPlan = isNewPlan(planId);
+        vm.isNewPlan = isNewPlan(planId);
         if (planId === "Detail") {
             esppPlansService.loadDefaults();
         }
-        else if (me.esppPlansService.planId !== planId) {
+        else if (vm.esppPlansService.planId !== planId) {
             esppPlansService.initializeData(planId);
         };
 
-        me.closeAlert = function (index) {
+        vm.closeAlert = function (index) {
             uiAlertsService.closeAlert(index);
         };
 
-        me.shouldExitAfterOperation = false;
+        vm.shouldExitAfterOperation = false;
 
-        me.persistPlan = function (shouldExit, event) {
+        vm.persistPlan = function (shouldExit, event) {
             // clear errors
             uiAlertsService.clearAlerts();
 
             // check validation
-            var isValid = me.esppPlansService.validationContext.isValid();
+            var isValid = vm.esppPlansService.validationContext.isValid();
 
 
             var alert = {};
@@ -44,18 +44,18 @@
             var alert5 = {};
             var alert6 = {};
             if (isValid) {
-                me.esppPlansService.validationContext.persistTabErrors = false;
-                if (me.esppPlansService.esppPlanDetail.enableLockout && me.esppPlansService.esppPlanDetail.lockoutPriortoPP < 1) {
-                    me.esppPlansService.validationContext.persistTabErrors = true;
+                vm.esppPlansService.validationContext.persistTabErrors = false;
+                if (vm.esppPlansService.esppPlanDetail.enableLockout && vm.esppPlansService.esppPlanDetail.lockoutPriortoPP < 1) {
+                    vm.esppPlansService.validationContext.persistTabErrors = true;
                     alert.type = "danger";
                     alert.message = "ERROR: Lockout period in 'Election Settings' tab doesn't have a value.  Should be greater than 0. ";
                     uiAlertsService.addNewAlert(alert);
                     $scope.$broadcast("manualValidation", true);
                 }
-                if (me.esppPlansService.esppPlanDetail.showIncAndDec === 'Y') {
-                    if (me.esppPlansService.esppPlanDetail.midcycleIncreases == "Limit Increases To" &&
-                        me.esppPlansService.esppPlanDetail.midcycleIncAllowedTimes < 1) {
-                        me.esppPlansService.validationContext.persistTabErrors = true;
+                if (vm.esppPlansService.esppPlanDetail.showIncAndDec === 'Y') {
+                    if (vm.esppPlansService.esppPlanDetail.midcycleIncreases == "Limit Increases To" &&
+                        vm.esppPlansService.esppPlanDetail.midcycleIncAllowedTimes < 1) {
+                        vm.esppPlansService.validationContext.persistTabErrors = true;
                         alert1.type = "danger";
                         alert1.message =
                             "ERROR: Payroll Deduction limit increase in 'Election Settings' should be greater than 0. ";
@@ -63,9 +63,9 @@
                         $scope.$broadcast("manualValidation", true);
                     }
 
-                    if (me.esppPlansService.esppPlanDetail.midcycleDecreases == "Limit Decreases To" &&
-                        me.esppPlansService.esppPlanDetail.midcycleDecAlllowedTimes < 1) {
-                        me.esppPlansService.validationContext.persistTabErrors = true;
+                    if (vm.esppPlansService.esppPlanDetail.midcycleDecreases == "Limit Decreases To" &&
+                        vm.esppPlansService.esppPlanDetail.midcycleDecAlllowedTimes < 1) {
+                        vm.esppPlansService.validationContext.persistTabErrors = true;
                         alert2.type = "danger";
                         alert2.message =
                             "ERROR: Payroll Deduction limit decrease in 'Election Settings' should be greater than 0. ";
@@ -73,9 +73,9 @@
                         $scope.$broadcast("manualValidation", true);
                     }
                 } else {
-                    if (me.esppPlansService.esppPlanDetail.midcycleChanges == "Limit Changes To" &&
-                        me.esppPlansService.esppPlanDetail.midcycleChangeAllowedTimes < 1) {
-                        me.esppPlansService.validationContext.persistTabErrors = true;
+                    if (vm.esppPlansService.esppPlanDetail.midcycleChanges == "Limit Changes To" &&
+                        vm.esppPlansService.esppPlanDetail.midcycleChangeAllowedTimes < 1) {
+                        vm.esppPlansService.validationContext.persistTabErrors = true;
                         alert1.type = "danger";
                         alert1.message =
                             "ERROR: Payroll Deduction limit change in 'Election Settings' should be greater than 0. ";
@@ -85,22 +85,22 @@
                 }
                
                 // specific validation for profile tab
-                if (!me.esppPlansService.esppPlanDetail.allowPercentContrib && !me.esppPlansService.esppPlanDetail.allowAmountContrib)
+                if (!vm.esppPlansService.esppPlanDetail.allowPercentContrib && !vm.esppPlansService.esppPlanDetail.allowAmountContrib)
                 {
                     alert3.message = "At least one type of Contribution under Payroll Deduction Elections must be selected.";
-                    me.esppPlansService.validationContext.persistTabErrors = true;
+                    vm.esppPlansService.validationContext.persistTabErrors = true;
                     alert3.type = "danger";
                     uiAlertsService.addNewAlert(alert3);
                     $scope.$broadcast("manualValidation", true);
                   
                 }
-                else if (me.esppPlansService.esppPlanDetail.allowPercentContrib) {
+                else if (vm.esppPlansService.esppPlanDetail.allowPercentContrib) {
                   
-                    if (me.esppPlansService.esppPlanDetail.percentContribMin > me.esppPlansService.esppPlanDetail.percentContribMax)
+                    if (vm.esppPlansService.esppPlanDetail.percentContribMin > vm.esppPlansService.esppPlanDetail.percentContribMax)
                     {
                         alert3.message =
                             "Minimum percent based contribution cannot exceed maximum percent based contribution.";
-                        me.esppPlansService.validationContext.persistTabErrors = true;
+                        vm.esppPlansService.validationContext.persistTabErrors = true;
                         alert3.type = "danger";
                         uiAlertsService.addNewAlert(alert3);
                         $scope.$broadcast("manualValidation", true);
@@ -109,61 +109,61 @@
                     }
                 }
 
-                if (me.esppPlansService.esppPlanDetail.allowAmountContrib) {
-                        if (me.esppPlansService.esppPlanDetail.amountContribMin > me.esppPlansService.esppPlanDetail.amountContribMax) {
+                if (vm.esppPlansService.esppPlanDetail.allowAmountContrib) {
+                        if (vm.esppPlansService.esppPlanDetail.amountContribMin > vm.esppPlansService.esppPlanDetail.amountContribMax) {
                             alert4.message =
                                 "Minimum amount based contribution cannot exceed maximum percent based contribution.";
-                            me.esppPlansService.validationContext.persistTabErrors = true;
+                            vm.esppPlansService.validationContext.persistTabErrors = true;
                             alert4.type = "danger";
                             uiAlertsService.addNewAlert(alert4);
                             $scope.$broadcast("manualValidation", true);
                         }
                 }
 
-                if (me.esppPlansService.esppPlanDetail.participantWdContribSuspendOption === 'withdrawBeforeXDays') {
-                    if (isNaN(me.esppPlansService.esppPlanDetail.withdrawBeforeXDays) || me.esppPlansService.esppPlanDetail.withdrawBeforeXDays < 1) {
+                if (vm.esppPlansService.esppPlanDetail.participantWdContribSuspendOption === 'withdrawBeforeXDays') {
+                    if (isNaN(vm.esppPlansService.esppPlanDetail.withdrawBeforeXDays) || vm.esppPlansService.esppPlanDetail.withdrawBeforeXDays < 1) {
                         alert5.message =
                             "The numbers of days before which the participant withdraws should be greater than or equal to 1.";
-                        me.esppPlansService.validationContext.persistTabErrors = true;
+                        vm.esppPlansService.validationContext.persistTabErrors = true;
                         alert5.type = "danger";
                         uiAlertsService.addNewAlert(alert5);
                         $scope.$broadcast("manualValidation", true);
                     }
                 }
-                if (((!isNaN(me.esppPlansService.esppPlanDetail.annualCashContributionLimit) && me.esppPlansService.esppPlanDetail.annualCashContributionLimit > 0)
-                    || (!isNaN(me.esppPlansService.esppPlanDetail.annualSharesLimit) && me.esppPlansService.esppPlanDetail.annualSharesLimit  > 0))
-                     && (me.esppPlansService.esppPlanDetail.calendarFiscalYear == undefined || me.esppPlansService.esppPlanDetail.calendarFiscalYear == null)) {
+                if (((!isNaN(vm.esppPlansService.esppPlanDetail.annualCashContributionLimit) && vm.esppPlansService.esppPlanDetail.annualCashContributionLimit > 0)
+                    || (!isNaN(vm.esppPlansService.esppPlanDetail.annualSharesLimit) && vm.esppPlansService.esppPlanDetail.annualSharesLimit  > 0))
+                     && (vm.esppPlansService.esppPlanDetail.calendarFiscalYear == undefined || vm.esppPlansService.esppPlanDetail.calendarFiscalYear == null)) {
                     alert6.message = "Annual limits being used, please select calendar or fiscal year limit";
-                    me.esppPlansService.validationContext.persistTabErrors = true;
+                    vm.esppPlansService.validationContext.persistTabErrors = true;
                     alert6.type = "danger";
                     uiAlertsService.addNewAlert(alert6);
                     $scope.$broadcast("manualValidation", true);
 
                 }
                 
-                if (!me.esppPlansService.validationContext.persistTabErrors)
+                if (!vm.esppPlansService.validationContext.persistTabErrors)
                 {
-                    if (me.esppPlansService.esppPlanDetail.offeringShareLimit === 0) { me.esppPlansService.esppPlanDetail.offeringShareLimit = null; }
-                    if (me.esppPlansService.esppPlanDetail.purchasesShareLimit === 0) { me.esppPlansService.esppPlanDetail.purchasesShareLimit = null; }
-                    if (me.esppPlansService.esppPlanDetail.totalCashContributionLimit === 0) { me.esppPlansService.esppPlanDetail.totalCashContributionLimit = null; }
-                    if (me.esppPlansService.esppPlanDetail.singleContributionLimit === 0) { me.esppPlansService.esppPlanDetail.singleContributionLimit = null; }
-                    if (me.esppPlansService.esppPlanDetail.companyLimitPerPurchase === 0) { me.esppPlansService.esppPlanDetail.companyLimitPerPurchase = null; }
-                    if (me.esppPlansService.esppPlanDetail.annualCashContributionLimit === 0) { me.esppPlansService.esppPlanDetail.annualCashContributionLimit = null; }
-                    if (me.esppPlansService.esppPlanDetail.annualSharesLimit === 0) { me.esppPlansService.esppPlanDetail.annualSharesLimit = null; }
+                    if (vm.esppPlansService.esppPlanDetail.offeringShareLimit === 0) { vm.esppPlansService.esppPlanDetail.offeringShareLimit = null; }
+                    if (vm.esppPlansService.esppPlanDetail.purchasesShareLimit === 0) { vm.esppPlansService.esppPlanDetail.purchasesShareLimit = null; }
+                    if (vm.esppPlansService.esppPlanDetail.totalCashContributionLimit === 0) { vm.esppPlansService.esppPlanDetail.totalCashContributionLimit = null; }
+                    if (vm.esppPlansService.esppPlanDetail.singleContributionLimit === 0) { vm.esppPlansService.esppPlanDetail.singleContributionLimit = null; }
+                    if (vm.esppPlansService.esppPlanDetail.companyLimitPerPurchase === 0) { vm.esppPlansService.esppPlanDetail.companyLimitPerPurchase = null; }
+                    if (vm.esppPlansService.esppPlanDetail.annualCashContributionLimit === 0) { vm.esppPlansService.esppPlanDetail.annualCashContributionLimit = null; }
+                    if (vm.esppPlansService.esppPlanDetail.annualSharesLimit === 0) { vm.esppPlansService.esppPlanDetail.annualSharesLimit = null; }
                     
-                        me.shouldExitAfterOperation = shouldExit;
+                        vm.shouldExitAfterOperation = shouldExit;
                         alert.type = "info";
                         alert.message = "Saving...";
                         uiAlertsService.addNewAlert(alert);
 
-                       if (me.isNewPlan) {
-                            me.createPlan();
+                       if (vm.isNewPlan) {
+                            vm.createPlan();
                         } else {
-                           me.updatePlan();
+                           vm.updatePlan();
                        }
                     }
             } else {
-                me.esppPlansService.validationContext.persistTabErrors = true;
+                vm.esppPlansService.validationContext.persistTabErrors = true;
                 alert.type = "danger";
                 alert.message = "There are missing fields or wrong values on some fields required for save. See the tabs and fields indicated below.";
                 uiAlertsService.addNewAlert(alert);
@@ -172,8 +172,8 @@
 
         }
 
-        me.createPlan = function () {
-            me.esppPlansService.isInitialized.initialized = false;
+        vm.createPlan = function () {
+            vm.esppPlansService.isInitialized.initialized = false;
 
             var combinedPlan = {};
             combinedPlan = esppPlansService.esppPlanDetail;
@@ -182,14 +182,14 @@
             
             var promise = esppPlansService.createEsppPlan(combinedPlan);
             promise.then(function result(resp) {
-                if (me.shouldExitAfterOperation) {
+                if (vm.shouldExitAfterOperation) {
                     window.location.href = './Index';
                 }
 
                 var alert = {};
 
                 alert.message = "Plan created successfully";
-                me.isNewPlan = false;
+                vm.isNewPlan = false;
 
                 alert.type = "success";
                 uiAlertsService.addNewAlert(alert);
@@ -206,12 +206,12 @@
                         uiAlertsService.closeAlert(i);
                     }
                 };
-                me.esppPlansService.isInitialized.initialized = true;
+                vm.esppPlansService.isInitialized.initialized = true;
             });
         }
 
-        me.updatePlan = function () {
-            me.esppPlansService.isInitialized.initialized = false;
+        vm.updatePlan = function () {
+            vm.esppPlansService.isInitialized.initialized = false;
             var combinedPlan = {};
             combinedPlan = esppPlansService.esppPlanDetail;
             combinedPlan.planReserves = esppPlansService.planReserveShares;
@@ -228,7 +228,7 @@
             }
             var promise = esppPlansService.updateEsppPlan(combinedPlan, planId);
             promise.then(function result(resp) {
-                if (me.shouldExitAfterOperation) {
+                if (vm.shouldExitAfterOperation) {
                     if (hasNoId()) {
                         window.location.href = './Index';
                     } else {
@@ -250,21 +250,21 @@
                         uiAlertsService.closeAlert(i);
                     }
                 };
-                me.esppPlansService.isInitialized.initialized = true;
+                vm.esppPlansService.isInitialized.initialized = true;
 
             });
         }
 
 
-        me.savePlan = function () {
-            me.persistPlan(false);
+        vm.savePlan = function () {
+            vm.persistPlan(false);
         }
 
-        me.savePlanAndExit = function () {
-            me.persistPlan(true);
+        vm.savePlanAndExit = function () {
+            vm.persistPlan(true);
         }
 
-        me.exit = function () {
+        vm.exit = function () {
             if (hasNoId()) {
                 window.location.href = './Index';
             } else {
@@ -273,20 +273,19 @@
 
         }
 
-        me.actionList = [
+        // since actionlist loads only once and we need some tabs read only and others read/write, we cannot set safeForReadOnly on these actions
+        vm.actionList = [
             {
                 displayName: "Save",
-                action: me.savePlan,
-                safeForReadOnly: false
+                action: vm.savePlan
             },
             {
                 displayName: "Save & Exit",
-                action: me.savePlanAndExit,
-                safeForReadOnly: false
+                action: vm.savePlanAndExit
             },
             {
                 displayName: "Exit without Saving",
-                action: me.exit
+                action: vm.exit
             }
         ];
        

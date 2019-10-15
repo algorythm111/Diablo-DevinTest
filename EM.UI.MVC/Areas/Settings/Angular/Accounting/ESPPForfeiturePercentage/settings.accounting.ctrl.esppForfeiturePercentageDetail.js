@@ -3,9 +3,9 @@
 
     angular.module("settings.accounting").controller("settingsAccountingEsppForfPercentDetailsController", ctrlFn);
 
-    ctrlFn.$inject = ["forfPercentage", "settingsEsppForfeiturePercentageService", "validationService", "$uibModalInstance", "modalAlertService", "$q", "$scope"];
+    ctrlFn.$inject = ["forfPercentage", "settingsEsppForfeiturePercentageService", "validationService", "$uibModalInstance", "modalAlertService", "$q", "$scope", "$localStorage", "isReadOnly"];
 
-    function ctrlFn(forfPercentage, settingsEsppForfeiturePercentageService, validationService, $uibModalInstance, modalAlertService, $q, $scope) {
+    function ctrlFn(forfPercentage, settingsEsppForfeiturePercentageService, validationService, $uibModalInstance, modalAlertService, $q, $scope, $localStorage, isReadOnly) {
         var vm = this;
         vm.forfPercent = forfPercentage;
         vm.valSvc = validationService;
@@ -13,6 +13,8 @@
         vm.forfeitureOptions = [];
         vm.alerts = [];
         currentContext.set("SETTINGS.ACCOUNTING.ESPPFORFEITUREPERCENTAGEDETAIL");
+
+        vm.safeForReadOnly = isReadOnly.getReadOnly();
 
         vm.loadforfeitureoptions = function () {
             var promise = settingsEsppForfeiturePercentageService.getForfeitureOptions();
