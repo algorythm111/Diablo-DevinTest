@@ -90,7 +90,7 @@
 
 <!-- modal footer -->
 <div class="modal-footer">
-        <button class="btn btn-primary" ng-click="ctrl.save()" ng-if="!ctrl.readOnlyUser" ng-disabled="ctrl.isLoadingModal">SAVE</button>
+        <button class="btn btn-primary" ng-click="ctrl.save()" ng-if="ctrl.safeForReadOnly" ng-disabled="ctrl.isLoadingModal">SAVE</button>
 
         <button class="btn pull-right" ng-click="ctrl.cancel()">CANCEL</button>
 </div>

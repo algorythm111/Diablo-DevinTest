@@ -1,44 +1,45 @@
 ﻿(function () {
     angular.module("settings.accounting").controller("settingsEsppForfeiturePercentageController", ctrlFn);
-    ctrlFn.$inject = ["settingsEsppForfeiturePercentageService", "$confirm", "uiAlertsService", "$scope", "$q", "validationService", "$localStorage", "$state", "uiGridConstants", "$uibModal"];
+    ctrlFn.$inject = ["settingsEsppForfeiturePercentageService", "$confirm", "uiAlertsService", "$scope", "$q", "validationService", "$localStorage", "$state", "uiGridConstants", "$uibModal", "isReadOnly"];
 
-    function ctrlFn(settingsEsppForfeiturePercentageService, $confirm, uiAlertsService, $scope, $q,  validationService,  $localStorage, $state, uiGridConstants, $uibModal) {
-        var me = this;
-        me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-        me.valSvc = validationService;
+    function ctrlFn(settingsEsppForfeiturePercentageService, $confirm, uiAlertsService, $scope, $q,  validationService,  $localStorage, $state, uiGridConstants, $uibModal, isReadOnly) {
+        var vm = this;
+        vm.safeForReadOnly = isReadOnly.getReadOnly();
+
+        vm.valSvc = validationService;
         uiAlertsService.alerts = [];
-        me.forfeiturepercentage = {};
-        me.forfeitureOptions = [];
-        me.isNewForfeiture = true;
-        me.selectedRates = [];
-        me.spinnerStatus = {
+        vm.forfeiturepercentage = {};
+        vm.forfeitureOptions = [];
+        vm.isNewForfeiture = true;
+        vm.selectedRates = [];
+        vm.spinnerStatus = {
             active: true
         }
         
         // Data load
 
-        me.loadforfeitureoptions = function () {
+        vm.loadforfeitureoptions = function () {
             var promise = settingsEsppForfeiturePercentageService.getForfeitureOptions();
             promise.then(function (data) {
-                me.forfeitureOptions = settingsEsppForfeiturePercentageService.massageOptionsData(data);
+                vm.forfeitureOptions = settingsEsppForfeiturePercentageService.massageOptionsData(data);
                 data.ppMonths.unshift({ id: "0", value: "ALL" });
                 data.experienceGroups.unshift({ id: "0", value: "ALL" });
                 console.log(data);
-                me.ppMonths = data.ppMonths;
-                me.experienceGroups = data.experienceGroups;
+                vm.ppMonths = data.ppMonths;
+                vm.experienceGroups = data.experienceGroups;
             });
             return promise;
         }
 
-        var forfeiturePromise = me.loadforfeitureoptions();
+        var forfeiturePromise = vm.loadforfeitureoptions();
                      
-        me.changeDateFormat = function (date1) {
+        vm.changeDateFormat = function (date1) {
             var mm = date1.getMonth() + 1; // getMonth() is zero-based
             var dd = date1.getDate();
             return [(mm > 9 ? '' : '0') + mm, (dd > 9 ? '' : '0') + dd + date1.getFullYear()].join('');
         };
 
-        me.persistForfeiture = function () {
+        vm.persistForfeiture = function () {
             uiAlertsService.clearAlerts();
             // check validation
             var activeForm = $scope.esppForfeiturePercentageForm;
@@ -55,24 +56,24 @@
                 alert.type = "info";
                 alert.message = "Saving...";
                 uiAlertsService.addNewAlert(alert);
-                me.createForfeiturePercentage();
+                vm.createForfeiturePercentage();
 
-                //if (me.isNewForfeiture) {
-                //    me.createForfeiturePercentage();
+                //if (vm.isNewForfeiture) {
+                //    vm.createForfeiturePercentage();
                 //} else {
-                //    me.updateForfeiturePercentage();
+                //    vm.updateForfeiturePercentage();
                 //}
             }
         }
 
         //create
-        me.createForfeiturePercentage = function () {
+        vm.createForfeiturePercentage = function () {
             var forfeiturepercent = {
-                experienceGroupId: me.forfeiturepercentage.experienceGroupId,
-                asofdate: me.forfeiturepercentage.asofdate,
-                ppmonths: me.forfeiturepercentage.ppmonths,
-                forfeiturePct: me.forfeiturepercentage.forfeiturePct,
-                companyId: me.forfeiturepercentage.companyId,
+                experienceGroupId: vm.forfeiturepercentage.experienceGroupId,
+                asofdate: vm.forfeiturepercentage.asofdate,
+                ppmonths: vm.forfeiturepercentage.ppmonths,
+                forfeiturePct: vm.forfeiturepercentage.forfeiturePct,
+                companyId: vm.forfeiturepercentage.companyId,
                 strCombine: "0"
             }            
             var createPromise = settingsEsppForfeiturePercentageService.createEsppForfeiturePercentage(forfeiturepercent);
@@ -83,7 +84,7 @@
                 alert.type = "success";
                 uiAlertsService.addNewAlert(alert);
                 console.log($state);
-                me.reloadData();               
+                vm.reloadData();               
             });
             createPromise.catch(function (err) {
                 uiAlertsService.clearAlerts();
@@ -100,7 +101,7 @@
 
         }
 
-        me.forfeiturePercentageGridOptions = {
+        vm.forfeiturePercentageGridOptions = {
             columnDefs: [
 
                 { field: 'experienceGroup', displayName: 'Experience Group', enableColumnMenu: false, enableCellEdit: false, visible: true },
@@ -110,18 +111,18 @@
                 { field: 'statisticalForfeiturePct', displayName: 'Statistical Forfeiture Experience Percentage', enableColumnMenu: false, visible: true, filter: { condition: uiGridConstants.filter.STARTS_WITH } }
             ],
             allowCheckboxRemoval: true,
-            allowRowClick: me.safeForReadOnly
+            allowRowClick: vm.safeForReadOnly
         };
 
         var dataPromise = settingsEsppForfeiturePercentageService.getEsppForfeiturePercentageList();
         dataPromise.then(function (data) {
-            me.forfeiturePercentageGridOptions.data = formatDataToShow(data);
+            vm.forfeiturePercentageGridOptions.data = formatDataToShow(data);
         });
 
-        me.reloadData = function () {
+        vm.reloadData = function () {
             var dataPromise = settingsEsppForfeiturePercentageService.getEsppForfeiturePercentageList();
             dataPromise.then(function (data) {              
-                me.forfeiturePercentageGridOptions.data = formatDataToShow(data);
+                vm.forfeiturePercentageGridOptions.data = formatDataToShow(data);
             });
         };
    
@@ -140,7 +141,7 @@
             return data;
         };
 
-        me.onClickForfeiturePercentage = function (rowEntity) {
+        vm.onClickForfeiturePercentage = function (rowEntity) {
             uiAlertsService.clearAlerts();
 
             var forfPercentage = window.angular.copy(rowEntity);
@@ -157,14 +158,14 @@
                 }
             });
             modalPromise.result.then(function (forfPercentage) {
-                me.isInitialized = false;
-                me.updateForfeiturePercentage(forfPercentage);
+                vm.isInitialized = false;
+                vm.updateForfeiturePercentage(forfPercentage);
                  
             });
         };
 
         // update forfeiture percentage profile
-        me.updateForfeiturePercentage = function (rowEntity) {
+        vm.updateForfeiturePercentage = function (rowEntity) {
             var forfeiturepercent = {
                 id: rowEntity.id,
                 forfeitureExpPctId: rowEntity.forfeitureExpPctId,
@@ -180,12 +181,12 @@
                 var alert = {};
                 alert.type = "success";
                 alert.message = "Update successful";
-                me.reloadData();                  
+                vm.reloadData();                  
                 uiAlertsService.addNewAlert(alert);                
             });
             savePromise.catch(function (err) {
                 uiAlertsService.createErrorAlert(err);
-                me.settingsEsppForfeiturePercentageService.isInitialized.initialized = true;
+                vm.settingsEsppForfeiturePercentageService.isInitialized.initialized = true;
             });
             savePromise.finally(function () {
                 for (var i = 0; i < uiAlertsService.alerts.length; i += 1) {
@@ -198,18 +199,18 @@
 
 
        // Delete
-        me.deleteSelected = function () {
+        vm.deleteSelected = function () {
             $confirm({ text: 'Deleting an Forfeiture Percentage value is permanent and cannot be undone. The Rate will no longer be available for expense calculations. Continue?' }, { size: 'sm' }).then(function () {
                 uiAlertsService.clearAlerts();
-                me.spinnerStatus.active = true;
+                vm.spinnerStatus.active = true;
                 var alert = {
                     type: 'info',
-                    message: 'Deleting ' + me.selectedRates.length + ' Forfeiture Percentage(s)...'
+                    message: 'Deleting ' + vm.selectedRates.length + ' Forfeiture Percentage(s)...'
                 }
                 uiAlertsService.addNewAlert(alert);
 
                 var promises = [];
-                me.selectedRates.forEach(function (forfeiture) {
+                vm.selectedRates.forEach(function (forfeiture) {
 
                     promises.push(settingsEsppForfeiturePercentageService.deleteEsppForfeiturePercentage(forfeiture.forfeitureExpPctId));
                 });
@@ -221,7 +222,7 @@
                         if (result.successful) successfulCount++;
                     });
 
-                    if (successfulCount === me.selectedRates.length) {
+                    if (successfulCount === vm.selectedRates.length) {
                         alert.type = 'success';
                         alert.message = 'Deleted ' + successfulCount + ' Forfeiture Percentage(s).';
                     }
@@ -231,14 +232,14 @@
                     }
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNewAlert(alert);                    
-                    me.reloadData();
+                    vm.reloadData();
 
-                    me.spinnerStatus.active = false;
+                    vm.spinnerStatus.active = false;
 
                 }, function (err) {
                     uiAlertsService.clearAlerts(alert);
                     uiAlertsService.createErrorAlert(err);
-                    me.spinnerStatus.active = false;
+                    vm.spinnerStatus.active = false;
 
                 });
             });

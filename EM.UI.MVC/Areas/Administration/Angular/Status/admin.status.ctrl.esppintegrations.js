@@ -372,17 +372,20 @@
             {
                 displayName: 'Import Now',
                 action: me.importNow,
-                hide: me.esppProfileLoading
+                hide: me.esppProfileLoading,
+                safeForReadOnly: false
             },
             {
                 displayName: 'Export Now',
                 action: me.exportNow,
-                hide: me.esppProfileLoading
+                hide: me.esppProfileLoading,
+                safeForReadOnly: false
             },
             {
                 displayName: 'Export Allocation',
                 action: me.exportAllocation,
-                hide: !me.enableBamlExports
+                hide: !me.enableBamlExports,
+                safeForReadOnly: false
             },
             {
                 displayName: 'Configure Interface',
@@ -392,7 +395,8 @@
             {
                 displayName: 'Enable/Disable File Transfer',
                 action: me.enableDisableFileTransfer,
-                hide: me.esppProfileLoading
+                hide: me.esppProfileLoading,
+                safeForReadOnly: false
             }
         ];
 

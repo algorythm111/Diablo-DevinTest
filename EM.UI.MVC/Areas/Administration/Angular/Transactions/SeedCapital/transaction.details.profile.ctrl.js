@@ -206,7 +206,7 @@
         var controller = this;
 
         function onManualVaidation() {
-            controller.validationService.setFormDirty($scope.issuanceDetailsForm);
+            controller.validationService.setFormDirty(controller.service.issuanceDetailsForm);
         }
 
         $scope.$on("manualValidation", onManualVaidation);

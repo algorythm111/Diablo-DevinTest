@@ -4,15 +4,14 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPPurchasePeriodsProfileController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "convertDateStringSvc", "uiAlertsService", "$scope", "validationService", "$localStorage"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "convertDateStringSvc", "uiAlertsService", "$scope", "validationService", "isReadOnly"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, convertDateStringSvc, uiAlertsService, $scope, validationService, $localStorage) {
+    function ctrlFn(adminEsppOfferingPeriodsService, convertDateStringSvc, uiAlertsService, $scope, validationService, isReadOnly) {
 
         uiAlertsService.clearAlerts();
         $scope.purchasePeriodProfileForm = {};
         var vm = this;
-        var profileStorage = $localStorage["userProfileLocal"];
-        vm.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
+        vm.safeForReadOnly = isReadOnly.getReadOnly();
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
         vm.profileSection = { open: true };
         vm.purchasePeriod = {};
@@ -83,47 +82,54 @@
         });
 
         vm.loadedFMVatGrant = function () {
-            uiAlertsService.clearAlerts();
-            vm.loadingFMVatGrant = true;
-            if (vm.purchasePeriod.beginDate > Date.now()) {
-                alert.type = "warning";
-                alert.message = "Purchase Period Begin Date is in the Future, can't get FMV now.  Return after '" +
-                    vm.purchasePeriod.beginDate.toLocaleDateString() +
-                    "' to update the FMV.  It will be set to 0 for now.";
-                uiAlertsService.addNewAlert(alert);
-                vm.purchasePeriod.fairMarketValueAtGrant = 0;
-                vm.loadingFMVatGrant = false;
-            } 
-            else {
-                var marketPricePromise = vm.offeringPeriodsSvc.getMarketPrice(vm.purchasePeriod.beginDate, vm.purchasePeriod.planId, 'EGRANTPRICE');
-                marketPricePromise.then(function (result) {
-                    vm.purchasePeriod.fairMarketValueAtGrant = result.value;
-                });
-                marketPricePromise.finally(function () {
+            if (vm.safeForReadOnly) {
+                uiAlertsService.clearAlerts();
+                vm.loadingFMVatGrant = true;
+                if (vm.purchasePeriod.beginDate > Date.now()) {
+                    alert.type = "warning";
+                    alert.message = "Purchase Period Begin Date is in the Future, can't get FMV now.  Return after '" +
+                        vm.purchasePeriod.beginDate.toLocaleDateString() +
+                        "' to update the FMV.  It will be set to 0 for now.";
+                    uiAlertsService.addNewAlert(alert);
+                    vm.purchasePeriod.fairMarketValueAtGrant = 0;
                     vm.loadingFMVatGrant = false;
-                });
+                } else {
+                    var marketPricePromise = vm.offeringPeriodsSvc.getMarketPrice(vm.purchasePeriod.beginDate,
+                        vm.purchasePeriod.planId,
+                        'EGRANTPRICE');
+                    marketPricePromise.then(function(result) {
+                        vm.purchasePeriod.fairMarketValueAtGrant = result.value;
+                    });
+                    marketPricePromise.finally(function() {
+                        vm.loadingFMVatGrant = false;
+                    });
+                }
             }
-            
         };
         
         vm.loadingPurchaseDateFMV = function () {
-            uiAlertsService.clearAlerts();
-            vm.isloadingPurchaseDateFMV = true;
-            if (vm.purchasePeriod.purchaseDate > Date.now()) {
-                alert.type = "warning";
-                alert.message = "Purchase Date is in the Future, can't get FMV now.  Return after '" +
-                    vm.purchasePeriod.purchaseDate.toLocaleDateString() + "' to update the FMV.  It will be set to 0 for now.";
-                uiAlertsService.addNewAlert(alert);
-                vm.purchasePeriod.purchaseDateFMV = 0;
-                vm.isloadingPurchaseDateFMV = false;
-            } else {
-                var PricePromise = vm.offeringPeriodsSvc.getMarketPrice(vm.purchasePeriod.purchaseDate,vm.purchasePeriod.planId,'PURCHASEDATE');
-                PricePromise.then(function(result) {
-                    vm.purchasePeriod.purchaseDateFMV = result.value;
-                });
-                PricePromise.finally(function() {
+            if (vm.safeForReadOnly) {
+                uiAlertsService.clearAlerts();
+                vm.isloadingPurchaseDateFMV = true;
+                if (vm.purchasePeriod.purchaseDate > Date.now()) {
+                    alert.type = "warning";
+                    alert.message = "Purchase Date is in the Future, can't get FMV now.  Return after '" +
+                        vm.purchasePeriod.purchaseDate.toLocaleDateString() +
+                        "' to update the FMV.  It will be set to 0 for now.";
+                    uiAlertsService.addNewAlert(alert);
+                    vm.purchasePeriod.purchaseDateFMV = 0;
                     vm.isloadingPurchaseDateFMV = false;
-                });
+                } else {
+                    var PricePromise = vm.offeringPeriodsSvc.getMarketPrice(vm.purchasePeriod.purchaseDate,
+                        vm.purchasePeriod.planId,
+                        'PURCHASEDATE');
+                    PricePromise.then(function(result) {
+                        vm.purchasePeriod.purchaseDateFMV = result.value;
+                    });
+                    PricePromise.finally(function() {
+                        vm.isloadingPurchaseDateFMV = false;
+                    });
+                }
             }
         };
     }
