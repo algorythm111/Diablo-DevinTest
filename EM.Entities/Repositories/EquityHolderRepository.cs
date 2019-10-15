@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
+using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
@@ -7236,9 +7237,20 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        // TODO Remove/replace with stored procedure/function to allow for dynamic filtering, sorting, etc.
         private string GetEquityHolderAccountNumber(int equityHolderId, int companyId)
         {
-            var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
+            BrokerRelation brokerRelation;
+
+             // Temporary workaround for companies with multiple broker relationships;
+            try {
+                brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
+            } catch (InvalidOperationException) {
+                // Unable to determine broker relations. Company only has relations in the
+                // ems_company_broker table and multiple relations found (CompanyId: xxxxxx).
+                return null;
+            }
+
             var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
             if (!brokerId.HasValue) {
                 return null;
