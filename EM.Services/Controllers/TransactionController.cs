@@ -11,6 +11,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
@@ -18,6 +19,7 @@ using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Securities;
 using EM.DTO.Transactions;
+using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
@@ -142,6 +144,26 @@ namespace EM.Services.Controllers
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            else
+            {
+                // Update of Exercise is successful
+                // Create lot for Transacted or Setteled Exercise if LongShares is enabled for the company
+                if (bo.ExerciseStatus == ExerciseStatus.Transacted 
+                ||  bo.ExerciseStatus == ExerciseStatus.Settled)
+                {
+                    // Create lot if LongShares is enabled for the company.
+                    var lsEnumTranslator = new LongSharesEnumTranslator();
+                    var sourceEvent = lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
+                    var lotCreateResult = _longsharesRepository.CreateLot(bo.CompanyId, bo.EquityHolderId, id, sourceEvent);
+                    if (!lotCreateResult.Successful)
+                    {
+                        foreach (var errorstr in lotCreateResult.Errors)
+                        {
+                            result.Warnings.Add(errorstr);
+                        }                        
+                    }
+                }
             }
             var response = Request.CreateResponse(result);
             return response;

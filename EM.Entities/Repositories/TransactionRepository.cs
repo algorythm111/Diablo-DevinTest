@@ -13,7 +13,6 @@ using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
@@ -44,12 +43,10 @@ namespace EM.Entities.Repositories
         private readonly ISecuritiesRepository _securityRepo;
         private readonly IBrokerRepository _brokerRepo;
         private readonly ISeedCapitalRepository _seedCapRepo;
-        private readonly ILongSharesRepository _longSharesRepo;
 
 
         public TransactionRepository(IOracleContext databaseContext, IAwardRepository awardRepo, ITaxRepository taxRepo,
-            IEquityHolderRepository equityHolderRepo, ISecuritiesRepository securityRepo, IBrokerRepository brokerRepo, ISeedCapitalRepository seedCapRepo,
-            ILongSharesRepository longSharesRepo)
+            IEquityHolderRepository equityHolderRepo, ISecuritiesRepository securityRepo, IBrokerRepository brokerRepo, ISeedCapitalRepository seedCapRepo)
             : base(databaseContext)
         {
             _awardRepo = awardRepo;
@@ -58,7 +55,6 @@ namespace EM.Entities.Repositories
             _securityRepo = securityRepo;
             _brokerRepo = brokerRepo;
             _seedCapRepo = seedCapRepo;
-            _longSharesRepo = longSharesRepo;
         }
 
         public int GetPendingExerciseByStatusCount(int companyId, string status, DateTime searchStart,
@@ -1781,19 +1777,6 @@ namespace EM.Entities.Repositories
             {
                 result.CreatedIds.Add(id);
                 result.RecordsChanged++;
-
-                // Check the exercise status if it is either a 'T' (Transacted) or 'S' (Settled)
-                var exerciseStatus = (exerSubmission != null) ? exerSubmission.ExerciseStatus : exer.ExerciseStatus;
-                if (exerciseStatus == ExerciseStatus.Transacted || exerciseStatus == ExerciseStatus.Settled)
-                {
-                    // Create lot if LongShares is enabled for the company.
-                    var equityHolderId = (exerSubmission != null) ? exerSubmission.EquityHolderId : exer.EquityHolderId;
-                    var lotCreateResult = CreateLot(companyId, equityHolderId, id);
-                    if (!lotCreateResult.Successful)
-                    {
-                        result.Warnings.AddRange(lotCreateResult.Errors);
-                    }                        
-                }
             }
 
             if (result.Successful)
@@ -4235,15 +4218,5 @@ namespace EM.Entities.Repositories
 
             return !result.Any() ? new List<LongSharesTransaction>() : result;
         }
-
-        #region LongShares
-        private ISaveResult CreateLot(int companyId, int equityHolderId, int exerciseId)
-        {
-            var lsEnumTranslator = new LongSharesEnumTranslator();
-            var sourceEvent = lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
-            var lotCreateResult = _longSharesRepo.CreateLot(companyId, equityHolderId, exerciseId, sourceEvent);
-            return lotCreateResult;
-        }
-        #endregion
     }
 }

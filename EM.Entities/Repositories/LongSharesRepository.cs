@@ -41,7 +41,6 @@ namespace EM.Entities.Repositories
         private readonly IBrokerRepository _brokerRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IFeatureRepository _featureRepository;
-        private readonly ITransactionRepository _transactionRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
         private readonly IXignite _xignite;
         private readonly IFIXService _fixService;
@@ -54,7 +53,6 @@ namespace EM.Entities.Repositories
 
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
-            ITransactionRepository transactionRepository,
             LongSharesEnumTranslator longSharesEnumTranslator,
             IXignite xignite, IFIXService fixService) : base(databaseContext)
         {
@@ -62,7 +60,6 @@ namespace EM.Entities.Repositories
             _brokerRepository = brokerRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _featureRepository = featureRepository;
-            _transactionRepository = transactionRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
             _xignite = xignite;
             _fixService = fixService;
@@ -2831,13 +2828,22 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                var exercise = _transactionRepository.GetExercise(companyId, exerciseId);
-                if (exercise?.EquityHolderId == equityHolderId)
+                var exercise = context.BS__EMS_STOCK_OPTION_EXERCISES
+                    .Where(ex => ex.EXERCISEID == exerciseId
+                              && ex.BS__EMS_OPTION_GRANT.COMPANYID == companyId
+                              && ex.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == equityHolderId)
+                    .Select(ex => new
+                    {
+                        TotalGrantPrice = OracleFunctions.F_WRAP_PKG_EXER_EXERCISE_COST(ex.EXERCISEID),
+                        TotalTaxesDue = OracleFunctions.F_WRAP_EXER_TAX_AMOUNT(ex.EXERCISEID)
+                    })
+                    .FirstOrDefault(); 
+                if (exercise != null)
                 {
                     // TotalExerciseCost is computed as TotalGrantPrice + TotalTaxesDue (See EM.BusinessLogic\Transactions\OptionExercise.cs)
                     // TotalGrantPrice is the same as the ExerciseCost
                     // The formula in the User Story 46742 is Total Cost = Exercise Cost + Taxes;
-                    return exercise.TotalExerciseCost;  
+                    return (exercise.TotalGrantPrice + exercise.TotalTaxesDue);
                 }
             }
             catch (Exception ex)
