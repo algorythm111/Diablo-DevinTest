@@ -57,6 +57,8 @@ License: https://jqwidgets.com/license/
                 pagerbuttonscount: 5,
                 // enables or disables grouping.
                 groupable: false,
+                // selected group level
+                grouplevel: null,
                 // enables or disables sorting.
                 sortable: false,
                 sortmode: 'one',
@@ -256,7 +258,7 @@ License: https://jqwidgets.com/license/
                 rtl: false,
                 menuitemsarray: [],
                 events:
-                    [
+                [
                 /*0*/'initialized',
                 /*1*/'rowClick',
                 /*2*/'rowSelect',
@@ -283,7 +285,7 @@ License: https://jqwidgets.com/license/
                 /*23*/'cellDoubleClick',
                 /*24*/'columnReordered',
                 /*25*/'pageChanging'
-                    ]
+                ]
             }
             if (this === $.jqx._jqxGrid.prototype) {
                 return settings;
@@ -3680,7 +3682,7 @@ License: https://jqwidgets.com/license/
                         var groupstate = this._findgroupstate(parentrow.uniqueid);
 
                         if (this._setsubgroupsvisibility) {
-                            this._setsubgroupsvisibility(this, row.parentbounddata, !groupstate, false);
+                            this._setsubgroupsvisibility(this, row.parentbounddata, !groupstate, false, this.grouplevel);
                         }
 
                         row.hidden = this.hiddens[row.visibleindex];
@@ -9079,7 +9081,7 @@ License: https://jqwidgets.com/license/
             }
 
             //if (this.__columnsbydatafield[datafield])
-             //   return this.__columnsbydatafield[datafield];
+            //   return this.__columnsbydatafield[datafield];
 
             var columnname = datafield;
             var column = null;
@@ -10693,7 +10695,7 @@ License: https://jqwidgets.com/license/
                     //  console.log("rdatauid");
                     for (var j = 0; j < columnslength; j++) {
                         var columnrecord = me.columns.records[j];
- 
+
                         var width = columnrecord.width;
                         if (width < columnrecord.minwidth) width = columnrecord.minwidth;
                         if (width > columnrecord.maxwidth) width = columnrecord.maxwidth;
@@ -11669,7 +11671,7 @@ License: https://jqwidgets.com/license/
                 this.columns = this._columns;
             }
 
-            if (this.groupable) { 
+            if (this.groupable) {
                 $.each(this.groups, function (index) {
                     var column = new jqxGridColumn(me, this);
                     column.visibleindex = visibleindex * 2;
@@ -11681,7 +11683,7 @@ License: https://jqwidgets.com/license/
                     column.sortable = false;
                     column.editable = false;
                     column.resizable = false;
-                    column.draggable = false; 
+                   column.draggable = false; 
                 });
             }
 
