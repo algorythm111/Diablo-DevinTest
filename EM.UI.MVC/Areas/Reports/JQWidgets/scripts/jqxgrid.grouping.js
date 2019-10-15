@@ -189,7 +189,7 @@ License: https://jqwidgets.com/license/
 
                 //for (var m = 0; m < group.subItems.length; m++) { commented by intelliswift
                 for (var m = 0; m < group.subItems.length; m++) {
-                   
+
                     if (group.subItems[m].totalsrow) {
                         continue;
                     }
@@ -211,10 +211,10 @@ License: https://jqwidgets.com/license/
                 var totalRows = 1;
                 var columns = self.grid.columns.records ? self.grid.columns.records : self.grid.columns;
                 if (self.aggregates == true) {
-                   for (var i = 0; i < columns.length; i++) {
-                       if (columns[i].aggregates) {
-                           totalRows = Math.max(totalRows, columns[i].aggregates.length);
-                       }
+                    for (var i = 0; i < columns.length; i++) {
+                        if (columns[i].aggregates) {
+                            totalRows = Math.max(totalRows, columns[i].aggregates.length);
+                        }
                     }
                 }
                 var totals = function (group, onGrpHeaderFlag) {
@@ -225,17 +225,17 @@ License: https://jqwidgets.com/license/
                             var item = {};
                             var addTotalValue = function (subItems, onGrpHeaderFlag) {
                                 for (var m = 0; m < columns.length; m++) {
-                                    if (columns[m].aggregates){
-                                            var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, columns[m].aggregates, true, subItems);
-                                            for (var i = 0; i < columns[m].aggregates.length; i++) {
-                                                if (columns[m].aggregates[j]) {
-                                                    var column = columns[m];
-                                                    var aggregate = columns[m].aggregates[j];
-                                                    var name = aggregate;
-                                                    name = self.grid._getaggregatename(name);
-                                                    var field = name + ': ' + obj[aggregate];
-                                                    if (obj[aggregate]) {
-                                                        item[column.datafield] = field;
+                                    if (columns[m].aggregates) {
+                                        var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, columns[m].aggregates, true, subItems);
+                                        for (var i = 0; i < columns[m].aggregates.length; i++) {
+                                            if (columns[m].aggregates[j]) {
+                                                var column = columns[m];
+                                                var aggregate = columns[m].aggregates[j];
+                                                var name = aggregate;
+                                                name = self.grid._getaggregatename(name);
+                                                var field = name + ': ' + obj[aggregate];
+                                                if (obj[aggregate]) {
+                                                    item[column.datafield] = field;
                                                 }
                                                 else {
 
@@ -243,9 +243,9 @@ License: https://jqwidgets.com/license/
                                                     var taggr = obj[name];
                                                     var aggrType = subModuleJ.getaggregateType(column.datafield, j);
                                                     if (aggrType !== 'count' && aggrType !== 'countdistinct') {
-                                                        if(aggrType === 'mode' && !taggr){
+                                                        if (aggrType === 'mode' && !taggr) {
                                                             taggr = 'N/A';
-                                                        }else{
+                                                        } else {
                                                             if ($.jqx.dataFormat.isDate(taggr)) {
                                                                 //  taggr = $.jqx.dataFormat.formatdate(taggr, column.cellsformat, this.gridlocalization);
                                                                 taggr = subModuleJ.setFormattedAggrData('ctrls', column.datafield, taggr, 'date');
@@ -254,20 +254,20 @@ License: https://jqwidgets.com/license/
                                                                 //     taggr = taggr.toFixed('2');
                                                                 // }
                                                                 taggr = subModuleJ.setFormattedAggrData('ctrls', column.datafield, taggr, 'number');
-    
+
                                                             } else {
                                                                 taggr = subModuleJ.setFormattedAggrData('ctrls', column.datafield, taggr, 'number');
                                                             }
                                                         }
-                  
+
                                                     }
                                                     var styleFormatAggr = subModuleJ.setStyleFormatAggr('ctrls', column.datafield, j); // added by intelliswift for styling sub group aggregation
-                                                    var classAggr = subModuleJ.setClassAggr(column.datafield, j, onGrpHeaderFlag); 
-                                                    
-                                                   if (name !== '') {
-                                                       item[column.datafield] = '<span class ="' + classAggr +'" style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">' + name + ': ' + taggr + '</span>';
+                                                    var classAggr = subModuleJ.setClassAggr(column.datafield, j, onGrpHeaderFlag);
+
+                                                    if (name !== '') {
+                                                        item[column.datafield] = '<span class ="' + classAggr + '" style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">' + name + ': ' + taggr + '</span>';
                                                     } else {
-                                                       item[column.datafield] = '<span class ="' + classAggr +'" style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">'+ taggr + '</span>';
+                                                        item[column.datafield] = '<span class ="' + classAggr + '" style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">' + taggr + '</span>';
                                                     }
                                                 }
                                             }
@@ -286,7 +286,7 @@ License: https://jqwidgets.com/license/
                                     }
                                     item.label = '<span class ="aggLabel" >' + value + ' Group Total</span>';
                                 }
-                                    
+
 
                             }
 
@@ -295,7 +295,7 @@ License: https://jqwidgets.com/license/
                                 item.level = olditem.level;
                                 item.visibleindex = startvisibleindex + visualRows;
                                 //    console.log(item.visibleindex)
-                                item.uniqueid = self.generatekey(); 
+                                item.uniqueid = self.generatekey();
                                 self.rows[visualRows] = item;
                                 self.loadedrecords[visualRows++] = item;
                                 item.totalsrow = true;
@@ -310,10 +310,10 @@ License: https://jqwidgets.com/license/
                                             if (status.onGrpHeaderMax > 0) {
                                                 item.parentItem.subItems.splice(0, 0, item); // for group aggregate header
                                             }
-                                            if (status.onGrpFooterMax > 0){
+                                            if (status.onGrpFooterMax > 0) {
                                                 item.parentItem.subItems[item.parentItem.subItems.length] = item;
                                             }
-                                        }                                        
+                                        }
                                     }
 
                                     var subItems = [];
@@ -332,7 +332,7 @@ License: https://jqwidgets.com/license/
                                 else if (group.subGroups.length > 0) {
                                     olditem = group.subGroups[group.subGroups.length - 1];
                                     item.level = olditem.level;
-                                  
+
                                     item.parentItem = group;
                                     group.subGroups[group.subGroups.length] = item;
                                     var subItems = [];
@@ -383,12 +383,12 @@ License: https://jqwidgets.com/license/
                         self.rows[visualRows] = currentGroup;
                         self.loadedrecords[visualRows] = currentGroup;
                         //   console.log(currentGroup)
-                       // debugger;
+                        // debugger;
                         visualRows++;
                         if (currentGroup.subGroups.length > 0) {
                             visualRows = loopGroups(self, currentGroup, visualRows);
                         }
-                        else if (currentGroup.subItems.length > 0) {                            
+                        else if (currentGroup.subItems.length > 0) {
                             if (status.onGrp) {
                                 if (status.onGrpHeaderMax > 0) {
                                     totals(currentGroup, true);
@@ -400,15 +400,15 @@ License: https://jqwidgets.com/license/
                                     visualRows = loopitems(self, currentGroup, visualRows);
                                     totals(currentGroup, false);
                                 }
-                                
+
                             }
                             else {
                                 visualRows = loopitems(self, currentGroup, visualRows);
-                            }           
+                            }
                         }
                     }
                 }
-                
+
                 visualRows = loopitems(self, group, visualRows);
                 if (status.onGrp && (status.onGrpFooterMax > 0)) {
                     visualRows = totals(group, false);
@@ -423,7 +423,7 @@ License: https://jqwidgets.com/license/
             var visualRows = 0;
 
             for (var i = 0; i < grouprecordslength; i++) {
-               // console.log(grouprecords[i])
+                // console.log(grouprecords[i])
                 var group = grouprecords[i];
                 this.loadedrootgroups[i] = group;
                 this.loadedgroups[this.loadedgroups.length] = group;
@@ -572,7 +572,7 @@ License: https://jqwidgets.com/license/
                         for (var i = 0; i < columns.length; i++) {
                             if (columns[i].aggregates) {
                                 totalRows = Math.max(totalRows, columns[i].aggregates.length);
-                             }
+                            }
                         }
                         //console.log(totalRows);
                     }
@@ -582,41 +582,41 @@ License: https://jqwidgets.com/license/
                                 var olditem = group;
                                 var item = {};
                                 var addTotalValue = function (subItems) {
-                                    for (var m = 0; m < columns.length; m++) {                                        
-                                        if (columns[m].aggregates){
-                                                var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, columns[m].aggregates, true, subItems);
-                                                for (var i = 0; i < columns[m].aggregates.length; i++) {
-                                                    console.log('IN Down')
-                                                    if (columns[m].aggregates[j]) {
-                                                        var column = columns[m];
-                                                        var aggregate = columns[m].aggregates[j];
-                                                        var name = aggregate;
-                                                        name = self.grid._getaggregatename(name);
-                                                        //console.log(name)
-                                                        // code added by Intelliswift
-                                                        var field;
+                                    for (var m = 0; m < columns.length; m++) {
+                                        if (columns[m].aggregates) {
+                                            var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, columns[m].aggregates, true, subItems);
+                                            for (var i = 0; i < columns[m].aggregates.length; i++) {
+                                                console.log('IN Down')
+                                                if (columns[m].aggregates[j]) {
+                                                    var column = columns[m];
+                                                    var aggregate = columns[m].aggregates[j];
+                                                    var name = aggregate;
+                                                    name = self.grid._getaggregatename(name);
+                                                    //console.log(name)
+                                                    // code added by Intelliswift
+                                                    var field;
+                                                    if (name == '') {
+                                                        field = obj[aggregate];
+                                                    } else {
+                                                        field = name + ': ' + obj[aggregate];
+                                                    }
+
+                                                    //  item[column.datafield] = field;          // code commented by Intelliswift
+                                                    item[newlevel] = j; // added by intelliswift 31may2019
+
+                                                    // code added by Intelliswift
+                                                    if (obj[aggregate]) {
+                                                        item[column.datafield] = field;
+                                                    }
+                                                    else {
+                                                        //    console.log(name)
                                                         if (name == '') {
-                                                            field = obj[aggregate];
+                                                            item[column.datafield] = obj[name];
                                                         } else {
-                                                            field = name + ': ' + obj[aggregate];
+                                                            item[column.datafield] = name + ': ' + obj[name];
                                                         }
 
-                                                        //  item[column.datafield] = field;          // code commented by Intelliswift
-                                                        item[newlevel] = j; // added by intelliswift 31may2019
-
-                                                        // code added by Intelliswift
-                                                        if (obj[aggregate]) {
-                                                            item[column.datafield] = field;
-                                                        }
-                                                        else {
-                                                            //    console.log(name)
-                                                            if (name == '') {
-                                                                item[column.datafield] = obj[name];
-                                                            } else {
-                                                                item[column.datafield] = name + ': ' + obj[name];
-                                                            }
-
-                                                        }
+                                                    }
 
 
                                                 }
@@ -918,9 +918,10 @@ License: https://jqwidgets.com/license/
         },
 
         // collapses a group.
-        collapsegroup: function (index) {
+        collapsegroup: function (index, grplevel) {
+            //   console.log(grplevel)
             if (index >= 0 && index.toString().indexOf(".") === -1) {
-                return this._setrootgroupstate(index, false);
+                return this._setrootgroupstate(index, false, undefined, undefined, grplevel);
             }
             var groupsToExpand = index.toString().split('.');
             var group = null;
@@ -938,7 +939,7 @@ License: https://jqwidgets.com/license/
                     if (subGroup) {
                         group = subGroup;
                         if (i == groupsToExpand.length - 1) {
-                            this._setgroupstate(group, false, true);
+                            this._setgroupstate(group, false, true, undefined, grplevel);
                             this.groupsVisibility[group.group] = null;
                         }
                     }
@@ -947,9 +948,9 @@ License: https://jqwidgets.com/license/
         },
 
         // expands a group.
-        expandgroup: function (index) {
+        expandgroup: function (index, grplevel) {
             if (index >= 0 && index.toString().indexOf(".") === -1) {
-                return this._setrootgroupstate(index, true);
+                return this._setrootgroupstate(index, true, undefined, undefined, grplevel);
             }
 
             var groupsToExpand = index.toString().split('.');
@@ -958,7 +959,7 @@ License: https://jqwidgets.com/license/
                 var index = parseInt(groupsToExpand[i]);
                 if (i == 0) {
                     var group = this.dataview.loadedrootgroups[index];
-                    this._setrootgroupstate(index, true);
+                    this._setrootgroupstate(index, true, undefined, undefined, grplevel);
                     if (!this.groupsVisibility) {
                         this.groupsVisibility = new Array();
                     }
@@ -968,7 +969,7 @@ License: https://jqwidgets.com/license/
                     var subGroup = group.subGroups[index];
                     if (subGroup) {
                         group = subGroup;
-                        this._setgroupstate(group, true, true);
+                        this._setgroupstate(group, true, true, undefined, grplevel);
                         if (!this.groupsVisibility) {
                             this.groupsVisibility = new Array();
                         }
@@ -1082,7 +1083,7 @@ License: https://jqwidgets.com/license/
             return true;
         },
 
-        _setrootgroupstate: function (index, expanded, refresh, applytosubgroups) {
+        _setrootgroupstate: function (index, expanded, refresh, applytosubgroups, grplevel) {
             if (index == undefined || index == null || index < 0)
                 return false;
 
@@ -1107,7 +1108,7 @@ License: https://jqwidgets.com/license/
                     }
                 }
 
-                return this._setgroupstate(group, expanded, update, applytosubgroups);
+                return this._setgroupstate(group, expanded, update, applytosubgroups, grplevel);
             }
 
             return false;
@@ -1147,7 +1148,8 @@ License: https://jqwidgets.com/license/
             } return result;
         },
 
-        _setgroupstate: function (group, expanded, update, applytosubgroups) {
+        _setgroupstate: function (group, expanded, update, applytosubgroups, grplevel) {
+
             if (group == null || group == undefined)
                 return false;
 
@@ -1170,7 +1172,7 @@ License: https://jqwidgets.com/license/
             if (isDirty) {
                 this.expandedgroups[group.uniqueid] = { expanded: expanded, group: group };
 
-                this._setsubgroupsvisibility(this, group, !expanded, applytosubgroups);
+                this._setsubgroupsvisibility(this, group, !expanded, applytosubgroups, grplevel);
                 if (update) {
                     var scrollBarVisibility = this.vScrollBar[0].style.visibility;
                     this.rendergridcontent(true, false);
@@ -1196,13 +1198,21 @@ License: https://jqwidgets.com/license/
             return false;
         },
 
-        _setgroupitemsvisibility: function (self, group, hidden) {
+        _setgroupitemsvisibility: function (self, group, hidden, grplevel) {
+            //  console.log('IN group item ***********************************')
+            //  console.log(grplevel)
             for (var m = 0; m < group.subItems.length; m++) {
-                self._setrowvisibility(group.subItems[m].visibleindex, hidden, false);
+                if (group.subItems[m].level !== grplevel) {
+                    self._setrowvisibility(group.subItems[m].visibleindex, hidden, false);
+                    //   }else if(group.subItems[m].level !== grplevel){
+                    //        self._setrowvisibility(group.subItems[m].visibleindex, hidden, false);
+                }
             }
         },
 
-        _setsubgroupsvisibility: function (self, group, hidden, applytosubgroups) {
+        _setsubgroupsvisibility: function (self, group, hidden, applytosubgroups, grplevel) {
+            //debugger
+            //     console.log(grplevel)
             if (group.parentItem != null) {
                 if (this.hiddens[group.parentItem.visibleindex])
                     return;
@@ -1235,19 +1245,21 @@ License: https://jqwidgets.com/license/
 
                 if (currentGroup.subGroups) {
                     if (currentGroup.subGroups.length > 0) {
-                        self._setsubgroupsvisibility(self, currentGroup, !expanded || hidden, applytosubgroups);
+                        self._setsubgroupsvisibility(self, currentGroup, !expanded || hidden, applytosubgroups, grplevel);
                     }
                     else if (currentGroup.subItems.length > 0) {
-                        self._setgroupitemsvisibility(self, currentGroup, !expanded || hidden);
+                        self._setgroupitemsvisibility(self, currentGroup, !expanded || hidden, grplevel);
                     }
                 }
 
                 if (hidden) {
-                    self._setrowvisibility(currentGroup.visibleindex, hidden, false);
+                    if (!currentGroup.totalsrow) {     
+                        self._setrowvisibility(currentGroup.visibleindex, hidden, false);
+                    }   
                 }
             }
             if (group.subItems && group.subItems.length > 0) {
-                self._setgroupitemsvisibility(self, group, hidden);
+                self._setgroupitemsvisibility(self, group, hidden, grplevel);
             }
         },
 
@@ -1935,7 +1947,7 @@ License: https://jqwidgets.com/license/
                 else {
                     var scrollValue = this.hScrollBar.css('visibility') == 'hidden' ? 0 : this.hScrollInstance.max;
                     cellToRender.style.width = tablewidth + scrollValue - indent - scrollIndent + 'px';
-                  
+
                     var width = content.width();
                     content.css('margin-left', -width);
                 }
