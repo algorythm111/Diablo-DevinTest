@@ -2308,7 +2308,6 @@ namespace EM.Entities.Repositories
         private SaveResult CreateLotForOptionExercise(int companyId, int equityHolderId, int sourceId, string sourceEvent)
         {
             var result = new SaveResult();
-            var awardTranslator = new AwardEnumTranslator();
 
             try
             {                
@@ -2353,18 +2352,12 @@ namespace EM.Entities.Repositories
                 // Check if lot creation is prohibited for the participant
                 if (exerciseData.prohibitLotCreation.Equals("Y"))
                 {
-                    result.Warnings.Add("Lot creation is not allowed for the participant.");
+                    result.Errors.Add("Lot creation is not allowed for the participant.");
                     return result;
                 }
 
-                // Check if lot is already created.
-                if (exerciseData.lot != null && exerciseData.lot.LOTID > 0)
-                {
-                    result.Warnings.Add("Lot already exists for the exercise.");
-                    return result;
-                }
-
-                if (exerciseData.optionTypeCode == "CSAR" || !("'T', 'S'").Contains(exerciseData.status))
+                // Do not create/update lot for Option Type Code = 'CSAR'
+                if (exerciseData.optionTypeCode == "CSAR")
                 {
                     return result;
                 }
@@ -2372,21 +2365,34 @@ namespace EM.Entities.Repositories
                 /* Compute for net shares */
                 var netshares = exerciseData.sharesExercised - exerciseData.sharesSwapTotal - exerciseData.sharesWhTotal;
 
-                // Create a new lot
-                var lotId = AddLot(new EMS_LONG_SHARES_LOT
+                // Check if lot is already created.
+                int lotId = 0;
+                if (exerciseData.lot != null && exerciseData.lot.LOTID > 0)
                 {
-                    LOTDATE = exerciseData.exerciseDate,
-                    COMPANYID = exerciseData.companyId,
-                    EQUITYHOLDERID = exerciseData.equityHolderId,
-                    SECURITYID = exerciseData.securityId,
-                    EXERCISEID = exerciseData.exerciseId,
-                    NUMBEROFSHARES = netshares,
-                    COSTBASIS = exerciseData.marketPrice,
-                    ACQUISITIONSOURCE = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise),
-                    STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Created),
-                    LASTMODUSERID = exerciseData.lastModUserId
-                });
-
+                    // Update Existing Lot
+                    lotId = exerciseData.lot.LOTID.ToInt();
+                    exerciseData.lot.NUMBEROFSHARES = netshares;
+                    exerciseData.lot.COSTBASIS = exerciseData.marketPrice;
+                    exerciseData.lot.LASTMODUSERID = exerciseData.lastModUserId;
+                    exerciseData.lot.LASTMODDATETIME = DateTime.Now;
+                }
+                else
+                {
+                    // Create a new lot
+                    lotId = AddLot(new EMS_LONG_SHARES_LOT
+                    {
+                        LOTDATE = exerciseData.exerciseDate,
+                        COMPANYID = exerciseData.companyId,
+                        EQUITYHOLDERID = exerciseData.equityHolderId,
+                        SECURITYID = exerciseData.securityId,
+                        EXERCISEID = exerciseData.exerciseId,
+                        NUMBEROFSHARES = netshares,
+                        COSTBASIS = exerciseData.marketPrice,
+                        ACQUISITIONSOURCE = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise),
+                        STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Created),
+                        LASTMODUSERID = exerciseData.lastModUserId
+                    });
+                }
                 result.RecordsChanged += context.SaveChanges();
                 result.CreatedIds.Add(lotId);
             }

@@ -2,9 +2,9 @@
     'use strict';
     angular.module("admin.transactions").controller("adminTransactionsEquityTransactionsHeaderCtrl", ctrlFn);
 
-    ctrlFn.$inject = ["transactionSvc", "$stateParams", "$state", "uiAlertsService", "$scope", "$uibModal", "exerciseStatusEnum"];
+    ctrlFn.$inject = ["transactionSvc", "$stateParams", "$state", "uiAlertsService", "$scope", "$uibModal", "exerciseStatusEnum", "$localStorage", "$confirm"];
 
-    function ctrlFn(transactionSvc, $stateParams, $state, uiAlertsService, $scope, $uibModal, exerciseStatusEnum) {
+    function ctrlFn(transactionSvc, $stateParams, $state, uiAlertsService, $scope, $uibModal, exerciseStatusEnum, $localStorage, $confirm) {
 
         var vm = this;
         vm.transactionSvc = transactionSvc;
@@ -16,6 +16,11 @@
         $scope.optionDetailForm = {};
 
         vm.currentState = $state.current.name;
+
+        vm.isLongSharesEnabled = function () {
+            return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
+                $localStorage.userProfileLocal.enableLongShares;
+        };
 
         vm.save = function () {
             vm.persistExercise(false);
@@ -113,11 +118,22 @@
                 return false;
             }
 
+            if (vm.isLongSharesEnabled()) {
+                $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." },
+                    { size: "sm" })
+                    .then(function () {
+                        vm.SaveExerciseStatus(status);
+                    });
+            } else {
+                vm.SaveExerciseStatus(status);
+            } 
+        };
+
+        vm.SaveExerciseStatus = function (status) {
             vm.transactionSvc.exercise.transaction.exerciseStatus = status;
             vm.save();
             $state.go("Transactions.EquityTransactions.Details.DetailsTab", { id: $stateParams.id }, { reload: true });
         };
-
 
         vm.printSummary = function () {
             var modalInstance = $uibModal.open({

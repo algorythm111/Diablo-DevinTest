@@ -1782,10 +1782,18 @@ namespace EM.Entities.Repositories
                 result.CreatedIds.Add(id);
                 result.RecordsChanged++;
 
-                // Create lot if LongShares is enabled for the company.
-                var equityHolderId = (exerSubmission != null) ? exerSubmission.EquityHolderId : exer.EquityHolderId;
-                var lotCreateResult = CreateLot(companyId, equityHolderId, id);
-
+                // Check the exercise status if it is either a 'T' (Transacted) or 'S' (Settled)
+                var exerciseStatus = (exerSubmission != null) ? exerSubmission.ExerciseStatus : exer.ExerciseStatus;
+                if (exerciseStatus == ExerciseStatus.Transacted || exerciseStatus == ExerciseStatus.Settled)
+                {
+                    // Create lot if LongShares is enabled for the company.
+                    var equityHolderId = (exerSubmission != null) ? exerSubmission.EquityHolderId : exer.EquityHolderId;
+                    var lotCreateResult = CreateLot(companyId, equityHolderId, id);
+                    if (!lotCreateResult.Successful)
+                    {
+                        result.Warnings.AddRange(lotCreateResult.Errors);
+                    }                        
+                }
             }
 
             if (result.Successful)
