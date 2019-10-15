@@ -4,9 +4,9 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPPurchasePeriodsContributionDetailsController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "modalAlertService", "$timeout", "$uibModalInstance", "contribution", "isCreatingNew", "$scope", "validationService", "$localStorage", "isReadOnly"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "modalAlertService", "$timeout", "$uibModalInstance", "contribution", "isCreatingNew", "$scope", "validationService", "$localStorage", "isReadOnly", "roleEnum"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, modalAlertService, $timeout, $uibModalInstance, contribution, isCreatingNew, $scope, validationService, $localStorage, isReadOnly) {
+    function ctrlFn(adminEsppOfferingPeriodsService, modalAlertService, $timeout, $uibModalInstance, contribution, isCreatingNew, $scope, validationService, $localStorage, isReadOnly, roleEnum) {
 
         $scope.contributionForm = {};
         modalAlertService.clearAlerts();
@@ -20,7 +20,7 @@
         vm.contribution = {};
 
         if ($localStorage.userProfileLocal.hideEqhCode === 'Y' &&
-            ($localStorage.userProfileLocal.roleId === 23)) {
+            ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin)) {
             vm.showIcon = true;
             vm.eqhCodeVisible = false;
         } else {

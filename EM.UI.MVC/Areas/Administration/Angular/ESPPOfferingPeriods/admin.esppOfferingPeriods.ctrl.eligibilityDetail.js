@@ -4,7 +4,7 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPEligibilityDetailController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "modalAlertService", "$q", "$timeout", "$uibModalInstance", "eligibility", "isCreatingNew", "$scope", "validationService", "$localStorage", "isReadOnly"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "modalAlertService", "$q", "$timeout", "$uibModalInstance", "eligibility", "isCreatingNew", "$scope", "validationService", "$localStorage", "isReadOnly", "roleEnum"];
 
     function ctrlFn(adminEsppOfferingPeriodsService,
         modalAlertService,
@@ -16,7 +16,8 @@
         $scope,
         validationService,
         $localStorage,
-        isReadOnly) {
+        isReadOnly,
+        roleEnum) {
 
         modalAlertService.clearAlerts();
         $scope.eligibilityForm = {};
@@ -31,7 +32,7 @@
         vm.enrollmentPeriodSelected = false;
 
         if ($localStorage.userProfileLocal.hideEqhCode === 'Y' &&
-            ($localStorage.userProfileLocal.roleId === 23)) {
+            ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfile.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
             vm.showIcon = true;
             vm.eqhCodeVisible = false;
         } else {

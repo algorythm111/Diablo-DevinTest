@@ -17,6 +17,7 @@ using System.Net.Http.Headers;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -49,7 +50,8 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<DocumentDTO>>))]
         public HttpResponseMessage GetAllDocuments()
         {
-            var type = (SessionVars.RoleID == 23 || SessionVars.RoleID == 550794) ? "ESPP" : "LTIP";
+            var type = (SessionVars.RoleID == (int)RoleEnum.ESPP_Plan_Admin
+                        || SessionVars.RoleID == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN) ? "ESPP" : "LTIP";
             var docs = _documentRepository.GetDocumentList(SessionVars.CompanyID, type);
             var dto = Mapper.Map<List<DocumentDTO>>(docs);
             var response = Request.CreateResponseMessage(dto);
@@ -65,7 +67,8 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<DocumentDTO>>))]
         public HttpResponseMessage SearchDocuments(string link, string description, string name)
         {
-            var type = (SessionVars.RoleID == 23 || SessionVars.RoleID == 550794) ? "ESPP" : "LTIP";
+            var type = (SessionVars.RoleID == (int)RoleEnum.ESPP_Plan_Admin 
+                        || SessionVars.RoleID == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN) ? "ESPP" : "LTIP";
             var docs = _documentRepository.GetDocumentList(SessionVars.CompanyID, type, link, description, name);
             var dto = Mapper.Map<DocumentDTO>(docs);
             var response = Request.CreateResponseMessage(dto);
@@ -189,7 +192,8 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<Dictionary<string, Dictionary<int, string>>>))]
         public HttpResponseMessage GetDocumentOptions()
         {
-            var type = (SessionVars.RoleID == 23 || SessionVars.RoleID == 550794) ? "ESPP" : "LTIP";
+            var type = (SessionVars.RoleID == (int)RoleEnum.ESPP_Plan_Admin
+                        || SessionVars.RoleID == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN) ? "ESPP" : "LTIP";
             var docs = _documentRepository.GetAvailableOptions(SessionVars.CompanyID, type);
             var response = Request.CreateResponseMessage(docs);
             return response;

@@ -3,9 +3,9 @@
 
     angular.module('settings.securities').controller('settingsSecuritiesPricesController', controllerFn);
 
-    controllerFn.$inject = ["securitySvc", "uiAlertsService", "$scope", "$q", "$timeout", "validationService", "$confirm", "$localStorage", "uiGridConstants", "isReadOnly"];
+    controllerFn.$inject = ["securitySvc", "uiAlertsService", "$scope", "$q", "$timeout", "validationService", "$confirm", "$localStorage", "uiGridConstants", "isReadOnly", "roleEnum"];
 
-    function controllerFn(securitySvc, uiAlertsService, $scope, $q, $timeout, validationService, $confirm, $localStorage, uiGridConstants, isReadOnly) {
+    function controllerFn(securitySvc, uiAlertsService, $scope, $q, $timeout, validationService, $confirm, $localStorage, uiGridConstants, isReadOnly, roleEnum) {
         var vm = this;
         securitySvc.isInitialized.initialized = false;
         vm.securitySvc = securitySvc;
@@ -19,7 +19,7 @@
             vm.reloadData();
         }
         vm.safeForReadOnly = isReadOnly.getReadOnly();
-        if ($localStorage.userProfileLocal.roleId === 23 || $localStorage.userProfileLocal.roleId === 550794)
+        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)
         {
             vm.safeForReadOnly = false;
         }
@@ -102,7 +102,7 @@
         };
         vm.gridOptions.selectionRowHeaderWidth = 80;
         vm.gridOptions.rowHeight = 40;
-        if ($localStorage.userProfileLocal.roleId === 23) {
+        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             vm.gridOptions.enableRowHeaderSelection = false;
         }
         else {

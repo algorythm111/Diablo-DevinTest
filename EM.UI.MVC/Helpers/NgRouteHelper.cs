@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using EM.UI.MVC.Enums;
 
 namespace EM.UI.MVC.Helpers
 {
@@ -9,15 +10,15 @@ namespace EM.UI.MVC.Helpers
     {
         public static string AddNgLanding(string controller, int roleId = 0, string roleName = null)
         {
-            if ((roleId == 23 || roleId == 550794) && controller.ToLower() == "status" )  //what does this affect?
+            if ((roleId == (int)RoleEnum.ESPP_Plan_Admin || roleId == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN) && controller.ToLower() == "status" )
             {
                 return "#/UploadStatus";
             }
-            if ((roleId == 23 || roleId == 550794) && controller.ToLower() == "utilities")
+            if ((roleId == (int)RoleEnum.ESPP_Plan_Admin || roleId == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN) && controller.ToLower() == "utilities")
             {
                 return "#/ImporterTemplates";
             }
-            if ((roleId == 23 || roleId == 550794) && controller.ToLower() == "securities")
+            if ((roleId == (int)RoleEnum.ESPP_Plan_Admin || roleId == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN) && controller.ToLower() == "securities")
             {
                 return "#/Prices";
             }
