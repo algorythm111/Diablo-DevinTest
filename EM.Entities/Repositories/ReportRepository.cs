@@ -3708,14 +3708,10 @@ namespace EM.Entities.Repositories
                 if (dateParam.Equals("E"))
                     result.Report.Title += " - By Entry Date";
 
-                if (filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "NoActivityAwds")?.ReportFilterItems[0].Value == "True")
+                if (result.ReportSupport.PrmNoActivityAwards == "Y")
                 {
                     result.Report.Title += " (Compressed)";
                 }
-                //if (result.ReportSupport.PrmNoActivityAwards == "Y")
-                //{
-                //    result.Report.Title += " (Compressed)";
-                //}
                 // PageVars("NoActivityAwds")   < --- where is it set? where does it come from? Report_Page.aspx.vb  ln.1008
                 //if (!String.IsNullOrEmpty("NoActivityAwds")) 
                 //    result.Report.Title += " (Compressed)";
@@ -4273,14 +4269,10 @@ namespace EM.Entities.Repositories
 
                 #region SAVING INTO EMS_REPORT_XML_PARAMS
 
-                if (filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "NoActivityAwds")?.ReportFilterItems[0].Value == "True")
+                if (result.ReportSupport.PrmNoActivityAwards == "Y")
                 {
                     result.Report.Title += " (Compressed)";
                 }
-                //if (result.ReportSupport.PrmNoActivityAwards == "Y")
-                //{
-                //    result.Report.Title += " (Compressed)";
-                //}
 
                 CreateNewEvent(sessionId, "A_View in browser button click", filterGraph.ReportCode, userId,
                     result.Conditions);
