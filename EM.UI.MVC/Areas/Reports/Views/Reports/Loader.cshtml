@@ -570,9 +570,8 @@
             me.saveInteractiveUrl;
             me.computedColumnUrl;
             me.deleteComputedColumnUrl;
-            me.isFirstSave;
+            me.isChangeForSaving;
             //construct this
-            me.reportUserCode;
             me.reportUserCode;
             me.hashinputvar;
             me.hashnumber;
@@ -602,6 +601,11 @@
 
                 CustomJQX.setDefaultState()
                 CustomJQX.getCustomSaveStateObj().defaultJqxState = {};
+                if (createNew || (!createNew && me.isStandard)) {
+                    CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = "Report Nbr: " + me.reportUserCode;
+                    CustomJQX.getCustomSaveStateObj().reportHeader.title.text = me.reportTitle;
+                    me.isChangeForSaving = true;
+                }
                 var customInteractiveReport = {
                     reportTitle: me.reportTitle,
                     userCode: me.reportUserCode,
@@ -610,8 +614,8 @@
                     reportCode: me.reportCode,
                     interactiveJSON: JSON.stringify(CustomJQX.getCustomSaveStateObj()),
                     IsCreateNew: createNew
-                };
-                if (!me.isFirstSave && me.isStandard ) {
+                };   
+                if (!me.isFirstSave && me.isStandard) {
                     customInteractiveReport.reportCode = me.reportUserCode;
                 }
 
@@ -635,8 +639,12 @@
                         alert.type = "success";
                         alert.message = "Custom report saved successfully";
                         me.addAlert(alert);
-                        me.isFirstSave = false;
                         document.getElementById('btnSaveAs').style.display = 'initial';
+                        if (me.isChangeForSaving) {
+                            CustomJQX.getCustomSaveStateObj().reportHeader.title.text = $("#title")[0].textContent;//title
+                            CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = $("#reportCode")[0].textContent;//reportCode
+                            me.isChangeForSaving = false;
+                        }
                         //setTimeout(function () {
                           //  me.clearAlerts();
                         //}, 5000);
@@ -921,7 +929,7 @@
                         me.roleId = inObj.Report.Role;
                         me.isStandard = inObj.Report.StandardReport;
                         me.interactiveDataId = inObj.InteractiveJSONdataId;
-                        me.isFirstSave = true;
+                        me.isChangeForSaving = false;
                         // computed
                         me.hashinputvar = me.companyId + me.userId + me.reportTitle + '\'' + String(Math.random());
                         me.hashnumber = Math.abs(hashvalue(me.hashinputvar)) + Math.round(Math.random() * 1000);
