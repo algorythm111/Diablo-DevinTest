@@ -371,6 +371,7 @@ namespace EM.Entities.Repositories
         private async Task<EquityHolderCompanyInfo> GetEquityHolderCompanyInfoAsync(int companyId, int equityHolderId,
             DateTime comparisonDate, CancellationToken token)
         {
+            const string defaultRelationshipCode = "E";
             const string defaultStatusCode = "A";
 
             if (token.IsCancellationRequested) {
@@ -381,13 +382,15 @@ namespace EM.Entities.Repositories
                 .Where(e => e.EQUITYHOLDERID == equityHolderId && e.COMPANYID == companyId)
                 .Select(e => new
                              {
-                                 StatusCode = OracleFunctions.F_EMS_EQH_LAST_VAL(equityHolderId, comparisonDate, "STATUSCODE"),
-                                 TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(equityHolderId, comparisonDate)
+                                 Relationship = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, comparisonDate, "RELATIONSHIPTOCOMPANYCODE"),
+                                 StatusCode = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, comparisonDate, "STATUSCODE"),
+                                 TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(e.EQUITYHOLDERID, comparisonDate)
                              })
                 .FirstOrDefaultAsync(token);
 
             return new EquityHolderCompanyInfo
                    {
+                       Relationship = _equityHolderTranslator.TranslateEquityHolderRelationship(entity?.Relationship ?? defaultRelationshipCode),
                        Status = _equityHolderTranslator.TranslateEquityHolderStatus(entity?.StatusCode ?? defaultStatusCode),
                        TerminationDate = entity?.TerminationDate,
                        TerminationDateAsOf = comparisonDate
