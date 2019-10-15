@@ -2708,7 +2708,8 @@ namespace EM.Entities.Repositories
                 Frequency = x.EMS_REPORT_FREQUENCY.Where(y => y.COMPANYID == companyId),
                 IsCustomBirt = x.ISCUSTOMBIRT,
                 IsBirtReport = x.ISBIRTREPORT,
-                IsInteractive = x.INTERACTIVEDATA != null 
+                IsInteractive = x.INTERACTIVEDATA != null,
+                HasReportURL = x.REPORTURL !=null
             });
 
             var reports = new List<Report>();
@@ -2742,7 +2743,7 @@ namespace EM.Entities.Repositories
                 report.IsCustomBirt = entity.IsCustomBirt == "Y";
                 report.IsInteractive = entity.IsInteractive;
                 report.IsReportBatchable = isReportBatchable;
-                report.IsCustomizable = !((entity.IsCustomBirt == "Y") && !entity.IsInteractive);
+                report.IsCustomizable = !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive) || entity.HasReportURL);
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
                     string[] awards = entity.AwardTypes.Split(',');
