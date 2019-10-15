@@ -601,13 +601,7 @@
 
                 CustomJQX.setDefaultState()
                 CustomJQX.getCustomSaveStateObj().defaultJqxState = {};
-                if (!createNew && me.isStandard) {
-                    customInteractiveReport.reportCode = me.reportUserCode;
-                    CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = "Report Nbr: " + me.reportUserCode;
-                    CustomJQX.getCustomSaveStateObj().reportHeader.title.text = me.reportTitle;
-                    me.isChangeForSaving = true;
-                }
-                else if (createNew) {
+                if (createNew || (!createNew && me.isStandard)) {
                     CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = "Report Nbr: " + me.reportUserCode;
                     CustomJQX.getCustomSaveStateObj().reportHeader.title.text = me.reportTitle;
                     me.isChangeForSaving = true;
@@ -620,8 +614,10 @@
                     reportCode: me.reportCode,
                     interactiveJSON: JSON.stringify(CustomJQX.getCustomSaveStateObj()),
                     IsCreateNew: createNew
-                };
-                
+                };   
+                if (!me.isFirstSave && me.isStandard) {
+                    customInteractiveReport.reportCode = me.reportUserCode;
+                }
 
                 var promise = new Promise(function (resolve, reject) {
                     var request = new XMLHttpRequest();
